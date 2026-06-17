@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenRx — UML Diagrams</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; padding: 32px; }
+  h1 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .subtitle { font-size: 0.9rem; color: #64748b; margin-bottom: 40px; }
+  .section { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 28px; margin-bottom: 32px; }
+  .section-title { font-size: 1.1rem; font-weight: 600; color: #0f172a; margin-bottom: 6px; }
+  .section-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 20px; }
+  .mermaid { display: flex; justify-content: center; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #475569; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .note { background: #fffbeb; border: 1px solid #fbbf24; border-radius: 8px; padding: 12px 16px; font-size: 0.82rem; color: #92400e; margin-top: 12px; }
+  .note strong { color: #78350f; }
+</style>
+</head>
+<body>
+
+<h1>OpenRx — System UML Diagrams</h1>
+<p class="subtitle">UPenn MASCS SPARC · Team: Rui, Mitesh, Priyal, Fan · Generated: Week 2</p>
+
+<!-- ==================== DIAGRAM 1: COMPONENT ARCHITECTURE ==================== -->
+<div class="section">
+  <div class="section-title">1. System Component Architecture</div>
+  <div class="section-desc">Full pipeline from user input to recommendation output, with external APIs and internal database.</div>
+  <div class="mermaid">
+flowchart TD
+  classDef userNode fill:#fce4ec,stroke:#e91e63,color:#880e4f
+  classDef frontendNode fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+  classDef backendNode fill:#e8eaf6,stroke:#3949ab,color:#1a237e
+  classDef pipelineNode fill:#f3f4f6,stroke:#6b7280,color:#111827
+  classDef apiNode fill:#fff8e1,stroke:#f59e0b,color:#78350f
+  classDef dbNode fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+  classDef llmNode fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c
+  classDef engineNode fill:#fef3c7,stroke:#d97706,color:#451a03
+
+  U([Patient / Practitioner]):::userNode
+
+  subgraph FE["Frontend — React"]
+    direction LR
+    Upload[Upload PDF / Image]:::frontendNode
+    Report[Recommendation Report]:::frontendNode
+  end
+
+  subgraph BE["Backend — Python FastAPI · Vercel"]
+    Router[API Router]:::backendNode
+  end
+
+  subgraph IP["Input Processing Layer"]
+    OCR[PDF Parser / OCR]:::pipelineNode
+    VIS[Image Parser]:::pipelineNode
+    RXIMG[RxIMAGE API]:::apiNode
+  end
+
+  subgraph NL["Normalization Layer"]
+    RXNORM[RxNorm API]:::apiNode
+    META[(JSON Metadata)]:::dbNode
+  end
+
+  subgraph CL["Clinical Safety + Evidence Layer — Parallel"]
+    DM[DailyMed]:::apiNode
+    OFDA[OpenFDA]:::apiNode
+    DBANK["DrugBank ⚠"]:::apiNode
+    PM[PubMed]:::apiNode
+    CT[ClinicalTrials.gov]:::apiNode
+  end
+
+  subgraph COSTL["Cost / Formulary Layer"]
+    GRX["GoodRx ⚠"]:::apiNode
+    CMS[CMS Formularies]:::apiNode
+  end
+
+  subgraph OPT["Optimization Engine — Deterministic Scoring"]
+    SCORE["Score = 0.5·Safety + 0.25·Cost + 0.25·Burden"]:::engineNode
+  end
+
+  subgraph LLM["LLM Reasoning Layer"]
+    CLAUDE["Claude API  ① Primary"]:::llmNode
+    GPT["ChatGPT  ② Fallback"]:::llmNode
+    GEM["Gemini  ③ Fallback"]:::llmNode
+  end
+
+  subgraph DB["PostgreSQL — Internal Database"]
+    direction LR
+    T1[Users]:::dbNode
+    T2[Medications]:::dbNode
+    T3[Conditions]:::dbNode
+    T4[Allergies]:::dbNode
+    T5[Recommendations]:::dbNode
+    T6[Evidence Cache]:::dbNode
+    T7[Audit Logs]:::dbNode
+  end
+
+  U --> Upload --> Router
+  Router --> OCR
+  Router --> VIS
+  VIS --> RXIMG
+  OCR & VIS --> RXNORM --> META
+  META --> DM & OFDA & DBANK & PM & CT
+  META --> GRX & CMS
+  DM & OFDA & DBANK & PM & CT --> SCORE
+  GRX & CMS --> SCORE
+  SCORE --> CLAUDE
+  CLAUDE -. fallback .-> GPT -. fallback .-> GEM
+  CLAUDE --> Report --> U
+  BE <--> DB
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#fce4ec;border:1px solid #e91e63"></div> User</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e3f2fd;border:1px solid #1565c0"></div> Frontend</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e8eaf6;border:1px solid #3949ab"></div> Backend</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fff8e1;border:1px solid #f59e0b"></div> External API</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e8f5e9;border:1px solid #2e7d32"></div> Database / Store</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f3e5f5;border:1px solid #6a1b9a"></div> LLM</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fef3c7;border:1px solid #d97706"></div> Scoring Engine</div>
+  </div>
+  <div class="note"><strong>⚠ Flagged:</strong> DrugBank requires a paid/academic license for full interaction data. GoodRx does not have a free public API — the team must resolve this before the cost layer can be built. See product spec for alternatives.</div>
+</div>
+
+<!-- ==================== DIAGRAM 2: SEQUENCE DIAGRAM ==================== -->
+<div class="section">
+  <div class="section-title">2. Main Request Sequence</div>
+  <div class="section-desc">End-to-end flow when a user submits a medication list for analysis.</div>
+  <div class="mermaid">
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant InputParser
+    participant RxNorm
+    participant ClinicalLayer
+    participant CostLayer
+    participant Optimizer
+    participant Claude
+    participant Database
+
+    User->>Frontend: Upload PDF and insurance info
+    Frontend->>Backend: Analyze request
+    Backend->>Database: Create analysis session
+    Backend->>InputParser: Parse PDF via OCR
+    InputParser-->>Backend: Medication list
+    Backend->>RxNorm: Normalize drug names
+    RxNorm-->>Backend: JSON metadata with rxnorm ids
+    Backend->>Database: Store medication profile
+    Backend->>ClinicalLayer: Check drug interactions
+    Backend->>ClinicalLayer: Check contraindications
+    Backend->>ClinicalLayer: Query clinical guidelines
+    ClinicalLayer-->>Backend: Safety flags and citations
+    Backend->>CostLayer: Check insurance formulary
+    CostLayer-->>Backend: Cost-ranked alternatives
+    Backend->>Optimizer: Run deterministic scoring
+    Optimizer-->>Backend: Ranked recommendation set
+    Backend->>Claude: Generate patient explanation
+    Claude-->>Backend: Report with citations
+    Backend->>Database: Store recommendation
+    Backend-->>Frontend: Recommendation response
+    Frontend-->>User: Display final report
+  </div>
+</div>
+
+<!-- ==================== DIAGRAM 3: ERD ==================== -->
+<div class="section">
+  <div class="section-title">3. Database Entity Relationship Diagram (ERD)</div>
+  <div class="section-desc">PostgreSQL schema showing all core entities and their relationships. Tables marked ★ are additions recommended beyond the current task summary doc.</div>
+  <div class="mermaid">
+erDiagram
+  USERS {
+    uuid user_id PK
+    string email
+    string role
+    timestamp created_at
+  }
+
+  INSURANCE_PROFILES {
+    uuid insurance_id PK
+    uuid user_id FK
+    string company
+    string plan_type
+    string state
+    string plan_id
+  }
+
+  LAB_VALUES {
+    uuid lab_id PK
+    uuid user_id FK
+    uuid session_id FK
+    string lab_name
+    float value
+    string unit
+    timestamp measured_at
+  }
+
+  ANALYSIS_SESSIONS {
+    uuid session_id PK
+    uuid user_id FK
+    timestamp created_at
+    string status
+    jsonb input_snapshot
+  }
+
+  MEDICATION_PROFILES {
+    uuid medication_id PK
+    uuid user_id FK
+    string rxnorm_id
+    string medication_name
+    string generic_name
+    string dosage
+    string frequency
+    string route
+    string form
+  }
+
+  CONDITIONS {
+    uuid condition_id PK
+    uuid user_id FK
+    string diagnosis
+    string icd10_code
+  }
+
+  ALLERGIES {
+    uuid allergy_id PK
+    uuid user_id FK
+    string allergen
+    string reaction_type
+  }
+
+  RECOMMENDATIONS {
+    uuid recommendation_id PK
+    uuid session_id FK
+    uuid user_id FK
+    text recommendation_text
+    float confidence_score
+    float safety_score
+    float cost_score
+    float burden_score
+    timestamp created_at
+  }
+
+  EVIDENCE_CACHE {
+    uuid citation_id PK
+    string source
+    string pmid
+    text summary
+    vector embedding
+    timestamp cached_at
+    timestamp expires_at
+  }
+
+  COST_COMPARISONS {
+    uuid cost_id PK
+    uuid session_id FK
+    string medication
+    string alternative
+    float estimated_cost
+    string insurance_tier
+    string formulary_status
+  }
+
+  AUDIT_LOGS {
+    uuid log_id PK
+    uuid user_id FK
+    string action
+    jsonb payload
+    timestamp created_at
+  }
+
+  USERS ||--o{ INSURANCE_PROFILES : "has"
+  USERS ||--o{ MEDICATION_PROFILES : "has"
+  USERS ||--o{ CONDITIONS : "has"
+  USERS ||--o{ ALLERGIES : "has"
+  USERS ||--o{ ANALYSIS_SESSIONS : "runs"
+  ANALYSIS_SESSIONS ||--o{ RECOMMENDATIONS : "produces"
+  ANALYSIS_SESSIONS ||--o{ LAB_VALUES : "includes"
+  ANALYSIS_SESSIONS ||--o{ COST_COMPARISONS : "generates"
+  USERS ||--o{ AUDIT_LOGS : "logged"
+  </div>
+  <div class="note"><strong>★ Additions vs. task doc:</strong> <code>insurance_profiles</code>, <code>lab_values</code>, <code>analysis_sessions</code>, and <code>cost_comparisons</code> tables are recommended additions. The <code>analysis_sessions</code> table is critical — it ties a single "run" together and enables audit logging and recommendation history.</div>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { curve: 'basis', padding: 20 }, sequence: { actorMargin: 50 } });
+</script>
+</body>
+</html>
