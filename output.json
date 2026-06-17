@@ -1,0 +1,18 @@
+{
+  "total_found": 0,
+  "total_not_found": 2,
+  "medications": [
+    {
+      "raw_name": "Beteloe",
+      "rxcui": null,
+      "status": "not_found",
+      "note": "No match found in RxNorm. Check spelling or try the generic name."
+    },
+    {
+      "raw_name": "Dorsolenidin",
+      "rxcui": null,
+      "status": "not_found",
+      "note": "No match found in RxNorm. Check spelling or try the generic name."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# PDF parsing
+PyMuPDF==1.24.3
+
+# Image OCR
+pytesseract==0.3.10
+Pillow==10.3.0
+
+# HTTP requests (for RxNorm API)
+requests==2.31.0
+
+# Web framework (for later when you wire up the FastAPI server)
+fastapi==0.111.0
+uvicorn==0.29.0

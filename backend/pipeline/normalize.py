@@ -1,0 +1,178 @@
+"""
+Layer 2 — Normalization
+Takes raw medication names and looks them up in the free RxNorm API.
+Returns a structured JSON object with full drug metadata for each medication.
+
+RxNorm API docs: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html
+No API key required — completely free and public.
+"""
+
+import requests
+import json
+import time
+
+RXNORM_BASE = "https://rxnav.nlm.nih.gov/REST"
+
+# How long to wait between API calls (be polite to the free API)
+REQUEST_DELAY_SECONDS = 0.3
+
+
+# ─── Main Entry Point ────────────────────────────────────────────────────────
+
+def normalize_medications(drug_names: list[str]) -> dict:
+    """
+    Takes a list of raw drug name strings (output of input.py).
+    Returns a JSON-ready dict with full RxNorm metadata for each drug.
+
+    Example:
+        result = normalize_medications(["Metformin", "Lisinopril"])
+        # Returns full structured JSON with rxcui, generic name, drug class, etc.
+    """
+    medications = []
+
+    for name in drug_names:
+        print(f"  Looking up: {name}")
+        result = _lookup_single_drug(name)
+        medications.append(result)
+        time.sleep(REQUEST_DELAY_SECONDS)  # avoid hammering the free API
+
+    found_count = sum(1 for m in medications if m["status"] == "found")
+
+    return {
+        "total_found": found_count,
+        "total_not_found": len(medications) - found_count,
+        "medications": medications
+    }
+
+
+# ─── RxNorm API Calls ─────────────────────────────────────────────────────────
+
+def _lookup_single_drug(raw_name: str) -> dict:
+    """
+    Full lookup pipeline for one drug name:
+    1. Get RxCUI (the unique ID RxNorm assigns to every drug)
+    2. Get basic properties (generic name, drug type)
+    3. Get drug classes (e.g. "Biguanides" for Metformin)
+    4. Get available strengths and forms
+    """
+    rxcui = _get_rxcui(raw_name)
+
+    if not rxcui:
+        return {
+            "raw_name": raw_name,
+            "rxcui": None,
+            "status": "not_found",
+            "note": "No match found in RxNorm. Check spelling or try the generic name."
+        }
+
+    properties = _get_properties(rxcui)
+    drug_classes = _get_drug_classes(rxcui)
+    related_drugs = _get_related(rxcui)
+
+    return {
+        "raw_name": raw_name,
+        "rxcui": rxcui,
+        "status": "found",
+        "generic_name": properties.get("name"),
+        "synonym": properties.get("synonym"),
+        "term_type": properties.get("tty"),       # e.g. "IN" = ingredient, "BN" = brand name
+        "drug_classes": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
+        "related": related_drugs,                 # brand names, ingredients, clinical forms
+    }
+
+
+def _get_rxcui(drug_name: str) -> str | None:
+    """
+    Step 1: Find the RxCUI for a drug name.
+    RxCUI = RxNorm Concept Unique Identifier — the master ID for a drug.
+    """
+    url = f"{RXNORM_BASE}/rxcui.json"
+    params = {
+        "name": drug_name,
+        "search": 1   # approximate matching (handles minor spelling differences)
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        ids = data.get("idGroup", {}).get("rxnormId", [])
+        return ids[0] if ids else None
+    except requests.RequestException as e:
+        print(f"    Warning: RxNorm lookup failed for '{drug_name}': {e}")
+        return None
+
+
+def _get_properties(rxcui: str) -> dict:
+    """
+    Step 2: Get basic properties for a known RxCUI.
+    Returns name, synonym, term type (brand vs generic vs ingredient).
+    """
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/properties.json"
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        return data.get("properties", {})
+    except requests.RequestException:
+        return {}
+
+
+def _get_drug_classes(rxcui: str) -> list[str]:
+    """
+    Step 3: Get the drug class(es) for this medication.
+    Example: Metformin → ["Biguanides", "Antidiabetic Agents"]
+    Uses the NDF-RT / MeSH class system via RxClass API.
+    """
+    url = f"https://rxnav.nlm.nih.gov/REST/rxclass/class/byRxcui.json"
+    params = {
+        "rxcui": rxcui,
+        "relaSource": "MEDRT"   # MED-RT is the modern drug class system
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        classes = data.get("rxclassDrugInfoList", {}).get("rxclassDrugInfo", [])
+        return list({
+            c["rxclassMinConceptItem"]["className"]
+            for c in classes
+            if "rxclassMinConceptItem" in c
+        })
+    except requests.RequestException:
+        return []
+
+
+def _get_related(rxcui: str) -> dict:
+    """
+    Step 4: Get related drug concepts — brand names, ingredients, clinical forms.
+    This tells us if a brand-name drug was entered and what its generic form is.
+    """
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
+    params = {
+        "tty": "IN+BN+SCD+SBD"
+        # IN  = ingredient (pure generic)
+        # BN  = brand name
+        # SCD = semantic clinical drug (e.g. "Metformin 500 MG Oral Tablet")
+        # SBD = semantic branded drug (e.g. "Glucophage 500 MG Oral Tablet")
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+
+        related = {}
+        groups = data.get("relatedGroup", {}).get("conceptGroup", [])
+
+        for group in groups:
+            tty = group.get("tty")
+            concepts = group.get("conceptProperties", [])
+            if concepts:
+                related[tty] = [c.get("name") for c in concepts if c.get("name")]
+
+        return related
+    except requests.RequestException:
+        return {}
