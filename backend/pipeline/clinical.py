@@ -1,9 +1,17 @@
 from backend.apis.dailymed import search_dailymed
 from backend.apis.openfda import summarize_reaction_frequency
+from backend.pipeline.interactions import check_interactions
 
 
 def build_clinical_report(normalized_result: dict):
     report = []
+
+    med_names = [
+        med.get("generic_name") or med.get("raw_name")
+        for med in normalized_result.get("medications", [])
+    ]
+
+    interaction_report = check_interactions(med_names)
 
     for med in normalized_result.get("medications", []):
         drug_name = med.get("generic_name") or med.get("raw_name")
@@ -56,4 +64,7 @@ def build_clinical_report(normalized_result: dict):
                 "error": str(e)
             })
 
-    return {"clinical_report": report}
+    return {
+        "clinical_report": report,
+        "interaction_report": interaction_report
+        }

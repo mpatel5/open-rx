@@ -45,6 +45,7 @@ def main():
     result = normalize_medications(medication_names)
     clinical_report = build_clinical_report(result)
     result["clinical_report"] = clinical_report["clinical_report"]
+    result["interaction_report"] = clinical_report["interaction_report"]
 
     # ── Output ───────────────────────────────────────────────────────────────
     print("\n" + "─" * 60)
