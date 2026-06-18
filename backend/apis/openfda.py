@@ -1,4 +1,5 @@
 import requests
+from collections import Counter
 
 BASE_URL = "https://api.fda.gov/drug/event.json"
 
@@ -46,3 +47,20 @@ def summarize_adverse_events(drug_name: str):
         })
 
     return summaries
+
+def summarize_reaction_frequency(drug_name: str):
+    reports = summarize_adverse_events(drug_name)
+
+    reaction_counter = Counter()
+
+    for report in reports:
+        for reaction in report.get("reactions", []):
+            reaction_counter[reaction] += 1
+
+    return [
+        {
+            "reaction": reaction,
+            "count": count
+        }
+        for reaction, count in reaction_counter.most_common(10)
+    ]
