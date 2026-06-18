@@ -1,18 +1,84 @@
 {
-  "total_found": 0,
-  "total_not_found": 2,
+  "total_found": 3,
+  "total_not_found": 0,
   "medications": [
     {
-      "raw_name": "Beteloe",
-      "rxcui": null,
-      "status": "not_found",
-      "note": "No match found in RxNorm. Check spelling or try the generic name."
+      "raw_name": "Metformin",
+      "rxcui": "235743",
+      "status": "found",
+      "generic_name": "metformin hydrochloride",
+      "synonym": "",
+      "term_type": "PIN",
+      "drug_classes": [
+        "Diabetes Mellitus, Type 2",
+        "Acidosis",
+        "Insulin Receptor Agonists",
+        "Renal Insufficiency",
+        "Renal Excretion",
+        "Metformin",
+        "Drug Hypersensitivity",
+        "Decreased Gluconeogenesis",
+        "Decreased Glycogenesis",
+        "Diabetic Ketoacidosis",
+        "Increased Glucose Transport into Cells",
+        "Liver Diseases"
+      ],
+      "related": {}
     },
     {
-      "raw_name": "Dorsolenidin",
-      "rxcui": null,
-      "status": "not_found",
-      "note": "No match found in RxNorm. Check spelling or try the generic name."
+      "raw_name": "Lisinopril",
+      "rxcui": "29046",
+      "status": "found",
+      "generic_name": "lisinopril",
+      "synonym": "",
+      "term_type": "IN",
+      "drug_classes": [
+        "Pregnancy",
+        "Decreased Bradykinin Degradation",
+        "Ventricular Dysfunction, Left",
+        "Decreased Intravascular Volume",
+        "Heart Failure",
+        "Renal Arterial Vasodilation",
+        "Diabetic Nephropathies",
+        "Drug Hypersensitivity",
+        "Decreased Blood Pressure",
+        "Decreased Renal K+ Excretion",
+        "Hypotension",
+        "Angiotensin-converting Enzyme Inhibitors",
+        "Decreased Mineralocorticoid Secretion",
+        "Hypertrophy, Left Ventricular",
+        "Hyperaldosteronism",
+        "Hypertension",
+        "Myocardial Infarction",
+        "Angioedema",
+        "Lisinopril",
+        "Increased Renal Na+ Excretion"
+      ],
+      "related": {}
+    },
+    {
+      "raw_name": "Lipitor",
+      "rxcui": "153165",
+      "status": "found",
+      "generic_name": "Lipitor",
+      "synonym": "",
+      "term_type": "BN",
+      "drug_classes": [
+        "Pregnancy",
+        "Atorvastatin",
+        "Decreased Cholesterol Synthesis",
+        "Hyperlipoproteinemias",
+        "Hypertriglyceridemia",
+        "Hydroxymethylglutaryl-CoA Reductase Inhibitors",
+        "Hypercholesterolemia",
+        "Drug Hypersensitivity",
+        "Hepatic Metabolism",
+        "Coronary Artery Disease",
+        "Liver Failure",
+        "Lactation",
+        "Liver Diseases"
+      ],
+      "related": {}
     }
   ]
 }
