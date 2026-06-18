@@ -1,5 +1,6 @@
 from backend.apis.dailymed import search_dailymed
 
+
 def build_clinical_report(normalized_result: dict):
     report = []
 
@@ -7,15 +8,27 @@ def build_clinical_report(normalized_result: dict):
         drug_name = med.get("generic_name") or med.get("raw_name")
 
         try:
-            dailymed_result = search_dailymed(drug_name)
+            label = search_dailymed(drug_name)
+
+            if label is None:
+                report.append({
+                    "raw_name": med.get("raw_name"),
+                    "generic_name": drug_name,
+                    "rxcui": med.get("rxcui"),
+                    "safety_source": "DailyMed",
+                    "status": "no_label_found"
+                })
+                continue
 
             report.append({
                 "raw_name": med.get("raw_name"),
                 "generic_name": drug_name,
                 "rxcui": med.get("rxcui"),
                 "safety_source": "DailyMed",
-                "dailymed_results_found": len(dailymed_result.get("data", [])),
-                "status": "clinical_lookup_complete"
+                "status": "clinical_lookup_complete",
+                "setid": label.get("setid"),
+                "title": label.get("title"),
+                "published_date": label.get("published_date")
             })
 
         except Exception as e:
@@ -28,6 +41,4 @@ def build_clinical_report(normalized_result: dict):
                 "error": str(e)
             })
 
-    return {
-        "clinical_report": report
-    }
+    return {"clinical_report": report}
