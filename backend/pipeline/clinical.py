@@ -1,4 +1,5 @@
 from backend.apis.dailymed import search_dailymed
+from backend.apis.openfda import summarize_adverse_events
 
 
 def build_clinical_report(normalized_result: dict):
@@ -12,6 +13,7 @@ def build_clinical_report(normalized_result: dict):
 
             label = dailymed_result.get("primary_match")
             alternatives = dailymed_result.get("alternative_matches", [])
+            adverse_events = summarize_adverse_events(drug_name)
 
             if label is None:
                 report.append({
@@ -32,6 +34,7 @@ def build_clinical_report(normalized_result: dict):
                 "setid": label.get("setid"),
                 "title": label.get("title"),
                 "published_date": label.get("published_date"),
+                "openfda_adverse_events": adverse_events,
                 "alternative_label_count": len(alternatives),
                 "alternative_labels": [
                     {
