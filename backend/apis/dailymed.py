@@ -13,34 +13,39 @@ def search_dailymed(drug_name: str):
 
     results = data.get("data", [])
     if not results:
-        return None
+        return {
+            "primary_match": None,
+            "alternative_matches": []
+        }
 
     drug_words = set(drug_name.lower().replace("-", " ").split())
 
-    best_match = None
-    best_score = -1
+    scored = []
 
     for label in results:
         title = label.get("title", "").lower()
-
         score = 0
 
         for word in drug_words:
             if word in title:
                 score += 1
 
-        # Penalize obvious combination products
         if " and " in title:
             score -= 2
         if "/" in title:
             score -= 2
 
-        # Prefer titles that start with the drug name
         if title.startswith(drug_name.lower()):
             score += 3
 
-        if score > best_score:
-            best_score = score
-            best_match = label
+        scored.append((score, label))
 
-    return best_match
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    primary_match = scored[0][1]
+    alternative_matches = [label for score, label in scored[1:5]]
+
+    return {
+        "primary_match": primary_match,
+        "alternative_matches": alternative_matches
+    }
