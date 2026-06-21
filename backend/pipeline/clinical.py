@@ -6,12 +6,7 @@ from backend.pipeline.interactions import check_interactions
 def build_clinical_report(normalized_result: dict):
     report = []
 
-    med_names = [
-        med.get("generic_name") or med.get("raw_name")
-        for med in normalized_result.get("medications", [])
-    ]
-
-    interaction_report = check_interactions(med_names)
+    interaction_report = check_interactions(normalized_result.get("medications", []))
 
     for med in normalized_result.get("medications", []):
         drug_name = med.get("generic_name") or med.get("raw_name")

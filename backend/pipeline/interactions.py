@@ -263,25 +263,40 @@ def check_interactions(medications):
     ingredient_map = {}
 
     for med in medications:
-        if med.get("status") != "found":
+        if isinstance(med, str):
+                med = {
+                "raw_name": med,
+                "generic_name": med,
+                "related": {"IN": [med]},
+                "rxcui": None,
+            }
+        
+        status = med.get("status")
+        if status and status != "found":
             continue
 
         ingredients = _get_ingredients(med)
+        print("DEBUG INGREDIENTS:", med.get("raw_name"), ingredients)
+                
+        ingredients = _get_ingredients(med)
 
         for ingredient in ingredients:
+            alias = med.get("raw_name") or med.get("generic_name")
+
             if ingredient not in ingredient_map:
                 ingredient_map[ingredient] = {
-                    "raw_name": med.get("raw_name"),
+                    "raw_name": alias,
                     "rxcui": med.get("rxcui"),
                     "ingredients": {ingredient},
-                    "aliases": [med.get("raw_name")],
+                    "aliases": [alias],
                 }
-            else:
-                alias = med.get("raw_name")
-                if alias not in ingredient_map[ingredient]["aliases"]:
+            elif alias and alias not in ingredient_map[ingredient]["aliases"]:
                     ingredient_map[ingredient]["aliases"].append(alias)
 
     med_infos = list(ingredient_map.values())
+
+    print("INGREDIENT MAP:")
+    print(ingredient_map.keys())
 
     # Load each FDA label once per run.
     label_cache = {}
@@ -308,6 +323,8 @@ def check_interactions(medications):
             ingredient_to_med[ingredient] = med_info
 
     all_ingredients = list(ingredient_to_med.keys())
+
+    print("ALL INGREDIENTS:", all_ingredients)
 
     # Interaction graph:
     #
