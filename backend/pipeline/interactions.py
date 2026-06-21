@@ -46,6 +46,17 @@ INTERACTION_KEYWORDS = [
     "hypoglycemia", "renal impairment", "toxicity",
 ]
 
+NEGATIVE_INTERACTION_PHRASES = [
+    "no meaningful clinically important",
+    "no clinically important",
+    "no significant interaction",
+    "no pharmacokinetic interaction",
+    "no interaction was observed",
+    "did not affect",
+    "did not alter",
+    "no effect on",
+]
+
 
 def _normalize(value: str | None) -> str:
     if not value:
@@ -122,6 +133,13 @@ def _section_text(value) -> str:
         return value.lower()
     return ""
 
+def _is_negative_interaction_statement(sentence: str) -> bool:
+    s = sentence.lower()
+
+    return any(
+        phrase in s
+        for phrase in NEGATIVE_INTERACTION_PHRASES
+    )
 
 def _has_interaction_language(sentence: str) -> bool:
     """
@@ -140,6 +158,32 @@ def _has_interaction_language(sentence: str) -> bool:
         for keyword in INTERACTION_KEYWORDS
     )
 
+
+def _is_combination_product_false_positive(sentence: str, source: str, target: str) -> bool:
+    s = sentence.lower()
+    source = source.lower()
+    target = target.lower()
+
+    combo_phrases = [
+        f"{source} and {target}",
+        f"{target} and {source}",
+        f"{source}/{target}",
+        f"{target}/{source}",
+        f"{source}-{target}",
+        f"{target}-{source}",
+    ]
+
+    product_words = [
+        "tablet", "tablets",
+        "capsule", "capsules",
+        "solution", "suspension",
+        "product",
+    ]
+
+    return (
+        any(phrase in s for phrase in combo_phrases)
+        and any(word in s for word in product_words)
+    )
 
 def _compile_ingredient_pattern(ingredients: list[str]):
     escaped = [re.escape(ingredient) for ingredient in ingredients if ingredient]
@@ -200,12 +244,36 @@ def _find_label_interactions(
             if not _has_interaction_language(sentence):
                 continue
 
+            if _is_negative_interaction_statement(sentence):
+                continue
+
             mentioned_targets = {
                 match.group(0).lower()
                 for match in target_pattern.finditer(sentence)
             }
 
             for target in mentioned_targets:
+                if _is_combination_product_false_positive(
+                    sentence,
+                    source_ingredient,
+                    target,
+                ):
+                    continue
+
+                if section_name in {"contraindications", "boxed_warning"}:
+                    interaction_terms = [
+                        "concomitant",
+                        "coadministered",
+                        "combined with",
+                        "interaction",
+                        "interactions",
+                        "avoid use with",
+                        "should not be used with",
+                    ]
+
+                    if not any(term in sentence.lower() for term in interaction_terms):
+                        continue
+
                 matches.append({
                     "source_ingredient": source_ingredient,
                     "target_ingredient": target,
