@@ -72,7 +72,7 @@ def _get_openfda_label_sections(ingredient: str) -> dict:
     cache_key = f"openfda_label:{ingredient.lower().strip()}"
 
     # Check local cache first before calling the FDA API.
-    cached = get_cached(cache_key, source="openFDA")
+    cached = get_cached(cache_key)
     if cached:
         return cached
 
