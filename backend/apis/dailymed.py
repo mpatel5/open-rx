@@ -178,6 +178,8 @@ def search_dailymed(drug_name: str):
         key=lambda label: (
             -label.get("match_score", 0),
             label.get("published_date") or "",
+            label.get("title") or "",
+            label.get("setid") or "",
         )
     )
     
