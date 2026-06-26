@@ -149,6 +149,29 @@ def lookup_costplus_price(generic_name: str, limit: int = 5) -> list[dict]:
 
     return scored[:limit]
 
+def _summarize_match(match: dict | None) -> dict | None:
+    if not match:
+        return None
+
+    return {
+        "display_name": match.get("display_name"),
+        "strength": match.get("strength"),
+        "form": match.get("form"),
+        "brand_generic": match.get("brand_generic"),
+        "price_with_shipping": match.get("patient_price_with_shipping"),
+        "price_without_shipping": match.get("patient_price_no_shipping"),
+        "in_stock": bool(match.get("in_stock")),
+        "url": match.get("url"),
+        "match_score": match.get("match_score"),
+    }
+
+
+def _summarize_alternatives(matches: list[dict]) -> list[dict]:
+    return [
+        _summarize_match(match)
+        for match in matches[1:5]
+        if match
+    ]
 
 def build_cost_report(normalized_result: dict) -> dict:
     cost_items = []
@@ -160,14 +183,16 @@ def build_cost_report(normalized_result: dict) -> dict:
         generic_name = med.get("generic_name") or med.get("raw_name")
         matches = lookup_costplus_price(generic_name)
 
+        best_match = matches[0] if matches else None
+
         cost_items.append({
             "raw_name": med.get("raw_name"),
             "generic_name": generic_name,
             "rxcui": med.get("rxcui"),
             "source": "Cost Plus Drugs",
             "match_count": len(matches),
-            "best_match": matches[0] if matches else None,
-            "matches": matches,
+            "best_match": _summarize_match(best_match),
+            "alternatives": _summarize_alternatives(matches),
         })
 
     return {

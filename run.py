@@ -16,6 +16,7 @@ import json
 from backend.pipeline.input import extract_medications_from_file
 from backend.pipeline.normalize import normalize_medications
 from backend.pipeline.clinical import build_clinical_report
+from backend.pipeline.cost import build_cost_report
 
 def main():
     if len(sys.argv) < 2:
@@ -44,8 +45,10 @@ def main():
     print(f"\n[2/2] Looking up in RxNorm API...")
     result = normalize_medications(medication_names)
     clinical_report = build_clinical_report(result)
+    cost_report = build_cost_report(result)
     result["clinical_report"] = clinical_report["clinical_report"]
     result["interaction_report"] = clinical_report["interaction_report"]
+    result["cost_report"] = cost_report
 
     # ── Output ───────────────────────────────────────────────────────────────
     print("\n" + "─" * 60)
