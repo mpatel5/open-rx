@@ -84,12 +84,23 @@ def _lookup_single_drug(raw_name: str) -> dict:
 def _get_rxcui(drug_name: str) -> str | None:
     """
     Step 1: Find the RxCUI for a drug name.
-    RxCUI = RxNorm Concept Unique Identifier — the master ID for a drug.
+
+    Strategy:
+    1. Try exact lookup first.
+    2. Prefer exact ingredient match.
+    3. Use approximate matching only as fallback.
     """
+    exact = _get_exact_rxcui(drug_name)
+    if exact:
+        return exact
+
+    return _get_approximate_rxcui(drug_name)
+
+
+def _get_exact_rxcui(drug_name: str) -> str | None:
     url = f"{RXNORM_BASE}/rxcui.json"
     params = {
         "name": drug_name,
-        "search": 1   # approximate matching (handles minor spelling differences)
     }
 
     try:
@@ -97,9 +108,63 @@ def _get_rxcui(drug_name: str) -> str | None:
         response.raise_for_status()
         data = response.json()
         ids = data.get("idGroup", {}).get("rxnormId", [])
-        return ids[0] if ids else None
+
+        if not ids:
+            return None
+
+        normalized_query = drug_name.strip().lower()
+
+        for rxcui in ids:
+            props = _get_properties(rxcui)
+            rx_name = (props.get("name") or "").strip().lower()
+            tty = props.get("tty")
+
+            if rx_name == normalized_query and tty == "IN":
+                return rxcui
+
+        for rxcui in ids:
+            props = _get_properties(rxcui)
+            rx_name = (props.get("name") or "").strip().lower()
+
+            if rx_name == normalized_query:
+                return rxcui
+
+        return ids[0]
+
     except requests.RequestException as e:
-        print(f"    Warning: RxNorm lookup failed for '{drug_name}': {e}")
+        print(f"    Warning: Exact RxNorm lookup failed for '{drug_name}': {e}")
+        return None
+
+
+def _get_approximate_rxcui(drug_name: str) -> str | None:
+    url = f"{RXNORM_BASE}/rxcui.json"
+    params = {
+        "name": drug_name,
+        "search": 1,
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        ids = data.get("idGroup", {}).get("rxnormId", [])
+
+        if not ids:
+            return None
+
+        normalized_query = drug_name.strip().lower()
+
+        for rxcui in ids:
+            props = _get_properties(rxcui)
+            rx_name = (props.get("name") or "").strip().lower()
+
+            if rx_name == normalized_query:
+                return rxcui
+
+        return ids[0]
+
+    except requests.RequestException as e:
+        print(f"    Warning: Approximate RxNorm lookup failed for '{drug_name}': {e}")
         return None
 
 
