@@ -76,7 +76,7 @@ def _lookup_single_drug(raw_name: str) -> dict:
         "generic_name": properties.get("name"),
         "synonym": properties.get("synonym"),
         "term_type": properties.get("tty"),       # e.g. "IN" = ingredient, "BN" = brand name
-        "drug_classes": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
+        "related_concepts": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
         "related": related_drugs,                 # brand names, ingredients, clinical forms
     }
 
