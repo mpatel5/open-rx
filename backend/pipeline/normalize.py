@@ -10,6 +10,9 @@ No API key required — completely free and public.
 import requests
 import json
 import time
+import re
+
+from backend.db_cache import get_cached, set_cached
 
 RXNORM_BASE = "https://rxnav.nlm.nih.gov/REST"
 
@@ -61,25 +64,34 @@ def normalize_medications(drug_names: list[str]) -> dict:
     }
 
 
-def lookup_drug_names(names: list[str]) -> list[dict]:
+def lookup_drug_name(name: str, log_label: str = "RxNorm") -> dict:
+    """
+    Cached RxNorm lookup for combination discovery and allergy resolution.
+    """
+    name = name.strip()
+    if not name:
+        return {"raw_name": name, "status": "not_found"}
+
+    cache_key = f"rxnorm:lookup:{name.lower()}"
+    cached = get_cached(cache_key)
+    if cached:
+        return cached
+
+    print(f"  [{log_label}] Looking up: {name}")
+    result = _lookup_single_drug(name)
+    set_cached(cache_key, "rxnorm", result)
+    time.sleep(REQUEST_DELAY_SECONDS)
+    return result
+
+
+def lookup_drug_names(names: list[str], log_label: str = "combo RxNorm") -> list[dict]:
     """
     Look up additional drug or combination product names in RxNorm.
 
     Used for combination-pill brand resolution without affecting the
     primary medication list deduplication logic in normalize_medications().
     """
-    results = []
-
-    for name in names:
-        name = name.strip()
-        if not name:
-            continue
-
-        print(f"  [combo RxNorm] Looking up: {name}")
-        results.append(_lookup_single_drug(name))
-        time.sleep(REQUEST_DELAY_SECONDS)
-
-    return results
+    return [lookup_drug_name(name, log_label=log_label) for name in names if name.strip()]
 
 
 BAD_CANDIDATES = {
@@ -300,3 +312,65 @@ def _get_related(rxcui: str) -> dict:
         return related
     except requests.RequestException:
         return {}
+
+
+def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
+    """
+    RxNorm graph traversal: fetch related combination/clinical concepts.
+
+    Used to discover multi-ingredient products (3+ active ingredients) without
+    relying on a hardcoded pair list.
+    """
+    cache_key = f"rxnorm:allrelated:{rxcui}:{tty}"
+    cached = get_cached(cache_key)
+    if cached is not None:
+        return cached
+
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/allrelated.json"
+    params = {"tty": tty}
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException:
+        set_cached(cache_key, "rxnorm", [])
+        return []
+
+    concepts = []
+    for group in data.get("allRelatedGroup", {}).get("conceptGroup", []):
+        group_tty = group.get("tty")
+        for concept in group.get("conceptProperties", []):
+            concepts.append({
+                "rxcui": concept.get("rxcui"),
+                "name": concept.get("name"),
+                "tty": group_tty,
+            })
+
+    set_cached(cache_key, "rxnorm", concepts)
+    time.sleep(REQUEST_DELAY_SECONDS)
+    return concepts
+
+
+def get_ingredients_for_rxcui(rxcui: str) -> set[str]:
+    """Return normalized active ingredients for any RxNorm concept."""
+    cache_key = f"rxnorm:ingredients:{rxcui}"
+    cached = get_cached(cache_key)
+    if cached is not None:
+        return set(cached)
+
+    related = _get_related(rxcui)
+    ingredients = {item.strip().lower() for item in related.get("IN", []) if item}
+
+    properties = _get_properties(rxcui)
+    name = (properties.get("name") or "").strip().lower()
+    if name:
+        ingredients.add(name)
+        for part in re.split(r"\s*(?:/| and | with |\+)\s*", name):
+            part = part.strip().lower()
+            if len(part) > 2:
+                ingredients.add(part)
+
+    result = sorted(ingredients)
+    set_cached(cache_key, "rxnorm", result)
+    return set(result)

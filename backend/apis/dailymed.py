@@ -1,7 +1,29 @@
 import re
+import xml.etree.ElementTree as ET
+
 import requests
 
+from backend.db_cache import get_cached, set_cached
+
 BASE_URL = "https://dailymed.nlm.nih.gov/dailymed/services/v2"
+HL7_NS = {"hl7": "urn:hl7-org:v3"}
+
+# SPL section codes commonly containing hypersensitivity / contraindication language.
+ALLERGY_RELEVANT_SECTION_CODES = {
+    "34070-3",  # Contraindications
+    "34071-1",  # Warnings
+    "43685-7",  # Warnings and Precautions
+    "34066-1",  # Boxed Warning
+    "42229-5",  # Spl unclassified section (sometimes allergy text)
+}
+
+ALLERGY_SECTION_NAME_HINTS = (
+    "contraindication",
+    "warning",
+    "hypersensitivity",
+    "anaphylaxis",
+    "allergic",
+)
 
 
 PREFERRED_FORMS = [
@@ -190,3 +212,69 @@ def search_dailymed(drug_name: str):
         "primary_match": unique[0],
         "alternative_matches": unique[1:5],
     }
+
+
+def _element_text(element: ET.Element) -> str:
+    """Flatten all text nodes under an SPL section."""
+    parts = [t.strip() for t in element.itertext() if t and t.strip()]
+    return re.sub(r"\s+", " ", " ".join(parts)).strip()
+
+
+def fetch_label_sections(setid: str) -> dict:
+    """
+    Download SPL XML from DailyMed and extract allergy-relevant sections.
+
+    Returns contraindications, warnings, boxed warnings, and any section whose
+    title mentions hypersensitivity or anaphylaxis.
+    """
+    cache_key = f"dailymed:sections:{setid}"
+    cached = get_cached(cache_key)
+    if cached is not None:
+        return cached
+
+    url = f"{BASE_URL}/spls/{setid}.xml"
+
+    try:
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+    except (requests.RequestException, ET.ParseError) as exc:
+        result = {"error": str(exc)}
+        set_cached(cache_key, "DailyMed", result)
+        return result
+
+    sections = {
+        "contraindications": [],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+    }
+
+    for section in root.findall(".//hl7:section", HL7_NS):
+        code_el = section.find("hl7:code", HL7_NS)
+        title_el = section.find("hl7:title", HL7_NS)
+
+        code = code_el.attrib.get("code") if code_el is not None else ""
+        display = (code_el.attrib.get("displayName") if code_el is not None else "") or ""
+        title = _element_text(title_el) if title_el is not None else display
+        text = _element_text(section)
+
+        if not text:
+            continue
+
+        title_lower = title.lower()
+        display_lower = display.lower()
+
+        if code == "34070-3" or "contraindication" in title_lower:
+            sections["contraindications"].append(text)
+        elif code == "34066-1" or "boxed warning" in title_lower:
+            sections["boxed_warning"].append(text)
+        elif code in {"34071-1", "43685-7"} or "warning" in title_lower:
+            sections["warnings"].append(text)
+
+        if any(hint in title_lower or hint in display_lower or hint in text[:200].lower()
+               for hint in ALLERGY_SECTION_NAME_HINTS):
+            sections["hypersensitivity"].append(text)
+
+    set_cached(cache_key, "DailyMed", sections)
+    return sections
