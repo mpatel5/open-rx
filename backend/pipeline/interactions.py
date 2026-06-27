@@ -133,6 +133,28 @@ def _section_text(value) -> str:
         return value.lower()
     return ""
 
+
+def _summarize_evidence(text: str, max_length: int = 250) -> str:
+    """
+    Produce a concise FDA evidence snippet for reports while
+    preserving the important clinical language.
+    """
+    if not text:
+        return ""
+
+    # collapse whitespace
+    text = " ".join(text.split())
+
+    if len(text) <= max_length:
+        return text
+
+    cutoff = text.rfind(" ", 0, max_length)
+
+    if cutoff == -1:
+        cutoff = max_length
+
+    return text[:cutoff].rstrip() + "..."
+
 def _is_negative_interaction_statement(sentence: str) -> bool:
     s = sentence.lower()
 
@@ -185,7 +207,7 @@ def _is_combination_product_false_positive(sentence: str, source: str, target: s
         and any(word in s for word in product_words)
     )
 
-def _compile_ingredient_pattern(ingredients: list[str]):
+def _compile_ingredient_pattern(ingredients: list[str],) -> re.Pattern | None:
     escaped = [re.escape(ingredient) for ingredient in ingredients if ingredient]
 
     if not escaped:
@@ -197,11 +219,7 @@ def _compile_ingredient_pattern(ingredients: list[str]):
     )
 
 
-def _find_label_interactions(
-    source_ingredient: str,
-    sections: dict,
-    all_ingredients: list[str],
-) -> list[dict]:
+def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredients: list[str],) -> list[dict]:
     """
     Scan one FDA label once and find mentions of any other ingredient
     in the patient's medication list.
@@ -209,6 +227,7 @@ def _find_label_interactions(
     This replaces the older pair-by-pair scan approach.
     """
     matches = []
+
 
     targets = [
         ingredient
@@ -279,7 +298,8 @@ def _find_label_interactions(
                     "target_ingredient": target,
                     "section": section_name,
                     "severity": section_severity.get(section_name, "needs_review"),
-                    "evidence": sentence,
+                    "evidence_summary": _summarize_evidence(sentence),
+                    "full_evidence": sentence,
                 })
 
     return matches
@@ -318,8 +338,45 @@ def _overall_severity(interactions: list[dict]) -> str:
         key=lambda item: priority.get(item.get("severity", "needs_review"), 0)
     ).get("severity", "needs_review")
 
+def _top_evidence(matches: list[dict], limit: int = 3) -> list[dict]:
+    priority = {
+        "high": 3,
+        "moderate": 2,
+        "low": 1,
+        "needs_review": 0,
+    }
 
-def check_interactions(medications):
+    seen = set()
+    unique = []
+
+    for match in sorted(
+        matches,
+        key=lambda item: (
+            priority.get(item.get("severity", "needs_review"), 0),
+            item.get("section", ""),
+        ),
+        reverse=True,
+    ):
+        key = (
+            match.get("source_ingredient"),
+            match.get("target_ingredient"),
+            match.get("section"),
+            match.get("evidence_summary") or match.get("full_evidence"),
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+        unique.append(match)
+
+        if len(unique) >= limit:
+            break
+
+    return unique
+
+
+def check_interactions(medications: list[dict]) -> dict:
     # Normalize medications to active ingredients before checking interactions.
     #
     # Example:
@@ -332,7 +389,7 @@ def check_interactions(medications):
 
     for med in medications:
         if isinstance(med, str):
-                med = {
+            med = {
                 "raw_name": med,
                 "generic_name": med,
                 "related": {"IN": [med]},
@@ -343,8 +400,6 @@ def check_interactions(medications):
         if status and status != "found":
             continue
 
-        ingredients = _get_ingredients(med)
-        print("DEBUG INGREDIENTS:", med.get("raw_name"), ingredients)
                 
         ingredients = _get_ingredients(med)
 
@@ -359,12 +414,9 @@ def check_interactions(medications):
                     "aliases": [alias],
                 }
             elif alias and alias not in ingredient_map[ingredient]["aliases"]:
-                    ingredient_map[ingredient]["aliases"].append(alias)
+                ingredient_map[ingredient]["aliases"].append(alias)
 
     med_infos = list(ingredient_map.values())
-
-    print("INGREDIENT MAP:")
-    print(ingredient_map.keys())
 
     # Load each FDA label once per run.
     label_cache = {}
@@ -392,7 +444,6 @@ def check_interactions(medications):
 
     all_ingredients = list(ingredient_to_med.keys())
 
-    print("ALL INGREDIENTS:", all_ingredients)
 
     # Interaction graph:
     #
@@ -487,7 +538,8 @@ def check_interactions(medications):
             "ingredients": [ingredient_a, ingredient_b],
             "severity": severity,
             "risk": risk,
-            "evidence": pair_matches,
+            "evidence": _top_evidence(pair_matches),
+            "evidence_count": len(pair_matches),
             "source": "openFDA drug label API",
             "recommendation": (
                 "Review the FDA label sections and clinical context "
