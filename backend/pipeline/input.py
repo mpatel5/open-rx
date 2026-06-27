@@ -2,7 +2,7 @@
 Layer 1 — Input Processing
 Accepts a PDF or image file and extracts medication names from it.
 
-Supported formats: .pdf, .jpg, .jpeg, .png, .bmp, .tiff
+Supported formats: .pdf, .txt, .jpg, .jpeg, .png, .bmp, .tiff
 """
 
 import os
@@ -37,15 +37,23 @@ def extract_medications_from_file(file_path: str) -> list[str]:
 # ─── Step 1: Extract Raw Text ─────────────────────────────────────────────────
 
 def _extract_text(file_path: str) -> str:
-    """Extracts raw text from a PDF or image file."""
+    """Extracts raw text from a PDF, plain-text, or image file."""
     ext = os.path.splitext(file_path)[1].lower()
 
     if ext == ".pdf":
         return _text_from_pdf(file_path)
+    elif ext == ".txt":
+        return _text_from_txt(file_path)
     elif ext in [".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"]:
         return _text_from_image(file_path)
     else:
-        raise ValueError(f"Unsupported file type: {ext}. Use PDF, JPG, PNG, or TIFF.")
+        raise ValueError(f"Unsupported file type: {ext}. Use PDF, TXT, JPG, PNG, or TIFF.")
+
+
+def _text_from_txt(file_path: str) -> str:
+    """Reads plain-text medication lists."""
+    with open(file_path, encoding="utf-8") as f:
+        return f.read()
 
 
 def _text_from_pdf(file_path: str) -> str:
