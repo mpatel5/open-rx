@@ -64,14 +64,18 @@ def main():
     }
 
     print("\n[3/3] Building clinical and cost reports...")
-    clinical_report = build_clinical_report(result, patient=patient)
     cost_report = build_cost_report(result)
+    clinical_report = build_clinical_report(result, patient=patient, cost_report=cost_report)
 
+    # Attach all report sections to the final JSON payload.
     result["clinical_report"] = clinical_report["clinical_report"]
     result["interaction_report"] = clinical_report["interaction_report"]
     result["duplicate_therapy_report"] = clinical_report["duplicate_therapy_report"]
     result["allergy_report"] = clinical_report["allergy_report"]
+    result["contraindication_report"] = clinical_report["contraindication_report"]
     result["combination_report"] = clinical_report["combination_report"]
+    result["pill_burden_report"] = clinical_report["pill_burden_report"]
+    result["optimization_report"] = clinical_report["optimization_report"]
     result["cost_report"] = cost_report
 
     print("\n" + "─" * 60)

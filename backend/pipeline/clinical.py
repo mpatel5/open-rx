@@ -1,9 +1,23 @@
+"""
+Clinical Report Builder
+
+Orchestrates all deterministic safety layers after RxNorm normalization:
+  - DailyMed / openFDA per-drug evidence
+  - Drug-drug interactions
+  - Duplicate therapy, allergy conflicts, contraindication rules
+  - Combination pill opportunities (with RxNorm product lookup)
+  - Pill burden scoring and weighted optimization summary
+"""
+
 from backend.apis.dailymed import search_dailymed
 from backend.apis.openfda import summarize_reaction_frequency
 from backend.pipeline.allergy_conflicts import check_allergy_conflicts
 from backend.pipeline.combination_pills import suggest_combination_pills
+from backend.pipeline.contraindications import check_contraindications
 from backend.pipeline.duplicate_therapy import check_duplicate_therapy
 from backend.pipeline.interactions import check_interactions
+from backend.pipeline.optimize import build_optimization_report
+from backend.pipeline.pill_burden import score_pill_burden
 
 
 STATUS_SUCCESS = "success"
@@ -11,18 +25,36 @@ STATUS_NOT_FOUND = "not_found"
 STATUS_ERROR = "error"
 
 
-def build_clinical_report(normalized_result: dict, patient: dict | None = None):
+def build_clinical_report(
+    normalized_result: dict,
+    patient: dict | None = None,
+    cost_report: dict | None = None,
+):
     patient = patient or {}
     medications = normalized_result.get("medications", [])
 
+    # ── Regimen-level safety checks (run once across the full med list) ───────
     interaction_report = check_interactions(medications)
     duplicate_therapy_report = check_duplicate_therapy(medications)
-    allergy_report = check_allergy_conflicts(
-        medications,
-        patient.get("allergies", []),
-    )
+    allergy_report = check_allergy_conflicts(medications, patient.get("allergies", []))
+    contraindication_report = check_contraindications(medications, patient)
     combination_report = suggest_combination_pills(medications)
+    pill_burden_report = score_pill_burden(medications, combination_report)
 
+    clinical_bundle = {
+        "interaction_report": interaction_report,
+        "duplicate_therapy_report": duplicate_therapy_report,
+        "allergy_report": allergy_report,
+        "contraindication_report": contraindication_report,
+        "combination_report": combination_report,
+    }
+    optimization_report = build_optimization_report(
+        clinical_bundle,
+        pill_burden_report,
+        cost_report=cost_report,
+    )
+
+    # ── Per-medication DailyMed + openFDA lookups ─────────────────────────────
     report = []
 
     for med in medications:
@@ -84,5 +116,8 @@ def build_clinical_report(normalized_result: dict, patient: dict | None = None):
         "interaction_report": interaction_report,
         "duplicate_therapy_report": duplicate_therapy_report,
         "allergy_report": allergy_report,
+        "contraindication_report": contraindication_report,
         "combination_report": combination_report,
+        "pill_burden_report": pill_burden_report,
+        "optimization_report": optimization_report,
     }

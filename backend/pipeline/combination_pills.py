@@ -1,6 +1,9 @@
 """
 Combination Pill Suggestions
-Identifies separate medications that could be replaced by a single combination product.
+
+Identifies separate medications that could be replaced by a single combination
+product, then resolves known brand/combination names in RxNorm so downstream
+cost and reporting layers can reference concrete product concepts.
 """
 
 COMBINATION_OPPORTUNITIES = [
@@ -106,6 +109,68 @@ def _meds_for_ingredient(medications: list[dict], ingredient: str) -> list[str]:
     return sorted(set(matches))
 
 
+def _combination_search_names(combo: dict) -> list[str]:
+    """
+    Build the RxNorm query list for a combination opportunity.
+
+    Order matters: try marketed brand names first, then common RxNorm
+    multi-ingredient string patterns.
+    """
+    ingredients = combo["ingredients"]
+    names = list(combo.get("example_products", []))
+
+    # RxNorm often indexes combo products with slash or "and" separators.
+    names.append(" / ".join(ingredients))
+    names.append(" and ".join(ingredients))
+
+    titled = " ".join(word.capitalize() for word in ingredients[0].split())
+    if len(ingredients) == 2:
+        names.append(
+            f"{ingredients[0].capitalize()} and {ingredients[1].capitalize()}"
+        )
+
+    # Preserve order while deduplicating case-insensitively.
+    seen = set()
+    unique = []
+    for name in names:
+        key = name.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(name)
+
+    return unique
+
+
+def _lookup_combination_rxnorm(combo: dict) -> list[dict]:
+    """Resolve combination product names to RxNorm concepts."""
+    from backend.pipeline.normalize import lookup_drug_names
+
+    matches = []
+    seen_rxcui = set()
+
+    for result in lookup_drug_names(_combination_search_names(combo)):
+        if result.get("status") != "found":
+            continue
+
+        rxcui = result.get("rxcui")
+        if rxcui in seen_rxcui:
+            continue
+        seen_rxcui.add(rxcui)
+
+        matches.append({
+            "query_name": result.get("raw_name"),
+            "rxcui": rxcui,
+            "name": result.get("generic_name"),
+            "term_type": result.get("term_type"),
+            "ingredients": result.get("related", {}).get("IN", []),
+            "brand_names": result.get("related", {}).get("BN", [])[:3],
+            "clinical_forms": result.get("related", {}).get("SCD", [])[:3],
+        })
+
+    return matches
+
+
 def suggest_combination_pills(medications: list[dict]) -> dict:
     patient_ingredients = _ingredient_set(medications)
     suggestions = []
@@ -121,12 +186,16 @@ def suggest_combination_pills(medications: list[dict]) -> dict:
             for ingredient in combo["ingredients"]
         }
 
+        rxnorm_matches = _lookup_combination_rxnorm(combo)
+
         suggestions.append({
             "ingredients": combo["ingredients"],
             "separate_medications": separate_meds,
             "example_products": combo["example_products"],
             "benefit": combo["benefit"],
             "pill_burden_reduction": len(combo["ingredients"]) - 1,
+            "rxnorm_matches": rxnorm_matches,
+            "rxnorm_match_count": len(rxnorm_matches),
             "recommendation": (
                 "Patient is taking separate medications that map to a common "
                 f"combination product ({', '.join(combo['example_products'])}). "

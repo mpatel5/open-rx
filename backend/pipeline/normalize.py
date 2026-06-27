@@ -61,6 +61,27 @@ def normalize_medications(drug_names: list[str]) -> dict:
     }
 
 
+def lookup_drug_names(names: list[str]) -> list[dict]:
+    """
+    Look up additional drug or combination product names in RxNorm.
+
+    Used for combination-pill brand resolution without affecting the
+    primary medication list deduplication logic in normalize_medications().
+    """
+    results = []
+
+    for name in names:
+        name = name.strip()
+        if not name:
+            continue
+
+        print(f"  [combo RxNorm] Looking up: {name}")
+        results.append(_lookup_single_drug(name))
+        time.sleep(REQUEST_DELAY_SECONDS)
+
+    return results
+
+
 BAD_CANDIDATES = {
     "capsul", "capsule", "capsules", "tablet", "tablets", "tabler",
     "inhaler", "inhale", "mouth", "oral", "nasal spray", "spray",
