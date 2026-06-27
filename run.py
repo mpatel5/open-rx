@@ -1,9 +1,10 @@
 """
 OpenRx — Quick Runner
-Run this from the terminal to test the full pipeline on any PDF or image.
+Run this from the terminal to test the full pipeline on any PDF, image, or text file.
 
 Usage:
     python run.py path/to/your/file.pdf
+    python run.py path/to/medication_list.txt
     python run.py path/to/pill_image.jpg
 
 Output:
@@ -11,46 +12,68 @@ Output:
     Also saves it as output.json in the same folder.
 """
 
-import sys
 import json
-from backend.pipeline.input import extract_medications_from_file
-from backend.pipeline.normalize import normalize_medications
+import sys
+
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
 from backend.pipeline.clinical import build_clinical_report
 from backend.pipeline.cost import build_cost_report
+from backend.pipeline.input import process_input
+from backend.pipeline.normalize import normalize_medications
+
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python run.py <path_to_pdf_or_image>")
-        print("Example: python run.py patient_meds.pdf")
+        print("Usage: python run.py <path_to_pdf_txt_or_image>")
+        print("Example: python run.py Test/test_polypharmacy.txt")
         sys.exit(1)
 
     file_path = sys.argv[1]
 
-    # ── Step 1: Extract medication names from file ──────────────────────────
-    print(f"\n[1/2] Reading file: {file_path}")
+    print(f"\n[1/3] Reading file: {file_path}")
     try:
-        medication_names = extract_medications_from_file(file_path)
+        input_result = process_input(file_path)
     except (FileNotFoundError, ValueError) as e:
         print(f"Error: {e}")
         sys.exit(1)
 
-    if not medication_names:
+    medications = input_result.get("medications", [])
+    patient = input_result.get("patient", {})
+
+    if not medications:
         print("No medications found in the file.")
         print("Tip: Make sure the file contains lines like 'Metformin 500mg' or 'Lisinopril 10 mg'")
         sys.exit(0)
 
-    print(f"  Found {len(medication_names)} medication(s): {medication_names}")
+    print(f"  Extraction method: {input_result.get('extraction_method')}")
+    print(f"  Found {len(medications)} medication candidate(s): {medications}")
+    if patient.get("name") or patient.get("age") or patient.get("conditions"):
+        print(f"  Patient context: name={patient.get('name')}, age={patient.get('age')}, "
+              f"conditions={len(patient.get('conditions', []))}, "
+              f"allergies={len(patient.get('allergies', []))}")
 
-    # ── Step 2: Look up each medication in RxNorm ───────────────────────────
-    print(f"\n[2/2] Looking up in RxNorm API...")
-    result = normalize_medications(medication_names)
-    clinical_report = build_clinical_report(result)
+    print("\n[2/3] Looking up in RxNorm API...")
+    result = normalize_medications(medications)
+    result["patient"] = patient
+    result["input_metadata"] = {
+        "extraction_method": input_result.get("extraction_method"),
+        "raw_text_length": input_result.get("raw_text_length"),
+    }
+
+    print("\n[3/3] Building clinical and cost reports...")
+    clinical_report = build_clinical_report(result, patient=patient)
     cost_report = build_cost_report(result)
+
     result["clinical_report"] = clinical_report["clinical_report"]
     result["interaction_report"] = clinical_report["interaction_report"]
+    result["duplicate_therapy_report"] = clinical_report["duplicate_therapy_report"]
+    result["allergy_report"] = clinical_report["allergy_report"]
+    result["combination_report"] = clinical_report["combination_report"]
     result["cost_report"] = cost_report
 
-    # ── Output ───────────────────────────────────────────────────────────────
     print("\n" + "─" * 60)
     print("RESULT JSON:")
     print("─" * 60)

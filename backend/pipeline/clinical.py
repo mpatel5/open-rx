@@ -1,5 +1,8 @@
 from backend.apis.dailymed import search_dailymed
 from backend.apis.openfda import summarize_reaction_frequency
+from backend.pipeline.allergy_conflicts import check_allergy_conflicts
+from backend.pipeline.combination_pills import suggest_combination_pills
+from backend.pipeline.duplicate_therapy import check_duplicate_therapy
 from backend.pipeline.interactions import check_interactions
 
 
@@ -8,14 +11,21 @@ STATUS_NOT_FOUND = "not_found"
 STATUS_ERROR = "error"
 
 
-def build_clinical_report(normalized_result: dict):
+def build_clinical_report(normalized_result: dict, patient: dict | None = None):
+    patient = patient or {}
+    medications = normalized_result.get("medications", [])
+
+    interaction_report = check_interactions(medications)
+    duplicate_therapy_report = check_duplicate_therapy(medications)
+    allergy_report = check_allergy_conflicts(
+        medications,
+        patient.get("allergies", []),
+    )
+    combination_report = suggest_combination_pills(medications)
+
     report = []
 
-    interaction_report = check_interactions(
-        normalized_result.get("medications", [])
-    )
-
-    for med in normalized_result.get("medications", []):
+    for med in medications:
         drug_name = med.get("generic_name") or med.get("raw_name")
 
         try:
@@ -72,4 +82,7 @@ def build_clinical_report(normalized_result: dict):
     return {
         "clinical_report": report,
         "interaction_report": interaction_report,
+        "duplicate_therapy_report": duplicate_therapy_report,
+        "allergy_report": allergy_report,
+        "combination_report": combination_report,
     }

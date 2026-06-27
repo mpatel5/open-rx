@@ -29,20 +29,58 @@ def normalize_medications(drug_names: list[str]) -> dict:
         # Returns full structured JSON with rxcui, generic name, drug class, etc.
     """
     medications = []
+    seen_ingredients = set()
 
     for name in drug_names:
+        name = name.strip()
+        if not name or _should_skip_candidate(name):
+            continue
+
         print(f"  Looking up: {name}")
         result = _lookup_single_drug(name)
+
+        if result["status"] != "found":
+            medications.append(result)
+            time.sleep(REQUEST_DELAY_SECONDS)
+            continue
+
+        ingredient_key = _ingredient_dedupe_key(result)
+        if ingredient_key in seen_ingredients:
+            continue
+
+        seen_ingredients.add(ingredient_key)
         medications.append(result)
-        time.sleep(REQUEST_DELAY_SECONDS)  # avoid hammering the free API
+        time.sleep(REQUEST_DELAY_SECONDS)
 
     found_count = sum(1 for m in medications if m["status"] == "found")
 
     return {
         "total_found": found_count,
         "total_not_found": len(medications) - found_count,
-        "medications": medications
+        "medications": medications,
     }
+
+
+BAD_CANDIDATES = {
+    "capsul", "capsule", "capsules", "tablet", "tablets", "tabler",
+    "inhaler", "inhale", "mouth", "oral", "nasal spray", "spray",
+    "nasal", "allergy", "symptoms", "breakfast", "bedtime",
+    "stomach", "empty stomach", "meals", "wheezing", "puffs",
+    "nostril", "before", "needed", "daily", "morning", "evening",
+}
+
+
+def _should_skip_candidate(name: str) -> bool:
+    return name.strip().lower() in BAD_CANDIDATES
+
+
+def _ingredient_dedupe_key(med: dict) -> str:
+    related = med.get("related", {})
+    ingredients = related.get("IN", [])
+    if ingredients:
+        return ingredients[0].strip().lower()
+    generic = (med.get("generic_name") or med.get("raw_name") or "").strip().lower()
+    return generic or str(med.get("rxcui"))
 
 
 # ─── RxNorm API Calls ─────────────────────────────────────────────────────────
