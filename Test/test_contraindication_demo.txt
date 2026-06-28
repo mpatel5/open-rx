@@ -1,0 +1,54 @@
+OPENRX SAFETY CATALOG DEMO — Contraindications and sulfonamide checks
+
+Patient: Jordan Lee
+DOB: 03/12/1993
+Age: 32
+Sex: female
+Pregnant: yes
+
+Labs
+Creatinine: 2.1
+eGFR: 28
+Potassium: 4.2
+
+Medical History
+- Type 2 diabetes mellitus
+- Hypertension
+- Anuria
+
+Current Medications
+
+1. Metformin 1000 mg tablet
+   Take 1 tablet by mouth twice daily
+
+2. Lisinopril 10 mg tablet
+   Take 1 tablet by mouth daily
+
+3. Hydrochlorothiazide 25 mg tablet
+   Take 1 tablet by mouth daily
+
+4. Cephalexin 500 mg capsule
+   Take 1 capsule by mouth three times daily
+
+5. Sulfamethoxazole 800 mg / Trimethoprim 160 mg tablet
+   Take 1 tablet by mouth twice daily
+
+Allergies
+- Penicillin (anaphylaxis)
+- Sulfonamide (rash)
+
+Last Updated
+06/27/2026
+
+Demo coverage:
+- Contraindication catalog: metformin + eGFR 28, lisinopril + pregnancy, HCTZ + anuria
+- Sulfonamide allergy: sulfamethoxazole conflict, HCTZ caution (not contraindication)
+- Penicillin allergy: cephalexin conflict
+
+Run:
+  PYTHONPATH=. python run.py Test/test_contraindication_demo.txt
+
+Expected curated contraindications (3+):
+  metformin — severe_renal_impairment
+  lisinopril — pregnancy
+  hydrochlorothiazide — anuria

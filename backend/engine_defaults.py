@@ -1,9 +1,17 @@
 """
-Built-in evaluation constants for formulas and scoring thresholds.
+OpenRx Module: Engine Defaults
 
-Published coefficients (CKD-EPI, ASCVD, CHA2DS2-VASc, etc.) and engine tuning
-values live here — not in JSON catalogs. Clinical override routing and society
-guidelines require sync APIs (CPIC, DailyMed) instead.
+HARDCODED
+----------
+• CALCULATORS coefficients (CKD-EPI, Cockcroft-Gault, ASCVD, CHA2DS2-VASc, HAS-BLED)
+• Calculator scaffolds (Wells, MELD, Child-Pugh, NIHSS — gates only, no scoring yet)
+• HEURISTICS (hepatic severity, pill-burden thresholds, pediatric cutoff, Payne calcium)
+• RXCLASS_KEYWORDS (antihypertensive, anticoagulant, bleeding-med, PRN analgesic filters)
+• Diabetes condition keywords
+
+DYNAMIC
+-------
+• Patient labs, demographics, conditions consumed at runtime by calculators.py
 """
 
 CALCULATORS: dict[str, dict] = {
@@ -144,6 +152,55 @@ CALCULATORS: dict[str, dict] = {
             {"id": "bleeding_meds", "points": 1, "rxclass_groups": ["has_bled_bleeding_meds"]},
             {"id": "alcohol_or_smoking_proxy", "points": 1, "also_alcohol": True},
         ],
+    },
+    "wells_pe": {
+        "title": "Wells criteria for pulmonary embolism",
+        "reference_url": "https://www.mdcalc.com/calc/70/wells-criteria-pulmonary-embolism",
+        "source": "Wells PE criteria",
+        "requires_condition_keywords": [
+            "pulmonary embolism", "pe ", " pe", "dvt", "deep vein thrombosis",
+            "venous thromboembolism", "vte", "suspected pe",
+        ],
+        "required_inputs": ["clinical_probability_items"],
+    },
+    "wells_dvt": {
+        "title": "Wells criteria for DVT",
+        "reference_url": "https://www.mdcalc.com/calc/60/wells-criteria-dvt",
+        "source": "Wells DVT criteria",
+        "requires_condition_keywords": [
+            "deep vein thrombosis", "dvt", "leg swelling", "venous thromboembolism", "vte",
+        ],
+        "required_inputs": ["clinical_probability_items"],
+    },
+    "meld_na": {
+        "title": "MELD-Na score",
+        "reference_url": "https://www.mdcalc.com/calc/535/meld-score-model-end-stage-liver-disease",
+        "source": "MELD-Na (UNOS)",
+        "requires_condition_keywords": [
+            "cirrhosis", "liver failure", "hepatic failure", "portal hypertension",
+            "ascites", "variceal bleed", "esld", "end stage liver disease",
+        ],
+        "required_inputs": ["bilirubin", "inr", "creatinine", "sodium"],
+    },
+    "child_pugh": {
+        "title": "Child-Pugh score",
+        "reference_url": "https://www.mdcalc.com/calc/340/child-pugh-score-cirrhosis-mortality",
+        "source": "Child-Pugh classification",
+        "requires_condition_keywords": [
+            "cirrhosis", "liver failure", "hepatic failure", "portal hypertension",
+            "ascites", "variceal bleed", "esld", "end stage liver disease",
+        ],
+        "required_inputs": ["bilirubin", "albumin", "inr", "ascites_grade", "encephalopathy_grade"],
+    },
+    "nih_stroke_scale": {
+        "title": "NIH Stroke Scale (NIHSS)",
+        "reference_url": "https://www.mdcalc.com/calc/715/nih-stroke-scale-score-nihss",
+        "source": "NIH Stroke Scale",
+        "requires_condition_keywords": [
+            "stroke", "cva", "cerebrovascular accident", "acute ischemic stroke",
+            "intracerebral hemorrhage", "tia", "transient ischemic attack",
+        ],
+        "required_inputs": ["neurologic_exam_items"],
     },
 }
 

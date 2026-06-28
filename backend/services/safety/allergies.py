@@ -1,9 +1,20 @@
 """
-Allergy conflict detection — label- and guideline-referenced (no hardcoded drug lists).
+OpenRx Module: Allergies
 
-  1. RxNorm resolution of stated allergy → ingredients + drug classes
-  2. Direct ingredient / RxClass overlap with active medications
-  3. FDA DailyMed SPL + openFDA hypersensitivity / contraindication scanning
+HARDCODED
+----------
+• CROSS_SENSITIVITY_PHRASES and recommendation prose templates
+• Sulfonamide severity / confidence heuristics
+
+CURATED
+-------
+• data/reference/catalogs/sulfonamide_allergy.json (antimicrobial vs non-antimicrobial)
+
+DYNAMIC
+-------
+• RxNorm allergy → ingredient and drug-class resolution
+• DailyMed / openFDA hypersensitivity and contraindication label scan
+• No general penicillin/cephalosporin cross-reactivity list — uses RxNorm + labels
 """
 
 import re
@@ -647,7 +658,7 @@ def check_allergy_conflicts(
                     "recommendation": (
                         f"Patient reports '{profile['original']}'. "
                         f"RxNorm {match_type} match on '{matched_value}'"
-                        + (f"; label: {label_hit['evidence'][:100]}" if label_hit else " — review FDA label.")
+                        + (f"; label: {label_hit['evidence']}" if label_hit else " — review FDA label.")
                     ),
                 })
             else:

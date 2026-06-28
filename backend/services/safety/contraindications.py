@@ -1,17 +1,31 @@
 """
-Contraindication screening — FDA DailyMed label + patient context + curated rules.
+OpenRx Module: Contraindications
 
-MVP approach (no society guideline database):
-  1. Parse Contraindications / boxed-warning sections from prefetched DailyMed labels
-  2. Match contraindication sentences against active patient triggers
-     (pregnancy, labs, conditions, documented allergies)
-  3. Apply a small curated critical-rule JSON for high-yield pairs
+HARDCODED
+----------
+• Trigger evaluation and label sentence matching heuristics
+• CONTRAINDICATION_MARKERS and label keyword lists
+
+CURATED
+-------
+• data/reference/contraindications/critical_contraindication_rules.json
+
+DYNAMIC
+-------
+• DailyMed / openFDA contraindication and boxed-warning sections
+• Patient pregnancy, labs, conditions, documented allergies
+• RxNorm ingredient and drug-class resolution
+
+NOT ENABLED
+-----------
+• Guideline-derived contraindications (society bundles not loaded)
 """
 
 from __future__ import annotations
 
 import re
 
+from backend.services.reports.clinical_text import truncate_excerpt
 from backend.reference_db import load_contraindication_critical_catalog
 from backend.services.safety.allergies import (
     _build_allergy_profile,
@@ -67,6 +81,13 @@ def _trigger_recommendation(catalog: dict, trigger_id: str) -> str:
     if trigger.get("recommendation"):
         return str(trigger["recommendation"])
     return f"Avoid use when {trigger_id.replace('_', ' ')} is present."
+
+
+def _trigger_display(catalog: dict, trigger_id: str) -> str:
+    trigger = _trigger_definitions(catalog).get(trigger_id) or {}
+    if trigger.get("description"):
+        return str(trigger["description"])
+    return trigger_id.replace("_", " ").title()
 
 
 def load_contraindication_rules() -> list[dict]:
@@ -128,11 +149,19 @@ def _sentence_matches_trigger(sentence: str, trigger_id: str, catalog: dict) -> 
     return any(keyword in lower for keyword in keywords)
 
 
-def _summarize_sentence(sentence: str, limit: int = 220) -> str:
-    cleaned = re.sub(r"\s+", " ", sentence.strip())
-    if len(cleaned) <= limit:
-        return cleaned
-    return cleaned[: limit - 3].rstrip() + "..."
+def _clean_label_sentence(sentence: str) -> str:
+    cleaned = re.sub(
+        r"^(CONTRAINDICATIONS|WARNINGS|BOXED WARNING|PRECAUTIONS|DRUG INTERACTIONS)\s*",
+        "",
+        sentence.strip(),
+        flags=re.IGNORECASE,
+    )
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _summarize_sentence(sentence: str, limit: int = 250) -> str:
+    """Short excerpt for internal storage — clinician JSON uses excerpt_display."""
+    return truncate_excerpt(sentence, max_length=limit)
 
 
 def _recommendation_for_trigger(
@@ -141,10 +170,111 @@ def _recommendation_for_trigger(
     sentence: str | None = None,
 ) -> str:
     if sentence and _is_contraindication_sentence(sentence):
-        summary = _summarize_sentence(sentence, 180)
-        if len(summary) >= 20:
-            return summary
+        cleaned = _clean_label_sentence(sentence)
+        if len(cleaned) >= 20:
+            return cleaned
     return _trigger_recommendation(catalog, trigger_id)
+
+
+def _evidence_source_label(source: str, match_type: str) -> str:
+    if match_type == "curated_rule":
+        return "Curated safety rule"
+    if match_type == "label_hypersensitivity":
+        return "FDA label (hypersensitivity)"
+    if "DailyMed" in source or match_type == "label_contraindication":
+        return "FDA label"
+    return source
+
+
+def _merge_contraindication_findings(
+    findings: list[dict],
+    catalog: dict,
+) -> list[dict]:
+    """Merge duplicate med+condition rows from label and curated sources."""
+    severity_rank = {"high": 3, "moderate": 2, "low": 1}
+    grouped: dict[tuple[str, str], dict] = {}
+
+    for entry in findings:
+        medication = entry.get("medication") or ""
+        condition = entry.get("matched_condition") or ""
+        key = (_normalize(medication), condition)
+        match_type = entry.get("match_type") or "unknown"
+
+        if key not in grouped:
+            default_summary = _trigger_recommendation(catalog, condition)
+            if condition not in (_trigger_definitions(catalog) or {}):
+                default_summary = entry.get("recommendation") or default_summary
+            grouped[key] = {
+                "medication": medication,
+                "raw_name": entry.get("raw_name"),
+                "rxcui": entry.get("rxcui"),
+                "matched_condition": condition,
+                "trigger_display": _trigger_display(catalog, condition),
+                "severity": entry.get("severity", "high"),
+                "summary": entry.get("recommendation") or default_summary,
+                "recommendation": entry.get("recommendation") or default_summary,
+                "confidence": "high",
+                "evidence": [],
+                "raw_excerpts": [],
+            }
+
+        merged = grouped[key]
+        entry_severity = entry.get("severity", "high")
+        if severity_rank.get(entry_severity, 0) > severity_rank.get(merged.get("severity", "high"), 0):
+            merged["severity"] = entry_severity
+
+        if entry.get("recommendation"):
+            if match_type == "curated_rule":
+                merged["summary"] = entry["recommendation"]
+                merged["recommendation"] = entry["recommendation"]
+            elif match_type == "label_contraindication" and not any(
+                item.get("type") == "curated_rule" for item in merged["evidence"]
+            ):
+                merged["summary"] = entry["recommendation"]
+                merged["recommendation"] = entry["recommendation"]
+
+        evidence_item = {
+            "source": _evidence_source_label(entry.get("source", ""), match_type),
+            "type": match_type,
+        }
+        if entry.get("rule_id"):
+            evidence_item["rule_id"] = entry["rule_id"]
+        if entry.get("reference_url"):
+            evidence_item["reference_url"] = entry["reference_url"]
+        if entry.get("section"):
+            evidence_item["section"] = entry["section"]
+
+        evidence_key = (
+            evidence_item.get("source"),
+            evidence_item.get("type"),
+            evidence_item.get("rule_id"),
+            evidence_item.get("section"),
+        )
+        if evidence_key not in {
+            (
+                item.get("source"),
+                item.get("type"),
+                item.get("rule_id"),
+                item.get("section"),
+            )
+            for item in merged["evidence"]
+        }:
+            merged["evidence"].append(evidence_item)
+
+        if entry.get("label_excerpt"):
+            excerpt = entry["label_excerpt"]
+            if excerpt not in merged["raw_excerpts"]:
+                merged["raw_excerpts"].append(excerpt)
+
+    merged_findings = list(grouped.values())
+    merged_findings.sort(
+        key=lambda item: (
+            severity_rank.get(item.get("severity"), 0),
+            item.get("medication") or "",
+        ),
+        reverse=True,
+    )
+    return merged_findings
 
 
 def _append_finding(
@@ -394,13 +524,7 @@ def check_contraindications(
         for entry in _evaluate_curated_rules(med, active_triggers, catalog):
             _append_finding(findings, seen, entry)
 
-    findings.sort(
-        key=lambda item: (
-            {"high": 3, "moderate": 2, "low": 1}.get(item.get("severity"), 0),
-            item.get("medication") or "",
-        ),
-        reverse=True,
-    )
+    findings = _merge_contraindication_findings(findings, catalog)
 
     return {
         "contraindication_count": len(findings),

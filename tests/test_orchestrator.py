@@ -40,13 +40,16 @@ def test_run_pipeline_merges_reports(
         "duplicate_therapy_report": {"duplicates": []},
         "allergy_report": {"conflicts": []},
         "contraindication_report": {"issues": []},
-        "guideline_report": {"findings": []},
-        "renal_dose_report": [],
+        "guideline_report": {"status": "not_enabled", "findings": []},
+        "safety_issue_report": {"issues": []},
+        "medication_safety_report": {"medications": []},
+        "clinical_evidence_detail": [],
         "dose_adjustment_report": {},
         "formulary_report": {},
         "combination_report": {},
         "pill_burden_report": {},
         "optimization_report": {},
+        "executive_summary": {"immediate_action_refs": []},
     }
 
     result = run_pipeline(
@@ -63,6 +66,7 @@ def test_run_pipeline_merges_reports(
     assert result["cost_report"]["total_monthly"] == 10
     assert result["interaction_report"] == {"interactions": []}
     assert result["clinical_report"] == [{"status": "success"}]
+    assert "medication_safety_summary" not in result
 
 
 @patch("backend.pipeline.orchestrator.reset_request_evidence")

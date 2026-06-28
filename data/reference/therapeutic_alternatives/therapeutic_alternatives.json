@@ -1,0 +1,119 @@
+{
+  "catalog_version": 1,
+  "documentation": "CURATED — static JSON maintained in-repo. Editable swap rules; not from a live guidelines API. See OpenRx Module: Therapeutic Alternatives.",
+  "title": "Curated therapeutic alternatives",
+  "source_type": "static",
+  "summary": "High-yield medication swaps for contraindications, renal limits, and allergy conflicts. Not a substitute for full society guideline optimization.",
+  "rules": [
+    {
+      "rule_id": "ace_inhibitor_pregnancy",
+      "finding_types": ["pregnancy"],
+      "ingredient_keywords": [
+        "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
+        "fosinopril", "quinapril", "trandolapril", "perindopril", "moexipril"
+      ],
+      "rxclass_keywords": ["ace inhibitor"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion_template": "Consider labetalol instead of {medication} during pregnancy.",
+          "context": "pregnancy"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion_template": "Consider nifedipine instead of {medication} during pregnancy if labetalol is not suitable.",
+          "context": "pregnancy"
+        }
+      ]
+    },
+    {
+      "rule_id": "arb_pregnancy",
+      "finding_types": ["pregnancy"],
+      "ingredient_keywords": [
+        "losartan", "valsartan", "irbesartan", "candesartan", "olmesartan",
+        "telmisartan", "azilsartan", "eprosartan"
+      ],
+      "rxclass_keywords": ["angiotensin ii receptor antagonist", "angiotensin receptor blocker"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion_template": "Consider labetalol instead of {medication} during pregnancy.",
+          "context": "pregnancy"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion_template": "Consider nifedipine instead of {medication} during pregnancy if labetalol is not suitable.",
+          "context": "pregnancy"
+        }
+      ]
+    },
+    {
+      "rule_id": "metformin_severe_renal",
+      "finding_types": ["renal_impairment"],
+      "ingredient_keywords": ["metformin"],
+      "requires_egfr_lt": 30,
+      "alternatives": [
+        {
+          "alternative": "insulin",
+          "suggestion_template": "Consider insulin instead of {medication} while eGFR is below 30 (current eGFR {egfr}).",
+          "context": "severe_renal_impairment"
+        }
+      ]
+    },
+    {
+      "rule_id": "tmp_smx_sulfa_allergy",
+      "finding_types": ["allergy_conflict"],
+      "ingredient_keywords": ["sulfamethoxazole", "trimethoprim"],
+      "allergy_keywords": ["sulfonamide", "sulfa"],
+      "alternatives": [
+        {
+          "alternative": "nitrofurantoin",
+          "suggestion": "Consider nitrofurantoin instead of TMP-SMX for uncomplicated UTI if clinically appropriate.",
+          "caution": "Avoid nitrofurantoin if eGFR is below 30 or near term in pregnancy.",
+          "context": "sulfonamide_allergy"
+        },
+        {
+          "alternative": "fosfomycin",
+          "suggestion": "Consider fosfomycin instead of TMP-SMX for uncomplicated cystitis if clinically appropriate.",
+          "context": "sulfonamide_allergy"
+        }
+      ]
+    },
+    {
+      "rule_id": "thiazide_anuria",
+      "finding_types": ["anuria"],
+      "ingredient_keywords": [
+        "hydrochlorothiazide", "chlorthalidone", "metolazone", "indapamide"
+      ],
+      "rxclass_keywords": ["thiazide diuretic"],
+      "alternatives": [
+        {
+          "alternative": "furosemide",
+          "suggestion_template": "Consider a loop diuretic (e.g., furosemide) instead of {medication} in anuria if diuresis is still required.",
+          "context": "anuria"
+        }
+      ]
+    },
+    {
+      "rule_id": "tmp_smx_severe_renal",
+      "finding_types": ["renal_impairment"],
+      "ingredient_keywords": ["sulfamethoxazole", "trimethoprim"],
+      "requires_egfr_lt": 30,
+      "alternatives": [
+        {
+          "alternative": "nitrofurantoin",
+          "suggestion_template": "Consider nitrofurantoin instead of TMP-SMX for uncomplicated UTI if clinically appropriate (current eGFR {egfr}).",
+          "caution": "Avoid nitrofurantoin if eGFR is below 30.",
+          "context": "severe_renal_impairment"
+        },
+        {
+          "alternative": "alternative antibiotic",
+          "suggestion_template": "Review culture-directed antibiotic choice instead of {medication} when eGFR is below 30 (current eGFR {egfr}).",
+          "context": "severe_renal_impairment"
+        }
+      ]
+    }
+  ]
+}

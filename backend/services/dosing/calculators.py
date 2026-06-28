@@ -1,8 +1,18 @@
 """
-Clinical risk calculators (MDCalc-aligned formulas, implemented locally).
+OpenRx Module: Risk Calculators
 
-CHA2DS2-VASc, HAS-BLED, ASCVD 10-year risk, CKD-EPI eGFR (2021), and
-Cockcroft-Gault creatinine clearance.
+HARDCODED
+----------
+• Coefficients and components in backend/engine_defaults.py (CALCULATORS)
+• Condition keyword gates for Wells / MELD / Child-Pugh / NIHSS scaffolds
+
+DYNAMIC
+-------
+• Patient labs, demographics, conditions, and medication list at runtime
+
+NOT ENABLED
+-----------
+• Wells, MELD, Child-Pugh, NIHSS scoring (scaffolds only — missing structured inputs)
 """
 
 import math
@@ -247,11 +257,17 @@ def calculate_ascvd_risk(patient: dict, medications: list[dict]) -> dict | None:
     sbp = vitals.get("systolic_bp_mmhg")
 
     if age is None or not sex:
+        missing = []
+        if age is None:
+            missing.append("age")
+        if not sex:
+            missing.append("sex")
         return {
             "calculator": cfg.get("title", "ASCVD 10-year risk"),
             "ten_year_risk_percent": None,
-            "note": "Requires age and sex.",
+            "missing_inputs": missing,
             "reference_url": cfg.get("reference_url"),
+            "note": f"Cannot calculate ASCVD risk without: {', '.join(missing)}.",
         }
 
     missing = []
@@ -394,8 +410,9 @@ def calculate_cha2ds2_vasc(patient: dict) -> dict | None:
             "score": None,
             "risk_category": "unknown",
             "components": {},
+            "missing_inputs": ["age"],
             "reference_url": cfg.get("reference_url"),
-            "note": "Age not documented; CHA2DS2-VASc cannot be calculated.",
+            "note": "Cannot calculate CHA2DS2-VASc without: age.",
         }
 
     score, components = _score_calculator_components(cfg.get("components") or [], patient, [])
@@ -445,6 +462,101 @@ def calculate_has_bled(patient: dict, medications: list[dict]) -> dict | None:
     }
 
 
+def _scaffold_calculator(
+    calculator_id: str,
+    patient: dict,
+    *,
+    input_labels: dict[str, str] | None = None,
+) -> dict | None:
+    cfg = get_calculator(calculator_id)
+    if not cfg:
+        return None
+    if not _has_condition(cfg.get("requires_condition_keywords") or [], patient):
+        return None
+
+    labs = patient.get("labs") or {}
+    missing: list[str] = []
+    for key in cfg.get("required_inputs") or []:
+        label = (input_labels or {}).get(key) or key.replace("_", " ").title()
+        if key in {"bilirubin", "albumin", "inr", "sodium", "creatinine"}:
+            lab_key = {
+                "bilirubin": "bilirubin",
+                "albumin": "albumin",
+                "inr": "inr",
+                "sodium": "sodium",
+                "creatinine": "creatinine",
+            }.get(key, key)
+            if labs.get(lab_key) is None:
+                missing.append(label)
+        else:
+            missing.append(label)
+
+    return {
+        "calculator": cfg.get("title", calculator_id),
+        "score": None,
+        "missing_inputs": missing,
+        "reference_url": cfg.get("reference_url"),
+        "source": cfg.get("source"),
+        "note": (
+            f"Cannot calculate {cfg.get('title', calculator_id)} — "
+            f"missing: {', '.join(missing)}."
+            if missing
+            else f"{cfg.get('title', calculator_id)} requires structured exam inputs."
+        ),
+    }
+
+
+def calculate_wells_pe(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "wells_pe",
+        patient,
+        input_labels={"clinical_probability_items": "Wells clinical criteria"},
+    )
+
+
+def calculate_wells_dvt(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "wells_dvt",
+        patient,
+        input_labels={"clinical_probability_items": "Wells clinical criteria"},
+    )
+
+
+def calculate_meld_na(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "meld_na",
+        patient,
+        input_labels={
+            "bilirubin": "Total bilirubin",
+            "inr": "INR",
+            "creatinine": "Serum creatinine",
+            "sodium": "Serum sodium",
+        },
+    )
+
+
+def calculate_child_pugh(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "child_pugh",
+        patient,
+        input_labels={
+            "bilirubin": "Total bilirubin",
+            "albumin": "Albumin",
+            "inr": "INR",
+            "ascites_grade": "Ascites grade",
+            "encephalopathy_grade": "Encephalopathy grade",
+        },
+    )
+
+
+def calculate_nih_stroke_scale(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "nih_stroke_scale",
+        patient,
+        input_labels={"neurologic_exam_items": "NIHSS neurologic exam items"},
+    )
+
+
 def run_risk_calculators(
     patient: dict,
     medications: list[dict],
@@ -457,10 +569,15 @@ def run_risk_calculators(
     ascvd = ascvd_result if ascvd_result is not None else calculate_ascvd_risk(patient, medications)
 
     return {
+        "ckd_epi_egfr": calculate_ckd_epi_egfr(patient),
+        "ascvd_ten_year": ascvd,
         "cha2ds2_vasc": calculate_cha2ds2_vasc(patient),
         "has_bled": calculate_has_bled(patient, medications),
-        "ascvd_ten_year": ascvd,
-        "ckd_epi_egfr": calculate_ckd_epi_egfr(patient),
+        "wells_pe": calculate_wells_pe(patient),
+        "wells_dvt": calculate_wells_dvt(patient),
+        "meld_na": calculate_meld_na(patient),
+        "child_pugh": calculate_child_pugh(patient),
+        "nih_stroke_scale": calculate_nih_stroke_scale(patient),
         "cockcroft_gault_crcl": calculate_cockcroft_gault_crcl(patient),
         "renal_labs_used": patient.get("labs"),
     }

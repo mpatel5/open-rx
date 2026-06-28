@@ -1,12 +1,15 @@
 """
-Clinical Report Builder
+OpenRx Module: Clinical Report Generator
 
-Orchestrates all deterministic safety layers after RxNorm normalization:
-  - DailyMed / openFDA per-drug evidence
-  - Drug-drug interactions
-  - Duplicate therapy, allergy conflicts, contraindication rules
-  - Combination pill opportunities (with RxNorm product lookup)
-  - Pill burden scoring and weighted optimization summary
+Orchestrates deterministic safety layers after RxNorm normalization.
+
+HARDCODED
+----------
+• Report assembly order and public-view shaping (finding_refs + findings_catalog)
+
+DYNAMIC
+-------
+• DailyMed / openFDA evidence, safety engines, Cost Plus, pill burden, optimization score
 """
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -22,6 +25,25 @@ from backend.services.optimization.alternatives import suggest_combination_pills
 from backend.services.optimization.guidelines import check_guideline_adherence
 from backend.services.optimization.guideline_optimizer import build_optimization_report
 from backend.services.optimization.pill_burden import score_pill_burden
+from backend.services.reports.public_view import (
+    public_clinical_entry,
+    public_dose_adjustment_report,
+    public_guideline_report,
+)
+from backend.services.reports.finding_catalog import (
+    build_findings_catalog,
+    build_ref_based_medication_report,
+    build_ref_based_safety_issue_report,
+    public_contraindication_report,
+    slim_dose_adjustment_with_refs,
+    slim_interaction_report,
+)
+from backend.services.reports.issue_registry import annotate_reports_with_issue_ids
+from backend.services.reports.safety_issues import (
+    build_medication_safety_report,
+    build_safety_issue_report,
+)
+from backend.services.reports.executive_summary import build_executive_summary
 from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
 
 
@@ -124,7 +146,9 @@ def build_clinical_report(
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
     )
-    guideline_report = check_guideline_adherence(medications, patient)
+    guideline_raw = check_guideline_adherence(medications, patient)
+    dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
+    guideline_report = public_guideline_report(guideline_raw)
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
     pill_burden_report = score_pill_burden(medications, combination_report)
@@ -135,15 +159,49 @@ def build_clinical_report(
         "allergy_report": allergy_report,
         "contraindication_report": contraindication_report,
         "combination_report": combination_report,
+        "dose_adjustment_report": dose_adjustment_report,
     }
+    medication_safety_report_full = build_medication_safety_report(
+        contraindication_report,
+        dose_adjustment_report,
+        allergy_report,
+        interaction_report,
+        medications=medications,
+        patient=patient,
+    )
+    annotate_reports_with_issue_ids(
+        medication_safety_report_full,
+        contraindication_report,
+        dose_adjustment_report,
+        interaction_report,
+    )
+    findings_catalog = build_findings_catalog(medication_safety_report_full)
+    medication_safety_report = build_ref_based_medication_report(medication_safety_report_full)
+    safety_issue_report = build_ref_based_safety_issue_report(findings_catalog)
+    contraindication_report = public_contraindication_report(
+        contraindication_report,
+        findings_catalog,
+    )
+    dose_adjustment_report = slim_dose_adjustment_with_refs(
+        public_dose_adjustment_report(dose_adjustment_report),
+        findings_catalog,
+    )
+    interaction_report = slim_interaction_report(interaction_report, findings_catalog)
     optimization_report = build_optimization_report(
         clinical_bundle,
         pill_burden_report,
         cost_report=cost_report,
     )
+    executive_summary = build_executive_summary(
+        findings_catalog=findings_catalog,
+        optimization_report=optimization_report,
+        pill_burden_report=pill_burden_report,
+        medications=medications,
+    )
 
     # ── Per-medication DailyMed + openFDA lookups (from prefetch cache) ───────
     report = []
+    evidence_detail = []
 
     for med in medications:
         drug_name = med.get("generic_name") or med.get("raw_name")
@@ -159,29 +217,28 @@ def build_clinical_report(
             alternatives = dailymed_result.get("alternative_matches", [])
 
             if label is None:
-                report.append({
-                    "raw_name": med.get("raw_name"),
-                    "generic_name": drug_name,
-                    "rxcui": med.get("rxcui"),
-                    "safety_source": "DailyMed",
-                    "status": STATUS_NOT_FOUND,
-                    "error": dailymed_result.get("error"),
-                })
+                public, _detail = public_clinical_entry(
+                    med,
+                    drug_name,
+                    None,
+                    [],
+                    status=STATUS_NOT_FOUND,
+                    error=dailymed_result.get("error"),
+                )
+                report.append(public)
                 continue
 
-            report.append({
-                "raw_name": med.get("raw_name"),
-                "generic_name": drug_name,
-                "rxcui": med.get("rxcui"),
-                "safety_source": "DailyMed",
-                "status": STATUS_SUCCESS,
-                "setid": label.get("setid"),
-                "title": label.get("title"),
-                "published_date": label.get("published_date"),
-                "match_score": label.get("match_score"),
-                "openfda_safety_summary": adverse_events,
-                "alternative_label_count": len(alternatives),
-                "alternative_labels": [
+            public, detail = public_clinical_entry(
+                med,
+                drug_name,
+                label,
+                adverse_events,
+                status=STATUS_SUCCESS,
+            )
+            report.append(public)
+            if detail:
+                detail["alternative_label_count"] = len(alternatives)
+                detail["alternative_labels"] = [
                     {
                         "setid": item.get("setid"),
                         "title": item.get("title"),
@@ -189,30 +246,35 @@ def build_clinical_report(
                         "match_score": item.get("match_score"),
                     }
                     for item in alternatives
-                ],
-            })
+                ]
+                evidence_detail.append(detail)
 
         except Exception as e:
-            report.append({
-                "raw_name": med.get("raw_name"),
-                "generic_name": drug_name,
-                "rxcui": med.get("rxcui"),
-                "safety_source": "DailyMed",
-                "status": STATUS_ERROR,
-                "error": str(e),
-            })
+            public, _detail = public_clinical_entry(
+                med,
+                drug_name,
+                None,
+                [],
+                status=STATUS_ERROR,
+                error=str(e),
+            )
+            report.append(public)
 
     return {
         "clinical_report": report,
+        "clinical_evidence_detail": evidence_detail,
+        "findings_catalog": findings_catalog,
         "interaction_report": interaction_report,
         "duplicate_therapy_report": duplicate_therapy_report,
         "allergy_report": allergy_report,
         "contraindication_report": contraindication_report,
+        "safety_issue_report": safety_issue_report,
+        "medication_safety_report": medication_safety_report,
         "guideline_report": guideline_report,
-        "renal_dose_report": guideline_report.get("renal_dose_adjustments"),
-        "dose_adjustment_report": guideline_report.get("dose_adjustment_report"),
+        "dose_adjustment_report": dose_adjustment_report,
         "formulary_report": formulary_report,
         "combination_report": combination_report,
         "pill_burden_report": pill_burden_report,
         "optimization_report": optimization_report,
+        "executive_summary": executive_summary,
     }

@@ -7,6 +7,7 @@ from backend.services.safety.allergies import check_allergy_conflicts
 from backend.services.safety.contraindications import (
     _active_patient_triggers,
     _is_contraindication_sentence,
+    _recommendation_for_trigger,
     check_contraindications,
 )
 
@@ -53,6 +54,54 @@ def test_contraindication_sentence_filters_negatives():
     )
 
 
+def test_label_recommendation_is_not_truncated_in_engine():
+    catalog = load_contraindication_critical_catalog()
+    sentence = (
+        "CONTRAINDICATIONS Sulfamethoxazole and trimethoprim is contraindicated in the "
+        "following situations: known hypersensitivity to trimethoprim or sulfonamides, "
+        "marked hepatic damage, and severe renal insufficiency when renal function status "
+        "cannot be monitored."
+    )
+    recommendation = _recommendation_for_trigger(
+        catalog, "severe_renal_impairment", sentence,
+    )
+    assert len(recommendation) > 180
+    assert recommendation.endswith("cannot be monitored.")
+    assert "CONTRAINDICATIONS" not in recommendation
+
+
+def test_merged_contraindication_includes_trigger_display():
+    catalog = load_contraindication_critical_catalog()
+    from backend.services.safety.contraindications import _merge_contraindication_findings
+
+    merged = _merge_contraindication_findings([{
+        "medication": "lisinopril",
+        "matched_condition": "pregnancy",
+        "severity": "high",
+        "recommendation": (
+            "Contraindicated during pregnancy. ACE inhibitors are associated with "
+            "fetal renal injury and fetal death. Recommend alternative antihypertensive."
+        ),
+        "match_type": "curated_rule",
+        "rule_id": "ace_pregnancy",
+    }], catalog)
+    assert merged[0]["trigger_display"] == "Pregnancy"
+
+
+def _finding_for_medication(result: dict, medication: str) -> dict:
+    hits = [item for item in result["contraindications"] if item["medication"] == medication]
+    assert len(hits) == 1, result["contraindications"]
+    return hits[0]
+
+
+def _evidence_types(item: dict) -> set[str]:
+    return {ev.get("type") for ev in item.get("evidence", [])}
+
+
+def _evidence_sources(item: dict) -> set[str]:
+    return {ev.get("source") for ev in item.get("evidence", [])}
+
+
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
 def test_pregnancy_lisinopril_label_match(mock_sections):
     mock_sections.return_value = LISINOPRIL_LABEL
@@ -66,17 +115,12 @@ def test_pregnancy_lisinopril_label_match(mock_sections):
     }]
     result = check_contraindications(meds, {"pregnant": True})
     assert result["contraindication_count"] >= 1
-    label_hits = [
-        item for item in result["contraindications"]
-        if item["source"] == "FDA DailyMed SPL"
-    ]
-    assert label_hits
-    hit = label_hits[0]
-    assert hit["medication"] == "lisinopril"
+    hit = _finding_for_medication(result, "lisinopril")
     assert hit["matched_condition"] == "pregnancy"
     assert hit["severity"] == "high"
-    assert hit["source"] == "FDA DailyMed SPL"
-    assert "pregnancy" in hit["recommendation"].lower()
+    assert "FDA label" in _evidence_sources(hit)
+    assert "summary" in hit
+    assert "pregnancy" in hit["summary"].lower()
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
@@ -91,12 +135,13 @@ def test_severe_renal_metformin_label_and_curated_rule(mock_sections):
     }]
     patient = {"labs": {"egfr": 25}}
     result = check_contraindications(meds, patient)
-    assert result["contraindication_count"] >= 1
-    conditions = {item["matched_condition"] for item in result["contraindications"]}
-    assert "severe_renal_impairment" in conditions
-    sources = {item["source"] for item in result["contraindications"]}
-    assert "FDA DailyMed SPL" in sources
-    assert "Critical contraindication catalog" in sources
+    assert result["contraindication_count"] == 1
+    hit = _finding_for_medication(result, "metformin")
+    assert hit["matched_condition"] == "severe_renal_impairment"
+    assert _evidence_types(hit) == {"curated_rule", "label_contraindication"}
+    assert "FDA label" in _evidence_sources(hit)
+    assert "Curated safety rule" in _evidence_sources(hit)
+    assert hit["raw_excerpts"]
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
@@ -129,7 +174,7 @@ def test_anuria_thiazide_curated_rule(mock_sections):
     assert result["contraindication_count"] == 1
     hit = result["contraindications"][0]
     assert hit["matched_condition"] == "anuria"
-    assert hit["match_type"] == "curated_rule"
+    assert "curated_rule" in _evidence_types(hit)
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
@@ -146,7 +191,7 @@ def test_hypersensitivity_contraindication_from_label(mock_sections):
     assert result["contraindication_count"] >= 1
     hit = result["contraindications"][0]
     assert hit["matched_condition"] == "Penicillin"
-    assert hit["match_type"] == "label_hypersensitivity"
+    assert "label_hypersensitivity" in _evidence_types(hit)
 
 
 def test_no_patient_context_skips_scan():
@@ -161,13 +206,10 @@ def test_no_patient_context_skips_scan():
 
 
 def _curated_hit(result: dict, medication: str) -> dict:
-    hits = [
-        item for item in result["contraindications"]
-        if item["medication"] == medication and item["match_type"] == "curated_rule"
-    ]
-    assert len(hits) == 1, result["contraindications"]
-    assert hits[0]["severity"] == "high"
-    return hits[0]
+    hit = _finding_for_medication(result, medication)
+    assert "curated_rule" in _evidence_types(hit)
+    assert hit["severity"] == "high"
+    return hit
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")

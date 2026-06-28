@@ -1,5 +1,6 @@
 {
   "catalog_version": 3,
+  "documentation": "CURATED — static JSON maintained in-repo. Supplements FDA label parsing; not society guideline bundles. See OpenRx Module: Contraindications.",
   "title": "Critical contraindication rules",
   "source_type": "static",
   "summary": "High-yield condition/lab contraindications when FDA label parsing is unavailable or as a deterministic supplement.",
@@ -11,7 +12,7 @@
         "pregnancy",
         "pregnant"
       ],
-      "recommendation": "Avoid use in pregnancy."
+      "recommendation": "Contraindicated during pregnancy. Avoid use unless no suitable alternative exists."
     },
     "severe_renal_impairment": {
       "description": "Severe renal impairment (eGFR below 30)",
@@ -76,7 +77,7 @@
       "trigger_id": "severe_renal_impairment",
       "ingredient_keywords": ["metformin"],
       "severity": "high",
-      "recommendation": "Avoid metformin when eGFR is below 30 mL/min/1.73 m²."
+      "recommendation": "Contraindicated when eGFR is below 30 mL/min/1.73 m². Metformin increases lactic acidosis risk in severe renal impairment."
     },
     {
       "rule_id": "ace_inhibitor_pregnancy",
@@ -95,7 +96,7 @@
       ],
       "rxclass_keywords": ["ace inhibitor"],
       "severity": "high",
-      "recommendation": "Avoid ACE inhibitors in pregnancy."
+      "recommendation": "Contraindicated during pregnancy. ACE inhibitors are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive."
     },
     {
       "rule_id": "arb_pregnancy",
@@ -111,7 +112,7 @@
       ],
       "rxclass_keywords": ["angiotensin receptor blocker", "angiotensin ii receptor antagonist"],
       "severity": "high",
-      "recommendation": "Avoid ARBs in pregnancy."
+      "recommendation": "Contraindicated during pregnancy. ARBs are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive."
     },
     {
       "rule_id": "thiazide_anuria",
@@ -124,7 +125,7 @@
       ],
       "rxclass_keywords": ["thiazide diuretic"],
       "severity": "high",
-      "recommendation": "Avoid thiazide diuretics in anuria."
+      "recommendation": "Contraindicated in anuria. Thiazide diuretics require renal excretion of sodium and water; recommend alternative diuretic strategy."
     }
   ]
 }

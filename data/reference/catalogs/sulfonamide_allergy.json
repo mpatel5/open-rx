@@ -1,5 +1,6 @@
 {
   "catalog_version": 3,
+  "documentation": "CURATED — static JSON maintained in-repo. Sulfonamide crosswalk is intentionally curated, not RxNorm-derived. See OpenRx Module: Allergies.",
   "title": "Sulfonamide allergy crosswalk",
   "source_type": "static",
   "reference_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6789825/",

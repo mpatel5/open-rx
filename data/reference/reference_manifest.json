@@ -1,5 +1,6 @@
 {
   "manifest_version": 8,
+  "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = future RAG/guideline retrieval. See backend/reference_db.py.",
   "db_path_env": "OPENRX_REFERENCES_DB",
   "default_db_path": "data/db/openrx_references.db",
   "access_model": "api_only",

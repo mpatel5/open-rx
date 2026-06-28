@@ -3,10 +3,56 @@ Pill Burden Scoring — thresholds loaded from reference_db (AHRQ polypharmacy c
 """
 
 from backend.clinical_config import pill_burden_config
+from backend.services.normalization.sig_parser import get_med_sig
 
 
 def _active_med_count(medications: list[dict]) -> int:
     return sum(1 for med in medications if med.get("status") == "found")
+
+
+def _doses_by_time_of_day(med: dict) -> dict[str, float]:
+    sig = get_med_sig(med)
+    text = f"{sig.get('sig_text') or ''} {sig.get('drug_line') or ''}".lower()
+    units = float(sig.get("units_per_dose") or 1.0)
+    frequency = sig.get("frequency")
+    schedule = {"morning": 0.0, "afternoon": 0.0, "evening": 0.0}
+
+    if "morning and evening" in text or ("morning" in text and "evening" in text):
+        schedule["morning"] += units
+        schedule["evening"] += units
+        return schedule
+
+    if frequency == "BID":
+        schedule["morning"] += units
+        schedule["evening"] += units
+    elif frequency == "TID":
+        schedule["morning"] += units
+        schedule["afternoon"] += units
+        schedule["evening"] += units
+    elif frequency == "QID":
+        schedule["morning"] += units * 2
+        schedule["evening"] += units * 2
+    else:
+        if any(word in text for word in ("bedtime", "qhs", "at night", "evening", " pm")):
+            schedule["evening"] += units
+        elif "afternoon" in text:
+            schedule["afternoon"] += units
+        elif "morning" in text:
+            schedule["morning"] += units
+        else:
+            schedule["morning"] += units
+
+    return schedule
+
+
+def _aggregate_daily_schedule(medications: list[dict]) -> dict[str, float]:
+    totals = {"morning": 0.0, "afternoon": 0.0, "evening": 0.0}
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        for period, count in _doses_by_time_of_day(med).items():
+            totals[period] += count
+    return {key: (int(value) if value == int(value) else round(value, 1)) for key, value in totals.items()}
 
 
 def score_pill_burden(
@@ -42,8 +88,13 @@ def score_pill_burden(
     else:
         category = "low"
 
+    daily_schedule = _aggregate_daily_schedule(medications)
+    tablets_per_day = sum(daily_schedule.values()) or current_count
+
     return {
         "current_daily_pill_estimate": current_count,
+        "tablets_per_day": tablets_per_day,
+        "daily_schedule": daily_schedule,
         "optimized_daily_pill_estimate": optimized_count,
         "potential_pill_reduction": current_count - optimized_count,
         "pill_burden_score": current_score,
@@ -53,7 +104,7 @@ def score_pill_burden(
         "reference_url": cfg.get("reference_url"),
         "source": cfg.get("source"),
         "notes": (
-            "Each medication is counted as one daily pill in MVP mode. "
-            "Combination suggestions show best-case reduction if merged."
+            "Each medication is counted as one daily pill in MVP mode unless sig timing "
+            "supports morning/afternoon/evening schedule estimates."
         ),
     }

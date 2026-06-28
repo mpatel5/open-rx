@@ -1,12 +1,14 @@
 """
-Layer 1 — Input Processing
+OpenRx Module: Input Processing (Workflow)
 
-Extracts medications and patient context from PDF, image, or plain-text uploads.
+HARDCODED
+----------
+• MED_LINE_SKIP_KEYWORDS, DOSAGE_PATTERN, regex fallback extraction heuristics
 
-Extraction strategy (medications):
-  1. Primary: Groq LLM (Llama 3.1 8B) when GROQ_API_KEY is set
-  2. Fallback: dosage-line regex for structured lists
-  3. Last resort: OCR candidate terms for noisy PDF/image text (Fan input branch)
+DYNAMIC
+-------
+• Groq LLM extraction when GROQ_API_KEY is set
+• OCR / PDF parsing; RxNorm normalization downstream
 """
 
 import json

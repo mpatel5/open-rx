@@ -63,6 +63,12 @@ body weight ≤60 kg, or serum creatinine ≥1.5 mg/dL.
 CrCl 30 to 59 mL/min, increase dosing interval to every 36 to 48 hours. CrCl less than 30 mL/min:
 increase dosing interval to every 48 to 72 hours and monitor serum levels.
 """,
+    "sulfamethoxazole": """
+[Contraindications] Sulfamethoxazole and trimethoprim is contraindicated in the following situations:
+known hypersensitivity to trimethoprim or sulfonamides, severe renal insufficiency when renal
+function status cannot be monitored.
+[Dosage and Administration] Monitor renal function during therapy.
+""",
     "phenytoin": """
 [Dosage and Administration] Phenytoin capsules. Monitor serum phenytoin concentration. The
 therapeutic range is 10 to 20 mcg/mL. Levels above 25 mcg/mL may be toxic.
