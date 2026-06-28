@@ -1,0 +1,100 @@
+"""Integration checks for safety demo upload fixtures."""
+
+from pathlib import Path
+from unittest.mock import patch
+
+from backend.pipeline.workflow import extract_patient_context, process_input
+from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.safety.contraindications import check_contraindications
+
+DEMO_PATH = Path(__file__).resolve().parents[1] / "Test" / "test_contraindication_demo.txt"
+
+
+def _demo_medications() -> list[dict]:
+    return [
+        {
+            "status": "found",
+            "generic_name": "metformin",
+            "raw_name": "Metformin 1000 mg",
+            "related": {"IN": ["metformin"]},
+        },
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "raw_name": "Lisinopril 10 mg",
+            "related": {"IN": ["lisinopril"]},
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "hydrochlorothiazide",
+            "raw_name": "HCTZ 25 mg",
+            "related": {"IN": ["hydrochlorothiazide"]},
+            "related_concepts": ["Thiazide Diuretic"],
+        },
+        {
+            "status": "found",
+            "generic_name": "cephalexin",
+            "raw_name": "Cephalexin 500 mg",
+            "related": {"IN": ["cephalexin"]},
+            "related_concepts": ["Cephalosporin Antibacterial"],
+        },
+        {
+            "status": "found",
+            "generic_name": "sulfamethoxazole",
+            "raw_name": "Bactrim DS",
+            "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+            "related_concepts": ["Sulfonamide Antibacterial"],
+        },
+    ]
+
+
+def test_contraindication_demo_extracts_patient_triggers():
+    assert DEMO_PATH.exists()
+    patient = extract_patient_context(DEMO_PATH.read_text())
+    assert patient["pregnant"] is True
+    assert patient["labs"]["egfr"] == 28
+    assert any("anuria" in condition.lower() for condition in patient["conditions"])
+    assert "Penicillin (anaphylaxis)" in patient["allergies"]
+    assert "Sulfonamide (rash)" in patient["allergies"]
+
+
+def test_contraindication_demo_parses_medications():
+    result = process_input(str(DEMO_PATH))
+    names = {
+        item["name"].lower() if isinstance(item, dict) else item.lower()
+        for item in result["medications"]
+    }
+    assert "metformin" in names
+    assert "lisinopril" in names
+    assert "hydrochlorothiazide" in names
+    assert "cephalexin" in names
+    assert "sulfamethoxazole" in names or any("sulfamethoxazole" in n for n in names)
+
+
+@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra_sections):
+    mock_allergy_sections.return_value = {}
+    mock_contra_sections.return_value = {}
+    patient = extract_patient_context(DEMO_PATH.read_text())
+    meds = _demo_medications()
+
+    contra = check_contraindications(meds, patient)
+    curated = {
+        (item["medication"], item["matched_condition"])
+        for item in contra["contraindications"]
+        if any(ev.get("type") == "curated_rule" for ev in item.get("evidence", []))
+    }
+    assert ("metformin", "severe_renal_impairment") in curated
+    assert ("lisinopril", "pregnancy") in curated
+    assert ("hydrochlorothiazide", "anuria") in curated
+    assert contra["contraindication_count"] == 3
+
+    allergy = check_allergy_conflicts(meds, patient["allergies"])
+    conflict_meds = {item["medication"] for item in allergy["conflicts"]}
+    caution_meds = {item["medication"] for item in allergy["cautions"]}
+    assert "sulfamethoxazole" in conflict_meds
+    assert "hydrochlorothiazide" in caution_meds
+    assert "hydrochlorothiazide" not in conflict_meds
+    assert ("hydrochlorothiazide", "anuria") in curated

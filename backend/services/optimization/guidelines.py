@@ -1,8 +1,19 @@
 """
-Clinical adherence report — calculators, renal dosing, assessment gaps.
+OpenRx Module: Guidelines (Clinical Adherence)
 
-Society guideline rule matching was removed (no public sync API).
-CPIC pharmacogenomics runs via override_engine / reference_db.
+HARDCODED
+----------
+• Assessment-gap and catalog stat scaffolding
+
+DYNAMIC
+-------
+• CPIC pharmacogenomics via override_engine / reference_db
+• Renal dosing from FDA label engine
+
+NOT ENABLED
+-----------
+• Society guideline rule matching (no ADA/ACC/KDIGO bundles loaded)
+• Guideline optimization findings (scaffold only)
 """
 
 from __future__ import annotations
@@ -126,7 +137,6 @@ def check_guideline_adherence(
         "rules_loaded": stats["rule_count"],
         "catalog": stats,
         "risk_calculators": run_risk_calculators(patient, medications, ascvd_result=ascvd),
-        "renal_dose_adjustments": dose_report["renal"],
         "dose_adjustment_report": dose_report,
         "assessment_gaps": _assessment_gaps(patient, conditions),
         "coverage_note": API_ONLY_NOTE,

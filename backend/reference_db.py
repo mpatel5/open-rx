@@ -1,8 +1,30 @@
 """
-Unified SQLite cache for API-synced clinical references.
+OpenRx Module: Reference DB
 
-CPIC pharmacogenomics rules are seeded from cpic_pharmacogenomics.json
-(sync via scripts/sync_cpic.py). FDA label rules live in dose_rule_db.
+Central index for where clinical knowledge lives. Start here when asking
+"where does this recommendation come from?"
+
+CURATED (static JSON in data/reference/, editable in-repo)
+---------------------------------------------------------
+• contraindications/critical_contraindication_rules.json
+• therapeutic_alternatives/therapeutic_alternatives.json
+• catalogs/sulfonamide_allergy.json
+
+SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
+-----------------------------------------------------------
+• catalogs/cpic_pharmacogenomics.json (scripts/sync_cpic.py → CPIC API)
+
+DYNAMIC (runtime / separate DB, not hand-edited catalogs)
+--------------------------------------------------------
+• FDA renal/hepatic dose rules → dose_rule_db (parsed from DailyMed SPL)
+
+NOT ENABLED
+-----------
+• Society guideline bundles (ADA/ACC/KDIGO) — no public sync API yet
+
+FUTURE (RETRIEVED)
+------------------
+• Guideline RAG / hybrid retrieval — not wired; use CURATED until bundles exist
 """
 
 from __future__ import annotations
@@ -25,6 +47,10 @@ from backend.paths import resolve_db_path
 DB_PATH = resolve_db_path("OPENRX_REFERENCES_DB", "openrx_references.db")
 
 CPIC_CATALOG_ID = "cpic_pharmacogenomics"
+SULFONAMIDE_CATALOG_ID = "sulfonamide_allergy"
+CONTRAINDICATION_CATALOG_ID = "contraindication_critical"
+SULFONAMIDE_GROUP_ANTIMICROBIAL = "antimicrobial_sulfonamide"
+SULFONAMIDE_GROUP_NON_ANTIMICROBIAL = "non_antimicrobial_sulfonamide"
 
 API_ONLY_NOTE = (
     "Society guideline rules removed (no public API). "
@@ -507,6 +533,36 @@ def load_combination_seeds() -> list[dict]:
     if isinstance(raw, list):
         return raw
     return []
+
+
+def load_sulfonamide_allergy_catalog() -> dict:
+    """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
+    ensure_reference_db()
+    path = _catalog_path("catalogs/sulfonamide_allergy.json")
+    return json.loads(path.read_text())
+
+
+def load_contraindication_critical_catalog() -> dict:
+    """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
+    ensure_reference_db()
+    path = _catalog_path("contraindications/critical_contraindication_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_therapeutic_alternatives_catalog() -> dict:
+    """Curated medication swap suggestions for contraindication and allergy findings."""
+    ensure_reference_db()
+    path = _catalog_path("therapeutic_alternatives/therapeutic_alternatives.json")
+    return json.loads(path.read_text())
+
+
+def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
+    catalog = catalog or load_sulfonamide_allergy_catalog()
+    return [
+        group_id
+        for group_id in (catalog.get("groups") or {})
+        if group_id != "allergen_synonyms"
+    ]
 
 
 def load_statin_intensity_catalog() -> dict:

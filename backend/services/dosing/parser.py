@@ -1,5 +1,14 @@
 """
-Parse DailyMed SPL label text into dose rules and override hints.
+OpenRx Module: Dose Label Parser
+
+HARDCODED
+----------
+• ACTION_KEYWORDS, section regex patterns, renal/hepatic phrase matchers
+• Override hint thresholds used alongside dose_rule_db content
+
+DYNAMIC
+-------
+• Rules persisted in dose_rule_db after DailyMed SPL extraction
 """
 
 from __future__ import annotations

@@ -90,6 +90,8 @@ def test_direct_ingredient_match(mock_sections, mock_openfda):
 def test_no_allergies_returns_empty():
     result = check_allergy_conflicts([{"status": "found", "generic_name": "aspirin"}], [])
     assert result["allergy_conflict_count"] == 0
+    assert result["allergy_caution_count"] == 0
+    assert result["cautions"] == []
 
 
 def test_allergy_profile_reuses_medication_rxnorm():
@@ -105,3 +107,81 @@ def test_allergy_profile_reuses_medication_rxnorm():
         profile = _build_allergy_profile("Amoxicillin", meds)
         mock_lookup.assert_not_called()
     assert "amoxicillin" in profile["ingredients"]
+
+
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_sulfonamide_allergy_flags_sulfonamide_meds_not_warfarin(mock_sections):
+    mock_sections.return_value = {}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "warfarin",
+            "raw_name": "Warfarin 5 mg",
+            "rxcui": "11289",
+            "related": {"IN": ["warfarin"]},
+            "related_concepts": ["Vitamin K Antagonist"],
+        },
+        {
+            "status": "found",
+            "generic_name": "sulfamethoxazole",
+            "raw_name": "Bactrim DS",
+            "rxcui": "10180",
+            "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+            "related_concepts": ["Sulfonamide Antibacterial"],
+        },
+        {
+            "status": "found",
+            "generic_name": "hydrochlorothiazide",
+            "raw_name": "HCTZ 25 mg",
+            "rxcui": "5487",
+            "related": {"IN": ["hydrochlorothiazide"]},
+            "related_concepts": ["Thiazide Diuretic"],
+        },
+        {
+            "status": "found",
+            "generic_name": "metformin",
+            "raw_name": "Metformin 1000 mg",
+            "rxcui": "6809",
+            "related": {"IN": ["metformin"]},
+            "related_concepts": ["Biguanide"],
+        },
+    ]
+    result = check_allergy_conflicts(meds, ["Sulfonamide"])
+    conflict_meds = {c["medication"] for c in result["conflicts"]}
+    caution_meds = {c["medication"] for c in result["cautions"]}
+    assert "warfarin" not in conflict_meds | caution_meds
+    assert "metformin" not in conflict_meds | caution_meds
+    assert "sulfamethoxazole" in conflict_meds
+    assert "hydrochlorothiazide" in caution_meds
+    assert result["allergy_conflict_count"] == 1
+    assert result["allergy_caution_count"] == 1
+    assert result["conflicts"][0]["severity"] == "high"
+    assert result["conflicts"][0]["confidence"] == "high"
+    assert result["cautions"][0]["severity"] == "low"
+    assert result["cautions"][0]["confidence"] == "cautionary"
+
+
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_specific_non_antimicrobial_allergy_is_high_confidence(mock_sections):
+    mock_sections.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "furosemide",
+        "raw_name": "Furosemide 40 mg",
+        "rxcui": "4603",
+        "related": {"IN": ["furosemide"]},
+        "related_concepts": ["Loop Diuretic"],
+    }]
+    result = check_allergy_conflicts(meds, ["Furosemide (rash)"])
+    assert result["allergy_conflict_count"] == 1
+    assert result["allergy_caution_count"] == 0
+    assert result["conflicts"][0]["confidence"] == "high"
+
+
+def test_sulfa_drugs_synonym_uses_catalog_profile():
+    profile = _build_allergy_profile("Sulfa drugs (rash)")
+    assert profile.get("sulfonamide_mode") is True
+    assert "antimicrobial_sulfonamide" in profile.get("sulfonamide_groups", [])
+    assert "non_antimicrobial_sulfonamide" in profile.get("sulfonamide_groups", [])
+    assert "sulfamethoxazole" in profile.get("sulfonamide_ingredients", set())
+    assert "hydrochlorothiazide" in profile.get("sulfonamide_ingredients", set())

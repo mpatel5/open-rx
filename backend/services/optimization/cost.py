@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sqlite3
 
 from backend.services.optimization.costplus_loader import (
@@ -29,7 +30,28 @@ def _tokens(value: str | None) -> set[str]:
     }
 
 
-def _score_match(query: str, row: dict) -> int:
+def _extract_prescribed_strength_mg(raw_name: str | None, generic_name: str | None) -> float | None:
+    text = raw_name or generic_name or ""
+    match = re.search(r"(\d+(?:\.\d+)?)\s*mg\b", text, re.IGNORECASE)
+    if not match:
+        return None
+    return float(match.group(1))
+
+
+def _parse_row_strength_mg(strength: str | None) -> float | None:
+    if not strength:
+        return None
+    match = re.search(r"(\d+(?:\.\d+)?)", str(strength))
+    if not match:
+        return None
+    return float(match.group(1))
+
+
+def _score_match(
+    query: str,
+    row: dict,
+    prescribed_strength_mg: float | None = None,
+) -> int:
     """
     Assign a relevance score to a Cost Plus product.
     Higher score = better match.
@@ -110,13 +132,28 @@ def _score_match(query: str, row: dict) -> int:
     if row.get("in_stock"):
         score += 10
 
+    if prescribed_strength_mg is not None:
+        row_strength = _parse_row_strength_mg(row.get("strength"))
+        if row_strength is not None:
+            if abs(row_strength - prescribed_strength_mg) < 0.01:
+                score += 45
+            elif row_strength > prescribed_strength_mg:
+                score -= 8
+            else:
+                score -= 12
+
     return score
 
 
-def lookup_costplus_price(generic_name: str, limit: int = 5) -> list[dict]:
+def lookup_costplus_price(
+    generic_name: str,
+    raw_name: str | None = None,
+    limit: int = 5,
+) -> list[dict]:
     init_costplus_table()
 
     query = normalize_name(generic_name)
+    prescribed_strength_mg = _extract_prescribed_strength_mg(raw_name, generic_name)
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -133,7 +170,7 @@ def lookup_costplus_price(generic_name: str, limit: int = 5) -> list[dict]:
     scored = []
 
     for row in rows:
-        score = _score_match(query, row)
+        score = _score_match(query, row, prescribed_strength_mg=prescribed_strength_mg)
 
         if score <= 0:
             continue
@@ -185,7 +222,10 @@ def build_cost_report(normalized_result: dict) -> dict:
             continue
 
         generic_name = med.get("generic_name") or med.get("raw_name")
-        matches = lookup_costplus_price(generic_name)
+        matches = lookup_costplus_price(
+            generic_name,
+            raw_name=med.get("raw_name"),
+        )
 
         best_match = matches[0] if matches else None
 

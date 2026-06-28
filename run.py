@@ -6,10 +6,11 @@ Usage:
     python run.py path/to/your/file.pdf
     python run.py path/to/medication_list.txt
     python run.py path/to/pill_image.jpg
+    python run.py path/to/file.txt --json
 
 Output:
-    Prints the full JSON metadata to the terminal.
-    Also saves it as output.json in the same folder.
+    Prints a clinician-readable Medication Safety Summary by default.
+    Use --json for the full structured payload (saved to output.json).
 """
 
 import json
@@ -24,15 +25,20 @@ from backend.pipeline.orchestrator import (
     PipelineInputError,
     execute_pipeline,
 )
+from backend.services.reports.formatter import format_medication_safety_summary
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python run.py <path_to_pdf_txt_or_image>")
+    args = sys.argv[1:]
+    json_only = "--json" in args
+    file_args = [arg for arg in args if arg != "--json"]
+
+    if not file_args:
+        print("Usage: python run.py <path_to_pdf_txt_or_image> [--json]")
         print("Example: python run.py Test/test_polypharmacy.txt")
         sys.exit(1)
 
-    file_path = sys.argv[1]
+    file_path = file_args[0]
 
     print(f"\n[1/4] Reading file: {file_path}")
     try:
@@ -64,13 +70,18 @@ def main():
     print("\n[4/4] Clinical and cost reports complete")
 
     print("\n" + "─" * 60)
-    print("RESULT JSON:")
+    print(format_medication_safety_summary(result).rstrip())
     print("─" * 60)
-    print(json.dumps(result, indent=2))
 
     with open("output.json", "w") as f:
         json.dump(result, f, indent=2)
-    print("\nSaved to output.json")
+    print("\nSaved full JSON to output.json")
+
+    if json_only:
+        print("\n" + "─" * 60)
+        print("RESULT JSON:")
+        print("─" * 60)
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

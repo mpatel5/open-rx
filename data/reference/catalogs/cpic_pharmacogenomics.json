@@ -1,5 +1,6 @@
 {
   "catalog_version": 3,
+  "documentation": "SYNCED — refreshed from CPIC API via scripts/sync_cpic.py; do not hand-edit individual PGx rules. See OpenRx Module: Reference DB.",
   "source_id": "cpic_api",
   "source_type": "override",
   "title": "CPIC pharmacogenomics recommendations (synced from api.cpicpgx.org)",

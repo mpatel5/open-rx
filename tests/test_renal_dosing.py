@@ -39,6 +39,20 @@ def test_metformin_contraindicated():
     assert report["overall_severity"] == "high"
 
 
+def test_sulfamethoxazole_label_reference_contraindicated_at_low_egfr():
+    seed_label_fixtures()
+    patient = {"age": 70, "sex": "female", "labs": {"egfr": 28}}
+    meds = [_med("Bactrim DS tablet", "sulfamethoxazole")]
+    report = build_renal_dose_report(meds, patient)
+    assert report["adjustment_count"] == 1
+    adj = report["adjustments"][0]
+    assert adj["action"] == "contraindicated"
+    assert adj["severity"] == "high"
+    assert adj["renal_value"] == 28
+    assert "28" in adj["how_to_adjust"]
+    assert "below 30" in adj["how_to_adjust"].lower()
+
+
 def test_gabapentin_crcl_bands():
     seed_label_fixtures()
     patient = {

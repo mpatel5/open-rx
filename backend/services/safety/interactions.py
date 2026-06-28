@@ -1,11 +1,17 @@
 """
-Drug Interaction Checker
-Uses openFDA drug label data as an open/public evidence source.
+OpenRx Module: Interactions
 
-MVP approach:
-- Use RxNorm-normalized ingredients from the medication list.
-- Query openFDA label data for each ingredient.
-- Search FDA label sections for evidence of interactions.
+HARDCODED
+----------
+• INTERACTION_KEYWORDS, NEGATIVE_INTERACTION_PHRASES
+• Ingredient/class label maps (ACE, ARB, thiazide, etc.)
+• Clinical effect summary templates and recommendation-step heuristics
+• Section → severity mapping (boxed warning / contraindications = high)
+
+DYNAMIC
+-------
+• openFDA drug label sentence scan (cached)
+• RxNorm ingredient normalization across the medication list
 """
 
 from __future__ import annotations
@@ -14,6 +20,21 @@ import re
 from collections import defaultdict
 
 from backend.pipeline.cache import get_openfda_label_sections
+from backend.services.reports.clinical_text import truncate_excerpt
+
+ACE_INGREDIENTS = {
+    "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
+    "fosinopril", "moexipril", "perindopril", "quinapril", "trandolapril",
+}
+
+THIAZIDE_INGREDIENTS = {
+    "hydrochlorothiazide", "chlorthalidone", "indapamide", "metolazone",
+}
+
+ARB_INGREDIENTS = {
+    "losartan", "valsartan", "irbesartan", "candesartan", "olmesartan",
+    "telmisartan", "eprosartan",
+}
 
 # FDA labels often describe interactions using common clinical language.
 # These keywords help distinguish true interaction statements from
@@ -93,8 +114,13 @@ def _summarize_evidence(text: str, max_length: int = 250) -> str:
     if not text:
         return ""
 
-    # collapse whitespace
     text = " ".join(text.split())
+    text = re.sub(
+        r"^(CONTRAINDICATIONS|WARNINGS|DRUG INTERACTIONS|BOXED WARNING)[:\s-]*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    ).strip()
 
     if len(text) <= max_length:
         return text
@@ -106,6 +132,344 @@ def _summarize_evidence(text: str, max_length: int = 250) -> str:
 
     return text[:cutoff].rstrip() + "..."
 
+
+def _classes_text(med_info: dict) -> str:
+    return " ".join(med_info.get("drug_classes") or []).lower()
+
+
+def _drug_class_label(ingredient: str, med_info: dict) -> str:
+    classes = _classes_text(med_info)
+    ingredient_l = ingredient.lower()
+
+    if "ace inhibitor" in classes or ingredient_l in ACE_INGREDIENTS:
+        return "ACE inhibitor"
+    if "angiotensin ii receptor" in classes or ingredient_l in ARB_INGREDIENTS:
+        return "ARB"
+    if "thiazide" in classes or ingredient_l in THIAZIDE_INGREDIENTS:
+        return "Thiazide diuretic"
+    if "loop diuretic" in classes:
+        return "Loop diuretic"
+    if "beta-adrenergic" in classes or "beta blocker" in classes:
+        return "Beta blocker"
+    if "biguanide" in classes or ingredient_l == "metformin":
+        return "Biguanide"
+    if "sulfonamide" in classes and "trimethoprim" not in ingredient_l:
+        return "Sulfonamide antibiotic"
+    if "trimethoprim" in ingredient_l or "sulfamethoxazole" in ingredient_l:
+        return "TMP-SMX"
+    if "statin" in classes or "hmg-coa" in classes:
+        return "Statin"
+    if "vitamin k antagonist" in classes or ingredient_l == "warfarin":
+        return "Anticoagulant"
+
+    display = med_info.get("raw_name") or ingredient
+    if display and display != display.lower():
+        return display
+    return ingredient.replace("-", " ").title()
+
+
+def _infer_clinical_effect(text: str, pair_label: str) -> str:
+    lower = text.lower()
+    pair_lower = pair_label.lower()
+
+    if "hypotension" in lower or re.search(r"\bblood pressure\b", lower):
+        if "ace inhibitor" in pair_lower and "thiazide" in pair_lower:
+            return (
+                "May produce excessive hypotension, especially after ACE inhibitor "
+                "initiation or dose increase."
+            )
+        if any(word in lower for word in ("initiat", "first dose", "starting dose")):
+            return "May produce excessive hypotension, especially after drug initiation."
+        return "May produce excessive hypotension."
+
+    if "hyperkalemia" in lower or re.search(r"\bpotassium\b", lower):
+        return "May increase serum potassium."
+
+    if "hypoglycemia" in lower or "hypoglycemic" in lower:
+        return "May increase hypoglycemia risk."
+
+    if any(word in lower for word in ("renal", "creatinine", "kidney", "egfr")):
+        return "May worsen renal function."
+
+    if any(word in lower for word in ("bleeding", "hemorrhage", "haemorrhage")):
+        return "May increase bleeding risk."
+
+    if "serotonin syndrome" in lower:
+        return "May increase serotonin syndrome risk."
+
+    if "qt prolongation" in lower or "qtc" in lower:
+        return "May prolong the QT interval."
+
+    if "lactic acidosis" in lower:
+        return "May increase lactic acidosis risk."
+
+    if "angioedema" in lower:
+        return "May increase angioedema risk."
+
+    if "toxicity" in lower:
+        return "May increase toxicity risk."
+
+    cleaned = re.sub(
+        r"^(CONTRAINDICATIONS|WARNINGS|DRUG INTERACTIONS|BOXED WARNING)[:\s-]*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    ).strip()
+    first_clause = re.split(r"[.;]", cleaned)[0].strip()
+    if first_clause and len(first_clause) > 30:
+        return truncate_excerpt(first_clause, max_length=220)
+    return f"Concurrent use of {pair_label} requires clinical review per FDA labeling."
+
+
+def _build_clinical_significance(
+    ingredient_a: str,
+    ingredient_b: str,
+    med_a: dict,
+    med_b: dict,
+    evidence: list[dict],
+) -> dict[str, str]:
+    label_a = _drug_class_label(ingredient_a, med_a)
+    label_b = _drug_class_label(ingredient_b, med_b)
+    pair_label = f"{label_a} + {label_b}"
+    text = " ".join(
+        item.get("raw_excerpt") or item.get("summary") or ""
+        for item in evidence
+    )
+    significance = _infer_clinical_effect(text, pair_label)
+    return {
+        "pair_label": pair_label,
+        "clinical_significance": significance,
+    }
+
+
+def _build_interaction_evidence_summary(
+    severity: str,
+    pair_matches: list[dict],
+    clinical_significance: str,
+) -> dict:
+    sections = sorted({
+        (match.get("section") or "").replace("_", " ")
+        for match in pair_matches
+        if match.get("section")
+    })
+    level = severity.replace("_", " ").title() if severity else "Needs review"
+    if level.lower() == "Needs review".lower():
+        level = "Needs review"
+
+    theme = clinical_significance.strip().rstrip(".")
+    if theme.lower().startswith("may "):
+        theme = theme[4:]
+    theme = theme[0].lower() + theme[1:] if theme else "interaction risk"
+
+    if len(sections) > 1:
+        evidence = f"Multiple FDA label sections describe {theme}."
+    elif len(sections) == 1:
+        evidence = f"FDA {sections[0]} section describes {theme}."
+    else:
+        evidence = f"FDA label describes {theme}."
+
+    return {
+        "source": "FDA Label",
+        "level": level,
+        "evidence": evidence,
+        "section_count": len(sections),
+    }
+
+
+def _dailymed_reference_url(ingredient: str) -> str:
+    query = (ingredient or "").strip().replace(" ", "+")
+    return f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={query}"
+
+
+def _public_interaction_evidence(evidence: list[dict]) -> list[dict]:
+    public = []
+    for item in evidence:
+        raw = item.get("raw_excerpt") or item.get("summary") or ""
+        public.append({
+            "section": item.get("section"),
+            "severity": item.get("severity"),
+            "summary": item.get("summary") or truncate_excerpt(raw),
+            "excerpt_display": truncate_excerpt(raw),
+            "source": item.get("source") or "FDA DailyMed",
+        })
+    return public
+
+
+def _format_interaction_evidence(matches: list[dict], limit: int = 3) -> list[dict]:
+    priority = {
+        "high": 3,
+        "moderate": 2,
+        "low": 1,
+        "needs_review": 0,
+    }
+
+    seen = set()
+    formatted = []
+
+    for match in sorted(
+        matches,
+        key=lambda item: (
+            priority.get(item.get("severity", "needs_review"), 0),
+            item.get("section", ""),
+        ),
+        reverse=True,
+    ):
+        key = (
+            match.get("source_ingredient"),
+            match.get("target_ingredient"),
+            match.get("section"),
+            match.get("full_evidence"),
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+        summary = match.get("evidence_summary") or _summarize_evidence(
+            match.get("full_evidence", ""),
+        )
+        formatted.append({
+            "section": match.get("section"),
+            "severity": match.get("severity"),
+            "summary": summary,
+            "source": "FDA DailyMed",
+            "raw_excerpt": match.get("full_evidence"),
+        })
+
+        if len(formatted) >= limit:
+            break
+
+    return formatted
+
+
+def _interaction_summary(
+    ingredient_a: str,
+    ingredient_b: str,
+    severity: str,
+    evidence: list[dict],
+    med_a: dict | None = None,
+    med_b: dict | None = None,
+) -> str:
+    med_a = med_a or {"raw_name": ingredient_a}
+    med_b = med_b or {"raw_name": ingredient_b}
+    clinical = _build_clinical_significance(
+        ingredient_a, ingredient_b, med_a, med_b, evidence,
+    )
+    return clinical["clinical_significance"]
+
+
+def _interaction_recommendation_steps(
+    evidence: list[dict],
+    severity: str,
+    ingredient_a: str,
+    ingredient_b: str,
+) -> list[str]:
+    """Derive discrete management steps from FDA label interaction evidence."""
+    text = " ".join(
+        item.get("raw_excerpt") or item.get("summary") or ""
+        for item in evidence
+    ).lower()
+
+    steps: list[str] = []
+
+    avoid_phrases = (
+        "avoid concomitant",
+        "do not coadminister",
+        "do not co-administer",
+        "should not be used together",
+        "should not be used with",
+        "do not use with",
+        "contraindicated in patients receiving",
+        "contraindicated with",
+    )
+    if any(phrase in text for phrase in avoid_phrases) or (
+        severity == "high" and "contraindicated" in text
+    ):
+        steps.append("Avoid concomitant use.")
+    elif "avoid use with" in text or "avoid concurrent" in text:
+        steps.append("Avoid concurrent use unless benefits clearly outweigh risks.")
+
+    if re.search(r"\b(blood pressure|bp|hypotension)\b", text):
+        steps.append("Monitor blood pressure.")
+        steps.append("Consider dose reduction if symptomatic hypotension develops.")
+
+    if any(word in text for word in ("renal", "creatinine", "egfr", "kidney")):
+        steps.append("Monitor serum creatinine.")
+
+    if "potassium" in text or "hyperkalemia" in text:
+        steps.append("Monitor potassium.")
+
+    if any(word in text for word in ("renal", "creatinine", "egfr", "kidney", "potassium", "hyperkalemia")):
+        steps.append("Repeat BMP in 1 week.")
+
+    if any(word in text for word in ("glucose", "blood sugar", "hypoglycemia", "hypoglycemic")):
+        steps.append("Monitor blood glucose.")
+
+    if "inr" in text:
+        steps.append("Monitor INR.")
+
+    if any(word in text for word in ("bleeding", "hemorrhage", "anticoagulant")):
+        steps.append("Monitor for bleeding.")
+
+    if "serotonin syndrome" in text:
+        steps.append("Monitor for signs of serotonin syndrome.")
+
+    if "qt prolongation" in text or "qtc" in text:
+        steps.append("Monitor QT interval.")
+
+    if "monitor" in text and not any(step.lower().startswith("monitor") for step in steps):
+        steps.append("Monitor closely per FDA label guidance.")
+
+    if any(
+        phrase in text
+        for phrase in (
+            "adjust dose",
+            "dose adjustment",
+            "reduce dose",
+            "reduce the dose",
+            "decrease dose",
+            "dose reduction",
+            "reduce by",
+            "lower the dose",
+        )
+    ):
+        steps.append("Consider dose adjustment.")
+    elif "increase the dose" in text or "may require higher doses" in text:
+        steps.append("Consider dose titration.")
+
+    if (
+        any(word in text for word in ("potentiates", "increased effect", "enhance"))
+        and "hypoglycemia" in text
+        and not any("glucose" in step.lower() for step in steps)
+    ):
+        steps.append("Increase glucose monitoring.")
+
+    if severity == "high" and not any("avoid" in step.lower() for step in steps):
+        steps.insert(
+            0,
+            "Review high-risk combination before continuing both medications.",
+        )
+
+    if not steps:
+        steps.append(
+            f"Review {ingredient_a} and {ingredient_b} FDA label interaction "
+            "guidance before continuing both medications."
+        )
+
+    return list(dict.fromkeys(steps))
+
+
+def _interaction_recommendation(
+    evidence: list[dict],
+    severity: str,
+    ingredient_a: str,
+    ingredient_b: str,
+) -> str:
+    return "\n".join(
+        _interaction_recommendation_steps(evidence, severity, ingredient_a, ingredient_b),
+    )
+
+
 def _is_negative_interaction_statement(sentence: str) -> bool:
     s = sentence.lower()
 
@@ -113,6 +477,7 @@ def _is_negative_interaction_statement(sentence: str) -> bool:
         phrase in s
         for phrase in NEGATIVE_INTERACTION_PHRASES
     )
+
 
 def _has_interaction_language(sentence: str) -> bool:
     """
@@ -290,41 +655,7 @@ def _overall_severity(interactions: list[dict]) -> str:
     ).get("severity", "needs_review")
 
 def _top_evidence(matches: list[dict], limit: int = 3) -> list[dict]:
-    priority = {
-        "high": 3,
-        "moderate": 2,
-        "low": 1,
-        "needs_review": 0,
-    }
-
-    seen = set()
-    unique = []
-
-    for match in sorted(
-        matches,
-        key=lambda item: (
-            priority.get(item.get("severity", "needs_review"), 0),
-            item.get("section", ""),
-        ),
-        reverse=True,
-    ):
-        key = (
-            match.get("source_ingredient"),
-            match.get("target_ingredient"),
-            match.get("section"),
-            match.get("evidence_summary") or match.get("full_evidence"),
-        )
-
-        if key in seen:
-            continue
-
-        seen.add(key)
-        unique.append(match)
-
-        if len(unique) >= limit:
-            break
-
-    return unique
+    return _format_interaction_evidence(matches, limit=limit)
 
 
 def check_interactions(medications: list[dict]) -> dict:
@@ -357,15 +688,21 @@ def check_interactions(medications: list[dict]) -> dict:
         for ingredient in ingredients:
             alias = med.get("raw_name") or med.get("generic_name")
 
+            drug_classes = med.get("related_concepts") or med.get("drug_classes") or []
             if ingredient not in ingredient_map:
                 ingredient_map[ingredient] = {
                     "raw_name": alias,
                     "rxcui": med.get("rxcui"),
                     "ingredients": {ingredient},
                     "aliases": [alias],
+                    "drug_classes": list(drug_classes),
                 }
-            elif alias and alias not in ingredient_map[ingredient]["aliases"]:
-                ingredient_map[ingredient]["aliases"].append(alias)
+            else:
+                if alias and alias not in ingredient_map[ingredient]["aliases"]:
+                    ingredient_map[ingredient]["aliases"].append(alias)
+                for item in drug_classes:
+                    if item not in ingredient_map[ingredient]["drug_classes"]:
+                        ingredient_map[ingredient]["drug_classes"].append(item)
 
     med_infos = list(ingredient_map.values())
 
@@ -454,6 +791,7 @@ def check_interactions(medications: list[dict]) -> dict:
         med_b = ingredient_to_med[ingredient_b]
 
         severity = _highest_severity(pair_matches)
+        evidence = _top_evidence(pair_matches)
 
         if severity == "high":
             risk = (
@@ -473,6 +811,17 @@ def check_interactions(medications: list[dict]) -> dict:
                 "Potential interaction mentioned in FDA label safety text"
             )
 
+        recommendation_steps = _interaction_recommendation_steps(
+            evidence, severity, ingredient_a, ingredient_b,
+        )
+        clinical = _build_clinical_significance(
+            ingredient_a, ingredient_b, med_a, med_b, evidence,
+        )
+        evidence_summary = _build_interaction_evidence_summary(
+            severity,
+            pair_matches,
+            clinical["clinical_significance"],
+        )
         interactions.append({
             "drug1": med_a["raw_name"],
             "drug1_aliases": med_a["aliases"],
@@ -480,14 +829,15 @@ def check_interactions(medications: list[dict]) -> dict:
             "drug2_aliases": med_b["aliases"],
             "ingredients": [ingredient_a, ingredient_b],
             "severity": severity,
+            "pair_label": clinical["pair_label"],
+            "clinical_significance": clinical["clinical_significance"],
+            "summary": clinical["clinical_significance"],
             "risk": risk,
-            "evidence": _top_evidence(pair_matches),
-            "evidence_count": len(pair_matches),
+            "evidence_summary": evidence_summary,
+            "reference_url": _dailymed_reference_url(ingredient_a),
             "source": "openFDA drug label API",
-            "recommendation": (
-                "Review the FDA label sections and clinical context "
-                "before continuing both medications."
-            ),
+            "recommendation_steps": recommendation_steps,
+            "recommendation": "\n".join(recommendation_steps),
         })
 
     return {

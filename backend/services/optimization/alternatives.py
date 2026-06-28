@@ -1,13 +1,14 @@
 """
-Combination Pill Suggestions
+OpenRx Module: Combination Pill Alternatives
 
-Three discovery paths:
+HARDCODED
+----------
+• RxClass keyword filters (PRN analgesic, symptomatic OTC) via engine_defaults
+• MAX_* lookup limits and therapeutic-combo filter heuristics
 
-  1. RxClass seeds — therapeutic class patterns with RxNorm brand lookup
-  2. Dynamic RxNorm discovery — pair queries for separate pills, filtered by
-     therapeutic class to avoid analgesic mashups
-  3. RxNorm graph traversal — MIN/SCD/SBD concepts with 3+ ingredients drawn
-     from separate medication rows
+DYNAMIC
+-------
+• RxNorm pair/graph discovery and combination product lookup
 """
 
 from __future__ import annotations
