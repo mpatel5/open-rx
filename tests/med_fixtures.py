@@ -1,6 +1,6 @@
 """Shared normalized medication fixtures with RxNorm drug classes for offline tests."""
 
-from backend.pipeline.sig_parser import parse_medication_sig
+from backend.services.normalization.sig_parser import parse_medication_sig
 
 # RxClass strings resolved from RxNorm (used when live normalization is skipped in tests).
 INGREDIENT_RXCLASSES: dict[str, list[str]] = {
@@ -33,6 +33,8 @@ INGREDIENT_RXCLASSES: dict[str, list[str]] = {
     "hydrochlorothiazide": ["Thiazide Diuretic"],
     "hydralazine": ["Vasodilator Agent"],
     "ibuprofen": ["Nonsteroidal Anti-inflammatory Drug"],
+    "itraconazole": ["Azole Antifungal", "Cytochrome P450 3A4 Inhibitor"],
+    "ketoconazole": ["Azole Antifungal", "Cytochrome P450 3A4 Inhibitor"],
     "lisinopril": ["ACE Inhibitor"],
     "lithium": ["Mood Stabilizer"],
     "losartan": ["Angiotensin II Receptor Antagonist"],

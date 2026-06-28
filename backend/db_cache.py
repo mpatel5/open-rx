@@ -1,24 +1,63 @@
 import json
 import os
-import sqlite3
 from datetime import datetime, timezone
 from typing import Any
 
-DB_PATH = os.environ.get("OPENRX_CACHE_DB", "openrx_cache.db")
+from backend.utils.sqlite_util import get_sqlite_connection
+
+from backend.paths import resolve_db_path
+
+# Per-vendor API response caches.
+CACHE_DB_PATHS: dict[str, str] = {
+    "rxnorm": resolve_db_path("OPENRX_RXNORM_CACHE_DB", "openrx_rxnorm_cache.db"),
+    "DailyMed": resolve_db_path("OPENRX_DAILYMED_CACHE_DB", "openrx_dailymed_cache.db"),
+    "openFDA": resolve_db_path("OPENRX_OPENFDA_CACHE_DB", "openrx_openfda_cache.db"),
+}
 
 # Per-source TTL defaults (seconds). Override with OPENRX_TTL_<SOURCE>_HOURS env vars.
 SOURCE_TTL_HOURS = {
     "rxnorm": 60 * 24,      # 60 days — drug IDs and graph change slowly
     "DailyMed": 14 * 24,    # 14 days — SPL labels update periodically
     "openFDA": 14 * 24,     # 14 days — label sections
-    "costplus": 12,         # 12 hours — prices and stock change often
+    "costplus": 12,         # 12 hours — used by costplus_loader (openrx_costplus.db)
 }
 DEFAULT_TTL_HOURS = 7 * 24
 
 
+def normalize_cache_source(source: str) -> str:
+    key = source.strip()
+    if key.lower() == "rxnorm":
+        return "rxnorm"
+    if key in CACHE_DB_PATHS:
+        return key
+    return key
+
+
+def infer_source_from_cache_key(cache_key: str) -> str | None:
+    key = cache_key.strip().lower()
+    if key.startswith("rxnorm:"):
+        return "rxnorm"
+    if key.startswith("dailymed:"):
+        return "DailyMed"
+    if key.startswith("openfda:") or key.startswith("openfda_label:"):
+        return "openFDA"
+    return None
+
+
+def db_path_for_source(source: str) -> str:
+    normalized = normalize_cache_source(source)
+    path = CACHE_DB_PATHS.get(normalized)
+    if path is None:
+        raise ValueError(f"No cache database configured for source: {source}")
+    return path
+
+
 def _env_ttl_hours(source: str) -> int | None:
-    key = f"OPENRX_TTL_{source.upper()}_HOURS"
+    normalized = normalize_cache_source(source)
+    key = f"OPENRX_TTL_{normalized.upper()}_HOURS"
     raw = os.environ.get(key)
+    if raw is None and normalized == "rxnorm":
+        raw = os.environ.get("OPENRX_TTL_RXNORM_HOURS")
     if raw is None:
         return None
     try:
@@ -28,7 +67,8 @@ def _env_ttl_hours(source: str) -> int | None:
 
 
 def ttl_seconds_for_source(source: str) -> int:
-    hours = _env_ttl_hours(source) or SOURCE_TTL_HOURS.get(source, DEFAULT_TTL_HOURS)
+    normalized = normalize_cache_source(source)
+    hours = _env_ttl_hours(normalized) or SOURCE_TTL_HOURS.get(normalized, DEFAULT_TTL_HOURS)
     return hours * 3600
 
 
@@ -49,8 +89,8 @@ def is_fresh(updated_at: str, ttl_seconds: int, now: datetime | None = None) -> 
     return age_seconds < ttl_seconds
 
 
-def init_cache():
-    conn = sqlite3.connect(DB_PATH)
+def _init_cache_db(db_path: str) -> None:
+    conn = get_sqlite_connection(db_path)
     cur = conn.cursor()
 
     cur.execute("""
@@ -69,7 +109,15 @@ def init_cache():
     """)
 
     conn.commit()
-    conn.close()
+
+
+def init_cache(source: str | None = None) -> None:
+    """Initialize one vendor cache DB, or all configured caches when source is None."""
+    if source is None:
+        for path in CACHE_DB_PATHS.values():
+            _init_cache_db(path)
+        return
+    _init_cache_db(db_path_for_source(source))
 
 
 def get_cached(
@@ -82,9 +130,14 @@ def get_cached(
 
     Returns None on cache miss or expired entry so callers refetch from the API.
     """
-    init_cache()
+    effective_source = source or infer_source_from_cache_key(cache_key)
+    if effective_source is None:
+        return None
 
-    conn = sqlite3.connect(DB_PATH)
+    init_cache(effective_source)
+
+    db_path = db_path_for_source(effective_source)
+    conn = get_sqlite_connection(db_path)
     cur = conn.cursor()
 
     cur.execute(
@@ -93,14 +146,14 @@ def get_cached(
     )
 
     row = cur.fetchone()
-    conn.close()
-
     if not row:
         return None
 
     row_source, data_json, updated_at = row
-    effective_source = source or row_source
-    effective_ttl = ttl_seconds if ttl_seconds is not None else ttl_seconds_for_source(effective_source)
+    ttl_source = normalize_cache_source(source or row_source)
+    effective_ttl = (
+        ttl_seconds if ttl_seconds is not None else ttl_seconds_for_source(ttl_source)
+    )
 
     if not is_fresh(updated_at, effective_ttl):
         return None
@@ -108,12 +161,13 @@ def get_cached(
     return json.loads(data_json)
 
 
-def set_cached(cache_key: str, source: str, data: Any):
-    init_cache()
+def set_cached(cache_key: str, source: str, data: Any) -> None:
+    normalized = normalize_cache_source(source)
+    init_cache(normalized)
 
     now = datetime.now(timezone.utc).isoformat()
-
-    conn = sqlite3.connect(DB_PATH)
+    db_path = db_path_for_source(normalized)
+    conn = get_sqlite_connection(db_path)
     cur = conn.cursor()
 
     cur.execute(
@@ -128,7 +182,7 @@ def set_cached(cache_key: str, source: str, data: Any):
         """,
         (
             cache_key,
-            source,
+            normalized,
             json.dumps(data),
             now,
             now,
@@ -136,30 +190,34 @@ def set_cached(cache_key: str, source: str, data: Any):
     )
 
     conn.commit()
-    conn.close()
 
 
-def delete_cached(cache_key: str):
-    init_cache()
+def delete_cached(cache_key: str, source: str | None = None) -> None:
+    effective_source = source or infer_source_from_cache_key(cache_key)
+    targets = [db_path_for_source(effective_source)] if effective_source else list(CACHE_DB_PATHS.values())
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute("DELETE FROM api_cache WHERE cache_key = ?", (cache_key,))
-    conn.commit()
-    conn.close()
+    for db_path in targets:
+        init_cache()
+        conn = get_sqlite_connection(db_path)
+        cur = conn.cursor()
+        cur.execute("DELETE FROM api_cache WHERE cache_key = ?", (cache_key,))
+        conn.commit()
 
 
 def cache_stats() -> dict:
     init_cache()
+    entries_by_source: dict[str, int] = {}
+    db_paths: dict[str, str] = {}
 
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    cur.execute("SELECT source, COUNT(*) FROM api_cache GROUP BY source")
-    rows = cur.fetchall()
-    conn.close()
+    for source, path in CACHE_DB_PATHS.items():
+        conn = get_sqlite_connection(path)
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM api_cache")
+        entries_by_source[source] = cur.fetchone()[0]
+        db_paths[source] = path
 
     return {
-        "db_path": DB_PATH,
-        "entries_by_source": {source: count for source, count in rows},
+        "db_paths": db_paths,
+        "entries_by_source": entries_by_source,
         "ttl_hours_by_source": dict(SOURCE_TTL_HOURS),
     }

@@ -15,9 +15,9 @@ def test_freshness_and_miss():
     set_cached("test:ttl:stale", "rxnorm", {"value": 2})
 
     import sqlite3
-    from backend.db_cache import DB_PATH
+    from backend.db_cache import db_path_for_source
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(db_path_for_source("rxnorm"))
     cur = conn.cursor()
     cur.execute(
         "UPDATE api_cache SET updated_at = ? WHERE cache_key = ?",

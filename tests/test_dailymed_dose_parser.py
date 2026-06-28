@@ -8,7 +8,12 @@ os.environ["OPENRX_DOSE_RULES_DB"] = _TEST_DB
 os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
 
 from backend.dose_rule_db import seed_dose_rule_db
-from backend.pipeline.dosing.parser import parse_dosing_excerpt, parse_renal_bands
+from backend.services.dosing.parser import (
+    parse_apixaban_dose_reduction_criteria,
+    parse_dosing_excerpt,
+    parse_interaction_max_daily_mg,
+    parse_renal_bands,
+)
 from tests.dose_rule_fixtures import LABEL_EXCERPTS, seed_label_fixtures
 
 METFORMIN_EXCERPT = LABEL_EXCERPTS["metformin"]
@@ -48,3 +53,26 @@ def test_seed_with_label_fixtures():
     seed_label_fixtures()
     stats = seed_dose_rule_db(enrich_dailymed=False)
     assert stats.get("by_source", {}).get("dailymed_spl", 0) >= 5
+
+
+APIXABAN_DOSAGE = """
+Reduce dose to 2.5 mg twice daily if patient has any two of the following:
+age ≥80 years, body weight ≤60 kg, or serum creatinine ≥1.5 mg/dL.
+"""
+
+SIMVASTATIN_INTERACTION = """
+Do not exceed simvastatin 20 mg daily when used concomitantly with a strong CYP3A4 inhibitor.
+"""
+
+
+def test_parse_apixaban_dose_reduction_criteria():
+    criteria = parse_apixaban_dose_reduction_criteria(APIXABAN_DOSAGE)
+    assert criteria["age_threshold"] == 80
+    assert criteria["weight_kg_threshold"] == 60
+    assert criteria["creatinine_mg_dl_threshold"] == 1.5
+    assert criteria["min_criteria"] == 2
+    assert criteria["max_recommended_dose"] == "2.5 mg PO BID"
+
+
+def test_parse_simvastatin_interaction_cap():
+    assert parse_interaction_max_daily_mg(SIMVASTATIN_INTERACTION) == 20.0

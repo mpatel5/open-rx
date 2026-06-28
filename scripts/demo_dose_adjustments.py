@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.pipeline.dosing import build_dose_adjustment_report
-from backend.pipeline.input import process_input
+from backend.services.dosing import build_dose_adjustment_report
+from backend.pipeline.workflow import process_input
 
 
 def _stub_normalize(medication_entries: list[dict]) -> list[dict]:

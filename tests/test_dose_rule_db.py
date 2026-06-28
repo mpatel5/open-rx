@@ -9,8 +9,8 @@ os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
 
 from backend.data.dose_rules_catalog import CATALOG_VERSION, load_seed_ingredients
 from backend.dose_rule_db import dose_rule_db_stats, ensure_dose_rule_db, load_dose_rules, seed_dose_rule_db
-from backend.pipeline.dosing import build_dose_adjustment_report, evaluate_label_dose_rules
-from backend.pipeline.sig_parser import parse_medication_sig
+from backend.services.dosing import build_dose_adjustment_report, evaluate_label_dose_rules
+from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
 
@@ -50,7 +50,9 @@ def test_unified_report_structure():
     assert "label_sourced" in report
     assert "overrides" in report
     assert "catalog" in report["label_sourced"]
-    assert report["inr"]["adjustment_count"] >= 1
+    assert "pharmacogenomics" in report
+    assert "coverage_note" in report
+    assert "CPIC" in report["coverage_note"]
 
 
 def test_load_rules_by_family():

@@ -8,7 +8,7 @@ openrx_dose_rules.db and rules are parsed the same way as live DailyMed SPL.
 import json
 
 from backend.dose_rule_db import init_dose_rule_db, seed_dose_rule_db
-from backend.guideline_override_db import ensure_guideline_override_db
+from backend.reference_db import ensure_reference_db
 
 LABEL_EXCERPTS: dict[str, str] = {
     "metformin": """
@@ -50,6 +50,14 @@ every 4 to 6 hours as needed. Do not exceed 5 doses in 24 hours or 75 mg/kg per 
     "zolpidem": """
 [Dosage and Administration] Zolpidem tablets. Standard adult dose 10 mg at bedtime.
 """,
+    "apixaban": """
+[Dosage and Administration] The recommended dose of apixaban is 5 mg taken orally twice daily.
+Reduce dose to 2.5 mg twice daily if patient has any two of the following: age ≥80 years,
+body weight ≤60 kg, or serum creatinine ≥1.5 mg/dL.
+""",
+    "simvastatin": """
+[Dosage and Administration] Simvastatin tablets. Usual adult dose 20 to 40 mg once daily in the evening.
+""",
     "gentamicin": """
 [Dosage and Administration] Gentamicin injection. Renal function should be monitored. In patients with
 CrCl 30 to 59 mL/min, increase dosing interval to every 36 to 48 hours. CrCl less than 30 mL/min:
@@ -79,6 +87,21 @@ LABEL_SECTIONS: dict[str, dict[str, str]] = {
         ),
         "dosage": LABEL_EXCERPTS["zolpidem"].strip(),
     },
+    "apixaban": {
+        "dosage": LABEL_EXCERPTS["apixaban"].strip(),
+    },
+    "simvastatin": {
+        "geriatric_use": (
+            "[Geriatric Use] Higher risk of myopathy in patients 65 years and older. "
+            "Maximum recommended dose is 20 mg daily."
+        ),
+        "drug_interactions": (
+            "[Drug Interactions] Concomitant use of simvastatin with strong CYP3A4 inhibitors "
+            "increases the risk of myopathy. Do not exceed simvastatin 20 mg daily when used "
+            "concomitantly with a strong CYP3A4 inhibitor such as itraconazole."
+        ),
+        "dosage": LABEL_EXCERPTS["simvastatin"].strip(),
+    },
     "lisinopril": {
         "warnings": LABEL_EXCERPTS["lisinopril"].strip(),
     },
@@ -94,7 +117,7 @@ LABEL_SECTIONS: dict[str, dict[str, str]] = {
 def seed_label_fixtures() -> None:
     """Insert label excerpt fixtures and parse rules (offline test mode)."""
     init_dose_rule_db()
-    ensure_guideline_override_db()
+    ensure_reference_db()
     now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
     import sqlite3
     from backend.dose_rule_db import DB_PATH

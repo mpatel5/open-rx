@@ -1,6 +1,6 @@
 """Tests for ASCVD, CKD-EPI eGFR, and Cockcroft-Gault CrCl calculators."""
 
-from backend.pipeline.risk_calculators import (
+from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
     calculate_ckd_epi_egfr,
     calculate_cockcroft_gault_crcl,

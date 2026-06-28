@@ -7,9 +7,11 @@ and stored in openrx_dose_rules.db.
 
 from pathlib import Path
 
+from backend.paths import MAPPINGS_DATA_DIR
+
 CATALOG_VERSION = 3
 
-_SEED_FILE = Path(__file__).resolve().parent / "dose_rule_seed_ingredients.txt"
+_SEED_FILE = MAPPINGS_DATA_DIR / "dose_rule_seed_ingredients.txt"
 
 
 def load_seed_ingredients() -> list[str]:

@@ -1,4 +1,4 @@
-from backend.pipeline.cost import lookup_costplus_price
+from backend.services.optimization.cost import lookup_costplus_price
 
 for drug in ["Metformin", "Lisinopril", "Omeprazole"]:
     print("\n" + "=" * 60)

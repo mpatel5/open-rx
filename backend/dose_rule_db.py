@@ -9,10 +9,14 @@ import json
 import os
 import sqlite3
 from datetime import datetime, timezone
+from functools import lru_cache
 
 from backend.data.dose_rules_catalog import CATALOG_VERSION, load_seed_ingredients
+from backend.utils.sqlite_util import get_sqlite_connection
 
-DB_PATH = os.environ.get("OPENRX_DOSE_RULES_DB", "openrx_dose_rules.db")
+from backend.paths import resolve_db_path
+
+DB_PATH = resolve_db_path("OPENRX_DOSE_RULES_DB", "openrx_dose_rules.db")
 
 
 def init_dose_rule_db() -> None:
@@ -108,40 +112,15 @@ def dose_rule_db_stats() -> dict:
     }
 
 
-def load_dose_rules(family: str | None = None) -> list[dict]:
-    ensure_dose_rule_db()
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    if family:
-        cur.execute(
-            "SELECT rule_id, family, rule_type, source, rule_json FROM dose_rules "
-            "WHERE active = 1 AND family = ? ORDER BY rule_id",
-            (family,),
-        )
-    else:
-        cur.execute(
-            "SELECT rule_id, family, rule_type, source, rule_json FROM dose_rules "
-            "WHERE active = 1 ORDER BY family, rule_id"
-        )
-    rows = cur.fetchall()
-    conn.close()
-
-    rules = []
-    for rule_id, fam, rule_type, source, rule_json in rows:
-        payload = json.loads(rule_json)
-        rules.append({
-            "rule_id": rule_id,
-            "family": fam,
-            "rule_type": rule_type,
-            "source": source,
-            "payload": payload,
-        })
-    return rules
+def _clear_dose_load_cache() -> None:
+    _cached_dose_documents.cache_clear()
+    _cached_dose_rules.cache_clear()
 
 
-def load_dose_documents() -> dict[str, dict]:
-    ensure_dose_rule_db()
-    conn = sqlite3.connect(DB_PATH)
+@lru_cache(maxsize=1)
+def _cached_dose_documents(catalog_version: int) -> dict[str, dict]:
+    init_dose_rule_db()
+    conn = get_sqlite_connection(DB_PATH)
     cur = conn.cursor()
     cur.execute(
         "SELECT ingredient, setid, title, reference_url, dosing_excerpt, label_sections_json, source "
@@ -159,8 +138,50 @@ def load_dose_documents() -> dict[str, dict]:
             "label_sections": sections,
             "source": row[6],
         }
-    conn.close()
     return docs
+
+
+@lru_cache(maxsize=16)
+def _cached_dose_rules(catalog_version: int, family: str | None) -> tuple[dict, ...]:
+    init_dose_rule_db()
+    conn = get_sqlite_connection(DB_PATH)
+    cur = conn.cursor()
+    if family:
+        cur.execute(
+            "SELECT rule_id, family, rule_type, source, rule_json FROM dose_rules "
+            "WHERE active = 1 AND family = ? ORDER BY rule_id",
+            (family,),
+        )
+    else:
+        cur.execute(
+            "SELECT rule_id, family, rule_type, source, rule_json FROM dose_rules "
+            "WHERE active = 1 ORDER BY family, rule_id"
+        )
+    rows = cur.fetchall()
+
+    rules = []
+    for rule_id, fam, rule_type, source, rule_json in rows:
+        payload = json.loads(rule_json)
+        rules.append({
+            "rule_id": rule_id,
+            "family": fam,
+            "rule_type": rule_type,
+            "source": source,
+            "payload": payload,
+        })
+    return tuple(rules)
+
+
+def load_dose_rules(family: str | None = None) -> list[dict]:
+    ensure_dose_rule_db()
+    version = _stored_version() or 0
+    return list(_cached_dose_rules(version, family))
+
+
+def load_dose_documents() -> dict[str, dict]:
+    ensure_dose_rule_db()
+    version = _stored_version() or 0
+    return _cached_dose_documents(version)
 
 
 def _insert_rule(cur, rule: dict, now: str) -> None:
@@ -226,7 +247,7 @@ def ingredient_has_rules(ingredient: str) -> bool:
 
 def upsert_document_and_rules(doc: dict) -> int:
     """Store label document and parse/insert rules. Returns rules inserted."""
-    from backend.pipeline.dosing.parser import parse_dosing_excerpt
+    from backend.services.dosing.parser import parse_dosing_excerpt
 
     init_dose_rule_db()
     now = datetime.now(timezone.utc).isoformat()
@@ -253,6 +274,7 @@ def upsert_document_and_rules(doc: dict) -> int:
 
     conn.commit()
     conn.close()
+    _clear_dose_load_cache()
     return len(rules)
 
 
@@ -261,7 +283,7 @@ def ensure_rules_for_ingredients(ingredients: list[str]) -> None:
     if os.environ.get("OPENRX_SKIP_DAILYMED_DOSE_ENRICH") == "1":
         return
 
-    from backend.apis.dailymed_dosing import fetch_ingredient_dosing_document
+    from backend.services.evidence.fda_labels import fetch_ingredient_dosing_document
 
     for ingredient in ingredients:
         ing = ingredient.lower().strip()
@@ -273,7 +295,7 @@ def ensure_rules_for_ingredients(ingredients: list[str]) -> None:
 
 
 def ensure_rules_for_medications(medications: list[dict]) -> None:
-    from backend.pipeline.allergy_conflicts import _get_ingredients, _normalize
+    from backend.services.safety.allergies import _get_ingredients, _normalize
 
     ingredients = set()
     for med in medications:
@@ -298,7 +320,7 @@ def seed_dose_rule_db(enrich_dailymed: bool = True) -> dict:
 
     documents: dict[str, dict] = {}
     if enrich_dailymed:
-        from backend.apis.dailymed_dosing import fetch_ingredient_dosing_document
+        from backend.services.evidence.fda_labels import fetch_ingredient_dosing_document
 
         for ingredient in load_seed_ingredients():
             doc = fetch_ingredient_dosing_document(ingredient)
@@ -323,7 +345,7 @@ def seed_dose_rule_db(enrich_dailymed: bool = True) -> dict:
                 "source": row[6],
             }
 
-    from backend.pipeline.dosing.parser import extract_rules_from_documents
+    from backend.services.dosing.parser import extract_rules_from_documents
 
     extracted_rules = extract_rules_from_documents(documents)
     for rule in extracted_rules:
@@ -347,6 +369,7 @@ def seed_dose_rule_db(enrich_dailymed: bool = True) -> dict:
     )
     conn.commit()
     conn.close()
+    _clear_dose_load_cache()
     return dose_rule_db_stats()
 
 

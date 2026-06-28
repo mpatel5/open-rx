@@ -1,0 +1,15 @@
+{
+  "manifest_version": 4,
+  "db_path_env": "OPENRX_REFERENCES_DB",
+  "default_db_path": "data/db/openrx_references.db",
+  "access_model": "api_only",
+  "catalogs": [
+    {
+      "catalog_id": "cpic_pharmacogenomics",
+      "file": "catalogs/cpic_pharmacogenomics.json",
+      "source_type": "override",
+      "sync_script": "scripts/sync_cpic.py",
+      "api_base": "https://api.cpicpgx.org/v1"
+    }
+  ]
+}

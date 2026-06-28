@@ -1,0 +1,100 @@
+"""
+Pipeline orchestration — shared entry point for CLI (run.py) and API routes.
+
+Stages:
+  1. Input extraction (file → medications + patient context)
+  2. RxNorm normalization
+  3. Cost Plus catalog refresh
+  4. Clinical + cost reports
+"""
+
+from __future__ import annotations
+
+from backend.services.reports.generator import build_clinical_report
+from backend.services.optimization.cost import build_cost_report
+from backend.services.optimization.costplus_loader import ensure_costplus_products
+from backend.pipeline.workflow import process_input
+from backend.services.normalization.rxnorm import normalize_medications
+from backend.pipeline.cache import begin_request_evidence, reset_request_evidence
+
+
+class PipelineInputError(Exception):
+    """Raised when input extraction fails (missing file, invalid format)."""
+
+
+class NoMedicationsFound(Exception):
+    """Raised when input parses successfully but contains no medication candidates."""
+
+
+def run_pipeline(
+    *,
+    file_path: str | None = None,
+    input_result: dict | None = None,
+) -> dict:
+    """
+    Run the full OpenRx pipeline and return the merged JSON payload.
+
+    Provide exactly one of ``file_path`` or ``input_result`` (output of
+    ``process_input()``).
+    """
+    if file_path is None and input_result is None:
+        raise ValueError("Provide file_path or input_result")
+    if file_path is not None and input_result is not None:
+        raise ValueError("Provide only one of file_path or input_result")
+
+    if file_path is not None:
+        try:
+            input_result = process_input(file_path)
+        except (FileNotFoundError, ValueError) as exc:
+            raise PipelineInputError(str(exc)) from exc
+
+    assert input_result is not None
+
+    medications = input_result.get("medications", [])
+    if not medications:
+        raise NoMedicationsFound("No medications found in input")
+
+    patient = input_result.get("patient", {})
+
+    result = normalize_medications(medications)
+    result["patient"] = patient
+    result["input_metadata"] = {
+        "extraction_method": input_result.get("extraction_method"),
+        "raw_text_length": input_result.get("raw_text_length"),
+    }
+
+    ensure_costplus_products()
+
+    cost_report = build_cost_report(result)
+    clinical_report = build_clinical_report(result, patient=patient, cost_report=cost_report)
+    _attach_reports(result, clinical_report, cost_report)
+    return result
+
+
+def execute_pipeline(
+    *,
+    file_path: str | None = None,
+    input_result: dict | None = None,
+) -> dict:
+    """Run the pipeline inside a request-scoped evidence context."""
+    begin_request_evidence()
+    try:
+        return run_pipeline(file_path=file_path, input_result=input_result)
+    finally:
+        reset_request_evidence()
+
+
+def _attach_reports(result: dict, clinical_report: dict, cost_report: dict) -> None:
+    result["clinical_report"] = clinical_report["clinical_report"]
+    result["interaction_report"] = clinical_report["interaction_report"]
+    result["duplicate_therapy_report"] = clinical_report["duplicate_therapy_report"]
+    result["allergy_report"] = clinical_report["allergy_report"]
+    result["contraindication_report"] = clinical_report["contraindication_report"]
+    result["guideline_report"] = clinical_report["guideline_report"]
+    result["renal_dose_report"] = clinical_report["renal_dose_report"]
+    result["dose_adjustment_report"] = clinical_report["dose_adjustment_report"]
+    result["formulary_report"] = clinical_report["formulary_report"]
+    result["combination_report"] = clinical_report["combination_report"]
+    result["pill_burden_report"] = clinical_report["pill_burden_report"]
+    result["optimization_report"] = clinical_report["optimization_report"]
+    result["cost_report"] = cost_report

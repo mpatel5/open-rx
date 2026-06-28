@@ -4,8 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from backend.data.allergy_cross_reactivity import load_cross_reactivity_rules
-from backend.pipeline.allergy_conflicts import (
+from backend.services.safety.allergies import (
     _build_allergy_profile,
     _find_allergy_sentence,
     _scan_label_sections,
@@ -22,16 +21,6 @@ CEPHALEXIN_LABEL = {
     "hypersensitivity": [],
     "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-cephalexin",
 }
-
-PENICILLIN_RULE = next(
-    r for r in load_cross_reactivity_rules() if r["rule_id"] == "ismp_penicillin_cephalosporin"
-)
-
-
-def test_cross_reactivity_rules_have_no_drug_lists():
-    for rule in load_cross_reactivity_rules():
-        assert "avoid_ingredients" not in rule
-        assert rule.get("rxclass_keywords") or rule.get("label_search_phrases")
 
 
 def test_find_allergy_sentence_in_label_excerpt():
@@ -52,14 +41,14 @@ def test_scan_label_sections_uses_fda_excerpt():
         "raw_name": "Keflex",
         "rxcui": "123",
     }
-    hit = _scan_label_sections(profile, CEPHALEXIN_LABEL, med, rule=PENICILLIN_RULE)
+    hit = _scan_label_sections(profile, CEPHALEXIN_LABEL, med)
     assert hit is not None
     assert hit["match_type"] == "dailymed_label"
     assert hit["label_excerpt"]
     assert "penicillin" in hit["label_excerpt"].lower()
 
 
-@patch("backend.pipeline.allergy_conflicts._get_label_sections_for_med")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
 def test_penicillin_allergy_cephalexin_via_label(mock_sections):
     mock_sections.return_value = CEPHALEXIN_LABEL
     meds = [{
@@ -73,12 +62,12 @@ def test_penicillin_allergy_cephalexin_via_label(mock_sections):
     result = check_allergy_conflicts(meds, ["Penicillin"])
     assert result["allergy_conflict_count"] >= 1
     types = {c["match_type"] for c in result["conflicts"]}
-    assert types & {"guideline_label", "guideline_rxclass", "dailymed_label"}
+    assert types & {"dailymed_label", "ingredient", "drug_class"}
 
 
-@patch("backend.pipeline.allergy_conflicts._get_label_sections_for_med")
-@patch("backend.pipeline.interactions._get_openfda_label_sections")
-def test_direct_ingredient_match(mock_openfda, mock_sections):
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_direct_ingredient_match(mock_sections, mock_openfda):
     mock_sections.return_value = {}
     mock_openfda.return_value = {}
     meds = [{
@@ -90,7 +79,7 @@ def test_direct_ingredient_match(mock_openfda, mock_sections):
         "related_concepts": ["Penicillin Antibacterial"],
     }]
     with patch(
-        "backend.pipeline.allergy_conflicts._expand_allergy_via_rxnorm",
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
         return_value=({"amoxicillin"}, {"penicillin antibacterial"}),
     ):
         result = check_allergy_conflicts(meds, ["Amoxicillin"])
@@ -101,3 +90,18 @@ def test_direct_ingredient_match(mock_openfda, mock_sections):
 def test_no_allergies_returns_empty():
     result = check_allergy_conflicts([{"status": "found", "generic_name": "aspirin"}], [])
     assert result["allergy_conflict_count"] == 0
+
+
+def test_allergy_profile_reuses_medication_rxnorm():
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+        "related_concepts": ["Penicillin Antibacterial"],
+    }]
+    with patch("backend.services.safety.allergies.lookup_drug_name") as mock_lookup:
+        profile = _build_allergy_profile("Amoxicillin", meds)
+        mock_lookup.assert_not_called()
+    assert "amoxicillin" in profile["ingredients"]

@@ -7,7 +7,7 @@ _TEST_DB = os.path.join(tempfile.gettempdir(), "openrx_test_renal_dosing.db")
 os.environ["OPENRX_DOSE_RULES_DB"] = _TEST_DB
 os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
 
-from backend.pipeline.dosing import build_dose_adjustment_report, build_renal_dose_report
+from backend.services.dosing import build_dose_adjustment_report, build_renal_dose_report
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
 

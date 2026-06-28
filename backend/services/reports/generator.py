@@ -1,0 +1,213 @@
+"""
+Clinical Report Builder
+
+Orchestrates all deterministic safety layers after RxNorm normalization:
+  - DailyMed / openFDA per-drug evidence
+  - Drug-drug interactions
+  - Duplicate therapy, allergy conflicts, contraindication rules
+  - Combination pill opportunities (with RxNorm product lookup)
+  - Pill burden scoring and weighted optimization summary
+"""
+
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
+from backend.services.optimization.formulary import build_formulary_report
+from backend.services.evidence.openfda import summarize_reaction_frequency
+from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.safety.contraindications import check_contraindications
+from backend.services.safety.duplicate_therapy import check_duplicate_therapy
+from backend.services.safety.interactions import check_interactions
+from backend.services.optimization.alternatives import suggest_combination_pills
+from backend.services.optimization.guidelines import check_guideline_adherence
+from backend.services.optimization.guideline_optimizer import build_optimization_report
+from backend.services.optimization.pill_burden import score_pill_burden
+from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
+
+
+STATUS_SUCCESS = "success"
+STATUS_NOT_FOUND = "not_found"
+STATUS_ERROR = "error"
+
+
+def _fetch_drug_evidence(drug_name: str) -> tuple[dict, dict, dict]:
+    dailymed_result = search_dailymed(drug_name)
+    label_sections: dict = {}
+    primary = dailymed_result.get("primary_match") or {}
+    setid = primary.get("setid")
+    if setid:
+        label_sections = fetch_label_sections(setid)
+        if label_sections.get("_reference_url") is None and setid:
+            label_sections["_reference_url"] = (
+                f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+            )
+        store_label_sections(setid, label_sections)
+        store_label_sections(drug_name, label_sections)
+    adverse_events = summarize_reaction_frequency(drug_name)
+    return dailymed_result, adverse_events, label_sections
+
+
+def _evidence_cache_for_medications(
+    medications: list[dict],
+) -> dict[str, tuple[dict, dict, dict]]:
+    unique_names: list[str] = []
+    seen: set[str] = set()
+    for med in medications:
+        name = (med.get("generic_name") or med.get("raw_name") or "").strip()
+        key = name.lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        unique_names.append(name)
+
+    cache: dict[str, tuple[dict, dict, dict]] = {}
+    if not unique_names:
+        return cache
+
+    workers = min(8, len(unique_names))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(_fetch_drug_evidence, name): name.lower() for name in unique_names}
+        for future in as_completed(futures):
+            key = futures[future]
+            try:
+                cache[key] = future.result()
+            except Exception as exc:
+                cache[key] = (
+                    {"error": str(exc), "primary_match": None, "alternative_matches": []},
+                    {},
+                    {},
+                )
+    return cache
+
+
+def _unique_ingredients(medications: list[dict]) -> list[str]:
+    seen: set[str] = set()
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        for item in med.get("related", {}).get("IN", []):
+            if item:
+                seen.add(item.strip().lower())
+        fallback = (med.get("generic_name") or med.get("raw_name") or "").strip().lower()
+        if fallback:
+            seen.add(fallback)
+    return sorted(seen)
+
+
+def build_clinical_report(
+    normalized_result: dict,
+    patient: dict | None = None,
+    cost_report: dict | None = None,
+):
+    patient = patient or {}
+    medications = normalized_result.get("medications", [])
+
+    # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
+    evidence_cache = _evidence_cache_for_medications(medications)
+    dailymed_cache = {key: triple[0] for key, triple in evidence_cache.items()}
+    label_sections_cache = {key: triple[2] for key, triple in evidence_cache.items() if triple[2]}
+
+    prefetch_openfda_label_sections(_unique_ingredients(medications))
+
+    # ── Regimen-level safety checks (run once across the full med list) ───────
+    interaction_report = check_interactions(medications)
+    duplicate_therapy_report = check_duplicate_therapy(medications)
+    allergy_report = check_allergy_conflicts(
+        medications,
+        patient.get("allergies", []),
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+    )
+    contraindication_report = check_contraindications(medications, patient)
+    guideline_report = check_guideline_adherence(medications, patient)
+    formulary_report = build_formulary_report(medications, patient.get("insurance"))
+    combination_report = suggest_combination_pills(medications)
+    pill_burden_report = score_pill_burden(medications, combination_report)
+
+    clinical_bundle = {
+        "interaction_report": interaction_report,
+        "duplicate_therapy_report": duplicate_therapy_report,
+        "allergy_report": allergy_report,
+        "contraindication_report": contraindication_report,
+        "combination_report": combination_report,
+    }
+    optimization_report = build_optimization_report(
+        clinical_bundle,
+        pill_burden_report,
+        cost_report=cost_report,
+    )
+
+    # ── Per-medication DailyMed + openFDA lookups (from prefetch cache) ───────
+    report = []
+
+    for med in medications:
+        drug_name = med.get("generic_name") or med.get("raw_name")
+        cache_key = (drug_name or "").strip().lower()
+
+        try:
+            dailymed_result, adverse_events, _label_sections = evidence_cache.get(
+                cache_key,
+                ({"primary_match": None, "alternative_matches": [], "error": "not fetched"}, {}, {}),
+            )
+
+            label = dailymed_result.get("primary_match")
+            alternatives = dailymed_result.get("alternative_matches", [])
+
+            if label is None:
+                report.append({
+                    "raw_name": med.get("raw_name"),
+                    "generic_name": drug_name,
+                    "rxcui": med.get("rxcui"),
+                    "safety_source": "DailyMed",
+                    "status": STATUS_NOT_FOUND,
+                    "error": dailymed_result.get("error"),
+                })
+                continue
+
+            report.append({
+                "raw_name": med.get("raw_name"),
+                "generic_name": drug_name,
+                "rxcui": med.get("rxcui"),
+                "safety_source": "DailyMed",
+                "status": STATUS_SUCCESS,
+                "setid": label.get("setid"),
+                "title": label.get("title"),
+                "published_date": label.get("published_date"),
+                "match_score": label.get("match_score"),
+                "openfda_safety_summary": adverse_events,
+                "alternative_label_count": len(alternatives),
+                "alternative_labels": [
+                    {
+                        "setid": item.get("setid"),
+                        "title": item.get("title"),
+                        "published_date": item.get("published_date"),
+                        "match_score": item.get("match_score"),
+                    }
+                    for item in alternatives
+                ],
+            })
+
+        except Exception as e:
+            report.append({
+                "raw_name": med.get("raw_name"),
+                "generic_name": drug_name,
+                "rxcui": med.get("rxcui"),
+                "safety_source": "DailyMed",
+                "status": STATUS_ERROR,
+                "error": str(e),
+            })
+
+    return {
+        "clinical_report": report,
+        "interaction_report": interaction_report,
+        "duplicate_therapy_report": duplicate_therapy_report,
+        "allergy_report": allergy_report,
+        "contraindication_report": contraindication_report,
+        "guideline_report": guideline_report,
+        "renal_dose_report": guideline_report.get("renal_dose_adjustments"),
+        "dose_adjustment_report": guideline_report.get("dose_adjustment_report"),
+        "formulary_report": formulary_report,
+        "combination_report": combination_report,
+        "pill_burden_report": pill_burden_report,
+        "optimization_report": optimization_report,
+    }
