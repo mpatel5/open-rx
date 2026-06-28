@@ -1,0 +1,130 @@
+{
+  "catalog_version": 3,
+  "title": "Critical contraindication rules",
+  "source_type": "static",
+  "summary": "High-yield condition/lab contraindications when FDA label parsing is unavailable or as a deterministic supplement.",
+  "triggers": {
+    "pregnancy": {
+      "description": "Pregnancy",
+      "patient_fields": ["pregnant"],
+      "label_keywords": [
+        "pregnancy",
+        "pregnant"
+      ],
+      "recommendation": "Avoid use in pregnancy."
+    },
+    "severe_renal_impairment": {
+      "description": "Severe renal impairment (eGFR below 30)",
+      "lab_thresholds": {"egfr_lt": 30},
+      "condition_keywords": [
+        "esrd",
+        "end-stage renal",
+        "end stage renal",
+        "dialysis",
+        "ckd stage 5",
+        "stage 5 ckd"
+      ],
+      "label_keywords": [
+        "severe renal impairment",
+        "severe renal insufficiency",
+        "severe kidney impairment",
+        "egfr less than 30",
+        "egfr < 30",
+        "creatinine clearance less than 30",
+        "crcl less than 30",
+        "end-stage renal",
+        "end stage renal",
+        "esrd",
+        "on dialysis",
+        "renal dialysis"
+      ],
+      "recommendation": "Avoid use in severe renal impairment."
+    },
+    "anuria": {
+      "description": "Anuria",
+      "condition_keywords": ["anuria"],
+      "label_keywords": ["anuria"],
+      "recommendation": "Avoid use in anuria."
+    },
+    "hepatic_impairment": {
+      "description": "Significant hepatic impairment",
+      "condition_keywords": [
+        "cirrhosis",
+        "hepatic failure",
+        "liver failure",
+        "decompensated liver"
+      ],
+      "label_keywords": [
+        "hepatic impairment",
+        "hepatic insufficiency",
+        "liver disease",
+        "hepatic failure",
+        "liver failure",
+        "decompensated cirrhosis",
+        "severe hepatic"
+      ],
+      "recommendation": "Avoid use in significant hepatic impairment."
+    },
+    "hypersensitivity": {
+      "description": "Documented drug hypersensitivity (label scan only)",
+      "recommendation": "Avoid use in patients with documented hypersensitivity."
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "metformin_severe_renal",
+      "trigger_id": "severe_renal_impairment",
+      "ingredient_keywords": ["metformin"],
+      "severity": "high",
+      "recommendation": "Avoid metformin when eGFR is below 30 mL/min/1.73 m²."
+    },
+    {
+      "rule_id": "ace_inhibitor_pregnancy",
+      "trigger_id": "pregnancy",
+      "ingredient_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril",
+        "fosinopril",
+        "quinapril",
+        "trandolapril",
+        "perindopril",
+        "moexipril"
+      ],
+      "rxclass_keywords": ["ace inhibitor"],
+      "severity": "high",
+      "recommendation": "Avoid ACE inhibitors in pregnancy."
+    },
+    {
+      "rule_id": "arb_pregnancy",
+      "trigger_id": "pregnancy",
+      "ingredient_keywords": [
+        "losartan",
+        "valsartan",
+        "irbesartan",
+        "candesartan",
+        "olmesartan",
+        "telmisartan",
+        "azilsartan"
+      ],
+      "rxclass_keywords": ["angiotensin receptor blocker", "angiotensin ii receptor antagonist"],
+      "severity": "high",
+      "recommendation": "Avoid ARBs in pregnancy."
+    },
+    {
+      "rule_id": "thiazide_anuria",
+      "trigger_id": "anuria",
+      "ingredient_keywords": [
+        "hydrochlorothiazide",
+        "chlorthalidone",
+        "metolazone",
+        "indapamide"
+      ],
+      "rxclass_keywords": ["thiazide diuretic"],
+      "severity": "high",
+      "recommendation": "Avoid thiazide diuretics in anuria."
+    }
+  ]
+}

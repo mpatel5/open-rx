@@ -25,6 +25,10 @@ from backend.paths import resolve_db_path
 DB_PATH = resolve_db_path("OPENRX_REFERENCES_DB", "openrx_references.db")
 
 CPIC_CATALOG_ID = "cpic_pharmacogenomics"
+SULFONAMIDE_CATALOG_ID = "sulfonamide_allergy"
+CONTRAINDICATION_CATALOG_ID = "contraindication_critical"
+SULFONAMIDE_GROUP_ANTIMICROBIAL = "antimicrobial_sulfonamide"
+SULFONAMIDE_GROUP_NON_ANTIMICROBIAL = "non_antimicrobial_sulfonamide"
 
 API_ONLY_NOTE = (
     "Society guideline rules removed (no public API). "
@@ -507,6 +511,29 @@ def load_combination_seeds() -> list[dict]:
     if isinstance(raw, list):
         return raw
     return []
+
+
+def load_sulfonamide_allergy_catalog() -> dict:
+    """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
+    ensure_reference_db()
+    path = _catalog_path("catalogs/sulfonamide_allergy.json")
+    return json.loads(path.read_text())
+
+
+def load_contraindication_critical_catalog() -> dict:
+    """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
+    ensure_reference_db()
+    path = _catalog_path("contraindications/critical_contraindication_rules.json")
+    return json.loads(path.read_text())
+
+
+def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
+    catalog = catalog or load_sulfonamide_allergy_catalog()
+    return [
+        group_id
+        for group_id in (catalog.get("groups") or {})
+        if group_id != "allergen_synonyms"
+    ]
 
 
 def load_statin_intensity_catalog() -> dict:

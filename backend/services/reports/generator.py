@@ -118,7 +118,12 @@ def build_clinical_report(
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
     )
-    contraindication_report = check_contraindications(medications, patient)
+    contraindication_report = check_contraindications(
+        medications,
+        patient,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+    )
     guideline_report = check_guideline_adherence(medications, patient)
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
