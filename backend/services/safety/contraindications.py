@@ -5,6 +5,8 @@ Condition–drug contraindication rules had no public sync API. Use FDA DailyMed
 labels and allergy scanning instead.
 """
 
+from __future__ import annotations
+
 from backend.services.safety.allergies import _get_ingredients, _normalize
 
 

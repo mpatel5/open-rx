@@ -5,6 +5,8 @@ No hardcoded dose bands in Python — rules are extracted from label text at see
 time or on-demand when a medication is first seen.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import sqlite3

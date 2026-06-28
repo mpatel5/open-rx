@@ -2,6 +2,8 @@
 Pill Burden Scoring — thresholds loaded from reference_db (AHRQ polypharmacy cites).
 """
 
+from __future__ import annotations
+
 from backend.clinical_config import pill_burden_config
 
 

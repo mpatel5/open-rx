@@ -5,6 +5,8 @@ Rules reference RxNorm drug classes resolved at normalization time. Patient
 medication rows supply ingredients and related_concepts from RxNorm.
 """
 
+from __future__ import annotations
+
 from backend.services.safety.allergies import _get_ingredients, _normalize
 
 

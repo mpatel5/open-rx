@@ -9,6 +9,8 @@ Extraction strategy (medications):
   3. Last resort: OCR candidate terms for noisy PDF/image text (Fan input branch)
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re

@@ -6,6 +6,8 @@ values live here — not in JSON catalogs. Clinical override routing and society
 guidelines require sync APIs (CPIC, DailyMed) instead.
 """
 
+from __future__ import annotations
+
 CALCULATORS: dict[str, dict] = {
     "ckd_epi_2021": {
         "title": "CKD-EPI eGFR (2021, race-free)",

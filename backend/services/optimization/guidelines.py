@@ -5,6 +5,8 @@ Society guideline rule matching was removed (no public sync API).
 CPIC pharmacogenomics runs via override_engine / reference_db.
 """
 
+from __future__ import annotations
+
 from backend.reference_db import (
     API_ONLY_NOTE,
     clinical_catalog_stats,
@@ -18,6 +20,12 @@ from backend.services.dosing.calculators import (
     run_risk_calculators,
 )
 from backend.services.safety.allergies import _normalize
+
+try:
+    from backend.services.evidence.guidelines_retriever import retrieve_for_patient
+    _RAG_AVAILABLE = True
+except ImportError:
+    _RAG_AVAILABLE = False
 
 
 def _patient_conditions(patient: dict | None) -> list[str]:
@@ -102,6 +110,14 @@ def check_guideline_adherence(
     ascvd = calculate_ascvd_risk(patient, medications)
     dose_report = build_dose_adjustment_report(medications, patient, ascvd_result=ascvd)
 
+    # RAG: retrieve relevant guideline chunks for this patient's medications + conditions
+    guideline_evidence = []
+    if _RAG_AVAILABLE and medications and conditions:
+        try:
+            guideline_evidence = retrieve_for_patient(medications, conditions)
+        except Exception as exc:
+            guideline_evidence = [{"error": str(exc)}]
+
     return {
         "guideline_finding_count": len(findings),
         "overall_severity": overall,
@@ -114,4 +130,5 @@ def check_guideline_adherence(
         "dose_adjustment_report": dose_report,
         "assessment_gaps": _assessment_gaps(patient, conditions),
         "coverage_note": API_ONLY_NOTE,
+        "guideline_evidence": guideline_evidence,
     }

@@ -2,6 +2,8 @@
 Parse DailyMed SPL label text into dose rules and override hints.
 """
 
+from __future__ import annotations
+
 import re
 
 # --- Override section helpers (interactions, geriatric) ---

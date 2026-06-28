@@ -6,6 +6,8 @@ Allergy conflict detection — label- and guideline-referenced (no hardcoded dru
   3. FDA DailyMed SPL + openFDA hypersensitivity / contraindication scanning
 """
 
+from __future__ import annotations
+
 import re
 
 from backend.services.normalization.rxnorm import lookup_drug_name

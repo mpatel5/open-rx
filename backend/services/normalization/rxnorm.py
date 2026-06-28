@@ -7,6 +7,8 @@ RxNorm API docs: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html
 No API key required — completely free and public.
 """
 
+from __future__ import annotations
+
 import requests
 import json
 import time

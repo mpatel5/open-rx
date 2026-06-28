@@ -6,6 +6,8 @@ This module defines the interface and returns structured placeholders until
 formulary data is loaded.
 """
 
+from __future__ import annotations
+
 from backend.services.optimization.costplus_loader import normalize_name
 
 

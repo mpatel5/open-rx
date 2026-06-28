@@ -8,6 +8,8 @@ Spec formula:
   Score = 0.5 × Safety + 0.25 × Cost + 0.25 × PillBurden
 """
 
+from __future__ import annotations
+
 SAFETY_WEIGHT = 0.5
 COST_WEIGHT = 0.25
 BURDEN_WEIGHT = 0.25

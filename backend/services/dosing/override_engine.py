@@ -6,6 +6,8 @@ HF GDMT floors, statin intensity). Dose caps and criteria on FDA labels are pars
 fetched SPL text — not hardcoded in JSON.
 """
 
+from __future__ import annotations
+
 from backend.dose_rule_db import ensure_rules_for_medications, load_dose_documents
 from backend.reference_db import ensure_reference_db, load_cpic_rules
 from backend.engine_defaults import calculator_config

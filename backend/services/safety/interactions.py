@@ -8,6 +8,8 @@ MVP approach:
 - Search FDA label sections for evidence of interactions.
 """
 
+from __future__ import annotations
+
 import re
 from collections import defaultdict
 

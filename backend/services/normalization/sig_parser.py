@@ -2,6 +2,8 @@
 Medication sig parsing — strength, frequency, route, estimated daily dose.
 """
 
+from __future__ import annotations
+
 import re
 
 FREQUENCY_MULTIPLIERS = {

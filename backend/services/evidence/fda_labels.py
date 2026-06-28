@@ -2,6 +2,8 @@
 Fetch DailyMed SPL label sections for dose rules and clinical override references.
 """
 
+from __future__ import annotations
+
 import json
 import re
 import xml.etree.ElementTree as ET

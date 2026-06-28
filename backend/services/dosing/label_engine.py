@@ -2,6 +2,8 @@
 Evaluate FDA label-sourced dose rules from openrx_dose_rules.db.
 """
 
+from __future__ import annotations
+
 from backend.clinical_config import hepatic_severity_config, pediatric_age_max, tdm_lab_keys
 from backend.dose_rule_db import dose_rule_db_stats, ensure_dose_rule_db, load_dose_documents, load_dose_rules
 from backend.services.safety.allergies import _get_ingredients, _normalize

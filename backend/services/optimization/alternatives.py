@@ -10,6 +10,8 @@ Three discovery paths:
      from separate medication rows
 """
 
+from __future__ import annotations
+
 from itertools import combinations
 import re
 

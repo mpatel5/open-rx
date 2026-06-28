@@ -5,6 +5,8 @@ CHA2DS2-VASc, HAS-BLED, ASCVD 10-year risk, CKD-EPI eGFR (2021), and
 Cockcroft-Gault creatinine clearance.
 """
 
+from __future__ import annotations
+
 import math
 
 from backend.clinical_config import diabetes_condition_keywords, get_calculator

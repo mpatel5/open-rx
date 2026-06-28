@@ -9,6 +9,8 @@ Orchestrates all deterministic safety layers after RxNorm normalization:
   - Pill burden scoring and weighted optimization summary
 """
 
+from __future__ import annotations
+
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed

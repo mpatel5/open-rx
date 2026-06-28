@@ -2,6 +2,8 @@
 Unified dose adjustment report — single entry point for label rules + clinical overrides.
 """
 
+from __future__ import annotations
+
 from backend.services.dosing.lab import enrich_electrolyte_labs
 from backend.services.dosing.label_engine import (
     PEDIATRIC_AGE_MAX,
