@@ -1,0 +1,38 @@
+PEDIATRIC MEDICATION LIST — OpenRx dose adjustment demo
+
+Patient: Emma Johnson
+DOB: 04/15/2019
+Age: 6
+Sex: female
+Weight: 48 lbs
+
+Medical History
+- Acute otitis media
+- Asthma
+
+Labs
+Creatinine: 0.4
+eGFR: 110
+
+Current Medications
+
+1. Amoxicillin 400 mg/5 mL suspension
+   Take 7.5 mL by mouth twice daily
+
+2. Acetaminophen 160 mg/5 mL suspension
+   Give 10 mL by mouth every 4 hours as needed for fever
+
+3. Albuterol 2.5 mg/3 mL nebulizer solution
+   Inhale 1 unit-dose vial every 4 hours as needed for wheezing
+
+Allergies
+- None known
+
+Pharmacy
+Pediatric Pharmacy
+
+Last Updated
+06/27/2026
+
+Notes
+This file exercises: pediatric mg/kg (amoxicillin, acetaminophen), structured sig parsing.

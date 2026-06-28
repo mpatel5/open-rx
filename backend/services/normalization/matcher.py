@@ -1,0 +1,104 @@
+"""
+RxClass-first medication matching — no hardcoded drug ingredient lists.
+
+Rules reference RxNorm drug classes resolved at normalization time. Patient
+medication rows supply ingredients and related_concepts from RxNorm.
+"""
+
+from backend.services.safety.allergies import _get_ingredients, _normalize
+
+
+def med_classes(med: dict) -> set[str]:
+    classes = med.get("related_concepts") or med.get("drug_classes") or []
+    return {_normalize(item) for item in classes if item}
+
+
+def regimen_ingredients(medications: list[dict]) -> set[str]:
+    ingredients: set[str] = set()
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        ingredients.update(_get_ingredients(med))
+    return ingredients
+
+
+def regimen_classes(medications: list[dict]) -> set[str]:
+    classes: set[str] = set()
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        classes.update(med_classes(med))
+    return classes
+
+
+def class_keyword_match(classes: set[str], keywords: list[str]) -> str | None:
+    for keyword in keywords:
+        keyword = _normalize(keyword)
+        if not keyword:
+            continue
+        for med_class in classes:
+            if keyword in med_class or med_class in keyword:
+                return med_class
+    return None
+
+
+def regimen_has_rxclass(medications: list[dict], keywords: list[str]) -> bool:
+    return class_keyword_match(regimen_classes(medications), keywords) is not None
+
+
+def regimen_has_all_rxclass_groups(medications: list[dict], groups: list[list[str]]) -> bool:
+    """Each inner group must match at least one med class keyword."""
+    classes = regimen_classes(medications)
+    for group in groups:
+        if class_keyword_match(classes, group) is None:
+            return False
+    return True
+
+
+def find_meds_by_rxclass(medications: list[dict], keywords: list[str]) -> list[dict]:
+    hits: list[dict] = []
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        matched = class_keyword_match(med_classes(med), keywords)
+        if matched:
+            hits.append({**med, "matched_rxclass": matched})
+    return hits
+
+
+def find_meds_for_rule(medications: list[dict], rule: dict) -> list[dict]:
+    """Resolve meds for a JSON rule via RxNorm drug classes only."""
+    return find_meds_by_rxclass(medications, rule.get("rxclass_keywords") or [])
+
+
+def matches_rule_classes(
+    medications: list[dict],
+    required_class_keywords: list[str],
+) -> bool:
+    if not required_class_keywords:
+        return False
+    return regimen_has_rxclass(medications, required_class_keywords)
+
+
+def discouraged_meds(medications: list[dict], class_keywords: list[str]) -> list[dict]:
+    hits: list[dict] = []
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        matched = class_keyword_match(med_classes(med), class_keywords)
+        if not matched:
+            continue
+        hits.append({
+            "medication": med.get("generic_name") or med.get("raw_name"),
+            "raw_name": med.get("raw_name"),
+            "rxcui": med.get("rxcui"),
+            "matched_trigger": matched,
+        })
+    return hits
+
+
+def meds_matching_classes(medications: list[dict], class_keywords: list[str]) -> list[str]:
+    names = set()
+    for med in find_meds_by_rxclass(medications, class_keywords):
+        names.add(med.get("generic_name") or med.get("raw_name"))
+    return sorted(names)

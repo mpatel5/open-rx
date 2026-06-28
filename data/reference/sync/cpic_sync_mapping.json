@@ -1,0 +1,77 @@
+{
+  "mapping_version": 1,
+    "api_base": "https://api.cpicpgx.org/v1",
+    "api_base_env": "OPENRX_CPIC_API_BASE",
+  "pairs": [
+    {
+      "rule_id": "pgx_cyp2d6_poor_metabolizer_codeine",
+      "rxnorm_id": "2670",
+      "drug_name": "codeine",
+      "phenotype_key": "cyp2d6_poor_metabolizer",
+      "cpic_gene": "CYP2D6",
+      "phenotype_patterns": ["poor metabolizer"],
+      "default_action": "avoid_or_switch",
+      "rxclass_keywords": ["opioid", "opiate"]
+    },
+    {
+      "rule_id": "pgx_cyp2d6_ultrarapid_metabolizer_codeine",
+      "rxnorm_id": "2670",
+      "drug_name": "codeine",
+      "phenotype_key": "cyp2d6_ultrarapid_metabolizer",
+      "cpic_gene": "CYP2D6",
+      "phenotype_patterns": ["ultrarapid metabolizer"],
+      "default_action": "avoid",
+      "rxclass_keywords": ["opioid", "opiate"]
+    },
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_clopidogrel",
+      "rxnorm_id": "32968",
+      "drug_name": "clopidogrel",
+      "phenotype_key": "cyp2c19_poor_metabolizer",
+      "cpic_gene": "CYP2C19",
+      "phenotype_patterns": ["poor metabolizer"],
+      "default_action": "switch_therapy",
+      "rxclass_keywords": ["platelet aggregation inhibitor"]
+    },
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_citalopram",
+      "rxnorm_id": "2556",
+      "drug_name": "citalopram",
+      "phenotype_key": "cyp2c19_poor_metabolizer",
+      "cpic_gene": "CYP2C19",
+      "phenotype_patterns": ["poor metabolizer"],
+      "default_action": "reduce_dose",
+      "rxclass_keywords": ["selective serotonin reuptake inhibitor"]
+    },
+    {
+      "rule_id": "pgx_tpmt_low_activity_azathioprine",
+      "rxnorm_id": "1256",
+      "drug_name": "azathioprine",
+      "phenotype_key": "tpmt_low_activity",
+      "cpic_gene": "TPMT",
+      "phenotype_patterns": ["intermediate metabolizer", "poor metabolizer", "low activity"],
+      "default_action": "reduce_dose",
+      "rxclass_keywords": ["immunosuppressant", "antimetabolite"]
+    },
+    {
+      "rule_id": "pgx_hla_b5701_positive_abacavir",
+      "rxnorm_id": "190521",
+      "drug_name": "abacavir",
+      "phenotype_key": "hla_b5701_positive",
+      "cpic_gene": "HLA-B",
+      "allele_patterns": ["*57:01 positive", "5701 positive"],
+      "default_action": "contraindicated",
+      "rxclass_keywords": ["nucleoside reverse transcriptase inhibitor"]
+    },
+    {
+      "rule_id": "pgx_hla_b1502_positive_carbamazepine",
+      "rxnorm_id": "2002",
+      "drug_name": "carbamazepine",
+      "phenotype_key": "hla_b1502_positive",
+      "cpic_gene": "HLA-B",
+      "allele_patterns": ["*15:02 positive", "1502 positive"],
+      "default_action": "avoid",
+      "rxclass_keywords": ["anticonvulsant"]
+    }
+  ]
+}
