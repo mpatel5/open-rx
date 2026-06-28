@@ -141,6 +141,11 @@ def _unique_by_title(labels: list[dict]) -> list[dict]:
 
 
 def search_dailymed(drug_name: str):
+    cache_key = f"dailymed:search:{drug_name.strip().lower()}"
+    cached = get_cached(cache_key, source="DailyMed")
+    if cached is not None:
+        return cached
+
     url = f"{BASE_URL}/spls.json"
 
     request_attempts = [
@@ -163,19 +168,23 @@ def search_dailymed(drug_name: str):
             last_error = str(e)
 
     if data is None:
-        return {
+        result = {
             "primary_match": None,
             "alternative_matches": [],
             "error": last_error,
         }
+        set_cached(cache_key, "DailyMed", result)
+        return result
 
     results = data.get("data", [])
 
     if not results:
-        return {
+        result = {
             "primary_match": None,
             "alternative_matches": [],
         }
+        set_cached(cache_key, "DailyMed", result)
+        return result
 
     scored = []
 
@@ -190,11 +199,13 @@ def search_dailymed(drug_name: str):
         scored.append(label_with_score)
 
     if not scored:
-        return {
+        result = {
             "primary_match": None,
             "alternative_matches": [],
             "error": "No relevant DailyMed label found after scoring.",
         }
+        set_cached(cache_key, "DailyMed", result)
+        return result
 
     scored.sort(
         key=lambda label: (
@@ -208,10 +219,12 @@ def search_dailymed(drug_name: str):
 
     unique = _unique_by_title(scored)
 
-    return {
+    result = {
         "primary_match": unique[0],
         "alternative_matches": unique[1:5],
     }
+    set_cached(cache_key, "DailyMed", result)
+    return result
 
 
 def _element_text(element: ET.Element) -> str:
@@ -228,7 +241,7 @@ def fetch_label_sections(setid: str) -> dict:
     title mentions hypersensitivity or anaphylaxis.
     """
     cache_key = f"dailymed:sections:{setid}"
-    cached = get_cached(cache_key)
+    cached = get_cached(cache_key, source="DailyMed")
     if cached is not None:
         return cached
 

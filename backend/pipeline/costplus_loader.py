@@ -3,8 +3,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from backend.apis.costplus import fetch_costplus_pricelist
-
-DB_PATH = "openrx_cache.db"
+from backend.db_cache import DB_PATH, ttl_seconds_for_source
 
 
 def normalize_name(name: str | None) -> str:
@@ -100,6 +99,39 @@ def _to_float(value):
         return None
 
 
+def get_costplus_snapshot_meta() -> dict:
+    """
+    Return local Cost Plus catalog metadata for freshness checks.
+    """
+    init_costplus_table()
+
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+
+    cur.execute("SELECT COUNT(*), MAX(updated_at) FROM costplus_products")
+    count, latest_updated_at = cur.fetchone()
+    conn.close()
+
+    age_seconds = None
+    is_fresh = False
+    ttl_seconds = ttl_seconds_for_source("costplus")
+
+    if latest_updated_at:
+        updated = datetime.fromisoformat(latest_updated_at.replace("Z", "+00:00"))
+        if updated.tzinfo is None:
+            updated = updated.replace(tzinfo=timezone.utc)
+        age_seconds = (datetime.now(timezone.utc) - updated).total_seconds()
+        is_fresh = age_seconds < ttl_seconds
+
+    return {
+        "product_count": count or 0,
+        "latest_updated_at": latest_updated_at,
+        "age_seconds": age_seconds,
+        "ttl_seconds": ttl_seconds,
+        "is_fresh": is_fresh and (count or 0) > 0,
+    }
+
+
 def load_costplus_products() -> int:
     init_costplus_table()
     clear_costplus_table()
@@ -169,6 +201,35 @@ def load_costplus_products() -> int:
     return len(products)
 
 
-if __name__ == "__main__":
+def ensure_costplus_products(force: bool = False) -> dict:
+    """
+    Load Cost Plus prices when the local snapshot is missing or stale.
+    """
+    meta = get_costplus_snapshot_meta()
+
+    if not force and meta["is_fresh"]:
+        return {
+            "refreshed": False,
+            "product_count": meta["product_count"],
+            "latest_updated_at": meta["latest_updated_at"],
+            "ttl_seconds": meta["ttl_seconds"],
+            "source": "Cost Plus Drugs Local Database",
+        }
+
+    reason = "forced refresh" if force else "missing or stale snapshot"
+    print(f"  Refreshing Cost Plus catalog ({reason})...")
     count = load_costplus_products()
-    print(f"Loaded {count} Cost Plus products.")
+    refreshed_meta = get_costplus_snapshot_meta()
+
+    return {
+        "refreshed": True,
+        "product_count": count,
+        "latest_updated_at": refreshed_meta["latest_updated_at"],
+        "ttl_seconds": refreshed_meta["ttl_seconds"],
+        "source": "Cost Plus Drugs API",
+    }
+
+
+if __name__ == "__main__":
+    result = ensure_costplus_products(force=True)
+    print(f"Loaded {result['product_count']} Cost Plus products.")

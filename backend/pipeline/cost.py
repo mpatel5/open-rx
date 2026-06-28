@@ -2,6 +2,7 @@ import sqlite3
 
 from backend.pipeline.costplus_loader import (
     DB_PATH,
+    ensure_costplus_products,
     init_costplus_table,
     normalize_name,
 )
@@ -174,6 +175,7 @@ def _summarize_alternatives(matches: list[dict]) -> list[dict]:
     ]
 
 def build_cost_report(normalized_result: dict) -> dict:
+    refresh_meta = ensure_costplus_products()
     cost_items = []
 
     for med in normalized_result.get("medications", []):
@@ -197,6 +199,7 @@ def build_cost_report(normalized_result: dict) -> dict:
 
     return {
         "source": "Cost Plus Drugs Local Database",
+        "catalog_refresh": refresh_meta,
         "total_medications_checked": len(cost_items),
         "medications_with_costplus_matches": sum(
             1 for item in cost_items if item["match_count"] > 0

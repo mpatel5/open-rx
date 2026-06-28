@@ -21,6 +21,7 @@ load_dotenv(override=True)
 
 from backend.pipeline.clinical import build_clinical_report
 from backend.pipeline.cost import build_cost_report
+from backend.pipeline.costplus_loader import ensure_costplus_products
 from backend.pipeline.input import process_input
 from backend.pipeline.normalize import normalize_medications
 
@@ -33,7 +34,7 @@ def main():
 
     file_path = sys.argv[1]
 
-    print(f"\n[1/3] Reading file: {file_path}")
+    print(f"\n[1/4] Reading file: {file_path}")
     try:
         input_result = process_input(file_path)
     except (FileNotFoundError, ValueError) as e:
@@ -55,7 +56,7 @@ def main():
               f"conditions={len(patient.get('conditions', []))}, "
               f"allergies={len(patient.get('allergies', []))}")
 
-    print("\n[2/3] Looking up in RxNorm API...")
+    print("\n[2/4] Looking up in RxNorm API...")
     result = normalize_medications(medications)
     result["patient"] = patient
     result["input_metadata"] = {
@@ -63,7 +64,10 @@ def main():
         "raw_text_length": input_result.get("raw_text_length"),
     }
 
-    print("\n[3/3] Building clinical and cost reports...")
+    print("\n[3/4] Refreshing Cost Plus catalog if needed...")
+    ensure_costplus_products()
+
+    print("\n[4/4] Building clinical and cost reports...")
     cost_report = build_cost_report(result)
     clinical_report = build_clinical_report(result, patient=patient, cost_report=cost_report)
 

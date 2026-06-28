@@ -39,8 +39,7 @@ def normalize_medications(drug_names: list[str]) -> dict:
         if not name or _should_skip_candidate(name):
             continue
 
-        print(f"  Looking up: {name}")
-        result = _lookup_single_drug(name)
+        result = lookup_drug_name(name)
 
         if result["status"] != "found":
             medications.append(result)
@@ -73,8 +72,8 @@ def lookup_drug_name(name: str, log_label: str = "RxNorm") -> dict:
         return {"raw_name": name, "status": "not_found"}
 
     cache_key = f"rxnorm:lookup:{name.lower()}"
-    cached = get_cached(cache_key)
-    if cached:
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
         return cached
 
     print(f"  [{log_label}] Looking up: {name}")
@@ -169,6 +168,11 @@ def _get_rxcui(drug_name: str) -> str | None:
 
 
 def _get_exact_rxcui(drug_name: str) -> str | None:
+    cache_key = f"rxnorm:rxcui:exact:{drug_name.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("rxcui")
+
     url = f"{RXNORM_BASE}/rxcui.json"
     params = {
         "name": drug_name,
@@ -181,6 +185,7 @@ def _get_exact_rxcui(drug_name: str) -> str | None:
         ids = data.get("idGroup", {}).get("rxnormId", [])
 
         if not ids:
+            set_cached(cache_key, "rxnorm", {"rxcui": None})
             return None
 
         normalized_query = drug_name.strip().lower()
@@ -191,6 +196,7 @@ def _get_exact_rxcui(drug_name: str) -> str | None:
             tty = props.get("tty")
 
             if rx_name == normalized_query and tty == "IN":
+                set_cached(cache_key, "rxnorm", {"rxcui": rxcui})
                 return rxcui
 
         for rxcui in ids:
@@ -198,8 +204,10 @@ def _get_exact_rxcui(drug_name: str) -> str | None:
             rx_name = (props.get("name") or "").strip().lower()
 
             if rx_name == normalized_query:
+                set_cached(cache_key, "rxnorm", {"rxcui": rxcui})
                 return rxcui
 
+        set_cached(cache_key, "rxnorm", {"rxcui": ids[0]})
         return ids[0]
 
     except requests.RequestException as e:
@@ -208,6 +216,11 @@ def _get_exact_rxcui(drug_name: str) -> str | None:
 
 
 def _get_approximate_rxcui(drug_name: str) -> str | None:
+    cache_key = f"rxnorm:rxcui:approx:{drug_name.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("rxcui")
+
     url = f"{RXNORM_BASE}/rxcui.json"
     params = {
         "name": drug_name,
@@ -221,6 +234,7 @@ def _get_approximate_rxcui(drug_name: str) -> str | None:
         ids = data.get("idGroup", {}).get("rxnormId", [])
 
         if not ids:
+            set_cached(cache_key, "rxnorm", {"rxcui": None})
             return None
 
         normalized_query = drug_name.strip().lower()
@@ -230,8 +244,10 @@ def _get_approximate_rxcui(drug_name: str) -> str | None:
             rx_name = (props.get("name") or "").strip().lower()
 
             if rx_name == normalized_query:
+                set_cached(cache_key, "rxnorm", {"rxcui": rxcui})
                 return rxcui
 
+        set_cached(cache_key, "rxnorm", {"rxcui": ids[0]})
         return ids[0]
 
     except requests.RequestException as e:
@@ -244,13 +260,20 @@ def _get_properties(rxcui: str) -> dict:
     Step 2: Get basic properties for a known RxCUI.
     Returns name, synonym, term type (brand vs generic vs ingredient).
     """
+    cache_key = f"rxnorm:properties:{rxcui}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached
+
     url = f"{RXNORM_BASE}/rxcui/{rxcui}/properties.json"
 
     try:
         response = requests.get(url, timeout=10)
         response.raise_for_status()
         data = response.json()
-        return data.get("properties", {})
+        properties = data.get("properties", {})
+        set_cached(cache_key, "rxnorm", properties)
+        return properties
     except requests.RequestException:
         return {}
 
@@ -261,6 +284,11 @@ def _get_drug_classes(rxcui: str) -> list[str]:
     Example: Metformin → ["Biguanides", "Antidiabetic Agents"]
     Uses the NDF-RT / MeSH class system via RxClass API.
     """
+    cache_key = f"rxnorm:classes:{rxcui}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached
+
     url = f"https://rxnav.nlm.nih.gov/REST/rxclass/class/byRxcui.json"
     params = {
         "rxcui": rxcui,
@@ -272,23 +300,30 @@ def _get_drug_classes(rxcui: str) -> list[str]:
         response.raise_for_status()
         data = response.json()
         classes = data.get("rxclassDrugInfoList", {}).get("rxclassDrugInfo", [])
-        return list({
+        result = list({
             c["rxclassMinConceptItem"]["className"]
             for c in classes
             if "rxclassMinConceptItem" in c
         })
+        set_cached(cache_key, "rxnorm", result)
+        return result
     except requests.RequestException:
         return []
 
 
-def _get_related(rxcui: str) -> dict:
+def _get_related(rxcui: str, tty: str = "IN+BN+SCD+SBD") -> dict:
     """
     Step 4: Get related drug concepts — brand names, ingredients, clinical forms.
     This tells us if a brand-name drug was entered and what its generic form is.
     """
+    cache_key = f"rxnorm:related:{rxcui}:{tty}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached
+
     url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
     params = {
-        "tty": "IN+BN+SCD+SBD"
+        "tty": tty
         # IN  = ingredient (pure generic)
         # BN  = brand name
         # SCD = semantic clinical drug (e.g. "Metformin 500 MG Oral Tablet")
@@ -304,11 +339,12 @@ def _get_related(rxcui: str) -> dict:
         groups = data.get("relatedGroup", {}).get("conceptGroup", [])
 
         for group in groups:
-            tty = group.get("tty")
+            group_tty = group.get("tty")
             concepts = group.get("conceptProperties", [])
             if concepts:
-                related[tty] = [c.get("name") for c in concepts if c.get("name")]
+                related[group_tty] = [c.get("name") for c in concepts if c.get("name")]
 
+        set_cached(cache_key, "rxnorm", related)
         return related
     except requests.RequestException:
         return {}
@@ -322,7 +358,7 @@ def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
     relying on a hardcoded pair list.
     """
     cache_key = f"rxnorm:allrelated:{rxcui}:{tty}"
-    cached = get_cached(cache_key)
+    cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return cached
 
@@ -355,7 +391,7 @@ def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
 def get_ingredients_for_rxcui(rxcui: str) -> set[str]:
     """Return normalized active ingredients for any RxNorm concept."""
     cache_key = f"rxnorm:ingredients:{rxcui}"
-    cached = get_cached(cache_key)
+    cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return set(cached)
 
