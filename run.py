@@ -50,7 +50,10 @@ def main():
         sys.exit(0)
 
     print(f"  Extraction method: {input_result.get('extraction_method')}")
-    print(f"  Found {len(medications)} medication candidate(s): {medications}")
+    med_names = [
+        m["name"] if isinstance(m, dict) else m for m in medications
+    ]
+    print(f"  Found {len(medications)} medication candidate(s): {med_names}")
     if patient.get("name") or patient.get("age") or patient.get("conditions"):
         print(f"  Patient context: name={patient.get('name')}, age={patient.get('age')}, "
               f"conditions={len(patient.get('conditions', []))}, "
@@ -77,6 +80,10 @@ def main():
     result["duplicate_therapy_report"] = clinical_report["duplicate_therapy_report"]
     result["allergy_report"] = clinical_report["allergy_report"]
     result["contraindication_report"] = clinical_report["contraindication_report"]
+    result["guideline_report"] = clinical_report["guideline_report"]
+    result["renal_dose_report"] = clinical_report["renal_dose_report"]
+    result["dose_adjustment_report"] = clinical_report["dose_adjustment_report"]
+    result["formulary_report"] = clinical_report["formulary_report"]
     result["combination_report"] = clinical_report["combination_report"]
     result["pill_burden_report"] = clinical_report["pill_burden_report"]
     result["optimization_report"] = clinical_report["optimization_report"]

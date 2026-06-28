@@ -1,0 +1,80 @@
+acetaminophen
+acyclovir
+albuterol
+allopurinol
+alprazolam
+amikacin
+aminophylline
+amoxicillin
+amoxicillin clavulanate
+apixaban
+atenolol
+atorvastatin
+azithromycin
+canagliflozin
+carbamazepine
+cefepime
+cephalexin
+chlorthalidone
+ciprofloxacin
+codeine
+colchicine
+dabigatran
+dapagliflozin
+diazepam
+digoxin
+divalproex
+edoxaban
+empagliflozin
+enoxaparin
+eplerenone
+ertugliflozin
+famotidine
+gabapentin
+gentamicin
+glimepiride
+glipizide
+glyburide
+hydrochlorothiazide
+hydromorphone
+ibuprofen
+insulin
+insulin aspart
+insulin degludec
+insulin detemir
+insulin glargine
+insulin lispro
+insulin nph
+insulin regular
+levofloxacin
+lithium
+lorazepam
+memantine
+meropenem
+metformin
+methotrexate
+metolazone
+morphine
+nitrofurantoin
+olanzapine
+oxycodone
+phenytoin
+piperacillin
+piperacillin tazobactam
+prednisolone
+prednisone
+pregabalin
+quetiapine
+risperidone
+rivaroxaban
+simvastatin
+sotalol
+spironolactone
+sulfamethoxazole
+theophylline
+tobramycin
+trimethoprim
+valacyclovir
+valproic acid
+vancomycin
+zolpidem

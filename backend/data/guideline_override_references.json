@@ -1,0 +1,963 @@
+{
+  "catalog_version": 5,
+  "rules": [
+    {
+      "rule_id": "hyperkalemia_hold_k_altering_agents",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "potassium",
+          "op": ">=",
+          "value": 5.5
+        }
+      ],
+      "action": "hold_or_reduce",
+      "how_to_adjust": "K+ \u22655.5 \u2014 hold or reduce RAAS inhibitors, MRAs, K supplements per KDIGO/ACC; recheck K+ and ECG.",
+      "guideline": "KDIGO / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lisinopril",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "ace inhibitor",
+        "angiotensin ii receptor antagonist",
+        "mineralocorticoid receptor antagonist",
+        "aldosterone antagonist",
+        "potassium-sparing diuretic",
+        "potassium"
+      ]
+    },
+    {
+      "rule_id": "borderline_hyperkalemia_monitor",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "potassium",
+          "op": ">=",
+          "value": 5.0
+        },
+        {
+          "type": "lab",
+          "key": "potassium",
+          "op": "<",
+          "value": 5.5
+        }
+      ],
+      "action": "monitor",
+      "how_to_adjust": "K+ borderline \u2014 repeat level; consider reducing MRA/ACEi/ARB if persistent per label.",
+      "guideline": "ACC/AHA",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "ace inhibitor",
+        "angiotensin ii receptor antagonist",
+        "mineralocorticoid receptor antagonist",
+        "potassium-sparing diuretic"
+      ]
+    },
+    {
+      "rule_id": "hypokalemia_diuretic_digoxin_review",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "potassium",
+          "op": "<",
+          "value": 3.5
+        }
+      ],
+      "action": "reduce_and_replete",
+      "how_to_adjust": "K+ low \u2014 replete potassium; correct magnesium; reduce diuretic if recurrent per ACC/AHA.",
+      "guideline": "ACC/AHA",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=furosemide",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "loop diuretic",
+        "thiazide",
+        "cardiac glycoside",
+        "antiarrhythmic"
+      ]
+    },
+    {
+      "rule_id": "hypomagnesemia_replete",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "magnesium",
+          "op": "<",
+          "value": 1.7
+        }
+      ],
+      "action": "replete_magnesium",
+      "how_to_adjust": "Mg low \u2014 replete before potassium; review PPI/loop diuretic contribution per label.",
+      "guideline": "ACC/AHA",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=magnesium",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "loop diuretic",
+        "thiazide",
+        "proton pump inhibitor"
+      ]
+    },
+    {
+      "rule_id": "hypercalcemia_hold",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "calcium_for_rules",
+          "op": ">",
+          "value": 10.5
+        }
+      ],
+      "action": "hold",
+      "how_to_adjust": "Hypercalcemia \u2014 hold calcium/vitamin D and thiazides per Endocrine Society/label.",
+      "guideline": "Endocrine Society / FDA",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=calcitriol",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "calcium",
+        "vitamin d",
+        "thiazide"
+      ]
+    },
+    {
+      "rule_id": "hypocalcemia_bisphosphonate",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "calcium_for_rules",
+          "op": "<",
+          "value": 8.5
+        }
+      ],
+      "action": "correct_before_dose",
+      "how_to_adjust": "Hypocalcemia \u2014 replete calcium/vitamin D before antiresorptive therapy per FDA label.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=alendronate",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "bisphosphonate"
+      ]
+    },
+    {
+      "rule_id": "hyperphosphatemia_binder",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "phosphorus",
+          "op": ">",
+          "value": 5.5
+        }
+      ],
+      "action": "optimize_binder",
+      "how_to_adjust": "Elevated phosphorus \u2014 optimize binder timing with meals per KDIGO CKD-MBD.",
+      "guideline": "KDIGO CKD-MBD",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=sevelamer",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "phosphate binder"
+      ]
+    },
+    {
+      "rule_id": "hyponatremia_siadh",
+      "family": "electrolyte",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "sodium",
+          "op": "<",
+          "value": 130
+        }
+      ],
+      "action": "hold_or_reduce",
+      "how_to_adjust": "Hyponatremia \u2014 review thiazides, SSRIs, DDAVP; hold if symptomatic per ACCP/label.",
+      "guideline": "ACCP / FDA",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=hydrochlorothiazide",
+      "label_section": "warnings",
+      "severity_high_below": 125,
+      "rxclass_keywords": [
+        "selective serotonin reuptake inhibitor",
+        "thiazide",
+        "anticonvulsant"
+      ]
+    },
+    {
+      "rule_id": "inr_critical_high",
+      "family": "inr",
+      "rule_type": "inr_band",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": ">",
+          "value": 4.0
+        }
+      ],
+      "classification": "critical_high",
+      "action": "hold_and_vitamin_k",
+      "how_to_adjust": "See ACC/AHA anticoagulation guidance and warfarin FDA label for INR management.",
+      "guideline": "ACC/AHA Anticoagulation / FDA warfarin label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "dosage",
+      "severity": "high",
+      "inr_target_default": [
+        2.0,
+        3.0
+      ],
+      "inr_target_mechanical_valve": [
+        2.5,
+        3.5
+      ],
+      "rxclass_keywords": [
+        "vitamin k antagonist"
+      ]
+    },
+    {
+      "rule_id": "inr_above_range",
+      "family": "inr",
+      "rule_type": "inr_band",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": ">",
+          "value": 3.0
+        },
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": "<=",
+          "value": 4.0
+        }
+      ],
+      "classification": "above_range",
+      "action": "reduce_dose",
+      "how_to_adjust": "See ACC/AHA anticoagulation guidance and warfarin FDA label for INR management.",
+      "guideline": "ACC/AHA Anticoagulation / FDA warfarin label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "dosage",
+      "severity": "high",
+      "inr_target_default": [
+        2.0,
+        3.0
+      ],
+      "inr_target_mechanical_valve": [
+        2.5,
+        3.5
+      ],
+      "rxclass_keywords": [
+        "vitamin k antagonist"
+      ]
+    },
+    {
+      "rule_id": "inr_below_range",
+      "family": "inr",
+      "rule_type": "inr_band",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": "<",
+          "value": 2.0
+        }
+      ],
+      "classification": "below_range",
+      "action": "increase_dose",
+      "how_to_adjust": "See ACC/AHA anticoagulation guidance and warfarin FDA label for INR management.",
+      "guideline": "ACC/AHA Anticoagulation / FDA warfarin label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "dosage",
+      "severity": "moderate",
+      "inr_target_default": [
+        2.0,
+        3.0
+      ],
+      "inr_target_mechanical_valve": [
+        2.5,
+        3.5
+      ],
+      "rxclass_keywords": [
+        "vitamin k antagonist"
+      ]
+    },
+    {
+      "rule_id": "inr_therapeutic",
+      "family": "inr",
+      "rule_type": "inr_band",
+      "triggers": [
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": ">=",
+          "value": 2.0
+        },
+        {
+          "type": "lab",
+          "key": "inr",
+          "op": "<=",
+          "value": 3.0
+        }
+      ],
+      "classification": "therapeutic",
+      "action": "no_adjustment",
+      "how_to_adjust": "INR within goal \u2014 continue current warfarin regimen per label.",
+      "guideline": "ACC/AHA / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "dosage",
+      "severity": "low",
+      "inr_target_default": [
+        2.0,
+        3.0
+      ],
+      "rxclass_keywords": [
+        "vitamin k antagonist"
+      ]
+    },
+    {
+      "rule_id": "warfarin_amiodarone",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "drug_interactions",
+      "max_daily_mg": null,
+      "trigger_rxclass_keywords": [
+        "vitamin k antagonist"
+      ],
+      "interacting_rxclass_keywords": [
+        "antiarrhythmic"
+      ]
+    },
+    {
+      "rule_id": "warfarin_diltiazem",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "drug_interactions",
+      "max_daily_mg": null,
+      "trigger_rxclass_keywords": [
+        "vitamin k antagonist"
+      ],
+      "interacting_rxclass_keywords": [
+        "calcium channel blocker"
+      ]
+    },
+    {
+      "rule_id": "warfarin_macrolide",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "label_section": "drug_interactions",
+      "max_daily_mg": null,
+      "trigger_rxclass_keywords": [
+        "vitamin k antagonist"
+      ],
+      "interacting_rxclass_keywords": [
+        "macrolide"
+      ]
+    },
+    {
+      "rule_id": "simvastatin_cyp3a4",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=simvastatin",
+      "label_section": "drug_interactions",
+      "max_daily_mg": 20,
+      "trigger_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "interacting_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "azole antifungal"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "simvastatin"
+      ]
+    },
+    {
+      "rule_id": "colchicine_pgp",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=colchicine",
+      "label_section": "drug_interactions",
+      "max_daily_mg": null,
+      "trigger_rxclass_keywords": [
+        "colchicine",
+        "anti-gout"
+      ],
+      "interacting_rxclass_keywords": [
+        "p-glycoprotein inhibitor"
+      ]
+    },
+    {
+      "rule_id": "metoprolol_cyp2d6",
+      "family": "interaction",
+      "rule_type": "drug_pair",
+      "action": "reduce_dose",
+      "how_to_adjust": "Review FDA label drug interaction section for dose adjustment guidance.",
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metoprolol",
+      "label_section": "drug_interactions",
+      "max_daily_mg": null,
+      "trigger_rxclass_keywords": [
+        "beta-adrenergic blocker"
+      ],
+      "interacting_rxclass_keywords": [
+        "cytochrome p450 2d6 inhibitor"
+      ]
+    },
+    {
+      "rule_id": "geriatric_digoxin",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "reduce_dose",
+      "max_daily_mg": 0.125,
+      "how_to_adjust": "Review geriatric dosing in FDA label for digoxin.",
+      "guideline": "AGS Beers 2023 / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=digoxin",
+      "label_section": "geriatric_use",
+      "parse_geriatric_max_dose": true,
+      "rxclass_keywords": [
+        "cardiac glycoside",
+        "digitalis glycoside"
+      ]
+    },
+    {
+      "rule_id": "geriatric_zolpidem",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "reduce_dose",
+      "max_daily_mg": 5,
+      "how_to_adjust": "Review geriatric dosing in FDA label for zolpidem.",
+      "guideline": "AGS Beers 2023 / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=zolpidem",
+      "label_section": "geriatric_use",
+      "parse_geriatric_max_dose": true,
+      "rxclass_keywords": [
+        "non-benzodiazepine hypnotic",
+        "hypnotic"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "zolpidem"
+      ]
+    },
+    {
+      "rule_id": "geriatric_zaleplon",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "reduce_dose",
+      "max_daily_mg": 5,
+      "how_to_adjust": "Review geriatric dosing in FDA label for zaleplon.",
+      "guideline": "AGS Beers 2023 / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=zaleplon",
+      "label_section": "geriatric_use",
+      "parse_geriatric_max_dose": true,
+      "rxclass_keywords": [
+        "non-benzodiazepine hypnotic",
+        "hypnotic"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "zaleplon"
+      ]
+    },
+    {
+      "rule_id": "geriatric_eszopiclone",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "reduce_dose",
+      "max_daily_mg": 2,
+      "how_to_adjust": "Review geriatric dosing in FDA label for eszopiclone.",
+      "guideline": "AGS Beers 2023 / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=eszopiclone",
+      "label_section": "geriatric_use",
+      "parse_geriatric_max_dose": true,
+      "rxclass_keywords": [
+        "non-benzodiazepine hypnotic",
+        "hypnotic"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "eszopiclone"
+      ]
+    },
+    {
+      "rule_id": "geriatric_simvastatin",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "reduce_dose",
+      "max_daily_mg": 20,
+      "how_to_adjust": "Review geriatric dosing in FDA label for simvastatin.",
+      "guideline": "AGS Beers 2023 / FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=simvastatin",
+      "label_section": "geriatric_use",
+      "parse_geriatric_max_dose": true,
+      "rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "simvastatin"
+      ]
+    },
+    {
+      "rule_id": "geriatric_ibuprofen",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "avoid_chronic",
+      "how_to_adjust": "Review Beers Criteria and FDA label for ibuprofen use in older adults.",
+      "guideline": "AGS Beers 2023",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=ibuprofen",
+      "label_section": "geriatric_use",
+      "rxclass_keywords": [
+        "nonsteroidal anti-inflammatory"
+      ]
+    },
+    {
+      "rule_id": "geriatric_naproxen",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "avoid_chronic",
+      "how_to_adjust": "Review Beers Criteria and FDA label for naproxen use in older adults.",
+      "guideline": "AGS Beers 2023",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=naproxen",
+      "label_section": "geriatric_use",
+      "rxclass_keywords": [
+        "nonsteroidal anti-inflammatory"
+      ]
+    },
+    {
+      "rule_id": "geriatric_diphenhydramine",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "Review Beers Criteria and FDA label for diphenhydramine use in older adults.",
+      "guideline": "AGS Beers 2023",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=diphenhydramine",
+      "label_section": "geriatric_use",
+      "rxclass_keywords": [
+        "antihistamine",
+        "anticholinergic"
+      ]
+    },
+    {
+      "rule_id": "geriatric_amitriptyline",
+      "family": "geriatric",
+      "triggers": [
+        {
+          "type": "age",
+          "op": ">=",
+          "value": 65
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "Review Beers Criteria and FDA label for amitriptyline use in older adults.",
+      "guideline": "AGS Beers 2023",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=amitriptyline",
+      "label_section": "geriatric_use",
+      "rxclass_keywords": [
+        "tricyclic antidepressant"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2d6_poor_metabolizer_codeine",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2d6_poor_metabolizer"
+        }
+      ],
+      "action": "avoid_or_switch",
+      "how_to_adjust": "See CPIC CYP2D6 guideline for cyp2d6_poor_metabolizer and codeine.",
+      "guideline": "CPIC CYP2D6",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "opioid",
+        "opiate"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2d6_ultrarapid_metabolizer_codeine",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2d6_ultrarapid_metabolizer"
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "See CPIC CYP2D6 guideline for cyp2d6_ultrarapid_metabolizer and codeine.",
+      "guideline": "CPIC CYP2D6",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "opioid",
+        "opiate"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_clopidogrel",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2c19_poor_metabolizer"
+        }
+      ],
+      "action": "switch_therapy",
+      "how_to_adjust": "See CPIC CYP2C19 / ACC guideline for cyp2c19_poor_metabolizer and clopidogrel.",
+      "guideline": "CPIC CYP2C19 / ACC",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "platelet aggregation inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_citalopram",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2c19_poor_metabolizer"
+        }
+      ],
+      "action": "reduce_dose",
+      "how_to_adjust": "See CPIC / FDA guideline for cyp2c19_poor_metabolizer and citalopram.",
+      "guideline": "CPIC / FDA",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_tpmt_low_activity_azathioprine",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "tpmt_low_activity"
+        }
+      ],
+      "action": "reduce_dose",
+      "how_to_adjust": "See CPIC TPMT guideline for tpmt_low_activity and azathioprine.",
+      "guideline": "CPIC TPMT",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "immunosuppressant",
+        "antimetabolite"
+      ]
+    },
+    {
+      "rule_id": "pgx_hla_b5701_positive_abacavir",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "hla_b5701_positive"
+        }
+      ],
+      "action": "contraindicated",
+      "how_to_adjust": "See CPIC HLA-B guideline for hla_b5701_positive and abacavir.",
+      "guideline": "CPIC HLA-B",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_hla_b1502_positive_carbamazepine",
+      "family": "pharmacogenomics",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "hla_b1502_positive"
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "See CPIC HLA-B guideline for hla_b1502_positive and carbamazepine.",
+      "guideline": "CPIC HLA-B",
+      "reference_url": "https://cpicpgx.org/guidelines/",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "anticonvulsant"
+      ]
+    },
+    {
+      "rule_id": "apixaban_reduction",
+      "family": "weight_based",
+      "rule_type": "apixaban_criteria",
+      "action": "reduce_dose",
+      "max_recommended_dose": "2.5 mg PO BID",
+      "how_to_adjust": "\u22652 dose-reduction criteria (age \u226580, weight \u226460 kg, creatinine \u22651.5) \u2014 use apixaban 2.5 mg BID per FDA label.",
+      "guideline": "FDA apixaban label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=apixaban",
+      "label_section": "dosage",
+      "criteria": {
+        "age_threshold": 80,
+        "weight_kg_threshold": 60,
+        "creatinine_mg_dl_threshold": 1.5,
+        "min_criteria": 2
+      },
+      "rxclass_keywords": [
+        "direct factor xa inhibitor"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "apixaban"
+      ]
+    },
+    {
+      "rule_id": "enoxaparin_obesity",
+      "family": "weight_based",
+      "triggers": [
+        {
+          "type": "vital",
+          "key": "weight_kg",
+          "op": ">",
+          "value": 150
+        }
+      ],
+      "action": "increase_dose",
+      "how_to_adjust": "Weight >150 kg \u2014 standard prophylaxis may be inadequate; see enoxaparin label and institutional protocol.",
+      "guideline": "FDA label / ACCP",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=enoxaparin",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "low molecular weight heparin"
+      ]
+    },
+    {
+      "rule_id": "hf_uptitrate_carvedilol",
+      "family": "indication_titration",
+      "triggers": [
+        {
+          "type": "condition",
+          "keywords": [
+            "heart failure",
+            "hfref",
+            "chf",
+            "hfrEF"
+          ]
+        }
+      ],
+      "action": "uptitrate",
+      "min_daily_mg": 25,
+      "target_text": "GDMT target per ACC/AHA HF 2022",
+      "how_to_adjust": "HFrEF GDMT \u2014 uptitrate carvedilol toward guideline target if tolerated.",
+      "guideline": "ACC/AHA HF 2022",
+      "reference_url": "https://www.acc.org/guidelines/hub/hf",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "beta-adrenergic blocker"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "carvedilol"
+      ]
+    },
+    {
+      "rule_id": "hf_uptitrate_lisinopril",
+      "family": "indication_titration",
+      "triggers": [
+        {
+          "type": "condition",
+          "keywords": [
+            "heart failure",
+            "hfref",
+            "chf",
+            "hfrEF"
+          ]
+        }
+      ],
+      "action": "uptitrate",
+      "min_daily_mg": 20,
+      "target_text": "GDMT target per ACC/AHA HF 2022",
+      "how_to_adjust": "HFrEF GDMT \u2014 uptitrate lisinopril toward guideline target if tolerated.",
+      "guideline": "ACC/AHA HF 2022",
+      "reference_url": "https://www.acc.org/guidelines/hub/hf",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "ace inhibitor"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril"
+      ]
+    },
+    {
+      "rule_id": "hf_uptitrate_spironolactone",
+      "family": "indication_titration",
+      "triggers": [
+        {
+          "type": "condition",
+          "keywords": [
+            "heart failure",
+            "hfref",
+            "chf",
+            "hfrEF"
+          ]
+        }
+      ],
+      "action": "uptitrate",
+      "min_daily_mg": 25,
+      "target_text": "GDMT target per ACC/AHA HF 2022",
+      "how_to_adjust": "HFrEF GDMT \u2014 uptitrate spironolactone toward guideline target if tolerated.",
+      "guideline": "ACC/AHA HF 2022",
+      "reference_url": "https://www.acc.org/guidelines/hub/hf",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "mineralocorticoid receptor antagonist",
+        "aldosterone antagonist"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "spironolactone",
+        "eplerenone"
+      ]
+    },
+    {
+      "rule_id": "hf_uptitrate_dapagliflozin",
+      "family": "indication_titration",
+      "triggers": [
+        {
+          "type": "condition",
+          "keywords": [
+            "heart failure",
+            "hfref",
+            "chf",
+            "hfrEF"
+          ]
+        }
+      ],
+      "action": "uptitrate",
+      "min_daily_mg": 10,
+      "target_text": "GDMT target per ACC/AHA HF 2022",
+      "how_to_adjust": "HFrEF GDMT \u2014 uptitrate dapagliflozin toward guideline target if tolerated.",
+      "guideline": "ACC/AHA HF 2022",
+      "reference_url": "https://www.acc.org/guidelines/hub/hf",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "sodium-glucose cotransporter 2 inhibitor"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "dapagliflozin",
+        "empagliflozin",
+        "sotagliflozin"
+      ]
+    },
+    {
+      "rule_id": "af_rate_beta_blocker",
+      "family": "indication_titration",
+      "triggers": [
+        {
+          "type": "condition",
+          "keywords": [
+            "atrial fibrillation",
+            "afib",
+            "a-fib"
+          ]
+        }
+      ],
+      "action": "uptitrate",
+      "min_daily_mg": 50,
+      "how_to_adjust": "AF rate control \u2014 uptitrate beta blocker per ACC/AHA AF guideline if HR goal not met.",
+      "guideline": "ACC/AHA AF 2023",
+      "reference_url": "https://www.acc.org/guidelines/hub/af",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "beta-adrenergic blocker"
+      ],
+      "match_resolved_ingredient_keywords": [
+        "metoprolol",
+        "carvedilol",
+        "bisoprolol",
+        "atenolol"
+      ]
+    },
+    {
+      "rule_id": "statin_ascvd_intensify",
+      "family": "statin",
+      "rule_type": "ascvd_intensity",
+      "ascvd_threshold": 7.5,
+      "action": "intensify",
+      "how_to_adjust": "ASCVD risk \u22657.5% \u2014 intensify to moderate/high-intensity statin per ACC/AHA cholesterol guideline.",
+      "guideline": "ACC/AHA Cholesterol 2018",
+      "reference_url": "https://www.acc.org/guidelines/hub/cholesterol",
+      "label_section": "dosage",
+      "rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ]
+    }
+  ]
+}

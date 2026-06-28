@@ -18,6 +18,8 @@ import fitz  # PyMuPDF
 import pytesseract
 from PIL import Image
 
+from backend.pipeline.sig_parser import parse_medication_sig
+
 _groq_client = None
 
 MIN_CANDIDATE_LEN = 4
@@ -103,7 +105,10 @@ def process_input(file_path: str) -> dict:
 
 def extract_medications_from_file(file_path: str) -> list[str]:
     """Backward-compatible helper returning medication names only."""
-    return process_input(file_path)["medications"]
+    return [
+        item["name"] if isinstance(item, dict) else item
+        for item in process_input(file_path)["medications"]
+    ]
 
 
 def extract_patient_context(text: str) -> dict:
@@ -114,9 +119,14 @@ def extract_patient_context(text: str) -> dict:
         "name": None,
         "age": None,
         "dob": None,
+        "sex": None,
+        "pregnant": None,
+        "smoking": None,
         "conditions": [],
         "allergies": [],
         "insurance": None,
+        "labs": {},
+        "vitals": {},
     }
 
     name_match = re.search(
@@ -138,6 +148,253 @@ def extract_patient_context(text: str) -> dict:
     age_match = re.search(r"\bage\s*[:\-]?\s*(\d{1,3})\b", text, re.IGNORECASE)
     if age_match:
         patient["age"] = int(age_match.group(1))
+
+    sex_match = re.search(
+        r"\b(?:sex|gender)\s*[:\-]\s*(male|female|man|woman|m|f)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if sex_match:
+        token = sex_match.group(1).lower()
+        patient["sex"] = "female" if token in {"female", "woman", "f"} else "male"
+
+    if re.search(r"\b(pregnant|pregnancy|gravid)\b", text, re.IGNORECASE):
+        patient["pregnant"] = True
+    elif re.search(r"\b(not pregnant|no pregnancy)\b", text, re.IGNORECASE):
+        patient["pregnant"] = False
+
+    if re.search(r"\b(current smoker|tobacco use|smoking)\b", text, re.IGNORECASE):
+        patient["smoking"] = True
+    if re.search(r"\b(never smoker|non[- ]smoker|no tobacco)\b", text, re.IGNORECASE):
+        patient["smoking"] = False
+
+    labs = {}
+    egfr_match = re.search(
+        r"\b(?:egfr|gfr)\s*[:\-]?\s*(\d{1,3}(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if egfr_match:
+        labs["egfr"] = float(egfr_match.group(1))
+
+    creatinine_match = re.search(
+        r"\b(?:creatinine|scr)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if creatinine_match:
+        labs["creatinine"] = float(creatinine_match.group(1))
+
+    potassium_match = re.search(
+        r"\b(?:potassium|k\+)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if potassium_match:
+        labs["potassium"] = float(potassium_match.group(1))
+
+    alt_match = re.search(r"\b(?:alt|sgpt)\s*[:\-]?\s*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+    if alt_match:
+        labs["alt"] = float(alt_match.group(1))
+
+    ast_match = re.search(r"\b(?:ast|sgot)\s*[:\-]?\s*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+    if ast_match:
+        labs["ast"] = float(ast_match.group(1))
+
+    bilirubin_match = re.search(
+        r"\b(?:bilirubin|total bilirubin)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if bilirubin_match:
+        labs["bilirubin"] = float(bilirubin_match.group(1))
+
+    albumin_match = re.search(r"\b(?:albumin)\s*[:\-]?\s*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+    if albumin_match:
+        labs["albumin"] = float(albumin_match.group(1))
+
+    inr_match = re.search(r"\b(?:inr)\s*[:\-]?\s*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+    if inr_match:
+        labs["inr"] = float(inr_match.group(1))
+
+    digoxin_level_match = re.search(
+        r"\b(?:digoxin(?:\s*level)?|dig level)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if digoxin_level_match:
+        labs["digoxin_level"] = float(digoxin_level_match.group(1))
+
+    vanco_trough_match = re.search(
+        r"\b(?:vancomycin(?:\s*trough)?|vanco(?:\s*trough)?)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if vanco_trough_match:
+        labs["vancomycin_trough"] = float(vanco_trough_match.group(1))
+
+    lithium_level_match = re.search(
+        r"\b(?:lithium(?:\s*level)?)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if lithium_level_match:
+        labs["lithium_level"] = float(lithium_level_match.group(1))
+
+    calcium_match = re.search(
+        r"\b(?:calcium|ca)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if calcium_match:
+        labs["calcium"] = float(calcium_match.group(1))
+
+    magnesium_match = re.search(
+        r"\b(?:magnesium|serum magnesium)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if magnesium_match:
+        labs["magnesium"] = float(magnesium_match.group(1))
+
+    phosphorus_match = re.search(
+        r"\b(?:phosphorus|phosphate|phos)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if phosphorus_match:
+        labs["phosphorus"] = float(phosphorus_match.group(1))
+
+    sodium_match = re.search(
+        r"\b(?:sodium|na)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if sodium_match:
+        labs["sodium"] = float(sodium_match.group(1))
+
+    phenytoin_match = re.search(
+        r"\b(?:phenytoin(?:\s*level)?|dilantin level)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if phenytoin_match:
+        labs["phenytoin_level"] = float(phenytoin_match.group(1))
+
+    valproate_match = re.search(
+        r"\b(?:valproate(?:\s*level)?|valproic(?:\s*level)?|depakote level)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if valproate_match:
+        labs["valproate_level"] = float(valproate_match.group(1))
+
+    carbamazepine_match = re.search(
+        r"\b(?:carbamazepine(?:\s*level)?|tegretol level)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if carbamazepine_match:
+        labs["carbamazepine_level"] = float(carbamazepine_match.group(1))
+
+    theophylline_match = re.search(
+        r"\b(?:theophylline(?:\s*level)?)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if theophylline_match:
+        labs["theophylline_level"] = float(theophylline_match.group(1))
+
+    if labs:
+        patient["labs"] = labs
+
+    pgx = {}
+    pgx_patterns = {
+        "cyp2d6_poor_metabolizer": r"cyp2d6\s*(?:poor|pm)\s*metabolizer",
+        "cyp2d6_ultrarapid_metabolizer": r"cyp2d6\s*(?:ultrarapid|um)\s*metabolizer",
+        "cyp2c19_poor_metabolizer": r"cyp2c19\s*(?:poor|pm)\s*metabolizer",
+        "tpmt_low_activity": r"tpmt\s*(?:low|deficient|deficiency)",
+        "hla_b5701_positive": r"hla-b\*?5701\s*positive",
+        "hla_b1502_positive": r"hla-b\*?1502\s*positive",
+    }
+    lower_text = text.lower()
+    for key, pattern in pgx_patterns.items():
+        if re.search(pattern, lower_text, re.IGNORECASE):
+            pgx[key] = True
+    if pgx:
+        patient["pharmacogenomics"] = pgx
+
+    if re.search(r"\b(hemodialysis|on dialysis|dialysis patient)\b", text, re.IGNORECASE):
+        patient["on_dialysis"] = True
+    if re.search(r"\bperitoneal dialysis\b", text, re.IGNORECASE):
+        patient["on_dialysis"] = True
+        patient["dialysis_type"] = "pd"
+    elif patient.get("on_dialysis"):
+        patient["dialysis_type"] = "hd"
+
+    vitals = {}
+    weight_match = re.search(
+        r"\b(?:weight|wt)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(kg|lbs?|pounds?)?\b",
+        text,
+        re.IGNORECASE,
+    )
+    if weight_match:
+        weight_val = float(weight_match.group(1))
+        unit = (weight_match.group(2) or "kg").lower()
+        if unit in {"lb", "lbs", "pound", "pounds"}:
+            weight_val *= 0.453592
+        vitals["weight_kg"] = round(weight_val, 1)
+
+    tc_match = re.search(
+        r"\b(?:total cholesterol|total chol|tc)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if tc_match:
+        vitals["total_cholesterol_mg_dl"] = float(tc_match.group(1))
+
+    hdl_match = re.search(
+        r"\bhdl(?:\s*cholesterol)?\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        text,
+        re.IGNORECASE,
+    )
+    if hdl_match:
+        vitals["hdl_mg_dl"] = float(hdl_match.group(1))
+
+    bp_match = re.search(
+        r"\b(?:blood pressure|bp|systolic(?:\s*bp)?)\s*[:\-]?\s*(\d{2,3})(?:\s*/\s*(\d{2,3}))?",
+        text,
+        re.IGNORECASE,
+    )
+    if bp_match:
+        vitals["systolic_bp_mmhg"] = int(bp_match.group(1))
+
+    if re.search(
+        r"\b(on antihypertensive|bp treated|treated for hypertension|hypertension treated)\b",
+        text,
+        re.IGNORECASE,
+    ):
+        vitals["bp_treated"] = True
+
+    if vitals:
+        patient["vitals"] = vitals
+
+    supplement_hits = []
+    supplement_patterns = [
+        ("st john", "St John's wort"),
+        ("hypericum", "St John's wort"),
+        ("ginkgo", "Ginkgo biloba"),
+        ("garlic supplement", "Garlic supplement"),
+        ("ginseng", "Ginseng"),
+        ("kava", "Kava"),
+        ("coenzyme q10", "CoQ10"),
+        ("coq10", "CoQ10"),
+    ]
+    lower_text = text.lower()
+    for pattern, label in supplement_patterns:
+        if pattern in lower_text:
+            supplement_hits.append(label)
+    patient["supplements"] = _dedupe_preserve_order(supplement_hits)
 
     patient["conditions"] = _extract_section_items(
         lines,
@@ -240,7 +497,74 @@ def _extract_insurance(text: str) -> dict | None:
     return insurance or None
 
 
-def _extract_medications(raw_text: str) -> tuple[list[str], str]:
+def _clean_drug_lookup_name(line: str) -> str:
+    name = re.split(r"\s+\d", line)[0].strip()
+    return re.sub(r"[^a-zA-Z\s\-]", "", name).strip()
+
+
+def _extract_medication_blocks(raw_text: str) -> list[dict]:
+    lines = [line.rstrip() for line in raw_text.splitlines()]
+    blocks = []
+    current = None
+    in_section = False
+
+    stop_headers = ["allerg", "pharmacy", "insurance", "last updated", "prescriber"]
+    section_headers = ["current medications", "medications", "medication list"]
+
+    for line in lines:
+        stripped = line.strip()
+        lower = stripped.lower()
+
+        if any(header in lower for header in section_headers):
+            in_section = True
+            continue
+
+        if in_section and any(header in lower for header in stop_headers):
+            break
+
+        numbered = re.match(r"^\d+[\).\-\s]+(.+)", stripped)
+        if in_section and numbered:
+            if current:
+                blocks.append(current)
+            drug_line = numbered.group(1).strip()
+            current = {
+                "raw_line": drug_line,
+                "name": _clean_drug_lookup_name(drug_line),
+                "sig_lines": [],
+            }
+            continue
+
+        if in_section and current and stripped:
+            if DOSAGE_PATTERN.search(stripped) or lower.startswith("take "):
+                current["sig_lines"].append(stripped)
+
+    if current:
+        blocks.append(current)
+
+    for block in blocks:
+        block["sig"] = parse_medication_sig(block["raw_line"], block.get("sig_lines"))
+    return [block for block in blocks if block.get("name")]
+
+
+def _wrap_medication_entries(items: list[str]) -> list[dict]:
+    wrapped = []
+    for item in items:
+        item = item.strip()
+        if not item:
+            continue
+        wrapped.append({
+            "name": _clean_drug_lookup_name(item),
+            "raw_line": item,
+            "sig": parse_medication_sig(item),
+        })
+    return wrapped
+
+
+def _extract_medications(raw_text: str) -> tuple[list[dict], str]:
+    structured = _extract_medication_blocks(raw_text)
+    if structured:
+        return structured, "structured_blocks"
+
     use_llm = os.environ.get("USE_LLM_EXTRACTION", "true").lower() == "true"
     groq_key_present = bool(os.environ.get("GROQ_API_KEY"))
 
@@ -248,7 +572,7 @@ def _extract_medications(raw_text: str) -> tuple[list[str], str]:
         print("  [input] Using Groq LLM extraction")
         medications = _llm_extract(raw_text)
         if medications:
-            return medications, "groq_llm"
+            return _wrap_medication_entries(medications), "groq_llm"
         print("  [input] LLM returned empty — falling back to regex")
     elif use_llm and not groq_key_present:
         print("  [input] GROQ_API_KEY not set — falling back to regex")
@@ -257,11 +581,11 @@ def _extract_medications(raw_text: str) -> tuple[list[str], str]:
 
     regex_meds = _regex_extract_dosage_lines(raw_text)
     if regex_meds:
-        return regex_meds, "dosage_regex"
+        return _wrap_medication_entries(regex_meds), "dosage_regex"
 
     candidates = extract_candidate_terms(raw_text)
     print(f"  [input] Regex found nothing — trying OCR candidates ({len(candidates)})")
-    return candidates, "ocr_candidates"
+    return _wrap_medication_entries(candidates), "ocr_candidates"
 
 
 def _get_groq_client():

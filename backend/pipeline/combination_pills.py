@@ -3,7 +3,7 @@ Combination Pill Suggestions
 
 Three discovery paths:
 
-  1. Curated catalog — high-value marketed combinations with example brand names
+  1. RxClass seeds — therapeutic class patterns with RxNorm brand lookup
   2. Dynamic RxNorm discovery — pair queries for separate pills, filtered by
      therapeutic class to avoid analgesic mashups
   3. RxNorm graph traversal — MIN/SCD/SBD concepts with 3+ ingredients drawn
@@ -13,59 +13,49 @@ Three discovery paths:
 from itertools import combinations
 import re
 
+from backend.data.combination_seeds import load_combination_seeds
+from backend.data.rxclass_groups import rxclass_keywords
+from backend.pipeline.med_matching import class_keyword_match, med_classes
 from backend.pipeline.normalize import lookup_drug_name
 
-# Ingredients commonly taken PRN that should not produce dynamic combo suggestions.
-PRN_ANALGESIC_INGREDIENTS = {
-    "acetaminophen", "aspirin", "ibuprofen", "naproxen", "ketorolac",
-    "indomethacin", "meloxicam", "diclofenac",
-}
-
-# Symptomatic OTC agents that create low-value dynamic pairs with analgesics.
-SYMPTOMATIC_OTC_INGREDIENTS = {
-    "omeprazole", "famotidine", "calcium carbonate", "diphenhydramine",
-}
+PRN_ANALGESIC_CLASS_KEYWORDS = rxclass_keywords("prn_analgesic_filter")
+SYMPTOMATIC_OTC_CLASS_KEYWORDS = rxclass_keywords("symptomatic_otc_filter")
 
 MAX_DYNAMIC_PAIR_LOOKUPS = 45
 MAX_GRAPH_INGREDIENT_SEEDS = 12
 MAX_MULTI_INGREDIENT_SUGGESTIONS = 8
 
-# Curated catalog: common real-world combinations with friendly brand examples.
-COMBINATION_CATALOG = [
-    {"ingredients": ["lisinopril", "hydrochlorothiazide"], "brands": ["Zestoretic", "Prinzide"], "benefit": "ACE inhibitor + thiazide diuretic."},
-    {"ingredients": ["enalapril", "hydrochlorothiazide"], "brands": ["Vaseretic"], "benefit": "ACE inhibitor + thiazide diuretic."},
-    {"ingredients": ["losartan", "hydrochlorothiazide"], "brands": ["Hyzaar"], "benefit": "ARB + thiazide diuretic."},
-    {"ingredients": ["valsartan", "hydrochlorothiazide"], "brands": ["Diovan HCT"], "benefit": "ARB + thiazide diuretic."},
-    {"ingredients": ["olmesartan", "hydrochlorothiazide"], "brands": ["Benicar HCT"], "benefit": "ARB + thiazide diuretic."},
-    {"ingredients": ["telmisartan", "hydrochlorothiazide"], "brands": ["Micardis HCT"], "benefit": "ARB + thiazide diuretic."},
-    {"ingredients": ["amlodipine", "benazepril"], "brands": ["Lotrel"], "benefit": "Calcium channel blocker + ACE inhibitor."},
-    {"ingredients": ["amlodipine", "valsartan"], "brands": ["Exforge"], "benefit": "Calcium channel blocker + ARB."},
-    {"ingredients": ["amlodipine", "olmesartan"], "brands": ["Azor"], "benefit": "Calcium channel blocker + ARB."},
-    {"ingredients": ["amlodipine", "atorvastatin"], "brands": ["Caduet"], "benefit": "Calcium channel blocker + statin."},
-    {"ingredients": ["metformin", "sitagliptin"], "brands": ["Janumet"], "benefit": "Metformin + DPP-4 inhibitor."},
-    {"ingredients": ["metformin", "glipizide"], "brands": ["Metaglip"], "benefit": "Metformin + sulfonylurea."},
-    {"ingredients": ["metformin", "glimepiride"], "brands": ["Duetact"], "benefit": "Metformin + sulfonylurea."},
-    {"ingredients": ["metformin", "empagliflozin"], "brands": ["Synjardy"], "benefit": "Metformin + SGLT2 inhibitor."},
-    {"ingredients": ["metformin", "dapagliflozin"], "brands": ["Xigduo XR"], "benefit": "Metformin + SGLT2 inhibitor."},
-    {"ingredients": ["metformin", "canagliflozin"], "brands": ["Invokamet"], "benefit": "Metformin + SGLT2 inhibitor."},
-    {"ingredients": ["metformin", "linagliptin"], "brands": ["Jentadueto"], "benefit": "Metformin + DPP-4 inhibitor."},
-    {"ingredients": ["metformin", "saxagliptin"], "brands": ["Kombiglyze XR"], "benefit": "Metformin + DPP-4 inhibitor."},
-    {"ingredients": ["sitagliptin", "simvastatin"], "brands": ["Juvisync"], "benefit": "DPP-4 inhibitor + statin."},
-    {"ingredients": ["carbidopa", "levodopa"], "brands": ["Sinemet"], "benefit": "Parkinson combination product."},
-    {"ingredients": ["trimethoprim", "sulfamethoxazole"], "brands": ["Bactrim", "Septra"], "benefit": "Antibiotic combination."},
-    {"ingredients": ["aspirin", "dipyridamole"], "brands": ["Aggrenox"], "benefit": "Antiplatelet combination."},
-    {"ingredients": ["aspirin", "butalbital", "caffeine"], "brands": ["Fiorinal"], "benefit": "Analgesic/barbiturate combination."},
-    {"ingredients": ["acetaminophen", "hydrocodone"], "brands": ["Norco", "Vicodin"], "benefit": "Opioid analgesic combination."},
-    {"ingredients": ["acetaminophen", "oxycodone"], "brands": ["Percocet"], "benefit": "Opioid analgesic combination."},
-    {"ingredients": ["acetaminophen", "tramadol"], "brands": ["Ultracet"], "benefit": "Opioid analgesic combination."},
-    {"ingredients": ["amoxicillin", "clavulanate"], "brands": ["Augmentin"], "benefit": "Beta-lactam + beta-lactamase inhibitor."},
-    {"ingredients": ["ampicillin", "sulbactam"], "brands": ["Unasyn"], "benefit": "Beta-lactam + beta-lactamase inhibitor."},
-    {"ingredients": ["piperacillin", "tazobactam"], "brands": ["Zosyn"], "benefit": "Beta-lactam + beta-lactamase inhibitor."},
-    {"ingredients": ["estrogen", "progesterone"], "brands": ["Prempro"], "benefit": "Hormone replacement combination."},
-    {"ingredients": ["albuterol", "ipratropium"], "brands": ["Combivent"], "benefit": "Bronchodilator combination inhaler."},
-    {"ingredients": ["fluticasone", "salmeterol"], "brands": ["Advair"], "benefit": "ICS + LABA inhaler."},
-    {"ingredients": ["budesonide", "formoterol"], "brands": ["Symbicort"], "benefit": "ICS + LABA inhaler."},
-]
+
+def _match_rxclass_seed(medications: list[dict], seed: dict) -> list[dict] | None:
+    """Return one med per required RxClass group on separate medication rows."""
+    groups = seed.get("required_rxclass_groups") or []
+    matched: list[dict] = []
+    used_ids: set[int] = set()
+
+    for group in groups:
+        hit = None
+        for med in medications:
+            if med.get("status") != "found" or id(med) in used_ids:
+                continue
+            if class_keyword_match(med_classes(med), group):
+                hit = med
+                break
+        if not hit:
+            return None
+        matched.append(hit)
+        used_ids.add(id(hit))
+    return matched
+
+
+def _ingredients_from_meds(meds: list[dict]) -> list[str]:
+    ingredients: set[str] = set()
+    for med in meds:
+        ingredients.update(_get_med_ingredients(med))
+    return sorted(ingredients)
+
+
+def _seed_lookup_key(seed: dict, ingredients: list[str]) -> frozenset[str]:
+    return frozenset(_normalize(i) for i in ingredients)
 
 def _normalize(value: str | None) -> str:
     if not value:
@@ -116,6 +106,9 @@ def _get_med_ingredients(med: dict) -> set[str]:
         for item in med.get("related", {}).get("IN", [])
         if item
     }
+    for item in med.get("ingredients") or []:
+        if item:
+            ingredients.add(_normalize(item))
     fallback = _normalize(med.get("generic_name") or med.get("raw_name"))
     if fallback:
         ingredients.add(fallback)
@@ -156,6 +149,19 @@ def _classes_for_ingredient(medications: list[dict], ingredient: str) -> set[str
     return classes
 
 
+def _ingredient_has_rxclass(medications: list[dict], ingredient: str, keywords: list[str]) -> bool:
+    ingredient = _normalize(ingredient)
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        med_ings = {_normalize(i) for i in _get_med_ingredients(med)}
+        if ingredient not in med_ings and ingredient not in _normalize(med.get("generic_name")):
+            continue
+        if class_keyword_match(_classes_for_ingredient(medications, ingredient), keywords):
+            return True
+    return False
+
+
 def _passes_therapeutic_combo_filter(
     ingredients: list[str],
     medications: list[dict],
@@ -164,23 +170,33 @@ def _passes_therapeutic_combo_filter(
     Filter out low-value dynamic combinations such as PRN analgesic mashups
     (e.g. acetaminophen + ibuprofen) unless they appear in the curated catalog.
     """
-    normalized = [_normalize(item) for item in ingredients]
-
-    analgesic_count = sum(1 for item in normalized if item in PRN_ANALGESIC_INGREDIENTS)
+    analgesic_count = sum(
+        1 for item in ingredients
+        if _ingredient_has_rxclass(medications, item, PRN_ANALGESIC_CLASS_KEYWORDS)
+    )
     if analgesic_count >= 2:
         return False
 
-    if len(normalized) == 2:
-        ing_a, ing_b = normalized
-        if ing_a in PRN_ANALGESIC_INGREDIENTS and ing_b in PRN_ANALGESIC_INGREDIENTS:
+    if len(ingredients) == 2:
+        ing_a, ing_b = ingredients
+        if (
+            _ingredient_has_rxclass(medications, ing_a, PRN_ANALGESIC_CLASS_KEYWORDS)
+            and _ingredient_has_rxclass(medications, ing_b, PRN_ANALGESIC_CLASS_KEYWORDS)
+        ):
             return False
         if (
-            (ing_a in PRN_ANALGESIC_INGREDIENTS and ing_b in SYMPTOMATIC_OTC_INGREDIENTS)
-            or (ing_b in PRN_ANALGESIC_INGREDIENTS and ing_a in SYMPTOMATIC_OTC_INGREDIENTS)
+            (
+                _ingredient_has_rxclass(medications, ing_a, PRN_ANALGESIC_CLASS_KEYWORDS)
+                and _ingredient_has_rxclass(medications, ing_b, SYMPTOMATIC_OTC_CLASS_KEYWORDS)
+            )
+            or (
+                _ingredient_has_rxclass(medications, ing_b, PRN_ANALGESIC_CLASS_KEYWORDS)
+                and _ingredient_has_rxclass(medications, ing_a, SYMPTOMATIC_OTC_CLASS_KEYWORDS)
+            )
         ):
             return False
 
-    # Reject if every ingredient maps only to analgesic / antipyretic classes.
+    normalized = [_normalize(item) for item in ingredients]
     chronic_classes = 0
     for ingredient in normalized:
         classes = _classes_for_ingredient(medications, ingredient)
@@ -391,10 +407,12 @@ def _lookup_combination_rxnorm(
     return matches
 
 
-def _catalog_by_ingredients() -> dict[frozenset[str], dict]:
+def _seed_catalog_entry(seed: dict, ingredients: list[str]) -> dict:
     return {
-        frozenset(_normalize(i) for i in entry["ingredients"]): entry
-        for entry in COMBINATION_CATALOG
+        "seed_id": seed.get("seed_id"),
+        "ingredients": ingredients,
+        "brands": seed.get("brand_hints") or [],
+        "benefit": seed.get("benefit"),
     }
 
 
@@ -435,24 +453,32 @@ def _separate_meds_for_ingredients(
 
 def suggest_combination_pills(medications: list[dict]) -> dict:
     patient_ingredients = _ingredient_set(medications)
-    catalog = _catalog_by_ingredients()
+    seeds = load_combination_seeds()
+    seed_catalog: dict[frozenset[str], dict] = {}
     suggestions = []
     seen_ingredient_sets = set()
 
-    # ── Path 1: curated catalog matches ───────────────────────────────────────
-    for ingredient_key, entry in catalog.items():
-        if not ingredient_key.issubset(patient_ingredients):
+    # ── Path 1: RxClass seed patterns + RxNorm product lookup ───────────────
+    for seed in seeds:
+        matched_meds = _match_rxclass_seed(medications, seed)
+        if not matched_meds:
             continue
 
-        ingredients = sorted(ingredient_key)
-        seen_ingredient_sets.add(frozenset(ingredients))
+        ingredients = _ingredients_from_meds(matched_meds)
+        ingredient_key = _seed_lookup_key(seed, ingredients)
+        if not ingredient_key or ingredient_key in seen_ingredient_sets:
+            continue
+
+        seen_ingredient_sets.add(ingredient_key)
+        entry = _seed_catalog_entry(seed, ingredients)
+        seed_catalog[ingredient_key] = entry
 
         rxnorm_matches = _lookup_combination_rxnorm(ingredients, entry.get("brands"))
         suggestions.append(_build_suggestion(
             ingredients=ingredients,
             separate_medications=_separate_meds_for_ingredients(medications, ingredients),
             rxnorm_matches=rxnorm_matches,
-            source="curated_catalog",
+            source="rxclass_seed",
             brands=entry.get("brands"),
             benefit=entry.get("benefit"),
         ))
@@ -485,7 +511,7 @@ def suggest_combination_pills(medications: list[dict]) -> dict:
 
         seen_ingredient_sets.add(ingredient_key)
 
-        catalog_entry = catalog.get(ingredient_key, {})
+        catalog_entry = seed_catalog.get(ingredient_key, {})
         suggestions.append(_build_suggestion(
             ingredients=ingredients,
             separate_medications=_separate_meds_for_ingredients(medications, ingredients),
@@ -510,9 +536,10 @@ def suggest_combination_pills(medications: list[dict]) -> dict:
         "graph_suggestions": len(graph_suggestions),
         "suggestions": suggestions,
         "coverage_note": (
-            "Suggestions come from a curated catalog, dynamic RxNorm pair discovery "
-            f"(up to {MAX_DYNAMIC_PAIR_LOOKUPS} pairs), and RxNorm graph traversal for "
-            f"multi-ingredient products (3+ ingredients, up to {MAX_MULTI_INGREDIENT_SUGGESTIONS}). "
-            "Dynamic pairs are filtered to avoid analgesic/OTC mashups."
+            "Suggestions come from RxClass combination seeds (with RxNorm product lookup), "
+            f"dynamic RxNorm pair discovery (up to {MAX_DYNAMIC_PAIR_LOOKUPS} pairs), "
+            f"and RxNorm graph traversal for multi-ingredient products (3+ ingredients, "
+            f"up to {MAX_MULTI_INGREDIENT_SUGGESTIONS}). Dynamic pairs are filtered to avoid "
+            "analgesic/OTC mashups."
         ),
     }

@@ -1,0 +1,96 @@
+{
+  "catalog_version": 1,
+  "source": "RxClass combination patterns — brand hints for RxNorm lookup only",
+  "seeds": [
+    {
+      "seed_id": "ace_thiazide",
+      "required_rxclass_groups": [["ace inhibitor"], ["thiazide", "thiazide-like diuretic"]],
+      "brand_hints": ["Zestoretic", "Prinzide", "Vaseretic", "Lotensin HCT"],
+      "benefit": "ACE inhibitor + thiazide diuretic fixed-dose combination."
+    },
+    {
+      "seed_id": "arb_thiazide",
+      "required_rxclass_groups": [["angiotensin ii receptor antagonist"], ["thiazide", "thiazide-like diuretic"]],
+      "brand_hints": ["Hyzaar", "Diovan HCT", "Benicar HCT", "Micardis HCT"],
+      "benefit": "ARB + thiazide diuretic fixed-dose combination."
+    },
+    {
+      "seed_id": "ccb_ace",
+      "required_rxclass_groups": [["calcium channel blocker"], ["ace inhibitor"]],
+      "brand_hints": ["Lotrel", "Tarka"],
+      "benefit": "Calcium channel blocker + ACE inhibitor combination."
+    },
+    {
+      "seed_id": "ccb_arb",
+      "required_rxclass_groups": [["calcium channel blocker"], ["angiotensin ii receptor antagonist"]],
+      "brand_hints": ["Exforge", "Azor", "Twynsta"],
+      "benefit": "Calcium channel blocker + ARB combination."
+    },
+    {
+      "seed_id": "ccb_statin",
+      "required_rxclass_groups": [["calcium channel blocker"], ["hmg-coa reductase inhibitor", "statin"]],
+      "brand_hints": ["Caduet"],
+      "benefit": "Calcium channel blocker + statin combination."
+    },
+    {
+      "seed_id": "metformin_sglt2i",
+      "required_rxclass_groups": [["biguanide"], ["sodium-glucose cotransporter 2 inhibitor"]],
+      "brand_hints": ["Synjardy", "Xigduo XR", "Invokamet", "Segluromet"],
+      "benefit": "Metformin + SGLT2 inhibitor combination."
+    },
+    {
+      "seed_id": "metformin_dpp4",
+      "required_rxclass_groups": [["biguanide"], ["dpp-4 inhibitor", "dipeptidyl peptidase 4 inhibitor"]],
+      "brand_hints": ["Janumet", "Jentadueto", "Kombiglyze XR"],
+      "benefit": "Metformin + DPP-4 inhibitor combination."
+    },
+    {
+      "seed_id": "metformin_sulfonylurea",
+      "required_rxclass_groups": [["biguanide"], ["sulfonylurea"]],
+      "brand_hints": ["Metaglip", "Duetact", "Glucovance"],
+      "benefit": "Metformin + sulfonylurea combination."
+    },
+    {
+      "seed_id": "ics_laba",
+      "required_rxclass_groups": [["inhaled corticosteroid"], ["long-acting beta agonist", "beta-2 adrenergic agonist"]],
+      "brand_hints": ["Advair", "Symbicort", "Breo Ellipta", "Dulera"],
+      "benefit": "Inhaled corticosteroid + LABA combination inhaler."
+    },
+    {
+      "seed_id": "beta_lactam_inhibitor",
+      "required_rxclass_groups": [["penicillin antibacterial", "beta-lactam"], ["beta-lactamase inhibitor"]],
+      "brand_hints": ["Augmentin", "Unasyn", "Zosyn"],
+      "benefit": "Beta-lactam + beta-lactamase inhibitor antibiotic combination."
+    },
+    {
+      "seed_id": "sulfonamide_combo",
+      "required_rxclass_groups": [["dihydrofolate reductase inhibitor"], ["sulfonamide antibacterial"]],
+      "brand_hints": ["Bactrim", "Septra"],
+      "benefit": "Trimethoprim-sulfamethoxazole combination antibiotic."
+    },
+    {
+      "seed_id": "antiplatelet_combo",
+      "required_rxclass_groups": [["salicylate", "platelet aggregation inhibitor"], ["phosphodiesterase inhibitor"]],
+      "brand_hints": ["Aggrenox"],
+      "benefit": "Dual antiplatelet fixed-dose combination."
+    },
+    {
+      "seed_id": "opioid_acetaminophen",
+      "required_rxclass_groups": [["opioid", "opiate"], ["analgesic", "acetaminophen"]],
+      "brand_hints": ["Norco", "Vicodin", "Percocet", "Ultracet"],
+      "benefit": "Opioid + acetaminophen combination analgesic."
+    },
+    {
+      "seed_id": "parkinson_carbidopa_levodopa",
+      "required_rxclass_groups": [["dopa decarboxylase inhibitor"], ["levodopa"]],
+      "brand_hints": ["Sinemet", "Rytary"],
+      "benefit": "Carbidopa-levodopa combination for Parkinson disease."
+    },
+    {
+      "seed_id": "bronchodilator_combo",
+      "required_rxclass_groups": [["short-acting beta agonist", "beta-2 adrenergic agonist"], ["anticholinergic bronchodilator"]],
+      "brand_hints": ["Combivent", "Duoneb"],
+      "benefit": "Short-acting bronchodilator combination inhaler."
+    }
+  ]
+}

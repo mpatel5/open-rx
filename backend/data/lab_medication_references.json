@@ -1,0 +1,102 @@
+{
+  "catalog_version": 1,
+  "rules": [
+    {
+      "rule_id": "lab_metformin_contraindicated_egfr",
+      "guideline": "ADA / KDIGO / FDA label",
+      "rule_type": "lab_contraindication",
+      "severity": "high",
+      "lab_key": "egfr",
+      "op": "<",
+      "value": 30,
+      "rxclass_keywords": ["biguanide"],
+      "document_id": "kdigo_ckd_2024",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+      "label_section": "contraindications",
+      "reason": "Metformin is contraindicated when eGFR is below 30 mL/min/1.73m² per FDA label.",
+      "recommendation": "Discontinue metformin per label; select alternative glycemic therapy."
+    },
+    {
+      "rule_id": "lab_metformin_dose_review_egfr",
+      "guideline": "ADA / KDIGO / FDA label",
+      "rule_type": "lab_review",
+      "severity": "moderate",
+      "lab_key": "egfr",
+      "op_range": {"min": 30, "max_exclusive": 45},
+      "rxclass_keywords": ["biguanide"],
+      "document_id": "kdigo_ckd_2024",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+      "label_section": "dosage",
+      "reason": "Metformin requires dose reduction when eGFR is 30–44 per FDA label.",
+      "recommendation": "Verify metformin dose against label renal dosing table."
+    },
+    {
+      "rule_id": "lab_metformin_crcl_review",
+      "guideline": "FDA / ADA",
+      "rule_type": "lab_review",
+      "severity": "moderate",
+      "lab_key": "crcl",
+      "op": "<",
+      "value": 30,
+      "requires_egfr_above": 30,
+      "rxclass_keywords": ["biguanide"],
+      "document_id": "kdigo_ckd_2024",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+      "reason": "CrCl below 30 mL/min suggests metformin review per label.",
+      "recommendation": "Cross-check with eGFR and FDA label renal limits."
+    },
+    {
+      "rule_id": "lab_hyperkalemia_raas",
+      "guideline": "ACC/AHA / FDA label",
+      "rule_type": "lab_contraindication",
+      "severity": "high",
+      "lab_key": "potassium",
+      "op": ">=",
+      "value": 5.5,
+      "rxclass_keywords": [
+        "ace inhibitor",
+        "angiotensin ii receptor antagonist",
+        "mineralocorticoid receptor antagonist",
+        "aldosterone antagonist"
+      ],
+      "document_id": "acc_aha_htn_2017",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lisinopril",
+      "label_section": "warnings",
+      "reason": "Potassium ≥5.5 mEq/L with RAAS agents increases hyperkalemia risk per label.",
+      "recommendation": "Hold or reduce RAAS inhibitor per FDA label; recheck potassium."
+    },
+    {
+      "rule_id": "lab_borderline_potassium_raas",
+      "guideline": "ACC/AHA / FDA label",
+      "rule_type": "lab_review",
+      "severity": "moderate",
+      "lab_key": "potassium",
+      "op_range": {"min": 5.0, "max_exclusive": 5.5},
+      "rxclass_keywords": [
+        "ace inhibitor",
+        "angiotensin ii receptor antagonist",
+        "mineralocorticoid receptor antagonist"
+      ],
+      "document_id": "acc_aha_htn_2017",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+      "label_section": "warnings",
+      "reason": "Potassium ≥5.0 with RAAS agents warrants monitoring per label.",
+      "recommendation": "Repeat potassium; review FDA label hyperkalemia warnings."
+    },
+    {
+      "rule_id": "lab_nsaid_ckd_review",
+      "guideline": "KDIGO / FDA label",
+      "rule_type": "lab_review",
+      "severity": "moderate",
+      "lab_key": "egfr",
+      "op": "<",
+      "value": 60,
+      "rxclass_keywords": ["nonsteroidal anti-inflammatory", "cyclooxygenase inhibitor"],
+      "document_id": "kdigo_ckd_2024",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=ibuprofen",
+      "label_section": "warnings",
+      "reason": "NSAIDs can worsen kidney function when eGFR is reduced per label.",
+      "recommendation": "Avoid or minimize NSAIDs per FDA label in CKD."
+    }
+  ]
+}

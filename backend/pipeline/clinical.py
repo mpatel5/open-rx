@@ -10,11 +10,13 @@ Orchestrates all deterministic safety layers after RxNorm normalization:
 """
 
 from backend.apis.dailymed import search_dailymed
+from backend.apis.cms import build_formulary_report
 from backend.apis.openfda import summarize_reaction_frequency
 from backend.pipeline.allergy_conflicts import check_allergy_conflicts
 from backend.pipeline.combination_pills import suggest_combination_pills
 from backend.pipeline.contraindications import check_contraindications
 from backend.pipeline.duplicate_therapy import check_duplicate_therapy
+from backend.pipeline.guidelines import check_guideline_adherence
 from backend.pipeline.interactions import check_interactions
 from backend.pipeline.optimize import build_optimization_report
 from backend.pipeline.pill_burden import score_pill_burden
@@ -38,6 +40,8 @@ def build_clinical_report(
     duplicate_therapy_report = check_duplicate_therapy(medications)
     allergy_report = check_allergy_conflicts(medications, patient.get("allergies", []))
     contraindication_report = check_contraindications(medications, patient)
+    guideline_report = check_guideline_adherence(medications, patient)
+    formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
     pill_burden_report = score_pill_burden(medications, combination_report)
 
@@ -117,6 +121,10 @@ def build_clinical_report(
         "duplicate_therapy_report": duplicate_therapy_report,
         "allergy_report": allergy_report,
         "contraindication_report": contraindication_report,
+        "guideline_report": guideline_report,
+        "renal_dose_report": guideline_report.get("renal_dose_adjustments"),
+        "dose_adjustment_report": guideline_report.get("dose_adjustment_report"),
+        "formulary_report": formulary_report,
         "combination_report": combination_report,
         "pill_burden_report": pill_burden_report,
         "optimization_report": optimization_report,

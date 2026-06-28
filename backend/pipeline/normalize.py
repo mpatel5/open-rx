@@ -14,6 +14,8 @@ import re
 
 from backend.db_cache import get_cached, set_cached
 
+from backend.pipeline.sig_parser import parse_medication_sig
+
 RXNORM_BASE = "https://rxnav.nlm.nih.gov/REST"
 
 # How long to wait between API calls (be polite to the free API)
@@ -22,24 +24,31 @@ REQUEST_DELAY_SECONDS = 0.3
 
 # ─── Main Entry Point ────────────────────────────────────────────────────────
 
-def normalize_medications(drug_names: list[str]) -> dict:
+def normalize_medications(drug_names: list[str | dict]) -> dict:
     """
-    Takes a list of raw drug name strings (output of input.py).
+    Takes raw medication strings or structured dicts from input.py.
     Returns a JSON-ready dict with full RxNorm metadata for each drug.
-
-    Example:
-        result = normalize_medications(["Metformin", "Lisinopril"])
-        # Returns full structured JSON with rxcui, generic name, drug class, etc.
     """
     medications = []
     seen_ingredients = set()
 
-    for name in drug_names:
-        name = name.strip()
+    for item in drug_names:
+        if isinstance(item, dict):
+            name = (item.get("name") or _clean_lookup_name(item.get("raw_line", ""))).strip()
+            raw_line = item.get("raw_line") or name
+            sig = item.get("sig") or parse_medication_sig(raw_line)
+        else:
+            name = item.strip()
+            raw_line = name
+            sig = parse_medication_sig(name)
+
         if not name or _should_skip_candidate(name):
             continue
 
         result = lookup_drug_name(name)
+        result["raw_name"] = raw_line
+        if sig:
+            result["sig"] = sig
 
         if result["status"] != "found":
             medications.append(result)
@@ -61,6 +70,16 @@ def normalize_medications(drug_names: list[str]) -> dict:
         "total_not_found": len(medications) - found_count,
         "medications": medications,
     }
+
+
+def _clean_lookup_name(line: str) -> str:
+    name = re.split(r"\s+\d", line)[0].strip()
+    return re.sub(r"[^a-zA-Z\s\-]", "", name).strip()
+
+
+def _legacy_normalize_medications(drug_names: list[str]) -> dict:
+    """Backward-compatible alias."""
+    return normalize_medications(drug_names)
 
 
 def lookup_drug_name(name: str, log_label: str = "RxNorm") -> dict:
