@@ -66,7 +66,7 @@ def insert_chunks(chunks: list[dict]) -> None:
     print(f"Inserted {len(rows)} chunks into guideline_chunks.")
 
 
-def load_all_embeddings() -> tuple:
+def load_all_embeddings() -> dict:
     _ensure_db()
     with sqlite3.connect(DB_PATH) as conn:
         columns = {
@@ -90,10 +90,19 @@ def load_all_embeddings() -> tuple:
             ).fetchall()
 
     if not rows:
-        return [], [], [], np.empty((0, 384), dtype=np.float32)
+        return {
+            "ids": [],
+            "texts": [],
+            "metadatas": [],
+            "matrix": np.empty((0, 384), dtype=np.float16),
+            "by_guideline_id": {},
+        }
 
     ids, texts, metadatas, vecs = [], [], [], []
-    for row_id, chunk_text, source_url, document_title, category, blob, guideline_id in rows:
+    by_guideline_id: dict[str, list[int]] = {}
+    for row_idx, (row_id, chunk_text, source_url, document_title, category, blob, guideline_id) in enumerate(
+        rows,
+    ):
         ids.append(row_id)
         texts.append(chunk_text)
         metadatas.append({
@@ -103,9 +112,17 @@ def load_all_embeddings() -> tuple:
             "guideline_id": guideline_id,
         })
         vecs.append(np.frombuffer(blob, dtype=np.float32))
+        if guideline_id:
+            by_guideline_id.setdefault(str(guideline_id).lower(), []).append(row_idx)
 
-    matrix = np.stack(vecs, axis=0)
-    return ids, texts, metadatas, matrix
+    matrix = np.stack(vecs, axis=0).astype(np.float16)
+    return {
+        "ids": ids,
+        "texts": texts,
+        "metadatas": metadatas,
+        "matrix": matrix,
+        "by_guideline_id": by_guideline_id,
+    }
 
 
 def chunk_count() -> int:

@@ -338,6 +338,26 @@ def _stored_manifest_version() -> str | None:
 def _clear_reference_caches() -> None:
     _clear_cpic_rules_cache()
     _document_index.cache_clear()
+    _cached_json_catalog.cache_clear()
+    _cached_clinical_catalog_stats.cache_clear()
+
+
+def _json_catalog_cache_version() -> str:
+    ensure_reference_db()
+    stored = _stored_manifest_version()
+    if stored:
+        return stored
+    return str(_load_manifest().get("manifest_version", 1))
+
+
+@lru_cache(maxsize=32)
+def _cached_json_catalog(cache_version: str, relative_path: str) -> dict:
+    return json.loads(_catalog_path(relative_path).read_text())
+
+
+def _load_static_catalog(relative_path: str) -> dict:
+    ensure_reference_db()
+    return _cached_json_catalog(_json_catalog_cache_version(), relative_path)
 
 
 def seed_reference_db(force: bool = False) -> dict:
@@ -545,79 +565,57 @@ def load_combination_seeds() -> list[dict]:
 
 def load_sulfonamide_allergy_catalog() -> dict:
     """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
-    ensure_reference_db()
-    path = _catalog_path("catalogs/sulfonamide_allergy.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("catalogs/sulfonamide_allergy.json")
 
 
 def load_contraindication_critical_catalog() -> dict:
     """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
-    ensure_reference_db()
-    path = _catalog_path("contraindications/critical_contraindication_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("contraindications/critical_contraindication_rules.json")
 
 
 def load_lactation_rules_catalog() -> dict:
     """Curated lactation safety rules when breastfeeding is documented."""
-    ensure_reference_db()
-    path = _catalog_path("contraindications/lactation_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("contraindications/lactation_rules.json")
 
 
 def load_pregnancy_dose_rules_catalog() -> dict:
     """Curated pregnancy dose adjustment and monitoring rules."""
-    ensure_reference_db()
-    path = _catalog_path("contraindications/pregnancy_dose_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("contraindications/pregnancy_dose_rules.json")
 
 
 def load_deprescribing_rules_catalog() -> dict:
     """Curated deprescribing rules (Beers/STOPP-inspired)."""
-    ensure_reference_db()
-    path = _catalog_path("deprescribing/deprescribing_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("deprescribing/deprescribing_rules.json")
 
 
 def load_geriatric_safety_rules_catalog() -> dict:
     """Curated geriatric safety rules (burden, fall risk, frailty)."""
-    ensure_reference_db()
-    path = _catalog_path("geriatric/geriatric_safety_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("geriatric/geriatric_safety_rules.json")
 
 
 def load_therapeutic_alternatives_catalog() -> dict:
     """Curated medication swap suggestions for contraindication and allergy findings."""
-    ensure_reference_db()
-    path = _catalog_path("therapeutic_alternatives/therapeutic_alternatives.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("therapeutic_alternatives/therapeutic_alternatives.json")
 
 
 def load_guideline_routes_catalog() -> dict:
     """Curated condition → society guideline routing for RAG retrieval."""
-    ensure_reference_db()
-    path = _catalog_path("guideline_routes/guideline_routes.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("guideline_routes/guideline_routes.json")
 
 
 def load_guideline_recommendation_topics_catalog() -> dict:
     """Curated structured recommendation topics keyed by guideline route_id."""
-    ensure_reference_db()
-    path = _catalog_path("guideline_routes/guideline_recommendation_topics.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("guideline_routes/guideline_recommendation_topics.json")
 
 
 def load_guideline_optimizer_rules_catalog() -> dict:
     """Curated medication-list guideline optimization rules keyed by condition route."""
-    ensure_reference_db()
-    path = _catalog_path("guideline_routes/guideline_optimizer_rules.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("guideline_routes/guideline_optimizer_rules.json")
 
 
 def load_assessment_gaps_catalog() -> dict:
     """Curated assessment gaps requiring data beyond the medication list."""
-    ensure_reference_db()
-    path = _catalog_path("guideline_routes/assessment_gaps.json")
-    return json.loads(path.read_text())
+    return _load_static_catalog("guideline_routes/assessment_gaps.json")
 
 
 def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
@@ -640,7 +638,7 @@ def load_catalog_blob(catalog_id: str) -> dict:
     ensure_reference_db()
     manifest = _load_manifest()
     entry = next(c for c in manifest["catalogs"] if c["catalog_id"] == catalog_id)
-    return json.loads(_catalog_path(entry["file"]).read_text())
+    return _load_static_catalog(entry["file"])
 
 
 def reference_db_stats() -> dict:
@@ -721,6 +719,11 @@ def load_all_override_rules(family: str | None = None) -> list[dict]:
 def clinical_catalog_stats() -> dict:
     """Catalog metadata for clinical report surfaces."""
     ensure_reference_db()
+    return _cached_clinical_catalog_stats(_json_catalog_cache_version())
+
+
+@lru_cache(maxsize=1)
+def _cached_clinical_catalog_stats(manifest_version: str) -> dict:
     stats = reference_db_stats()
     return {
         "db_path": stats["db_path"],

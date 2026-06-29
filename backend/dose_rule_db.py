@@ -117,6 +117,65 @@ def dose_rule_db_stats() -> dict:
 def _clear_dose_load_cache() -> None:
     _cached_dose_documents.cache_clear()
     _cached_dose_rules.cache_clear()
+    _cached_dose_rule_regimen_index.cache_clear()
+
+
+@lru_cache(maxsize=16)
+def _cached_dose_rule_regimen_index(catalog_version: int) -> dict:
+    rules = _cached_dose_rules(catalog_version, None)
+    by_ingredient: dict[str, list[str]] = {}
+    universal: list[str] = []
+    rule_by_id: dict[str, dict] = {}
+    for rule in rules:
+        rule_by_id[rule["rule_id"]] = rule
+        targets = (rule.get("payload") or {}).get("ingredients") or []
+        if not targets:
+            universal.append(rule["rule_id"])
+            continue
+        for target in targets:
+            norm = (target or "").strip().lower()
+            if not norm:
+                continue
+            by_ingredient.setdefault(norm, []).append(rule["rule_id"])
+    return {
+        "by_ingredient": by_ingredient,
+        "universal": tuple(universal),
+        "rule_by_id": rule_by_id,
+        "target_entries": tuple((target, tuple(rule_ids)) for target, rule_ids in by_ingredient.items()),
+    }
+
+
+def dose_rules_for_ingredients(med_ingredients: set[str]) -> list[dict]:
+    """Return dose rules matching regimen ingredients without scanning the full rule table."""
+    if not med_ingredients:
+        return []
+    ensure_dose_rule_db()
+    version = _stored_version() or 0
+    index = _cached_dose_rule_regimen_index(version)
+    seen: set[str] = set()
+    candidates: list[dict] = []
+    for rule_id in index["universal"]:
+        if rule_id in seen:
+            continue
+        seen.add(rule_id)
+        candidates.append(index["rule_by_id"][rule_id])
+    for ingredient in med_ingredients:
+        for rule_id in index["by_ingredient"].get(ingredient, ()):
+            if rule_id in seen:
+                continue
+            seen.add(rule_id)
+            candidates.append(index["rule_by_id"][rule_id])
+        for target, rule_ids in index["target_entries"]:
+            if target == ingredient:
+                continue
+            if target not in ingredient and ingredient not in target:
+                continue
+            for rule_id in rule_ids:
+                if rule_id in seen:
+                    continue
+                seen.add(rule_id)
+                candidates.append(index["rule_by_id"][rule_id])
+    return candidates
 
 
 @lru_cache(maxsize=1)

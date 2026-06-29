@@ -39,11 +39,17 @@ def _evidence_from_dict(
         or fallback_url
         or DEFAULT_REFERENCE_URL
     )
+    excerpt = (
+        item.get("evidence_excerpt")
+        or metadata.get("evidence_excerpt")
+        or item.get("fda_dailymed_excerpt")
+        or item.get("label_excerpt")
+    )
     citation = (
         item.get("citation")
         or metadata.get("citation")
-        or item.get("evidence_excerpt")
-        or metadata.get("evidence_excerpt")
+        or item.get("how_to_adjust")
+        or excerpt
     )
     return Evidence(
         source=item.get("source") or metadata.get("source") or default_source,
@@ -53,7 +59,7 @@ def _evidence_from_dict(
         ),
         reference_url=reference_url,
         citation=citation,
-        evidence_excerpt=item.get("evidence_excerpt") or metadata.get("evidence_excerpt"),
+        evidence_excerpt=excerpt,
         retrieved_at=item.get("retrieved_at") or metadata.get("retrieved_at"),
         last_updated=item.get("last_updated") or metadata.get("last_updated") or metadata.get("last_reviewed"),
         confidence=item.get("confidence") or metadata.get("confidence") or "unknown",

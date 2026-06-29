@@ -14,6 +14,7 @@ DYNAMIC
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
@@ -68,8 +69,15 @@ from backend.services.reports.reproductive_safety import (
     pregnancy_safety_count,
 )
 from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
-from backend.services.dosing.calculators import enrich_patient_renal_labs, run_risk_calculators
+from backend.services.dosing import build_dose_adjustment_report
+from backend.services.dosing.calculators import (
+    calculate_ascvd_risk,
+    enrich_patient_renal_labs,
+    run_risk_calculators,
+)
+from backend.services.evidence.condition_router import resolve_active_routes
 from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
+from backend.pipeline.cache_warm import warm_regimen_evidence
 
 
 STATUS_SUCCESS = "success"
@@ -141,6 +149,72 @@ def _unique_ingredients(medications: list[dict]) -> list[str]:
     return sorted(seen)
 
 
+def _run_regimen_safety_checks(
+    medications: list[dict],
+    patient: dict,
+    *,
+    dailymed_cache: dict,
+    label_sections_cache: dict,
+) -> dict[str, dict]:
+    allergies = patient.get("allergies", [])
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {
+            "interaction_report": executor.submit(check_interactions, medications),
+            "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
+            "allergy_report": executor.submit(
+                check_allergy_conflicts,
+                medications,
+                allergies,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+            "contraindication_report": executor.submit(
+                check_contraindications,
+                medications,
+                patient,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+        }
+        return {key: future.result() for key, future in futures.items()}
+
+
+def _run_secondary_clinical_checks(
+    medications: list[dict],
+    patient: dict,
+    *,
+    dailymed_cache: dict,
+    label_sections_cache: dict,
+    patient_for_calculators: dict,
+    ascvd_result: dict,
+    risk_calculators: dict,
+) -> dict[str, dict]:
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {
+            "lactation_report": executor.submit(
+                check_lactation_safety,
+                medications,
+                patient,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+            "pregnancy_dose_report": executor.submit(check_pregnancy_dosing, medications, patient),
+            "dose_adjustment_report": executor.submit(
+                build_dose_adjustment_report,
+                medications,
+                patient_for_calculators,
+                ascvd_result=ascvd_result,
+            ),
+            "deprescribing_report": executor.submit(
+                build_deprescribing_report,
+                medications,
+                patient_for_calculators,
+                risk_calculators=risk_calculators,
+            ),
+        }
+        return {key: future.result() for key, future in futures.items()}
+
+
 def build_clinical_report(
     normalized_result: dict,
     patient: dict | None = None,
@@ -149,6 +223,9 @@ def build_clinical_report(
     patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
 
+    if not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"):
+        warm_regimen_evidence(medications, patient, skip_cached=True)
+
     # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
     evidence_cache = _evidence_cache_for_medications(medications)
     dailymed_cache = {key: triple[0] for key, triple in evidence_cache.items()}
@@ -156,37 +233,52 @@ def build_clinical_report(
 
     prefetch_openfda_label_sections(_unique_ingredients(medications))
 
-    # ── Regimen-level safety checks (run once across the full med list) ───────
-    interaction_report = check_interactions(medications)
-    duplicate_therapy_report = check_duplicate_therapy(medications)
-    allergy_report = check_allergy_conflicts(
-        medications,
-        patient.get("allergies", []),
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-    )
-    contraindication_report = check_contraindications(
+    # ── Regimen-level safety checks (parallel after shared evidence prefetch) ─
+    safety_reports = _run_regimen_safety_checks(
         medications,
         patient,
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
     )
-    lactation_report = check_lactation_safety(
-        medications,
-        patient,
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-    )
-    pregnancy_dose_report = check_pregnancy_dosing(medications, patient)
+    interaction_report = safety_reports["interaction_report"]
+    duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
+    allergy_report = safety_reports["allergy_report"]
+    contraindication_report = safety_reports["contraindication_report"]
+
     patient_for_calculators = enrich_patient_renal_labs(dict(patient))
-    risk_calculators = run_risk_calculators(patient_for_calculators, medications)
-    deprescribing_report = build_deprescribing_report(
-        medications,
+    ascvd_result = calculate_ascvd_risk(patient_for_calculators, medications)
+    risk_calculators = run_risk_calculators(
         patient_for_calculators,
+        medications,
+        ascvd_result=ascvd_result,
+    )
+    conditions = patient.get("conditions") or []
+    active_routes = resolve_active_routes(conditions, patient_for_calculators)
+
+    secondary_reports = _run_secondary_clinical_checks(
+        medications,
+        patient,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+        patient_for_calculators=patient_for_calculators,
+        ascvd_result=ascvd_result,
         risk_calculators=risk_calculators,
     )
-    guideline_raw = check_guideline_adherence(medications, patient)
-    dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
+    lactation_report = secondary_reports["lactation_report"]
+    pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
+    dose_adjustment_report = secondary_reports["dose_adjustment_report"]
+    deprescribing_report = secondary_reports["deprescribing_report"]
+
+    guideline_raw = check_guideline_adherence(
+        medications,
+        patient_for_calculators,
+        deprescribing_findings=deprescribing_report.get("findings"),
+        risk_calculators=risk_calculators,
+        ascvd_result=ascvd_result,
+        dose_adjustment_report=dose_adjustment_report,
+        active_routes=active_routes,
+    )
+    guideline_raw.pop("dose_adjustment_report", None)
     geriatric_safety_report = build_geriatric_safety_report(
         medications,
         patient_for_calculators,

@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-from backend.db_cache import get_cached, init_cache, is_fresh, set_cached, ttl_seconds_for_source
+from backend.db_cache import get_cached, has_fresh_cache, init_cache, is_fresh, set_cached, ttl_seconds_for_source
 
 
 def test_freshness_and_miss():
@@ -29,6 +29,13 @@ def test_freshness_and_miss():
     assert get_cached("test:ttl:stale", source="rxnorm") is None
     assert get_cached("test:ttl:missing", source="rxnorm") is None
     assert is_fresh(stale_time, ttl_seconds_for_source("rxnorm")) is False
+
+
+def test_has_fresh_cache_without_json_parse():
+    init_cache()
+    set_cached("test:has_fresh:hit", "rxnorm", {"value": 1})
+    assert has_fresh_cache("test:has_fresh:hit", "rxnorm") is True
+    assert has_fresh_cache("test:has_fresh:missing", "rxnorm") is False
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ _REF_DB = os.path.join(tempfile.gettempdir(), "openrx_test_references.db")
 _GUIDELINES_DB = os.path.join(tempfile.gettempdir(), "openrx_test_guidelines.db")
 os.environ.setdefault("OPENRX_REFERENCES_DB", _REF_DB)
 os.environ.setdefault("OPENRX_GUIDELINES_DB", _GUIDELINES_DB)
+os.environ.setdefault("OPENRX_SKIP_PIPELINE_WARM", "1")
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -5,7 +5,7 @@ Evaluate FDA label-sourced dose rules from openrx_dose_rules.db.
 from __future__ import annotations
 
 from backend.clinical_config import hepatic_severity_config, pediatric_age_max, tdm_lab_keys
-from backend.dose_rule_db import dose_rule_db_stats, ensure_dose_rule_db, load_dose_documents, load_dose_rules
+from backend.dose_rule_db import dose_rule_db_stats, dose_rules_for_ingredients, ensure_dose_rule_db, load_dose_documents
 from backend.services.safety.allergies import _get_ingredients, _normalize
 from backend.services.dosing.calculators import enrich_patient_renal_labs
 from backend.services.findings.emitter import emit_hepatic_adjustment, emit_renal_adjustment
@@ -592,18 +592,6 @@ def _regimen_ingredients(medications: list[dict]) -> set[str]:
     return ingredients
 
 
-def _rule_matches_regimen(rule: dict, med_ingredients: set[str]) -> bool:
-    targets = {
-        _normalize(item)
-        for item in (rule.get("payload") or {}).get("ingredients") or []
-    }
-    if not targets:
-        return True
-    return any(
-        any(target in ingredient or ingredient in target for target in targets)
-        for ingredient in med_ingredients
-    )
-
 
 def _med_for_ingredient(medications: list[dict], ingredient: str) -> dict | None:
     norm = _normalize(ingredient)
@@ -669,11 +657,11 @@ def _reconcile_renal_severe_impairment_actions(
             adj["how_to_adjust"] = recommendation
 
 
-def _candidate_rules(rules: list[dict], medications: list[dict]) -> list[dict]:
+def _candidate_rules(medications: list[dict]) -> list[dict]:
     med_ingredients = _regimen_ingredients(medications)
     if not med_ingredients:
         return []
-    return [rule for rule in rules if _rule_matches_regimen(rule, med_ingredients)]
+    return dose_rules_for_ingredients(med_ingredients)
 
 
 def evaluate_label_dose_rules(
@@ -693,7 +681,7 @@ def evaluate_label_dose_rules(
     else:
         patient = patient or {}
     documents = load_dose_documents()
-    rules = _candidate_rules(load_dose_rules(), medications)
+    rules = _candidate_rules(medications)
 
     all_adjustments = []
     for rule in rules:
