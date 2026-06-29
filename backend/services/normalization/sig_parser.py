@@ -54,7 +54,9 @@ def parse_frequency(text: str) -> str | None:
     lower = (text or "").lower()
     for pattern in sorted(FREQUENCY_MULTIPLIERS, key=len, reverse=True):
         if pattern in lower:
-            if pattern in {"daily", "once daily", "every day", "at bedtime", "nightly", "qday", "qd", "qhs"}:
+            if pattern in {"at bedtime", "nightly", "qhs"}:
+                return "QHS"
+            if pattern in {"daily", "once daily", "every day", "qday", "qd"}:
                 return "daily"
             if pattern in {"bid", "twice daily", "two times daily", "every 12 hours", "q12h"}:
                 return "BID"
@@ -79,7 +81,7 @@ def parse_route(text: str) -> str | None:
 def estimate_daily_dose_mg(strength_mg: float | None, frequency: str | None, units_per_dose: float = 1.0) -> float | None:
     if strength_mg is None or not frequency:
         return None
-    multipliers = {"daily": 1, "BID": 2, "TID": 3, "QID": 4}
+    multipliers = {"daily": 1, "QHS": 1, "BID": 2, "TID": 3, "QID": 4}
     if frequency not in multipliers:
         return None
     return round(strength_mg * units_per_dose * multipliers[frequency], 1)

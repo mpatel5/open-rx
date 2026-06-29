@@ -7,8 +7,10 @@ from backend.pipeline.cache import begin_request_evidence, reset_request_evidenc
 
 _REF_DB = os.path.join(tempfile.gettempdir(), "openrx_test_references.db")
 _GUIDELINES_DB = os.path.join(tempfile.gettempdir(), "openrx_test_guidelines.db")
+_DOSE_RULES_DB = os.path.join(tempfile.gettempdir(), "openrx_test_dose_rules.db")
 os.environ.setdefault("OPENRX_REFERENCES_DB", _REF_DB)
 os.environ.setdefault("OPENRX_GUIDELINES_DB", _GUIDELINES_DB)
+os.environ.setdefault("OPENRX_DOSE_RULES_DB", _DOSE_RULES_DB)
 os.environ.setdefault("OPENRX_SKIP_PIPELINE_WARM", "1")
 
 

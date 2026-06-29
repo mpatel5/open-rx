@@ -33,7 +33,9 @@ from backend.services.safety.allergies import _normalize
 
 def _active_pregnancy_triggers(patient: dict | None, catalog: dict) -> set[str]:
     patient = patient or {}
-    if not patient.get("pregnant"):
+    from backend.services.safety.contraindications import _pregnancy_applicable
+
+    if not _pregnancy_applicable(patient):
         return set()
 
     triggers = {"pregnancy"}

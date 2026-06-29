@@ -148,7 +148,13 @@ def seed_label_fixtures() -> None:
             ON CONFLICT(ingredient) DO UPDATE SET
                 dosing_excerpt = excluded.dosing_excerpt,
                 label_sections_json = excluded.label_sections_json,
-                reference_url = excluded.reference_url,
+                reference_url = CASE
+                    WHEN excluded.reference_url LIKE '%/fixture/%'
+                         AND dose_rule_documents.setid IS NOT NULL
+                         AND dose_rule_documents.setid NOT LIKE 'fixture-%'
+                    THEN dose_rule_documents.reference_url
+                    ELSE excluded.reference_url
+                END,
                 updated_at = excluded.updated_at
             """,
             (

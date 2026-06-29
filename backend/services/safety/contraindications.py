@@ -120,6 +120,17 @@ def _condition_text(patient: dict) -> str:
     return " ".join(parts).lower()
 
 
+def _pregnancy_applicable(patient: dict | None) -> bool:
+    """Pregnancy rules apply only when explicitly pregnant and not implausible for age."""
+    patient = patient or {}
+    if patient.get("pregnant") is not True:
+        return False
+    age = patient.get("age")
+    if age is not None and int(age) >= 55:
+        return False
+    return True
+
+
 def _active_patient_triggers(patient: dict | None, catalog: dict) -> set[str]:
     patient = patient or {}
     active: set[str] = set()
@@ -128,7 +139,14 @@ def _active_patient_triggers(patient: dict | None, catalog: dict) -> set[str]:
     triggers = _trigger_definitions(catalog)
 
     for trigger_id, definition in triggers.items():
+        if trigger_id == "pregnancy" or str(trigger_id).startswith("pregnancy"):
+            if not _pregnancy_applicable(patient):
+                continue
+
         for field in definition.get("patient_fields") or []:
+            if field in {"pregnant", "pregnancy", "pregnancy_trimester"}:
+                if not _pregnancy_applicable(patient):
+                    continue
             if patient.get(field) is True:
                 active.add(trigger_id)
 

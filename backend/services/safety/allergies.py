@@ -36,6 +36,13 @@ REACTION_SUFFIXES = [
     " nausea", " vomiting", " dizziness", " shock", " intolerance",
 ]
 
+NON_ALLERGEN_TERMS = frozenset({
+    "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
+    "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
+})
+
+MIN_SUBSTRING_ALLERGEN_LEN = 4
+
 ALLERGY_SECTION_KEYS = ("contraindications", "warnings", "boxed_warning", "hypersensitivity")
 
 HYPERSENSITIVITY_CONTEXT = (
@@ -63,17 +70,37 @@ def _clean_allergy_label(allergy: str) -> str:
     return cleaned
 
 
+def _is_plausible_allergen(allergy: str) -> bool:
+    cleaned = _normalize(_clean_allergy_label(allergy))
+    if not cleaned or cleaned in NON_ALLERGEN_TERMS:
+        return False
+    if len(cleaned) < 3:
+        return False
+    if re.search(r"\b(egfr|gfr|scr|creatinine|potassium|mmol|ml/min)\b", cleaned):
+        return False
+    return True
+
+
+def _split_ingredient_tokens(value: str | None) -> set[str]:
+    norm = _normalize(value)
+    if not norm:
+        return set()
+    if " / " in norm:
+        return {part.strip() for part in norm.split(" / ") if part.strip()}
+    return {norm}
+
+
 def _get_ingredients(med: dict) -> set[str]:
     related = med.get("related", {})
     ingredients = related.get("IN", [])
-    normalized = {_normalize(item) for item in ingredients if item}
+    normalized: set[str] = set()
+    for item in ingredients:
+        normalized |= _split_ingredient_tokens(item)
     for item in med.get("ingredients") or []:
-        if item:
-            normalized.add(_normalize(item))
+        normalized |= _split_ingredient_tokens(item)
     if normalized:
         return normalized
-    fallback = _normalize(med.get("generic_name") or med.get("raw_name"))
-    return {fallback} if fallback else set()
+    return _split_ingredient_tokens(med.get("generic_name") or med.get("raw_name"))
 
 
 def _get_drug_classes(med: dict) -> set[str]:
@@ -126,6 +153,8 @@ def _resolve_allergy_from_medications(
             continue
         if query in med_index:
             return _extract_profile_terms_from_med(med_index[query])
+        if len(query) < MIN_SUBSTRING_ALLERGEN_LEN:
+            continue
         for key, med in med_index.items():
             if query in key or key in query:
                 return _extract_profile_terms_from_med(med)
@@ -301,7 +330,7 @@ def _expand_allergy_via_rxnorm(
     medications: list[dict] | None = None,
 ) -> tuple[set[str], set[str]]:
     cleaned = _clean_allergy_label(allergy)
-    if not cleaned or len(cleaned) < 2:
+    if not _is_plausible_allergen(cleaned):
         return set(), set()
 
     if medications:
@@ -313,7 +342,7 @@ def _expand_allergy_via_rxnorm(
     classes: set[str] = set()
 
     for query in {_normalize(cleaned), _normalize(cleaned.split()[0])}:
-        if len(query) < 2:
+        if len(query) < MIN_SUBSTRING_ALLERGEN_LEN:
             continue
         result = lookup_drug_name(query, log_label="allergy RxNorm")
         if result.get("status") != "found":
@@ -352,6 +381,10 @@ def _ingredient_match(profile: dict, ingredient: str) -> str | None:
     for term in profile["ingredients"]:
         if not term:
             continue
+        if len(term) < MIN_SUBSTRING_ALLERGEN_LEN:
+            if term == ingredient:
+                return term
+            continue
         if term == ingredient or term in ingredient or ingredient in term:
             return term
     return None
@@ -361,6 +394,8 @@ def _class_match(profile: dict, med_classes: set[str]) -> str | None:
     if not profile["classes"]:
         return None
     for class_keyword in profile["classes"]:
+        if len(class_keyword) < MIN_SUBSTRING_ALLERGEN_LEN:
+            continue
         for med_class in med_classes:
             if class_keyword in med_class or med_class in class_keyword:
                 return class_keyword
@@ -573,6 +608,7 @@ def check_allergy_conflicts(
     dailymed_cache: dict[str, dict] | None = None,
     label_sections_cache: dict[str, dict] | None = None,
 ) -> dict:
+    allergies = [item for item in allergies if _is_plausible_allergen(item)]
     if not allergies:
         return {
             "allergy_conflict_count": 0,

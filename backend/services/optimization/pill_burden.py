@@ -34,8 +34,10 @@ def _doses_by_time_of_day(med: dict) -> dict[str, float]:
     elif frequency == "QID":
         schedule["morning"] += units * 2
         schedule["evening"] += units * 2
+    elif frequency == "QHS":
+        schedule["evening"] += units
     else:
-        if any(word in text for word in ("bedtime", "qhs", "at night", "evening", " pm")):
+        if any(word in text for word in ("bedtime", "qhs", "nightly", "at night", "evening", " pm")):
             schedule["evening"] += units
         elif "afternoon" in text:
             schedule["afternoon"] += units

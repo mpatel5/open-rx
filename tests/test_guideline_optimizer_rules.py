@@ -4,6 +4,16 @@ from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 
 
+def _warfarin_med(*, related_concepts: list[str] | None = None) -> dict:
+    return {
+        "status": "found",
+        "generic_name": "warfarin",
+        "raw_name": "Warfarin 5 mg",
+        "related": {"IN": ["warfarin"]},
+        "related_concepts": related_concepts or ["Vitamin K Epoxide Reductase Inhibitors"],
+    }
+
+
 def _demo_meds() -> list[dict]:
     return [
         {
@@ -72,6 +82,56 @@ def test_af_triple_antithrombotic_rule_fires():
 
     findings = evaluate_guideline_optimizer_rules(
         _demo_meds(),
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+        risk_calculators={"cha2ds2_vasc": {"score": 5}, "has_bled": {"score": 2}},
+    )
+    rule_ids = {item["rule_id"] for item in findings}
+    assert "af_triple_antithrombotic" in rule_ids
+    assert "af_anticoagulation_gap" not in rule_ids
+
+
+def test_af_anticoagulation_gap_does_not_fire_with_rxnorm_warfarin_class():
+    conditions = ["Atrial fibrillation (persistent)"]
+    patient = {"age": 76, "sex": "female", "conditions": conditions}
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+
+    findings = evaluate_guideline_optimizer_rules(
+        [_warfarin_med()],
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+        risk_calculators={"cha2ds2_vasc": {"score": 5}},
+    )
+    rule_ids = {item["rule_id"] for item in findings}
+    assert "af_anticoagulation_gap" not in rule_ids
+
+
+def test_af_triple_antithrombotic_fires_with_rxnorm_warfarin_class():
+    conditions = ["Atrial fibrillation (persistent)"]
+    patient = {"age": 76, "sex": "female", "conditions": conditions}
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        _warfarin_med(),
+        {
+            "status": "found",
+            "generic_name": "clopidogrel",
+            "raw_name": "Clopidogrel 75 mg",
+            "related": {"IN": ["clopidogrel"]},
+            "related_concepts": ["Platelet Aggregation Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "aspirin",
+            "raw_name": "Aspirin 81 mg",
+            "related": {"IN": ["aspirin"]},
+            "related_concepts": ["Platelet Aggregation Inhibitor"],
+        },
+    ]
+
+    findings = evaluate_guideline_optimizer_rules(
+        meds,
         patient,
         conditions=conditions,
         active_route_ids=route_ids,

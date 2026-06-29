@@ -187,12 +187,25 @@ def _compare_dose(action: str, estimated_daily: float | None, max_daily_text: st
     }
 
 
+def _dailymed_reference_url(doc: dict | None) -> str | None:
+    if not doc:
+        return None
+    url = doc.get("reference_url")
+    if url and "/fixture/" not in url:
+        return url
+    setid = doc.get("setid")
+    if setid and not str(setid).startswith("fixture-"):
+        return f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+    return url
+
+
 def _attach_label_excerpt(adjustment: dict, matched_ingredient: str, documents: dict) -> dict:
     doc = documents.get(matched_ingredient) or documents.get((matched_ingredient or "").lower())
     if doc and doc.get("dosing_excerpt"):
         adjustment["fda_dailymed_excerpt"] = doc["dosing_excerpt"][:800]
-        if doc.get("reference_url"):
-            adjustment["reference_url"] = doc["reference_url"]
+        reference_url = _dailymed_reference_url(doc)
+        if reference_url:
+            adjustment["reference_url"] = reference_url
     return adjustment
 
 

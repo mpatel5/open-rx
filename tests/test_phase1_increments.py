@@ -99,6 +99,22 @@ def test_deprescribing_start_anticoag_af():
     assert any(item["rule_id"] == "start_anticoag_af" for item in report["findings"])
 
 
+def test_deprescribing_start_anticoag_af_does_not_fire_with_warfarin():
+    patient = {"age": 76, "sex": "female", "conditions": ["atrial fibrillation"]}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "warfarin",
+            "raw_name": "Warfarin 5 mg",
+            "related": {"IN": ["warfarin"]},
+            "related_concepts": ["Vitamin K Epoxide Reductase Inhibitors"],
+        }
+    ]
+    risk = run_risk_calculators({**patient, "sex": "female"}, meds)
+    report = build_deprescribing_report(meds, patient, risk_calculators=risk)
+    assert not any(item["rule_id"] == "start_anticoag_af" for item in report["findings"])
+
+
 def test_enoxaparin_weight_per_dose_cap():
     _setup()
     patient = {"vitals": {"weight_kg": 60}}

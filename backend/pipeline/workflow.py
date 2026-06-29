@@ -47,7 +47,29 @@ MED_LINE_SKIP_KEYWORDS = [
     "signature", "qty", "quantity", "dispense", "directions",
     "take", "sig:", "route", "insurance", "rx#", "rx ",
     "allerg", "medical history", "condition", "notes",
+    "egfr", "gfr", "scr", "creatinine", "potassium", "ml/min",
 ]
+
+ALLERGY_SECTION_STOP_HEADERS = [
+    "pharmacy", "insurance", "medications", "current medications", "last updated",
+    "labs", "lab ", "weight", "wt", "pregnant", "breastfeeding", "vitals",
+    "egfr", "scr", "creatinine",
+]
+
+ALLERGY_JUNK_TERMS = frozenset({
+    "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
+    "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
+})
+
+MEDICATION_SECTION_STOP_HEADERS = [
+    "allerg", "labs", "lab ", "weight", "pharmacy", "insurance",
+    "pregnant", "breastfeeding", "last updated", "prescriber",
+]
+
+LAB_VALUE_LINE = re.compile(
+    r"\b(egfr|gfr|scr|creatinine|potassium|k\+|ml/min|mmol)\b",
+    re.IGNORECASE,
+)
 
 SKIP_WORDS = {
     "openrx", "open", "patient", "doctor", "provider", "prescriber",
@@ -140,6 +162,14 @@ def extract_patient_context(text: str) -> dict:
     )
     if name_match:
         patient["name"] = name_match.group(1).strip()
+    if not patient["name"]:
+        table_name = _parse_table_field_value(
+            lines,
+            "patient",
+            skip_values={"field", "value", "name"},
+        )
+        if table_name:
+            patient["name"] = table_name
 
     dob_match = re.search(
         r"(?:dob|date of birth)\s*[:\-]\s*(\d{1,2}/\d{1,2}/\d{2,4})",
@@ -161,11 +191,21 @@ def extract_patient_context(text: str) -> dict:
     if sex_match:
         token = sex_match.group(1).lower()
         patient["sex"] = "female" if token in {"female", "woman", "f"} else "male"
+    else:
+        for index, line in enumerate(lines):
+            if line.strip().lower() == "sex" and index + 1 < len(lines):
+                token = lines[index + 1].strip().lower()
+                if token in {"female", "woman", "f", "male", "man", "m"}:
+                    patient["sex"] = "female" if token in {"female", "woman", "f"} else "male"
+                    break
 
-    if re.search(r"\b(pregnant|pregnancy|gravid)\b", text, re.IGNORECASE):
-        patient["pregnant"] = True
-    elif re.search(r"\b(not pregnant|no pregnancy)\b", text, re.IGNORECASE):
+    pregnant_flag = _parse_yes_no_table_field(lines, "pregnant")
+    if pregnant_flag is not None:
+        patient["pregnant"] = pregnant_flag
+    elif re.search(r"\b(not pregnant|no pregnancy|pregnant\s+no)\b", text, re.IGNORECASE):
         patient["pregnant"] = False
+    elif re.search(r"\b(pregnant|pregnancy|gravid)\b", text, re.IGNORECASE):
+        patient["pregnant"] = True
 
     trimester_match = re.search(
         r"\b(?:first|1st|second|2nd|third|3rd)\s+trimester\b",
@@ -185,14 +225,17 @@ def extract_patient_context(text: str) -> dict:
         if trimester_num:
             patient["pregnancy_trimester"] = int(trimester_num.group(1))
 
-    if re.search(
+    breastfeeding_flag = _parse_yes_no_table_field(lines, "breastfeeding")
+    if breastfeeding_flag is not None:
+        patient["breastfeeding"] = breastfeeding_flag
+    elif re.search(r"\b(not breastfeeding|formula fed|not nursing|breastfeeding\s+no)\b", text, re.IGNORECASE):
+        patient["breastfeeding"] = False
+    elif re.search(
         r"\b(breastfeeding|breast feeding|lactating|nursing(?:\s+mother)?)\b",
         text,
         re.IGNORECASE,
     ):
         patient["breastfeeding"] = True
-    elif re.search(r"\b(not breastfeeding|formula fed|not nursing)\b", text, re.IGNORECASE):
-        patient["breastfeeding"] = False
 
     if re.search(r"\b(current smoker|tobacco use|smoking)\b", text, re.IGNORECASE):
         patient["smoking"] = True
@@ -217,7 +260,7 @@ def extract_patient_context(text: str) -> dict:
         labs["creatinine"] = float(creatinine_match.group(1))
 
     potassium_match = re.search(
-        r"\b(?:potassium|k\+)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
+        r"\b(?:potassium|k\+|k)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:mmol/?l|meq/l)?\b",
         text,
         re.IGNORECASE,
     )
@@ -469,14 +512,73 @@ def extract_patient_context(text: str) -> dict:
         stop_headers=["current medications", "medications", "allerg", "pharmacy", "insurance"],
     )
 
-    patient["allergies"] = _extract_section_items(
-        lines,
-        section_headers=["allergies", "allergy", "known allergies", "drug allergies"],
-        stop_headers=["pharmacy", "insurance", "medications", "current medications", "last updated"],
+    patient["allergies"] = _sanitize_allergy_items(
+        _extract_section_items(
+            lines,
+            section_headers=["allergies", "allergy", "known allergies", "drug allergies"],
+            stop_headers=ALLERGY_SECTION_STOP_HEADERS,
+        )
     )
 
     patient["insurance"] = _extract_insurance(text)
     return patient
+
+
+def _parse_table_field_value(
+    lines: list[str],
+    field_name: str,
+    *,
+    skip_values: set[str] | None = None,
+) -> str | None:
+    """Parse table-style uploads where the value is on the line after the field label."""
+    target = field_name.strip().lower()
+    skip = {item.strip().lower() for item in (skip_values or set()) if item}
+    for index, line in enumerate(lines):
+        if line.strip().lower() != target:
+            continue
+        if index + 1 >= len(lines):
+            return None
+        value = lines[index + 1].strip()
+        if not value or value.lower() in skip:
+            return None
+        return value
+    return None
+
+
+def _parse_yes_no_table_field(lines: list[str], field_name: str) -> bool | None:
+    """Parse table-style uploads where the value is on the line after the field label."""
+    target = field_name.strip().lower()
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.lower() != target:
+            continue
+        if index + 1 >= len(lines):
+            return None
+        value = lines[index + 1].strip().lower()
+        if value in {"yes", "true", "y"}:
+            return True
+        if value in {"no", "false", "n"}:
+            return False
+    return None
+
+
+def _sanitize_allergy_items(items: list[str]) -> list[str]:
+    cleaned: list[str] = []
+    for item in items:
+        text = item.strip()
+        if not text:
+            continue
+        norm = text.lower()
+        if norm in ALLERGY_JUNK_TERMS:
+            continue
+        if LAB_VALUE_LINE.search(text):
+            continue
+        if re.match(r"^\d", norm):
+            continue
+        if len(norm) < 3:
+            continue
+        cleaned.append(text)
+    return _dedupe_preserve_order(cleaned)
 
 
 def _extract_section_items(
@@ -564,9 +666,30 @@ def _extract_insurance(text: str) -> dict | None:
     return insurance or None
 
 
+MEDICATION_LOOKUP_ALIASES = {
+    "tmp-smx": "trimethoprim-sulfamethoxazole",
+    "tmp smx": "trimethoprim-sulfamethoxazole",
+    "bactrim": "trimethoprim-sulfamethoxazole",
+    "septra": "trimethoprim-sulfamethoxazole",
+}
+
+
 def _clean_drug_lookup_name(line: str) -> str:
+    line = re.sub(r"\bx\d+\s*(days?|d)\b", "", line, flags=re.IGNORECASE).strip()
     name = re.split(r"\s+\d", line)[0].strip()
-    return re.sub(r"[^a-zA-Z\s\-]", "", name).strip()
+    name = re.sub(r"[^a-zA-Z\s\-/]", "", name).strip()
+    name = re.sub(
+        r"\s+(DS|BID|TID|QID|QHS|QAM|QPM|daily|nightly|prn)\b.*$",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    ).strip()
+    alias = MEDICATION_LOOKUP_ALIASES.get(name.lower())
+    if alias:
+        return alias
+    if "tmp-smx" in name.lower() or "tmp smx" in name.lower():
+        return "trimethoprim-sulfamethoxazole"
+    return name
 
 
 def _extract_medication_blocks(raw_text: str) -> list[dict]:
@@ -627,7 +750,35 @@ def _wrap_medication_entries(items: list[str]) -> list[dict]:
     return wrapped
 
 
+def _extract_medications_from_named_section(raw_text: str) -> list[str]:
+    """Extract medication lines listed under a Medications header (common in PDF tables)."""
+    lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
+    items: list[str] = []
+    in_section = False
+
+    for line in lines:
+        lower = line.lower()
+        if lower in {"medications", "medication list", "current medications"}:
+            in_section = True
+            continue
+        if not in_section:
+            continue
+        if any(stop in lower for stop in MEDICATION_SECTION_STOP_HEADERS):
+            break
+        if lower in {"field", "value", "medications"}:
+            continue
+        if LAB_VALUE_LINE.search(line):
+            continue
+        items.append(line)
+
+    return _dedupe_preserve_order(items)
+
+
 def _extract_medications(raw_text: str) -> tuple[list[dict], str]:
+    section_meds = _extract_medications_from_named_section(raw_text)
+    if section_meds:
+        return _wrap_medication_entries(section_meds), "medication_section"
+
     structured = _extract_medication_blocks(raw_text)
     if structured:
         return structured, "structured_blocks"
@@ -701,6 +852,8 @@ def _regex_extract_dosage_lines(text: str) -> list[str]:
         if not line or len(line) < 3:
             continue
         if any(kw in line.lower() for kw in MED_LINE_SKIP_KEYWORDS):
+            continue
+        if LAB_VALUE_LINE.search(line):
             continue
         if not DOSAGE_PATTERN.search(line):
             continue

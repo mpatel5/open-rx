@@ -132,3 +132,86 @@ def test_key_findings_include_scores_and_missing_labs():
     assert "CHA₂DS₂-VASc = 5" in joined
     assert "HAS-BLED = 2" in joined
     assert "No renal dosing issues identified" in joined
+
+
+OPENRX_SAMPLE_PDF_TEXT = """OpenRx Sample Patient Input
+Field
+Value
+Patient
+Jane Doe
+Age
+76
+Sex
+Female
+Conditions
+Heart failure (HFrEF), Atrial fibrillation, CKD stage 3, Hypertension
+Medications
+Warfarin 5 mg daily
+TMP-SMX DS BID x7 days
+Diazepam 5 mg nightly
+Lisinopril 20 mg daily
+Metoprolol succinate 100 mg daily
+Furosemide 40 mg daily
+Allergies
+Sulfonamide antibiotics
+Labs
+eGFR 42 mL/min, SCr 1.6 mg/dL, K 4.8 mmol/L
+Weight
+68 kg
+Pregnant
+No
+Breastfeeding
+No
+"""
+
+
+def test_openrx_sample_pdf_patient_context_parsing():
+    patient = extract_patient_context(OPENRX_SAMPLE_PDF_TEXT)
+    assert patient["name"] == "Jane Doe"
+    assert patient["age"] == 76
+    assert patient["sex"] == "female"
+    assert patient["pregnant"] is False
+    assert patient["breastfeeding"] is False
+    assert patient["allergies"] == ["Sulfonamide antibiotics"]
+    assert patient["labs"]["egfr"] == 42.0
+    assert patient["labs"]["creatinine"] == 1.6
+    assert patient["labs"]["potassium"] == 4.8
+
+
+def test_openrx_sample_pdf_potassium_not_flagged_missing():
+    patient = extract_patient_context(OPENRX_SAMPLE_PDF_TEXT)
+    meds = [
+        {"status": "found", "generic_name": "lisinopril", "raw_name": "Lisinopril 20 mg daily"},
+        {"status": "found", "generic_name": "furosemide", "raw_name": "Furosemide 40 mg daily"},
+    ]
+    assessment = assess_lab_gaps(meds, patient)
+    missing = {item["lab"] for item in assessment["missing_labs"]}
+    assert "potassium" not in missing
+    assert any(item["lab"] == "potassium" for item in assessment["documented_labs"])
+
+
+def test_openrx_sample_pdf_medication_section_extraction():
+    from backend.pipeline.workflow import _extract_medications
+
+    medications, method = _extract_medications(OPENRX_SAMPLE_PDF_TEXT)
+    raw_lines = [item.get("raw_line") or item.get("name") for item in medications]
+    assert method == "medication_section"
+    assert any("Warfarin" in line for line in raw_lines)
+    assert any("TMP-SMX" in line for line in raw_lines)
+    assert not any("eGFR" in line for line in raw_lines)
+
+
+def test_nightly_sig_parses_as_qhs_and_evening_schedule():
+    from backend.services.normalization.sig_parser import parse_medication_sig
+    from backend.services.optimization.pill_burden import score_pill_burden
+
+    sig = parse_medication_sig("Diazepam 5 mg nightly")
+    assert sig["frequency"] == "QHS"
+    assert sig["estimated_daily_dose_mg"] == 5.0
+
+    report = score_pill_burden([
+        {"status": "found", "raw_name": "Diazepam 5 mg nightly", "generic_name": "diazepam", "sig": sig},
+        {"status": "found", "raw_name": "Lisinopril 20 mg daily", "generic_name": "lisinopril"},
+    ])
+    assert report["daily_schedule"]["evening"] == 1
+    assert report["daily_schedule"]["morning"] == 1

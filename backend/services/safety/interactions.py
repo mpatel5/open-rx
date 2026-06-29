@@ -84,6 +84,15 @@ def _normalize(value: str | None) -> str:
     return value.strip().lower()
 
 
+def _split_ingredient_tokens(value: str | None) -> set[str]:
+    norm = _normalize(value)
+    if not norm:
+        return set()
+    if " / " in norm:
+        return {part.strip() for part in norm.split(" / ") if part.strip()}
+    return {norm}
+
+
 def _get_ingredients(med: dict) -> set[str]:
     related = med.get("related", {})
     ingredients = related.get("IN", [])
@@ -92,11 +101,12 @@ def _get_ingredients(med: dict) -> set[str]:
         fallback = med.get("generic_name") or med.get("raw_name")
         ingredients = [fallback]
 
-    return {
-        _normalize(item)
-        for item in ingredients
-        if _normalize(item)
-    }
+    normalized: set[str] = set()
+    for item in ingredients:
+        normalized |= _split_ingredient_tokens(item)
+    if not normalized:
+        normalized |= _split_ingredient_tokens(med.get("generic_name"))
+    return normalized
 
 
 def _section_text(value) -> str:
@@ -777,6 +787,7 @@ def check_interactions(medications: list[dict]) -> dict:
             pair_evidence[pair_key].append(edge)
 
     interactions = []
+    seen_med_pairs: set[tuple[str, str]] = set()
 
     # Create final interaction records.
     #
@@ -790,6 +801,13 @@ def check_interactions(medications: list[dict]) -> dict:
 
         med_a = ingredient_to_med[ingredient_a]
         med_b = ingredient_to_med[ingredient_b]
+        if med_a["raw_name"] == med_b["raw_name"]:
+            continue
+
+        med_pair = tuple(sorted([med_a["raw_name"], med_b["raw_name"]]))
+        if med_pair in seen_med_pairs:
+            continue
+        seen_med_pairs.add(med_pair)
 
         severity = _highest_severity(pair_matches)
         evidence = _top_evidence(pair_matches)
