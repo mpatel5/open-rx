@@ -632,6 +632,48 @@ def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredi
     return matches
 
 
+ANTICOAGULANT_INGREDIENTS = {
+    "warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
+}
+
+TMP_SMX_INGREDIENTS = {"trimethoprim", "sulfamethoxazole"}
+
+
+def _is_anticoagulant(ingredient: str, med_info: dict) -> bool:
+    ingredient_l = ingredient.lower()
+    if ingredient_l in ANTICOAGULANT_INGREDIENTS:
+        return True
+    classes = _classes_text(med_info)
+    return "vitamin k antagonist" in classes or "anticoagulant" in classes
+
+
+def _is_tmp_smx_component(ingredient: str, med_info: dict) -> bool:
+    ingredient_l = ingredient.lower()
+    if ingredient_l in TMP_SMX_INGREDIENTS:
+        return True
+    classes = _classes_text(med_info)
+    return "sulfonamide" in classes and (
+        "trimethoprim" in ingredient_l or "sulfamethoxazole" in ingredient_l
+    )
+
+
+def _apply_curated_severity_overrides(
+    ingredient_a: str,
+    ingredient_b: str,
+    med_a: dict,
+    med_b: dict,
+    severity: str,
+) -> str:
+    """Bump well-known high-risk pairs that FDA section mapping may under-rate."""
+    anticoag_sulfa = (
+        (_is_anticoagulant(ingredient_a, med_a) and _is_tmp_smx_component(ingredient_b, med_b))
+        or (_is_anticoagulant(ingredient_b, med_b) and _is_tmp_smx_component(ingredient_a, med_a))
+    )
+    if anticoag_sulfa:
+        return "high"
+    return severity
+
+
 def _highest_severity(matches: list[dict]) -> str:
     priority = {
         "high": 3,
@@ -810,6 +852,9 @@ def check_interactions(medications: list[dict]) -> dict:
         seen_med_pairs.add(med_pair)
 
         severity = _highest_severity(pair_matches)
+        severity = _apply_curated_severity_overrides(
+            ingredient_a, ingredient_b, med_a, med_b, severity,
+        )
         evidence = _top_evidence(pair_matches)
 
         if severity == "high":

@@ -344,6 +344,7 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append(f"Major Drug Interactions: {counts.get('interactions', 0)}")
         lines.append(f"Contraindications: {counts.get('contraindications', 0)}")
         lines.append(f"Allergy Conflicts: {counts.get('allergy_conflicts', 0)}")
+        lines.append(f"Allergy Cautions: {counts.get('allergy_cautions', 0)}")
         lines.append(f"Dose Adjustments: {counts.get('dose_adjustments', 0)}")
         lines.append(f"Lactation Safety Findings: {counts.get('lactation_safety', 0)}")
         lines.append(f"Pregnancy Safety Findings: {counts.get('pregnancy_safety', 0)}")

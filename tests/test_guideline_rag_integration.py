@@ -6,63 +6,82 @@ from backend.services.optimization.guideline_optimizer_rules import evaluate_gui
 
 def test_optimizer_finding_uses_retrieved_rag_evidence():
     recommendation_ref = {
-        "recommendation_id": "atrial_fibrillation_oral_anticoagulation",
-        "route_id": "atrial_fibrillation",
-        "topic_id": "oral_anticoagulation",
-        "condition": "Atrial fibrillation",
-        "guideline": {"society": "ACC/AHA", "title": "AF Guideline"},
+        "recommendation_id": "heart_failure_hf_gdmt",
+        "route_id": "heart_failure",
+        "topic_id": "hf_gdmt",
+        "condition": "Heart failure (HFrEF)",
+        "guideline": {"society": "AHA/ACC/HFSA", "title": "2022 Heart Failure Guideline"},
         "evidence": {
-            "source_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment",
-            "document_title": "AHA Atrial Fibrillation Treatment Overview",
-            "excerpt_display": "Oral anticoagulation is recommended for stroke prevention.",
-            "recommendation_hint": "Oral anticoagulation is recommended for stroke prevention.",
+            "source_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure",
+            "document_title": "AHA Heart Failure Treatment Options",
+            "excerpt_display": "SGLT2 inhibitors are recommended as foundational therapy for HFrEF.",
+            "recommendation_hint": "SGLT2 inhibitors are recommended as foundational therapy for HFrEF.",
             "similarity": 0.81,
         },
     }
-    rag_evidence = evidence_from_rag(recommendation_ref["evidence"], source_label="ACC/AHA")
+    rag_evidence = evidence_from_rag(recommendation_ref["evidence"], source_label="AHA/ACC/HFSA")
     assert rag_evidence
     assert rag_evidence[0].source_type == "retrieved"
     assert rag_evidence[0].reference_url.startswith("https://")
 
-    findings = evaluate_guideline_optimizer_rules(
-        [{
-            "generic_name": "warfarin",
-            "raw_name": "Warfarin 5 mg daily",
+    hf_meds = [
+        {
+            "generic_name": "lisinopril",
+            "raw_name": "Lisinopril 20 mg daily",
             "status": "found",
-        }],
-        {"age": 76, "sex": "female", "conditions": ["Atrial fibrillation"]},
-        conditions=["Atrial fibrillation"],
-        active_route_ids={"atrial_fibrillation"},
-        risk_calculators={"cha2ds2_vasc": {"score": 5}},
+            "related": {"IN": ["lisinopril"]},
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "generic_name": "metoprolol",
+            "raw_name": "Metoprolol 100 mg daily",
+            "status": "found",
+            "related": {"IN": ["metoprolol"]},
+            "related_concepts": ["Beta-Adrenergic Blocker"],
+        },
+        {
+            "generic_name": "furosemide",
+            "raw_name": "Furosemide 40 mg daily",
+            "status": "found",
+            "related": {"IN": ["furosemide"]},
+        },
+    ]
+
+    findings = evaluate_guideline_optimizer_rules(
+        hf_meds,
+        {"age": 76, "sex": "female", "conditions": ["Heart failure (HFrEF)"], "labs": {"egfr": 42}},
+        conditions=["Heart failure (HFrEF)"],
+        active_route_ids={"heart_failure"},
         guideline_recommendations={"recommendations": [recommendation_ref]},
         guideline_routes=[{
-            "route_id": "atrial_fibrillation",
+            "route_id": "heart_failure",
             "evidence_count": 2,
             "evidence": [
                 recommendation_ref["evidence"],
                 {
-                    "source_url": "https://example.org/af-secondary",
+                    "source_url": "https://example.org/hf-secondary",
                     "similarity": 0.74,
-                    "excerpt_display": "Rate control may be appropriate when rhythm control is not selected.",
+                    "excerpt_display": "ACE inhibitors and beta blockers remain core GDMT in HFrEF.",
                 },
             ],
         }],
         guideline_evidence=[
             recommendation_ref["evidence"],
             {
-                "route_id": "atrial_fibrillation",
-                "source_url": "https://example.org/af-secondary",
+                "route_id": "heart_failure",
+                "source_url": "https://example.org/hf-secondary",
                 "similarity": 0.74,
             },
         ],
     )
     assert findings
-    evidence = findings[0].get("evidence") or []
+    hf_finding = next(item for item in findings if item["rule_id"] == "hf_missing_sglt2i")
+    evidence = hf_finding.get("evidence") or []
     assert isinstance(evidence, list)
     assert evidence[0]["source_type"] == "retrieved"
-    assert findings[0].get("audit")
-    retrieval = findings[0]["audit"].get("retrieval") or {}
-    assert retrieval.get("route") == "atrial_fibrillation"
+    assert hf_finding.get("audit")
+    retrieval = hf_finding["audit"].get("retrieval") or {}
+    assert retrieval.get("route") == "heart_failure"
     assert retrieval.get("retriever") == "sqlite_embedding"
     assert retrieval.get("chunks_retrieved") >= 2
     assert retrieval.get("similarity_scores") == [0.81]

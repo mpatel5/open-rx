@@ -203,6 +203,34 @@ def _clause_after(text: str, start: int, length: int = 220) -> str:
     return text[start:start + length].strip(" .;,")
 
 
+def _extract_label_reference_clause(text: str, family: str) -> str | None:
+    """Prefer actionable dosing-section clauses over contraindication fragments."""
+    from backend.services.reports.clinical_text import is_usable_renal_dose_guidance
+
+    keyword_match = RENAL_CONTEXT if family == "renal" else HEPATIC_CONTEXT
+    if family == "renal":
+        dosage_match = re.search(
+            r"\[Dosage and Administration\](.*?)(?:\[(?:Contraindications|Warnings|OVERDOSAGE)|\Z)",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
+        if dosage_match:
+            dosage_text = dosage_match.group(1)
+            match = keyword_match.search(dosage_text)
+            if match:
+                clause = _clause_after(dosage_text, match.start(), 300)
+                if is_usable_renal_dose_guidance(clause):
+                    return clause
+
+    match = keyword_match.search(text)
+    if not match:
+        return None
+    clause = _clause_after(text, match.start(), 300)
+    if is_usable_renal_dose_guidance(clause):
+        return clause
+    return None
+
+
 def _extract_max_dose(clause: str) -> str | None:
     match = MAX_DOSE_PATTERN.search(clause)
     if match:
@@ -545,9 +573,7 @@ def _label_reference_rule(
     text: str,
     reference_url: str | None,
 ) -> dict:
-    keyword_match = RENAL_CONTEXT if family == "renal" else HEPATIC_CONTEXT
-    match = keyword_match.search(text)
-    clause = _clause_after(text, match.start() if match else 0, 300)
+    clause = _extract_label_reference_clause(text, family)
     return {
         "rule_id": f"spl_ref_{family}_{ingredient}",
         "family": family,

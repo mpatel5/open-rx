@@ -11,6 +11,7 @@ CATEGORY_ISSUE_KEYS = {
     "contraindication": "contraindications",
     "pregnancy": "pregnancy_safety",
     "allergy": "allergy_conflicts",
+    "allergy_caution": "allergy_cautions",
     "renal_dose": "dose_adjustments",
     "hepatic_dose": "hepatic_dose",
     "lactation": "lactation_safety",
@@ -81,10 +82,18 @@ def severity_tier(finding: Finding) -> str:
     return "LOW"
 
 
+def _issue_count_key(finding: Finding) -> str | None:
+    if finding.category == "allergy":
+        if finding.extra.get("allergy_caution") or finding.legacy_finding_type_value() == "allergy_caution":
+            return "allergy_cautions"
+        return "allergy_conflicts"
+    return CATEGORY_ISSUE_KEYS.get(finding.category)
+
+
 def issue_counts_from_findings(ranked_findings: list[Finding]) -> dict[str, int]:
     counts: dict[str, int] = defaultdict(int)
     for finding in ranked_findings:
-        key = CATEGORY_ISSUE_KEYS.get(finding.category)
+        key = _issue_count_key(finding)
         if key:
             counts[key] += 1
     return dict(counts)

@@ -172,8 +172,12 @@ def check_guideline_adherence(
                 patient=patient,
             )
         except Exception as exc:
-            guideline_evidence = [{"error": str(exc)}]
-            rag_routing_mode = "error"
+            error_text = str(exc)
+            guideline_evidence = []
+            if "403" in error_text or "forbidden" in error_text.lower():
+                rag_routing_mode = "retrieval_unavailable"
+            else:
+                rag_routing_mode = "error"
 
     optimizer_findings = evaluate_guideline_optimizer_rules(
         medications,

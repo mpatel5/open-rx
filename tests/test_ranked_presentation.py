@@ -121,6 +121,25 @@ def test_issue_counts_from_findings():
     assert counts["allergy_conflicts"] == 1
 
 
+def test_issue_counts_split_allergy_conflicts_and_cautions():
+    conflict = _finding(
+        category="allergy",
+        severity="high",
+        medication="sulfamethoxazole",
+        finding_id="allergy_sulfa",
+    )
+    caution = _finding(
+        category="allergy",
+        severity="moderate",
+        medication="furosemide",
+        finding_id="caution_furosemide",
+    )
+    caution.extra["allergy_caution"] = True
+    counts = issue_counts_from_findings([conflict, caution])
+    assert counts["allergy_conflicts"] == 1
+    assert counts["allergy_cautions"] == 1
+
+
 def test_severity_tier_labels():
     assert severity_tier(_finding(
         category="contraindication",
