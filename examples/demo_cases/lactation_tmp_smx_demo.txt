@@ -1,0 +1,28 @@
+OPENRX LACTATION DEMO — Breastfeeding + TMP-SMX
+
+Patient: Priya Nair
+Age: 31
+Sex: female
+Breastfeeding: yes
+
+Medical History
+- Urinary tract infection
+
+Current Medications
+
+1. Sulfamethoxazole 800 mg / Trimethoprim 160 mg tablet
+   Take 1 tablet by mouth twice daily for 3 days
+
+Last Updated
+06/28/2026
+
+Demo coverage:
+- TMP-SMX lactation label scan + curated rules when matched
+- MotherToBaby / LactMed lookup for trimethoprim or sulfamethoxazole when available
+
+Run:
+  PYTHONPATH=. python run.py Test/test_lactation_tmp_smx_demo.txt
+
+Expected:
+  lactation_safety_count >= 1 when breastfeeding trigger active
+  Pregnancy & Lactation Safety section rendered

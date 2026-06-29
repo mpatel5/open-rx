@@ -1,0 +1,158 @@
+{
+  "catalog_version": 4,
+  "documentation": "CURATED — static JSON maintained in-repo. Supplements FDA label parsing; not society guideline bundles. See OpenRx Module: Contraindications.",
+  "title": "Critical contraindication rules",
+  "source_type": "static",
+  "summary": "High-yield condition/lab contraindications when FDA label parsing is unavailable or as a deterministic supplement.",
+  "evidence_defaults": {
+    "source": "FDA DailyMed drug labeling",
+    "reference_url": "https://dailymed.nlm.nih.gov/",
+    "citation": "Curated contraindication rules are aligned with FDA labeling and clinical consensus; verify against the current product label.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "label"
+  },
+  "triggers": {
+    "pregnancy": {
+      "description": "Pregnancy",
+      "patient_fields": ["pregnant"],
+      "label_keywords": [
+        "pregnancy",
+        "pregnant"
+      ],
+      "recommendation": "Contraindicated during pregnancy. Avoid use unless no suitable alternative exists."
+    },
+    "severe_renal_impairment": {
+      "description": "Severe renal impairment (eGFR below 30)",
+      "lab_thresholds": {"egfr_lt": 30},
+      "condition_keywords": [
+        "esrd",
+        "end-stage renal",
+        "end stage renal",
+        "dialysis",
+        "ckd stage 5",
+        "stage 5 ckd"
+      ],
+      "label_keywords": [
+        "severe renal impairment",
+        "severe renal insufficiency",
+        "severe kidney impairment",
+        "egfr less than 30",
+        "egfr < 30",
+        "creatinine clearance less than 30",
+        "crcl less than 30",
+        "end-stage renal",
+        "end stage renal",
+        "esrd",
+        "on dialysis",
+        "renal dialysis"
+      ],
+      "recommendation": "Avoid use in severe renal impairment."
+    },
+    "anuria": {
+      "description": "Anuria",
+      "condition_keywords": ["anuria"],
+      "label_keywords": ["anuria"],
+      "recommendation": "Avoid use in anuria."
+    },
+    "hepatic_impairment": {
+      "description": "Significant hepatic impairment",
+      "condition_keywords": [
+        "cirrhosis",
+        "hepatic failure",
+        "liver failure",
+        "decompensated liver"
+      ],
+      "label_keywords": [
+        "hepatic impairment",
+        "hepatic insufficiency",
+        "liver disease",
+        "hepatic failure",
+        "liver failure",
+        "decompensated cirrhosis",
+        "severe hepatic"
+      ],
+      "recommendation": "Avoid use in significant hepatic impairment."
+    },
+    "hypersensitivity": {
+      "description": "Documented drug hypersensitivity (label scan only)",
+      "recommendation": "Avoid use in patients with documented hypersensitivity."
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "metformin_severe_renal",
+      "trigger_id": "severe_renal_impairment",
+      "ingredient_keywords": ["metformin"],
+      "severity": "high",
+      "recommendation": "Contraindicated when eGFR is below 30 mL/min/1.73 m². Metformin increases lactic acidosis risk in severe renal impairment.",
+      "source": "FDA metformin labeling",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+      "citation": "Metformin is contraindicated in patients with an eGFR below 30 mL/min/1.73 m² due to lactic acidosis risk.",
+      "last_reviewed": "2026-06-27",
+      "evidence_level": "label"
+    },
+    {
+      "rule_id": "ace_inhibitor_pregnancy",
+      "trigger_id": "pregnancy",
+      "ingredient_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril",
+        "fosinopril",
+        "quinapril",
+        "trandolapril",
+        "perindopril",
+        "moexipril"
+      ],
+      "rxclass_keywords": ["ace inhibitor"],
+      "severity": "high",
+      "recommendation": "Contraindicated during pregnancy. ACE inhibitors are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
+      "source": "FDA ACE inhibitor pregnancy labeling",
+      "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
+      "citation": "ACE inhibitors can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
+      "last_reviewed": "2026-06-27",
+      "evidence_level": "guideline"
+    },
+    {
+      "rule_id": "arb_pregnancy",
+      "trigger_id": "pregnancy",
+      "ingredient_keywords": [
+        "losartan",
+        "valsartan",
+        "irbesartan",
+        "candesartan",
+        "olmesartan",
+        "telmisartan",
+        "azilsartan"
+      ],
+      "rxclass_keywords": ["angiotensin receptor blocker", "angiotensin ii receptor antagonist"],
+      "severity": "high",
+      "recommendation": "Contraindicated during pregnancy. ARBs are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
+      "source": "FDA ARB pregnancy labeling",
+      "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
+      "citation": "ARBs can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
+      "last_reviewed": "2026-06-27",
+      "evidence_level": "guideline"
+    },
+    {
+      "rule_id": "thiazide_anuria",
+      "trigger_id": "anuria",
+      "ingredient_keywords": [
+        "hydrochlorothiazide",
+        "chlorthalidone",
+        "metolazone",
+        "indapamide"
+      ],
+      "rxclass_keywords": ["thiazide diuretic"],
+      "severity": "high",
+      "recommendation": "Contraindicated in anuria. Thiazide diuretics require renal excretion of sodium and water; recommend alternative diuretic strategy.",
+      "source": "FDA thiazide diuretic labeling",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=hydrochlorothiazide",
+      "citation": "Thiazide diuretics are contraindicated in anuria.",
+      "last_reviewed": "2026-06-27",
+      "evidence_level": "label"
+    }
+  ]
+}

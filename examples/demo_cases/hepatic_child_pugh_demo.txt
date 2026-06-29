@@ -1,0 +1,36 @@
+OPENRX HEPATIC DEMO — Child-Pugh class B + oxycodone
+
+Patient: Robert Ellis
+Age: 58
+Sex: male
+
+Medical History
+- Cirrhosis
+- Chronic low back pain
+
+Labs
+Bilirubin: 2.5 mg/dL
+Albumin: 3.0 g/dL
+INR: 1.8
+Ascites: mild
+Encephalopathy: none
+
+Current Medications
+
+1. Oxycodone 5 mg tablet
+   Take 1 tablet by mouth every 6 hours as needed for pain
+
+Last Updated
+06/28/2026
+
+Demo coverage:
+- Child-Pugh score/class calculation from bilirubin, albumin, INR, ascites, encephalopathy
+- Curated hepatic override rules (oxycodone_child_pugh_b)
+
+Run:
+  PYTHONPATH=. python run.py Test/test_hepatic_child_pugh_demo.txt
+
+Expected:
+  hepatic_dose_count >= 1
+  Hepatic Dose Adjustments (Child-Pugh) section in formatted report
+  Child-Pugh class B displayed with oxycodone dose guidance

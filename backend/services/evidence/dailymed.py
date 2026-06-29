@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import re
 import xml.etree.ElementTree as ET
 
@@ -261,6 +263,7 @@ def fetch_label_sections(setid: str) -> dict:
         "warnings": [],
         "boxed_warning": [],
         "hypersensitivity": [],
+        "lactation": [],
     }
 
     for section in root.findall(".//hl7:section", HL7_NS):
@@ -284,6 +287,10 @@ def fetch_label_sections(setid: str) -> dict:
             sections["boxed_warning"].append(text)
         elif code in {"34071-1", "43685-7"} or "warning" in title_lower:
             sections["warnings"].append(text)
+        elif code in {"77290-5", "34080-2"} or any(
+            hint in title_lower for hint in ("lactation", "nursing mothers", "breastfeeding")
+        ):
+            sections["lactation"].append(text)
 
         if any(hint in title_lower or hint in display_lower or hint in text[:200].lower()
                for hint in ALLERGY_SECTION_NAME_HINTS):

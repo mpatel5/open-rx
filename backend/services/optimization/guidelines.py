@@ -1,23 +1,58 @@
 """
-Clinical adherence report — calculators, renal dosing, assessment gaps.
+OpenRx Module: Guidelines (Clinical Adherence)
 
-Society guideline rule matching was removed (no public sync API).
-CPIC pharmacogenomics runs via override_engine / reference_db.
+HARDCODED
+----------
+• Assessment-gap and catalog stat scaffolding
+
+DYNAMIC
+-------
+• CPIC pharmacogenomics via override_engine / reference_db
+• Renal dosing from FDA label engine
+
+NOT ENABLED
+-----------
+• Bulk society PDF corpora ingestion (full ADA/ACC/KDIGO bundles not loaded)
+
+CURATED
+-------
+• Guideline optimizer rules in data/reference/guideline_routes/guideline_optimizer_rules.json
+
+RETRIEVED
+---------
+• Condition-routed guideline RAG via guidelines_retriever + guideline_routes.json
 """
+
+from __future__ import annotations
 
 from backend.reference_db import (
     API_ONLY_NOTE,
     clinical_catalog_stats,
     ensure_reference_db,
+    load_assessment_gaps_catalog,
+    load_guideline_optimizer_rules_catalog,
 )
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.optimization.guideline_labs import check_lab_based_rules
+from backend.services.optimization.deprescribing import evaluate_deprescribing_rules
+from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
+from backend.services.optimization.therapeutic_alternatives import (
+    attach_therapeutic_alternatives_to_guideline_findings,
+)
 from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
     enrich_patient_renal_labs,
     run_risk_calculators,
 )
 from backend.services.safety.allergies import _normalize
+
+try:
+    from backend.services.evidence.condition_router import resolve_active_routes
+    from backend.services.evidence.guidelines_retriever import retrieve_for_patient
+    from backend.services.evidence.guideline_recommendations import build_guideline_recommendations
+    _RAG_AVAILABLE = True
+except ImportError:
+    _RAG_AVAILABLE = False
 
 
 def _patient_conditions(patient: dict | None) -> list[str]:
@@ -40,25 +75,22 @@ def _append_finding(findings: list[dict], seen: set, finding: dict) -> None:
 
 
 def _assessment_gaps(patient: dict, conditions: list[str]) -> list[dict]:
-    gaps = []
     blob = " ".join(_normalize(c) for c in conditions)
-
-    if any(k in blob for k in ["heart failure", "hfref", "chf", "hfpef"]):
+    catalog = load_assessment_gaps_catalog()
+    gaps: list[dict] = []
+    for gap in catalog.get("gaps") or []:
+        keywords = gap.get("condition_keywords") or []
+        if not any(keyword in blob for keyword in keywords):
+            continue
         gaps.append({
-            "topic": "HF device therapy (ICD/CRT/DVR)",
-            "reason": "Requires EF, QRS duration, and NYHA class — not available from medication list alone.",
-            "recommendation": "Review echo and device eligibility separately from pharmacy review.",
-            "document_id": "acc_aha_hf_2022",
+            "gap_id": gap.get("gap_id"),
+            "topic": gap.get("topic"),
+            "reason": gap.get("reason"),
+            "recommendation": gap.get("recommendation"),
+            "document_id": gap.get("document_id"),
+            "source": gap.get("source") or (catalog.get("evidence_defaults") or {}).get("source"),
+            "reference_url": gap.get("reference_url") or (catalog.get("evidence_defaults") or {}).get("reference_url"),
         })
-
-    if any(k in blob for k in ["atrial fibrillation", "afib", "a-fib"]):
-        gaps.append({
-            "topic": "AF rate/rhythm control optimization",
-            "reason": "Requires ventricular rate, symptoms, and hemodynamics beyond current med list.",
-            "recommendation": "Review rate control agent dose and rhythm control candidacy.",
-            "document_id": "acc_aha_af_2023",
-        })
-
     return gaps
 
 
@@ -88,6 +120,61 @@ def check_guideline_adherence(
     for finding in check_lab_based_rules(medications, patient):
         _append_finding(findings, seen, finding)
 
+    stats = clinical_catalog_stats()
+    patient = enrich_patient_renal_labs(patient)
+    ascvd = calculate_ascvd_risk(patient, medications)
+    dose_report = build_dose_adjustment_report(medications, patient, ascvd_result=ascvd)
+    risk_calculators = run_risk_calculators(patient, medications, ascvd_result=ascvd)
+    active_routes = resolve_active_routes(conditions, patient) if _RAG_AVAILABLE else []
+    active_route_ids = {route["route_id"] for route in active_routes}
+
+    # RAG: condition-routed guideline retrieval for this patient's conditions
+    guideline_evidence = []
+    guideline_routes = []
+    rag_routing_mode = None
+    guideline_recommendations = {"recommendation_count": 0, "recommendations": [], "by_route": {}}
+
+    if _RAG_AVAILABLE and medications and conditions:
+        try:
+            rag_result = retrieve_for_patient(medications, conditions, patient)
+            if isinstance(rag_result, dict):
+                guideline_evidence = rag_result.get("guideline_evidence") or []
+                guideline_routes = rag_result.get("routes") or []
+                rag_routing_mode = rag_result.get("routing_mode")
+            else:
+                guideline_evidence = rag_result or []
+            guideline_recommendations = build_guideline_recommendations(
+                guideline_routes=guideline_routes,
+                guideline_evidence=guideline_evidence,
+                risk_calculators=risk_calculators,
+                patient=patient,
+            )
+        except Exception as exc:
+            guideline_evidence = [{"error": str(exc)}]
+            rag_routing_mode = "error"
+
+    optimizer_findings = evaluate_guideline_optimizer_rules(
+        medications,
+        patient,
+        conditions=conditions,
+        active_route_ids=active_route_ids,
+        risk_calculators=risk_calculators,
+        guideline_recommendations=guideline_recommendations,
+        guideline_routes=guideline_routes,
+        guideline_evidence=guideline_evidence,
+    )
+    attach_therapeutic_alternatives_to_guideline_findings(
+        optimizer_findings,
+        medications=medications,
+        patient=patient,
+        egfr=(patient.get("labs") or {}).get("egfr"),
+    )
+    for finding in optimizer_findings:
+        _append_finding(findings, seen, finding)
+
+    for finding in evaluate_deprescribing_rules(medications, patient, risk_calculators=risk_calculators):
+        _append_finding(findings, seen, finding)
+
     severities = [item["severity"] for item in findings]
     overall = "none"
     if "high" in severities:
@@ -97,11 +184,6 @@ def check_guideline_adherence(
     elif findings:
         overall = "low"
 
-    stats = clinical_catalog_stats()
-    patient = enrich_patient_renal_labs(patient)
-    ascvd = calculate_ascvd_risk(patient, medications)
-    dose_report = build_dose_adjustment_report(medications, patient, ascvd_result=ascvd)
-
     return {
         "guideline_finding_count": len(findings),
         "overall_severity": overall,
@@ -109,9 +191,17 @@ def check_guideline_adherence(
         "conditions_evaluated": len(conditions),
         "rules_loaded": stats["rule_count"],
         "catalog": stats,
-        "risk_calculators": run_risk_calculators(patient, medications, ascvd_result=ascvd),
-        "renal_dose_adjustments": dose_report["renal"],
+        "risk_calculators": risk_calculators,
         "dose_adjustment_report": dose_report,
         "assessment_gaps": _assessment_gaps(patient, conditions),
         "coverage_note": API_ONLY_NOTE,
+        "guideline_evidence": guideline_evidence,
+        "guideline_routes": guideline_routes,
+        "guideline_recommendations": guideline_recommendations,
+        "rag_routing_mode": rag_routing_mode,
+        "guideline_optimizer": {
+            "status": "enabled" if findings else "no_findings",
+            "rules_evaluated": len(load_guideline_optimizer_rules_catalog().get("rules") or []),
+            "active_route_count": len(active_route_ids),
+        },
     }

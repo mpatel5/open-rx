@@ -1,5 +1,7 @@
 """Load clinical configuration — built-in engine defaults (no JSON catalog)."""
 
+from __future__ import annotations
+
 from functools import lru_cache
 
 from backend.engine_defaults import calculator_config, heuristic_config

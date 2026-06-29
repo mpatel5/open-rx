@@ -2,6 +2,8 @@
 Fetch DailyMed SPL label sections for dose rules and clinical override references.
 """
 
+from __future__ import annotations
+
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -25,6 +27,8 @@ SECTION_CODES = {
     "43685-7": "warnings",
     "88828-9": "geriatric_use",
     "34082-8": "specific_populations",
+    "77290-5": "lactation",
+    "34080-2": "lactation",
 }
 
 DOSING_KEYWORDS = (
@@ -76,6 +80,8 @@ def fetch_label_sections(setid: str, max_chars_per_section: int = 4000) -> dict[
                 section_key = "warnings"
             elif "geriatric" in title_lower:
                 section_key = "geriatric_use"
+            elif "lactation" in title_lower or "nursing" in title_lower or "breastfeed" in title_lower:
+                section_key = "lactation"
             elif "specific population" in title_lower or "renal impairment" in title_lower:
                 section_key = "specific_populations"
             elif "dosage" in title_lower or "dose" in title_lower:

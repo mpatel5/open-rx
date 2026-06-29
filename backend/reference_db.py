@@ -1,8 +1,37 @@
 """
-Unified SQLite cache for API-synced clinical references.
+OpenRx Module: Reference DB
 
-CPIC pharmacogenomics rules are seeded from cpic_pharmacogenomics.json
-(sync via scripts/sync_cpic.py). FDA label rules live in dose_rule_db.
+Central index for where clinical knowledge lives. Start here when asking
+"where does this recommendation come from?"
+
+CURATED (static JSON in data/reference/, editable in-repo)
+---------------------------------------------------------
+• contraindications/critical_contraindication_rules.json
+• therapeutic_alternatives/therapeutic_alternatives.json
+• catalogs/sulfonamide_allergy.json
+
+SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
+-----------------------------------------------------------
+• catalogs/cpic_pharmacogenomics.json (scripts/sync_cpic.py → CPIC API)
+• catalogs/clinical_dose_overrides.json (geriatric, weight/BSA, pregnancy dose, Child-Pugh hepatic)
+• contraindications/lactation_rules.json
+• Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
+• Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
+• contraindications/pregnancy_dose_rules.json
+• deprescribing/deprescribing_rules.json
+
+DYNAMIC (runtime / separate DB, not hand-edited catalogs)
+--------------------------------------------------------
+• FDA renal/hepatic dose rules → dose_rule_db (parsed from DailyMed SPL)
+• Findings catalog entries require evidence_metadata (see backend/services/reports/evidence_metadata.py)
+
+NOT ENABLED
+-----------
+• Society guideline bundles (ADA/ACC/KDIGO) — no public sync API yet
+
+FUTURE (RETRIEVED)
+------------------
+• Guideline RAG / hybrid retrieval — not wired; use CURATED until bundles exist
 """
 
 from __future__ import annotations
@@ -25,6 +54,11 @@ from backend.paths import resolve_db_path
 DB_PATH = resolve_db_path("OPENRX_REFERENCES_DB", "openrx_references.db")
 
 CPIC_CATALOG_ID = "cpic_pharmacogenomics"
+CLINICAL_OVERRIDE_CATALOG_ID = "clinical_dose_overrides"
+SULFONAMIDE_CATALOG_ID = "sulfonamide_allergy"
+CONTRAINDICATION_CATALOG_ID = "contraindication_critical"
+SULFONAMIDE_GROUP_ANTIMICROBIAL = "antimicrobial_sulfonamide"
+SULFONAMIDE_GROUP_NON_ANTIMICROBIAL = "non_antimicrobial_sulfonamide"
 
 API_ONLY_NOTE = (
     "Society guideline rules removed (no public API). "
@@ -509,6 +543,85 @@ def load_combination_seeds() -> list[dict]:
     return []
 
 
+def load_sulfonamide_allergy_catalog() -> dict:
+    """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
+    ensure_reference_db()
+    path = _catalog_path("catalogs/sulfonamide_allergy.json")
+    return json.loads(path.read_text())
+
+
+def load_contraindication_critical_catalog() -> dict:
+    """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
+    ensure_reference_db()
+    path = _catalog_path("contraindications/critical_contraindication_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_lactation_rules_catalog() -> dict:
+    """Curated lactation safety rules when breastfeeding is documented."""
+    ensure_reference_db()
+    path = _catalog_path("contraindications/lactation_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_pregnancy_dose_rules_catalog() -> dict:
+    """Curated pregnancy dose adjustment and monitoring rules."""
+    ensure_reference_db()
+    path = _catalog_path("contraindications/pregnancy_dose_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_deprescribing_rules_catalog() -> dict:
+    """Curated deprescribing rules (Beers/STOPP-inspired)."""
+    ensure_reference_db()
+    path = _catalog_path("deprescribing/deprescribing_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_therapeutic_alternatives_catalog() -> dict:
+    """Curated medication swap suggestions for contraindication and allergy findings."""
+    ensure_reference_db()
+    path = _catalog_path("therapeutic_alternatives/therapeutic_alternatives.json")
+    return json.loads(path.read_text())
+
+
+def load_guideline_routes_catalog() -> dict:
+    """Curated condition → society guideline routing for RAG retrieval."""
+    ensure_reference_db()
+    path = _catalog_path("guideline_routes/guideline_routes.json")
+    return json.loads(path.read_text())
+
+
+def load_guideline_recommendation_topics_catalog() -> dict:
+    """Curated structured recommendation topics keyed by guideline route_id."""
+    ensure_reference_db()
+    path = _catalog_path("guideline_routes/guideline_recommendation_topics.json")
+    return json.loads(path.read_text())
+
+
+def load_guideline_optimizer_rules_catalog() -> dict:
+    """Curated medication-list guideline optimization rules keyed by condition route."""
+    ensure_reference_db()
+    path = _catalog_path("guideline_routes/guideline_optimizer_rules.json")
+    return json.loads(path.read_text())
+
+
+def load_assessment_gaps_catalog() -> dict:
+    """Curated assessment gaps requiring data beyond the medication list."""
+    ensure_reference_db()
+    path = _catalog_path("guideline_routes/assessment_gaps.json")
+    return json.loads(path.read_text())
+
+
+def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
+    catalog = catalog or load_sulfonamide_allergy_catalog()
+    return [
+        group_id
+        for group_id in (catalog.get("groups") or {})
+        if group_id != "allergen_synonyms"
+    ]
+
+
 def load_statin_intensity_catalog() -> dict:
     ensure_reference_db()
     table = load_heuristic("statin_intensity_table")
@@ -547,6 +660,21 @@ def reference_db_stats() -> dict:
 
 def _clear_cpic_rules_cache() -> None:
     _cached_cpic_rules.cache_clear()
+    _cached_clinical_override_rules.cache_clear()
+
+
+@lru_cache(maxsize=8)
+def _cached_clinical_override_rules(catalog_version: int, family_key: str) -> tuple[dict, ...]:
+    conn = get_sqlite_connection(DB_PATH)
+    cur = conn.cursor()
+    query = "SELECT rule_json FROM reference_rules WHERE active = 1 AND catalog_id = ?"
+    params: list[Any] = [CLINICAL_OVERRIDE_CATALOG_ID]
+    if family_key:
+        query += " AND family = ?"
+        params.append(family_key)
+    query += " ORDER BY rule_id"
+    cur.execute(query, params)
+    return tuple(json.loads(row[0]) for row in cur.fetchall())
 
 
 @lru_cache(maxsize=8)
@@ -571,6 +699,18 @@ def load_cpic_rules(family: str | None = None) -> list[dict]:
     return list(_cached_cpic_rules(version, family or ""))
 
 
+def load_clinical_override_rules(family: str | None = None) -> list[dict]:
+    """Load curated clinical dose override rules (geriatric, weight/BSA, pregnancy, hepatic)."""
+    ensure_reference_db()
+    version = _stored_catalog_version(CLINICAL_OVERRIDE_CATALOG_ID) or 0
+    return list(_cached_clinical_override_rules(version, family or ""))
+
+
+def load_all_override_rules(family: str | None = None) -> list[dict]:
+    """Merge CPIC PGx rules with curated clinical override rules."""
+    return load_cpic_rules(family) + load_clinical_override_rules(family)
+
+
 def clinical_catalog_stats() -> dict:
     """Catalog metadata for clinical report surfaces."""
     ensure_reference_db()
@@ -580,6 +720,7 @@ def clinical_catalog_stats() -> dict:
         "access_model": stats["access_model"],
         "catalog_count": stats["catalog_count"],
         "cpic_rule_count": len(load_cpic_rules()),
+        "clinical_override_rule_count": len(load_clinical_override_rules()),
         "document_count": 0,
         "rule_count": 0,
         "documents_with_pdf": 0,

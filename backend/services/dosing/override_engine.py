@@ -6,11 +6,14 @@ HF GDMT floors, statin intensity). Dose caps and criteria on FDA labels are pars
 fetched SPL text — not hardcoded in JSON.
 """
 
+from __future__ import annotations
+
 from backend.dose_rule_db import ensure_rules_for_medications, load_dose_documents
-from backend.reference_db import ensure_reference_db, load_cpic_rules
+from backend.reference_db import ensure_reference_db, load_all_override_rules
 from backend.engine_defaults import calculator_config
 from backend.services.safety.allergies import _get_ingredients, _normalize
 from backend.services.dosing.lab import enrich_electrolyte_labs
+from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.dosing.parser import (
     find_interaction_clause,
     parse_apixaban_dose_reduction_criteria,
@@ -18,7 +21,11 @@ from backend.services.dosing.parser import (
     parse_interaction_max_daily_mg,
 )
 from backend.services.normalization.matcher import find_meds_by_rxclass, find_meds_for_rule
-from backend.services.dosing.calculators import calculate_ascvd_risk
+from backend.services.dosing.calculators import (
+    calculate_ascvd_risk,
+    calculate_child_pugh,
+    enrich_patient_bsa,
+)
 from backend.services.normalization.sig_parser import get_estimated_daily_dose_mg, get_med_sig
 
 
@@ -106,6 +113,17 @@ def _triggers_match(rule: dict, patient: dict) -> bool:
         elif typ == "phenotype":
             if not pgx.get(trigger["key"]):
                 return False
+        elif typ == "patient_flag":
+            key = trigger.get("key")
+            expected = trigger.get("value", True)
+            if patient.get(key) is not expected:
+                return False
+        elif typ == "child_pugh_class":
+            cp = calculate_child_pugh(patient)
+            child_class = (cp or {}).get("class")
+            allowed = trigger.get("classes") or []
+            if child_class not in allowed:
+                return False
         elif typ == "condition":
             if not any(k.lower() in conditions for k in trigger.get("keywords", [])):
                 return False
@@ -170,7 +188,16 @@ def _eval_electrolyte_and_simple(rules: list[dict], medications: list[dict], pat
     for rule in rules:
         if rule.get("rule_type") in {"drug_pair", "inr_band", "apixaban_criteria", "ascvd_intensity"}:
             continue
-        if rule["family"] in {"interaction", "inr", "statin", "indication_titration", "weight_based"}:
+        if rule["family"] in {
+            "interaction",
+            "inr",
+            "statin",
+            "indication_titration",
+            "weight_based",
+            "bsa_based",
+            "hepatic",
+            "pregnancy_dose",
+        }:
             if rule.get("rule_type"):
                 continue
         if not _triggers_match(rule, patient):
@@ -439,6 +466,132 @@ def _eval_weight(rules: list[dict], medications: list[dict], patient: dict, docu
                 adjustments.append(_attach_label_reference(adj, rule, documents, med))
             continue
 
+        if rule.get("rule_type") == "mg_kg_per_dose_cap":
+            if weight_kg is None:
+                continue
+            max_pk = rule.get("max_mg_per_kg_dose")
+            for med in _find_meds(medications, rule):
+                sig = get_med_sig(med)
+                per_dose = None
+                if sig.get("strength_mg") is not None:
+                    per_dose = sig["strength_mg"] * (sig.get("units_per_dose") or 1.0)
+                if per_dose is None or max_pk is None:
+                    continue
+                mg_per_kg = per_dose / weight_kg
+                if mg_per_kg <= max_pk:
+                    continue
+                adj = {
+                    "rule_id": rule["rule_id"],
+                    "family": "weight_based",
+                    "medication": med.get("generic_name") or med.get("raw_name"),
+                    "action": rule.get("action", "review_dose"),
+                    "max_recommended_dose": f"≤{max_pk} mg/kg per dose",
+                    "how_to_adjust": rule.get("how_to_adjust"),
+                    "weight_kg": weight_kg,
+                    "dose_check": {
+                        "status": "exceeds_limit",
+                        "per_dose_mg": per_dose,
+                        "mg_per_kg_dose": round(mg_per_kg, 2),
+                        "max_mg_per_kg_dose": max_pk,
+                    },
+                    "sig": sig,
+                    "severity": rule.get("severity", "moderate"),
+                    "guideline": rule.get("guideline"),
+                }
+                adjustments.append(_attach_label_reference(adj, rule, documents, med))
+            continue
+
+        if rule.get("rule_type") == "weight_based_review":
+            if weight_kg is None or not _triggers_match(rule, patient):
+                continue
+            for med in _find_meds(medications, rule):
+                adj = {
+                    "rule_id": rule["rule_id"],
+                    "family": "weight_based",
+                    "medication": med.get("generic_name") or med.get("raw_name"),
+                    "action": rule.get("action", "review_dose"),
+                    "how_to_adjust": rule.get("how_to_adjust"),
+                    "weight_kg": weight_kg,
+                    "sig": get_med_sig(med),
+                    "severity": rule.get("severity", "low"),
+                    "guideline": rule.get("guideline"),
+                }
+                adjustments.append(_attach_label_reference(adj, rule, documents, med))
+            continue
+
+        if rule.get("rule_type") == "mg_kg_daily_cap":
+            if weight_kg is None:
+                continue
+            max_pk = rule.get("max_mg_per_kg_day")
+            for med in _find_meds(medications, rule):
+                daily = get_estimated_daily_dose_mg(med)
+                if daily is None or max_pk is None:
+                    continue
+                mg_per_kg = daily / weight_kg
+                dose_check = None
+                if mg_per_kg > max_pk:
+                    dose_check = {
+                        "status": "exceeds_limit",
+                        "estimated_daily_dose_mg": daily,
+                        "mg_per_kg_day": round(mg_per_kg, 1),
+                        "max_mg_per_kg_day": max_pk,
+                    }
+                adj = {
+                    "rule_id": rule["rule_id"],
+                    "family": "weight_based",
+                    "medication": med.get("generic_name") or med.get("raw_name"),
+                    "action": rule.get("action", "reduce_dose"),
+                    "max_recommended_dose": f"≤{max_pk} mg/kg/day",
+                    "how_to_adjust": rule.get("how_to_adjust"),
+                    "weight_kg": weight_kg,
+                    "dose_check": dose_check,
+                    "sig": get_med_sig(med),
+                    "severity": rule.get("severity", "high" if dose_check else "moderate"),
+                    "guideline": rule.get("guideline"),
+                }
+                if dose_check is None:
+                    continue
+                adjustments.append(_attach_label_reference(adj, rule, documents, med))
+            continue
+
+        if rule.get("rule_type") == "mg_kg_daily_range":
+            if weight_kg is None:
+                continue
+            min_pk = rule.get("min_mg_per_kg_day")
+            max_pk = rule.get("max_mg_per_kg_day")
+            for med in _find_meds(medications, rule):
+                daily = get_estimated_daily_dose_mg(med)
+                if daily is None or min_pk is None or max_pk is None:
+                    continue
+                mg_per_kg = daily / weight_kg
+                status = "within_range"
+                if mg_per_kg < min_pk:
+                    status = "below_range"
+                elif mg_per_kg > max_pk:
+                    status = "exceeds_limit"
+                if status == "within_range":
+                    continue
+                adj = {
+                    "rule_id": rule["rule_id"],
+                    "family": "weight_based",
+                    "medication": med.get("generic_name") or med.get("raw_name"),
+                    "action": rule.get("action", "review_dose"),
+                    "max_recommended_dose": f"{min_pk}–{max_pk} mg/kg/day",
+                    "how_to_adjust": rule.get("how_to_adjust"),
+                    "weight_kg": weight_kg,
+                    "dose_check": {
+                        "status": status,
+                        "estimated_daily_dose_mg": daily,
+                        "mg_per_kg_day": round(mg_per_kg, 1),
+                        "target_range_mg_per_kg_day": [min_pk, max_pk],
+                    },
+                    "sig": get_med_sig(med),
+                    "severity": rule.get("severity", "moderate"),
+                    "guideline": rule.get("guideline"),
+                }
+                adjustments.append(_attach_label_reference(adj, rule, documents, med))
+            continue
+
         if not _triggers_match(rule, patient):
             continue
         for med in _find_meds(medications, rule):
@@ -451,6 +604,110 @@ def _eval_weight(rules: list[dict], medications: list[dict], patient: dict, docu
                 "weight_kg": weight_kg,
                 "sig": get_med_sig(med),
                 "severity": "moderate",
+                "guideline": rule.get("guideline"),
+            }
+            adjustments.append(_attach_label_reference(adj, rule, documents, med))
+    return adjustments
+
+
+def _eval_bsa(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
+    patient = enrich_patient_bsa(patient)
+    vitals = patient.get("vitals") or {}
+    bsa_m2 = vitals.get("bsa_m2")
+    adjustments = []
+
+    for rule in rules:
+        if rule.get("family") != "bsa_based":
+            continue
+        if not _triggers_match(rule, patient):
+            continue
+        if bsa_m2 is None:
+            continue
+
+        max_mg_per_m2 = rule.get("max_mg_per_m2")
+        for med in _find_meds(medications, rule):
+            daily = get_estimated_daily_dose_mg(med)
+            dose_check = None
+            if daily is not None and max_mg_per_m2 is not None:
+                mg_per_m2 = daily / bsa_m2
+                if mg_per_m2 > max_mg_per_m2:
+                    dose_check = {
+                        "status": "exceeds_limit",
+                        "estimated_daily_dose_mg": daily,
+                        "mg_per_m2_day": round(mg_per_m2, 1),
+                        "max_mg_per_m2": max_mg_per_m2,
+                    }
+            if rule.get("rule_type") == "mg_per_m2_daily" and dose_check is None:
+                continue
+
+            adj = {
+                "rule_id": rule["rule_id"],
+                "family": "bsa_based",
+                "medication": med.get("generic_name") or med.get("raw_name"),
+                "action": rule.get("action", "review_dose"),
+                "max_recommended_dose": (
+                    f"≤{max_mg_per_m2} mg/m²/day" if max_mg_per_m2 else "Verify mg/m² dosing"
+                ),
+                "how_to_adjust": rule.get("how_to_adjust"),
+                "bsa_m2": bsa_m2,
+                "dose_check": dose_check,
+                "sig": get_med_sig(med),
+                "severity": rule.get("severity", "moderate"),
+                "guideline": rule.get("guideline"),
+            }
+            adjustments.append(_attach_label_reference(adj, rule, documents, med))
+    return adjustments
+
+
+def _eval_hepatic(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
+    cp = calculate_child_pugh(patient)
+    child_class = (cp or {}).get("class")
+    if not child_class:
+        return []
+
+    adjustments = []
+    for rule in rules:
+        if rule.get("family") != "hepatic" or not _triggers_match(rule, patient):
+            continue
+        for med in _find_meds(medications, rule):
+            adj = {
+                "rule_id": rule["rule_id"],
+                "family": "hepatic",
+                "medication": med.get("generic_name") or med.get("raw_name"),
+                "action": rule.get("action"),
+                "how_to_adjust": rule.get("how_to_adjust"),
+                "child_pugh_score": cp.get("score"),
+                "child_pugh_class": child_class,
+                "sig": get_med_sig(med),
+                "severity": rule.get("severity", "moderate"),
+                "guideline": rule.get("guideline"),
+            }
+            adjustments.append(emit_hepatic_adjustment(
+                _attach_label_reference(adj, rule, documents, med),
+                source_family="child_pugh_override",
+            ))
+    return adjustments
+
+
+def _eval_pregnancy(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
+    if not patient.get("pregnant"):
+        return []
+
+    adjustments = []
+    for rule in rules:
+        if rule.get("family") != "pregnancy_dose" or not _triggers_match(rule, patient):
+            continue
+        for med in _find_meds(medications, rule):
+            adj = {
+                "rule_id": rule["rule_id"],
+                "family": "pregnancy_dose",
+                "medication": med.get("generic_name") or med.get("raw_name"),
+                "action": rule.get("action"),
+                "how_to_adjust": rule.get("how_to_adjust"),
+                "pregnant": True,
+                "pregnancy_trimester": patient.get("pregnancy_trimester"),
+                "sig": get_med_sig(med),
+                "severity": rule.get("severity", "moderate"),
                 "guideline": rule.get("guideline"),
             }
             adjustments.append(_attach_label_reference(adj, rule, documents, med))
@@ -564,7 +821,7 @@ def evaluate_guideline_overrides(
         ensure_rules_for_medications(medications)
     patient = enrich_electrolyte_labs(patient or {})
     documents = load_dose_documents()
-    rules = load_cpic_rules()
+    rules = load_all_override_rules()
 
     electrolyte_rules = [r for r in rules if r["family"] == "electrolyte"]
     pgx_rules = [r for r in rules if r["family"] == "pharmacogenomics"]
@@ -576,6 +833,9 @@ def evaluate_guideline_overrides(
     all_adjustments.extend(_eval_inr(rules, medications, patient, documents))
     all_adjustments.extend(_eval_geriatric(rules, medications, patient, documents))
     all_adjustments.extend(_eval_weight(rules, medications, patient, documents))
+    all_adjustments.extend(_eval_bsa(rules, medications, patient, documents))
+    all_adjustments.extend(_eval_hepatic(rules, medications, patient, documents))
+    all_adjustments.extend(_eval_pregnancy(rules, medications, patient, documents))
     all_adjustments.extend(_eval_indication(rules, medications, patient, documents))
     all_adjustments.extend(_eval_statin(rules, medications, patient, documents, ascvd_result))
 
@@ -610,12 +870,30 @@ def evaluate_guideline_overrides(
             "Pharmacogenomics guidance requires phenotype flags (e.g. CYP2C19 poor metabolizer).",
         ),
         "statin": _report("statin"),
-        "weight_based": _report("weight_based"),
+        "weight_based": _report(
+            "weight_based",
+            "Weight-based guidance requires documented weight (kg) and matching medication.",
+        ),
+        "bsa_based": _report(
+            "bsa_based",
+            "BSA-based guidance requires documented height (cm) and weight (kg).",
+        ),
+        "hepatic": _report(
+            "hepatic",
+            "Child-Pugh hepatic guidance requires bilirubin, albumin, INR, ascites, and encephalopathy grade.",
+        ),
+        "pregnancy_dose": _report(
+            "pregnancy_dose",
+            "Pregnancy dose guidance applies when pregnancy is documented on the patient profile.",
+        ),
         "indication_titration": _report(
             "indication_titration",
             "Indication titration applies when heart failure or atrial fibrillation is documented.",
         ),
-        "note": "Clinical overrides use CPIC pharmacogenomics sync and FDA DailyMed SPL excerpts.",
+        "note": (
+            "Clinical overrides use CPIC pharmacogenomics sync, curated clinical dose rules, "
+            "and FDA DailyMed SPL excerpts."
+        ),
     }
 
 

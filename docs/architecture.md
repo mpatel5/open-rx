@@ -62,6 +62,10 @@ execute_pipeline()              pipeline/orchestrator.py
               └── services.evidence.*
 ```
 
+## Patient input
+
+Reproductive checks and dose-adjustment engines require documented **patient flags** (`pregnant`, `breastfeeding`) and **labs/vitals** (eGFR, Child-Pugh components, weight, height, TDM levels). See [patient-input.md](./patient-input.md) for field names, text phrases, and demo files.
+
 ## Import paths
 
 Use `backend.services.*` for domain logic and `backend.pipeline.cache` / `workflow` / `orchestrator` for pipeline wiring.

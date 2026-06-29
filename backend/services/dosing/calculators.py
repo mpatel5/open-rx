@@ -1,9 +1,21 @@
 """
-Clinical risk calculators (MDCalc-aligned formulas, implemented locally).
+OpenRx Module: Risk Calculators
 
-CHA2DS2-VASc, HAS-BLED, ASCVD 10-year risk, CKD-EPI eGFR (2021), and
-Cockcroft-Gault creatinine clearance.
+HARDCODED
+----------
+• Coefficients and components in backend/engine_defaults.py (CALCULATORS)
+• Condition keyword gates for Wells / MELD / Child-Pugh / NIHSS scaffolds
+
+DYNAMIC
+-------
+• Patient labs, demographics, conditions, and medication list at runtime
+
+NOT ENABLED
+-----------
+• Wells, MELD, NIHSS scoring (scaffolds only — missing structured inputs)
 """
+
+from __future__ import annotations
 
 import math
 
@@ -68,6 +80,129 @@ def enrich_patient_renal_labs(patient: dict) -> dict:
 
     patient["labs"] = labs
     return patient
+
+
+def calculate_bsa_mosteller(patient: dict) -> dict | None:
+    """Body surface area (Mosteller formula) when height and weight are available."""
+    vitals = patient.get("vitals") or {}
+    weight_kg = vitals.get("weight_kg")
+    height_cm = vitals.get("height_cm")
+    if weight_kg is None or height_cm is None:
+        missing = []
+        if weight_kg is None:
+            missing.append("weight")
+        if height_cm is None:
+            missing.append("height")
+        return {
+            "calculator": "Body surface area (Mosteller)",
+            "bsa_m2": None,
+            "missing_inputs": missing,
+            "reference_url": "https://www.mdcalc.com/calc/3916/body-surface-area-bsa-mosteller",
+            "note": f"Cannot calculate BSA without: {', '.join(missing)}.",
+        }
+
+    bsa = round(math.sqrt((height_cm * weight_kg) / 3600.0), 2)
+    return {
+        "calculator": "Body surface area (Mosteller)",
+        "bsa_m2": bsa,
+        "inputs": {"height_cm": height_cm, "weight_kg": weight_kg},
+        "formula": "sqrt((height_cm × weight_kg) / 3600)",
+        "reference_url": "https://www.mdcalc.com/calc/3916/body-surface-area-bsa-mosteller",
+        "source": "Mosteller formula",
+    }
+
+
+def enrich_patient_bsa(patient: dict) -> dict:
+    """Attach calculated BSA to patient.vitals when height and weight are present."""
+    vitals = patient.get("vitals") or {}
+    if vitals.get("bsa_m2") is not None:
+        return patient
+    bsa = calculate_bsa_mosteller(patient)
+    if not bsa or bsa.get("bsa_m2") is None:
+        return patient
+    patient = dict(patient)
+    vitals = dict(vitals)
+    vitals["bsa_m2"] = bsa["bsa_m2"]
+    vitals["bsa_calculated"] = bsa
+    patient["vitals"] = vitals
+    return patient
+
+
+def _child_pugh_points(bilirubin: float, albumin: float, inr: float, ascites_grade: str, encephalopathy_grade: str) -> tuple[int, dict]:
+    components: dict[str, int] = {}
+
+    if bilirubin < 2.0:
+        components["bilirubin"] = 1
+    elif bilirubin <= 3.0:
+        components["bilirubin"] = 2
+    else:
+        components["bilirubin"] = 3
+
+    if albumin > 3.5:
+        components["albumin"] = 1
+    elif albumin >= 2.8:
+        components["albumin"] = 2
+    else:
+        components["albumin"] = 3
+
+    if inr < 1.7:
+        components["inr"] = 1
+    elif inr <= 2.3:
+        components["inr"] = 2
+    else:
+        components["inr"] = 3
+
+    ascites = (ascites_grade or "none").lower()
+    if ascites in {"none", "absent", "0"}:
+        components["ascites"] = 1
+    elif ascites in {"mild", "slight", "1", "controlled"}:
+        components["ascites"] = 2
+    else:
+        components["ascites"] = 3
+
+    enceph = (encephalopathy_grade or "none").lower()
+    if enceph in {"none", "absent", "0"}:
+        components["encephalopathy"] = 1
+    elif enceph in {"grade 1", "grade 2", "1", "2", "mild", "moderate"}:
+        components["encephalopathy"] = 2
+    else:
+        components["encephalopathy"] = 3
+
+    return sum(components.values()), components
+
+
+def child_pugh_class_from_score(score: int) -> str:
+    if score <= 6:
+        return "A"
+    if score <= 9:
+        return "B"
+    return "C"
+
+
+def child_pugh_severity_from_class(child_pugh_class: str | None) -> str | None:
+    mapping = {"A": "mild", "B": "moderate", "C": "severe"}
+    if not child_pugh_class:
+        return None
+    return mapping.get(child_pugh_class.upper())
+
+
+def resolve_hepatic_severity(patient: dict) -> tuple[str | None, dict]:
+    """
+    Prefer Child-Pugh class when score can be calculated; otherwise fall back to
+    bilirubin/albumin/INR heuristic from label_engine.
+    """
+    cp = calculate_child_pugh(patient)
+    if cp and cp.get("class"):
+        details = {
+            "child_pugh_score": cp.get("score"),
+            "child_pugh_class": cp.get("class"),
+            **(cp.get("components") or {}),
+        }
+        return child_pugh_severity_from_class(cp["class"]), details
+
+    from backend.services.dosing.label_engine import _estimate_hepatic_severity
+
+    return _estimate_hepatic_severity(patient)
 
 
 def calculate_ckd_epi_egfr(patient: dict) -> dict | None:
@@ -247,11 +382,17 @@ def calculate_ascvd_risk(patient: dict, medications: list[dict]) -> dict | None:
     sbp = vitals.get("systolic_bp_mmhg")
 
     if age is None or not sex:
+        missing = []
+        if age is None:
+            missing.append("age")
+        if not sex:
+            missing.append("sex")
         return {
             "calculator": cfg.get("title", "ASCVD 10-year risk"),
             "ten_year_risk_percent": None,
-            "note": "Requires age and sex.",
+            "missing_inputs": missing,
             "reference_url": cfg.get("reference_url"),
+            "note": f"Cannot calculate ASCVD risk without: {', '.join(missing)}.",
         }
 
     missing = []
@@ -394,8 +535,9 @@ def calculate_cha2ds2_vasc(patient: dict) -> dict | None:
             "score": None,
             "risk_category": "unknown",
             "components": {},
+            "missing_inputs": ["age"],
             "reference_url": cfg.get("reference_url"),
-            "note": "Age not documented; CHA2DS2-VASc cannot be calculated.",
+            "note": "Cannot calculate CHA2DS2-VASc without: age.",
         }
 
     score, components = _score_calculator_components(cfg.get("components") or [], patient, [])
@@ -445,6 +587,154 @@ def calculate_has_bled(patient: dict, medications: list[dict]) -> dict | None:
     }
 
 
+def _scaffold_calculator(
+    calculator_id: str,
+    patient: dict,
+    *,
+    input_labels: dict[str, str] | None = None,
+) -> dict | None:
+    cfg = get_calculator(calculator_id)
+    if not cfg:
+        return None
+    if not _has_condition(cfg.get("requires_condition_keywords") or [], patient):
+        return None
+
+    labs = patient.get("labs") or {}
+    missing: list[str] = []
+    for key in cfg.get("required_inputs") or []:
+        label = (input_labels or {}).get(key) or key.replace("_", " ").title()
+        if key in {"bilirubin", "albumin", "inr", "sodium", "creatinine"}:
+            lab_key = {
+                "bilirubin": "bilirubin",
+                "albumin": "albumin",
+                "inr": "inr",
+                "sodium": "sodium",
+                "creatinine": "creatinine",
+            }.get(key, key)
+            if labs.get(lab_key) is None:
+                missing.append(label)
+        else:
+            missing.append(label)
+
+    return {
+        "calculator": cfg.get("title", calculator_id),
+        "score": None,
+        "missing_inputs": missing,
+        "reference_url": cfg.get("reference_url"),
+        "source": cfg.get("source"),
+        "note": (
+            f"Cannot calculate {cfg.get('title', calculator_id)} — "
+            f"missing: {', '.join(missing)}."
+            if missing
+            else f"{cfg.get('title', calculator_id)} requires structured exam inputs."
+        ),
+    }
+
+
+def calculate_wells_pe(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "wells_pe",
+        patient,
+        input_labels={"clinical_probability_items": "Wells clinical criteria"},
+    )
+
+
+def calculate_wells_dvt(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "wells_dvt",
+        patient,
+        input_labels={"clinical_probability_items": "Wells clinical criteria"},
+    )
+
+
+def calculate_meld_na(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "meld_na",
+        patient,
+        input_labels={
+            "bilirubin": "Total bilirubin",
+            "inr": "INR",
+            "creatinine": "Serum creatinine",
+            "sodium": "Serum sodium",
+        },
+    )
+
+
+def calculate_child_pugh(patient: dict) -> dict | None:
+    cfg = get_calculator("child_pugh")
+    if not _has_condition(cfg.get("requires_condition_keywords") or [], patient):
+        return None
+
+    labs = patient.get("labs") or {}
+    bilirubin = labs.get("bilirubin")
+    albumin = labs.get("albumin")
+    inr = labs.get("inr")
+    ascites_grade = labs.get("ascites_grade") or patient.get("ascites_grade")
+    encephalopathy_grade = labs.get("encephalopathy_grade") or patient.get("encephalopathy_grade")
+
+    missing = []
+    if bilirubin is None:
+        missing.append("bilirubin")
+    if albumin is None:
+        missing.append("albumin")
+    if inr is None:
+        missing.append("inr")
+    if ascites_grade is None:
+        missing.append("ascites_grade")
+    if encephalopathy_grade is None:
+        missing.append("encephalopathy_grade")
+
+    if missing:
+        return {
+            "calculator": cfg.get("title", "Child-Pugh score"),
+            "score": None,
+            "class": None,
+            "missing_inputs": missing,
+            "reference_url": cfg.get("reference_url"),
+            "source": cfg.get("source"),
+            "note": f"Cannot calculate Child-Pugh without: {', '.join(missing)}.",
+        }
+
+    score, components = _child_pugh_points(
+        float(bilirubin),
+        float(albumin),
+        float(inr),
+        str(ascites_grade),
+        str(encephalopathy_grade),
+    )
+    child_class = child_pugh_class_from_score(score)
+    mortality = {
+        "A": "1-year mortality ~10%; 2-year ~15%",
+        "B": "1-year mortality ~20%; 2-year ~40%",
+        "C": "1-year mortality ~40%; 2-year ~60%",
+    }.get(child_class, "")
+
+    return {
+        "calculator": cfg.get("title", "Child-Pugh score"),
+        "score": score,
+        "class": child_class,
+        "components": components,
+        "inputs": {
+            "bilirubin_mg_dl": bilirubin,
+            "albumin_g_dl": albumin,
+            "inr": inr,
+            "ascites_grade": ascites_grade,
+            "encephalopathy_grade": encephalopathy_grade,
+        },
+        "mortality_note": mortality,
+        "reference_url": cfg.get("reference_url"),
+        "source": cfg.get("source"),
+    }
+
+
+def calculate_nih_stroke_scale(patient: dict) -> dict | None:
+    return _scaffold_calculator(
+        "nih_stroke_scale",
+        patient,
+        input_labels={"neurologic_exam_items": "NIHSS neurologic exam items"},
+    )
+
+
 def run_risk_calculators(
     patient: dict,
     medications: list[dict],
@@ -457,10 +747,16 @@ def run_risk_calculators(
     ascvd = ascvd_result if ascvd_result is not None else calculate_ascvd_risk(patient, medications)
 
     return {
+        "ckd_epi_egfr": calculate_ckd_epi_egfr(patient),
+        "bsa_mosteller": calculate_bsa_mosteller(patient),
+        "ascvd_ten_year": ascvd,
         "cha2ds2_vasc": calculate_cha2ds2_vasc(patient),
         "has_bled": calculate_has_bled(patient, medications),
-        "ascvd_ten_year": ascvd,
-        "ckd_epi_egfr": calculate_ckd_epi_egfr(patient),
+        "wells_pe": calculate_wells_pe(patient),
+        "wells_dvt": calculate_wells_dvt(patient),
+        "meld_na": calculate_meld_na(patient),
+        "child_pugh": calculate_child_pugh(patient),
+        "nih_stroke_scale": calculate_nih_stroke_scale(patient),
         "cockcroft_gault_crcl": calculate_cockcroft_gault_crcl(patient),
         "renal_labs_used": patient.get("labs"),
     }

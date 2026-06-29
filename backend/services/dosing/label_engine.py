@@ -2,10 +2,13 @@
 Evaluate FDA label-sourced dose rules from openrx_dose_rules.db.
 """
 
+from __future__ import annotations
+
 from backend.clinical_config import hepatic_severity_config, pediatric_age_max, tdm_lab_keys
 from backend.dose_rule_db import dose_rule_db_stats, ensure_dose_rule_db, load_dose_documents, load_dose_rules
 from backend.services.safety.allergies import _get_ingredients, _normalize
 from backend.services.dosing.calculators import enrich_patient_renal_labs
+from backend.services.findings.emitter import emit_hepatic_adjustment, emit_renal_adjustment
 from backend.services.normalization.sig_parser import get_estimated_daily_dose_mg, get_med_sig
 
 PEDIATRIC_AGE_MAX = pediatric_age_max()
@@ -237,7 +240,10 @@ def _eval_renal_band(rule: dict, medications: list[dict], patient: dict, documen
                 else "low"
             ),
         }
-        adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
+        adjustments.append(emit_renal_adjustment(
+            _attach_label_excerpt(adj, med["matched_ingredient"], documents),
+            source_family="label_renal",
+        ))
     return adjustments
 
 
@@ -263,7 +269,10 @@ def _eval_dialysis(rule: dict, medications: list[dict], patient: dict, documents
             "sig": get_med_sig(med),
             "severity": "high" if payload["action"] in {"contraindicated", "avoid"} else "moderate",
         }
-        adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
+        adjustments.append(emit_renal_adjustment(
+            _attach_label_excerpt(adj, med["matched_ingredient"], documents),
+            source_family="label_dialysis",
+        ))
     return adjustments
 
 
@@ -351,7 +360,10 @@ def _eval_hepatic(rule: dict, medications: list[dict], patient: dict, documents:
             "sig": get_med_sig(med),
             "severity": "high" if payload["action"] == "avoid" else "moderate",
         }
-        adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
+        adjustments.append(emit_hepatic_adjustment(
+            _attach_label_excerpt(adj, med["matched_ingredient"], documents),
+            source_family="label_hepatic",
+        ))
     return adjustments
 
 
@@ -424,12 +436,90 @@ def _eval_insulin_egfr(rule: dict, medications: list[dict], patient: dict, docum
     return adjustments
 
 
+def _is_unusable_dose_guidance(text: str | None) -> bool:
+    if not text:
+        return True
+    upper = text.upper()
+    if "OVERDOSAGE" in upper:
+        return True
+    lowered = text.lower()
+    if lowered.startswith("renal function is normal"):
+        return True
+    return len(text.strip()) < 15
+
+
+def _label_indicates_severe_renal_contraindication(payload: dict) -> bool:
+    text = (payload.get("label_excerpt") or payload.get("how_to_adjust") or "").lower()
+    if "contraindicated" in text and any(
+        phrase in text
+        for phrase in (
+            "severe renal",
+            "renal insufficiency",
+            "renal impairment",
+            "egfr below 30",
+            "crcl below 30",
+            "crcl less than 30",
+        )
+    ):
+        return True
+    return any(
+        phrase in text
+        for phrase in (
+            "severe renal insufficiency",
+            "severe renal impairment",
+            "do not use in patients with an egfr below 30",
+            "do not use in patients with severe renal",
+        )
+      )
+
+
+def _resolve_renal_label_reference(
+    renal: dict,
+    payload: dict,
+) -> tuple[str, str, str, float | None, str]:
+    egfr = renal.get("egfr")
+    crcl = renal.get("crcl")
+    if egfr is not None:
+        metric_value, metric_name = egfr, "eGFR"
+    elif crcl is not None:
+        metric_value, metric_name = crcl, "CrCl"
+    else:
+        metric_value, metric_name = None, "eGFR"
+
+    how = payload.get("how_to_adjust")
+    if _is_unusable_dose_guidance(how):
+        how = None
+
+    if metric_value is not None and metric_value < 30:
+        if _label_indicates_severe_renal_contraindication(payload):
+            message = (
+                f"Avoid use unless benefits clearly outweigh risks in severe renal "
+                f"impairment ({metric_name} {metric_value:g}; {metric_name} below 30)."
+            )
+            return "contraindicated", "high", message, metric_value, metric_name
+        message = how or (
+            f"Reduce dose and monitor renal function "
+            f"(documented {metric_name} {metric_value:g})."
+        )
+        return "reduce_dose", "moderate", message, metric_value, metric_name
+
+    if metric_value is not None and metric_value < 60:
+        message = how or (
+            f"Review renal dosing and adjust if needed "
+            f"(documented {metric_name} {metric_value:g})."
+        )
+        return "reduce_dose", "moderate", message, metric_value, metric_name
+
+    default = how or "Review FDA label renal dosing section."
+    return "review_label", "moderate", default, metric_value, metric_name
+
+
 def _eval_label_reference(rule: dict, medications: list[dict], patient: dict, documents: dict) -> list[dict]:
     payload = rule["payload"]
     topic = payload.get("topic", rule["family"])
+    renal = _renal_values(patient)
 
     if topic == "renal":
-        renal = _renal_values(patient)
         if renal["egfr"] is None and renal["crcl"] is None and not patient.get("on_dialysis"):
             return []
     elif topic == "hepatic":
@@ -439,20 +529,41 @@ def _eval_label_reference(rule: dict, medications: list[dict], patient: dict, do
 
     adjustments = []
     for med in _match_medications(medications, payload["ingredients"]):
-        adj = {
-            "rule_id": rule["rule_id"],
-            "family": rule["family"],
-            "source": rule["source"],
-            "medication": med.get("generic_name") or med.get("raw_name"),
-            "matched_ingredient": med["matched_ingredient"],
-            "action": "review_label",
-            "max_recommended_dose": "See FDA label",
-            "how_to_adjust": payload.get("how_to_adjust"),
-            "guideline": payload.get("guideline"),
-            "reference_url": payload.get("reference_url"),
-            "sig": get_med_sig(med),
-            "severity": "moderate",
-        }
+        if topic == "renal":
+            action, severity, how, metric_value, metric_name = _resolve_renal_label_reference(
+                renal, payload,
+            )
+            adj = {
+                "rule_id": rule["rule_id"],
+                "family": rule["family"],
+                "source": rule["source"],
+                "medication": med.get("generic_name") or med.get("raw_name"),
+                "matched_ingredient": med["matched_ingredient"],
+                "metric_used": metric_name.lower() if metric_value is not None else None,
+                "renal_value": metric_value,
+                "action": action,
+                "max_recommended_dose": "See FDA label",
+                "how_to_adjust": how,
+                "guideline": payload.get("guideline"),
+                "reference_url": payload.get("reference_url"),
+                "sig": get_med_sig(med),
+                "severity": severity,
+            }
+        else:
+            adj = {
+                "rule_id": rule["rule_id"],
+                "family": rule["family"],
+                "source": rule["source"],
+                "medication": med.get("generic_name") or med.get("raw_name"),
+                "matched_ingredient": med["matched_ingredient"],
+                "action": "review_label",
+                "max_recommended_dose": "See FDA label",
+                "how_to_adjust": payload.get("how_to_adjust"),
+                "guideline": payload.get("guideline"),
+                "reference_url": payload.get("reference_url"),
+                "sig": get_med_sig(med),
+                "severity": "moderate",
+            }
         adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
     return adjustments
 
@@ -494,6 +605,70 @@ def _rule_matches_regimen(rule: dict, med_ingredients: set[str]) -> bool:
     )
 
 
+def _med_for_ingredient(medications: list[dict], ingredient: str) -> dict | None:
+    norm = _normalize(ingredient)
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        if _normalize(med.get("generic_name")) == norm:
+            return med
+        for item in _get_ingredients(med):
+            if norm in item or item in norm:
+                return med
+    return None
+
+
+def _reconcile_renal_severe_impairment_actions(
+    adjustments: list[dict],
+    medications: list[dict],
+    patient: dict,
+    documents: dict,
+) -> None:
+    """Align renal dose actions with FDA label contraindications when eGFR < 30."""
+    egfr = (patient.get("labs") or {}).get("egfr")
+    if egfr is None or egfr >= 30:
+        return
+
+    from backend.reference_db import load_contraindication_critical_catalog
+    from backend.services.safety.allergies import _get_label_sections_for_med
+    from backend.services.safety.contraindications import (
+        _active_patient_triggers,
+        _scan_label_contraindications,
+    )
+
+    catalog = load_contraindication_critical_catalog()
+    active = _active_patient_triggers(patient, catalog)
+    if "severe_renal_impairment" not in active:
+        return
+
+    for adj in adjustments:
+        if adj.get("family") not in {"renal", "dialysis"}:
+            continue
+        if adj.get("action") in {"contraindicated", "avoid"}:
+            continue
+        ingredient = adj.get("matched_ingredient") or adj.get("medication") or ""
+        med = _med_for_ingredient(medications, ingredient)
+        if not med:
+            continue
+        sections = _get_label_sections_for_med(med, documents)
+        if not sections or sections.get("error"):
+            continue
+        hits = _scan_label_contraindications(
+            med, sections, {"severe_renal_impairment"}, catalog,
+        )
+        if not hits:
+            continue
+        adj["action"] = "contraindicated"
+        adj["severity"] = "high"
+        adj["how_to_adjust"] = (
+            f"Avoid use unless benefits clearly outweigh risks in severe renal "
+            f"impairment (eGFR {egfr:g}; eGFR below 30)."
+        )
+        recommendation = hits[0].get("recommendation")
+        if recommendation and len(recommendation) >= 20:
+            adj["how_to_adjust"] = recommendation
+
+
 def _candidate_rules(rules: list[dict], medications: list[dict]) -> list[dict]:
     med_ingredients = _regimen_ingredients(medications)
     if not med_ingredients:
@@ -526,6 +701,10 @@ def evaluate_label_dose_rules(
         if not evaluator:
             continue
         all_adjustments.extend(evaluator(rule, medications, patient, documents))
+
+    _reconcile_renal_severe_impairment_actions(
+        all_adjustments, medications, patient, documents,
+    )
 
     by_family: dict[str, list] = {}
     for adj in all_adjustments:

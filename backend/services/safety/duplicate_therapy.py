@@ -3,6 +3,8 @@ Duplicate Therapy Detection
 Flags separate prescriptions that share the same active ingredient.
 """
 
+from __future__ import annotations
+
 from itertools import combinations
 
 

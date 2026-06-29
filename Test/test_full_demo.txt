@@ -1,0 +1,107 @@
+OPENRX FULL CLINICAL DEMO — Comprehensive pipeline test
+
+Patient: Eleanor Martinez
+DOB: 05/14/1949
+Age: 76
+Sex: female
+Weight: 154 lbs
+
+Vitals
+Blood pressure: 142/88 (on antihypertensive therapy)
+Total cholesterol: 218
+HDL: 42
+Smoking: former smoker
+
+Labs
+Creatinine: 1.8
+eGFR: 42
+Potassium: 5.4
+Calcium: 9.2
+Albumin: 3.4
+Magnesium: 1.6
+INR: 3.2
+Digoxin level: 1.4
+
+Pharmacogenomics
+CYP2C19 poor metabolizer
+
+Medical History
+- Atrial fibrillation (persistent)
+- Heart failure with reduced ejection fraction (LVEF 35%)
+- Type 2 diabetes mellitus
+- Hypertension
+- Chronic kidney disease stage 3
+- Prior ischemic stroke (2019)
+- Hyperlipidemia
+- Gastroesophageal reflux disease (GERD)
+- Urinary tract infection (active)
+
+Current Medications
+
+1. Warfarin 5 mg tablet
+   Take 1 tablet by mouth daily
+
+2. Clopidogrel 75 mg tablet
+   Take 1 tablet by mouth daily
+
+3. Aspirin 81 mg tablet
+   Take 1 tablet by mouth daily
+
+4. Ibuprofen 400 mg tablet
+   Take 1 tablet by mouth every 8 hours as needed for pain
+
+5. Lisinopril 20 mg tablet
+   Take 1 tablet by mouth daily
+
+6. Hydrochlorothiazide 25 mg tablet
+   Take 1 tablet by mouth daily
+
+7. Metformin 1000 mg tablet
+   Take 1 tablet by mouth twice daily
+
+8. Diphenhydramine 25 mg capsule
+   Take 1 capsule by mouth at bedtime as needed for sleep
+
+9. Carvedilol 6.25 mg tablet
+   Take 1 tablet by mouth twice daily
+
+10. Spironolactone 25 mg tablet
+    Take 1 tablet by mouth daily
+
+11. Simvastatin 40 mg tablet
+    Take 1 tablet by mouth at bedtime
+
+12. Amiodarone 200 mg tablet
+    Take 1 tablet by mouth daily
+
+13. Digoxin 0.125 mg tablet
+    Take 1 tablet by mouth daily
+
+14. Omeprazole 20 mg capsule
+    Take 1 capsule by mouth daily
+
+15. Cephalexin 500 mg capsule
+    Take 1 capsule by mouth three times daily for infection
+
+16. Sulfamethoxazole 800 mg / Trimethoprim 160 mg tablet
+    Take 1 tablet by mouth twice daily for UTI
+
+Allergies
+- Penicillin (anaphylaxis)
+- Sulfonamide (rash)
+
+Insurance
+Insurance company: Pennsylvania Medicaid
+Plan type: Medicaid
+Insurance state: PA
+
+Pharmacy
+Community Care Pharmacy
+
+Last Updated
+06/27/2026
+
+Demo coverage: warfarin bleeding stack (aspirin, clopidogrel, ibuprofen); amiodarone interactions;
+penicillin allergy vs cephalexin; sulfonamide allergy vs TMP-SMX (conflict) and thiazide (caution);
+renal/electrolyte/INR/geriatric dosing; CYP2C19 clopidogrel PGx; CHA2DS2-VASc and HAS-BLED scores.
+See Test/test_contraindication_demo.txt for curated contraindication catalog coverage.

@@ -5,6 +5,8 @@ Agent-specific renal/dose limits (e.g. metformin eGFR bands) are evaluated via
 DailyMed SPL parsing in the label dose engine, not static thresholds here.
 """
 
+from __future__ import annotations
+
 from backend.services.safety.allergies import _get_ingredients, _normalize
 from backend.services.normalization.matcher import find_meds_by_rxclass, regimen_has_all_rxclass_groups
 from backend.services.normalization.matcher import find_meds_by_rxclass, regimen_has_rxclass

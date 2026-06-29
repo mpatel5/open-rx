@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import os
 from datetime import datetime, timezone
@@ -12,6 +14,11 @@ CACHE_DB_PATHS: dict[str, str] = {
     "rxnorm": resolve_db_path("OPENRX_RXNORM_CACHE_DB", "openrx_rxnorm_cache.db"),
     "DailyMed": resolve_db_path("OPENRX_DAILYMED_CACHE_DB", "openrx_dailymed_cache.db"),
     "openFDA": resolve_db_path("OPENRX_OPENFDA_CACHE_DB", "openrx_openfda_cache.db"),
+    "LactMed": resolve_db_path("OPENRX_LACTMED_CACHE_DB", "openrx_lactmed_cache.db"),
+    "MotherToBaby": resolve_db_path(
+        "OPENRX_MOTHERTOBABY_CACHE_DB",
+        "openrx_mothertobaby_cache.db",
+    ),
 }
 
 # Per-source TTL defaults (seconds). Override with OPENRX_TTL_<SOURCE>_HOURS env vars.
@@ -19,6 +26,8 @@ SOURCE_TTL_HOURS = {
     "rxnorm": 60 * 24,      # 60 days — drug IDs and graph change slowly
     "DailyMed": 14 * 24,    # 14 days — SPL labels update periodically
     "openFDA": 14 * 24,     # 14 days — label sections
+    "LactMed": 30 * 24,     # 30 days — LactMed monographs update periodically
+    "MotherToBaby": 30 * 24,  # 30 days — MotherToBaby fact sheets update periodically
     "costplus": 12,         # 12 hours — used by costplus_loader (openrx_costplus.db)
 }
 DEFAULT_TTL_HOURS = 7 * 24
