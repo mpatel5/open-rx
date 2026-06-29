@@ -107,6 +107,7 @@ def emit_finding(
     display_name: str | None = None,
     match_type: str | None = None,
     reference_url: str | None = None,
+    headline: str | None = None,
     legacy_finding_type: str | None = None,
     therapeutic_alternatives: list[dict] | None = None,
     extra: dict[str, Any] | None = None,
@@ -127,6 +128,7 @@ def emit_finding(
         display_name=display_name,
         match_type=match_type,
         reference_url=reference_url,
+        headline=headline,
         legacy_finding_type=legacy_finding_type,
         therapeutic_alternatives=therapeutic_alternatives or [],
         extra=extra or {},
@@ -201,6 +203,44 @@ def finding_to_legacy_dict(
         payload["how_to_adjust"] = finding.extra["how_to_adjust"]
     if finding.extra.get("source_family"):
         payload["source_family"] = finding.extra["source_family"]
+    if finding.extra.get("trigger_display"):
+        payload["trigger_display"] = finding.extra["trigger_display"]
+    if finding.extra.get("allergy"):
+        payload["allergy"] = finding.extra["allergy"]
+    if finding.extra.get("pair_label"):
+        payload["pair_label"] = finding.extra["pair_label"]
+    if finding.extra.get("clinical_significance"):
+        payload["clinical_significance"] = finding.extra["clinical_significance"]
+    if finding.extra.get("summary"):
+        payload["summary"] = finding.extra["summary"]
+    if finding.extra.get("risk"):
+        payload["risk"] = finding.extra["risk"]
+    if finding.extra.get("drug1"):
+        payload["drug1"] = finding.extra["drug1"]
+    if finding.extra.get("drug2"):
+        payload["drug2"] = finding.extra["drug2"]
+    if finding.extra.get("drug1_aliases"):
+        payload["drug1_aliases"] = finding.extra["drug1_aliases"]
+    if finding.extra.get("drug2_aliases"):
+        payload["drug2_aliases"] = finding.extra["drug2_aliases"]
+    if finding.extra.get("ingredients"):
+        payload["ingredients"] = finding.extra["ingredients"]
+    if finding.extra.get("recommendation_steps"):
+        payload["recommendation_steps"] = finding.extra["recommendation_steps"]
+    if finding.extra.get("evidence_summary"):
+        payload["evidence_summary"] = finding.extra["evidence_summary"]
+    if finding.extra.get("metric_used"):
+        payload["metric_used"] = finding.extra["metric_used"]
+    if finding.extra.get("renal_value") is not None:
+        payload["renal_value"] = finding.extra["renal_value"]
+    if finding.extra.get("dialysis_type"):
+        payload["dialysis_type"] = finding.extra["dialysis_type"]
+    if finding.extra.get("matched_ingredient"):
+        payload["matched_ingredient"] = finding.extra["matched_ingredient"]
+    if finding.extra.get("sulfonamide_group"):
+        payload["sulfonamide_group"] = finding.extra["sulfonamide_group"]
+    if finding.extra.get("resolved_allergen_terms"):
+        payload["resolved_allergen_terms"] = finding.extra["resolved_allergen_terms"]
     if legacy_fields:
         payload.update(legacy_fields)
 
@@ -314,4 +354,176 @@ def emit_hepatic_adjustment(
     legacy["evidence_metadata"] = build_evidence_metadata(legacy)
     if source_family:
         legacy["source_family"] = source_family
+    return legacy
+
+
+def emit_renal_adjustment(
+    adjustment: dict,
+    *,
+    source_family: str | None = None,
+) -> dict[str, Any]:
+    """Validate a renal dose adjustment at emit time and return the legacy adjustment dict."""
+    reference_url = adjustment.get("reference_url") or DEFAULT_REFERENCE_URL
+    source = adjustment.get("source") or adjustment.get("guideline") or "FDA renal dosing"
+    citation = adjustment.get("how_to_adjust") or adjustment.get("recommendation") or adjustment.get("action")
+    renal_value = adjustment.get("renal_value")
+    metric = adjustment.get("metric_used") or "egfr"
+    if renal_value is not None:
+        rationale = f"{metric} {renal_value:g}"
+    elif adjustment.get("dialysis_type"):
+        rationale = f"dialysis ({adjustment['dialysis_type']})"
+    else:
+        rationale = "renal impairment"
+    evidence = [
+        Evidence(
+            source=source,
+            source_type="label" if adjustment.get("reference_url") else "consensus",
+            reference_url=reference_url,
+            citation=citation,
+            evidence_excerpt=adjustment.get("label_excerpt"),
+            confidence="high" if adjustment.get("reference_url") else "moderate",
+        )
+    ]
+    action = (adjustment.get("action") or "").lower()
+    legacy_type = (
+        "renal_impairment"
+        if action in {"contraindicated", "avoid", "avoid_or_tdm"}
+        else "renal_dose_adjustment"
+    )
+    finding = emit_finding(
+        category="renal_dose",
+        severity=adjustment.get("severity", "moderate"),
+        recommendation=citation or "",
+        rationale=rationale,
+        evidence=evidence,
+        confidence="high" if adjustment.get("reference_url") else "moderate",
+        medication=adjustment.get("medication") or adjustment.get("matched_ingredient"),
+        display_name=adjustment.get("raw_name") or adjustment.get("medication"),
+        rule_id=adjustment.get("rule_id"),
+        engine="renal_dosing",
+        match_type=source_family or adjustment.get("source_family") or "renal_dose",
+        reference_url=reference_url,
+        legacy_finding_type=legacy_type,
+        extra={
+            "family": adjustment.get("family"),
+            "how_to_adjust": adjustment.get("how_to_adjust"),
+            "source_family": source_family or adjustment.get("source_family"),
+            "action": adjustment.get("action"),
+            "metric_used": adjustment.get("metric_used"),
+            "renal_value": adjustment.get("renal_value"),
+            "dialysis_type": adjustment.get("dialysis_type"),
+            "matched_ingredient": adjustment.get("matched_ingredient"),
+        },
+    )
+    legacy = finding_to_legacy_dict(finding, legacy_fields=dict(adjustment))
+    legacy.update({key: value for key, value in adjustment.items() if key not in {"evidence_metadata"}})
+    legacy["evidence"] = finding.evidence_dicts()
+    legacy["evidence_metadata"] = build_evidence_metadata(legacy)
+    if source_family:
+        legacy["source_family"] = source_family
+    return legacy
+
+
+def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any]:
+    """Validate an allergy conflict/caution at emit time."""
+    reference_url = entry.get("reference_url") or DEFAULT_REFERENCE_URL
+    recommendation = entry.get("recommendation") or ""
+    label_excerpt = entry.get("label_excerpt") or entry.get("evidence")
+    source = entry.get("source") or "Allergy screen"
+    match_type = entry.get("match_type") or ("allergy_caution" if caution else "allergy_conflict")
+    source_type = "curated" if "catalog" in source.lower() else "label"
+    if match_type == "openfda_label":
+        source_type = "label"
+    finding = emit_finding(
+        category="allergy",
+        severity=entry.get("severity") or ("moderate" if caution else "high"),
+        recommendation=recommendation,
+        rationale=entry.get("allergy") or "Documented allergy",
+        evidence=[
+            Evidence(
+                source=source,
+                source_type=source_type,
+                reference_url=reference_url,
+                citation=recommendation,
+                evidence_excerpt=label_excerpt,
+                confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
+            )
+        ],
+        confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
+        medication=entry.get("medication"),
+        display_name=entry.get("raw_name") or entry.get("medication"),
+        rule_id=entry.get("rule_id"),
+        engine="allergies",
+        match_type=match_type,
+        reference_url=reference_url,
+        legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
+        extra={
+            "allergy": entry.get("allergy"),
+            "matched_value": entry.get("matched_value"),
+            "sulfonamide_group": entry.get("sulfonamide_group"),
+            "resolved_allergen_terms": entry.get("resolved_allergen_terms"),
+            "section": entry.get("section"),
+            "label_excerpt": label_excerpt,
+            "allergy_caution": caution,
+        },
+    )
+    legacy = finding_to_legacy_dict(finding, legacy_fields=dict(entry))
+    legacy.update({key: value for key, value in entry.items() if key not in {"evidence_metadata"}})
+    legacy["evidence"] = finding.evidence_dicts()
+    legacy["evidence_metadata"] = build_evidence_metadata(legacy)
+    return legacy
+
+
+def emit_interaction_finding(
+    interaction: dict,
+    *,
+    pair_matches: list[dict] | None = None,
+) -> dict[str, Any]:
+    """Validate an interaction pair finding at emit time."""
+    pair_matches = pair_matches or []
+    reference_url = interaction.get("reference_url") or DEFAULT_REFERENCE_URL
+    recommendation = interaction.get("recommendation") or interaction.get("summary") or "Review the interaction."
+    top_match = pair_matches[0] if pair_matches else {}
+    excerpt = top_match.get("full_evidence") or top_match.get("evidence_summary")
+    summary = interaction.get("evidence_summary") or top_match.get("evidence_summary")
+    finding = emit_finding(
+        category="interaction",
+        severity=interaction.get("severity", "moderate"),
+        recommendation=recommendation,
+        rationale=interaction.get("clinical_significance") or interaction.get("summary") or recommendation,
+        evidence=[
+            Evidence(
+                source=interaction.get("source") or "openFDA drug label API",
+                source_type="label",
+                reference_url=reference_url,
+                citation=summary or recommendation,
+                evidence_excerpt=excerpt,
+                confidence="high" if interaction.get("severity") == "high" else "moderate",
+            )
+        ],
+        confidence="high" if interaction.get("severity") == "high" else "moderate",
+        medication=interaction.get("drug1"),
+        medications=[interaction.get("drug1"), interaction.get("drug2")],
+        engine="interactions",
+        match_type="interaction",
+        reference_url=reference_url,
+        headline=interaction.get("pair_label") or "Interaction",
+        extra={
+            "pair_label": interaction.get("pair_label"),
+            "clinical_significance": interaction.get("clinical_significance"),
+            "summary": interaction.get("summary"),
+            "risk": interaction.get("risk"),
+            "drug1": interaction.get("drug1"),
+            "drug2": interaction.get("drug2"),
+            "drug1_aliases": interaction.get("drug1_aliases"),
+            "drug2_aliases": interaction.get("drug2_aliases"),
+            "ingredients": interaction.get("ingredients"),
+            "recommendation_steps": interaction.get("recommendation_steps"),
+            "evidence_summary": summary,
+        },
+    )
+    legacy = finding_to_legacy_dict(finding, legacy_fields=dict(interaction))
+    legacy.update({key: value for key, value in interaction.items() if key not in {"evidence_metadata"}})
+    legacy["evidence"] = finding.evidence_dicts()
+    legacy["evidence_metadata"] = build_evidence_metadata(legacy)
     return legacy

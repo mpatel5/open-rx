@@ -20,6 +20,7 @@ import re
 from collections import defaultdict
 
 from backend.pipeline.cache import get_openfda_label_sections
+from backend.services.findings.emitter import emit_interaction_finding
 from backend.services.reports.clinical_text import truncate_excerpt
 
 ACE_INGREDIENTS = {
@@ -822,7 +823,7 @@ def check_interactions(medications: list[dict]) -> dict:
             pair_matches,
             clinical["clinical_significance"],
         )
-        interactions.append({
+        interactions.append(emit_interaction_finding({
             "drug1": med_a["raw_name"],
             "drug1_aliases": med_a["aliases"],
             "drug2": med_b["raw_name"],
@@ -838,7 +839,7 @@ def check_interactions(medications: list[dict]) -> dict:
             "source": "openFDA drug label API",
             "recommendation_steps": recommendation_steps,
             "recommendation": "\n".join(recommendation_steps),
-        })
+        }, pair_matches=pair_matches))
 
     return {
         "interaction_count": len(interactions),

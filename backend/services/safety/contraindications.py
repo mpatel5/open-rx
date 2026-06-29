@@ -25,6 +25,13 @@ from __future__ import annotations
 
 import re
 
+from backend.models.finding import DEFAULT_REFERENCE_URL
+from backend.services.findings.emitter import (
+    emit_catalog_rule_finding,
+    emit_finding,
+    evidence_from_label,
+    finding_to_legacy_dict,
+)
 from backend.services.reports.clinical_text import truncate_excerpt
 from backend.reference_db import load_contraindication_critical_catalog
 from backend.services.safety.allergies import (
@@ -277,6 +284,79 @@ def _merge_contraindication_findings(
     return merged_findings
 
 
+def _contraindication_category(trigger_id: str) -> str:
+    if trigger_id == "pregnancy" or trigger_id.startswith("pregnancy"):
+        return "pregnancy"
+    return "contraindication"
+
+
+def _emit_curated_contraindication(
+    med: dict,
+    rule: dict,
+    catalog: dict,
+    trigger_id: str,
+    matched_value: str,
+) -> dict:
+    drug_name = med.get("generic_name") or med.get("raw_name")
+    category = _contraindication_category(trigger_id)
+    recommendation = rule.get("recommendation") or _trigger_recommendation(catalog, trigger_id)
+    return emit_catalog_rule_finding(
+        category=category,
+        rule=rule,
+        catalog=catalog,
+        engine="contraindications",
+        match_type="curated_rule",
+        recommendation=recommendation,
+        rationale=_trigger_display(catalog, trigger_id),
+        medication=drug_name,
+        display_name=med.get("raw_name"),
+        legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
+        legacy_fields={
+            "raw_name": med.get("raw_name"),
+            "rxcui": med.get("rxcui"),
+            "matched_condition": trigger_id,
+            "matched_value": matched_value,
+            "source": "Critical contraindication catalog",
+            "trigger_display": _trigger_display(catalog, trigger_id),
+        },
+        extra={"matched_condition": trigger_id, "matched_value": matched_value},
+    )
+
+
+def _emit_label_contraindication(entry: dict, catalog: dict) -> dict:
+    trigger_id = entry.get("matched_condition") or "contraindication"
+    category = _contraindication_category(trigger_id)
+    reference_url = entry.get("reference_url") or DEFAULT_REFERENCE_URL
+    recommendation = entry.get("recommendation") or ""
+    label_excerpt = entry.get("label_excerpt")
+    finding = emit_finding(
+        category=category,
+        severity=entry.get("severity", "high"),
+        recommendation=recommendation,
+        rationale=_trigger_display(catalog, trigger_id),
+        evidence=evidence_from_label(
+            source=entry.get("source") or "FDA DailyMed SPL",
+            reference_url=reference_url,
+            citation=recommendation,
+            evidence_excerpt=label_excerpt,
+        ),
+        confidence="high",
+        medication=entry.get("medication"),
+        display_name=entry.get("raw_name"),
+        engine="contraindications",
+        match_type=entry.get("match_type") or "label_contraindication",
+        reference_url=reference_url,
+        legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
+        extra={
+            "matched_condition": trigger_id,
+            "section": entry.get("section"),
+            "label_excerpt": label_excerpt,
+            "trigger_display": _trigger_display(catalog, trigger_id),
+        },
+    )
+    return finding_to_legacy_dict(finding, legacy_fields=dict(entry))
+
+
 def _append_finding(
     findings: list[dict],
     seen: set[tuple],
@@ -348,7 +428,7 @@ def _scan_label_contraindications(
                 for trigger_id in active_triggers:
                     if not _sentence_matches_trigger(sentence, trigger_id, catalog):
                         continue
-                    findings.append({
+                    findings.append(_emit_label_contraindication({
                         "medication": drug_name,
                         "raw_name": med.get("raw_name"),
                         "rxcui": med.get("rxcui"),
@@ -362,7 +442,7 @@ def _scan_label_contraindications(
                             catalog, trigger_id, sentence,
                         ),
                         "match_type": "label_contraindication",
-                    })
+                    }, catalog))
     return findings
 
 
@@ -371,6 +451,7 @@ def _scan_allergy_contraindications(
     sections: dict,
     allergies: list[str],
     medications: list[dict],
+    catalog: dict,
 ) -> list[dict]:
     if not allergies or not sections or sections.get("error"):
         return []
@@ -398,7 +479,7 @@ def _scan_allergy_contraindications(
                         continue
                     if not any(term in lower for term in terms):
                         continue
-                    findings.append({
+                    findings.append(_emit_label_contraindication({
                         "medication": drug_name,
                         "raw_name": med.get("raw_name"),
                         "rxcui": med.get("rxcui"),
@@ -413,7 +494,7 @@ def _scan_allergy_contraindications(
                             f"'{profile['original']}' hypersensitivity."
                         ),
                         "match_type": "label_hypersensitivity",
-                    })
+                    }, catalog))
                     break
     return findings
 
@@ -436,19 +517,7 @@ def _evaluate_curated_rules(
         matched_value = _med_matches_curated_rule(med, rule)
         if not matched_value:
             continue
-        findings.append({
-            "medication": drug_name,
-            "raw_name": med.get("raw_name"),
-            "rxcui": med.get("rxcui"),
-            "matched_condition": trigger_id,
-            "severity": rule.get("severity", "high"),
-            "source": "Critical contraindication catalog",
-            "rule_id": rule.get("rule_id"),
-            "matched_value": matched_value,
-            "recommendation": rule.get("recommendation")
-            or _trigger_recommendation(catalog, trigger_id),
-            "match_type": "curated_rule",
-        })
+        findings.append(_emit_curated_contraindication(med, rule, catalog, trigger_id, matched_value))
     return findings
 
 
@@ -518,6 +587,7 @@ def check_contraindications(
             label_sections,
             allergies,
             medications,
+            catalog,
         ):
             _append_finding(findings, seen, entry)
 

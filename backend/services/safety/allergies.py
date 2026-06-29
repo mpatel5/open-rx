@@ -23,6 +23,7 @@ import re
 
 from backend.services.normalization.rxnorm import lookup_drug_name
 from backend.pipeline.cache import get_label_sections, get_openfda_label_sections
+from backend.services.findings.emitter import emit_allergy_finding
 from backend.reference_db import (
     SULFONAMIDE_GROUP_ANTIMICROBIAL,
     SULFONAMIDE_GROUP_NON_ANTIMICROBIAL,
@@ -539,6 +540,10 @@ def _scan_openfda(profile: dict, sections: dict, med: dict, ingredient: str) -> 
                     "severity": "high",
                     "confidence": "high",
                     "source": "openFDA drug label",
+                    "reference_url": (
+                        f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="
+                        f"{ingredient.replace(' ', '+')}"
+                    ),
                     "recommendation": (
                         f"FDA label {section_name} for {drug_name} mentions "
                         f"'{profile['original']}' in a hypersensitivity context."
@@ -547,7 +552,7 @@ def _scan_openfda(profile: dict, sections: dict, med: dict, ingredient: str) -> 
     return None
 
 
-def _append_conflict(conflicts: list[dict], seen: set, conflict: dict) -> None:
+def _append_conflict(conflicts: list[dict], seen: set, conflict: dict, *, caution: bool = False) -> None:
     key = (
         conflict.get("allergy", "").lower(),
         conflict.get("rxcui"),
@@ -558,7 +563,7 @@ def _append_conflict(conflicts: list[dict], seen: set, conflict: dict) -> None:
     if key in seen:
         return
     seen.add(key)
-    conflicts.append(conflict)
+    conflicts.append(emit_allergy_finding(conflict, caution=caution))
 
 
 def check_allergy_conflicts(
@@ -625,7 +630,7 @@ def check_allergy_conflicts(
                     "recommendation": _sulfonamide_recommendation(profile, drug_name, sulfa_hit),
                 }
                 if sulfa_hit["confidence"] == "cautionary":
-                    _append_conflict(cautions, seen_cautions, entry)
+                    _append_conflict(cautions, seen_cautions, entry, caution=True)
                 else:
                     _append_conflict(conflicts, seen, entry)
                 continue

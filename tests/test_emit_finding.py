@@ -3,16 +3,30 @@
 import pytest
 
 from backend.models.finding import Evidence
-from backend.services.findings.adapters import adapt_deprescribing_report
+from backend.services.findings.adapters import (
+    adapt_allergy_report,
+    adapt_contraindication_report,
+    adapt_deprescribing_report,
+    adapt_interaction_report,
+    adapt_renal_dose_report,
+    collect_pipeline_findings,
+)
 from backend.services.findings.emitter import (
+    emit_allergy_finding,
     emit_catalog_rule_finding,
     emit_finding,
-    evidence_from_rule,
+    emit_interaction_finding,
+    emit_renal_adjustment,
     finding_to_legacy_dict,
 )
+from backend.services.findings.ranking import rank_findings
 from backend.services.findings.validation import validate_finding
-from backend.services.reports.evidence_metadata import EvidenceValidationError
-from backend.reference_db import load_deprescribing_rules_catalog
+from backend.services.reports.evidence_metadata import EvidenceValidationError, validate_findings_catalog
+from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
+from backend.reference_db import (
+    load_contraindication_critical_catalog,
+    load_deprescribing_rules_catalog,
+)
 
 
 def _valid_evidence(**overrides) -> Evidence:
@@ -150,3 +164,113 @@ def test_finding_to_legacy_dict_preserves_evidence_metadata():
     legacy = finding_to_legacy_dict(finding, legacy_fields={"rule_type": "guideline_gap"})
     assert legacy["evidence_metadata"]["reference_url"].startswith("http")
     assert legacy["evidence"]
+
+
+def test_contraindication_catalog_rule_emits():
+    catalog = load_contraindication_critical_catalog()
+    rule = next(item for item in catalog["rules"] if item["rule_id"] == "ace_inhibitor_pregnancy")
+    legacy = emit_catalog_rule_finding(
+        category="pregnancy",
+        rule=rule,
+        catalog=catalog,
+        engine="contraindications",
+        match_type="curated_rule",
+        recommendation=rule["recommendation"],
+        rationale="Pregnancy",
+        medication="lisinopril",
+        legacy_fields={"matched_condition": "pregnancy", "trigger_display": "Pregnancy"},
+        extra={"matched_condition": "pregnancy"},
+    )
+    findings = adapt_contraindication_report({"contraindications": [legacy]})
+    assert findings[0].category == "pregnancy"
+    assert not validate_finding(findings[0])
+
+
+def test_renal_adjustment_emits():
+    legacy = emit_renal_adjustment({
+        "rule_id": "metformin_egfr_band",
+        "medication": "metformin",
+        "metric_used": "egfr",
+        "renal_value": 28,
+        "action": "contraindicated",
+        "how_to_adjust": "Discontinue metformin when eGFR is below 30.",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+        "severity": "high",
+    }, source_family="label_renal")
+    renal = adapt_renal_dose_report({
+        "renal": {
+            "renal_function": {"egfr": 28},
+            "adjustments": [legacy],
+        },
+    })
+    assert renal[0].category == "renal_dose"
+    assert not validate_finding(renal[0])
+
+
+def test_allergy_conflict_emits():
+    legacy = emit_allergy_finding({
+        "allergy": "penicillin",
+        "medication": "amoxicillin",
+        "match_type": "ingredient",
+        "matched_value": "amoxicillin",
+        "severity": "high",
+        "confidence": "high",
+        "source": "RxNorm + FDA label",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-amox",
+        "recommendation": "Patient reports 'penicillin'. RxNorm ingredient match on 'amoxicillin'.",
+        "label_excerpt": "Contraindicated in patients with a history of hypersensitivity to penicillins.",
+    })
+    findings = adapt_allergy_report({"conflicts": [legacy], "cautions": []})
+    assert findings[0].category == "allergy"
+    assert not validate_finding(findings[0])
+
+
+def test_interaction_pair_emits():
+    legacy = emit_interaction_finding({
+        "drug1": "warfarin",
+        "drug2": "ibuprofen",
+        "severity": "high",
+        "pair_label": "Warfarin + ibuprofen",
+        "clinical_significance": "Increased bleeding risk.",
+        "summary": "Increased bleeding risk.",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin",
+        "source": "openFDA drug label API",
+        "recommendation": "Monitor INR closely.",
+        "evidence_summary": "Concurrent use may increase bleeding risk.",
+    }, pair_matches=[{
+        "full_evidence": "Concurrent use of warfarin and NSAIDs may increase bleeding risk.",
+        "evidence_summary": "Concurrent use may increase bleeding risk.",
+    }])
+    findings = adapt_interaction_report({"interactions": [legacy]})
+    assert findings[0].category == "interaction"
+    assert not validate_finding(findings[0])
+
+
+def test_pipeline_catalog_passes_after_emit_time_migration():
+    catalog = build_findings_catalog_from_findings(rank_findings(collect_pipeline_findings(
+        medication_safety_report={
+            "medications": [{
+                "medication": "metformin",
+                "display_name": "Metformin 1000 mg",
+                "findings": [{
+                    "finding_type": "renal_impairment",
+                    "severity": "high",
+                    "recommendation": "Stop metformin.",
+                    "clinical_reason": "eGFR 28",
+                    "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+                    "evidence": [{
+                        "source": "FDA label",
+                        "type": "renal_dose",
+                        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+                        "citation": "Contraindicated when eGFR below 30.",
+                    }],
+                }],
+            }],
+        },
+        dose_adjustment_report={"hepatic": {"adjustments": []}, "hepatic_override": {"adjustments": []}},
+        lactation_report={"findings": []},
+        pregnancy_report={"findings": []},
+        deprescribing_report={"findings": []},
+        guideline_report={"findings": []},
+    )))
+    validate_findings_catalog(catalog)
