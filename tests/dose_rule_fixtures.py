@@ -111,6 +111,12 @@ LABEL_SECTIONS: dict[str, dict[str, str]] = {
     "lisinopril": {
         "warnings": LABEL_EXCERPTS["lisinopril"].strip(),
     },
+    "lithium": {
+        "lactation": (
+            "[Lactation] Lithium is present in human milk and may cause infant toxicity. "
+            "Breastfeeding is not recommended in patients taking lithium."
+        ),
+    },
     "clopidogrel": {
         "warnings": (
             "[Warnings] CYP2C19 poor metabolizers have reduced active metabolite exposure and diminished "

@@ -1,0 +1,155 @@
+{
+  "catalog_version": 2,
+  "documentation": "CURATED — medication-list guideline optimization rules keyed by condition route. Fires gaps/opportunities; evidence links to structured guideline recommendations when available.",
+  "title": "Guideline optimizer rules",
+  "source_type": "static",
+  "evidence_defaults": {
+    "source": "Society clinical practice guidelines",
+    "reference_url": "https://www.heart.org/en/health-topics",
+    "citation": "Curated medication-list rules aligned to society guideline topics; verify against current society guidance.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "guideline"
+  },
+  "rules": [
+    {
+      "rule_id": "af_anticoagulation_gap",
+      "route_id": "atrial_fibrillation",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "ACC/AHA 2023 Atrial Fibrillation",
+      "document_id": "acc_aha_af_2023",
+      "topic_id": "oral_anticoagulation",
+      "requires_calculator": {"cha2ds2_vasc_gte": 2},
+      "absent_rxclass_keywords": [
+        "vitamin k antagonist",
+        "direct factor xa inhibitor",
+        "direct thrombin inhibitor"
+      ],
+      "reason": "CHA₂DS₂-VASc supports stroke prevention, but no oral anticoagulant was identified on the medication list.",
+      "recommendation": "Confirm oral anticoagulation is prescribed unless contraindicated or bleeding risk clearly outweighs benefit.",
+      "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    },
+    {
+      "rule_id": "af_triple_antithrombotic",
+      "route_id": "atrial_fibrillation",
+      "rule_type": "guideline_optimization",
+      "severity": "high",
+      "guideline": "ACC/AHA 2023 Atrial Fibrillation",
+      "document_id": "acc_aha_af_2023",
+      "topic_id": "bleeding_risk",
+      "requires_all_rxclass_groups": [
+        ["vitamin k antagonist", "direct factor xa inhibitor", "direct thrombin inhibitor"],
+        ["antiplatelet", "platelet aggregation inhibitor"]
+      ],
+      "requires_multiple_antiplatelet": true,
+      "reason": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+      "recommendation": "Review need for dual antiplatelet therapy with anticoagulation; de-escalate to anticoagulant monotherapy or anticoagulant plus single antiplatelet when possible.",
+      "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    },
+    {
+      "rule_id": "af_anticoagulant_nsaid",
+      "route_id": "atrial_fibrillation",
+      "rule_type": "guideline_optimization",
+      "severity": "moderate",
+      "guideline": "ACC/AHA 2023 Atrial Fibrillation",
+      "document_id": "acc_aha_af_2023",
+      "topic_id": "bleeding_risk",
+      "requires_all_rxclass_groups": [
+        ["vitamin k antagonist", "direct factor xa inhibitor", "direct thrombin inhibitor"],
+        ["nonsteroidal anti-inflammatory"]
+      ],
+      "reason": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+      "recommendation": "Avoid chronic NSAID use with anticoagulation when possible; prefer non-pharmacologic or acetaminophen-based analgesia.",
+      "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    },
+    {
+      "rule_id": "hf_missing_sglt2i",
+      "route_id": "heart_failure",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "AHA/ACC/HFSA 2022 Heart Failure",
+      "document_id": "aha_acc_hfsa_hf_2022",
+      "topic_id": "hf_gdmt",
+      "absent_rxclass_keywords": ["sglt2 inhibitor", "sodium-glucose cotransporter 2"],
+      "absent_ingredients": ["empagliflozin", "dapagliflozin", "canagliflozin", "sotagliflozin"],
+      "reason": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+      "recommendation": "Consider adding an SGLT2 inhibitor with proven heart failure benefit if renal function and volume status allow.",
+      "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure"
+    },
+    {
+      "rule_id": "diabetes_ckd_sglt2i_gap",
+      "route_id": "diabetes_ckd",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "ADA/KDIGO Diabetes in CKD",
+      "document_id": "ada_kdigo_diabetes_ckd",
+      "topic_id": "sglt2_glp1_ckd",
+      "absent_rxclass_keywords": ["sglt2 inhibitor", "sodium-glucose cotransporter 2"],
+      "absent_ingredients": ["empagliflozin", "dapagliflozin", "canagliflozin", "sotagliflozin"],
+      "reason": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+      "recommendation": "Consider SGLT2 inhibitor for glycemic and kidney/cardiovascular benefit if not contraindicated.",
+      "reference_url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/prevention"
+    },
+    {
+      "rule_id": "diabetes_ascvd_glp1_or_sglt2_gap",
+      "route_id": "diabetes",
+      "rule_type": "guideline_gap",
+      "severity": "low",
+      "guideline": "ADA Standards of Care",
+      "document_id": "ada_diabetes",
+      "topic_id": "glycemic_ascvd",
+      "requires_condition_keywords": ["stroke", "coronary", "ascvd", "myocardial", "atherosclerotic", "mi", "cad"],
+      "absent_rxclass_keywords": [
+        "sglt2 inhibitor",
+        "glucagon-like peptide",
+        "glp-1"
+      ],
+      "reason": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+      "recommendation": "Review whether a GLP-1 receptor agonist or SGLT2 inhibitor should be part of the regimen.",
+      "reference_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/insulin-medicines-treatments"
+    },
+    {
+      "rule_id": "hypertension_monotherapy_gap",
+      "route_id": "hypertension",
+      "rule_type": "guideline_optimization",
+      "severity": "low",
+      "guideline": "ACC/AHA 2017 Hypertension",
+      "document_id": "acc_aha_hypertension_2017",
+      "topic_id": "bp_target_therapy",
+      "requires_vitals": {"systolic_bp_gte": 140},
+      "max_antihypertensive_agents": 1,
+      "reason": "Blood pressure appears above goal on a single antihypertensive agent.",
+      "recommendation": "Consider intensifying antihypertensive therapy or adding a complementary agent class per guideline targets.",
+      "reference_url": "https://www.nhlbi.nih.gov/health/high-blood-pressure/treatment"
+    },
+    {
+      "rule_id": "copd_maintenance_inhaler_gap",
+      "route_id": "copd",
+      "rule_type": "guideline_gap",
+      "severity": "low",
+      "guideline": "GOLD COPD",
+      "document_id": "gold_copd",
+      "topic_id": "copd_inhaler",
+      "absent_rxclass_keywords": [
+        "long-acting beta adrenergic",
+        "long-acting muscarinic",
+        "long acting beta",
+        "long acting muscarinic"
+      ],
+      "absent_ingredients": [
+        "tiotropium",
+        "umeclidinium",
+        "glycopyrrolate",
+        "aclidinium",
+        "salmeterol",
+        "formoterol",
+        "vilanterol",
+        "indacaterol",
+        "olodaterol"
+      ],
+      "reason": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
+      "recommendation": "Review COPD maintenance regimen and step up to LAMA and/or LABA based on symptoms and exacerbation history.",
+      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+    }
+  ]
+}

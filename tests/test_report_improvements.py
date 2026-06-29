@@ -851,7 +851,7 @@ def test_public_guideline_report_hides_catalog_stats():
     ascvd = public["risk_calculators"][0]
     assert ascvd["status"] == "cannot_calculate"
     assert "HDL cholesterol" in ascvd["missing_inputs"]
-    assert public["guideline_optimization"]["status"] == "not_enabled"
+    assert public["guideline_optimization"]["status"] == "no_findings"
 
 
 def test_interaction_pair_shown_once():
@@ -889,7 +889,7 @@ def test_tmp_smx_recommendation_is_clinician_friendly():
                 "raw_name": "Bactrim DS",
                 "matched_condition": "severe_renal_impairment",
                 "severity": "high",
-                "recommendation": "CONTRAINDICATIONS Sulfamethoxazole and trimethoprim is contraindicated...",
+                "recommendation": "Avoid TMP-SMX in severe renal impairment when eGFR is below 30.",
                 "evidence": [{"source": "FDA label", "type": "label_contraindication"}],
             }],
         },
@@ -897,7 +897,7 @@ def test_tmp_smx_recommendation_is_clinician_friendly():
     )
     finding = report["medications"][0]["findings"][0]
     assert "TMP-SMX" in finding["recommendation"]
-    assert "eGFR is 28" in finding["recommendation"]
+    assert "eGFR is below 30" in finding["recommendation"]
     assert "CONTRAINDICATIONS" not in finding["recommendation"]
 
 

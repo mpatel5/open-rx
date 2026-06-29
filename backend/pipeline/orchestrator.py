@@ -13,6 +13,7 @@ from __future__ import annotations
 from backend.services.reports.generator import build_clinical_report
 from backend.services.optimization.cost import build_cost_report
 from backend.services.optimization.costplus_loader import ensure_costplus_products
+from backend.services.dosing.patient_labs import enrich_patient_labs
 from backend.pipeline.workflow import process_input
 from backend.services.normalization.rxnorm import normalize_medications
 from backend.pipeline.cache import begin_request_evidence, reset_request_evidence
@@ -54,7 +55,7 @@ def run_pipeline(
     if not medications:
         raise NoMedicationsFound("No medications found in input")
 
-    patient = input_result.get("patient", {})
+    patient = enrich_patient_labs(input_result.get("patient", {}))
 
     result = normalize_medications(medications)
     result["patient"] = patient
@@ -90,6 +91,16 @@ def _attach_reports(result: dict, clinical_report: dict, cost_report: dict) -> N
     result["duplicate_therapy_report"] = clinical_report["duplicate_therapy_report"]
     result["allergy_report"] = clinical_report["allergy_report"]
     result["contraindication_report"] = clinical_report["contraindication_report"]
+    result["lactation_report"] = clinical_report.get("lactation_report") or {}
+    result["pregnancy_report"] = clinical_report.get("pregnancy_report") or clinical_report.get("pregnancy_dose_report") or {}
+    result["pregnancy_dose_report"] = clinical_report.get("pregnancy_dose_report") or result["pregnancy_report"]
+    result["lactation_safety_count"] = clinical_report.get("lactation_safety_count", 0)
+    result["pregnancy_safety_count"] = clinical_report.get("pregnancy_safety_count", 0)
+    result["hepatic_dose_count"] = clinical_report.get("hepatic_dose_count", 0)
+    result["deprescribing_finding_count"] = clinical_report.get("deprescribing_finding_count", 0)
+    result["guideline_optimizer_finding_count"] = clinical_report.get("guideline_optimizer_finding_count", 0)
+    result["deprescribing_report"] = clinical_report.get("deprescribing_report") or {}
+    result["findings_catalog"] = clinical_report.get("findings_catalog") or {}
     result["guideline_report"] = clinical_report["guideline_report"]
     result["safety_issue_report"] = clinical_report["safety_issue_report"]
     result["medication_safety_report"] = clinical_report["medication_safety_report"]
@@ -100,4 +111,5 @@ def _attach_reports(result: dict, clinical_report: dict, cost_report: dict) -> N
     result["pill_burden_report"] = clinical_report["pill_burden_report"]
     result["optimization_report"] = clinical_report["optimization_report"]
     result["executive_summary"] = clinical_report["executive_summary"]
+    result["lab_assessment"] = clinical_report["lab_assessment"]
     result["cost_report"] = cost_report

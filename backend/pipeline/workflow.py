@@ -167,6 +167,33 @@ def extract_patient_context(text: str) -> dict:
     elif re.search(r"\b(not pregnant|no pregnancy)\b", text, re.IGNORECASE):
         patient["pregnant"] = False
 
+    trimester_match = re.search(
+        r"\b(?:first|1st|second|2nd|third|3rd)\s+trimester\b",
+        text,
+        re.IGNORECASE,
+    )
+    if trimester_match:
+        token = trimester_match.group(1).lower()
+        if token in {"first", "1st"}:
+            patient["pregnancy_trimester"] = 1
+        elif token in {"second", "2nd"}:
+            patient["pregnancy_trimester"] = 2
+        else:
+            patient["pregnancy_trimester"] = 3
+    else:
+        trimester_num = re.search(r"\btrimester\s*(\d)\b", text, re.IGNORECASE)
+        if trimester_num:
+            patient["pregnancy_trimester"] = int(trimester_num.group(1))
+
+    if re.search(
+        r"\b(breastfeeding|breast feeding|lactating|nursing(?:\s+mother)?)\b",
+        text,
+        re.IGNORECASE,
+    ):
+        patient["breastfeeding"] = True
+    elif re.search(r"\b(not breastfeeding|formula fed|not nursing)\b", text, re.IGNORECASE):
+        patient["breastfeeding"] = False
+
     if re.search(r"\b(current smoker|tobacco use|smoking)\b", text, re.IGNORECASE):
         patient["smoking"] = True
     if re.search(r"\b(never smoker|non[- ]smoker|no tobacco)\b", text, re.IGNORECASE):
@@ -220,6 +247,26 @@ def extract_patient_context(text: str) -> dict:
     inr_match = re.search(r"\b(?:inr)\s*[:\-]?\s*(\d+(?:\.\d+)?)", text, re.IGNORECASE)
     if inr_match:
         labs["inr"] = float(inr_match.group(1))
+
+    ascites_match = re.search(
+        r"\bascites\s*(?:grade)?\s*[:\-]?\s*(none|absent|mild|moderate|severe|\d)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if ascites_match:
+        labs["ascites_grade"] = ascites_match.group(1).lower()
+    elif re.search(r"\bno ascites\b", text, re.IGNORECASE):
+        labs["ascites_grade"] = "none"
+
+    enceph_match = re.search(
+        r"\b(?:encephalopathy|he)\s*(?:grade)?\s*[:\-]?\s*(none|absent|grade\s*[1-4]|\d|mild|moderate|severe)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if enceph_match:
+        labs["encephalopathy_grade"] = enceph_match.group(1).lower()
+    elif re.search(r"\bno encephalopathy\b", text, re.IGNORECASE):
+        labs["encephalopathy_grade"] = "none"
 
     digoxin_level_match = re.search(
         r"\b(?:digoxin(?:\s*level)?|dig level)\s*[:\-]?\s*(\d+(?:\.\d+)?)",
@@ -348,6 +395,22 @@ def extract_patient_context(text: str) -> dict:
         if unit in {"lb", "lbs", "pound", "pounds"}:
             weight_val *= 0.453592
         vitals["weight_kg"] = round(weight_val, 1)
+
+    height_match = re.search(
+        r"\b(?:height|ht)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(cm|m|in|inches|\"|ft|'|\d+'\d+\")?\b",
+        text,
+        re.IGNORECASE,
+    )
+    if height_match:
+        height_val = float(height_match.group(1))
+        unit = (height_match.group(2) or "cm").lower()
+        if unit in {"m", "meter", "meters"}:
+            height_val *= 100
+        elif unit in {"in", "inch", "inches", '"'}:
+            height_val *= 2.54
+        elif unit in {"ft", "'"}:
+            height_val *= 30.48
+        vitals["height_cm"] = round(height_val, 1)
 
     tc_match = re.search(
         r"\b(?:total cholesterol|total chol|tc)\s*[:\-]?\s*(\d+(?:\.\d+)?)",

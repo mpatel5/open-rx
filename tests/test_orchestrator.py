@@ -50,6 +50,7 @@ def test_run_pipeline_merges_reports(
         "pill_burden_report": {},
         "optimization_report": {},
         "executive_summary": {"immediate_action_refs": []},
+        "lab_assessment": {"missing_labs": [], "documented_labs": []},
     }
 
     result = run_pipeline(
@@ -61,7 +62,7 @@ def test_run_pipeline_merges_reports(
         }
     )
 
-    assert result["patient"] == {"allergies": []}
+    assert result["patient"]["allergies"] == []
     assert result["input_metadata"]["extraction_method"] == "regex"
     assert result["cost_report"]["total_monthly"] == 10
     assert result["interaction_report"] == {"interactions": []}

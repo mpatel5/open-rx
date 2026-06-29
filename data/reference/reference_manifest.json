@@ -1,5 +1,5 @@
 {
-  "manifest_version": 8,
+  "manifest_version": 9,
   "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = future RAG/guideline retrieval. See backend/reference_db.py.",
   "db_path_env": "OPENRX_REFERENCES_DB",
   "default_db_path": "data/db/openrx_references.db",
@@ -20,6 +20,11 @@
     {
       "catalog_id": "contraindication_critical",
       "file": "contraindications/critical_contraindication_rules.json",
+      "source_type": "static"
+    },
+    {
+      "catalog_id": "clinical_dose_overrides",
+      "file": "catalogs/clinical_dose_overrides.json",
       "source_type": "static"
     }
   ]

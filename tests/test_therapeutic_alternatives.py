@@ -107,3 +107,38 @@ def test_alternatives_not_suggested_without_matching_context():
         patient={"pregnant": False},
     )
     assert alts == []
+
+
+def test_optimizer_af_triple_antithrombotic_suggests_deescalation():
+    from backend.services.optimization.therapeutic_alternatives import (
+        attach_therapeutic_alternatives_to_guideline_finding,
+    )
+
+    finding = {
+        "rule_id": "af_triple_antithrombotic",
+        "rule_type": "guideline_optimization",
+        "route_id": "atrial_fibrillation",
+        "reason": "Anticoagulant plus two antiplatelet agents increases bleeding risk.",
+        "matched_medications": ["Warfarin 5 mg", "Clopidogrel 75 mg", "Aspirin 81 mg"],
+    }
+    attach_therapeutic_alternatives_to_guideline_finding(
+        finding,
+        medications=_demo_meds(),
+        patient={"age": 76, "labs": {"egfr": 42}},
+    )
+    assert finding.get("therapeutic_alternatives")
+    assert any(
+        "monotherapy" in (alt.get("alternative") or "").lower()
+        or "anticoagulation alone" in (alt.get("suggestion") or "").lower()
+        for alt in finding["therapeutic_alternatives"]
+    )
+
+
+def _demo_meds():
+    return [{
+        "status": "found",
+        "generic_name": "ibuprofen",
+        "raw_name": "Ibuprofen 400 mg",
+        "related": {"IN": ["ibuprofen"]},
+        "related_concepts": ["Nonsteroidal Anti-inflammatory Drug"],
+    }]

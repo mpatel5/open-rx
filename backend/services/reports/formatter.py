@@ -26,6 +26,7 @@ PRIORITY_LABELS = {
 KEY_LAB_LABELS = (
     ("egfr", "eGFR"),
     ("creatinine", "creatinine"),
+    ("crcl", "CrCl"),
     ("potassium", "potassium"),
     ("inr", "INR"),
 )
@@ -51,24 +52,45 @@ def _format_patient_line(patient: dict) -> str | None:
     return ", ".join(parts)
 
 
-def build_patient_context(patient: dict | None) -> dict:
+def build_patient_context(
+    patient: dict | None,
+    lab_assessment: dict | None = None,
+) -> dict:
     patient = patient or {}
     labs = patient.get("labs") or {}
     lab_parts = []
+    seen: set[str] = set()
     for key, label in KEY_LAB_LABELS:
         value = labs.get(key)
         if value is not None:
             if isinstance(value, float) and value == int(value):
                 value = int(value)
-            lab_parts.append(f"{label} {value}")
+            display = f"{label} {value}"
+            lab_parts.append(display)
+            seen.add(key)
+
+    for item in (lab_assessment or {}).get("computed_labs") or []:
+        display = item.get("display")
+        lab_key = item.get("lab")
+        if display and lab_key not in seen:
+            lab_parts.append(display)
+            seen.add(lab_key)
 
     conditions = [item for item in (patient.get("conditions") or []) if item]
+    missing_labs = (lab_assessment or {}).get("missing_labs") or []
 
     return {
         "patient_line": _format_patient_line(patient),
         "pregnant": patient.get("pregnant"),
+        "breastfeeding": patient.get("breastfeeding"),
+        "pregnancy_trimester": patient.get("pregnancy_trimester"),
         "conditions": conditions,
         "labs": lab_parts,
+        "missing_labs": [
+            item.get("label") or item.get("lab")
+            for item in missing_labs
+            if item.get("label") or item.get("lab")
+        ],
     }
 
 
@@ -176,18 +198,35 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
         optimization_report=pipeline_result.get("optimization_report"),
         pill_burden_report=pipeline_result.get("pill_burden_report"),
         medications=pipeline_result.get("medications"),
+        duplicate_therapy_report=pipeline_result.get("duplicate_therapy_report"),
+        guideline_report=pipeline_result.get("guideline_report"),
+        lab_assessment=pipeline_result.get("lab_assessment"),
+        lactation_report=pipeline_result.get("lactation_report"),
+        pregnancy_report=pipeline_result.get("pregnancy_report") or pipeline_result.get("pregnancy_dose_report"),
+        deprescribing_report=pipeline_result.get("deprescribing_report"),
     )
-    patient_context = build_patient_context(pipeline_result.get("patient"))
+    patient_context = build_patient_context(
+        pipeline_result.get("patient"),
+        pipeline_result.get("lab_assessment"),
+    )
 
     return {
         "title": med_meta["title"],
         "executive_summary": executive_summary,
         "patient_context": patient_context,
+        "guideline_report": pipeline_result.get("guideline_report"),
         "findings_catalog": pipeline_result.get("findings_catalog") or {},
         "overall_severity": med_meta["overall_severity"],
         "medication_count": med_meta["medication_count"],
         "finding_count": med_meta["finding_count"],
         "medications": medications,
+        "lactation_report": pipeline_result.get("lactation_report"),
+        "pregnancy_report": pipeline_result.get("pregnancy_report") or pipeline_result.get("pregnancy_dose_report"),
+        "deprescribing_report": pipeline_result.get("deprescribing_report"),
+        "lactation_safety_count": pipeline_result.get("lactation_safety_count", 0),
+        "pregnancy_safety_count": pipeline_result.get("pregnancy_safety_count", 0),
+        "deprescribing_finding_count": pipeline_result.get("deprescribing_finding_count", 0),
+        "guideline_optimizer_finding_count": pipeline_result.get("guideline_optimizer_finding_count", 0),
     }
 
 
@@ -214,6 +253,28 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append(f"Overall Risk: {overall_risk}")
         lines.append("")
 
+    key_findings = exec_summary.get("key_findings") or []
+    if key_findings:
+        lines.append("Key Findings")
+        for item in key_findings:
+            lines.append(f"  • {item}")
+        lines.append("")
+
+    guideline_recs = (summary.get("guideline_report") or {}).get("guideline_recommendations") or {}
+    if not guideline_recs and exec_summary.get("guideline_recommendations"):
+        guideline_recs = exec_summary.get("guideline_recommendations") or {}
+    rec_items = guideline_recs.get("recommendations") or []
+    if rec_items:
+        lines.append("Guideline Recommendations")
+        for item in rec_items[:4]:
+            society = (item.get("guideline") or {}).get("society") or "Guideline"
+            topic = item.get("topic") or item.get("condition") or "Recommendation"
+            lines.append(f"  • {society} — {topic}")
+            recommendation = item.get("recommendation")
+            if recommendation:
+                lines.append(f"    {format_recommendation(recommendation)}")
+        lines.append("")
+
     action_refs = exec_summary.get("immediate_action_refs") or []
     legacy_actions = exec_summary.get("immediate_actions") or []
     if action_refs or legacy_actions:
@@ -230,8 +291,16 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append("")
 
     guideline = exec_summary.get("guideline_optimization") or {}
-    if guideline.get("status") == "not_enabled":
+    if guideline.get("status") == "no_findings":
+        lines.append("Guideline Optimization: No medication-list gaps identified")
+        lines.append("")
+    elif guideline.get("status") == "not_enabled":
         lines.append("Guideline Optimization: Not enabled in this build")
+        lines.append("")
+    elif guideline.get("finding_count"):
+        lines.append(
+            f"Guideline Optimization Findings: {guideline.get('finding_count', 0)}",
+        )
         lines.append("")
 
     counts = exec_summary.get("issue_counts") or {}
@@ -240,6 +309,11 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append(f"Contraindications: {counts.get('contraindications', 0)}")
         lines.append(f"Allergy Conflicts: {counts.get('allergy_conflicts', 0)}")
         lines.append(f"Dose Adjustments: {counts.get('dose_adjustments', 0)}")
+        lines.append(f"Lactation Safety Findings: {counts.get('lactation_safety', 0)}")
+        lines.append(f"Pregnancy Safety Findings: {counts.get('pregnancy_safety', 0)}")
+        lines.append(f"Hepatic Dose Adjustments: {counts.get('hepatic_dose', 0)}")
+        lines.append(f"Deprescribing Findings: {counts.get('deprescribing', 0)}")
+        lines.append(f"Guideline Optimization Findings: {counts.get('guideline_optimization', 0)}")
         lines.append("")
 
     pill_burden = exec_summary.get("pill_burden") or {}
@@ -250,6 +324,193 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
             lines.append(f"  Morning: {schedule.get('morning', 0)}")
             lines.append(f"  Afternoon: {schedule.get('afternoon', 0)}")
             lines.append(f"  Evening: {schedule.get('evening', 0)}")
+        lines.append("")
+
+    return lines
+
+
+def _format_reproductive_safety_block(summary: dict) -> list[str]:
+    lactation_report = summary.get("lactation_report") or {}
+    pregnancy_report = summary.get("pregnancy_report") or {}
+    lactation_findings = lactation_report.get("findings") or []
+    pregnancy_findings = pregnancy_report.get("findings") or []
+
+    if not lactation_findings and not pregnancy_findings:
+        return []
+
+    lines = [
+        "Pregnancy & Lactation Safety",
+        "===========================",
+        "",
+    ]
+
+    if lactation_findings:
+        lines.append(
+            f"Lactation findings ({lactation_report.get('lactation_safety_count', len(lactation_findings))})",
+        )
+        for finding in lactation_findings:
+            severity = PRIORITY_LABELS.get(finding.get("severity") or "moderate", "MODERATE")
+            med = finding.get("raw_name") or finding.get("medication") or "Medication"
+            lines.append(f"  [{severity}] {med}")
+            if finding.get("source"):
+                lines.append(f"    Source: {finding['source']}")
+            excerpt = finding.get("recommendation_excerpt") or finding.get("recommendation")
+            if excerpt:
+                lines.append(f"    {format_recommendation(excerpt)}")
+            for alt in finding.get("therapeutic_alternatives") or []:
+                lines.append(f"    Alternative: {alt.get('suggestion')}")
+            if finding.get("reference_url"):
+                lines.append(f"    Reference: {finding['reference_url']}")
+            lines.append("")
+
+    if pregnancy_findings:
+        trimester = pregnancy_report.get("pregnancy_trimester")
+        header = f"Pregnancy findings ({pregnancy_report.get('pregnancy_safety_count', len(pregnancy_findings))})"
+        if trimester:
+            header += f" — trimester {trimester}"
+        lines.append(header)
+        for finding in pregnancy_findings:
+            severity = PRIORITY_LABELS.get(finding.get("severity") or "moderate", "MODERATE")
+            med = finding.get("raw_name") or finding.get("medication") or "Medication"
+            lines.append(f"  [{severity}] {med}")
+            if finding.get("source"):
+                lines.append(f"    Source: {finding['source']}")
+            excerpt = finding.get("recommendation_excerpt") or finding.get("recommendation")
+            if excerpt:
+                lines.append(f"    {format_recommendation(excerpt)}")
+            for suggestion in finding.get("dose_suggestions") or []:
+                label = suggestion.get("label") or suggestion.get("action") or "Dose suggestion"
+                dose = suggestion.get("suggested_dose")
+                if dose:
+                    lines.append(f"    {label}: {dose}")
+                else:
+                    lines.append(f"    {label}")
+            for alt in finding.get("therapeutic_alternatives") or []:
+                lines.append(f"    Alternative: {alt.get('suggestion')}")
+            if finding.get("reference_url"):
+                lines.append(f"    Reference: {finding['reference_url']}")
+            lines.append("")
+
+    return lines
+
+
+def _format_hepatic_dose_block(summary: dict, pipeline_result: dict | None = None) -> list[str]:
+    dose_report = (pipeline_result or {}).get("dose_adjustment_report") or {}
+    hepatic = dose_report.get("hepatic") or {}
+    adjustments = hepatic.get("adjustments") or []
+    if not adjustments:
+        return []
+
+    lines = [
+        "Hepatic Dose Adjustments (Child-Pugh)",
+        "=====================================",
+        "",
+    ]
+    child_pugh = hepatic.get("child_pugh") or {}
+    if child_pugh.get("class"):
+        lines.append(
+            f"Child-Pugh score {child_pugh.get('score')} — class {child_pugh.get('class')}",
+        )
+        lines.append("")
+
+    for adjustment in adjustments:
+        severity = PRIORITY_LABELS.get(adjustment.get("severity") or "moderate", "MODERATE")
+        med = adjustment.get("raw_name") or adjustment.get("medication") or "Medication"
+        lines.append(f"  [{severity}] {med}")
+        if adjustment.get("child_pugh_class"):
+            lines.append(f"    Child-Pugh class: {adjustment['child_pugh_class']}")
+        excerpt = (
+            adjustment.get("recommendation_excerpt")
+            or adjustment.get("how_to_adjust")
+            or adjustment.get("recommendation")
+        )
+        if excerpt:
+            lines.append(f"    {format_recommendation(excerpt)}")
+        lines.append("")
+
+    note = hepatic.get("note")
+    if note:
+        lines.append(note)
+        lines.append("")
+
+    return lines
+
+
+def _format_deprescribing_block(summary: dict) -> list[str]:
+    deprescribing_report = summary.get("deprescribing_report") or {}
+    findings = deprescribing_report.get("findings") or []
+    if not findings:
+        return []
+
+    lines = [
+        "Deprescribing & Potentially Inappropriate Medications",
+        "====================================================",
+        "",
+    ]
+    count = deprescribing_report.get(
+        "deprescribing_finding_count",
+        summary.get("deprescribing_finding_count", len(findings)),
+    )
+    lines.append(f"Findings ({count})")
+    lines.append("")
+
+    for finding in findings:
+        severity = PRIORITY_LABELS.get(finding.get("severity") or "moderate", "MODERATE")
+        headline = finding.get("rule_id") or finding.get("action") or "Deprescribing review"
+        lines.append(f"  [{severity}] {headline}")
+        if finding.get("source"):
+            lines.append(f"    Source: {finding['source']}")
+        if finding.get("matched_medications"):
+            lines.append(f"    Medications: {', '.join(finding['matched_medications'][:5])}")
+        excerpt = finding.get("recommendation_excerpt") or finding.get("recommendation")
+        if excerpt:
+            lines.append(f"    {format_recommendation(excerpt)}")
+        if finding.get("reference_url"):
+            lines.append(f"    Reference: {finding['reference_url']}")
+        lines.append("")
+
+    note = deprescribing_report.get("coverage_note")
+    if note:
+        lines.append(note)
+        lines.append("")
+
+    return lines
+
+
+def _format_guideline_optimization_block(summary: dict) -> list[str]:
+    guideline_report = summary.get("guideline_report") or {}
+    findings = [
+        item for item in (guideline_report.get("findings") or [])
+        if item.get("rule_type") != "deprescribing"
+    ]
+    if not findings:
+        return []
+
+    lines = [
+        "Guideline Optimization Findings",
+        "===============================",
+        "",
+    ]
+    for finding in findings:
+        severity = PRIORITY_LABELS.get(finding.get("severity") or "moderate", "MODERATE")
+        headline = finding.get("guideline") or finding.get("rule_id") or "Guideline finding"
+        lines.append(f"  [{severity}] {headline}")
+        if finding.get("source"):
+            lines.append(f"    Source: {finding['source']}")
+        if finding.get("matched_medications"):
+            lines.append(f"    Medications: {', '.join(finding['matched_medications'][:5])}")
+        if finding.get("reason_excerpt") or finding.get("reason"):
+            lines.append(f"    Why: {finding.get('reason_excerpt') or finding.get('reason')}")
+        for rec_line in _format_recommendation_block(
+            finding.get("recommendation_excerpt") or finding.get("recommendation"),
+        ):
+            lines.append(f"    Recommendation: {rec_line}")
+        for alt in finding.get("therapeutic_alternatives") or []:
+            lines.append(f"    Alternative: {alt.get('suggestion')}")
+            if alt.get("caution"):
+                lines.append(f"      Note: {alt['caution']}")
+        if finding.get("reference_url"):
+            lines.append(f"    Reference: {finding['reference_url']}")
         lines.append("")
 
     return lines
@@ -267,14 +528,27 @@ def format_medication_safety_summary(pipeline_result: dict) -> str:
         lines.append("Pregnant: Yes")
     elif patient_context.get("pregnant") is False:
         lines.append("Pregnant: No")
+    if patient_context.get("breastfeeding") is True:
+        lines.append("Breastfeeding: Yes")
+    elif patient_context.get("breastfeeding") is False:
+        lines.append("Breastfeeding: No")
+    if patient_context.get("pregnancy_trimester"):
+        lines.append(f"Pregnancy trimester: {patient_context['pregnancy_trimester']}")
     if patient_context.get("conditions"):
         lines.append(f"Key conditions: {', '.join(patient_context['conditions'])}")
     if patient_context.get("labs"):
         lines.append(f"Key labs: {', '.join(patient_context['labs'])}")
+    missing_labs = patient_context.get("missing_labs") or []
+    if missing_labs:
+        lines.append(f"Missing labs for regimen review: {', '.join(missing_labs)}")
     if lines:
         lines.append("")
 
     lines.extend(_format_executive_summary_block(summary))
+    lines.extend(_format_reproductive_safety_block(summary))
+    lines.extend(_format_hepatic_dose_block(summary, pipeline_result))
+    lines.extend(_format_deprescribing_block(summary))
+    lines.extend(_format_guideline_optimization_block(summary))
 
     lines.extend([
         summary["title"],

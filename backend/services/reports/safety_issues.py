@@ -4,7 +4,6 @@ OpenRx Module: Medication Safety Report
 HARDCODED
 ----------
 • Finding type aliases, trigger display labels, headline/reason templates
-• TMP-SMX and renal recommendation copy (_clinical_recommendation, _renal_finding)
 
 CURATED
 -------
@@ -49,8 +48,6 @@ SECTION_HEADER_RE = re.compile(
     r"^(CONTRAINDICATIONS|WARNINGS|BOXED WARNING|PRECAUTIONS|DRUG INTERACTIONS)\s*",
     re.IGNORECASE,
 )
-
-TMP_SMX_INGREDIENTS = {"sulfamethoxazole", "trimethoprim", "sulfamethoxazole; trimethoprim"}
 
 EVIDENCE_SOURCE_RANK = {
     "fda label": 0,
@@ -146,15 +143,10 @@ def _is_unusable_renal_guidance(text: str | None) -> bool:
 
 
 def _renal_finding(adjustment: dict, renal_function: dict | None) -> str:
-    egfr = (renal_function or {}).get("egfr")
-    action = adjustment.get("action") or "adjust"
     how = adjustment.get("how_to_adjust") or adjustment.get("recommendation")
     if how and not _is_unusable_renal_guidance(how):
         return how
-    if egfr is not None and action in {"contraindicated", "avoid"}:
-        return f"Avoid use when eGFR is {egfr:g} (severe renal impairment)."
-    if egfr is not None:
-        return f"Renal dose adjustment recommended because eGFR is {egfr:g}."
+    action = adjustment.get("action") or "adjust"
     return f"Renal dosing action: {action}."
 
 
@@ -179,31 +171,13 @@ def _clinical_recommendation(
     raw_name: str | None = None,
 ) -> str:
     raw = _clean_recommendation_text(entry.get("recommendation") or entry.get("summary") or "")
-    medication = _normalize(entry.get("medication"))
-    condition = entry.get("matched_condition") or ""
-    egfr = (renal_function or {}).get("egfr")
     display = raw_name or _title_case_medication(entry.get("medication") or "")
 
-    if medication in TMP_SMX_INGREDIENTS or "bactrim" in _normalize(raw_name or ""):
-        if egfr is not None and egfr < 30:
-            return (
-                f"Avoid TMP-SMX unless benefits clearly outweigh risks "
-                f"because eGFR is {egfr:g} (severe renal impairment)."
-            )
-        if egfr is not None:
-            return (
-                f"Review TMP-SMX renal dosing and contraindications "
-                f"because eGFR is {egfr:g}."
-            )
-
-    if condition in {"severe_renal_impairment", "renal_impairment"} and egfr is not None:
-        if not raw or _looks_like_raw_label_text(raw):
-            return f"Discontinue {display} when eGFR is below 30 (current eGFR {egfr:g})."
+    if raw and not _looks_like_raw_label_text(raw):
+        return raw
 
     if _looks_like_raw_label_text(raw):
-        if egfr is not None:
-            return f"Review {display} use because eGFR is {egfr:g}."
-        return f"Review {display} contraindications before continuing."
+        return f"Review {display} before continuing."
 
     return raw or f"Review {display} before continuing."
 
@@ -536,10 +510,11 @@ def build_medication_safety_report(
                 recommendation=recommendation,
                 severity=severity,
                 evidence_item={
-                    "source": evidence.get("source") or "FDA label",
+                    "source": evidence.get("source") or entry.get("source") or "FDA label",
                     "type": evidence.get("type") or "contraindication",
-                    "rule_id": evidence.get("rule_id"),
-                    "reference_url": evidence.get("reference_url"),
+                    "rule_id": evidence.get("rule_id") or entry.get("rule_id"),
+                    "reference_url": evidence.get("reference_url") or entry.get("reference_url"),
+                    "citation": evidence.get("citation") or (entry.get("raw_excerpts") or [None])[0],
                 },
                 raw_excerpt=(entry.get("raw_excerpts") or [None])[0],
             )
@@ -558,11 +533,14 @@ def build_medication_safety_report(
             recommendation=recommendation,
             severity=adjustment.get("severity", "moderate"),
             evidence_item={
-                "source": "FDA renal dosing",
+                "source": adjustment.get("source") or "FDA renal dosing",
                 "type": "renal_dose",
                 "action": adjustment.get("action"),
+                "rule_id": adjustment.get("rule_id"),
+                "reference_url": adjustment.get("reference_url"),
+                "citation": adjustment.get("how_to_adjust") or adjustment.get("recommendation"),
             },
-            raw_excerpt=adjustment.get("label_excerpt"),
+            raw_excerpt=adjustment.get("label_excerpt") or adjustment.get("fda_dailymed_excerpt"),
         )
 
     for entry in (allergy_report or {}).get("conflicts") or []:
@@ -577,6 +555,8 @@ def build_medication_safety_report(
             evidence_item={
                 "source": entry.get("source") or "Allergy screen",
                 "type": entry.get("match_type") or "allergy",
+                "reference_url": entry.get("reference_url"),
+                "citation": entry.get("label_excerpt") or entry.get("recommendation"),
             },
             raw_excerpt=entry.get("label_excerpt"),
         )
@@ -593,6 +573,8 @@ def build_medication_safety_report(
             evidence_item={
                 "source": entry.get("source") or "Allergy screen",
                 "type": entry.get("match_type") or "allergy_caution",
+                "reference_url": entry.get("reference_url"),
+                "citation": entry.get("label_excerpt") or entry.get("recommendation"),
             },
             raw_excerpt=entry.get("label_excerpt"),
             allergy_caution=True,
@@ -630,6 +612,8 @@ def build_medication_safety_report(
                 "source": entry.get("source") or "FDA label",
                 "type": "interaction",
                 "action": partner,
+                "reference_url": entry.get("reference_url"),
+                "citation": entry.get("clinical_significance") or entry.get("summary"),
             },
         )
         finding = bucket.findings_map[f"interaction:{pair[1]}"]

@@ -8,14 +8,19 @@ from backend.services.dosing.lab import enrich_electrolyte_labs
 from backend.services.dosing.label_engine import (
     PEDIATRIC_AGE_MAX,
     TDM_LAB_KEYS,
-    _estimate_hepatic_severity,
     evaluate_label_dose_rules,
+)
+from backend.services.dosing.calculators import (
+    calculate_ascvd_risk,
+    calculate_child_pugh,
+    enrich_patient_renal_labs,
+    enrich_patient_bsa,
+    resolve_hepatic_severity,
 )
 from backend.services.dosing.override_engine import (
     build_family_override_report,
     evaluate_guideline_overrides,
 )
-from backend.services.dosing.calculators import calculate_ascvd_risk, enrich_patient_renal_labs
 
 SEVERITY_RANK = {"none": 0, "low": 1, "moderate": 2, "high": 3}
 
@@ -38,6 +43,7 @@ def build_dose_adjustment_report(
 
     ensure_rules_for_medications(medications)
     patient = enrich_patient_renal_labs(patient or {})
+    patient = enrich_patient_bsa(patient)
     ascvd = ascvd_result if ascvd_result is not None else calculate_ascvd_risk(patient, medications)
 
     label_sourced = evaluate_label_dose_rules(
@@ -62,6 +68,13 @@ def build_dose_adjustment_report(
             medications, patient, override_report=override_report, ascvd_result=ascvd,
         ),
         "weight_based": build_weight_dose_report(medications, patient, override_report=override_report),
+        "bsa_based": build_bsa_dose_report(medications, patient, override_report=override_report),
+        "hepatic_override": build_hepatic_override_report(
+            medications, patient, override_report=override_report,
+        ),
+        "pregnancy_dose": build_pregnancy_dose_report(
+            medications, patient, override_report=override_report,
+        ),
         "pharmacogenomics": build_pharmacogenomics_dose_report(
             medications, patient, override_report=override_report,
         ),
@@ -101,11 +114,14 @@ def build_dose_adjustment_report(
         "geriatric": overrides["geriatric"],
         "statin": overrides["statin"],
         "weight_based": overrides["weight_based"],
+        "bsa_based": overrides["bsa_based"],
+        "hepatic_override": overrides["hepatic_override"],
+        "pregnancy_dose": overrides["pregnancy_dose"],
         "pharmacogenomics": overrides["pharmacogenomics"],
         "indication_titration": overrides["indication_titration"],
         "coverage_note": (
             "Dose rules from FDA DailyMed SPL (openrx_dose_rules.db). "
-            "PGx overrides from CPIC API sync (cpic_pharmacogenomics.json)."
+            "PGx overrides from CPIC API sync; clinical overrides from curated catalog."
         ),
     }
 
@@ -154,11 +170,21 @@ def build_hepatic_dose_report(
     label_report: dict | None = None,
 ) -> dict:
     report = dict((label_report or evaluate_label_dose_rules(medications, patient))["hepatic"])
-    severity, lab_summary = _estimate_hepatic_severity(patient or {})
+    severity, lab_summary = resolve_hepatic_severity(patient or {})
+    child_pugh = calculate_child_pugh(patient or {})
     if severity is None:
-        report.setdefault("note", "Add bilirubin, albumin, and/or INR for hepatic dose guidance.")
+        report.setdefault(
+            "note",
+            "Add bilirubin, albumin, INR (+ ascites/encephalopathy grades) for hepatic dose guidance.",
+        )
     report["hepatic_severity"] = severity
     report["lab_summary"] = lab_summary
+    if child_pugh and child_pugh.get("class"):
+        report["child_pugh"] = {
+            "score": child_pugh.get("score"),
+            "class": child_pugh.get("class"),
+            "components": child_pugh.get("components"),
+        }
     return report
 
 
@@ -295,6 +321,66 @@ def build_weight_dose_report(
         "weight_based", medications, patient or {}, override_report=override_report,
     )
     report["weight_kg"] = ((patient or {}).get("vitals") or {}).get("weight_kg")
+    return report
+
+
+def build_bsa_dose_report(
+    medications: list[dict],
+    patient: dict | None = None,
+    *,
+    override_report: dict | None = None,
+) -> dict:
+    patient = enrich_patient_bsa(patient or {})
+    report = build_family_override_report(
+        "bsa_based", medications, patient, override_report=override_report,
+    )
+    vitals = patient.get("vitals") or {}
+    report["bsa_m2"] = vitals.get("bsa_m2")
+    report["height_cm"] = vitals.get("height_cm")
+    report["weight_kg"] = vitals.get("weight_kg")
+    if report["adjustment_count"] == 0 and vitals.get("bsa_m2") is None:
+        report["note"] = "BSA-based guidance requires documented height (cm) and weight (kg)."
+    return report
+
+
+def build_hepatic_override_report(
+    medications: list[dict],
+    patient: dict | None = None,
+    *,
+    override_report: dict | None = None,
+) -> dict:
+    patient = patient or {}
+    report = build_family_override_report(
+        "hepatic", medications, patient, override_report=override_report,
+    )
+    cp = calculate_child_pugh(patient)
+    if cp and cp.get("class"):
+        report["child_pugh"] = {
+            "score": cp.get("score"),
+            "class": cp.get("class"),
+            "components": cp.get("components"),
+        }
+    elif report["adjustment_count"] == 0:
+        report["note"] = (
+            "Child-Pugh hepatic override rules require cirrhosis context and full Child-Pugh inputs."
+        )
+    return report
+
+
+def build_pregnancy_dose_report(
+    medications: list[dict],
+    patient: dict | None = None,
+    *,
+    override_report: dict | None = None,
+) -> dict:
+    patient = patient or {}
+    report = build_family_override_report(
+        "pregnancy_dose", medications, patient, override_report=override_report,
+    )
+    report["pregnant"] = patient.get("pregnant")
+    report["pregnancy_trimester"] = patient.get("pregnancy_trimester")
+    if not patient.get("pregnant") and report["adjustment_count"] == 0:
+        report["note"] = "Pregnancy dose guidance applies when pregnancy is documented."
     return report
 
 

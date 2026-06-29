@@ -21,6 +21,9 @@ from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.safety.allergies import check_allergy_conflicts
 from backend.services.safety.contraindications import check_contraindications
+from backend.services.safety.lactation import check_lactation_safety
+from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
+from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.safety.duplicate_therapy import check_duplicate_therapy
 from backend.services.safety.interactions import check_interactions
 from backend.services.optimization.alternatives import suggest_combination_pills
@@ -31,14 +34,24 @@ from backend.services.reports.public_view import (
     public_clinical_entry,
     public_dose_adjustment_report,
     public_guideline_report,
+    public_lactation_report,
+    public_pregnancy_report,
+)
+from backend.services.findings.adapters import collect_pipeline_findings
+from backend.services.findings.ranking import rank_findings
+from backend.services.reports.optimization_safety import (
+    deprescribing_finding_count,
+    guideline_optimizer_finding_count,
+    public_deprescribing_report,
 )
 from backend.services.reports.finding_catalog import (
-    build_findings_catalog,
+    build_findings_catalog_from_findings,
     build_ref_based_medication_report,
     build_ref_based_safety_issue_report,
     public_contraindication_report,
     slim_dose_adjustment_with_refs,
     slim_interaction_report,
+    validate_findings_catalog,
 )
 from backend.services.reports.issue_registry import annotate_reports_with_issue_ids
 from backend.services.reports.safety_issues import (
@@ -46,6 +59,13 @@ from backend.services.reports.safety_issues import (
     build_safety_issue_report,
 )
 from backend.services.reports.executive_summary import build_executive_summary
+from backend.services.reports.hepatic_dosing import hepatic_dose_count
+from backend.services.reports.reproductive_safety import (
+    lactation_safety_count,
+    pregnancy_safety_count,
+)
+from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
+from backend.services.dosing.calculators import enrich_patient_renal_labs, run_risk_calculators
 from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
 
 
@@ -123,7 +143,7 @@ def build_clinical_report(
     patient: dict | None = None,
     cost_report: dict | None = None,
 ):
-    patient = patient or {}
+    patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
 
     # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
@@ -148,9 +168,22 @@ def build_clinical_report(
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
     )
+    lactation_report = check_lactation_safety(
+        medications,
+        patient,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+    )
+    pregnancy_dose_report = check_pregnancy_dosing(medications, patient)
+    patient_for_calculators = enrich_patient_renal_labs(dict(patient))
+    risk_calculators = run_risk_calculators(patient_for_calculators, medications)
+    deprescribing_report = build_deprescribing_report(
+        medications,
+        patient_for_calculators,
+        risk_calculators=risk_calculators,
+    )
     guideline_raw = check_guideline_adherence(medications, patient)
     dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
-    guideline_report = public_guideline_report(guideline_raw)
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
     pill_burden_report = score_pill_burden(medications, combination_report)
@@ -160,6 +193,9 @@ def build_clinical_report(
         "duplicate_therapy_report": duplicate_therapy_report,
         "allergy_report": allergy_report,
         "contraindication_report": contraindication_report,
+        "lactation_report": lactation_report,
+        "pregnancy_dose_report": pregnancy_dose_report,
+        "deprescribing_report": deprescribing_report,
         "combination_report": combination_report,
         "dose_adjustment_report": dose_adjustment_report,
     }
@@ -177,7 +213,21 @@ def build_clinical_report(
         dose_adjustment_report,
         interaction_report,
     )
-    findings_catalog = build_findings_catalog(medication_safety_report_full)
+    findings_catalog = build_findings_catalog_from_findings(
+        rank_findings(collect_pipeline_findings(
+            medication_safety_report=medication_safety_report_full,
+            dose_adjustment_report=dose_adjustment_report,
+            lactation_report=lactation_report,
+            pregnancy_report=pregnancy_dose_report,
+            deprescribing_report=deprescribing_report,
+            guideline_report=guideline_raw,
+        )),
+    )
+    validate_findings_catalog(findings_catalog)
+    lactation_report = public_lactation_report(lactation_report)
+    pregnancy_report = public_pregnancy_report(pregnancy_dose_report)
+    deprescribing_report = public_deprescribing_report(deprescribing_report)
+    guideline_report = public_guideline_report(guideline_raw)
     medication_safety_report = build_ref_based_medication_report(medication_safety_report_full)
     safety_issue_report = build_ref_based_safety_issue_report(findings_catalog)
     contraindication_report = public_contraindication_report(
@@ -189,6 +239,7 @@ def build_clinical_report(
         findings_catalog,
     )
     interaction_report = slim_interaction_report(interaction_report, findings_catalog)
+    lab_assessment = assess_lab_gaps(medications, patient)
     optimization_report = build_optimization_report(
         clinical_bundle,
         pill_burden_report,
@@ -199,6 +250,15 @@ def build_clinical_report(
         optimization_report=optimization_report,
         pill_burden_report=pill_burden_report,
         medications=medications,
+        duplicate_therapy_report=duplicate_therapy_report,
+        guideline_report=guideline_report,
+        lab_assessment=lab_assessment,
+        allergy_report=allergy_report,
+        contraindication_report=contraindication_report,
+        dose_adjustment_report=dose_adjustment_report,
+        lactation_report=lactation_report,
+        pregnancy_report=pregnancy_report,
+        deprescribing_report=deprescribing_report,
     )
 
     # ── Per-medication DailyMed + openFDA lookups (from prefetch cache) ───────
@@ -270,6 +330,15 @@ def build_clinical_report(
         "duplicate_therapy_report": duplicate_therapy_report,
         "allergy_report": allergy_report,
         "contraindication_report": contraindication_report,
+        "lactation_report": lactation_report,
+        "pregnancy_report": pregnancy_report,
+        "pregnancy_dose_report": pregnancy_report,
+        "lactation_safety_count": lactation_safety_count(lactation_report),
+        "pregnancy_safety_count": pregnancy_safety_count(pregnancy_report),
+        "hepatic_dose_count": hepatic_dose_count(dose_adjustment_report),
+        "deprescribing_finding_count": deprescribing_finding_count(deprescribing_report),
+        "guideline_optimizer_finding_count": guideline_optimizer_finding_count(guideline_report),
+        "deprescribing_report": deprescribing_report,
         "safety_issue_report": safety_issue_report,
         "medication_safety_report": medication_safety_report,
         "guideline_report": guideline_report,
@@ -279,4 +348,5 @@ def build_clinical_report(
         "pill_burden_report": pill_burden_report,
         "optimization_report": optimization_report,
         "executive_summary": executive_summary,
+        "lab_assessment": lab_assessment,
     }

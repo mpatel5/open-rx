@@ -14,7 +14,19 @@ DYNAMIC
 
 from __future__ import annotations
 
+from backend.models.finding import Finding
 from backend.services.reports.clinical_text import truncate_excerpt
+from backend.services.reports.evidence_metadata import (
+    enrich_catalog_entry,
+    validate_findings_catalog,
+)
+
+__all__ = [
+    "build_findings_catalog",
+    "build_findings_catalog_from_findings",
+    "normalize_catalog_entry",
+    "validate_findings_catalog",
+]
 
 
 def _collect_references(finding: dict) -> list[dict]:
@@ -66,17 +78,30 @@ def normalize_catalog_entry(finding: dict, med: dict) -> dict:
         entry["excerpt_display"] = finding["excerpt_display"]
     if finding.get("therapeutic_alternatives"):
         entry["therapeutic_alternatives"] = finding["therapeutic_alternatives"]
-    return entry
+    if finding.get("match_type"):
+        entry["match_type"] = finding["match_type"]
+    if finding.get("rule_id"):
+        entry["rule_id"] = finding["rule_id"]
+    return enrich_catalog_entry(entry)
+
+
+def build_findings_catalog_from_findings(findings: list[Finding]) -> dict[str, dict]:
+    catalog: dict[str, dict] = {}
+    for finding in findings:
+        entry = finding.to_catalog_entry()
+        entry["references"] = _collect_references(entry)
+        finding_id = entry.get("finding_id")
+        if finding_id:
+            catalog[finding_id] = entry
+    return catalog
 
 
 def build_findings_catalog(medication_safety_report: dict | None) -> dict[str, dict]:
-    catalog: dict[str, dict] = {}
-    for med in (medication_safety_report or {}).get("medications") or []:
-        for finding in med.get("findings") or []:
-            finding_id = finding.get("issue_id") or finding.get("finding_id")
-            if finding_id and finding_id not in catalog:
-                catalog[finding_id] = normalize_catalog_entry(finding, med)
-    return catalog
+    from backend.services.findings.adapters import adapt_medication_safety_report
+
+    return build_findings_catalog_from_findings(
+        adapt_medication_safety_report(medication_safety_report),
+    )
 
 
 def resolve_finding(findings_catalog: dict[str, dict], finding_ref: str) -> dict | None:

@@ -41,10 +41,17 @@ def _matches_keywords(blob: str, keywords: list[str]) -> bool:
     return any(_normalize(keyword) in blob for keyword in keywords if keyword)
 
 
-def _format_template(template: str, *, medication: str, egfr: float | None) -> str:
+def _format_template(
+    template: str,
+    *,
+    medication: str,
+    egfr: float | None,
+    trimester: int | None = None,
+) -> str:
     values = {
         "medication": medication,
         "egfr": f"{egfr:g}" if egfr is not None else "unknown",
+        "trimester": str(trimester) if trimester is not None else "unknown",
     }
     try:
         return template.format(**values)
@@ -57,6 +64,7 @@ def _build_alternative_entry(
     *,
     medication_label: str,
     egfr: float | None,
+    trimester: int | None = None,
 ) -> dict:
     suggestion = alt.get("suggestion")
     if not suggestion and alt.get("suggestion_template"):
@@ -64,16 +72,16 @@ def _build_alternative_entry(
             alt["suggestion_template"],
             medication=medication_label,
             egfr=egfr,
+            trimester=trimester,
         )
     entry = {
         "alternative": alt.get("alternative"),
         "suggestion": suggestion or "",
         "context": alt.get("context"),
     }
-    if alt.get("caution"):
-        entry["caution"] = alt["caution"]
-    if alt.get("reference_url"):
-        entry["reference_url"] = alt["reference_url"]
+    for key in ("caution", "reference_url", "starting_dose", "suggested_dose", "monitoring", "frequency"):
+        if alt.get(key):
+            entry[key] = alt[key]
     return entry
 
 
@@ -87,9 +95,28 @@ def _rule_matches(
     patient: dict | None,
     egfr: float | None,
 ) -> bool:
-    finding_type = finding.get("finding_type") or ""
-    allowed_types = rule.get("finding_types") or []
-    if allowed_types and finding_type not in allowed_types:
+    finding_type = finding.get("finding_type") or finding.get("rule_type") or ""
+
+    optimizer_rule_ids = rule.get("optimizer_rule_ids") or []
+    lactation_rule_ids = rule.get("lactation_rule_ids") or []
+    pregnancy_dose_rule_ids = rule.get("pregnancy_dose_rule_ids") or []
+
+    if optimizer_rule_ids:
+        if finding.get("rule_id") not in optimizer_rule_ids:
+            return False
+    elif lactation_rule_ids:
+        if finding.get("rule_id") not in lactation_rule_ids:
+            return False
+    elif pregnancy_dose_rule_ids:
+        if finding.get("rule_id") not in pregnancy_dose_rule_ids:
+            return False
+    else:
+        allowed_types = rule.get("finding_types") or []
+        if allowed_types and finding_type not in allowed_types:
+            return False
+
+    route_ids = rule.get("route_ids") or []
+    if route_ids and finding.get("route_id") not in route_ids:
         return False
 
     blob = _medication_blob(medication, display_name, drug_classes)
@@ -111,6 +138,9 @@ def _rule_matches(
             return False
 
     if rule.get("requires_pregnant") and not (patient or {}).get("pregnant"):
+        return False
+
+    if rule.get("requires_breastfeeding") and not (patient or {}).get("breastfeeding"):
         return False
 
     egfr_lt = rule.get("requires_egfr_lt")
@@ -141,6 +171,7 @@ def suggest_therapeutic_alternatives(
     catalog = catalog or load_therapeutic_alternatives_catalog()
     display = display_name or medication
     classes = drug_classes or []
+    trimester = (patient or {}).get("pregnancy_trimester")
     suggestions: list[dict] = []
     seen: set[tuple[str | None, str]] = set()
 
@@ -161,6 +192,7 @@ def suggest_therapeutic_alternatives(
                 alt,
                 medication_label=display,
                 egfr=egfr,
+                trimester=trimester,
             )
             key = (entry.get("alternative"), entry.get("suggestion") or "")
             if not entry.get("suggestion") or key in seen:
@@ -211,3 +243,121 @@ def attach_therapeutic_alternatives_to_finding(
     )
     if alternatives:
         finding["therapeutic_alternatives"] = alternatives
+
+
+def _guideline_finding_medication_labels(finding: dict) -> list[str]:
+    labels = [item for item in (finding.get("matched_medications") or []) if item]
+    if labels:
+        return labels
+    return ["current regimen"]
+
+
+def attach_therapeutic_alternatives_to_guideline_finding(
+    finding: dict,
+    *,
+    medications: list[dict] | None = None,
+    patient: dict | None = None,
+    egfr: float | None = None,
+    catalog: dict | None = None,
+) -> None:
+    """Attach curated swap suggestions to a guideline optimizer finding."""
+    patient = patient or {}
+    if egfr is None:
+        egfr = (patient.get("labs") or {}).get("egfr")
+
+    normalized = {
+        "finding_type": finding.get("rule_type") or "guideline_optimization",
+        "clinical_reason": finding.get("reason"),
+        "rule_id": finding.get("rule_id"),
+        "route_id": finding.get("route_id"),
+    }
+
+    suggestions: list[dict] = []
+    seen: set[tuple[str | None, str]] = set()
+    for label in _guideline_finding_medication_labels(finding):
+        drug_classes = drug_classes_for_medication(label, medications) if label != "current regimen" else []
+        for entry in suggest_therapeutic_alternatives(
+            normalized,
+            medication=label,
+            display_name=label,
+            drug_classes=drug_classes,
+            patient=patient,
+            egfr=egfr,
+            catalog=catalog,
+        ):
+            key = (entry.get("alternative"), entry.get("suggestion") or "")
+            if key in seen:
+                continue
+            seen.add(key)
+            suggestions.append(entry)
+
+    if suggestions:
+        finding["therapeutic_alternatives"] = suggestions
+
+
+def attach_therapeutic_alternatives_to_guideline_findings(
+    findings: list[dict],
+    *,
+    medications: list[dict] | None = None,
+    patient: dict | None = None,
+    egfr: float | None = None,
+    catalog: dict | None = None,
+) -> None:
+    for finding in findings:
+        if finding.get("rule_type") not in {"guideline_gap", "guideline_optimization"}:
+            continue
+        attach_therapeutic_alternatives_to_guideline_finding(
+            finding,
+            medications=medications,
+            patient=patient,
+            egfr=egfr,
+            catalog=catalog,
+        )
+
+
+def attach_therapeutic_alternatives_to_lactation_findings(
+    findings: list[dict],
+    *,
+    medications: list[dict] | None = None,
+    patient: dict | None = None,
+    catalog: dict | None = None,
+) -> None:
+    patient = patient or {}
+    for finding in findings:
+        preattached = list(finding.get("therapeutic_alternatives") or [])
+        attach_therapeutic_alternatives_to_finding(
+            finding,
+            medication=finding.get("medication") or "",
+            display_name=finding.get("raw_name") or finding.get("medication"),
+            medications=medications,
+            patient=patient,
+            catalog=catalog,
+        )
+        if preattached:
+            merged = list(preattached)
+            seen = {(a.get("alternative"), a.get("suggestion")) for a in merged}
+            for alt in finding.get("therapeutic_alternatives") or []:
+                key = (alt.get("alternative"), alt.get("suggestion"))
+                if key not in seen:
+                    merged.append(alt)
+                    seen.add(key)
+            finding["therapeutic_alternatives"] = merged
+
+
+def attach_therapeutic_alternatives_to_pregnancy_dose_findings(
+    findings: list[dict],
+    *,
+    medications: list[dict] | None = None,
+    patient: dict | None = None,
+    catalog: dict | None = None,
+) -> None:
+    patient = patient or {}
+    for finding in findings:
+        attach_therapeutic_alternatives_to_finding(
+            finding,
+            medication=finding.get("medication") or "",
+            display_name=finding.get("raw_name") or finding.get("medication"),
+            medications=medications,
+            patient=patient,
+            catalog=catalog,
+        )

@@ -8,6 +8,7 @@ from backend.clinical_config import hepatic_severity_config, pediatric_age_max, 
 from backend.dose_rule_db import dose_rule_db_stats, ensure_dose_rule_db, load_dose_documents, load_dose_rules
 from backend.services.safety.allergies import _get_ingredients, _normalize
 from backend.services.dosing.calculators import enrich_patient_renal_labs
+from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.normalization.sig_parser import get_estimated_daily_dose_mg, get_med_sig
 
 PEDIATRIC_AGE_MAX = pediatric_age_max()
@@ -353,7 +354,10 @@ def _eval_hepatic(rule: dict, medications: list[dict], patient: dict, documents:
             "sig": get_med_sig(med),
             "severity": "high" if payload["action"] == "avoid" else "moderate",
         }
-        adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
+        adjustments.append(emit_hepatic_adjustment(
+            _attach_label_excerpt(adj, med["matched_ingredient"], documents),
+            source_family="label_hepatic",
+        ))
     return adjustments
 
 
