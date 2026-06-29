@@ -36,6 +36,10 @@ def init_guidelines_db() -> None:
         conn.commit()
 
 
+def _ensure_db() -> None:
+    init_guidelines_db()
+
+
 def insert_chunks(chunks: list[dict]) -> None:
     rows = [
         (
@@ -63,6 +67,7 @@ def insert_chunks(chunks: list[dict]) -> None:
 
 
 def load_all_embeddings() -> tuple:
+    _ensure_db()
     with sqlite3.connect(DB_PATH) as conn:
         columns = {
             row[1]
@@ -104,12 +109,14 @@ def load_all_embeddings() -> tuple:
 
 
 def chunk_count() -> int:
+    _ensure_db()
     with sqlite3.connect(DB_PATH) as conn:
         return conn.execute("SELECT COUNT(*) FROM guideline_chunks").fetchone()[0]
 
 
 def index_version_label() -> str | None:
     """Return a YYYY-MM label for the newest indexed chunk batch."""
+    _ensure_db()
     with sqlite3.connect(DB_PATH) as conn:
         row = conn.execute("SELECT MAX(created_at) FROM guideline_chunks").fetchone()
     if not row or not row[0]:
