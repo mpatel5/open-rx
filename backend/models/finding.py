@@ -115,6 +115,8 @@ class Finding:
     engine: str | None = None
     patient_context: dict | None = None
     potential_consequence: str | None = None
+    monitoring: str | None = None
+    follow_up: str | None = None
     finding_id: str | None = None
     display_name: str | None = None
     headline: str | None = None
@@ -204,6 +206,8 @@ class Finding:
             "reference_url": reference_url,
             "rationale": self.rationale,
             "potential_consequence": self.potential_consequence,
+            "monitoring": self.monitoring,
+            "follow_up": self.follow_up,
         }
         if self.medications:
             entry["matched_medications"] = list(self.medications)
@@ -211,6 +215,7 @@ class Finding:
             entry["patient_context"] = self.patient_context
         if self.therapeutic_alternatives:
             entry["therapeutic_alternatives"] = self.therapeutic_alternatives
+            entry["alternatives"] = self.therapeutic_alternatives
         if self.extra.get("pair_label"):
             entry["pair_label"] = self.extra["pair_label"]
         if self.extra.get("guideline"):
@@ -268,7 +273,10 @@ class Finding:
             headline=finding.get("headline"),
             legacy_finding_type=finding_type,
             reference_url=finding.get("reference_url"),
-            therapeutic_alternatives=finding.get("therapeutic_alternatives") or [],
+            therapeutic_alternatives=finding.get("therapeutic_alternatives") or finding.get("alternatives") or [],
+            potential_consequence=finding.get("potential_consequence"),
+            monitoring=finding.get("monitoring"),
+            follow_up=finding.get("follow_up"),
             engine="medication_safety",
             extra={
                 "priority": finding.get("priority"),

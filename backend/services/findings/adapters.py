@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.finding import Evidence, Finding, normalize_confidence
+from backend.services.findings.explainability import explainability_kwargs
 from backend.services.reports.hepatic_dosing import _hepatic_adjustments
 
 DEFAULT_REFERENCE_URL = "https://dailymed.nlm.nih.gov/"
@@ -98,6 +99,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
             extra={"evidence_metadata": entry.get("evidence_metadata")},
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -134,6 +136,7 @@ def adapt_renal_dose_report(dose_adjustment_report: dict | None) -> list[Finding
             legacy_finding_type="renal_impairment"
             if (adjustment.get("action") or "").lower() in {"contraindicated", "avoid"}
             else "renal_dose_adjustment",
+            **explainability_kwargs(adjustment),
         ))
     return findings
 
@@ -165,6 +168,7 @@ def adapt_hepatic_dose_report(dose_adjustment_report: dict | None) -> list[Findi
             reference_url=item.get("reference_url"),
             finding_id=str(rule_id).upper(),
             extra={"child_pugh_class": item.get("child_pugh_class")},
+            **explainability_kwargs(item),
         ))
     return findings
 
@@ -197,8 +201,8 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=str(rule_id).upper(),
             legacy_finding_type="pregnancy_safety",
-            therapeutic_alternatives=entry.get("therapeutic_alternatives") or [],
             extra={"evidence_metadata": entry.get("evidence_metadata")},
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -231,8 +235,8 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=str(rule_id).upper(),
             legacy_finding_type="lactation_safety",
-            therapeutic_alternatives=entry.get("therapeutic_alternatives") or [],
             extra={"evidence_metadata": entry.get("evidence_metadata")},
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -270,6 +274,7 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
                 "action": entry.get("action"),
                 "evidence_metadata": entry.get("evidence_metadata"),
             },
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -307,13 +312,13 @@ def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=str(rule_id).upper(),
             legacy_finding_type=category,
-            therapeutic_alternatives=entry.get("therapeutic_alternatives") or [],
             extra={
                 "guideline": entry.get("guideline"),
                 "document_id": entry.get("document_id"),
                 "route_id": entry.get("route_id"),
                 "evidence_metadata": entry.get("evidence_metadata"),
             },
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -351,6 +356,7 @@ def adapt_interaction_report(report: dict | None) -> list[Finding]:
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             headline=entry.get("pair_label") or "Interaction",
             extra={"pair_label": entry.get("pair_label")},
+            **explainability_kwargs(entry),
         ))
     return findings
 
@@ -382,6 +388,7 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
             extra={"allergy_caution": caution},
+            **explainability_kwargs(entry),
         ))
 
     for entry in (report or {}).get("conflicts") or []:

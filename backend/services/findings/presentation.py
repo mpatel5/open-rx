@@ -202,6 +202,15 @@ def format_ranked_detailed_sections(
             reason = finding.get("clinical_reason") or finding.get("reason")
             if reason:
                 lines.append(f"    Why: {reason}")
+            consequence = finding.get("potential_consequence")
+            if consequence and consequence != reason:
+                lines.append(f"    If ignored: {consequence}")
+            monitoring = finding.get("monitoring")
+            if monitoring:
+                lines.append(f"    Monitor: {monitoring}")
+            follow_up = finding.get("follow_up")
+            if follow_up:
+                lines.append(f"    Follow-up: {follow_up}")
             recommendation = finding.get("recommendation")
             if recommendation:
                 lines.append(f"    {format_recommendation(recommendation)}")

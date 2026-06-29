@@ -154,8 +154,11 @@ def _resolve_medications_from_catalog(
                     "recommendation": finding.get("recommendation"),
                     "priority": finding.get("priority"),
                     "finding_id": finding.get("finding_id"),
+                    "potential_consequence": finding.get("potential_consequence"),
+                    "monitoring": finding.get("monitoring"),
+                    "follow_up": finding.get("follow_up"),
                     "evidence": finding.get("evidence_sources") or [],
-                    "therapeutic_alternatives": finding.get("therapeutic_alternatives") or [],
+                    "therapeutic_alternatives": finding.get("therapeutic_alternatives") or finding.get("alternatives") or [],
                 })
             medications.append({
                 "medication": med.get("display_name") or med.get("medication"),
@@ -605,6 +608,12 @@ def format_medication_safety_summary(pipeline_result: dict) -> str:
             lines.append(f"  [{priority}] {finding['headline']}")
             if finding.get("clinical_reason"):
                 lines.append(f"  Why: {finding['clinical_reason']}")
+            if finding.get("potential_consequence") and finding.get("potential_consequence") != finding.get("clinical_reason"):
+                lines.append(f"  If ignored: {finding['potential_consequence']}")
+            if finding.get("monitoring"):
+                lines.append(f"  Monitor: {finding['monitoring']}")
+            if finding.get("follow_up"):
+                lines.append(f"  Follow-up: {finding['follow_up']}")
             for rec_line in _format_recommendation_block(finding.get("recommendation")):
                 lines.append(f"  Recommendation: {rec_line}")
             for alt in finding.get("therapeutic_alternatives") or []:

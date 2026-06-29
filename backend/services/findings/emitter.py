@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.finding import DEFAULT_REFERENCE_URL, Evidence, Finding, normalize_confidence
+from backend.services.findings.explainability import explainability_from_source
 from backend.services.findings.validation import validate_finding
 from backend.services.reports.evidence_metadata import (
     EvidenceValidationError,
@@ -104,6 +105,8 @@ def emit_finding(
     engine: str | None = None,
     patient_context: dict | None = None,
     potential_consequence: str | None = None,
+    monitoring: str | None = None,
+    follow_up: str | None = None,
     display_name: str | None = None,
     match_type: str | None = None,
     reference_url: str | None = None,
@@ -125,6 +128,8 @@ def emit_finding(
         engine=engine,
         patient_context=patient_context,
         potential_consequence=potential_consequence,
+        monitoring=monitoring,
+        follow_up=follow_up,
         display_name=display_name,
         match_type=match_type,
         reference_url=reference_url,
@@ -163,6 +168,13 @@ def finding_to_legacy_dict(
         payload["matched_medications"] = list(finding.medications)
     if finding.therapeutic_alternatives:
         payload["therapeutic_alternatives"] = finding.therapeutic_alternatives
+        payload["alternatives"] = finding.therapeutic_alternatives
+    if finding.potential_consequence:
+        payload["potential_consequence"] = finding.potential_consequence
+    if finding.monitoring:
+        payload["monitoring"] = finding.monitoring
+    if finding.follow_up:
+        payload["follow_up"] = finding.follow_up
     if finding.extra.get("action"):
         payload["action"] = finding.extra["action"]
     if finding.extra.get("rule_type"):
@@ -284,6 +296,16 @@ def emit_catalog_rule_finding(
         },
         resolved,
     )
+    explainability = explainability_from_source(rule)
+    if legacy_fields:
+        explainability = {
+            **explainability,
+            **{
+                key: value
+                for key, value in explainability_from_source(legacy_fields).items()
+                if key not in explainability or not explainability.get(key)
+            },
+        }
     finding = emit_finding(
         category=category,
         severity=severity or rule.get("severity", "moderate"),
@@ -299,6 +321,10 @@ def emit_catalog_rule_finding(
         reference_url=resolved.get("reference_url"),
         display_name=display_name,
         legacy_finding_type=legacy_finding_type,
+        therapeutic_alternatives=explainability.get("therapeutic_alternatives"),
+        potential_consequence=explainability.get("potential_consequence"),
+        monitoring=explainability.get("monitoring"),
+        follow_up=explainability.get("follow_up"),
         extra=extra or {},
     )
     return finding_to_legacy_dict(finding, legacy_fields=legacy_fields)
@@ -337,6 +363,11 @@ def emit_hepatic_adjustment(
         engine="hepatic_dosing",
         match_type=source_family or adjustment.get("source_family") or "hepatic_dose",
         reference_url=reference_url,
+        **{
+            key: value
+            for key, value in explainability_from_source(adjustment).items()
+            if key in {"potential_consequence", "monitoring", "follow_up", "therapeutic_alternatives"}
+        },
         extra={
             "child_pugh_class": adjustment.get("child_pugh_class"),
             "child_pugh_score": adjustment.get("child_pugh_score"),
@@ -404,6 +435,11 @@ def emit_renal_adjustment(
         match_type=source_family or adjustment.get("source_family") or "renal_dose",
         reference_url=reference_url,
         legacy_finding_type=legacy_type,
+        **{
+            key: value
+            for key, value in explainability_from_source(adjustment).items()
+            if key in {"potential_consequence", "monitoring", "follow_up", "therapeutic_alternatives"}
+        },
         extra={
             "family": adjustment.get("family"),
             "how_to_adjust": adjustment.get("how_to_adjust"),
@@ -457,6 +493,11 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         match_type=match_type,
         reference_url=reference_url,
         legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
+        **{
+            key: value
+            for key, value in explainability_from_source(entry).items()
+            if key in {"potential_consequence", "monitoring", "follow_up", "therapeutic_alternatives"}
+        },
         extra={
             "allergy": entry.get("allergy"),
             "matched_value": entry.get("matched_value"),
@@ -508,6 +549,11 @@ def emit_interaction_finding(
         match_type="interaction",
         reference_url=reference_url,
         headline=interaction.get("pair_label") or "Interaction",
+        **{
+            key: value
+            for key, value in explainability_from_source(interaction).items()
+            if key in {"potential_consequence", "monitoring", "follow_up", "therapeutic_alternatives"}
+        },
         extra={
             "pair_label": interaction.get("pair_label"),
             "clinical_significance": interaction.get("clinical_significance"),
