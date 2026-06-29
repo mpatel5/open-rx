@@ -6,14 +6,18 @@ import pytest
 from backend.pipeline.cache import begin_request_evidence, reset_request_evidence
 
 _REF_DB = os.path.join(tempfile.gettempdir(), "openrx_test_references.db")
+_GUIDELINES_DB = os.path.join(tempfile.gettempdir(), "openrx_test_guidelines.db")
 os.environ.setdefault("OPENRX_REFERENCES_DB", _REF_DB)
+os.environ.setdefault("OPENRX_GUIDELINES_DB", _GUIDELINES_DB)
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _seed_reference_catalogs():
     from backend.reference_db import seed_reference_db
+    from backend.services.evidence.guidelines_db import init_guidelines_db
 
     seed_reference_db(force=True)
+    init_guidelines_db()
 
 
 @pytest.fixture(autouse=True)

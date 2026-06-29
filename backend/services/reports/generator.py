@@ -24,6 +24,7 @@ from backend.services.safety.contraindications import check_contraindications
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.safety.geriatric_safety import build_geriatric_safety_report
 from backend.services.safety.duplicate_therapy import check_duplicate_therapy
 from backend.services.safety.interactions import check_interactions
 from backend.services.optimization.alternatives import suggest_combination_pills
@@ -41,8 +42,10 @@ from backend.services.findings.adapters import collect_pipeline_findings
 from backend.services.findings.ranking import rank_findings
 from backend.services.reports.optimization_safety import (
     deprescribing_finding_count,
+    geriatric_safety_finding_count,
     guideline_optimizer_finding_count,
     public_deprescribing_report,
+    public_geriatric_safety_report,
 )
 from backend.services.reports.finding_catalog import (
     build_findings_catalog_from_findings,
@@ -184,6 +187,12 @@ def build_clinical_report(
     )
     guideline_raw = check_guideline_adherence(medications, patient)
     dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
+    geriatric_safety_report = build_geriatric_safety_report(
+        medications,
+        patient_for_calculators,
+        dose_adjustment_report=dose_adjustment_report,
+        risk_calculators=risk_calculators,
+    )
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
     pill_burden_report = score_pill_burden(medications, combination_report)
@@ -196,6 +205,7 @@ def build_clinical_report(
         "lactation_report": lactation_report,
         "pregnancy_dose_report": pregnancy_dose_report,
         "deprescribing_report": deprescribing_report,
+        "geriatric_safety_report": geriatric_safety_report,
         "combination_report": combination_report,
         "dose_adjustment_report": dose_adjustment_report,
     }
@@ -219,6 +229,7 @@ def build_clinical_report(
         lactation_report=lactation_report,
         pregnancy_report=pregnancy_dose_report,
         deprescribing_report=deprescribing_report,
+        geriatric_safety_report=geriatric_safety_report,
         guideline_report=guideline_raw,
     )
     ranked_findings = rank_findings(pipeline_findings)
@@ -227,6 +238,7 @@ def build_clinical_report(
     lactation_report = public_lactation_report(lactation_report)
     pregnancy_report = public_pregnancy_report(pregnancy_dose_report)
     deprescribing_report = public_deprescribing_report(deprescribing_report)
+    geriatric_safety_report = public_geriatric_safety_report(geriatric_safety_report)
     guideline_report = public_guideline_report(guideline_raw)
     medication_safety_report = build_ref_based_medication_report(medication_safety_report_full)
     safety_issue_report = build_ref_based_safety_issue_report(findings_catalog)
@@ -338,8 +350,10 @@ def build_clinical_report(
         "pregnancy_safety_count": pregnancy_safety_count(pregnancy_report),
         "hepatic_dose_count": hepatic_dose_count(dose_adjustment_report),
         "deprescribing_finding_count": deprescribing_finding_count(deprescribing_report),
+        "geriatric_safety_finding_count": geriatric_safety_finding_count(geriatric_safety_report),
         "guideline_optimizer_finding_count": guideline_optimizer_finding_count(guideline_report),
         "deprescribing_report": deprescribing_report,
+        "geriatric_safety_report": geriatric_safety_report,
         "safety_issue_report": safety_issue_report,
         "medication_safety_report": medication_safety_report,
         "guideline_report": guideline_report,

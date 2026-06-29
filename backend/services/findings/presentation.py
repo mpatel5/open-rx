@@ -15,6 +15,7 @@ CATEGORY_ISSUE_KEYS = {
     "hepatic_dose": "hepatic_dose",
     "lactation": "lactation_safety",
     "deprescribing": "deprescribing",
+    "geriatric_safety": "geriatric_safety",
     "guideline_gap": "guideline_optimization",
     "guideline_optimization": "guideline_optimization",
 }
@@ -34,6 +35,11 @@ DETAIL_SECTIONS: tuple[tuple[str, frozenset[str], str], ...] = (
         "deprescribing",
         frozenset({"deprescribing"}),
         "Deprescribing & Potentially Inappropriate Medications",
+    ),
+    (
+        "geriatric_safety",
+        frozenset({"geriatric_safety"}),
+        "Geriatric Safety",
     ),
     (
         "guideline_optimization",
@@ -137,6 +143,7 @@ def _section_for_finding(entry: dict) -> str | None:
         "lactation_safety": "pregnancy_lactation",
         "hepatic_dose": "hepatic_dose",
         "deprescribing": "deprescribing",
+        "geriatric_safety": "geriatric_safety",
         "guideline_gap": "guideline_optimization",
         "guideline_optimization": "guideline_optimization",
         "renal_impairment": "medication_safety",

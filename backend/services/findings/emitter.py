@@ -437,6 +437,68 @@ def emit_hepatic_adjustment(
     return legacy
 
 
+def emit_geriatric_adjustment(
+    adjustment: dict,
+    *,
+    source_family: str | None = None,
+) -> dict[str, Any]:
+    """Validate a geriatric label dose finding at emit time and return the legacy adjustment dict."""
+    reference_url = adjustment.get("reference_url") or DEFAULT_REFERENCE_URL
+    source = adjustment.get("source") or adjustment.get("guideline") or "FDA geriatric use"
+    source_type = "label" if adjustment.get("reference_url") or adjustment.get("label_parsed_from_fda") else "consensus"
+    citation = adjustment.get("how_to_adjust") or adjustment.get("recommendation") or adjustment.get("action")
+    dose_check = adjustment.get("dose_check") or {}
+    rationale = dose_check.get("note") or adjustment.get("max_recommended_dose") or "geriatric dose limit"
+    evidence = [
+        Evidence(
+            source=source,
+            source_type=source_type,
+            reference_url=reference_url,
+            citation=citation,
+            evidence_excerpt=adjustment.get("label_excerpt"),
+            confidence="high" if source_type == "label" else "moderate",
+        )
+    ]
+    finding = emit_finding(
+        category="geriatric_safety",
+        severity=adjustment.get("severity", "moderate"),
+        recommendation=citation or "",
+        rationale=rationale,
+        evidence=evidence,
+        confidence="high" if source_type == "label" else "moderate",
+        medication=adjustment.get("medication") or adjustment.get("matched_ingredient"),
+        display_name=adjustment.get("raw_name") or adjustment.get("medication"),
+        rule_id=adjustment.get("rule_id"),
+        engine="geriatric_safety",
+        match_type=source_family or adjustment.get("source_family") or "geriatric_label",
+        reference_url=reference_url,
+        legacy_finding_type="geriatric_safety",
+        **{
+            key: value
+            for key, value in explainability_from_source(adjustment).items()
+            if key in {"potential_consequence", "monitoring", "follow_up", "therapeutic_alternatives"}
+        },
+        extra={
+            "criterion": "label",
+            "family": adjustment.get("family"),
+            "how_to_adjust": adjustment.get("how_to_adjust"),
+            "max_recommended_dose": adjustment.get("max_recommended_dose"),
+            "dose_check": dose_check,
+            "action": adjustment.get("action"),
+            "source_family": source_family or adjustment.get("source_family"),
+        },
+        legacy_fields=dict(adjustment),
+    )
+    legacy = finding_to_legacy_dict(finding, legacy_fields=dict(adjustment))
+    legacy.update({key: value for key, value in adjustment.items() if key not in {"evidence_metadata"}})
+    legacy["evidence"] = finding.evidence_dicts()
+    legacy["evidence_metadata"] = build_evidence_metadata(legacy)
+    legacy["criterion"] = "label"
+    if source_family:
+        legacy["source_family"] = source_family
+    return legacy
+
+
 def emit_renal_adjustment(
     adjustment: dict,
     *,

@@ -15,6 +15,7 @@ CATEGORY_RANK = {
     "guideline_gap": 60,
     "guideline_optimization": 55,
     "deprescribing": 50,
+    "geriatric_safety": 52,
 }
 
 
