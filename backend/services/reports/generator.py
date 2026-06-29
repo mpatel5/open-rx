@@ -213,16 +213,16 @@ def build_clinical_report(
         dose_adjustment_report,
         interaction_report,
     )
-    findings_catalog = build_findings_catalog_from_findings(
-        rank_findings(collect_pipeline_findings(
-            medication_safety_report=medication_safety_report_full,
-            dose_adjustment_report=dose_adjustment_report,
-            lactation_report=lactation_report,
-            pregnancy_report=pregnancy_dose_report,
-            deprescribing_report=deprescribing_report,
-            guideline_report=guideline_raw,
-        )),
+    pipeline_findings = collect_pipeline_findings(
+        medication_safety_report=medication_safety_report_full,
+        dose_adjustment_report=dose_adjustment_report,
+        lactation_report=lactation_report,
+        pregnancy_report=pregnancy_dose_report,
+        deprescribing_report=deprescribing_report,
+        guideline_report=guideline_raw,
     )
+    ranked_findings = rank_findings(pipeline_findings)
+    findings_catalog = build_findings_catalog_from_findings(ranked_findings)
     validate_findings_catalog(findings_catalog)
     lactation_report = public_lactation_report(lactation_report)
     pregnancy_report = public_pregnancy_report(pregnancy_dose_report)
@@ -247,6 +247,7 @@ def build_clinical_report(
     )
     executive_summary = build_executive_summary(
         findings_catalog=findings_catalog,
+        ranked_findings=ranked_findings,
         optimization_report=optimization_report,
         pill_burden_report=pill_burden_report,
         medications=medications,
@@ -348,5 +349,6 @@ def build_clinical_report(
         "pill_burden_report": pill_burden_report,
         "optimization_report": optimization_report,
         "executive_summary": executive_summary,
+        "ranked_findings": ranked_findings,
         "lab_assessment": lab_assessment,
     }

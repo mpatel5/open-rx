@@ -12,6 +12,7 @@ DYNAMIC
 
 from __future__ import annotations
 
+from backend.services.findings.presentation import format_ranked_detailed_sections, sort_catalog_refs_by_rank
 from backend.services.reports.clinical_text import format_recommendation
 from backend.services.reports.executive_summary import build_executive_summary, format_immediate_action
 from backend.services.reports.finding_catalog import resolve_finding
@@ -94,7 +95,15 @@ def build_patient_context(
     }
 
 
-def _sort_findings(findings: list[dict]) -> list[dict]:
+def _sort_findings(findings: list[dict], *, rank_index: dict[str, int] | None = None) -> list[dict]:
+    if rank_index:
+        return sorted(
+            findings,
+            key=lambda item: (
+                rank_index.get(item.get("finding_id") or "", len(rank_index)),
+                -PRIORITY_RANK.get(item.get("priority"), 0),
+            ),
+        )
     return sorted(
         findings,
         key=lambda item: (
@@ -118,13 +127,24 @@ def _resolve_medications_from_catalog(
     pipeline_result: dict,
 ) -> tuple[list[dict], dict]:
     catalog = pipeline_result.get("findings_catalog") or {}
+    exec_summary = pipeline_result.get("executive_summary") or {}
+    rank_index = {
+        finding_id: index
+        for index, finding_id in enumerate(exec_summary.get("ranked_finding_refs") or [])
+    }
     med_report = pipeline_result.get("medication_safety_report") or {}
 
     if catalog and med_report.get("medications"):
         medications = []
         for med in med_report.get("medications") or []:
+            finding_refs = med.get("finding_refs") or []
+            if rank_index:
+                finding_refs = sort_catalog_refs_by_rank(
+                    exec_summary.get("ranked_finding_refs") or [],
+                    finding_refs,
+                )
             findings = []
-            for finding_ref in med.get("finding_refs") or []:
+            for finding_ref in finding_refs:
                 finding = resolve_finding(catalog, finding_ref)
                 if not finding:
                     continue
@@ -141,8 +161,8 @@ def _resolve_medications_from_catalog(
                 "medication": med.get("display_name") or med.get("medication"),
                 "overall_severity": med.get("overall_severity"),
                 "overall_priority": med.get("overall_priority"),
-                "finding_refs": med.get("finding_refs") or [],
-                "findings": _sort_findings(findings),
+                "finding_refs": finding_refs,
+                "findings": _sort_findings(findings, rank_index=rank_index or None),
             })
         return medications, {
             "title": med_report.get("title", "Medication Safety Summary"),
@@ -191,6 +211,7 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
     medications, med_meta = _resolve_medications_from_catalog(pipeline_result)
     executive_summary = pipeline_result.get("executive_summary") or build_executive_summary(
         findings_catalog=pipeline_result.get("findings_catalog"),
+        ranked_findings=pipeline_result.get("ranked_findings"),
         contraindication_report=pipeline_result.get("contraindication_report"),
         dose_adjustment_report=pipeline_result.get("dose_adjustment_report"),
         allergy_report=pipeline_result.get("allergy_report"),
@@ -254,8 +275,20 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append("")
 
     key_findings = exec_summary.get("key_findings") or []
-    if key_findings:
+    ranked_lines = exec_summary.get("ranked_priority_lines") or []
+    if ranked_lines:
+        lines.append("Priority Findings")
+        for item in ranked_lines:
+            lines.append(f"  • {item}")
+        lines.append("")
+    elif key_findings:
         lines.append("Key Findings")
+        for item in key_findings:
+            lines.append(f"  • {item}")
+        lines.append("")
+
+    if ranked_lines and key_findings:
+        lines.append("Additional Context")
         for item in key_findings:
             lines.append(f"  • {item}")
         lines.append("")
@@ -545,10 +578,15 @@ def format_medication_safety_summary(pipeline_result: dict) -> str:
         lines.append("")
 
     lines.extend(_format_executive_summary_block(summary))
-    lines.extend(_format_reproductive_safety_block(summary))
-    lines.extend(_format_hepatic_dose_block(summary, pipeline_result))
-    lines.extend(_format_deprescribing_block(summary))
-    lines.extend(_format_guideline_optimization_block(summary))
+    ranked_refs = (summary.get("executive_summary") or {}).get("ranked_finding_refs") or []
+    catalog = summary.get("findings_catalog") or {}
+    if ranked_refs:
+        lines.extend(format_ranked_detailed_sections(catalog, ranked_refs))
+    else:
+        lines.extend(_format_reproductive_safety_block(summary))
+        lines.extend(_format_hepatic_dose_block(summary, pipeline_result))
+        lines.extend(_format_deprescribing_block(summary))
+        lines.extend(_format_guideline_optimization_block(summary))
 
     lines.extend([
         summary["title"],

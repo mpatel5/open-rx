@@ -17,6 +17,12 @@ NOT ENABLED
 
 from __future__ import annotations
 
+from backend.services.findings.presentation import (
+    immediate_action_refs,
+    issue_counts_from_findings,
+    ranked_finding_refs,
+    ranked_priority_lines,
+)
 from backend.services.reports.finding_catalog import high_priority_finding_refs
 from backend.services.reports.reproductive_safety import (
     lactation_safety_count,
@@ -239,6 +245,7 @@ def build_executive_summary(
     *,
     medication_safety_report: dict | None = None,
     findings_catalog: dict | None = None,
+    ranked_findings: list | None = None,
     contraindication_report: dict | None = None,
     dose_adjustment_report: dict | None = None,
     allergy_report: dict | None = None,
@@ -271,6 +278,24 @@ def build_executive_summary(
 
         catalog = build_findings_catalog(med_report)
 
+    immediate_action_refs_list: list[str]
+    ranked_refs: list[str] = []
+    ranked_lines: list[str] = []
+
+    if ranked_findings:
+        ranked_refs = ranked_finding_refs(ranked_findings)
+        immediate_action_refs_list = immediate_action_refs(ranked_findings)
+        ranked_lines = ranked_priority_lines(ranked_findings, catalog)
+        finding_issue_counts = issue_counts_from_findings(ranked_findings)
+    else:
+        immediate_action_refs_list = merge_immediate_action_refs(
+            high_priority_finding_refs(catalog),
+            reproductive_immediate_action_refs(catalog),
+            hepatic_immediate_action_refs(catalog),
+            optimization_immediate_action_refs(catalog),
+        )
+        finding_issue_counts = {}
+
     optimization = optimization_report or {}
     pill_burden = pill_burden_report or {}
     safety = optimization.get("medication_safety") or {}
@@ -280,13 +305,6 @@ def build_executive_summary(
     score_display = optimization.get("overall_score_display")
     if score is not None and not score_display:
         score_display = f"{score:g} / 100"
-
-    immediate_action_refs = merge_immediate_action_refs(
-        high_priority_finding_refs(catalog),
-        reproductive_immediate_action_refs(catalog),
-        hepatic_immediate_action_refs(catalog),
-        optimization_immediate_action_refs(catalog),
-    )
 
     schedule = pill_burden.get("daily_schedule") or {}
     pill_total = pill_burden.get("tablets_per_day")
@@ -310,6 +328,20 @@ def build_executive_summary(
         deprescribing_report=deprescribing_report,
     )
 
+    issue_counts = {
+        "interactions": safety_details.get("interaction_count", 0),
+        "contraindications": safety_details.get("contraindication_count", 0),
+        "allergy_conflicts": safety_details.get("allergy_conflicts", 0),
+        "dose_adjustments": safety_details.get("renal_dosing_issues", 0),
+        "lactation_safety": lactation_safety_count(lactation_report),
+        "pregnancy_safety": pregnancy_safety_count(pregnancy_report),
+        "hepatic_dose": hepatic_dose_count(dose_adjustment_report),
+        "deprescribing": deprescribing_finding_count(deprescribing_report),
+        "guideline_optimization": guideline_optimizer_finding_count(guideline_report),
+    }
+    if finding_issue_counts:
+        issue_counts.update(finding_issue_counts)
+
     return {
         "title": "Executive Summary",
         "optimization_score_title": optimization.get(
@@ -321,18 +353,10 @@ def build_executive_summary(
         "overall_risk": overall_risk,
         "overall_risk_label": safety.get("risk_level"),
         "key_findings": key_findings,
-        "immediate_action_refs": immediate_action_refs,
-        "issue_counts": {
-            "interactions": safety_details.get("interaction_count", 0),
-            "contraindications": safety_details.get("contraindication_count", 0),
-            "allergy_conflicts": safety_details.get("allergy_conflicts", 0),
-            "dose_adjustments": safety_details.get("renal_dosing_issues", 0),
-            "lactation_safety": lactation_safety_count(lactation_report),
-            "pregnancy_safety": pregnancy_safety_count(pregnancy_report),
-            "hepatic_dose": hepatic_dose_count(dose_adjustment_report),
-            "deprescribing": deprescribing_finding_count(deprescribing_report),
-            "guideline_optimization": guideline_optimizer_finding_count(guideline_report),
-        },
+        "ranked_finding_refs": ranked_refs,
+        "ranked_priority_lines": ranked_lines,
+        "immediate_action_refs": immediate_action_refs_list,
+        "issue_counts": issue_counts,
         "guideline_optimization": {
             "status": "enabled" if guideline_optimizer_finding_count(guideline_report) else "no_findings",
             "finding_count": guideline_optimizer_finding_count(guideline_report),
