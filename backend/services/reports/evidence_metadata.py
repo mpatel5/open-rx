@@ -168,12 +168,40 @@ def attach_rule_evidence_to_finding(finding: dict, rule: dict, catalog: dict) ->
     return finding
 
 
+def _normalize_evidence_list(evidence: Any) -> list[dict]:
+    """Accept legacy single-dict or list evidence shapes."""
+    if not evidence:
+        return []
+    if isinstance(evidence, dict):
+        return [evidence]
+    if isinstance(evidence, list):
+        return [item for item in evidence if isinstance(item, dict)]
+    return []
+
+
+def _evidence_text(item: dict) -> str | None:
+    for key in ("citation", "evidence_excerpt", "excerpt_display", "excerpt", "text", "recommendation_hint"):
+        value = item.get(key)
+        if value:
+            return truncate_excerpt(str(value))
+    return None
+
+
+def _evidence_reference_url(item: dict) -> str | None:
+    for key in ("reference_url", "source_url", "document_url", "url"):
+        value = item.get(key)
+        if value:
+            return str(value)
+    return None
+
+
 def _first_reference_url(finding: dict) -> str | None:
     if finding.get("reference_url"):
         return finding["reference_url"]
-    for item in finding.get("evidence") or []:
-        if item.get("reference_url"):
-            return item["reference_url"]
+    for item in _normalize_evidence_list(finding.get("evidence")):
+        url = _evidence_reference_url(item)
+        if url:
+            return url
     lactmed = finding.get("lactmed") or {}
     if lactmed.get("reference_url"):
         return lactmed["reference_url"]
@@ -204,9 +232,10 @@ def _first_excerpt(finding: dict) -> str | None:
         "label_contraindication",
     }:
         return truncate_excerpt(recommendation)
-    for item in finding.get("evidence") or []:
-        if item.get("citation"):
-            return truncate_excerpt(item["citation"])
+    for item in _normalize_evidence_list(finding.get("evidence")):
+        excerpt = _evidence_text(item)
+        if excerpt:
+            return excerpt
     return None
 
 
@@ -219,14 +248,12 @@ def build_evidence_metadata(
     if resolved_rule:
         existing = {**existing, **{k: v for k, v in resolved_rule.items() if v}}
 
-    evidence_list = finding.get("evidence") or []
-    if isinstance(evidence_list, dict):
-        evidence_list = [evidence_list]
-    if evidence_list and isinstance(evidence_list[0], dict):
+    evidence_list = _normalize_evidence_list(finding.get("evidence"))
+    if evidence_list:
         first = evidence_list[0]
-        existing.setdefault("source", first.get("source"))
-        existing.setdefault("reference_url", first.get("reference_url"))
-        existing.setdefault("citation", first.get("citation"))
+        existing.setdefault("source", first.get("source") or first.get("document_title"))
+        existing.setdefault("reference_url", _evidence_reference_url(first))
+        existing.setdefault("citation", _evidence_text(first))
         existing.setdefault("evidence_level", first.get("evidence_level"))
         if first.get("last_reviewed"):
             existing.setdefault("last_reviewed", first["last_reviewed"])
