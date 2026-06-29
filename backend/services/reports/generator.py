@@ -14,6 +14,7 @@ DYNAMIC
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
@@ -76,6 +77,7 @@ from backend.services.dosing.calculators import (
 )
 from backend.services.evidence.condition_router import resolve_active_routes
 from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
+from backend.pipeline.cache_warm import warm_regimen_evidence
 
 
 STATUS_SUCCESS = "success"
@@ -220,6 +222,9 @@ def build_clinical_report(
 ):
     patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
+
+    if not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"):
+        warm_regimen_evidence(medications, patient, skip_cached=True)
 
     # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
     evidence_cache = _evidence_cache_for_medications(medications)

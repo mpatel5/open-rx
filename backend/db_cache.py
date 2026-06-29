@@ -170,6 +170,32 @@ def get_cached(
     return json.loads(data_json)
 
 
+def has_fresh_cache(
+    cache_key: str,
+    source: str,
+    ttl_seconds: int | None = None,
+) -> bool:
+    """Return True when cache_key exists and is within TTL (no JSON parse)."""
+    effective_source = normalize_cache_source(source)
+    init_cache(effective_source)
+
+    db_path = db_path_for_source(effective_source)
+    conn = get_sqlite_connection(db_path)
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT updated_at FROM api_cache WHERE cache_key = ?",
+        (cache_key,),
+    )
+    row = cur.fetchone()
+    if not row:
+        return False
+
+    effective_ttl = (
+        ttl_seconds if ttl_seconds is not None else ttl_seconds_for_source(effective_source)
+    )
+    return is_fresh(row[0], effective_ttl)
+
+
 def set_cached(cache_key: str, source: str, data: Any) -> None:
     normalized = normalize_cache_source(source)
     init_cache(normalized)
