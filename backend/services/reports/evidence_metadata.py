@@ -220,6 +220,8 @@ def build_evidence_metadata(
         existing = {**existing, **{k: v for k, v in resolved_rule.items() if v}}
 
     evidence_list = finding.get("evidence") or []
+    if isinstance(evidence_list, dict):
+        evidence_list = [evidence_list]
     if evidence_list and isinstance(evidence_list[0], dict):
         first = evidence_list[0]
         existing.setdefault("source", first.get("source"))
