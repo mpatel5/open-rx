@@ -221,6 +221,10 @@ def _first_excerpt(finding: dict) -> str | None:
         return metadata["evidence_excerpt"]
     if finding.get("label_excerpt"):
         return truncate_excerpt(finding["label_excerpt"])
+    if finding.get("how_to_adjust"):
+        return truncate_excerpt(finding["how_to_adjust"])
+    if finding.get("recommendation"):
+        return truncate_excerpt(finding["recommendation"])
     excerpts = finding.get("excerpt_display") or []
     if excerpts:
         return excerpts[0]

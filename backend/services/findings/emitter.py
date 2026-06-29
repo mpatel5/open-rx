@@ -387,14 +387,24 @@ def emit_hepatic_adjustment(
     reference_url = adjustment.get("reference_url") or DEFAULT_REFERENCE_URL
     source = adjustment.get("source") or adjustment.get("guideline") or "Child-Pugh hepatic guidance"
     source_type = "label" if adjustment.get("reference_url") else "consensus"
-    citation = adjustment.get("how_to_adjust") or adjustment.get("recommendation") or adjustment.get("action")
+    excerpt = (
+        adjustment.get("label_excerpt")
+        or adjustment.get("fda_dailymed_excerpt")
+        or adjustment.get("evidence_excerpt")
+    )
+    citation = (
+        adjustment.get("how_to_adjust")
+        or adjustment.get("recommendation")
+        or adjustment.get("action")
+        or excerpt
+    )
     evidence = [
         Evidence(
             source=source,
             source_type=source_type,
             reference_url=reference_url,
             citation=citation,
-            evidence_excerpt=adjustment.get("label_excerpt"),
+            evidence_excerpt=excerpt,
             confidence="high" if source_type == "label" else "moderate",
         )
     ]
