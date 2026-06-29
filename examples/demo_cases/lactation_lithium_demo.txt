@@ -1,0 +1,29 @@
+OPENRX LACTATION DEMO — Breastfeeding + lithium
+
+Patient: Maria Santos
+Age: 34
+Sex: female
+Breastfeeding: yes
+
+Medical History
+- Bipolar I disorder
+
+Current Medications
+
+1. Lithium 300 mg capsule
+   Take 1 capsule by mouth twice daily
+
+Last Updated
+06/28/2026
+
+Demo coverage:
+- LactMed monograph lookup for lithium
+- MotherToBaby breastfeeding section
+- Curated lactation_rules.json (lithium_lactation)
+
+Run:
+  PYTHONPATH=. python run.py Test/test_lactation_lithium_demo.txt
+
+Expected:
+  lactation_safety_count >= 1
+  Pregnancy & Lactation Safety section includes lithium findings

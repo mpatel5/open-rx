@@ -1,0 +1,31 @@
+OPENRX PREGNANCY DEMO — Pregnancy + lisinopril
+
+Patient: Avery Chen
+Age: 29
+Sex: female
+Pregnant: yes
+Trimester: 2
+
+Medical History
+- Chronic hypertension
+
+Current Medications
+
+1. Lisinopril 10 mg tablet
+   Take 1 tablet by mouth daily
+
+Last Updated
+06/28/2026
+
+Demo coverage:
+- ACE inhibitor pregnancy contraindication (curated catalog)
+- MotherToBaby pregnancy fact sheet when available
+- pregnancy_chronic_hypertension dose/alternative rules
+
+Run:
+  PYTHONPATH=. python run.py Test/test_pregnancy_lisinopril_demo.txt
+
+Expected:
+  pregnancy_safety_count >= 1
+  Contraindication for lisinopril in pregnancy
+  Pregnancy & Lactation Safety section includes pregnancy findings
