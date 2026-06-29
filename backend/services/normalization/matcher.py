@@ -68,9 +68,57 @@ def find_meds_by_rxclass(medications: list[dict], keywords: list[str]) -> list[d
     return hits
 
 
+def _med_matches_ingredient_keywords(med: dict, keywords: list[str]) -> bool:
+    if not keywords:
+        return False
+    ingredients = {_normalize(i) for i in _get_ingredients(med)}
+    generic = _normalize(med.get("generic_name") or med.get("raw_name") or "")
+    for keyword in keywords:
+        needle = _normalize(keyword)
+        if any(needle in ing or ing in needle for ing in ingredients):
+            return True
+        if needle and needle in generic:
+            return True
+    return False
+
+
 def find_meds_for_rule(medications: list[dict], rule: dict) -> list[dict]:
-    """Resolve meds for a JSON rule via RxNorm drug classes only."""
-    return find_meds_by_rxclass(medications, rule.get("rxclass_keywords") or [])
+    """Resolve meds for a JSON rule via RxNorm drug classes and/or ingredient keywords."""
+    rxclass_keywords = rule.get("rxclass_keywords") or []
+    ingredient_keywords = rule.get("ingredient_keywords") or []
+    hits: list[dict] = []
+    seen: set[str] = set()
+
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        key = (med.get("rxcui") or med.get("generic_name") or med.get("raw_name") or "").lower()
+        if key in seen:
+            continue
+
+        matched_rxclass = class_keyword_match(med_classes(med), rxclass_keywords) if rxclass_keywords else None
+        matched_ingredient = _med_matches_ingredient_keywords(med, ingredient_keywords)
+
+        if rxclass_keywords and ingredient_keywords:
+            if not matched_rxclass and not matched_ingredient:
+                continue
+        elif rxclass_keywords:
+            if not matched_rxclass:
+                continue
+        elif ingredient_keywords:
+            if not matched_ingredient:
+                continue
+        else:
+            continue
+
+        seen.add(key)
+        payload = dict(med)
+        if matched_rxclass:
+            payload["matched_rxclass"] = matched_rxclass
+        if matched_ingredient:
+            payload["matched_ingredient_keywords"] = ingredient_keywords
+        hits.append(payload)
+    return hits
 
 
 def matches_rule_classes(
