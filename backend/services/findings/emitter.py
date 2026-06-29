@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.finding import DEFAULT_REFERENCE_URL, Evidence, Finding, normalize_confidence
+from backend.services.findings.audit import build_audit_metadata
 from backend.services.findings.explainability import explainability_from_source
 from backend.services.findings.validation import validate_finding
 from backend.services.reports.evidence_metadata import (
@@ -113,8 +114,22 @@ def emit_finding(
     headline: str | None = None,
     legacy_finding_type: str | None = None,
     therapeutic_alternatives: list[dict] | None = None,
+    audit: dict[str, Any] | None = None,
+    catalog: dict[str, Any] | None = None,
+    legacy_fields: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
 ) -> Finding:
+    extra_payload = extra or {}
+    audit_payload = audit or build_audit_metadata(
+        rule_id=rule_id,
+        engine=engine,
+        match_type=match_type,
+        evidence=evidence,
+        patient_context=patient_context,
+        extra=extra_payload,
+        legacy_fields=legacy_fields,
+        catalog=catalog,
+    )
     finding = Finding(
         category=category,
         severity=severity,
@@ -136,7 +151,8 @@ def emit_finding(
         headline=headline,
         legacy_finding_type=legacy_finding_type,
         therapeutic_alternatives=therapeutic_alternatives or [],
-        extra=extra or {},
+        audit=audit_payload,
+        extra=extra_payload,
     )
     errors = validate_finding(finding)
     if errors:
@@ -175,6 +191,10 @@ def finding_to_legacy_dict(
         payload["monitoring"] = finding.monitoring
     if finding.follow_up:
         payload["follow_up"] = finding.follow_up
+    if finding.audit:
+        payload["audit"] = finding.audit
+    if finding.engine:
+        payload["engine"] = finding.engine
     if finding.extra.get("action"):
         payload["action"] = finding.extra["action"]
     if finding.extra.get("rule_type"):
@@ -280,6 +300,7 @@ def emit_catalog_rule_finding(
     medications: list[str] | None = None,
     display_name: str | None = None,
     legacy_finding_type: str | None = None,
+    patient_context: dict | None = None,
     extra: dict[str, Any] | None = None,
     legacy_fields: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -325,6 +346,9 @@ def emit_catalog_rule_finding(
         potential_consequence=explainability.get("potential_consequence"),
         monitoring=explainability.get("monitoring"),
         follow_up=explainability.get("follow_up"),
+        patient_context=patient_context,
+        catalog=catalog,
+        legacy_fields=legacy_fields,
         extra=extra or {},
     )
     return finding_to_legacy_dict(finding, legacy_fields=legacy_fields)
@@ -378,6 +402,7 @@ def emit_hepatic_adjustment(
             "source_family": source_family or adjustment.get("source_family"),
             "action": adjustment.get("action"),
         },
+        legacy_fields=dict(adjustment),
     )
     legacy = finding_to_legacy_dict(finding, legacy_fields=dict(adjustment))
     legacy.update({key: value for key, value in adjustment.items() if key not in {"evidence_metadata"}})
@@ -450,6 +475,7 @@ def emit_renal_adjustment(
             "dialysis_type": adjustment.get("dialysis_type"),
             "matched_ingredient": adjustment.get("matched_ingredient"),
         },
+        legacy_fields=dict(adjustment),
     )
     legacy = finding_to_legacy_dict(finding, legacy_fields=dict(adjustment))
     legacy.update({key: value for key, value in adjustment.items() if key not in {"evidence_metadata"}})
@@ -507,6 +533,7 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
             "label_excerpt": label_excerpt,
             "allergy_caution": caution,
         },
+        legacy_fields=dict(entry),
     )
     legacy = finding_to_legacy_dict(finding, legacy_fields=dict(entry))
     legacy.update({key: value for key, value in entry.items() if key not in {"evidence_metadata"}})
@@ -567,6 +594,7 @@ def emit_interaction_finding(
             "recommendation_steps": interaction.get("recommendation_steps"),
             "evidence_summary": summary,
         },
+        legacy_fields=dict(interaction),
     )
     legacy = finding_to_legacy_dict(finding, legacy_fields=dict(interaction))
     legacy.update({key: value for key, value in interaction.items() if key not in {"evidence_metadata"}})

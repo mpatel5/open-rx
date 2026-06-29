@@ -124,6 +124,7 @@ class Finding:
     match_type: str | None = None
     reference_url: str | None = None
     therapeutic_alternatives: list[dict] = field(default_factory=list)
+    audit: dict[str, Any] | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     def resolved_finding_id(self) -> str:
@@ -230,6 +231,8 @@ class Finding:
             entry["action"] = self.extra["action"]
         if self.extra.get("evidence_metadata"):
             entry["evidence_metadata"] = self.extra["evidence_metadata"]
+        if self.audit:
+            entry["audit"] = self.audit
 
         return enrich_catalog_entry(entry)
 
@@ -278,6 +281,7 @@ class Finding:
             monitoring=finding.get("monitoring"),
             follow_up=finding.get("follow_up"),
             engine="medication_safety",
+            audit=finding.get("audit"),
             extra={
                 "priority": finding.get("priority"),
                 "pair_label": finding.get("pair_label"),

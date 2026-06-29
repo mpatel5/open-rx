@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.finding import Evidence, Finding, normalize_confidence
+from backend.services.findings.audit import audit_from_legacy
 from backend.services.findings.explainability import explainability_kwargs
 from backend.services.reports.hepatic_dosing import _hepatic_adjustments
 
@@ -100,6 +101,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
             legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
             extra={"evidence_metadata": entry.get("evidence_metadata")},
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="contraindications", evidence=evidence_items),
         ))
     return findings
 
@@ -137,6 +139,7 @@ def adapt_renal_dose_report(dose_adjustment_report: dict | None) -> list[Finding
             if (adjustment.get("action") or "").lower() in {"contraindicated", "avoid"}
             else "renal_dose_adjustment",
             **explainability_kwargs(adjustment),
+            audit=audit_from_legacy(adjustment, engine="renal_dosing", evidence=evidence_items),
         ))
     return findings
 
@@ -169,6 +172,7 @@ def adapt_hepatic_dose_report(dose_adjustment_report: dict | None) -> list[Findi
             finding_id=str(rule_id).upper(),
             extra={"child_pugh_class": item.get("child_pugh_class")},
             **explainability_kwargs(item),
+            audit=audit_from_legacy(item, engine="hepatic_dosing", evidence=evidence_items),
         ))
     return findings
 
@@ -203,6 +207,7 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
             legacy_finding_type="pregnancy_safety",
             extra={"evidence_metadata": entry.get("evidence_metadata")},
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="pregnancy_dosing", evidence=evidence_items),
         ))
     return findings
 
@@ -237,6 +242,7 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             legacy_finding_type="lactation_safety",
             extra={"evidence_metadata": entry.get("evidence_metadata")},
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="lactation", evidence=evidence_items),
         ))
     return findings
 
@@ -275,6 +281,7 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
                 "evidence_metadata": entry.get("evidence_metadata"),
             },
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="deprescribing", evidence=evidence_items),
         ))
     return findings
 
@@ -319,6 +326,7 @@ def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
                 "evidence_metadata": entry.get("evidence_metadata"),
             },
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="guidelines", evidence=evidence_items),
         ))
     return findings
 
@@ -357,6 +365,7 @@ def adapt_interaction_report(report: dict | None) -> list[Finding]:
             headline=entry.get("pair_label") or "Interaction",
             extra={"pair_label": entry.get("pair_label")},
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="interactions", evidence=evidence_items),
         ))
     return findings
 
@@ -389,6 +398,7 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
             legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
             extra={"allergy_caution": caution},
             **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="allergies", evidence=evidence_items),
         ))
 
     for entry in (report or {}).get("conflicts") or []:
