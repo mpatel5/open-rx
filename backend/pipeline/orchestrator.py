@@ -16,6 +16,7 @@ from backend.services.optimization.costplus_loader import ensure_costplus_produc
 from backend.services.dosing.patient_labs import enrich_patient_labs
 from backend.pipeline.workflow import process_input
 from backend.services.normalization.rxnorm import normalize_medications
+from backend.services.reports.public_view import strip_developer_fields
 from backend.pipeline.cache import begin_request_evidence, reset_request_evidence
 
 
@@ -69,7 +70,7 @@ def run_pipeline(
     cost_report = build_cost_report(result)
     clinical_report = build_clinical_report(result, patient=patient, cost_report=cost_report)
     _attach_reports(result, clinical_report, cost_report)
-    return result
+    return strip_developer_fields(result)
 
 
 def execute_pipeline(

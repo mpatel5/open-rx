@@ -146,7 +146,6 @@ def public_lactation_report(lactation_report: dict | None) -> dict:
         "overall_severity": lactation_report.get("overall_severity", "none"),
         "findings": findings,
         "patient_triggers_evaluated": lactation_report.get("patient_triggers_evaluated") or [],
-        "coverage_note": lactation_report.get("coverage_note"),
     }
 
 
@@ -175,7 +174,6 @@ def public_pregnancy_report(pregnancy_report: dict | None) -> dict:
         "findings": findings,
         "patient_triggers_evaluated": pregnancy_report.get("patient_triggers_evaluated") or [],
         "pregnancy_trimester": pregnancy_report.get("pregnancy_trimester"),
-        "coverage_note": pregnancy_report.get("coverage_note"),
     }
 
 
@@ -200,11 +198,18 @@ def _public_guideline_recommendations(recommendations_report: dict | None) -> di
     }
 
 
+def _is_retrieval_error(item: dict) -> bool:
+    if item.get("error"):
+        return True
+    message = str(item.get("message") or item.get("status_message") or "")
+    return "403" in message or "forbidden" in message.lower()
+
+
 def _guideline_public_status(guideline_report: dict) -> tuple[str, str]:
     rag_mode = guideline_report.get("rag_routing_mode")
     evidence = [
         item for item in (guideline_report.get("guideline_evidence") or [])
-        if not item.get("error")
+        if not _is_retrieval_error(item)
     ]
     routes = guideline_report.get("guideline_routes") or []
     rec_count = (guideline_report.get("guideline_recommendations") or {}).get("recommendation_count", 0)
@@ -217,6 +222,11 @@ def _guideline_public_status(guideline_report: dict) -> tuple[str, str]:
         return (
             "enabled",
             "Curated guideline optimizer rules identified therapy gaps for this regimen.",
+        )
+    if rag_mode in {"retrieval_unavailable", "error"}:
+        return (
+            "partial",
+            "Live guideline retrieval was unavailable; curated optimizer findings may still apply.",
         )
     if rag_mode and (evidence or routes or rec_count):
         if routes and not evidence and all(route.get("status") == "source_not_indexed" for route in routes):
@@ -238,8 +248,7 @@ def _guideline_public_status(guideline_report: dict) -> tuple[str, str]:
 def public_guideline_report(guideline_report: dict) -> dict:
     evidence = []
     for item in guideline_report.get("guideline_evidence") or []:
-        if item.get("error"):
-            evidence.append({"error": item["error"]})
+        if _is_retrieval_error(item):
             continue
         text = item.get("text") or ""
         evidence.append({
@@ -350,3 +359,45 @@ def public_guideline_report(guideline_report: dict) -> dict:
         },
         "conditions_evaluated": guideline_report.get("conditions_evaluated", 0),
     }
+
+
+def strip_developer_fields(payload: dict) -> dict:
+    """Remove internal scaffolding fields from clinician-facing pipeline output."""
+    cleaned = dict(payload)
+
+    optimization = dict(cleaned.get("optimization_report") or {})
+    for key in ("planned_weights", "weight_model_note", "cost_note"):
+        optimization.pop(key, None)
+    if optimization:
+        cleaned["optimization_report"] = optimization
+
+    executive = dict(cleaned.get("executive_summary") or {})
+    executive.pop("coverage_note", None)
+    guideline_opt = dict(executive.get("guideline_optimization") or {})
+    guideline_opt.pop("planned_capabilities", None)
+    if guideline_opt:
+        executive["guideline_optimization"] = guideline_opt
+    if executive:
+        cleaned["executive_summary"] = executive
+
+    for report_key in (
+        "medication_safety_report",
+        "safety_issue_report",
+        "lactation_report",
+        "pregnancy_report",
+        "pregnancy_dose_report",
+        "deprescribing_report",
+        "geriatric_safety_report",
+        "guideline_report",
+        "allergy_report",
+        "contraindication_report",
+        "interaction_report",
+        "dose_adjustment_report",
+    ):
+        report = cleaned.get(report_key)
+        if isinstance(report, dict):
+            report_copy = dict(report)
+            report_copy.pop("coverage_note", None)
+            cleaned[report_key] = report_copy
+
+    return cleaned

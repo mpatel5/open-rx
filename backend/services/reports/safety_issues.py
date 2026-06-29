@@ -22,7 +22,11 @@ import re
 from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_finding,
 )
-from backend.services.reports.clinical_text import truncate_excerpt
+from backend.services.reports.clinical_text import (
+    clean_clinical_text,
+    is_usable_renal_dose_guidance,
+    truncate_excerpt,
+)
 
 SEVERITY_RANK = {"none": 0, "low": 1, "moderate": 2, "high": 3, "needs_review": 1}
 
@@ -134,16 +138,13 @@ def _renal_issue_type(adjustment: dict) -> str:
 
 
 def _is_unusable_renal_guidance(text: str | None) -> bool:
-    if not text:
-        return True
-    upper = text.upper()
-    if "OVERDOSAGE" in upper:
-        return True
-    return text.lower().startswith("renal function is normal")
+    return not is_usable_renal_dose_guidance(text)
 
 
 def _renal_finding(adjustment: dict, renal_function: dict | None) -> str:
-    how = adjustment.get("how_to_adjust") or adjustment.get("recommendation")
+    how = clean_clinical_text(
+        adjustment.get("how_to_adjust") or adjustment.get("recommendation"),
+    )
     if how and not _is_unusable_renal_guidance(how):
         return how
     action = adjustment.get("action") or "adjust"
@@ -151,8 +152,7 @@ def _renal_finding(adjustment: dict, renal_function: dict | None) -> str:
 
 
 def _clean_recommendation_text(text: str) -> str:
-    cleaned = SECTION_HEADER_RE.sub("", (text or "").strip())
-    return re.sub(r"\s+", " ", cleaned).strip()
+    return clean_clinical_text(text)
 
 
 def _looks_like_raw_label_text(text: str) -> bool:

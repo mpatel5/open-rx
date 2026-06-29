@@ -105,11 +105,20 @@ def build_key_findings(
 
     allergy_count = safety_details.get("allergy_conflicts", 0)
     if not allergy_count:
+        allergy_count = (allergy_report or {}).get("allergy_conflict_count", 0)
+    if not allergy_count:
         allergy_count = len((allergy_report or {}).get("conflicts") or [])
+    caution_count = safety_details.get("allergy_cautions", 0)
+    if not caution_count:
+        caution_count = (allergy_report or {}).get("allergy_caution_count", 0)
+    if not caution_count:
+        caution_count = len((allergy_report or {}).get("cautions") or [])
     if allergy_count:
         findings.append(f"{allergy_count} allergy conflict{'s' if allergy_count != 1 else ''}")
     else:
         findings.append("No allergy conflicts")
+    if caution_count:
+        findings.append(f"{caution_count} allergy caution{'s' if caution_count != 1 else ''}")
 
     for calc_id, label in CALCULATOR_KEY_FINDINGS:
         score = _calculator_score(guideline_report, calc_id)
@@ -332,6 +341,7 @@ def build_executive_summary(
         "interactions": safety_details.get("interaction_count", 0),
         "contraindications": safety_details.get("contraindication_count", 0),
         "allergy_conflicts": safety_details.get("allergy_conflicts", 0),
+        "allergy_cautions": safety_details.get("allergy_cautions", 0),
         "dose_adjustments": safety_details.get("renal_dosing_issues", 0),
         "lactation_safety": lactation_safety_count(lactation_report),
         "pregnancy_safety": pregnancy_safety_count(pregnancy_report),
@@ -364,11 +374,6 @@ def build_executive_summary(
                 "Curated guideline optimizer rules evaluate medication-list gaps against "
                 "condition routes and society guideline topics."
             ),
-            "planned_capabilities": [
-                "Compare current regimen to guideline-directed therapy",
-                "Identify missing drug classes (e.g. SGLT2 inhibitor in diabetes + CKD)",
-                "Surface heart failure GDMT gaps (ACE/ARB, beta blocker, MRA, SGLT2i)",
-            ],
         },
         "pill_burden": {
             "tablets_per_day": pill_total,
@@ -379,8 +384,4 @@ def build_executive_summary(
             ),
             "daily_schedule": schedule,
         },
-        "coverage_note": (
-            "Executive summary stores finding_refs only. "
-            "Resolve actions from findings_catalog."
-        ),
     }

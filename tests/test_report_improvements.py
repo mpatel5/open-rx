@@ -8,7 +8,11 @@ from backend.services.optimization.guideline_optimizer import (
     _risk_level,
     _safety_score,
 )
-from backend.services.reports.public_view import public_clinical_entry, public_guideline_report
+from backend.services.reports.public_view import (
+    public_clinical_entry,
+    public_guideline_report,
+    strip_developer_fields,
+)
 from backend.services.reports.clinical_text import (
     EXCERPT_DISPLAY_MAX,
     MAX_RECOMMENDATION_CHARS,
@@ -20,6 +24,7 @@ from backend.services.reports.finding_catalog import (
     build_ref_based_medication_report,
     build_ref_based_safety_issue_report,
     public_contraindication_report,
+    slim_dose_adjustment_with_refs,
 )
 from backend.services.dosing.calculator_report import format_risk_calculator_panel
 from backend.services.dosing.calculators import run_risk_calculators
@@ -31,6 +36,7 @@ from backend.services.reports.formatter import (
 from backend.services.reports.safety_issues import build_medication_safety_report, build_safety_issue_report
 from backend.services.reports.issue_registry import annotate_reports_with_issue_ids
 from backend.services.safety.interactions import (
+    _apply_curated_severity_overrides,
     _build_clinical_significance,
     _build_interaction_evidence_summary,
     _format_interaction_evidence,
@@ -1013,3 +1019,65 @@ def test_recommendation_truncation_is_console_only():
     text = format_medication_safety_summary(pipeline)
     assert format_recommendation(raw) in text
     assert len(format_recommendation(raw)) <= MAX_RECOMMENDATION_CHARS + 3
+
+
+def test_warfarin_tmp_smx_interaction_severity_is_high():
+    severity = _apply_curated_severity_overrides(
+        "warfarin",
+        "trimethoprim",
+        {"drug_classes": ["Vitamin K Antagonist"], "raw_name": "Warfarin"},
+        {"drug_classes": ["Sulfonamide Antibacterial"], "raw_name": "TMP-SMX"},
+        "moderate",
+    )
+    assert severity == "high"
+
+
+def test_slim_dose_adjustment_dedupes_renal_findings_by_ref():
+    dose_report = {
+        "renal": {
+            "adjustment_count": 2,
+            "adjustments": [
+                {"unified_finding_ref": "RENAL_SULFAMETHOXAZOLE_EGFR_42", "medication": "TMP-SMX"},
+                {"unified_finding_ref": "RENAL_SULFAMETHOXAZOLE_EGFR_42", "medication": "TMP-SMX"},
+            ],
+        },
+    }
+    slim = slim_dose_adjustment_with_refs(dose_report, {"RENAL_SULFAMETHOXAZOLE_EGFR_42": {}})
+    assert len(slim["renal"]["adjustments"]) == 1
+    assert slim["renal"]["adjustment_count"] == 1
+
+
+def test_public_guideline_report_suppresses_retrieval_errors():
+    public = public_guideline_report({
+        "guideline_finding_count": 1,
+        "overall_severity": "moderate",
+        "findings": [{"rule_type": "guideline_gap", "severity": "moderate"}],
+        "guideline_evidence": [{"error": "403 Forbidden"}],
+        "guideline_routes": [],
+        "rag_routing_mode": "retrieval_unavailable",
+    })
+    assert public["guideline_evidence"] == []
+    assert public["status"] == "enabled"
+
+
+def test_strip_developer_fields_removes_internal_scaffolding():
+    payload = strip_developer_fields({
+        "optimization_report": {
+            "overall_score": 50,
+            "planned_weights": {"safety": 0.4},
+            "weight_model_note": "internal",
+            "cost_note": "proxy",
+        },
+        "executive_summary": {
+            "coverage_note": "internal",
+            "guideline_optimization": {
+                "status": "enabled",
+                "planned_capabilities": ["future"],
+            },
+        },
+        "medication_safety_report": {"coverage_note": "internal"},
+    })
+    assert "planned_weights" not in payload["optimization_report"]
+    assert "coverage_note" not in payload["executive_summary"]
+    assert "planned_capabilities" not in payload["executive_summary"]["guideline_optimization"]
+    assert "coverage_note" not in payload["medication_safety_report"]

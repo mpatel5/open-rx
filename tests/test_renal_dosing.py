@@ -53,6 +53,19 @@ def test_sulfamethoxazole_label_reference_contraindicated_at_low_egfr():
     assert "below 30" in adj["how_to_adjust"].lower()
 
 
+def test_sulfamethoxazole_moderate_renal_uses_clinician_friendly_guidance():
+    seed_label_fixtures()
+    patient = {"age": 76, "sex": "female", "labs": {"egfr": 42}}
+    meds = [_med("TMP-SMX DS BID x7 days", "sulfamethoxazole")]
+    report = build_renal_dose_report(meds, patient)
+    assert report["adjustment_count"] == 1
+    adj = report["adjustments"][0]
+    how = adj["how_to_adjust"]
+    assert "cannot be monitored" not in how.lower()
+    assert "[Dosage and Administration]" not in how
+    assert "eGFR 42" in how or "Review renal dosing" in how
+
+
 def test_gabapentin_crcl_bands():
     seed_label_fixtures()
     patient = {

@@ -450,15 +450,49 @@ def _eval_insulin_egfr(rule: dict, medications: list[dict], patient: dict, docum
 
 
 def _is_unusable_dose_guidance(text: str | None) -> bool:
-    if not text:
-        return True
-    upper = text.upper()
-    if "OVERDOSAGE" in upper:
-        return True
-    lowered = text.lower()
-    if lowered.startswith("renal function is normal"):
-        return True
-    return len(text.strip()) < 15
+    from backend.services.reports.clinical_text import is_usable_renal_dose_guidance
+
+    return not is_usable_renal_dose_guidance(text)
+
+
+def _renal_guidance_quality(adjustment: dict) -> int:
+    how = adjustment.get("how_to_adjust") or adjustment.get("recommendation") or ""
+    if _is_unusable_dose_guidance(how):
+        return 0
+    score = min(len(how.strip()), 200)
+    if "documented" in how.lower() or "egfr" in how.lower() or "crcl" in how.lower():
+        score += 50
+    if adjustment.get("reference_url"):
+        score += 10
+    return score
+
+
+def _dedupe_renal_adjustments(adjustments: list[dict]) -> list[dict]:
+    """Keep one patient-facing renal row per medication/metric/value; prefer clearer guidance."""
+    deduped: list[dict] = []
+    renal_groups: dict[tuple, int] = {}
+
+    for idx, adj in enumerate(adjustments):
+        if adj.get("family") not in {"renal", "dialysis"}:
+            deduped.append(adj)
+            continue
+
+        key = (
+            _normalize(adj.get("medication") or adj.get("matched_ingredient") or ""),
+            adj.get("metric_used"),
+            adj.get("renal_value"),
+            adj.get("action"),
+        )
+        existing_idx = renal_groups.get(key)
+        if existing_idx is None:
+            renal_groups[key] = len(deduped)
+            deduped.append(adj)
+            continue
+
+        if _renal_guidance_quality(adj) > _renal_guidance_quality(deduped[existing_idx]):
+            deduped[existing_idx] = adj
+
+    return deduped
 
 
 def _label_indicates_severe_renal_contraindication(payload: dict) -> bool:
@@ -706,6 +740,7 @@ def evaluate_label_dose_rules(
     _reconcile_renal_severe_impairment_actions(
         all_adjustments, medications, patient, documents,
     )
+    all_adjustments = _dedupe_renal_adjustments(all_adjustments)
 
     by_family: dict[str, list] = {}
     for adj in all_adjustments:

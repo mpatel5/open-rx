@@ -52,6 +52,7 @@ def _safety_score(clinical_bundle: dict) -> dict:
     interaction_severity = interaction_report.get("severity", "none")
     contraindication_severity = contraindication_report.get("overall_severity", "none")
     allergy_count = allergy_report.get("allergy_conflict_count", 0)
+    allergy_caution_count = allergy_report.get("allergy_caution_count", 0)
     duplicate_count = duplicate_report.get("duplicate_therapy_count", 0)
     interaction_count = interaction_report.get("interaction_count", 0)
     contraindication_count = contraindication_report.get("contraindication_count", 0)
@@ -75,6 +76,7 @@ def _safety_score(clinical_bundle: dict) -> dict:
         "safety_score": score,
         "worst_severity": worst,
         "allergy_conflicts": allergy_count,
+        "allergy_cautions": allergy_caution_count,
         "duplicate_therapies": duplicate_count,
         "interaction_count": interaction_count,
         "contraindication_count": contraindication_count,

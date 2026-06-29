@@ -131,10 +131,6 @@ def build_ref_based_medication_report(medication_safety_report: dict | None) -> 
         "overall_severity": med_report.get("overall_severity", "none"),
         "medications": medications,
         "priority_groups": med_report.get("priority_groups") or {},
-        "coverage_note": (
-            "Medications list finding_refs only. "
-            "Resolve full finding objects from findings_catalog."
-        ),
     }
 
 
@@ -152,7 +148,6 @@ def build_ref_based_safety_issue_report(findings_catalog: dict[str, dict]) -> di
         "issue_count": len(refs),
         "overall_severity": overall,
         "finding_refs": refs,
-        "coverage_note": "Resolve full issue detail from findings_catalog.",
     }
 
 
@@ -257,12 +252,17 @@ def slim_dose_adjustment_with_refs(
     report = dict(dose_adjustment_report)
     renal = dict(report.get("renal") or {})
     adjustments = []
+    seen_refs: set[str] = set()
     for adjustment in renal.get("adjustments") or []:
         ref = (
             adjustment.get("unified_finding_ref")
             or adjustment.get("issue_id")
             or adjustment.get("finding_ref")
         )
+        if ref:
+            if ref in seen_refs:
+                continue
+            seen_refs.add(ref)
         medication = adjustment.get("medication") or adjustment.get("matched_ingredient")
         if ref and (findings_catalog is None or ref in findings_catalog):
             adjustments.append(_ref_only_entry(ref, medication))
@@ -282,5 +282,6 @@ def slim_dose_adjustment_with_refs(
         adjustments.append(pub)
 
     renal["adjustments"] = adjustments
+    renal["adjustment_count"] = len(adjustments)
     report["renal"] = renal
     return report
