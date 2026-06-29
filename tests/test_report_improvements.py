@@ -715,10 +715,12 @@ def test_medication_safety_report_dedupes_raw_name_and_ingredient():
         },
         medications=patient_meds,
     )
-    assert report["medication_count"] == 1
-    assert len(report["medications"]) == 1
-    assert report["medications"][0]["medication"] == "metformin"
-    assert report["medications"][0]["display_name"] == "Metformin 1000 mg tablet"
+    assert report["medication_count"] == 2
+    assert len(report["medications"]) == 2
+    med_keys = {item["medication"] for item in report["medications"]}
+    assert med_keys == {"metformin", "hydrochlorothiazide"}
+    metformin = next(item for item in report["medications"] if item["medication"] == "metformin")
+    assert metformin["display_name"] == "Metformin 1000 mg tablet"
     assert all(item["finding_count"] > 0 for item in report["medications"])
 
 

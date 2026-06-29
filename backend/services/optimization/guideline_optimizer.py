@@ -57,6 +57,22 @@ def _safety_score(clinical_bundle: dict) -> dict:
     interaction_count = interaction_report.get("interaction_count", 0)
     contraindication_count = contraindication_report.get("contraindication_count", 0)
     renal_dose_count = (dose_report.get("renal") or {}).get("adjustment_count", 0)
+    contra_meds = {
+        (entry.get("medication") or "").strip().lower()
+        for entry in (contraindication_report.get("contraindications") or [])
+        if entry.get("medication")
+    }
+    for adj in (dose_report.get("renal") or {}).get("adjustments") or []:
+        if adj.get("severity") != "high":
+            continue
+        med_key = (
+            adj.get("matched_ingredient")
+            or adj.get("medication")
+            or ""
+        ).strip().lower()
+        med_token = med_key.split()[0] if med_key else ""
+        if med_token and med_token not in contra_meds:
+            contraindication_count += 1
 
     score = 100
     score -= _SEVERITY_PENALTY.get(interaction_severity, 10)

@@ -418,7 +418,11 @@ def adapt_interaction_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             headline=entry.get("pair_label") or "Interaction",
-            extra={"pair_label": entry.get("pair_label")},
+            extra={
+                "pair_label": entry.get("pair_label"),
+                "drug1": drug1,
+                "drug2": drug2,
+            },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="interactions", evidence=evidence_items),
         ))

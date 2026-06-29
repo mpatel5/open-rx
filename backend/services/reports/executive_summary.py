@@ -17,6 +17,8 @@ NOT ENABLED
 
 from __future__ import annotations
 
+import re
+
 from backend.services.findings.presentation import (
     immediate_action_refs,
     issue_counts_from_findings,
@@ -186,6 +188,83 @@ def build_key_findings(
 
     return findings
 
+GENERIC_INTERACTION_LABELS = frozenset({
+    "ace inhibitor",
+    "arb",
+    "thiazide diuretic",
+    "loop diuretic",
+    "beta blocker",
+    "biguanide",
+    "sulfonamide antibiotic",
+    "tmp-smx",
+    "statin",
+    "anticoagulant",
+    "proton pump inhibitor",
+    "ppi",
+    "calcium channel blocker",
+    "ccb",
+})
+
+ANTICOAGULANT_INGREDIENTS = frozenset({
+    "warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
+    "heparin", "enoxaparin", "fondaparinux",
+})
+
+_DOSAGE_IN_LABEL = re.compile(
+    r"\b\d+\.?\d*\s*(mg|mcg|ml|g|units?|tablets?|caps?|capsules?|patch)\b",
+    re.IGNORECASE,
+)
+
+
+def _short_medication_name(display_name: str) -> str:
+    token = (display_name or "").strip().split()[0]
+    if not token:
+        return ""
+    return token[0].upper() + token[1:] if len(token) > 1 else token.upper()
+
+
+def _is_generic_interaction_label(label: str) -> bool:
+    norm = label.strip().lower()
+    if norm in GENERIC_INTERACTION_LABELS:
+        return True
+    return not _DOSAGE_IN_LABEL.search(label) and len(label.split()) <= 3
+
+
+def _ingredient_matches_interaction_label(ingredient: str, label: str) -> bool:
+    ing = ingredient.strip().lower()
+    lab = label.strip().lower()
+    if lab == "statin":
+        return ing.endswith("statin")
+    if lab == "anticoagulant":
+        return ing in ANTICOAGULANT_INGREDIENTS
+    if lab == "ace inhibitor":
+        return ing.endswith("pril")
+    if lab == "arb":
+        return ing.endswith("sartan")
+    if lab == "beta blocker":
+        return ing.endswith("olol")
+    if lab == "biguanide":
+        return ing == "metformin"
+    if lab in {"thiazide diuretic", "loop diuretic"}:
+        return ing.endswith("thiazide") or ing in {"furosemide", "bumetanide", "torsemide"}
+    return False
+
+
+def _personalize_interaction_pair_label(display_name: str, pair_label: str) -> str:
+    """Replace generic class labels with the owning medication name for priority lists."""
+    if " + " not in pair_label:
+        return pair_label
+    short_name = _short_medication_name(display_name)
+    if not short_name:
+        return pair_label
+    left, right = (part.strip() for part in pair_label.split(" + ", 1))
+    if _is_generic_interaction_label(left) and _ingredient_matches_interaction_label(short_name, left):
+        return f"{short_name} + {right}"
+    if _is_generic_interaction_label(right) and _ingredient_matches_interaction_label(short_name, right):
+        return f"{left} + {short_name}"
+    return pair_label
+
+
 def format_immediate_action(display_name: str, finding: dict) -> str:
     headline = finding.get("headline") or "Safety concern"
     reason = (finding.get("clinical_reason") or finding.get("reason") or "").strip()
@@ -214,7 +293,8 @@ def format_immediate_action(display_name: str, finding: dict) -> str:
     if finding_type == "interaction":
         partner = reason.replace("Interacts with ", "").strip() if reason else "another medication"
         if finding.get("pair_label"):
-            return f"Review {finding['pair_label']} interaction"
+            pair_label = _personalize_interaction_pair_label(med, finding["pair_label"])
+            return f"Review {pair_label} interaction"
         return f"Review {med} interaction with {partner}"
 
     if finding_type == "lactation_safety":
@@ -350,7 +430,11 @@ def build_executive_summary(
         "guideline_optimization": guideline_optimizer_finding_count(guideline_report),
     }
     if finding_issue_counts:
-        issue_counts.update(finding_issue_counts)
+        for key, value in finding_issue_counts.items():
+            if key in {"interactions", "contraindications"}:
+                issue_counts[key] = max(issue_counts.get(key, 0), value)
+            else:
+                issue_counts[key] = value
 
     return {
         "title": "Executive Summary",

@@ -165,6 +165,38 @@ No
 """
 
 
+def test_male_patient_cannot_be_pregnant_or_breastfeeding():
+    from backend.services.dosing.patient_labs import enrich_patient_labs
+
+    patient = enrich_patient_labs({
+        "sex": "male",
+        "age": 71,
+        "pregnant": True,
+        "breastfeeding": True,
+        "pregnancy_trimester": 2,
+    })
+    assert patient["pregnant"] is False
+    assert patient["breastfeeding"] is False
+    assert "pregnancy_trimester" not in patient
+
+
+def test_male_patient_txt_pregnant_no_does_not_flag_pregnant():
+    text = """
+Sex
+Male
+Age
+71
+Pregnant
+No
+Breastfeeding
+No
+"""
+    patient = extract_patient_context(text)
+    assert patient["sex"] == "male"
+    assert patient["pregnant"] is False
+    assert patient["breastfeeding"] is False
+
+
 def test_openrx_sample_pdf_patient_context_parsing():
     patient = extract_patient_context(OPENRX_SAMPLE_PDF_TEXT)
     assert patient["name"] == "Jane Doe"

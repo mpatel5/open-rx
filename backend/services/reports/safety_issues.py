@@ -22,6 +22,7 @@ import re
 from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_finding,
 )
+from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import (
     clean_clinical_text,
     is_usable_renal_dose_guidance,
@@ -64,6 +65,14 @@ EVIDENCE_SOURCE_RANK = {
 
 def _normalize(value: str | None) -> str:
     return (value or "").strip().lower()
+
+
+def _normalize_medication_name(value: str | None) -> str:
+    norm = _normalize(value)
+    if not norm:
+        return ""
+    cleaned = _clean_lookup_name(norm).strip().lower()
+    return cleaned or norm
 
 
 def _title_case_medication(name: str) -> str:
@@ -201,6 +210,20 @@ def _reason_for_contraindication(entry: dict, renal_function: dict | None) -> st
     return TRIGGER_DISPLAY.get(condition, condition.replace("_", " ").title())
 
 
+def _renal_adjustment_headline(adjustment: dict, issue_type: str) -> str | None:
+    severity = (adjustment.get("severity") or "").lower()
+    action = (adjustment.get("action") or "").lower()
+    if action in {"contraindicated", "avoid", "discontinue", "do_not_use"}:
+        return "Contraindicated"
+    if severity == "high":
+        return "Contraindicated"
+    if issue_type == "renal_dose_adjustment":
+        return "Renal dose adjustment"
+    if action in {"reduce_dose", "limit_dose", "monitor", "adjust"}:
+        return "Renal dose adjustment"
+    return None
+
+
 def _headline_for_finding(finding_type: str, severity: str, *, allergy_caution: bool = False) -> str:
     if finding_type == "allergy_caution" or allergy_caution:
         return "Use with caution"
@@ -212,8 +235,10 @@ def _headline_for_finding(finding_type: str, severity: str, *, allergy_caution: 
         return "Renal dose adjustment"
     if severity == "high":
         return "Contraindicated"
-    if finding_type in {"renal_impairment", "severe_renal_impairment", "contraindication"}:
+    if finding_type in {"renal_impairment", "severe_renal_impairment"}:
         return "Renal safety concern"
+    if finding_type == "contraindication":
+        return "Safety concern"
     return "Safety concern"
 
 
@@ -362,12 +387,24 @@ class _MedicationBucket:
         self.overall_severity = _max_severity(self.overall_severity, finding["severity"])
 
 
+MEDICATION_TOKEN_STOPWORDS = frozenset({
+    "daily", "nightly", "weekly", "bid", "tid", "qid", "qhs", "qam", "qpm", "prn",
+    "tablet", "tablets", "capsule", "capsules", "caps", "inhaled", "oral", "mouth",
+    "take", "pain", "units", "unit", "patch", "dose",
+})
+
+
 def _medication_lookup_keys(name: str) -> set[str]:
     norm = _normalize(name)
     keys = {norm}
     for token in re.split(r"[\s/+,;]+", norm):
-        if len(token) >= 3:
-            keys.add(token)
+        if len(token) < 3:
+            continue
+        if token.isdigit():
+            continue
+        if token in MEDICATION_TOKEN_STOPWORDS:
+            continue
+        keys.add(token)
     return keys
 
 
@@ -408,7 +445,7 @@ def _build_medication_index(
         raw = (med.get("raw_name") or "").strip()
         raw_norm = _normalize(raw)
         ingredients = [
-            _normalize(item)
+            _normalize_medication_name(item)
             for item in (med.get("related") or {}).get("IN") or []
             if item
         ]
@@ -501,11 +538,13 @@ def build_medication_safety_report(
             entry, renal_function, raw_name=entry.get("raw_name"),
         )
         severity = entry.get("severity", "high")
+        contra_headline = "Contraindicated" if severity == "high" else None
         evidence_items = entry.get("evidence") or [{}]
         for evidence in evidence_items:
             bucket.upsert_finding(
                 _canonical_finding_type(issue_type),
                 finding_type=issue_type,
+                headline=contra_headline,
                 reason=reason,
                 recommendation=recommendation,
                 severity=severity,
@@ -529,6 +568,7 @@ def build_medication_safety_report(
         bucket.upsert_finding(
             _canonical_finding_type(issue_type),
             finding_type=issue_type,
+            headline=_renal_adjustment_headline(adjustment, issue_type),
             reason=reason,
             recommendation=recommendation,
             severity=adjustment.get("severity", "moderate"),
@@ -584,12 +624,20 @@ def build_medication_safety_report(
     for entry in (interaction_report or {}).get("interactions") or []:
         drug1 = entry.get("drug1") or ""
         drug2 = entry.get("drug2") or ""
-        pair = tuple(sorted([_normalize(drug1), _normalize(drug2)]))
+        pair = tuple(sorted([
+            _normalize_medication_name(drug1),
+            _normalize_medication_name(drug2),
+        ]))
         if not pair[0] or pair in seen_interaction_pairs:
             continue
         seen_interaction_pairs.add(pair)
 
-        primary, partner = (drug1, drug2) if pair[0] == _normalize(drug1) else (drug2, drug1)
+        primary, partner = (
+            (drug1, drug2)
+            if pair[0] == _normalize_medication_name(drug1)
+            else (drug2, drug1)
+        )
+        partner_key = _normalize_medication_name(partner)
         bucket = _get_bucket(buckets, primary, lookup, meta)
         rec_steps = entry.get("recommendation_steps") or []
         recommendation = _clean_recommendation_text(
@@ -597,8 +645,9 @@ def build_medication_safety_report(
         ) or "Review the interaction before continuing both medications."
         if rec_steps:
             recommendation = "\n".join(rec_steps)
+        dedup_key = f"interaction:{partner_key}"
         bucket.upsert_finding(
-            f"interaction:{pair[1]}",
+            dedup_key,
             finding_type="interaction",
             headline=entry.get("pair_label") or "Interaction",
             reason=(
@@ -616,22 +665,20 @@ def build_medication_safety_report(
                 "citation": entry.get("clinical_significance") or entry.get("summary"),
             },
         )
-        finding = bucket.findings_map[f"interaction:{pair[1]}"]
+        finding = bucket.findings_map[dedup_key]
         if entry.get("pair_label"):
             finding["pair_label"] = entry["pair_label"]
 
     high_priority_meds = _resolve_high_priority_meds(buckets)
 
     medication_sections = []
-    for bucket in buckets.values():
+    for canonical_key, bucket in buckets.items():
         findings = []
         for finding in bucket.findings_map.values():
             finding.pop("_finding_severity", None)
             if finding.get("finding_type") == "interaction":
                 partner = _interaction_partner(finding)
-                med_keys = _medication_lookup_keys(bucket.medication) | _medication_lookup_keys(
-                    bucket.display_name,
-                )
+                med_keys = {canonical_key} | _medication_lookup_keys(bucket.medication)
                 both_high = bool(med_keys & high_priority_meds) and _partner_in_high_priority(
                     partner, high_priority_meds,
                 )

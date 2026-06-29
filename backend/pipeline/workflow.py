@@ -22,6 +22,7 @@ import fitz  # PyMuPDF
 import pytesseract
 from PIL import Image
 
+from backend.services.dosing.patient_labs import apply_reproductive_sex_guards
 from backend.services.normalization.sig_parser import parse_medication_sig
 
 _groq_client = None
@@ -59,6 +60,19 @@ ALLERGY_SECTION_STOP_HEADERS = [
 ALLERGY_JUNK_TERMS = frozenset({
     "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
     "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
+})
+
+TABLE_HEADER_BLOCKLIST = frozenset({
+    "allergen", "reaction", "allergy", "allergies",
+    "drug", "drugs", "field", "value", "medication", "medications",
+    "condition", "conditions", "medical history", "diagnoses",
+    "problem list", "known allergies", "drug allergies",
+    "current medications", "medication list",
+})
+
+ALLERGY_REACTION_DESCRIPTOR_TERMS = frozenset({
+    "rash", "hives", "anaphylaxis", "swelling", "itching", "intolerance",
+    "nausea", "vomiting", "dizziness", "shock", "urticaria", "angioedema",
 })
 
 MEDICATION_SECTION_STOP_HEADERS = [
@@ -506,10 +520,12 @@ def extract_patient_context(text: str) -> dict:
             supplement_hits.append(label)
     patient["supplements"] = _dedupe_preserve_order(supplement_hits)
 
-    patient["conditions"] = _extract_section_items(
+    patient["conditions"] = _sanitize_section_items(
+        _extract_section_items(
         lines,
         section_headers=["medical history", "conditions", "diagnoses", "problem list"],
         stop_headers=["current medications", "medications", "allerg", "pharmacy", "insurance"],
+        ),
     )
 
     patient["allergies"] = _sanitize_allergy_items(
@@ -521,7 +537,7 @@ def extract_patient_context(text: str) -> dict:
     )
 
     patient["insurance"] = _extract_insurance(text)
-    return patient
+    return apply_reproductive_sex_guards(patient)
 
 
 def _parse_table_field_value(
@@ -562,23 +578,33 @@ def _parse_yes_no_table_field(lines: list[str], field_name: str) -> bool | None:
     return None
 
 
-def _sanitize_allergy_items(items: list[str]) -> list[str]:
+def _is_table_header_junk(text: str) -> bool:
+    norm = text.strip().lower()
+    if not norm:
+        return True
+    if norm in ALLERGY_JUNK_TERMS or norm in TABLE_HEADER_BLOCKLIST:
+        return True
+    if norm in ALLERGY_REACTION_DESCRIPTOR_TERMS:
+        return True
+    if LAB_VALUE_LINE.search(text):
+        return True
+    if re.match(r"^\d", norm):
+        return True
+    return len(norm) <= 2
+
+
+def _sanitize_section_items(items: list[str]) -> list[str]:
     cleaned: list[str] = []
     for item in items:
         text = item.strip()
-        if not text:
-            continue
-        norm = text.lower()
-        if norm in ALLERGY_JUNK_TERMS:
-            continue
-        if LAB_VALUE_LINE.search(text):
-            continue
-        if re.match(r"^\d", norm):
-            continue
-        if len(norm) < 3:
+        if _is_table_header_junk(text):
             continue
         cleaned.append(text)
     return _dedupe_preserve_order(cleaned)
+
+
+def _sanitize_allergy_items(items: list[str]) -> list[str]:
+    return _sanitize_section_items(items)
 
 
 def _extract_section_items(
@@ -765,7 +791,7 @@ def _extract_medications_from_named_section(raw_text: str) -> list[str]:
             continue
         if any(stop in lower for stop in MEDICATION_SECTION_STOP_HEADERS):
             break
-        if lower in {"field", "value", "medications"}:
+        if lower in {"field", "value", "medications", "medication", "medication list"}:
             continue
         if LAB_VALUE_LINE.search(line):
             continue
@@ -775,13 +801,13 @@ def _extract_medications_from_named_section(raw_text: str) -> list[str]:
 
 
 def _extract_medications(raw_text: str) -> tuple[list[dict], str]:
-    section_meds = _extract_medications_from_named_section(raw_text)
-    if section_meds:
-        return _wrap_medication_entries(section_meds), "medication_section"
-
     structured = _extract_medication_blocks(raw_text)
     if structured:
         return structured, "structured_blocks"
+
+    section_meds = _extract_medications_from_named_section(raw_text)
+    if section_meds:
+        return _wrap_medication_entries(section_meds), "medication_section"
 
     use_llm = os.environ.get("USE_LLM_EXTRACTION", "true").lower() == "true"
     groq_key_present = bool(os.environ.get("GROQ_API_KEY"))

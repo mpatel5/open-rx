@@ -21,6 +21,7 @@ from collections import defaultdict
 
 from backend.pipeline.cache import get_openfda_label_sections
 from backend.services.findings.emitter import emit_interaction_finding
+from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import truncate_excerpt
 
 ACE_INGREDIENTS = {
@@ -84,13 +85,28 @@ def _normalize(value: str | None) -> str:
     return value.strip().lower()
 
 
+def _normalize_ingredient_token(value: str | None) -> str:
+    norm = _normalize(value)
+    if not norm:
+        return ""
+    cleaned = _clean_lookup_name(norm).strip().lower()
+    return cleaned or norm
+
+
 def _split_ingredient_tokens(value: str | None) -> set[str]:
     norm = _normalize(value)
     if not norm:
         return set()
     if " / " in norm:
-        return {part.strip() for part in norm.split(" / ") if part.strip()}
-    return {norm}
+        parts = {part.strip() for part in norm.split(" / ") if part.strip()}
+    else:
+        parts = {norm}
+    return {
+        token
+        for part in parts
+        for token in [_normalize_ingredient_token(part)]
+        if token
+    }
 
 
 def _get_ingredients(med: dict) -> set[str]:
@@ -740,6 +756,8 @@ def check_interactions(medications: list[dict]) -> dict:
 
         for ingredient in ingredients:
             alias = med.get("raw_name") or med.get("generic_name")
+            if not alias:
+                alias = ingredient.replace("-", " ").title()
 
             drug_classes = med.get("related_concepts") or med.get("drug_classes") or []
             if ingredient not in ingredient_map:

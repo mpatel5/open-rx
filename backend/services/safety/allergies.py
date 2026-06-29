@@ -39,6 +39,10 @@ REACTION_SUFFIXES = [
 NON_ALLERGEN_TERMS = frozenset({
     "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
     "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
+    "allergen", "reaction", "allergy", "allergies", "drug", "drugs",
+    "medication", "medications", "condition", "conditions",
+    "rash", "hives", "anaphylaxis", "swelling", "itching", "intolerance",
+    "nausea", "vomiting", "dizziness", "shock", "urticaria", "angioedema",
 })
 
 MIN_SUBSTRING_ALLERGEN_LEN = 4

@@ -77,9 +77,21 @@ RENAL_DOSE_INGREDIENTS = {
 PEDIATRIC_AGE_MAX = 17
 
 
+def apply_reproductive_sex_guards(patient: dict | None) -> dict:
+    """Male patients cannot be pregnant or breastfeeding regardless of extraction noise."""
+    patient = dict(patient or {})
+    sex = str(patient.get("sex") or "").strip().lower()
+    if sex in {"male", "man", "m"}:
+        patient["pregnant"] = False
+        patient["breastfeeding"] = False
+        patient.pop("pregnancy_trimester", None)
+    return patient
+
+
 def enrich_patient_labs(patient: dict | None) -> dict:
     """Compute derived renal and electrolyte lab values once for the pipeline."""
-    return enrich_electrolyte_labs(enrich_patient_renal_labs(patient or {}))
+    patient = apply_reproductive_sex_guards(patient)
+    return enrich_electrolyte_labs(enrich_patient_renal_labs(patient))
 
 
 def _lab_value(patient: dict, key: str):

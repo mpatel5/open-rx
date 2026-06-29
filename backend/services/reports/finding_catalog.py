@@ -220,6 +220,10 @@ def slim_interaction_report(
             slim = _ref_only_entry(ref)
             if entry.get("pair_label"):
                 slim["pair_label"] = entry["pair_label"]
+            if entry.get("drug1"):
+                slim["drug1"] = entry["drug1"]
+            if entry.get("drug2"):
+                slim["drug2"] = entry["drug2"]
             entries.append(slim)
             continue
 

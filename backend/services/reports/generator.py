@@ -69,6 +69,7 @@ from backend.services.reports.reproductive_safety import (
     pregnancy_safety_count,
 )
 from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
+from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
@@ -142,11 +143,11 @@ def _unique_ingredients(medications: list[dict]) -> list[str]:
             continue
         for item in med.get("related", {}).get("IN", []):
             if item:
-                seen.add(item.strip().lower())
-        fallback = (med.get("generic_name") or med.get("raw_name") or "").strip().lower()
+                seen.add(_clean_lookup_name(item).strip().lower())
+        fallback = (med.get("generic_name") or med.get("raw_name") or "").strip()
         if fallback:
-            seen.add(fallback)
-    return sorted(seen)
+            seen.add(_clean_lookup_name(fallback).strip().lower())
+    return sorted(token for token in seen if token)
 
 
 def _run_regimen_safety_checks(
