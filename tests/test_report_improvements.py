@@ -845,7 +845,7 @@ def test_public_guideline_report_hides_catalog_stats():
     }
     public = public_guideline_report(raw)
     assert public["status"] == "not_enabled"
-    assert "not enabled" in public["message"].lower()
+    assert "no condition-routed" in public["message"].lower()
     assert "catalog" not in public
     assert "rules_loaded" not in public
     ascvd = public["risk_calculators"][0]

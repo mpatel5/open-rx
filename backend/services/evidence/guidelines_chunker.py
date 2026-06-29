@@ -36,6 +36,7 @@ def chunk_document(raw_result: dict) -> List[dict]:
             "source_url": raw_result["url"],
             "document_title": raw_result["title"],
             "category": raw_result["category"],
+            "guideline_id": raw_result.get("guideline_id"),
             "chunk_text": chunk,
             "chunk_index": i,
         }

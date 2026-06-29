@@ -12,7 +12,7 @@ DYNAMIC
 
 NOT ENABLED
 -----------
-• Guideline optimization (status: not_enabled in public_guideline_report)
+• Guideline optimization (status reflects condition-routed RAG + optimizer findings)
 """
 
 from backend.services.dosing.calculator_report import format_risk_calculator_panel
@@ -200,6 +200,41 @@ def _public_guideline_recommendations(recommendations_report: dict | None) -> di
     }
 
 
+def _guideline_public_status(guideline_report: dict) -> tuple[str, str]:
+    rag_mode = guideline_report.get("rag_routing_mode")
+    evidence = [
+        item for item in (guideline_report.get("guideline_evidence") or [])
+        if not item.get("error")
+    ]
+    routes = guideline_report.get("guideline_routes") or []
+    rec_count = (guideline_report.get("guideline_recommendations") or {}).get("recommendation_count", 0)
+    optimizer_findings = [
+        item for item in (guideline_report.get("findings") or [])
+        if item.get("rule_type") != "deprescribing"
+    ]
+
+    if optimizer_findings:
+        return (
+            "enabled",
+            "Curated guideline optimizer rules identified therapy gaps for this regimen.",
+        )
+    if rag_mode and (evidence or routes or rec_count):
+        if routes and not evidence and all(route.get("status") == "source_not_indexed" for route in routes):
+            return (
+                "partial",
+                "Condition routes matched but guideline sources are not indexed yet. "
+                "Rebuild the guideline index to attach retrieved evidence.",
+            )
+        return (
+            "enabled",
+            "Condition-routed guideline retrieval is active for documented conditions.",
+        )
+    return (
+        "not_enabled",
+        "No condition-routed guideline retrieval or optimizer findings for this patient.",
+    )
+
+
 def public_guideline_report(guideline_report: dict) -> dict:
     evidence = []
     for item in guideline_report.get("guideline_evidence") or []:
@@ -244,9 +279,11 @@ def public_guideline_report(guideline_report: dict) -> dict:
             "evidence": route_evidence,
         })
 
+    status, message = _guideline_public_status(guideline_report)
+
     return {
-        "status": "not_enabled",
-        "message": "Society guideline optimization is not enabled in this MVP build.",
+        "status": status,
+        "message": message,
         "guideline_finding_count": guideline_report.get("guideline_finding_count", 0),
         "overall_severity": guideline_report.get("overall_severity", "none"),
         "findings": [

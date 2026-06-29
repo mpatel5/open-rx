@@ -21,9 +21,17 @@ def init_guidelines_db() -> None:
                 created_at TEXT NOT NULL
             )
         """)
+        try:
+            conn.execute("ALTER TABLE guideline_chunks ADD COLUMN guideline_id TEXT")
+        except sqlite3.OperationalError:
+            pass
         conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_guideline_chunks_category
             ON guideline_chunks (category)
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_guideline_chunks_guideline_id
+            ON guideline_chunks (guideline_id)
         """)
         conn.commit()
 
@@ -37,6 +45,7 @@ def insert_chunks(chunks: list[dict]) -> None:
             c["chunk_text"],
             c["embedding"].astype(np.float32).tobytes(),
             datetime.now(timezone.utc).isoformat(),
+            c.get("guideline_id"),
         )
         for c in chunks
     ]
@@ -44,8 +53,8 @@ def insert_chunks(chunks: list[dict]) -> None:
         conn.executemany(
             """
             INSERT INTO guideline_chunks
-                (source_url, document_title, category, chunk_text, embedding, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+                (source_url, document_title, category, chunk_text, embedding, created_at, guideline_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             rows,
         )
@@ -55,18 +64,39 @@ def insert_chunks(chunks: list[dict]) -> None:
 
 def load_all_embeddings() -> tuple:
     with sqlite3.connect(DB_PATH) as conn:
-        rows = conn.execute(
-            "SELECT id, chunk_text, source_url, document_title, category, embedding FROM guideline_chunks"
-        ).fetchall()
+        columns = {
+            row[1]
+            for row in conn.execute("PRAGMA table_info(guideline_chunks)").fetchall()
+        }
+        has_guideline_id = "guideline_id" in columns
+        if has_guideline_id:
+            rows = conn.execute(
+                """
+                SELECT id, chunk_text, source_url, document_title, category, embedding, guideline_id
+                FROM guideline_chunks
+                """
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, chunk_text, source_url, document_title, category, embedding, NULL
+                FROM guideline_chunks
+                """
+            ).fetchall()
 
     if not rows:
         return [], [], [], np.empty((0, 384), dtype=np.float32)
 
     ids, texts, metadatas, vecs = [], [], [], []
-    for row_id, chunk_text, source_url, document_title, category, blob in rows:
+    for row_id, chunk_text, source_url, document_title, category, blob, guideline_id in rows:
         ids.append(row_id)
         texts.append(chunk_text)
-        metadatas.append({"source_url": source_url, "document_title": document_title, "category": category})
+        metadatas.append({
+            "source_url": source_url,
+            "document_title": document_title,
+            "category": category,
+            "guideline_id": guideline_id,
+        })
         vecs.append(np.frombuffer(blob, dtype=np.float32))
 
     matrix = np.stack(vecs, axis=0)
@@ -76,6 +106,15 @@ def load_all_embeddings() -> tuple:
 def chunk_count() -> int:
     with sqlite3.connect(DB_PATH) as conn:
         return conn.execute("SELECT COUNT(*) FROM guideline_chunks").fetchone()[0]
+
+
+def index_version_label() -> str | None:
+    """Return a YYYY-MM label for the newest indexed chunk batch."""
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute("SELECT MAX(created_at) FROM guideline_chunks").fetchone()
+    if not row or not row[0]:
+        return None
+    return str(row[0])[:7]
 
 
 if __name__ == "__main__":

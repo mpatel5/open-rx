@@ -92,6 +92,25 @@ def evidence_from_retrieved(
     ]
 
 
+def evidence_from_rag(rag: dict | None, *, source_label: str | None = None) -> list[Evidence]:
+    """Build canonical Evidence from a retrieved guideline chunk."""
+    if not rag:
+        return []
+    reference_url = rag.get("source_url") or rag.get("reference_url")
+    if not reference_url or not str(reference_url).startswith("http"):
+        return []
+    citation = rag.get("recommendation_hint") or rag.get("excerpt_display") or rag.get("citation")
+    excerpt = rag.get("excerpt_display") or rag.get("text")
+    source = source_label or rag.get("document_title") or rag.get("society") or "Guideline retrieval"
+    return evidence_from_retrieved(
+        source=source,
+        reference_url=reference_url,
+        citation=citation,
+        evidence_excerpt=excerpt,
+        confidence="moderate",
+    )
+
+
 def emit_finding(
     *,
     category: str,
@@ -115,6 +134,7 @@ def emit_finding(
     legacy_finding_type: str | None = None,
     therapeutic_alternatives: list[dict] | None = None,
     audit: dict[str, Any] | None = None,
+    retrieval: dict[str, Any] | None = None,
     catalog: dict[str, Any] | None = None,
     legacy_fields: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
@@ -129,6 +149,7 @@ def emit_finding(
         extra=extra_payload,
         legacy_fields=legacy_fields,
         catalog=catalog,
+        retrieval=retrieval,
     )
     finding = Finding(
         category=category,
@@ -303,10 +324,12 @@ def emit_catalog_rule_finding(
     patient_context: dict | None = None,
     extra: dict[str, Any] | None = None,
     legacy_fields: dict[str, Any] | None = None,
+    retrieved_evidence: list[Evidence] | None = None,
+    retrieval_audit: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Emit a curated-rule finding and return the legacy dict for engine reports."""
     resolved = resolve_rule_evidence(rule, catalog)
-    evidence = evidence_from_rule(rule, catalog)
+    evidence = retrieved_evidence or evidence_from_rule(rule, catalog)
     metadata = build_evidence_metadata(
         {
             "match_type": match_type,
@@ -350,6 +373,7 @@ def emit_catalog_rule_finding(
         catalog=catalog,
         legacy_fields=legacy_fields,
         extra=extra or {},
+        retrieval=retrieval_audit,
     )
     return finding_to_legacy_dict(finding, legacy_fields=legacy_fields)
 

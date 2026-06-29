@@ -19,9 +19,9 @@ def _override_rule_ids(report: dict, family: str) -> set[str]:
     return {item["rule_id"] for item in report[family]["adjustments"]}
 
 
-def test_society_guideline_rules_disabled():
-    patient = {"age": 68, "conditions": ["COPD"]}
-    meds = [_med("Albuterol HFA 2 puffs PRN", "albuterol")]
+def test_society_guideline_rules_without_routed_conditions():
+    patient = {"age": 68, "conditions": ["Seasonal allergic rhinitis"]}
+    meds = [_med("Cetirizine 10 mg daily", "cetirizine")]
     result = check_guideline_adherence(meds, patient)
     assert result["guideline_finding_count"] == 0
     assert result["catalog"]["access_model"] == "api_only"

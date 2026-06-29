@@ -98,6 +98,7 @@ def build_audit_metadata(
     catalog: dict | None = None,
     recommendation_path_value: str | None = None,
     emitted_at: str | None = None,
+    retrieval: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     audit: dict[str, Any] = {
         "rule_id": rule_id,
@@ -122,7 +123,44 @@ def build_audit_metadata(
     retrieved_at = retrieved_at_from_evidence(evidence)
     if retrieved_at:
         audit["retrieved_at"] = retrieved_at
+    if retrieval:
+        audit["retrieval"] = retrieval
     return audit
+
+
+def build_retrieval_audit(
+    *,
+    route_id: str | None,
+    route_evidence: list[dict] | None = None,
+    used_evidence: dict | None = None,
+    index_version: str | None = None,
+    retriever: str = "sqlite_embedding",
+) -> dict[str, Any] | None:
+    if not route_id:
+        return None
+
+    route_evidence = route_evidence or []
+    retrieved_scores = [
+        float(item["similarity"])
+        for item in route_evidence
+        if item.get("similarity") is not None
+    ]
+    used_scores: list[float] = []
+    if used_evidence and used_evidence.get("similarity") is not None:
+        used_scores = [float(used_evidence["similarity"])]
+    elif retrieved_scores:
+        used_scores = retrieved_scores[:1]
+
+    payload: dict[str, Any] = {
+        "route": route_id,
+        "chunks_retrieved": len(route_evidence),
+        "chunks_used": len(used_scores),
+        "similarity_scores": used_scores or retrieved_scores[:3],
+        "retriever": retriever,
+    }
+    if index_version:
+        payload["index_version"] = index_version
+    return payload
 
 
 def audit_from_legacy(

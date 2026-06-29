@@ -70,6 +70,15 @@ def _confidence_from_finding(item: dict, evidence: list[Evidence]) -> str:
     return "moderate"
 
 
+def _legacy_evidence_payloads(entry: dict) -> list[dict]:
+    raw = entry.get("evidence")
+    if isinstance(raw, list):
+        return raw if raw else [entry]
+    if isinstance(raw, dict):
+        return [raw]
+    return [entry]
+
+
 def adapt_contraindication_report(report: dict | None) -> list[Finding]:
     findings: list[Finding] = []
     for entry in (report or {}).get("contraindications") or []:
@@ -295,12 +304,12 @@ def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
         category = "guideline_gap" if rule_type == "guideline_gap" else "guideline_optimization"
         evidence_items = [
             _evidence_from_dict(
-                entry,
+                item,
                 default_source=entry.get("guideline") or entry.get("source") or "Guideline optimizer",
-                default_source_type="guideline",
-                fallback_url=entry.get("reference_url"),
+                default_source_type="retrieved" if item.get("source_url") else "guideline",
+                fallback_url=entry.get("reference_url") or item.get("source_url"),
             )
-            for _ in (entry.get("evidence") or [entry])
+            for item in _legacy_evidence_payloads(entry)
         ]
         rule_id = entry.get("rule_id") or "guideline"
         meds = entry.get("matched_medications") or []

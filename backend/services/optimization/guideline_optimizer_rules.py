@@ -17,7 +17,9 @@ DYNAMIC
 from __future__ import annotations
 
 from backend.reference_db import load_guideline_optimizer_rules_catalog
-from backend.services.findings.emitter import emit_catalog_rule_finding
+from backend.services.findings.audit import build_retrieval_audit
+from backend.services.findings.emitter import emit_catalog_rule_finding, evidence_from_rag
+from backend.services.evidence.guidelines_db import index_version_label
 from backend.services.normalization.matcher import (
     find_meds_by_rxclass,
     regimen_classes,
@@ -211,6 +213,34 @@ def _rule_matches(
     return True
 
 
+def _route_evidence(
+    route_id: str | None,
+    *,
+    guideline_routes: list[dict] | None,
+    guideline_evidence: list[dict] | None,
+) -> list[dict]:
+    if not route_id:
+        return []
+    route = next(
+        (item for item in (guideline_routes or []) if item.get("route_id") == route_id),
+        None,
+    )
+    items = list(route.get("evidence") or []) if route else []
+    seen = {
+        (item.get("source_url"), (item.get("excerpt_display") or item.get("text") or "")[:120])
+        for item in items
+    }
+    for item in guideline_evidence or []:
+        if item.get("route_id") != route_id:
+            continue
+        key = (item.get("source_url"), (item.get("excerpt_display") or item.get("text") or "")[:120])
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append(item)
+    return items
+
+
 def evaluate_guideline_optimizer_rules(
     medications: list[dict],
     patient: dict | None,
@@ -219,6 +249,8 @@ def evaluate_guideline_optimizer_rules(
     active_route_ids: set[str] | None = None,
     risk_calculators: dict | None = None,
     guideline_recommendations: dict | None = None,
+    guideline_routes: list[dict] | None = None,
+    guideline_evidence: list[dict] | None = None,
 ) -> list[dict]:
     catalog = load_guideline_optimizer_rules_catalog()
     conditions = conditions or _patient_conditions(patient)
@@ -238,6 +270,21 @@ def evaluate_guideline_optimizer_rules(
 
         recommendation_ref = _recommendation_for_rule(guideline_recommendations, rule)
         med_names = _matched_medication_names(medications, rule)
+        rag_evidence = evidence_from_rag(
+            recommendation_ref.get("evidence") if recommendation_ref else None,
+            source_label=(recommendation_ref or {}).get("guideline", {}).get("society"),
+        )
+        route_id = rule.get("route_id")
+        retrieval_audit = build_retrieval_audit(
+            route_id=route_id,
+            route_evidence=_route_evidence(
+                route_id,
+                guideline_routes=guideline_routes,
+                guideline_evidence=guideline_evidence,
+            ),
+            used_evidence=recommendation_ref.get("evidence") if recommendation_ref else None,
+            index_version=index_version_label(),
+        )
         finding = emit_catalog_rule_finding(
             category=(
                 "guideline_gap"
@@ -251,6 +298,8 @@ def evaluate_guideline_optimizer_rules(
             recommendation=rule.get("recommendation") or "",
             rationale=rule.get("reason") or "",
             medications=med_names,
+            retrieved_evidence=rag_evidence or None,
+            retrieval_audit=retrieval_audit,
             legacy_fields={
                 "guideline": rule.get("guideline"),
                 "rule_type": rule.get("rule_type", "guideline_optimization"),
@@ -259,7 +308,6 @@ def evaluate_guideline_optimizer_rules(
                 "document_id": rule.get("document_id"),
                 "source": rule.get("guideline") or rule.get("source") or "Guideline optimizer catalog",
                 "recommendation_ref": recommendation_ref.get("recommendation_id") if recommendation_ref else None,
-                "evidence": recommendation_ref.get("evidence") if recommendation_ref else None,
             },
             extra={
                 "guideline": rule.get("guideline"),
