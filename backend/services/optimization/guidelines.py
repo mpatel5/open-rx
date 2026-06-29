@@ -97,6 +97,8 @@ def _assessment_gaps(patient: dict, conditions: list[str]) -> list[dict]:
 def check_guideline_adherence(
     medications: list[dict],
     patient: dict | None = None,
+    *,
+    deprescribing_findings: list[dict] | None = None,
 ) -> dict:
     ensure_reference_db()
 
@@ -172,8 +174,12 @@ def check_guideline_adherence(
     for finding in optimizer_findings:
         _append_finding(findings, seen, finding)
 
-    for finding in evaluate_deprescribing_rules(medications, patient, risk_calculators=risk_calculators):
-        _append_finding(findings, seen, finding)
+    if deprescribing_findings is not None:
+        for finding in deprescribing_findings:
+            _append_finding(findings, seen, finding)
+    else:
+        for finding in evaluate_deprescribing_rules(medications, patient, risk_calculators=risk_calculators):
+            _append_finding(findings, seen, finding)
 
     severities = [item["severity"] for item in findings]
     overall = "none"

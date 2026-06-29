@@ -74,6 +74,15 @@ def retrieve_guidelines(
 
     ids, texts, metadatas, matrix = index
 
+    if metadata_filter is not None:
+        eligible = [i for i, meta in enumerate(metadatas) if metadata_filter(meta)]
+        if not eligible:
+            return []
+        matrix = matrix[eligible]
+        texts = [texts[i] for i in eligible]
+        metadatas = [metadatas[i] for i in eligible]
+        ids = [ids[i] for i in eligible]
+
     query_vec = embed_text(query)
     query_norm = query_vec / np.linalg.norm(query_vec)
 
@@ -83,16 +92,14 @@ def retrieve_guidelines(
 
     ranked = np.argsort(scores)[::-1]
     results = []
-    for i in ranked:
+    for rank_idx in ranked:
         if len(results) >= top_k:
             break
-        sim = float(scores[i])
+        sim = float(scores[rank_idx])
         if sim < min_similarity:
             break
-        metadata = metadatas[i]
-        if metadata_filter is not None and not metadata_filter(metadata):
-            continue
-        text = texts[i]
+        metadata = metadatas[rank_idx]
+        text = texts[rank_idx]
         results.append({
             "source_url": metadata["source_url"],
             "document_title": metadata["document_title"],

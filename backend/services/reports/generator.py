@@ -141,6 +141,36 @@ def _unique_ingredients(medications: list[dict]) -> list[str]:
     return sorted(seen)
 
 
+def _run_regimen_safety_checks(
+    medications: list[dict],
+    patient: dict,
+    *,
+    dailymed_cache: dict,
+    label_sections_cache: dict,
+) -> dict[str, dict]:
+    allergies = patient.get("allergies", [])
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {
+            "interaction_report": executor.submit(check_interactions, medications),
+            "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
+            "allergy_report": executor.submit(
+                check_allergy_conflicts,
+                medications,
+                allergies,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+            "contraindication_report": executor.submit(
+                check_contraindications,
+                medications,
+                patient,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+        }
+        return {key: future.result() for key, future in futures.items()}
+
+
 def build_clinical_report(
     normalized_result: dict,
     patient: dict | None = None,
@@ -156,21 +186,17 @@ def build_clinical_report(
 
     prefetch_openfda_label_sections(_unique_ingredients(medications))
 
-    # ── Regimen-level safety checks (run once across the full med list) ───────
-    interaction_report = check_interactions(medications)
-    duplicate_therapy_report = check_duplicate_therapy(medications)
-    allergy_report = check_allergy_conflicts(
-        medications,
-        patient.get("allergies", []),
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-    )
-    contraindication_report = check_contraindications(
+    # ── Regimen-level safety checks (parallel after shared evidence prefetch) ─
+    safety_reports = _run_regimen_safety_checks(
         medications,
         patient,
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
     )
+    interaction_report = safety_reports["interaction_report"]
+    duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
+    allergy_report = safety_reports["allergy_report"]
+    contraindication_report = safety_reports["contraindication_report"]
     lactation_report = check_lactation_safety(
         medications,
         patient,
@@ -185,7 +211,11 @@ def build_clinical_report(
         patient_for_calculators,
         risk_calculators=risk_calculators,
     )
-    guideline_raw = check_guideline_adherence(medications, patient)
+    guideline_raw = check_guideline_adherence(
+        medications,
+        patient,
+        deprescribing_findings=deprescribing_report.get("findings"),
+    )
     dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
     geriatric_safety_report = build_geriatric_safety_report(
         medications,
