@@ -99,6 +99,10 @@ def check_guideline_adherence(
     patient: dict | None = None,
     *,
     deprescribing_findings: list[dict] | None = None,
+    risk_calculators: dict | None = None,
+    ascvd_result: dict | None = None,
+    dose_adjustment_report: dict | None = None,
+    active_routes: list[dict] | None = None,
 ) -> dict:
     ensure_reference_db()
 
@@ -123,11 +127,22 @@ def check_guideline_adherence(
         _append_finding(findings, seen, finding)
 
     stats = clinical_catalog_stats()
-    patient = enrich_patient_renal_labs(patient)
-    ascvd = calculate_ascvd_risk(patient, medications)
-    dose_report = build_dose_adjustment_report(medications, patient, ascvd_result=ascvd)
-    risk_calculators = run_risk_calculators(patient, medications, ascvd_result=ascvd)
-    active_routes = resolve_active_routes(conditions, patient) if _RAG_AVAILABLE else []
+
+    if risk_calculators is None or ascvd_result is None:
+        patient = enrich_patient_renal_labs(patient)
+        ascvd = ascvd_result if ascvd_result is not None else calculate_ascvd_risk(patient, medications)
+        risk_calculators = risk_calculators or run_risk_calculators(patient, medications, ascvd_result=ascvd)
+    else:
+        ascvd = ascvd_result
+
+    dose_report = dose_adjustment_report or build_dose_adjustment_report(
+        medications,
+        patient,
+        ascvd_result=ascvd,
+    )
+
+    if active_routes is None:
+        active_routes = resolve_active_routes(conditions, patient) if _RAG_AVAILABLE else []
     active_route_ids = {route["route_id"] for route in active_routes}
 
     # RAG: condition-routed guideline retrieval for this patient's conditions
@@ -138,7 +153,12 @@ def check_guideline_adherence(
 
     if _RAG_AVAILABLE and medications and conditions:
         try:
-            rag_result = retrieve_for_patient(medications, conditions, patient)
+            rag_result = retrieve_for_patient(
+                medications,
+                conditions,
+                patient,
+                active_routes=active_routes,
+            )
             if isinstance(rag_result, dict):
                 guideline_evidence = rag_result.get("guideline_evidence") or []
                 guideline_routes = rag_result.get("routes") or []

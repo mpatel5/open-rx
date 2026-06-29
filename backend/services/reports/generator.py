@@ -68,7 +68,13 @@ from backend.services.reports.reproductive_safety import (
     pregnancy_safety_count,
 )
 from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
-from backend.services.dosing.calculators import enrich_patient_renal_labs, run_risk_calculators
+from backend.services.dosing import build_dose_adjustment_report
+from backend.services.dosing.calculators import (
+    calculate_ascvd_risk,
+    enrich_patient_renal_labs,
+    run_risk_calculators,
+)
+from backend.services.evidence.condition_router import resolve_active_routes
 from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
 
 
@@ -171,6 +177,42 @@ def _run_regimen_safety_checks(
         return {key: future.result() for key, future in futures.items()}
 
 
+def _run_secondary_clinical_checks(
+    medications: list[dict],
+    patient: dict,
+    *,
+    dailymed_cache: dict,
+    label_sections_cache: dict,
+    patient_for_calculators: dict,
+    ascvd_result: dict,
+    risk_calculators: dict,
+) -> dict[str, dict]:
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {
+            "lactation_report": executor.submit(
+                check_lactation_safety,
+                medications,
+                patient,
+                dailymed_cache=dailymed_cache,
+                label_sections_cache=label_sections_cache,
+            ),
+            "pregnancy_dose_report": executor.submit(check_pregnancy_dosing, medications, patient),
+            "dose_adjustment_report": executor.submit(
+                build_dose_adjustment_report,
+                medications,
+                patient_for_calculators,
+                ascvd_result=ascvd_result,
+            ),
+            "deprescribing_report": executor.submit(
+                build_deprescribing_report,
+                medications,
+                patient_for_calculators,
+                risk_calculators=risk_calculators,
+            ),
+        }
+        return {key: future.result() for key, future in futures.items()}
+
+
 def build_clinical_report(
     normalized_result: dict,
     patient: dict | None = None,
@@ -197,26 +239,41 @@ def build_clinical_report(
     duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
     allergy_report = safety_reports["allergy_report"]
     contraindication_report = safety_reports["contraindication_report"]
-    lactation_report = check_lactation_safety(
+
+    patient_for_calculators = enrich_patient_renal_labs(dict(patient))
+    ascvd_result = calculate_ascvd_risk(patient_for_calculators, medications)
+    risk_calculators = run_risk_calculators(
+        patient_for_calculators,
+        medications,
+        ascvd_result=ascvd_result,
+    )
+    conditions = patient.get("conditions") or []
+    active_routes = resolve_active_routes(conditions, patient_for_calculators)
+
+    secondary_reports = _run_secondary_clinical_checks(
         medications,
         patient,
         dailymed_cache=dailymed_cache,
         label_sections_cache=label_sections_cache,
-    )
-    pregnancy_dose_report = check_pregnancy_dosing(medications, patient)
-    patient_for_calculators = enrich_patient_renal_labs(dict(patient))
-    risk_calculators = run_risk_calculators(patient_for_calculators, medications)
-    deprescribing_report = build_deprescribing_report(
-        medications,
-        patient_for_calculators,
+        patient_for_calculators=patient_for_calculators,
+        ascvd_result=ascvd_result,
         risk_calculators=risk_calculators,
     )
+    lactation_report = secondary_reports["lactation_report"]
+    pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
+    dose_adjustment_report = secondary_reports["dose_adjustment_report"]
+    deprescribing_report = secondary_reports["deprescribing_report"]
+
     guideline_raw = check_guideline_adherence(
         medications,
-        patient,
+        patient_for_calculators,
         deprescribing_findings=deprescribing_report.get("findings"),
+        risk_calculators=risk_calculators,
+        ascvd_result=ascvd_result,
+        dose_adjustment_report=dose_adjustment_report,
+        active_routes=active_routes,
     )
-    dose_adjustment_report = guideline_raw.pop("dose_adjustment_report")
+    guideline_raw.pop("dose_adjustment_report", None)
     geriatric_safety_report = build_geriatric_safety_report(
         medications,
         patient_for_calculators,

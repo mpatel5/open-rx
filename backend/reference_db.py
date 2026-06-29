@@ -339,6 +339,7 @@ def _clear_reference_caches() -> None:
     _clear_cpic_rules_cache()
     _document_index.cache_clear()
     _cached_json_catalog.cache_clear()
+    _cached_clinical_catalog_stats.cache_clear()
 
 
 def _json_catalog_cache_version() -> str:
@@ -718,6 +719,11 @@ def load_all_override_rules(family: str | None = None) -> list[dict]:
 def clinical_catalog_stats() -> dict:
     """Catalog metadata for clinical report surfaces."""
     ensure_reference_db()
+    return _cached_clinical_catalog_stats(_json_catalog_cache_version())
+
+
+@lru_cache(maxsize=1)
+def _cached_clinical_catalog_stats(manifest_version: str) -> dict:
     stats = reference_db_stats()
     return {
         "db_path": stats["db_path"],

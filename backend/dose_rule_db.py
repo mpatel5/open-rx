@@ -141,6 +141,7 @@ def _cached_dose_rule_regimen_index(catalog_version: int) -> dict:
         "by_ingredient": by_ingredient,
         "universal": tuple(universal),
         "rule_by_id": rule_by_id,
+        "target_entries": tuple((target, tuple(rule_ids)) for target, rule_ids in by_ingredient.items()),
     }
 
 
@@ -159,13 +160,21 @@ def dose_rules_for_ingredients(med_ingredients: set[str]) -> list[dict]:
         seen.add(rule_id)
         candidates.append(index["rule_by_id"][rule_id])
     for ingredient in med_ingredients:
-        for target, rule_ids in index["by_ingredient"].items():
-            if target in ingredient or ingredient in target:
-                for rule_id in rule_ids:
-                    if rule_id in seen:
-                        continue
-                    seen.add(rule_id)
-                    candidates.append(index["rule_by_id"][rule_id])
+        for rule_id in index["by_ingredient"].get(ingredient, ()):
+            if rule_id in seen:
+                continue
+            seen.add(rule_id)
+            candidates.append(index["rule_by_id"][rule_id])
+        for target, rule_ids in index["target_entries"]:
+            if target == ingredient:
+                continue
+            if target not in ingredient and ingredient not in target:
+                continue
+            for rule_id in rule_ids:
+                if rule_id in seen:
+                    continue
+                seen.add(rule_id)
+                candidates.append(index["rule_by_id"][rule_id])
     return candidates
 
 

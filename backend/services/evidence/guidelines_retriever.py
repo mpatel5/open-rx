@@ -7,7 +7,7 @@ from backend.services.evidence.guidelines_db import load_all_embeddings, chunk_c
 from backend.services.evidence.guidelines_embedder import embed_text
 from backend.services.reports.clinical_text import truncate_excerpt
 
-_INDEX = None  # (ids, texts, metadatas, matrix) loaded once on first call
+_INDEX = None
 
 RECOMMENDATION_MARKERS = (
     "recommend",
@@ -61,20 +61,78 @@ def _build_route_query(route: dict, medications: list[dict], patient: dict | Non
     return " ".join(part for part in parts if part).strip()
 
 
+def _top_scored_indices(scores: np.ndarray, top_k: int, min_similarity: float) -> list[int]:
+    if scores.size == 0:
+        return []
+    capped = min(top_k, scores.size)
+    if scores.size <= capped:
+        order = np.argsort(scores)[::-1]
+    else:
+        partition = np.argpartition(scores, -capped)[-capped:]
+        order = partition[np.argsort(scores[partition])[::-1]]
+    selected: list[int] = []
+    for rank_idx in order:
+        if scores[rank_idx] < min_similarity:
+            break
+        selected.append(int(rank_idx))
+        if len(selected) >= top_k:
+            break
+    return selected
+
+
+def _route_row_indices(route: dict, index: dict) -> list[int] | None:
+    """Return pre-partitioned row indices for a route, or None to scan the full corpus."""
+    filters = route.get("indexed_sources") or []
+    if not filters:
+        return None
+
+    by_guideline_id = index.get("by_guideline_id") or {}
+    metadatas = index["metadatas"]
+    indices: set[int] = set()
+    needs_scan = False
+
+    for rule in filters:
+        rule_guideline_id = (rule.get("guideline_id") or "").lower()
+        if rule_guideline_id:
+            indices.update(by_guideline_id.get(rule_guideline_id, []))
+        url_part = (rule.get("source_url_contains") or "").lower()
+        title_part = (rule.get("document_title_contains") or "").lower()
+        if url_part or title_part:
+            needs_scan = True
+
+    if needs_scan:
+        for row_idx, meta in enumerate(metadatas):
+            if metadata_matches_route(meta, route):
+                indices.add(row_idx)
+
+    return sorted(indices)
+
+
 def retrieve_guidelines(
     query: str,
     top_k: int = 5,
     *,
     metadata_filter=None,
+    row_indices: list[int] | None = None,
     min_similarity: float = 0.30,
 ) -> list:
     index = _get_index()
     if index is None:
         return []
 
-    ids, texts, metadatas, matrix = index
+    ids = index["ids"]
+    texts = index["texts"]
+    metadatas = index["metadatas"]
+    matrix = index["matrix"]
 
-    if metadata_filter is not None:
+    if row_indices is not None:
+        if not row_indices:
+            return []
+        matrix = matrix[row_indices]
+        texts = [texts[i] for i in row_indices]
+        metadatas = [metadatas[i] for i in row_indices]
+        ids = [ids[i] for i in row_indices]
+    elif metadata_filter is not None:
         eligible = [i for i, meta in enumerate(metadatas) if metadata_filter(meta)]
         if not eligible:
             return []
@@ -83,21 +141,16 @@ def retrieve_guidelines(
         metadatas = [metadatas[i] for i in eligible]
         ids = [ids[i] for i in eligible]
 
-    query_vec = embed_text(query)
+    query_vec = embed_text(query).astype(np.float32)
     query_norm = query_vec / np.linalg.norm(query_vec)
 
-    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
-    matrix_norm = matrix / np.where(norms == 0, 1, norms)
+    matrix_f32 = matrix.astype(np.float32)
+    norms = np.linalg.norm(matrix_f32, axis=1, keepdims=True)
+    matrix_norm = matrix_f32 / np.where(norms == 0, 1, norms)
     scores = matrix_norm @ query_norm
 
-    ranked = np.argsort(scores)[::-1]
     results = []
-    for rank_idx in ranked:
-        if len(results) >= top_k:
-            break
-        sim = float(scores[rank_idx])
-        if sim < min_similarity:
-            break
+    for rank_idx in _top_scored_indices(scores, top_k, min_similarity):
         metadata = metadatas[rank_idx]
         text = texts[rank_idx]
         results.append({
@@ -106,7 +159,7 @@ def retrieve_guidelines(
             "category": metadata["category"],
             "guideline_id": metadata.get("guideline_id"),
             "text": text,
-            "similarity": round(sim, 3),
+            "similarity": round(float(scores[rank_idx]), 3),
             "recommendation_hint": _extract_recommendation_hint(text),
             "excerpt_display": truncate_excerpt(text),
         })
@@ -138,10 +191,12 @@ def retrieve_for_patient(
     conditions: list,
     patient: dict | None = None,
     *,
+    active_routes: list[dict] | None = None,
     top_k_per_route: int = 3,
     max_routes: int = 5,
 ) -> dict:
-    active_routes = resolve_active_routes(conditions, patient)
+    if active_routes is None:
+        active_routes = resolve_active_routes(conditions, patient)
     if not active_routes:
         return {
             "routing_mode": "condition_routed",
@@ -150,20 +205,18 @@ def retrieve_for_patient(
             "guideline_evidence": [],
         }
 
+    index = _get_index()
     routed_results: list[dict] = []
     flat_evidence: list[dict] = []
     seen_chunk_keys: set[tuple] = set()
 
     for route in active_routes[:max_routes]:
         query = _build_route_query(route, medications, patient)
-
-        def _filter(meta: dict, active_route=route) -> bool:
-            return metadata_matches_route(meta, active_route)
-
+        row_indices = _route_row_indices(route, index) if index else None
         evidence = retrieve_guidelines(
             query,
             top_k=top_k_per_route,
-            metadata_filter=_filter,
+            row_indices=row_indices,
         )
         status = "retrieved" if evidence else "source_not_indexed"
 
