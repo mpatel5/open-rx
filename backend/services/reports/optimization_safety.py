@@ -173,6 +173,15 @@ def deprescribing_finding_count(deprescribing_report: dict | None) -> int:
     )
 
 
+def geriatric_safety_finding_count(geriatric_safety_report: dict | None) -> int:
+    if not geriatric_safety_report:
+        return 0
+    return int(
+        geriatric_safety_report.get("geriatric_safety_finding_count")
+        or len(geriatric_safety_report.get("findings") or [])
+    )
+
+
 def guideline_optimizer_finding_count(guideline_report: dict | None) -> int:
     if not guideline_report:
         return 0
@@ -213,6 +222,18 @@ def public_deprescribing_report(deprescribing_report: dict | None) -> dict:
     return {
         "deprescribing_finding_count": deprescribing_finding_count(report),
         "overall_severity": report.get("overall_severity", "none"),
+        "findings": [_public_finding_entry(item) for item in report.get("findings") or []],
+        "coverage_note": report.get("coverage_note"),
+    }
+
+
+def public_geriatric_safety_report(geriatric_safety_report: dict | None) -> dict:
+    report = geriatric_safety_report or {}
+    return {
+        "geriatric_safety_finding_count": geriatric_safety_finding_count(report),
+        "overall_severity": report.get("overall_severity", "none"),
+        "eligible": report.get("eligible", False),
+        "patient_age": report.get("patient_age"),
         "findings": [_public_finding_entry(item) for item in report.get("findings") or []],
         "coverage_note": report.get("coverage_note"),
     }

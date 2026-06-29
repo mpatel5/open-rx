@@ -1,0 +1,71 @@
+{
+  "catalog_version": 1,
+  "documentation": "CURATED — geriatric safety rules for patients age ≥65 (Beers, STOPP, fall risk, sedative burden, frailty). Clinical text lives in JSON only. Beers/STOPP/START medication rules also run via deprescribing; this catalog adds geriatric-specific burden and frailty checks plus FDA label sections.",
+  "title": "Geriatric safety rules",
+  "source_type": "static",
+  "evidence_defaults": {
+    "source": "AGS Beers Criteria / STOPP-START",
+    "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+    "citation": "Curated geriatric prescribing rules cite AGS Beers Criteria and STOPP/START; verify against current society guidance.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "guideline"
+  },
+  "rules": [
+    {
+      "rule_id": "geriatric_beers_long_acting_benzodiazepine",
+      "criterion": "beers",
+      "source": "AGS Beers Criteria",
+      "requires_age_gte": 65,
+      "ingredient_keywords": ["diazepam", "chlordiazepoxide", "flurazepam", "clonazepam", "clorazepate"],
+      "severity": "high",
+      "action": "deprescribe",
+      "reason": "Long-acting benzodiazepines accumulate and increase fall, fracture, and delirium risk in older adults.",
+      "recommendation": "Taper and switch to shorter-acting agent or non-pharmacologic sleep/anxiety strategies when possible."
+    },
+    {
+      "rule_id": "geriatric_stopp_fall_alpha_blocker",
+      "criterion": "fall_risk",
+      "source": "STOPP criteria",
+      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "requires_age_gte": 65,
+      "ingredient_keywords": ["tamsulosin", "doxazosin", "prazosin", "terazosin", "alfuzosin", "silodosin"],
+      "severity": "moderate",
+      "action": "review_continuation",
+      "reason": "Alpha-1 blockers cause orthostatic hypotension and syncope, increasing fall risk.",
+      "recommendation": "Review indication and orthostatic vitals; consider alternative BPH or hypertension therapy."
+    },
+    {
+      "rule_id": "geriatric_sedative_burden",
+      "criterion": "sedative_burden",
+      "source": "STOPP criteria",
+      "requires_age_gte": 65,
+      "requires_sedating_agent_count_gte": 2,
+      "severity": "high",
+      "action": "deprescribe",
+      "reason": "Multiple sedating agents increase fall, delirium, and respiratory depression risk.",
+      "recommendation": "Consolidate sedating medications and prioritize non-sedating alternatives."
+    },
+    {
+      "rule_id": "geriatric_frailty_polypharmacy",
+      "criterion": "frailty",
+      "source": "Geriatric medication optimization",
+      "requires_age_gte": 75,
+      "requires_active_med_count_gte": 8,
+      "severity": "moderate",
+      "action": "review_continuation",
+      "reason": "Very high medication count in advanced age increases adverse drug events and adherence barriers.",
+      "recommendation": "Comprehensive medication review with deprescribing focus and indication reconciliation."
+    },
+    {
+      "rule_id": "geriatric_frailty_documented",
+      "criterion": "frailty",
+      "source": "Geriatric medication optimization",
+      "requires_age_gte": 65,
+      "requires_condition_keywords": ["frail", "frailty", "failure to thrive", "cachexia", "recurrent falls"],
+      "severity": "moderate",
+      "action": "review_continuation",
+      "reason": "Frailty or recurrent falls documented — heightened sensitivity to sedating and anticholinergic medications.",
+      "recommendation": "Prioritize non-pharmacologic options and reduce high-risk medications per geriatric principles."
+    }
+  ]
+}

@@ -295,6 +295,46 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
     return findings
 
 
+def adapt_geriatric_safety_report(report: dict | None) -> list[Finding]:
+    findings: list[Finding] = []
+    for entry in (report or {}).get("findings") or []:
+        evidence_items = [
+            _evidence_from_dict(
+                entry,
+                default_source=entry.get("source") or "Geriatric safety catalog",
+                default_source_type="guideline" if entry.get("criterion") != "label" else "label",
+                fallback_url=entry.get("reference_url"),
+            )
+            for _ in (entry.get("evidence") or [entry])
+        ]
+        rule_id = entry.get("rule_id") or "geriatric_safety"
+        meds = entry.get("matched_medications") or []
+        findings.append(Finding(
+            category="geriatric_safety",
+            severity=entry.get("severity") or "moderate",
+            recommendation=entry.get("recommendation") or entry.get("how_to_adjust") or "",
+            rationale=entry.get("reason") or entry.get("rationale") or "",
+            evidence=evidence_items,
+            confidence=_confidence_from_finding(entry, evidence_items),
+            medication=meds[0] if len(meds) == 1 else entry.get("medication"),
+            medications=meds or None,
+            rule_id=rule_id,
+            engine="geriatric_safety",
+            match_type=entry.get("match_type") or "geriatric_safety_rule",
+            reference_url=entry.get("reference_url"),
+            finding_id=str(rule_id).upper(),
+            legacy_finding_type="geriatric_safety",
+            extra={
+                "action": entry.get("action"),
+                "criterion": entry.get("criterion"),
+                "evidence_metadata": entry.get("evidence_metadata"),
+            },
+            **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="geriatric_safety", evidence=evidence_items),
+        ))
+    return findings
+
+
 def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
     findings: list[Finding] = []
     for entry in (report or {}).get("findings") or []:
@@ -440,6 +480,7 @@ def collect_pipeline_findings(
     lactation_report: dict | None = None,
     pregnancy_report: dict | None = None,
     deprescribing_report: dict | None = None,
+    geriatric_safety_report: dict | None = None,
     guideline_report: dict | None = None,
     use_granular_med_safety: bool = False,
 ) -> list[Finding]:
@@ -463,5 +504,6 @@ def collect_pipeline_findings(
     findings.extend(adapt_lactation_report(lactation_report))
     findings.extend(adapt_pregnancy_report(pregnancy_report))
     findings.extend(adapt_deprescribing_report(deprescribing_report))
+    findings.extend(adapt_geriatric_safety_report(geriatric_safety_report))
     findings.extend(adapt_guideline_gap_report(guideline_report))
     return findings

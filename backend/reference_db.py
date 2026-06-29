@@ -578,6 +578,13 @@ def load_deprescribing_rules_catalog() -> dict:
     return json.loads(path.read_text())
 
 
+def load_geriatric_safety_rules_catalog() -> dict:
+    """Curated geriatric safety rules (burden, fall risk, frailty)."""
+    ensure_reference_db()
+    path = _catalog_path("geriatric/geriatric_safety_rules.json")
+    return json.loads(path.read_text())
+
+
 def load_therapeutic_alternatives_catalog() -> dict:
     """Curated medication swap suggestions for contraindication and allergy findings."""
     ensure_reference_db()
