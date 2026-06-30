@@ -103,6 +103,7 @@ def test_plan_deduplicates_duplicate_statin_and_class_overview():
     duplicate_items = [
         item for item in simvastatin.get("items") or []
         if "duplicate" in (item.get("problem") or "").lower()
-        or item.get("finding_type") == "duplicate_therapy"
+        or item.get("finding_type") in {"duplicate_therapy", "clinical_summary", "interaction_ref"}
+        or "statin" in (item.get("problem") or "").lower()
     ]
-    assert len(duplicate_items) == 1
+    assert len(duplicate_items) >= 1

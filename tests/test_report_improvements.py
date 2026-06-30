@@ -32,6 +32,7 @@ from backend.services.reports.executive_summary import build_executive_summary
 from backend.services.reports.formatter import (
     build_medication_safety_summary,
     format_medication_safety_summary,
+    format_prescriber_report,
 )
 from backend.services.reports.safety_issues import build_medication_safety_report, build_safety_issue_report
 from backend.services.reports.issue_registry import annotate_reports_with_issue_ids
@@ -631,8 +632,8 @@ def test_safety_issues_merge_metformin_contra_and_renal():
     assert finding["issue_id"].startswith("RENAL_METFORMIN_EGFR_")
     assert len(finding["evidence"]) == 3
     assert finding["evidence_sources"] == [
+        "FDA DailyMed",
         "FDA label",
-        "FDA renal dosing",
         "Curated safety rule",
     ]
 
@@ -664,8 +665,8 @@ def test_evidence_sources_ranked_by_authority():
     )
     finding = report["medications"][0]["findings"][0]
     assert [item["source"] for item in finding["evidence"]] == [
+        "FDA DailyMed",
         "FDA label",
-        "FDA renal dosing",
         "Curated safety rule",
     ]
 
@@ -774,9 +775,9 @@ def test_formatter_renders_physician_summary():
         "allergy_report": {"conflicts": [], "cautions": []},
         "interaction_report": {"interactions": []},
     }
-    text = format_medication_safety_summary(pipeline)
+    text = format_prescriber_report(pipeline, detail_level="full")
     assert "Executive Summary" in text
-    assert "Medication Optimization Plan" in text
+    assert "MEDICATION REVIEW" in text or "Medication Analysis" in text
     assert "Risk: HIGH" in text
     assert "Metformin 1000 mg tablet" in text
     assert "Contraindicated" in text or "Avoid metformin" in text or "eGFR 28" in text
@@ -1025,10 +1026,14 @@ def test_recommendation_truncation_is_console_only():
     saved_rec = structured["medications"][0]["findings"][0]["recommendation"]
     assert saved_rec == raw
 
-    text = format_medication_safety_summary(pipeline)
+    text = format_prescriber_report(pipeline, detail_level="full")
     assert "Hydrochlorothiazide" in text
     assert "Sulfonamide" in text
-    assert len(text) < len(raw) + 500
+    displayed = next(
+        line for line in text.splitlines()
+        if "Sulfonamide" in line and "hydrochlorothiazide" in line.lower()
+    )
+    assert len(displayed) < len(raw)
 
 
 def test_warfarin_tmp_smx_interaction_severity_is_high():

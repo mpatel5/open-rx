@@ -245,5 +245,5 @@ def test_nightly_sig_parses_as_qhs_and_evening_schedule():
         {"status": "found", "raw_name": "Diazepam 5 mg nightly", "generic_name": "diazepam", "sig": sig},
         {"status": "found", "raw_name": "Lisinopril 20 mg daily", "generic_name": "lisinopril"},
     ])
-    assert report["daily_schedule"]["evening"] == 1
+    assert report["daily_schedule"]["bedtime"] == 1
     assert report["daily_schedule"]["morning"] == 1

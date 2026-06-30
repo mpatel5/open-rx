@@ -3,7 +3,7 @@
 from backend.services.dosing.adjustments import build_dose_adjustment_report
 from backend.services.dosing.calculators import calculate_child_pugh
 from backend.services.reports.executive_summary import build_executive_summary
-from backend.services.reports.formatter import format_medication_safety_summary
+from backend.services.reports.formatter import format_medication_safety_summary, format_prescriber_report
 from backend.services.reports.hepatic_dosing import (
     catalog_entries_from_hepatic_report,
     hepatic_dose_count,
@@ -53,13 +53,13 @@ def test_child_pugh_hepatic_catalog_and_public_report():
     assert summary["issue_counts"]["hepatic_dose"] >= 1
     assert refs[0] in summary["immediate_action_refs"]
 
-    text = format_medication_safety_summary({
+    text = format_prescriber_report({
         "patient": patient,
         "dose_adjustment_report": public_dose,
         "hepatic_dose_count": public_dose["hepatic"]["hepatic_dose_count"],
         "executive_summary": summary,
         "findings_catalog": catalog,
         "medication_safety_report": {"medications": []},
-    })
+    }, detail_level="full")
     assert "Hepatic Dose Adjustments (Child-Pugh)" in text
     assert "Child-Pugh score" in text

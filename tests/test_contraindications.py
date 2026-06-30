@@ -118,7 +118,7 @@ def test_pregnancy_lisinopril_label_match(mock_sections):
     hit = _finding_for_medication(result, "lisinopril")
     assert hit["matched_condition"] == "pregnancy"
     assert hit["severity"] == "high"
-    assert "FDA label" in _evidence_sources(hit)
+    assert "FDA DailyMed" in _evidence_sources(hit)
     assert "summary" in hit
     assert "pregnancy" in hit["summary"].lower()
 
@@ -139,8 +139,8 @@ def test_severe_renal_metformin_label_and_curated_rule(mock_sections):
     hit = _finding_for_medication(result, "metformin")
     assert hit["matched_condition"] == "severe_renal_impairment"
     assert _evidence_types(hit) == {"curated_rule", "label_contraindication"}
-    assert "FDA label" in _evidence_sources(hit)
-    assert "Curated safety rule" in _evidence_sources(hit)
+    assert "FDA DailyMed" in _evidence_sources(hit)
+    assert "Critical contraindication catalog" in _evidence_sources(hit)
     assert hit["raw_excerpts"]
 
 

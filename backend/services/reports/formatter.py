@@ -1097,8 +1097,10 @@ def format_prescriber_report(pipeline_result: dict, *, detail_level: str = "full
                 lines.extend(format_ranked_detailed_sections(catalog, ranked_refs))
             elif not summary.get("medications"):
                 lines.append("No medication safety issues identified.")
-                lines.extend(_detail_level_footer(detail_level))
-                return "\n".join(lines).rstrip() + "\n"
+                if detail_level == "summary":
+                    lines.extend(_detail_level_footer(detail_level))
+                    return "\n".join(lines).rstrip() + "\n"
+                lines.append("")
 
     if LAYER_ACTION_ITEMS in visible_layers:
         lines.extend(_layer_header(LAYER_ACTION_ITEMS))

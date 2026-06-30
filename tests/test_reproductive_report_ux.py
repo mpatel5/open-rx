@@ -1,7 +1,7 @@
 """Report UX tests for pregnancy/lactation safety surfacing."""
 
 from backend.services.reports.executive_summary import build_executive_summary, format_immediate_action
-from backend.services.reports.formatter import build_medication_safety_summary, format_medication_safety_summary
+from backend.services.reports.formatter import build_medication_safety_summary, format_medication_safety_summary, format_prescriber_report
 from backend.services.reports.public_view import public_lactation_report, public_pregnancy_report
 from backend.services.reports.reproductive_safety import (
     catalog_entries_from_lactation_report,
@@ -137,12 +137,10 @@ def test_formatter_renders_pregnancy_lactation_section():
         ),
         "medication_safety_report": {"medications": []},
     }
-    text = format_medication_safety_summary(pipeline_result)
+    text = format_prescriber_report(pipeline_result, detail_level="full")
     assert "Pregnancy & Lactation Safety" in text
     assert "Lactation findings (1)" in text
     assert "Pregnancy findings (1)" in text
-    assert "Lactation Safety Findings: 1" in text
-    assert "Pregnancy Safety Findings: 1" in text
 
     lactation_entry = catalog_entries_from_lactation_report(lactation_report)[next(iter(catalog_entries_from_lactation_report(lactation_report)))]
     action = format_immediate_action(

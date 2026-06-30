@@ -2,7 +2,7 @@
 
 from backend.services.reports.evidence_metadata import validate_findings_catalog
 from backend.services.reports.executive_summary import build_executive_summary, format_immediate_action
-from backend.services.reports.formatter import build_medication_safety_summary, format_medication_safety_summary
+from backend.services.reports.formatter import build_medication_safety_summary, format_medication_safety_summary, format_prescriber_report
 from backend.services.reports.optimization_safety import (
     catalog_entries_from_deprescribing_report,
     catalog_entries_from_guideline_report,
@@ -152,10 +152,11 @@ def test_formatter_includes_deprescribing_and_guideline_sections():
         "medication_safety_report": {"medications": []},
         "patient": {},
     }
-    text = format_medication_safety_summary(pipeline_result)
+    text = format_prescriber_report(pipeline_result, detail_level="full")
     assert "Deprescribing & Potentially Inappropriate Medications" in text
     assert "Guideline Optimization Findings" in text
-    assert "beers_zolpidem_elderly" in text
+    assert "zolpidem" in text
+    assert "Beers" in text
     assert "SGLT2 inhibitor" in text
 
 

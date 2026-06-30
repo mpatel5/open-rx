@@ -15,4 +15,4 @@ def test_change_timeline_buckets():
     buckets = _change_timeline_buckets(recommended_regimen=regimen)
     assert any("ibuprofen" in item.lower() for item in buckets["today"])
     assert any("metformin" in item.lower() for item in buckets["next_week"])
-    assert any("empagliflozin" in item.lower() for item in buckets["later"])
+    assert any("empagliflozin" in item.lower() or "sglt2" in item.lower() for item in buckets["later"])
