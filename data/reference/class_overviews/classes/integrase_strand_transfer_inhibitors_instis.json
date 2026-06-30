@@ -1,0 +1,415 @@
+{
+  "class_id": "integrase_strand_transfer_inhibitors_instis",
+  "display_name": "Integrase Strand Transfer Inhibitors (INSTIs)",
+  "source_pdf": "Integrase Strand Transfer Inhibitors (INSTIs) - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "integrase strand transfer inhibitors"
+  ],
+  "class_ingredient_keywords": [
+    "instis",
+    "insti",
+    "treatment-naive",
+    "contraindicated",
+    "caution",
+    "spring-2",
+    "sailing",
+    "oncemrk",
+    "viking",
+    "flair",
+    "atlas",
+    "gs-us-380-1489",
+    "gs-us-380-1490"
+  ],
+  "summary": "Integrase strand transfer inhibitors (INSTIs) in combination with other antiretroviral medications are recommended as initial treatment regimens for most patients infected with HIV; INSTIs are highly effective and have relatively few adverse events or drug interactions. Bictegravir and dolutegravir have a higher barrier to resistance than elvitegravir or raltegravir; bictegravir and dolutegravir-containing regimens may be considered in patients who plan to start treatment before resistance testing is available. Bictegravir and elvitegravir are only available in oral fixed-dose combinations; dolutegravir is available orally as a single agent and in fixed-dose combinations; raltegravir is available in multiple non-bioequivalent oral formulations (i.e., film-coated tablets, chewable tablets, ",
+  "pharmacology": {
+    "excerpt": "Integrase strand transfer inhibitors (INSTIs) block the activity of HIV integrase, which is an HIV encoded enzyme required for viral replication. The inhibition of integrase prevents the integration of linear HIV DNA into host genomic DNA, stopping the formation of the HIV provirus and propagation of the virus."
+  },
+  "therapeutic_use": {
+    "legends": [],
+    "dosing_adjustment_flags": [],
+    "off_label_entries": [],
+    "narrative": "",
+    "table_excerpt": "Selection of an integrase strand transfer inhibitor (INSTI) drug regimen should be based on the following: guideline recommendations virologic efficacy toxicity pill burden dosing frequency potential drug-drug interactions resistance comorbid conditions Use of INSTIs by Population and Indication INSTI Specific product HIV Treatment (treatment-naive) HIV Treatment (treatment- experienced) HIV Prophylaxis 54689 Adult Pediatric Adult Pediatric Post- exposure Pre- exposure Perinatal Bictegravir Bictegravir; emtricitabine; tenofovir alafenamide X X (>= 14 kg) X X (>= 14 kg) Cabotegravir Cabotegravir tablet X X (>= 12 years and >= 35 kg) X Cabotegravir; rilpivirine extended- release injection X X (>= 12 years and >= 35 kg) Cabotegravir extended-release injection X Dolutegravir Dolutegravir tablet X X (>= 4 weeks and >= 14 kg) X X (>= 4 weeks and >= 14 kg) OL Dolutegravir PD tablet for oral suspension X (>= 4 weeks and >= 3 kg) X (>= 4 weeks and >= 3 kg) Abacavir; dolutegravir; lamivudine tablet X X (>= 25 kg) X X (>= 25 kg) Abacavir; dolutegravir; lamivudine PD tablet for oral suspension X (10 to 24 kg) X (10 to 24 kg) Dolutegravir; lamivudine X Dolutegravir; rilpivirine X Elvitegravir Elvitegravir; cobicistat; emtricitabine; tenofovir alafenamide X X (>= 25 kg) X X (>= 25 kg) a a a a a a b c c d d d d d d a a a Elvitegravir; cobicistat; emtricitabine; tenofovir disoproxil fumarate X X (>= 12 years and >= 35 kg) X X (>= 12 years and >= 35 kg) OL Raltegravir Raltegravir film- coated tablet X X (>= 25 kg) X X (>= 25 kg) OL Raltegravir HD film- coated tablet X X (>= 40 kg) Raltegravir chewable tablet X (>= 4 weeks and >= 11 kg) X (>= 4 weeks and >= 11 kg) OL Raltegravir oral suspension X (>= 2 kg) X (>= 2 kg) OL X = FDA approved; OL = off-label use Replace a stable regimen in virologically suppressed patients (HIV RNA less than 50 copies/mL) with no history of failure and no known resistance substitutions to individual components; INSTI-experienced with certain INSTI-associated resistance substitutions or clinically suspected INSTI resistance; treatment-experienced but naive to INSTI treatment; not recommended in patients with INSTI-associated resistance substitutions or clinically suspected INSTI resistance INSTIs Administration Information INSTI Specific product Dosing frequency Renal adjustment Hepatic adjustment Food requirement Bictegravir Bictegravir; emtricitabine; tenofovir alafenamide daily 15 to 29 mL/min (not recommended) < 15 mL/min and not on chronic d"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Integrase Strand Transfer Inhibitors (INSTIs) Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion Gallant J, et al. Lancet. 2017;390:2063- 2072. Wohl DA, et al. Lancet HIV. 2019;6:e355-e363. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive adults (GS- US-380-1489) Bictegravir; emtricitabine; tenofovir AF (n = 314) vs dolutegravir; abacavir; lamivudine (n = 315) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 92.4% for bictegravir vs 93% for dolutegravir (difference -0.6%; 95% CI: -4.8 to 3.6; p = 0.78) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 88% for bictegravir vs 90% for dolutegravir (difference -1.9%; 95% CI: -6.9 to 3.1) Virologic failures: No emergent resistance developed to any component in either group Discontinuation due to adverse events: No discontinuations in bictegravir group vs 1.5% (n = 5/315) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to the dolutegravir-based regimen in treatment-naive adults 65565 65566 Sax PE, et al. Lancet. 2017;390:2073- 2082. Stellbrink HJ, et al. Lancet HIV. 2019;6:e364-e372. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive patients (GS- US-380-1490) Bictegravir (n = 320) vs dolutegravir (n = 325); both with emtricitabine and tenofovir AF Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 89% for bictegravir vs 93% for dolutegravir (difference -3.5; 95% CI: -7.9 to 1; p = 0.12) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 84% for bictegravir vs 86% for dolutegravir (difference -2.3; 95% CI: -7.9 to 3.2) Virologic failures: No treatment-emergent resistance developed in either group Discontinuation due to adverse events: 1.8% (n = 6/320) in bictegravir group vs 1.5% (n = 5/325) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to "
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Raltegravir",
+        "summary": "abdominal pain <2% 1 - 2% <2% <2% depression <2% <1% <1% <2% diarrhea 3 - 6% 2 - 4% <2%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "dizziness 2% 2 - 4% <1% 2% elevated hepatic enzymes 2 - 5% <3% 1 - 18% 3 - 44% fatigue 2 - 3% 2 - 4% <2% 2% headache 4 - 5% 1 - 12% <2% 2 - 4% insomnia 2% <2% <7% 4% nausea 3 - 6% 2 - 4% <2% 3% rash <2% <2% <1%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "suicidal ideation 2% <1% <2% <2% vomiting <2% <2% <2% <2% abnormal dreams <3% <1% <1% hyperbilirubinemia 17% <3% 2 - 17% neutropenia 3% 2 - 4% 1 - 4% fever <4%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "hyperamylasemia 3% <4% hyperglycemia 6 - 14% 2 - 10% hyperlipidemia 4 - 5% injection site reaction 38 - 82%"
+      },
+      {
+        "topic": "Weight Gain",
+        "summary": "Weight gain has been reported in postmarketing surveillance and during clinical trials. Data from the postmarketing period found treatment-naive patients who started an INSTI-containing regimen gained more weight than patients who began a protease inhibitor- or non-nucleoside reverse transcriptase inhibitor-based regimen. Among agents within the INSTI class, the mean increase in weight from baseline was similar for dolutegravir and bictegravir (approximately 3.5 kg) and lower for elvitegravir. Pooled data from clinical trials identified a median weight gain of 1.5 kg in patients receiving cabo..."
+      },
+      {
+        "topic": "Psychiatric adverse reactions",
+        "summary": "INSTIs have been associated with adverse neuropsychiatric reactions (i.e., sleep disturbances, depression, and suicidality) in some retrospective cohort studies and case series. These psychiatric reactions are rare and occur primarily in patients with pre-existing psychiatric conditions."
+      },
+      {
+        "topic": "Elevatated creatine kinase",
+        "summary": "INSTIs have been associated with increased concentrations of creatine kinase. Use caution when administering these drugs to patients at increased risk of myopathy or rhabdomyolysis, such as patients taking concomitant medications known to cause these conditions."
+      },
+      {
+        "topic": "Hypersensitivity reactions",
+        "summary": "Severe and sometimes life-threatening hypersensitivity reactions have been reported with the use of dolutegravir and raltegravir. These reactions are characterized by skin rash (including Stevens-"
+      },
+      {
+        "topic": "Johnson syndrome and toxic epidermal necrolysis), constitutional findings, and sometimes,",
+        "summary": "organ dysfunction (e.g., hepatic failure). The use of these drugs should be discontinued immediately if any symptoms or signs of a hypersensitivity reaction are observed."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table 66348 66349 Adverse Reactions / Side Effects Bictegravir, Emtricitabine, Tenofovir Alafenamide Cabotegravir Dolutegravir Raltegravir abdominal pain <2% 1 - 2% <2% <2% depression <2% <1% <1% <2% diarrhea 3 - 6% 2 - 4% <2% Reported dizziness 2% 2 - 4% <1% 2% elevated hepatic enzymes 2 - 5% <3% 1 - 18% 3 - 44% fatigue 2 - 3% 2 - 4% <2% 2% headache 4 - 5% 1 - 12% <2% 2 - 4% insomnia 2% <2% <7% 4% nausea 3 - 6% 2 - 4% <2% 3% rash <2% <2% <1% Reported suicidal ideation 2% <1% <2% <2% vomiting <2% <2% <2% <2% abnormal dreams <3% <1% <1% hyperbilirubinemia 17% <3% 2 - 17% neutropenia 3% 2 - 4% 1 - 4% fever <4% Reported hyperamylasemia 3% <4% hyperglycemia 6 - 14% 2 - 10% hyperlipidemia 4 - 5% injection site reaction 38 - 82% Weight Gain Weight gain has been reported in postmarketing surveillance and during clinical trials. Data from the postmarketing period found treatment-naive patients who started an INSTI-containing regimen gained more weight than patients who began a protease inhibitor- or non-nucleoside reverse transcriptase inhibitor-based regimen. Among agents within the INSTI class, the mean increase in weight from baseline was similar for dolutegravir and bictegravir (approximately 3.5 kg) and lower for elvitegravir. Pooled data from clinical trials identified a median weight gain of 1.5 kg in patients receiving cabotegravir for 48 weeks. It is unknown whether the increase in weight is reversible upon treatment discontinuation. Psychiatric adverse reactions INSTIs have been associated with adverse neuropsychiatric reactions (i.e., sleep disturbances, depression, and suicidality) in some retrospective cohort studies and case series. These psychiatric reactions are rare and occur primarily in patients with pre-existing psychiatric conditions. Elevatated creatine kinase INSTIs have been associated with increased concentrations of creatine kinase. Use caution when administering these drugs to patients at increased risk of myopathy"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Pregnancy",
+        "summary": "Dolutegravir is a preferred treatment option for use during pregnancy and in those trying to conceive. Raltegravir (twice daily dosing) and bictegravir are alternative treatment options during pregnancy. Elvitegravir should not be used during pregnancy because of inadequate concentrations during the second and third trimester. Use of cabotegravir during pregnancy for treatment or pre-exposure prophylaxis of HIV is not recommended.",
+        "paraphrased_summary": "Integrase Strand Transfer Inhibitors (INSTIs): Pregnancy. Concurrent use with concomitant interacting drugs may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Psychiatric conditions",
+        "summary": "INSTIs have been associated with adverse neuropsychiatric reactions (i.e., sleep disturbance, depression, and suicidality). Patients on INSTI-based regimens who have pre-existing psychiatric conditions should be closely monitored.",
+        "paraphrased_summary": "Integrase Strand Transfer Inhibitors (INSTIs): Psychiatric conditions. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Hepatotoxicity has been reported with the use of dolutegravir-containing regimens. Patients with hepatitis B or C may be at a higher risk for transaminase elevations. Monitoring for hepatotoxicity is recommended.",
+        "paraphrased_summary": "Integrase Strand Transfer Inhibitors (INSTIs): Hepatotoxicity. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Bictegravir, Emtricitabine, Tenofovir Alafenamide Cabotegravir Dolutegravir Raltegravir MedGuide REMS undiagnosed HIV-1 infection X-BBW hepatitis B exacerbation BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Pregnancy Dolutegravir is a preferred treatment option for use during pregnancy and in those trying to conceive. Raltegravir (twice daily dosing) and bictegravir are alternative treatment options during pregnancy. Elvitegravir should not be used during pregnancy because of inadequate concentrations during the second and third trimester. Use of cabotegravir during pregnancy for treatment or pre-exposure prophylaxis of HIV is not recommended. Psychiatric conditions INSTIs have been associated with adverse neuropsychiatric reactions (i.e., sleep disturbance, depression, and suicidality). Patients on INSTI-based regimens who have pre-existing psychiatric conditions should be closely monitored. Phenylketonuria Raltegravir chewable tablets contain phenylalanine which can be harmful to patients with phenylketonuria. Hepatotoxicity Hepatotoxicity has been reported with the use of dolutegravir-containing regimens. Patients with hepatitis B or C may be at a higher risk for transaminase elevations. Monitoring for hepatotoxicity is recommended."
+  },
+  "references": [
+    {
+      "ref_id": "2072",
+      "citation": "Wohl DA, et al. Lancet HIV. 2019;6:e355-e363. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive adults (GS- US-380-1489) Bictegravir; emtricitabine; tenofovir AF (n = 314) vs dolutegravir; abacavir; lamivudine (n = 315) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "92",
+      "citation": "4% for bictegravir vs 93% for dolutegravir (difference -0.6%; 95% CI: -4.8 to 3.6; p = 0.78) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 88% for bictegravir vs 90% for dolutegravir (difference -1.9%; 95% CI: -6.9 to 3.1) Virologic failures: No emergent resistance developed to any component in either group Discontinuation due to adverse events: No discontinuations in bictegravir group vs 1.5% (n = 5/315) for dolutegravir Antiretroviral response to the bictegravir-based re",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2082",
+      "citation": "Stellbrink HJ, et al. Lancet HIV. 2019;6:e364-e372. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive patients (GS- US-380-1490) Bictegravir (n = 320) vs dolutegravir (n = 325); both with emtricitabine and tenofovir AF Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 89% for bictegravir vs 93% for dolutegravir (difference -3.5; 95% CI: -7.9 to 1; p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "12) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 84% for bictegravir vs 86% for dolutegravir (difference -2.3; 95% CI: -7.9 to 3.2) Virologic failures: No treatment-emergent resistance developed in either group Discontinuation due to adverse events:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8% (n = 6/320) in bictegravir group vs 1.5% (n = 5/325) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to the dolutegravir-based regimen in treatment-naive adults 65567 64196 Molina JM, et al. Lancet HIV. 2018;5:e357-e365. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in virologically suppressed adults on dolutegravir; abacavir; lamivudine Bictegravir; emtrictabine; tenofovir AF (n = 282) vs remaining on dolutegravir; ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1% (n = 6/282) for bictegravir vs 0.7% (n = 2/281) for dolutegravir Switching to the bictegravir- based regimen was non- inferior to remaining on the dolutegravir-based regimen Raffi F, et al. Lancet Infect Dis. 2013;13:927-935. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial of treatment-naive adults (SPRING-2) Dolutegravir 50 mg daily (n = 411) vs raltegravir 400 mg twice daily (n = 411); plus investigator-selected emtricitabine; tenofovir or abacavir; lamivudin",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "4% (n = 10/411) in each treatment group Antiretroviral response to once-daily dolutegravir was non-inferior to twice-daily raltegravir in treatment- naive adults 65568 65569 Cahn P, et al. Lancet. 2013;382:700-708. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-experienced, INSTI-naive adults (SAILING) Dolutegravir 50 mg daily (n = 354) vs raltegravir 400 mg twice daily (n = 361); plus investigator-selected background therapy Percentage of participan",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "03) Virologic failure with treatment-emergent INSTI resistance:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1% (n = 4/354) for dolutegravir vs 4.7% (n = 17/361) for raltegravir (adjusted difference -3.7%; 95% CI: -6.1 to -1.2; p =0.003). Discontinuation due to adverse events:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5% (n = 9/354) for dolutegravir vs 3.8% (n = 14/361) for raltegravir Antiretroviral response to once-daily dolutegravir was superior to twice-daily raltegravir in treatment- experienced, INSTI-naive adults Significantly fewer patients had virologic failure with treatment-emergent INSTI resistance on dolutegravir 64195 Cahn P, et al. J Acquir Immune Defic Syndr. 2018;78(5):589-598. Randomized, multicenter, double-blind, non-inferiority trial in treatment-naive adults (ONCEMRK) Raltegravir 1,200 m",
+      "reference_url": null
+    },
+    {
+      "ref_id": "81",
+      "citation": "5% for raltegravir once- daily vs 80.1% for raltegravir twice-daily (difference 1.4%; 95% CI: -4.4 to 7.3). Resistance to INSTI and NRTI:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8% (n = 4/531) for raltegravir once-daily vs",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8% (n = 2/266) for raltegravir twice-daily Discontinuation due to adverse events:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9% for raltegravir once- daily vs 2.3% for raltegravir twice-daily Antiretroviral response to raltegravir 1,200 mg daily was non-inferior to raltegravir 400 mg twice daily in treatment-naive adults 65570 Cahn P, et al. Lancet. 2019;393:143-155. Two randomized, multicenter, double-blind, non-inferiority trials in treatment-naive adults (GEMINI-1 and GEMINI-2) Dolutegravir; lamivudine (n = 356 and 360) to dolutegravir; emtricitabine; tenofovir DF (n = 358 and 359) Percentage of participants with H",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2% (n = 16/717) for dolutegravir; emtricitabine; tenofovir DF Antiretroviral response to the 2-drug regimen of dolutegravir; lamivudine was non-inferior to the 3-drug regimen of dolutegravir; emtricitabine; tenofovir DF in treatment-naive adults Eron JJ, et al. J Infect Dis. 2013;207:740-748. Phase II, multicenter, open- label, single-arm, pilot study of treatment-experienced adults with evidence of raltegravir treatment failure and resistance (VIKING) Dolutegravir once daily (n = 27) vs doluteg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1135",
+      "citation": "Randomized, multicenter, open-label, non-inferiority trial in virologically suppressed adults on dolutegravir; abacavir; lamivudine (FLAIR) Cabotegravir and rilpivirine tablets for 1 month then cabotegravir; rilpivirine monthly injections (n = 283) vs remaining on dolutegravir; abacavir; lamivudine (n = 283) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "93",
+      "citation": "6% for cabotegravir vs",
+      "reference_url": null
+    },
+    {
+      "ref_id": "93",
+      "citation": "3% for dolutegravir (adjusted difference 0.4; 95% CI: -3.7 to 4.5) Discontinuation due to lack of efficacy:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4% (n = 4/283) for cabotegravir vs 1.1% (n = 3/283) for dolutegravir Switching to the extended- release cabotegravir; rilpivirine injections was non-inferior to remaining on the dolutegravir-based regimen Swindells S, et al. N Engl J Med. 2020;382:1112-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1123",
+      "citation": "Randomized, multicenter, parallel-group, open-label, non-inferiority trial in virologically suppressed adults on a stable antiretroviral regimen (ATLAS) Cabotegravir and rilpivirine tablets for 1 month then cabotegravir; rilpivirine monthly injections (n = 308) vs remaining on current oral therapy (n = 308) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "92",
+      "citation": "5% for cabotegravir vs",
+      "reference_url": null
+    },
+    {
+      "ref_id": "95",
+      "citation": "5% for current oral therapy (adjusted difference -3; 95% CI: -6.7 to 0.7) Discontinuation due to lack of efficacy: 1% (n = 3/308) for cabotegravir vs 0.6% (n = 2/308) for current oral therapy Switching to the extended- release cabotegravir; rilpivirine injections was non-inferior to remaining on a stable oral antiviral regimen Adverse Reactions Adverse Reactions / Side Effects Table 66348 66349 Adverse Reactions / Side Effects Bictegravir, Emtricitabine, Tenofovir Alafenamide Cabotegravir Dolute",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 kg in patients receiving cabotegravir for 48 weeks. It is unknown whether the increase in weight is reversible upon treatment discontinuation. Psychiatric adverse reactions INSTIs have been associated with adverse neuropsychiatric reactions (i.e., sleep disturbances, depression, and suicidality) in some retrospective cohort studies and case series. These psychiatric reactions are rare and occur primarily in patients with pre-existing psychiatric conditions. Elevatated creatine kinase INSTIs ha",
+      "reference_url": null
+    },
+    {
+      "ref_id": "54689",
+      "citation": "Nair V, Chi G. HIV integrase inhibitors as therapeutic agents in AIDS. Rev Med Virol 2007;17:277-95. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17503547)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17503547"
+    },
+    {
+      "ref_id": "64195",
+      "citation": "Cahn P, Pozniak AL, Mingrone H, et al. Dolutegravir versus raltegravir in antiretroviral-experienced, integrase-inhibitor-naive adults with HIV: week 48 results from the randomized, double-blind, non- inferiority SAILING study. Lancet 2013;382(9893):700-708. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23830355)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23830355"
+    },
+    {
+      "ref_id": "64196",
+      "citation": "Stellbrink HJ, Arribas JR, Stephens JL, et al. Co-formulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide for initial treatment of HIV-1 infection: week 96 results from a randomised, double-blind, multicentre, phase 3, non- inferiority trial. Lancet HIV 2019;6(6):e364-e372. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31068272)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31068272"
+    },
+    {
+      "ref_id": "65565",
+      "citation": "Gallant J, Lazzarin A, Mills A, et al. Bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection (GS-US-380-1489): a double-blind, multicentre, phase 3, randomised controlled non-inferiority trial. Lancet 2017;390(10107):2063-2072. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28867497)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28867497"
+    },
+    {
+      "ref_id": "65566",
+      "citation": "Wohl DA, Yazdanpanah Y, Baumgarten A, et al. Bictegravir combined with emtricitabine and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection: week 96 results from a randomized, double-blind, multicentre, phase 3, non-inferiority trial. Lancet HIV 2019;6(6):e355-e363. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31068270)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31068270"
+    },
+    {
+      "ref_id": "65567",
+      "citation": "Sax PE, Pozniak A, Montes ML, et al. Coformulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide, for initial treatment of HIV-1 infection (GS-US-380-1490): a randomised, double-blind, multicentre, phase 3, non-inferiority trial. Lancet 2017;390:2073-2082. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28867499)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28867499"
+    },
+    {
+      "ref_id": "65568",
+      "citation": "Molina JM, Ward D, Brar I, et al. Switching to fixed-dose bictegravir, emtricitabine, and tenofovir alafenamide from dolutegravir plus abacavir and lamivudine in virologically suppressed adults with HIV-1: 48 week results of a randomised, double-blind, multicentre, active-controlled, phase 3, non- inferiority trial. Lancet HIV 2018;5(7):e357-e365. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29925489)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29925489"
+    },
+    {
+      "ref_id": "65569",
+      "citation": "Raffi F, Jaeger H, Quiros-Roldan E, et al. Once-daily dolutegravir versus twice-daily raltegravir in antiretroviral-naive adults with HIV-1 infection (SPRING-2 study): 96 week results from a randomised, double-blind, non-inferiority trial. Lancet Infect Dis 2013;13:927-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24074642)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24074642"
+    },
+    {
+      "ref_id": "65570",
+      "citation": "Cahn P, Sax PE, Squires K, et al. Raltegravir 1200 mg once daily vs 400 mg twice daily, with emtrictabine and tenofovir disoproxil fumarate, for previously untreated HIV-1 infection: week 96 results from ONCEMRK, a randomized, double-blind, non-inferiority trial. J Acquir Immune Defic Syndr 2018;78(5):589-598. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29771789)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29771789"
+    },
+    {
+      "ref_id": "65571",
+      "citation": "Cahn P, Madero JS, Arribas JR, et al. Dolutegravir plus lamivudine versus dolutegravir plus tenofovir disoproxil fumarate and emtricitabine in antiretroviral-naive adults with HIV-1 infection (GEMINI-1 and GEMINI-2): week 48 results from two multicentre, double-blind, randomised, non-inferiority, phase 3 trials. Lancet 2019;393:143-55. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30420123)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30420123"
+    },
+    {
+      "ref_id": "65572",
+      "citation": "Eron JJ, Clotet B, Durant J, et al. Safety and efficacy of dolutegravir in treatment-experienced subjects with raltegravir-resistant HIV type 1 infection: 24-week results of the VIKING Study. J Infect Dis 2013;207:740-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23225901)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23225901"
+    },
+    {
+      "ref_id": "66348",
+      "citation": "Orkin C, Arasteh K, Gorgolas M, et al. Long-acting cabotegravir and rilpivirine after oral induction for HIV-1 infection. N Engl J Med 2020;382:1124-1135. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32130806)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32130806"
+    },
+    {
+      "ref_id": "66349",
+      "citation": "Swindells S, Andrade-Villanueva JF, Richmond GJ, et al. Long-acting cabotegravir and rilpivirine for maintenance of HIV-1 suppression. N Engl J Med 2020;382:1112-1123. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32130809)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32130809"
+    }
+  ],
+  "interaction_count": 3,
+  "interaction_rules": [
+    {
+      "rule_id": "integrase_strand_transfer_inhibitors_instis__cation_containing_medications",
+      "class_id": "integrase_strand_transfer_inhibitors_instis",
+      "topic": "Cation-Containing Medications",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "All INSTIs chelate with polyvalent cation supplements and antacids, which can reduce their oral absorption. It is recommended that INSTIs be administered separately from these medications. Drugs that induce CYP3A4 The hepatic isoenzyme CYP3A4 is responsible for the metabolism of elvitegravir, bictegravir, and to a minor extent, dolutegravir; raltegravir and cabotegravir are not metabolized by CYP3A4. Medications that induce CYP3A4 are expected to decrease systemic exposures of elvitegravir, bict...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Cation-Containing Medications",
+      "class_rxclass_keywords": [
+        "integrase strand transfer inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "instis",
+        "insti",
+        "treatment-naive",
+        "contraindicated",
+        "caution",
+        "spring-2",
+        "sailing",
+        "oncemrk",
+        "viking",
+        "flair",
+        "atlas",
+        "gs-us-380-1489",
+        "gs-us-380-1490"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Integrase Strand Transfer Inhibitors (INSTIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "integrase_strand_transfer_inhibitors_instis__rifampin",
+      "class_id": "integrase_strand_transfer_inhibitors_instis",
+      "topic": "Rifampin",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Bictegravir, cabotegravir, and elvitegravir are contraindicated for use in combination with rifampin (a strong inducer of UGT1A1 and CYP3A4), as it may result in altered plasma concentrations of these drugs. All members of the INSTI class should avoid being administered with rifampin when possible. However, if needed, rifampin may be administered with dolutegravir when the dolutegravir dosing is adjusted to 50 mg administered twice daily. Similarly, rifampin may be coadministered with raltegravi...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Rifampin",
+      "class_rxclass_keywords": [
+        "integrase strand transfer inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "instis",
+        "insti",
+        "treatment-naive",
+        "contraindicated",
+        "caution",
+        "spring-2",
+        "sailing",
+        "oncemrk",
+        "viking",
+        "flair",
+        "atlas",
+        "gs-us-380-1489",
+        "gs-us-380-1490"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Integrase Strand Transfer Inhibitors (INSTIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "integrase_strand_transfer_inhibitors_instis__dofetilide",
+      "class_id": "integrase_strand_transfer_inhibitors_instis",
+      "topic": "Dofetilide",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Combined use may prolong the QT interval and increase arrhythmia risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Dofetilide",
+      "class_rxclass_keywords": [
+        "integrase strand transfer inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "instis",
+        "insti",
+        "treatment-naive",
+        "contraindicated",
+        "caution",
+        "spring-2",
+        "sailing",
+        "oncemrk",
+        "viking",
+        "flair",
+        "atlas",
+        "gs-us-380-1489",
+        "gs-us-380-1490"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Integrase Strand Transfer Inhibitors (INSTIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 3,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 0,
+    "adverse_reaction_topics": 9,
+    "safety_topics": 3,
+    "references": 36
+  }
+}

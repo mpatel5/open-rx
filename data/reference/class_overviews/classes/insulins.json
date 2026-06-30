@@ -1,0 +1,1005 @@
+{
+  "class_id": "insulins",
+  "display_name": "Insulins",
+  "source_pdf": "Insulins - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "insulin"
+  ],
+  "class_ingredient_keywords": [
+    "rapid",
+    "short",
+    "intermediate",
+    "long",
+    "weekly",
+    "t2dm",
+    "t1dm",
+    "dcct",
+    "ukpds",
+    "oads",
+    "glp-1",
+    "copd",
+    "fev1",
+    "pioglitazone",
+    "carvedilol",
+    "atenolol",
+    "liraglutide",
+    "easd",
+    "alogliptin",
+    "dulaglutide",
+    "lixisenatide",
+    "semaglutide",
+    "indapamide",
+    "tirzepatide",
+    "chlorthalidone"
+  ],
+  "summary": "The insulins are primarily used in the treatment of people with Type 1 or Type 2 diabetes mellitus (T2DM); however, insulin icodec is only used to treat T2DM. Treatment goals include achieving appropriate glycemic control, reducing the development and progression of microvascular complications, and enhancing quality and quantity of life. The insulins are a heterogeneous class of drugs, differing primarily in their onset of action, time to peak effect, and duration of action; the insulin analogs more closely mimic endogenous insulin secretion after meals (rapid-acting analogs) and basal insulin secretion (long-acting analogs) as compared to regular insulin and NPH insulin. The use of insulin is associated with hypoglycemia and weight gain. Compared to regular insulin and NPH insulin, the in",
+  "pharmacology": {
+    "excerpt": "The exogenously administered insulins exert their primary effect of lowering blood glucose levels via the promotion of glucose uptake into peripheral skeletal muscle and adipose tissue, the inhibition of glycogenolysis (the hydrolysis of glycogen to glucose), and the inhibition of gluconeogenesis (hepatic glucose production). Insulin also regulates fat metabolism by enhancing the storage of fat (lipogenesis) and inhibiting the mobilization of fat for energy in adipose tissues (lipolysis and free fatty acid oxidation). In addition, insulin regulates protein metabolism (through increasing protein synthesis and inhibiting proteolysis in muscle tissue). Biosynthetic insulins are used as replacement therapy in people with Type 1 and Type 2 diabetes mellitus (DM) to restore their ability to properly metabolize carbohydrates, fats, and proteins. Insulin administration also facilitates the replenishment of liver glycogen stores. The time course of action of the various insulins and insulin analogs may vary considerably in different individuals or even within the same individual. The characteristics of activity (time of onset, time to peak, and duration) are listed in the tables as general guidelines. The rate of insulin absorption, and consequently the onset of activity are known to be affected by the site of injection, exercise, and several other variables. Characteristics of Rapid Acting and Short Acting Insulins Insulin Mean Onset Peak Duration Special Notes DRUG CLASS OVERVIEW In"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "type 2 diabetes mellitus",
+        "status_hint": "labeled",
+        "source_line": "type 2 diabetes mellitus",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "type 1 diabetes mellitus",
+        "status_hint": "labeled",
+        "source_line": "type 1 diabetes mellitus",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "nutritional supplementation",
+        "status_hint": "off_label_recommended",
+        "source_line": "nutritional supplementation",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "hyperosmolar hyperglycemic state",
+        "status_hint": "labeled",
+        "source_line": "hyperosmolar hyperglycemic state",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "hyperkalemia",
+        "status_hint": "off_label_recommended",
+        "source_line": "hyperkalemia",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "gestational diabetes",
+        "status_hint": "labeled",
+        "source_line": "gestational diabetes",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "diabetic ketoacidosis",
+        "status_hint": "off_label_recommended",
+        "source_line": "diabetic ketoacidosis",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "units/kg/day; most people will require at least 3 administrations of insulin daily to achieve glycemic control. taking a thiazolidinedione or sulfonylurea, discontinue or reduce the dose of the oral medication. injection site, depth of injection, temperature of the skin, and properties of the insulin molecule.",
+    "table_excerpt": "Therapeutic Use Table Indications Insulin (Human Recombinant) Insulin Aspart Insulin Aspart , Insulin Aspart Protamine Insulin Degludec Insulin Detemir Insulin Glargine Insulin Glulisine Insulin Icodec Insulin Isophane (NPH) , Insulin Regular Insulin Lispro Insulin Lispro, Insulin Lispro Protamine (NPL) Insulin Regular Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment Yes type 2 diabetes mellitus Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes type 1 diabetes mellitus Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes nutritional supplementation Yes ✝ hyperosmolar hyperglycemic state Yes hyperkalemia Yes ✝ gestational diabetes Yes Yes Yes Yes Yes diabetic ketoacidosis Yes ✝ Yes ✝ Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Dosage requirements are variable, ranging from 0.4 to 1 units/kg/day. Initial therapy can be less aggressive in type 2 diabetes mellitus (T2DM) than for type 1 diabetes mellitus (T1DM). For T1DM, general insulin requirements range from 0.4 to 1 units/kg/day; most people will require at least 3 administrations of insulin daily to achieve glycemic control. For T2DM, 64926 the average initial dose range is 0.2 to 0.6 units/kg/day. When used in combination with oral hypoglycemic agents, many people with T2DM can be initially controlled with a single administration of a longer-acting insulin at a dosage of 10 units per day or 0.1 to 0.2 units/kg/day. However, most people with T2DM will eventually require multiple administrations and total daily doses of 1 unit/kg/day or higher. The ultimate goal of treatment in adults is to attain and maintain glycemic control (A1C less than 6.5 to 7, pre-prandial glucose 80 to 130 mg/dL, post-prandial glucose less than 180 mg/dL), improve clinical outcomes (particularly microvascular and macrovascular complications), and reduce mortality. In the treatment of T1DM, insulin therapy may be initiated with a basal-bolus regimen and then further individualized to achieve treatment goals. In the treatment of T2DM, insulin is generally reserved for people who continue to have an A1C greater than target despite dual/triple therapy with metformin and other antidiabetic agents. GLP-1-based therapy is generally the preferred choice to insulin in T2DM in adults without severe hyperglycemia or hyperglycemic crisis. Evidence from trials comparing GLP-1- based therapy and insulin (basal, premixed, or basal-bolus) shows similar or even better efficacy in A1C reduction; "
+  },
+  "comparative_efficacy": {
+    "excerpt": "Insulin aspart, insulin lispro, and insulin glulisine are rapid-acting analogs that are considered equipotent to regular human insulin. When compared to human insulin in clinical trials, all rapid-acting analogs have demonstrated additional decreases in A1C, typically ranging from 0.1% to 0.2%. Greater reductions in post-prandial and fasting glucose levels also occur. When compared to each other, rapid-acting analogs produce similar clinical results. Regular insulin is available in 2 concentrations: 100 units/mL and 500 units/mL. Both concentrations share a similar peak and onset of action, but U-500 insulin has a duration of action similar to that of NPH (up to 24 hours). Regular U-500 insulin has less day to day variation in absorption rates and less absorption variation from different body regions compared to regular U- 100. This longer duration of action allows for administration of regular U-500 insulin 2 to 3 times per day; regular 100 units/mL is usually administered 3 or more times per day and may also be used in combination with oral antihyperglycemic agents or longer-acting insulin products. Insulin glargine and insulin detemir are long-acting analogs that are considered equipotent to isophane insulin (NPH). Effects on A1C are typically similar to NPH, although some clinical trials have demonstrated significant differences in favor of the analogs. Fasting glucose levels have been significantly lower with the analogs when compared to NPH insulin in several (but not all) trials. No clinically relevant differences regarding glucose control have been demonstrated between insulin glargine and insulin detemir; however, to achieve equivalent glucose control insulin detemir is frequently injected twice daily at a higher dose. Insulin degludec is a long-acting, once daily insulin that has a longer half-life of 25.4 hours. This long half-life lends itself to a duration of action that is at least 42 hours. In clinical trials, insulin degludec has been compared to ins"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Repo",
+        "summary": "hypoglycemia 2 - 67% <17% 47 - 69% >10% >10% >10% >10% <50.9% >10% >10% >10% >10% peripheral edema"
+      },
+      {
+        "topic": "Repo",
+        "summary": "headache 3 - 8% 5 - 12% 9 - 35% 8.8 - 11.8% 6.5 - 31% 5.5 - 10.3% 5 - 7% 5 - 10% 11.6 - 29.6% 1 - 1 wheezing 29%"
+      },
+      {
+        "topic": "Repo",
+        "summary": "infection 2 - 18% 5.9 - 23% 5 - 12% <11.9% 5 - 35.8% 5 - 29% 6.6 - 10.5% 1.4 - 13.6% diarrhea 3% 3.2 - 5.4% 7 - 8% 5.1 - 6.3% 11.8% 10.7% 8.6% pharyngitis 20.2 - 23.9% 6 - 7% 12.9 - 23.9% 9.5 - 17.2% 7.1 - 12.8% 7.6 - 10.6% 5.1 - 33.3% influenza 5.8 - 7.7% 13% 6.2 - 13.8% 18.7% 4 - 6.2% rhinitis 3.8 - 6.2% 5% <6.5% 5 - 5.2% 0.7 - 24.7% abdominal pain 5% 5% 5.3 - 13.4% 7.4% back pain 4 - 5.2% 7% 8.1% 12.8% cough 21 - 29% <8.2% 12.1% 17.3% infusion- related reactions"
+      },
+      {
+        "topic": "Reported",
+        "summary": "10.3% 2.6 - 19.1% sinusitis 5% 5.1% 18.5% arthralgia 14.2%"
+      },
+      {
+        "topic": "Hypoglycemia",
+        "summary": "It is estimated that 90% of all people receiving insulin will experience a hypoglycemic event. Level 1 hypoglycemia (blood glucose from 54 mg/dL to less than 70 mg/dL) is clinically important and should be evaluated for treatment. Level 2 hypoglycemia (blood glucose less than 54 mg/dL) is typically the threshold at which neuroglycopenic symptoms (like confusion, weakness, or impaired cognition) occur and requires immediate action to raise glucose. Level 3 hypoglycemia is a severe event characterized by altered mental and/or physical status requiring assistance for treatment of hypoglycemia, ir..."
+      },
+      {
+        "topic": "However, rates of overall hypoglycemia have only been shown to be significantly",
+        "summary": "lower in people with Type 2 DM; people with Type 1 DM had a slightly higher rate of hypoglycemia with insulin degludec compared to insulin glargine."
+      },
+      {
+        "topic": "Rates of mild hypoglycemia were generally higher with insulin icodec, particularly in",
+        "summary": "comparisons with insulin degludec, but findings were not consistent across all trials and were similar to insulin glargine in some studies. All people receiving insulin should receive education about the signs and symptoms of hypoglycemia and have action plans for glucose correction."
+      },
+      {
+        "topic": "Weight gain",
+        "summary": "Excess weight gain may occur with insulin therapy; the amount of weight gain varies with the intensity of the insulin treatment regimen utilized. In the diabetes control and complications trial (DCCT), intensive insulin therapy in type 1 diabetes individuals was associated with a weight gain of 4.6 kg more at 5 years when compared to those individuals in the conventional therapy group. Additionally, in the United Kingdom prospective diabetes study (UKPDS), type 2 diabetes individuals receiving insulin in the intensive therapy group gained 4 kg more at 10 years when compared to individuals in t..."
+      },
+      {
+        "topic": "Injection site reactions",
+        "summary": "Long-term use of insulin can cause lipodystrophy including lipohypertrophy and lipoatrophy at the site of repeated insulin injections. Localized cutaneous amyloidosis at the injection site has been reported. In addition, hyperglycemia has been noted with repeated insulin injections into areas of localized cutaneous amyloidosis; hypoglycemia has been reported with a sudden change to an unaffected injection site. Rotate injection sites within the same region with each injection to prevent lipodystrophy reactions and localized cutaneous amyloidosis."
+      },
+      {
+        "topic": "Insulin resistance and Immunogenicity",
+        "summary": "Insulin resistance can occasionally develop in individuals requiring daily insulin glargine injections. Insulin resistance can be acute, resulting from infections, surgical trauma, emotional disturbances, or other endocrine disorders. Insulin resistance can also be chronic; for individuals with type 2 diabetes mellitus (T2DM), insulin resistance is usually associated with obesity and related to decreased tissue sensitivity to insulin. The primary treatment for insulin resistance in individuals with T2DM is weight loss and/or institution of insulin-sensitizing drugs (i.e., metformin or a thiazo..."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Insulin (Human Recombinant) Insulin Aspart Insulin Aspart , Insulin Aspart Protamine Insulin Degludec Insulin Detemir Insulin Glargine Insulin Glulisine Insulin Icodec Insulin Isophane (NPH) , Insulin Regular Insulin Lispro Insulin Lispro, Insulin Lispro Protamine (NPL) Insu Regu antibody formation Reported Reported Reported Reported Reported Reported Reported <79% Reported Reported Reported Repo hypoglycemia 2 - 67% <17% 47 - 69% >10% >10% >10% >10% <50.9% >10% >10% >10% >10% peripheral edema Reported <0.8% Reported 0.9 - 3% Reported 20% 7.5% 1.2% Reported 0.2% Reported Repo hypertension Reported Reported Reported Reported Reported 20% 3.9% Reported Reported Reported Repo injection site reaction 1.6 - 10.2% Reported 3.8% <0.5% 2.7% Reported 1.8% Reported 1 - 21% Reported Repo headache 3 - 8% 5 - 12% 9 - 35% 8.8 - 11.8% 6.5 - 31% 5.5 - 10.3% 5 - 7% 5 - 10% 11.6 - 29.6% 1 - 1 wheezing 29% Reported Reported Reported Reported Reported Reported Reported Reported Repo infection 2 - 18% 5.9 - 23% 5 - 12% <11.9% 5 - 35.8% 5 - 29% 6.6 - 10.5% 1.4 - 13.6% diarrhea 3% 3.2 - 5.4% 7 - 8% 5.1 - 6.3% 11.8% 10.7% 8.6% pharyngitis 20.2 - 23.9% 6 - 7% 12.9 - 23.9% 9.5 - 17.2% 7.1 - 12.8% 7.6 - 10.6% 5.1 - 33.3% 73440 influenza 5.8 - 7.7% 13% 6.2 - 13.8% 18.7% 4 - 6.2% rhinitis 3.8 - 6.2% 5% <6.5% 5 - 5.2% 0.7 - 24.7% abdominal pain 5% 5% 5.3 - 13.4% 7.4% back pain 4 - 5.2% 7% 8.1% 12.8% cough 21 - 29% <8.2% 12.1% 17.3% infusion- related reactions Reported 10.3% 2.6 - 19.1% sinusitis 5% 5.1% 18.5% arthralgia 14.2% Reported cataracts 18.1% hyporeflexia 11% Hypoglycemia It is estimated that 90% of all people receiving insulin will experience a hypoglycemic event. Level 1 hypoglycemia (blood glucose from 54 mg/dL to less than 70 mg/dL) is clinically important and should be evaluated for treatment. Level 2 hypoglycemia (blood glucose less than 54 mg/dL) is typically the threshold at which neuroglycopenic symptoms (li"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Hypoglycemia",
+        "summary": "Insulin is contraindicated during episodes of hypoglycemia. People at risk for hypoglycemia include those who are geriatric, have received an overdose of insulin, have a delayed or decreased food intake, or are undergoing an excessive amount of exercise relative to their usual insulin dose. Additionally, people with renal impairment may be at increased risk of hypoglycemia.",
+        "paraphrased_summary": "Insulins: Hypoglycemia. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Pediatrics",
+        "summary": "Special attention must be given to caloric intake, insulin dosage adjustments, and avoidance of low blood glucose concentrations during the treatment of children and infants receiving insulin. Because children may not be able to identify symptoms of hypoglycemia, target plasma glucose concentrations and A1C treatment goals are higher compared to adults.",
+        "paraphrased_summary": "Insulins: Pediatrics. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Acute Bronchospasm",
+        "summary": "Inhaled insulin is contraindicated in people with chronic pulmonary disease, such as asthma or chronic obstructive pulmonary disease (COPD) because of the risk of acute bronchospasm in these individuals. Prior to initiating therapy with inhaled insulin, perform a detailed medical history, physical examination, and spirometry (FEV1) to identify potential lung disease in all individuals. Assess pulmonary function (e.g., spirometry) after the first 6 months of therapy, and annually thereafter, even in the absence of pulmonary symptoms. In people who have a decline of 20% or greater in FEV1 from b...",
+        "paraphrased_summary": "Insulins: Acute Bronchospasm. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Insulin (Human Recombinant) Insulin Aspart Insulin Aspart , Insulin Aspart Protamine Insulin Degludec Insulin Detemir Insulin Glargine Insulin Glulisine Insulin Icodec Insulin Isophane (NPH) , Insulin Regular Insulin Lispro Insulin Lispro, Insulin Lispro Protamine (NPL) Insulin Regular MedGuide Yes REMS hypoglycemia X chronic lung disease X-BBW acute bronchospasm BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hypoglycemia Insulin is contraindicated during episodes of hypoglycemia. People at risk for hypoglycemia include those who are geriatric, have received an overdose of insulin, have a delayed or decreased food intake, or are undergoing an excessive amount of exercise relative to their usual insulin dose. Additionally, people with renal impairment may be at increased risk of hypoglycemia. Pediatrics Special attention must be given to caloric intake, insulin dosage adjustments, and avoidance of low blood glucose concentrations during the treatment of children and infants receiving insulin. Because children may not be able to identify symptoms of hypoglycemia, target plasma glucose concentrations and A1C treatment goals are higher compared to adults. Acute Bronchospasm Inhaled insulin is contraindicated in people with chronic pulmonary disease, such as asthma or chronic obstructive pulmonary disease (COPD) because of the risk of acute bronchospasm in these individuals. Prior to initiating therapy with inhaled insulin, perform a detailed medical history, physical examination, and spirometry (FEV1) to identify potential lung disease in all individuals. Assess pulmonary function (e.g., spirometry) after the first 6 months of therapy, and annually thereafter, even in the absence of pulmonary symptoms. In people who have a decline of 20% or greater in FEV1 from baseline, consider discontinuing inhaled insulin. Consider more frequent m"
+  },
+  "references": [
+    {
+      "ref_id": "1",
+      "citation": "5 and 3.5 hours 8 hours (mean 5 to 7 hours) Insulin, inhaled (Human Recombinant) (rapid) 12 minutes 35 to 55 minutes",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 to 3 hours *Data available to support IV administration in selected clinical situations Characteristics of Intermediate and Long-Acting Insulins Name Onset Peak Duration Special Notes Isophane insulin (NPH) (intermediate)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 hours 4 to 12 hours 24 hours Unwanted peaks of NPH insulin may lead to hypoglycemia; long acting insulins have decreased variability in patient response than NPH and decreased hypoglycemia Insulin glargine and Insulin degludec provide basal coverage for 24 hours with a relatively constant concentration/time profile; other longer-acting insulins administered 1 to 2 times/day Concentrated regular human insulin (500 units/mL) has different pharmacokinetic from lower concentrations of regular insu",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 hours No peak 24 hours Insulin glargine U-300 (long) 6 hours No peak 36 hours Insulin degludec (long) 1 hour 12 hours At least 42 hours Human Regular Insulin U-500 (intermediate) 30 minutes 4 to 8 hours 13 to 24 hours (mean 21 hours) Insulin Icodec (weekly) 12 to 24 hours No peak 7 days Insulin icodec forms an albumin-bound depot with slow, continuous release, resulting in stable insulin exposure and a flat pharmacodynamic profile with no pronounced peak and an ultra-long half-life (7 to 8 day",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8 to 6.5 hours (mean",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 to 2.6 hours) 12 to 24 hours Regular insulin (30%), NPH (70%) 30 to 60 minutes 1 to 5 hours 12 to 24 hours Therapeutic Use Therapeutic Use Table Indications Insulin (Human Recombinant) Insulin Aspart Insulin Aspart , Insulin Aspart Protamine Insulin Degludec Insulin Detemir Insulin Glargine Insulin Glulisine Insulin Icodec Insulin Isophane (NPH) , Insulin Regular Insulin Lispro Insulin Lispro, Insulin Lispro Protamine (NPL) Insulin Regular Hepatic Impairment Dosing Adjustment Yes Renal Impairm",
+      "reference_url": null
+    },
+    {
+      "ref_id": "100",
+      "citation": "This longer duration of action allows for administration of regular U-500 insulin 2 to 3 times per day; regular 100 units/mL is usually administered 3 or more times per day and may also be used in combination with oral antihyperglycemic agents or longer-acting insulin products. Insulin glargine and insulin detemir are long-acting analogs that are considered equipotent to isophane insulin (NPH). Effects on A1C are typically similar to NPH, although some clinical trials have demonstrated significa",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2368",
+      "citation": "Phase III open-label, parallel group RCT comparing insulin glulisine (n = 435) to regular human insulin (n = 441) in Type 2 DM with NPH as basal insulin Oral hypoglycemic use at randomization: 56.3% for insulin glulisine vs. 59.6% for regular human insulin Mean A1C at 6.5 months: 7.11% for insulin glulisine vs. 7.22% for regular insulin, p = 0.0029 Mean post-prandial glucose levels at",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "5 months (glulisine vs. regular human insulin): Breakfast: 156 vs. 162 mg/dL; p less than 0.05 Dinner: 154 vs. 163 mg/dL; p less than 0.05 Oral hypoglycemic use at endpoint (all treatment groups): 58.4% Insulin glulisine in combination with NPH is associated with small improvements in glucose control relative to regular human insulin with NPH in Type 2 DM. Roach P, et al. Clin Ther 1999;21:523-534. Randomized, open-label crossover study comparing glycemic control between premixed lispro/lispro- ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "72%; p = 0.107 Post-prandial levels (mmol/L) in all patients after breakfast: Regular/NPH insulin: 9.74 vs. Lispro/lispro- protamine insulin: 7.83; p is less than",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "001 Fasting glucose, post-prandial lunch and dinner glucose concentrations not significantly different between groups. Insulin lispro mixtures provided similar overall glycemic control when compared to human insulin, and improved post-prandial control at breakfast. 73336 73426 73434 73434 50197 30573 50211 Riddle, et al. Diabetes Care 2003;26:3080-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3086",
+      "citation": "Randomized, open-label parallel group trial comparing insulin glargine (n = 367) to NPH human insulin (n = 389) at bedtime in Type 2 DM; all patients required to have stable doses of 1 to 2 oral antidiabetes drugs for at least 3 months Started with 10 units/kg for both insulins at bedtime; titrated weekly to target fasting plasma glucose 100 mg/dL or less Over 70% taking both metformin and sulfonylurea at baseline Mean daily dose at 6 months: Insulin glargine: 47.2 +/- 1.3 units vs. NPH:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "41",
+      "citation": "8 +/- 1.3 units; p less than 0.05 Mean A1C at 6 months: Insulin glargine: 6.96% vs. NPH: 6.97% A1C 7% or greater with no documented nocturnal hypoglycemia: Insulin glargine:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "33",
+      "citation": "2% vs. NPH: 26.7%; p is less than",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "05 Fasting plasma glucose 100 mg/dL or less with no documented nocturnal hypoglycemia: Insulin glargine:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "22",
+      "citation": "1% vs. NPH: 15.9%; p Insulin glargine and NPH achieved similar A1C and fasting plasma glucose levels. Insulin glargine was associated with less hypoglycemia. Home, et al. Diabetes Care 2004;27:1081-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1087",
+      "citation": "Randomized, open-label parallel group trial comparing insulin detemir to NPH human insulin in Type 1 DM with insulin aspart as meal time insulin Insulin detemir (2 groups) regimens: Before breakfast and at bedtime (n = 139) or every 12 hours (n = 137) NPH (1 group) regimen: Before breakfast and at bedtime (n = 132) Mean A1C (SE) at 4 months: Insulin detemir before breakfast and bedtime: 7.78 +/- 0.07% vs. Insulin detemir at 12 h intervals: 7.75 +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "07% vs NPH: 7.94 +/- 0.07%; p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "027 for both determir groups vs. NPH Mean pre-breakfast plasma glucose at 4 months (mmol/L): Insulin detemir before breakfast and bedtime: 8.26 +/- 0.2 vs. insulin detemir at 12 h intervals: 8.28 +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2% vs. NPH: 9.05 +/- 0.21%; p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "005 for both detemir groups vs. NPH Weight change (kg): Insulin detemir before breakfast and bedtime: 2.91 (95% CI 2.7 to 3.05) vs. insulin detemir at 12 h intervals: 2.95 (95% CI 2.8 to 3.1) vs. NPH: 3.49 (95% CI",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "31 to 3.68); p less than 0.001 for both detemir groups vs. NPH Insulin detemir was superior to NPH for overall glucose control when used in a basal bolus regimen with insulin aspart. Significantly less weight gain occurred with insulin detemir. 50208 50206 Heller, et al. Lancet 2012;379:1489. Randomized, controlled, open-label, treat to target, non-inferiority 52-week trial comparing treatment with once-daily insulin degludec (n = 472) to once- daily insulin glargine (n = 157) in Type 1 DM with ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "39% points for insulin glargine, (estimated treatment difference -0.01% [95% CI -0.14 to 0.11]; p less than 0.0001 for non-inferiority testing) A1C less than 7% after 1 year: 40% insulin degludec vs 43% insulin glargine Rates of overall confirmed hypoglycemia (PG less than 3.1 mmol/L or severe): insulin degludec",
+      "reference_url": null
+    },
+    {
+      "ref_id": "42",
+      "citation": "54 vs. insulin glargine 40.18 episodes per patient-year of exposure; estimated rate ratio 1.07 [0.89 to 1.28]; p = 0.48) Rate of nocturnal confirmed hypoglycemia: 25% lower with degludec than with glargine (4.41 vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "86 episodes per patient-year of exposure; rate ratio 0.75 [0.59 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "96]; p = 0.021) Overall serious adverse event rates: 14 vs 16 events per 100 patient-years of exposure for the insulin degludec and insulin glargine groups Reduction in A1C from baseline with insulin degludec and insulin glargine was similar, thus establishing non-inferiority of insulin degludec to insulin glargine in improving long-term glycemic control in Type 1 diabetes. Insulin degludec also exhibited a decreased risk of nocturnal hypoglycemia. Zinman, et al. Diabetes Care 2012;35:2464-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2471",
+      "citation": "Randomized, open-label, treat-to-target 52-week trial comparing insulin degludec with glargine for efficacy and safety in insulin-naive patients with Type 2 DM inadequately controlled with oral antidiabetic drugs (OADs) Patients with A1C of 7 to 10% were randomized to receive once daily degludec (n = 773) or glargine (n = 257), both with metformin. Insulin was titrated to achieve pre-breakfast plasma glucose (PG) of 3.9-4.9 mmol/L Reduction in A1C after 1 year: insulin degludec 1.06% vs. insulin",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "19%, (estimated treatment difference 0.09%) [95% CI -0.04 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "22) Rates of overall confirmed hypoglycemia (PG less than 3.1 mmol/L or severe episodes requiring assistance): insulin degludec 1.52 vs insulin glargine 1.85 episodes per patient-year of exposure Rate of nocturnal confirmed hypoglycemia: insulin degludec 0.25 vs. insulin glargine 0.39 episodes per patient-year of exposure; p = 0.038 A1C less than 7% without hypoglycemia: insulin degludec 42% vs insulin glargine 46%; P = 0.34 End-of-trial mean daily insulin doses:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "59 units/kg for insulin degludec and 0.60 units/kg for insulin glargine Adverse event rates were similar Insulins degludec and glargine administered once daily in combination with OADs provided similar long-term glycemic control in insulin-naive patients with Type 2 diabetes, with lower rates of nocturnal hypoglycemia with degludec. 60595 60592 Bode, et al. Diabetes Care",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2015",
+      "citation": "Randomized, open-label, non-inferiority 24-week trial comparing the change in A1C with prandial inhaled insulin (n = 174) to that of subcutaneous aspart (n = 171), both with basal insulin, in patients with Type 1 DM and A1C 7.5 to 10% Trial included an initial 4-week basal insulin optimization period for titration of basal insulin dose to a goal FPG level 100 to 120 mg/dL. Mealtime insulin was switched to insulin aspart. Throughout the trial, patients remained on their pre-enrollment basal insul",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2014",
+      "citation": "Randomized, open-label, multinational, treat-to- target 26-week trial comparing insulin degludec; insulin aspart with biphasic insulin aspart 70/30 in adults with Type 2 DM inadequately controlled with once- or twice-daily pre- or self-mixed insulin with or without oral antidiabetic drugs. Patients continued on pre-trial oral background therapies which may have included any of the following used alone or in combination: metformin, pioglitazone, DPP-4inhibitor throughout the entire trial Patients",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2023",
+      "citation": "Randomized, open-label, treat-to-target phase 3a trial over 78 weeks (including a 52-week main phase and a 26-week extension phase, plus a 5-week follow-up period) in adults with Type 2 DM (A1C 7 to 11) who had not previously received insulin. Participants (n=984) were randomly assigned in a 1:1 ratio to receive once-weekly insulin icodec or once-daily insulin glargine U100. Mean change in A1C at 52 weeks: insulin icodec (-1.55%) vs. insulin glargine U100 (-1.35%). The estimated between-group di",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "001) confirmed with superiority Rates of combined clinically significant severe hypoglycemia at weeks 52 and 83: insulin icodec (0.30 events per person-year of exposure vs. insulin glargine U100 (0.16 events per person-year of exposure) (Week 52: estimated rate ratio, 1.64; 95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "98 to 2.75) (Week 83: estimated rate ratio, 1.63; 95% CI, 1.02 to 2.61) Adverse Events: No new safety signals were identified, and incidences of adverse events were similar in the 2 groups. In insulin-naive patients with Type 2 DM, once-weekly insulin icodec was significantly better for glycemic control compared to once-daily insulin glargine U100 Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Insulin (Human Recombinant) Insulin Aspart Insulin Aspart , ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9 - 3% Reported 20%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2% Reported Repo hypertension Reported Reported Reported Reported Reported 20%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "9% Reported Reported Reported Repo injection site reaction",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "8% <0.5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "7% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8% Reported 1 - 21% Reported Repo headache 3 - 8% 5 - 12% 9 - 35%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "8 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "11",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "5 - 31%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "5 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "3% 5 - 7% 5 - 10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "11",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "29",
+      "citation": "6% 1 - 1 wheezing 29% Reported Reported Reported Reported Reported Reported Reported Reported Repo infection 2 - 18%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "9 - 23% 5 - 12% <11.9% 5 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "35",
+      "citation": "8% 5 - 29%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "6% diarrhea 3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "4% 7 - 8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "1 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "11",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "6% pharyngitis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "20",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23",
+      "citation": "9% 6 - 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "9",
+      "citation": "5 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "17",
+      "citation": "2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "1 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "1 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "33",
+      "citation": "3% 73440 influenza",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "8 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "7% 13%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "18",
+      "citation": "7% 4 - 6.2% rhinitis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "8 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "2% 5% <6.5% 5 - 5.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24",
+      "citation": "7% abdominal pain 5% 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "3 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "4% back pain 4 - 5.2% 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "8% cough 21 - 29% <8.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "17",
+      "citation": "3% infusion- related reactions Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "19",
+      "citation": "1% sinusitis 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "18",
+      "citation": "5% arthralgia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "2% Reported cataracts",
+      "reference_url": null
+    },
+    {
+      "ref_id": "18",
+      "citation": "1% hyporeflexia 11% Hypoglycemia It is estimated that 90% of all people receiving insulin will experience a hypoglycemic event. Level 1 hypoglycemia (blood glucose from 54 mg/dL to less than 70 mg/dL) is clinically important and should be evaluated for treatment. Level 2 hypoglycemia (blood glucose less than 54 mg/dL) is typically the threshold at which neuroglycopenic symptoms (like confusion, weakness, or impaired cognition) occur and requires immediate action to raise glucose. Level 3 hypogly",
+      "reference_url": null
+    },
+    {
+      "ref_id": "19204",
+      "citation": "UK Prospective Diabetes Study (UKPDS) Group. Effect of intensive blood-glucose control with metformin on complications in overweight patients with type 2 diabetes (UKPDS 34). Lancet. 1998;352:854-65 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0) 64926 64926 57572",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "21961",
+      "citation": "Pandit MK, Burke J, Gustafson AB, et al. Drug-induced disorders of glucose tolerance. Ann Intern Med 1993;118(7):529-539. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8442624)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8442624"
+    },
+    {
+      "ref_id": "22299",
+      "citation": "Novolog (insulin aspart) injection package insert. Princeton, NJ: Novo Nordisk, Inc; 2023 February. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "25039",
+      "citation": "The Diabetes Control and Complications Trial Research Group. The effect of intensive treatment of diabetes on the development and progression of long-term complications in insulin-dependent diabetes mellitus. N Engl J Med 1993;329:977-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "27239",
+      "citation": "UK Prospective Diabetes Study (UKPDS) Group. Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients with type 2 diabetes. Lancet. 1998;352:837-853. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28109",
+      "citation": "Actos (pioglitazone) tablet package insert. Cambridge, MA: Takeda Pharmaceuticals America, Inc.; 2025 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28537",
+      "citation": "Coreg (carvedilol) package insert. Wixom, MI: Woodward Pharma Services LLC; 2023 Jul. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28550",
+      "citation": "Metformin HCl tablets package insert. Farmingdale, NY: Time Cap Laboratories, INC.; 2025 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28618",
+      "citation": "Tenormin (atenolol) package insert. Morristown, NJ: Almatica Pharma LLC.; 2023 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29397",
+      "citation": "Metolazone package insert. Bridgewater, NJ: Alembic Pharmaceuticals, Inc.; 2020 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30510",
+      "citation": "Humalog (insulin lispro) package insert. Indianapolis, IN: Eli Lilly and Company; 2025 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30573",
+      "citation": "Dailey G, Rosenstock J, Moses RG, et al. Insulin glulisine provides improved glycemic control in patients with type 2 diabetes. Diabetes Care 2004;27:2363-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15451901)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15451901"
+    },
+    {
+      "ref_id": "30647",
+      "citation": "Hirsch IB. Insulin analogues. N Engl J Med 2005;352:174-83. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15647580)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15647580"
+    },
+    {
+      "ref_id": "34541",
+      "citation": "Holman RR, Paul SK, Bethel MA, et al. 10-year follow-up of intensive glucose control in type 2 diabetes. N Engl J Med 2008;359:1577-89. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18784090)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18784090"
+    },
+    {
+      "ref_id": "38653",
+      "citation": "Victoza (liraglutide) injection package insert. Plainsboro, NJ: Novo Nordisk Inc.; 2025 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "40304",
+      "citation": "Hydrochlorothiazide tablet package insert. East Windsor, NJ: Aurobindo Pharma USA, Inc; 2024 Jun View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "40554",
+      "citation": "Novolog Mix (insulin aspart protamine and insulin aspart) injection package insert. Princeton, NJ: Novo Nordisk, Inc; 2021 April. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "42591",
+      "citation": "Scheen AJ. Drug Interactions of Clinical Importance with Antihyperglycemic Agents. Drug Saf 2005;28:601-631. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15963007)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15963007"
+    },
+    {
+      "ref_id": "44086",
+      "citation": "Lantus (insulin glargine [rDNA origin] injection) solution for subcutaneous injection package insert. Bridgewater, NJ: Sanofi-Aventis U.S. LLC; 2023 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44404",
+      "citation": "Novolin R (regular human insulin injection) package insert. Princeton, NJ: Novo Nordisk; 2022 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "insulins__antidiabetic_drugs",
+      "class_id": "insulins",
+      "topic": "Antidiabetic drugs",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "The risk of hypoglycemia may increase with the use of insulin in combination with other antidiabetic agents such as metformin, thiazolidinediones, or Glucagon-like peptide-1 (GLP-1) receptor agonists. In addition, pioglitazone should be administered with caution as the combined use of insulin with this drug significantly increases the risk of heart failure or edema.",
+      "management": "Use with caution; reassess risk-benefit and monitor for expected adverse effects.",
+      "mechanism": "Antidiabetic drugs",
+      "class_rxclass_keywords": [
+        "insulin"
+      ],
+      "class_ingredient_keywords": [
+        "rapid",
+        "short",
+        "intermediate",
+        "long",
+        "weekly",
+        "t2dm",
+        "t1dm",
+        "dcct",
+        "ukpds",
+        "oads",
+        "glp-1",
+        "copd",
+        "fev1",
+        "pioglitazone",
+        "carvedilol"
+      ],
+      "partner_ingredient_keywords": [
+        "metformin",
+        "thiazolidinediones",
+        "or glucagon-like peptide-1 (glp-1) receptor agonists"
+      ],
+      "partner_rxclass_keywords": [
+        "metformin",
+        "biguanide",
+        "insulin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Insulins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "insulins__beta_blockers",
+      "class_id": "insulins",
+      "topic": "Beta-blockers",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Beta-blockers can inhibit the compensatory actions of epinephrine's response to hypoglycemia. As such, hypoglycemia can be prolonged. Additionally, beta-blockers can mask the signs and symptoms of hypoglycemia, especially tachycardia. Beta-blockers have also been associated with increasing blood glucose concentrations. While beta-blockers may have negative effects on glycemic control, they reduce the risk of cardiovascular disease and stroke in people with diabetes. Furthermore, their use should...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Beta-blockers",
+      "class_rxclass_keywords": [
+        "insulin"
+      ],
+      "class_ingredient_keywords": [
+        "rapid",
+        "short",
+        "intermediate",
+        "long",
+        "weekly",
+        "t2dm",
+        "t1dm",
+        "dcct",
+        "ukpds",
+        "oads",
+        "glp-1",
+        "copd",
+        "fev1",
+        "pioglitazone",
+        "carvedilol"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "beta-adrenergic blocker",
+        "beta blocker"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Insulins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "insulins__diuretics",
+      "class_id": "insulins",
+      "topic": "Diuretics",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Thiazide diuretics can decrease the hypoglycemic effects of insulin by producing an increase in blood glucose levels. It appears that the effects of thiazides on glucose control are dose-dependent and low doses can be used without significant effects. People on insulin therapy should be monitored for changes in blood glucose control. Insulin dosage adjustments may be necessary.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Diuretics",
+      "class_rxclass_keywords": [
+        "insulin"
+      ],
+      "class_ingredient_keywords": [
+        "rapid",
+        "short",
+        "intermediate",
+        "long",
+        "weekly",
+        "t2dm",
+        "t1dm",
+        "dcct",
+        "ukpds",
+        "oads",
+        "glp-1",
+        "copd",
+        "fev1",
+        "pioglitazone",
+        "carvedilol"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "diuretic",
+        "insulin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Insulins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "insulins__other_anti_hypertensive_drugs",
+      "class_id": "insulins",
+      "topic": "Other anti-hypertensive drugs",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Angiotensin-converting enzyme inhibitors and angiotensin II receptor antagonists may enhance the hypoglycemic effects of insulin. People should therefore be monitored closely for changes in glycemic control.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Other anti-hypertensive drugs",
+      "class_rxclass_keywords": [
+        "insulin"
+      ],
+      "class_ingredient_keywords": [
+        "rapid",
+        "short",
+        "intermediate",
+        "long",
+        "weekly",
+        "t2dm",
+        "t1dm",
+        "dcct",
+        "ukpds",
+        "oads",
+        "glp-1",
+        "copd",
+        "fev1",
+        "pioglitazone",
+        "carvedilol"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "insulin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Insulins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 7,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 10,
+    "safety_topics": 3,
+    "references": 120
+  }
+}

@@ -1,0 +1,785 @@
+{
+  "class_id": "penicillins",
+  "display_name": "Penicillins",
+  "source_pdf": "Penicillins - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "penicillin"
+  ],
+  "class_ingredient_keywords": [
+    "pcns",
+    "mssa",
+    "msse",
+    "unspecified",
+    "cdad",
+    "eplerenone",
+    "spironolactone",
+    "idsa",
+    "nice",
+    "lower",
+    "acute",
+    "catheter-associated",
+    "pivmecillinam",
+    "cuti"
+  ],
+  "summary": "Penicillins belong to a group of antibiotics or antibacterial agents called beta-lactams. The penicillins differ primarily in their structural makeup and antimicrobial spectrum of activity. In addition, the penicillins differ in their susceptibility to penicillinase, ability to penetrate the outer membrane of gram-negative bacteria, stability to gastric acids, and behavior within the body. Primary uses vary widely between the penicillins due to spectrum of activity, but include upper and lower respiratory tract infections, endocarditis, syphilis, and infections with mixed pathogens. Serious class-related adverse effects include hypersensitivity reactions, pseudomembranous colitis, and neurotoxicity.",
+  "pharmacology": {
+    "excerpt": "Penicillins are beta-lactam antibiotics that disrupt the final stage of bacterial cell wall synthesis by inhibiting the synthesis of peptidoglycan, a fundamental structural element of the cell wall. Penicillin-binding proteins (PBPs), which normally transport peptidoglycan polymers to the cell wall for assembly, are permanently inactivated when penicillins, which resemble the polymers, bind to them. Ultimately, bacterial cell lysis occurs. The basic structure of penicillin consists of a thiazolidine ring, a beta-lactam ring, and a side chain. Manipulation of the side chain results in increased antibacterial activity. Beta-lactam resistance involves reduced access to the PBPs (porin channel changes and efflux pumps), decreased PBP affinity, and enzymatic destruction via beta-lactamases. The addition of a beta-lactamase inhibitor, such as clavulanic acid, sulbactam, or tazobactam, helps protect the penicillin from enzymatic deactivation by bacterial beta-lactamases. Beta-lactams exhibit concentration-independent or time-dependent killing. In vitro and in vivo animal studies have demonstrated that the major pharmacodynamic parameter that determines efficacy for beta- lactams is the amount of time free (non-protein bound) drug concentrations exceed the minimum inhibitory concentration (MIC) of the organism. Pharmacokinetics Penicillins have excellent tissue penetration except in the prostate, eye, and non-inflamed cerebrospinal fluid. Classification and Properties of the Penicill"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "urinary tract infection",
+        "status_hint": "labeled",
+        "source_line": "urinary tract infection",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "syphilis",
+        "status_hint": "labeled",
+        "source_line": "syphilis",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "skin and skin structure infections",
+        "status_hint": "off_label_recommended",
+        "source_line": "skin and skin structure infections",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "rheumatic fever prophylaxis",
+        "status_hint": "labeled",
+        "source_line": "rheumatic fever prophylaxis",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "pneumonia",
+        "status_hint": "off_label_recommended",
+        "source_line": "pneumonia",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "pharyngitis",
+        "status_hint": "labeled",
+        "source_line": "pharyngitis",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "otitis media",
+        "status_hint": "labeled",
+        "source_line": "otitis media",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "neurosyphilis",
+        "status_hint": "labeled",
+        "source_line": "neurosyphilis",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "meningitis",
+        "status_hint": "labeled",
+        "source_line": "meningitis",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "febrile neutropenia",
+        "status_hint": "off_label_recommended",
+        "source_line": "febrile neutropenia",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "endocarditis",
+        "status_hint": "off_label_recommended",
+        "source_line": "endocarditis",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "Initial drug choice should be based on published data, antibacterial spectrum of activity, and local resistance patterns. considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. Generally reported as active; differences exist regionally and locally. Local and patient-specific susceptibility should be applied. Amoxicillin; clavulanate is the drug of choice for initial treatment of acute bacterial sinusitis. Amoxicillin or amoxicillin; clavulanate are the drugs of choice for initial treatment of acute otitis media. penicillin G is recommended in patients with susceptible strains of enterococcal endocarditis.",
+    "table_excerpt": "Therapeutic Use Table Indications Amoxicillin Trihydrate Amoxicillin Trihydrate, Clavulanate Potassium Ampicillin Sodium Ampicillin Sodium, Sulbactam Sodium Ampicillin trihydrate Dicloxacillin Sodium Nafcillin Sodium Oxacillin Sodium Penicillin G Benzathine Penicillin G Potassium Penicillin G Procaine Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes urinary tract infection Yes Yes Yes Yes syphilis Yes Yes Yes skin and skin structure infections Yes Yes Yes Yes Yes Yes Yes Yes Yes ✝ Yes rheumatic fever prophylaxis Yes Yes pneumonia Yes Yes Yes Yes ✝ Yes Yes Yes Yes Yes pharyngitis Yes Yes otitis media Yes Yes neurosyphilis Yes Yes Yes meningitis Yes Yes Yes Yes Yes febrile neutropenia Yes ✝ endocarditis Yes ✝ Yes Yes ✝ Yes Yes ✝ Yes Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Initial drug choice should be based on published data, antibacterial spectrum of activity, and local resistance patterns. Additional patient factors such as allergies, site of infection, renal/hepatic function, and compliance history should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. Spectrum of Activity of Penicillins (PCNs) Against Selected Micro-Organisms Micro-organisms Natural Penicillins Penicillinase- resistant Penicillins Amino- Penicillins Amoxicillin; clavulanic acid Ampicillin; sulbactam Piperacillin; tazobactam Pivmecillinam (prodrug of Mecillinam) Aerobic gram-positive organisms Staphylococcus aureus (MSSA) + + + - Staphylococcus epidermidis (MSSE) + + + - Staphylococcus saprophyticus + Streptococcus pneumoniae + + + + + Streptococcus pyogenes + + + + + Streptococcus sp., Viridans group + + + + + Enterococcus faecalis +/- + + + a b Enterococcus faecium +/- +/- +/- Aerobic gram-negative organisms Escherichia coli +/- + + + Haemophilus influenzae (beta- lactamase negative) + + + Haemophilus influenzae (beta- lactamase positive) + + Klebsiella sp. + + + Moraxella catarrhalis + + Proteus mirabilis + + + + Proteus vulgaris + + Providencia sp. + + Neisseria gonorrhreae + + Neisseria meningitidis + + + + Serratia sp. + Citrobacter sp. + + Enterobacter sp. + + Pseudomonas aeruginosa + Acinetobacter baumannii + +/- Anaerobes Peptostreptococcus sp. + + + + + Clostridium sp. + + + Bacteroides fragilis + + Bacteroides sp. + + + = usually clinically effective; +/- = may be clinically effective; blank = not effect"
+  },
+  "comparative_efficacy": {
+    "excerpt": ""
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Procaine",
+        "summary": "diarrhea 1.7 - 8% 2 - 34% 2 - 5% 3% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% nausea 1.3% 2 - 3% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% rash 4 - 8% 3% <5% <2% <5% <5% <5% <5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "vomiting 0.7% 1 - 8% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% exfoliative dermatitis"
+      },
+      {
+        "topic": "Reported",
+        "summary": "2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% fever 4 - 6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "contact dermatitis 5 - 6% constipation cough 7 - 12% diaper dermatitis 5 - 6% infection 3 - 9%"
+      },
+      {
+        "topic": "Hypersensitivity adverse reactions",
+        "summary": "The majority of adverse reactions experienced by patients taking penicillins are allergic or hypersensitivity reactions. Penicillin allergy has been reported in up to 20% of patients; however about 90% of reported allergies lack penicillin-specific IgE antibodies. The true prevalence of penicillin allergy is likely no greater than 5%. Patients allergic to one penicillin should be considered allergic to all penicillins. Hypersensitivity reactions associated with the penicillins range from a rash (unspecified) to serum sickness (urticaria or skin rash accompanied by arthritis, arthralgia, myalgi..."
+      },
+      {
+        "topic": "Gastrointestinal adverse reactions",
+        "summary": "Nausea, vomiting, diarrhea, and abdominal pain may occur, particularly following oral administration. Some of the oral penicillins can be taken with food to minimize gastrointestinal symptoms."
+      },
+      {
+        "topic": "Superinfection / Pseudomembranous colitis",
+        "summary": "Microbial overgrowth and superinfection can occur with antibiotic use. Candidiasis may occur as oral candidiasis or vaginal candidiasis. C. difficile-associated diarrhea (CDAD) or pseudomembranous colitis has been reported with penicillins. If pseudomembranous colitis is suspected or confirmed, ongoing antibacterial therapy not directed against C. difficile may need to be discontinued. Institute appropriate fluid and electrolyte management, protein supplementation, C. difficile-directed antibacterial therapy, and surgical evaluation as clinically appropriate."
+      },
+      {
+        "topic": "Neurotoxicity",
+        "summary": "Some patients, particularly patients with renal dysfunction, have experienced neurologic adverse reactions such as irritability, confusion, myoclonic jerking, visual and/or auditory hallucinations, generalized seizures, and coma following administration of large doses of penicillin."
+      },
+      {
+        "topic": "Hematologic adverse reactions",
+        "summary": "In very rare cases, penicillin-induced hematologic toxicities, including hemolytic anemia, neutropenia, granulocytopenia, and thrombocytopenia, have been reported. Platelet dysfunction occurs to varying degrees with extended-spectrum penicillins. Penicillins can bind to platelets and prevent aggregation, causing prolonged bleeding time. However, clinically significant bleeding is rare and, generally, these adverse hematologic effects are reversible after discontinuation of the drug."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Hepatotoxicity has been reported occasionally following the administration of penicillins."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Amoxicillin Trihydrate Amoxicillin Trihydrate, Clavulanate Potassium Ampicillin Sodium Ampicillin Sodium, Sulbactam Sodium Ampicillin trihydrate Dicloxacillin Sodium Nafcillin Sodium Oxacillin Sodium Penicillin G Benzathine Penicillin G Potassium Penicillin G Procaine diarrhea 1.7 - 8% 2 - 34% 2 - 5% 3% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% nausea 1.3% 2 - 3% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% rash 4 - 8% 3% <5% <2% <5% <5% <5% <5% Reported 2 - 5% Reported urticaria Reported 3% <5% Reported <5% Reported <5% Reported Reported 2 - 5% Reported vomiting 0.7% 1 - 8% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% exfoliative dermatitis Reported Reported <5% Reported <5% <1% <1% <1% Reported <1% Reported pruritus Reported Reported <5% <1% <5% <5% <5% <5% Reported Reported Reported tongue discoloration Reported Reported 2 - 5% Reported 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 61215 49816 49817 49818 49852 66938 70558 67635 71515 64966 67636 68748 72671 72720 fever 4 - 6% Reported Reported <5% <5% <5% Reported 2 - 5% Reported elevated hepatic enzymes Reported Reported Reported Reported Reported <1% Reported 1 - 10% Reported Reported injection site reaction 3 - 16% Reported Reported Reported Reported Reported headache 1% <1% <1% Reported candidiasis 2% 3 - 6% <1% hepatitis Reported Reported Reported 1 - 10% insomnia Reported Reported contact dermatitis 5 - 6% constipation cough 7 - 12% diaper dermatitis 5 - 6% infection 3 - 9% Hypersensitivity adverse reactions The majority of adverse reactions experienced by patients taking penicillins are allergic or hypersensitivity reactions. Penicillin allergy has been reported in up to 20% of patients; however about 90% of reported allergies lack penicillin-specific IgE antibodies. The true prevalence of penicillin allergy is likely no greater than 5%. Patients allergic to one penicillin should be considered alle"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "BBW",
+        "summary": "history of significant adverse event(s) associated with previous use"
+      },
+      {
+        "topic": "Cross-sensitivity with other beta-lactams",
+        "summary": "Due its structural similarity to the cephalosporins and imipenem, penicillins should be used with caution in patients with cephalosporin hypersensitivity or carbapenem hypersensitivity as these patients are more susceptible to cross-hypersensitivity reactions.",
+        "paraphrased_summary": "Penicillins: Cross-sensitivity with other beta-lactams. Concurrent use with arb may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table 28047 29888 30078 31213 31217 32928 43200 43344 44289 44469 46797 53199 28047 29888 31213 31217 32928 43200 43344 44289 44469 46797 53199 28047 29888 30078 31213 31217 32928 43200 43344 44289 46797 53199 42116 60517 27990 29016 30078 44289 48672 Safety Issues Amoxicillin Trihydrate Amoxicillin Trihydrate, Clavulanate Potassium Ampicillin Sodium Ampicillin Sodium, Sulbactam Sodium Ampicillin trihydrate Dicloxacillin Sodium Nafcillin Sodium Oxacillin Sodium Penicillin G Benzathine Penicillin G Potassium Penicilli G Procaine MedGuide REMS renal failure X porphyria intravenous administration BBW history of significant adverse event(s) associated with previous use X X carnitine deficiency X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Cross-sensitivity with other beta-lactams Due its structural similarity to the cephalosporins and imipenem, penicillins should be used with caution in patients with cephalosporin hypersensitivity or carbapenem hypersensitivity as these patients are more susceptible to cross-hypersensitivity reactions."
+  },
+  "references": [
+    {
+      "ref_id": "1",
+      "citation": "7 - 8% 2 - 34% 2 - 5% 3% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% nausea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "3% 2 - 3% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% rash 4 - 8% 3% <5% <2% <5% <5% <5% <5% Reported 2 - 5% Reported urticaria Reported 3% <5% Reported <5% Reported <5% Reported Reported 2 - 5% Reported vomiting",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7% 1 - 8% 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% exfoliative dermatitis Reported Reported <5% Reported <5% <1% <1% <1% Reported <1% Reported pruritus Reported Reported <5% <1% <5% <5% <5% <5% Reported Reported Reported tongue discoloration Reported Reported 2 - 5% Reported 2 - 5% <1% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 2 - 5% 61215 49816 49817 49818 49852 66938 70558 67635 71515 64966 67636 68748 72671 72720 fever 4 - 6% Reported Reported <5% <5% <5% Reported 2 - 5% Reported elevate",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23981",
+      "citation": "Nicholls PJ. Neurotoxicity of penicillins. J Antimicrob Chemother 1980;6:161-72. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7380762)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7380762"
+    },
+    {
+      "ref_id": "27990",
+      "citation": "Inspra (eplerenone) package insert. Morgantown, WV: Viatris Specialty, LLC; 2025 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28047",
+      "citation": "Amoxil (amoxicillin tablets, suspension, chewable tablets) package insert. Bristol, TN: USAntibiotics, LLC; 2024 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29016",
+      "citation": "Aldactone (spironolactone) package insert. New York, NY: G.D. Searle LLC; 2008 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29047",
+      "citation": "Primaxin (imipenem and cilastatin solution for injection) package insert. Whitehouse Station, NJ: Merck & Co, Inc.; 2022 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29888",
+      "citation": "Unasyn (ampicillin sodium; sulbactam sodium) package insert. New York, NY: Pfizer Inc.; 2025 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30078",
+      "citation": "Pfizerpen (penicillin G potassium injection) package insert. New York, NY: Pfizer Roerig; 2024 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31209",
+      "citation": "Penicillin G Potassium Injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2023 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31213",
+      "citation": "Bicillin L-A (penicillin benzathine) package insert. New York, NY: Pfizer Inc; 2023 Sept. 29047 49863 70558 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31217",
+      "citation": "Penicillin G procaine package insert. New York, NY: Pfizer Inc; 2023 Sep. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32690",
+      "citation": "Tunkel AR, Hartman BJ, Kaplan SL, et al. Practice guidelines for the management of bacterial meningitis. Clin Infect Dis 2004;39:1267-84. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15494903)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15494903"
+    },
+    {
+      "ref_id": "32928",
+      "citation": "Dicloxacillin Sodium capsules package insert. Princeton, NJ: Sandoz Inc.; 2020 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33934",
+      "citation": "American Academy of Pediatrics Subcommittee on Management of Acute Otitis Media. Diagnosis and management of acute otitis media. Pediatrics 2004;113:1451-65. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "34143",
+      "citation": "Ambrose PG, Bhavnani SM, Rubino CM, et al. Pharmacokinetics-pharmacodynamics of antimicrobial therapy: it's not just for mice anymore. Clin Infect Dis 2007;44(1):79-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17143821)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17143821"
+    },
+    {
+      "ref_id": "34145",
+      "citation": "Craig WA. Pharmacokinetic/pharmacodynamic parameters: rationale for antibacterial dosing of mice and men. Clin Infect Dis 1998;26:1-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9455502)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9455502"
+    },
+    {
+      "ref_id": "34362",
+      "citation": "Panel on Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Accessed May 28, 2026. Available at https://clinicalinfo.hiv.gov/en/guidelines/adult-and-adolescent-opportunistic-infection. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://clinicalinfo.hiv.gov/en/guidelines/adult-and-adolescent-opportunistic-infection."
+    },
+    {
+      "ref_id": "35436",
+      "citation": "DeRyke CA, Lee SY, Kuti JL, et al. Optimising dosing strategies of antibacterials utilising pharmacodynamic principles: impact on the development of resistance. Drugs 2006;66:1-14. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16398565)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16398565"
+    },
+    {
+      "ref_id": "35437",
+      "citation": "Drusano GL. Prevention of resistance: a goal for dose selection for antimicrobial agents. Clin Infect Dis 2003;36(S1):S42-50. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12516029)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12516029"
+    },
+    {
+      "ref_id": "35438",
+      "citation": "Lodise TP, Lomaestro BM, Drusano GL. Application of antimicrobial pharmacodynamic concepts into clinical practice: focus on beta- lactam antibiotics. Pharmacotherapy 2006;26:1320-1332. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16945055)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16945055"
+    },
+    {
+      "ref_id": "35439",
+      "citation": "Drusano GL. Antimicrobial pharmacodynamics: critical interactions of 'bug and drug'. Nat Rev Microbiol 2004;2:289-300. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15031728)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15031728"
+    },
+    {
+      "ref_id": "38567",
+      "citation": "Baddour LM, Wilson WR, Bayer AS, et al. Infective endocarditis: diagnosis, antimicrobial treatment and management of complications: a statement for healthcare professionals from the Committee on Rheumatic Fever, Endocarditis, and Kawasaki Disease, Council on Cardiovascular Disease in the Young, and the Councils on Clinical Cardiology, Stroke, and Cardiovascular Surgery and Anesthesia, American Heart Association: endorsed by the Infectious Diseases Society of America. Circulation. 2005;111(23):e3",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41183",
+      "citation": "Mermel LA, Allon M, Bouza E, et al. Clinical practice guidelines for the diagnosis and management of intravascular catheter-related infection: 2009 update by the Infectious Diseases Society of America. Clin Infect Dis 2009;49:1-45. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19489710)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19489710"
+    },
+    {
+      "ref_id": "42116",
+      "citation": "Probenecid tablets package insert. Parsippany, NJ: Actavis Pharma, Inc.; 2024 April. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "43200",
+      "citation": "Augmentin (amoxicillin and clavulanate potassium) powder for oral suspension, tablets, and chewable tablets package insert. Bristol, TN: USAntitiotics, LLC; 2024 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "43344",
+      "citation": "Ampicillin injection package insert. East Brunswick, NJ: Avet Pharmaceuticals Inc.; 2024 Sept. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44289",
+      "citation": "Zosyn (piperacillin and tazobactam powder for injection) package insert. Philadelphia, PA: Wyeth Pharmaceuticals, LLC; 2024 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44466",
+      "citation": "Leviton I. Separating fact from fiction: the data behind allergies and side effects caused by penicillins, cephalosporins, and carbapenem antibiotics. Current Pharmaceutical Design 2003;9:983-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12678864)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12678864"
+    },
+    {
+      "ref_id": "44468",
+      "citation": "Solensky R. Hypersensitivity reactions to beta-lactam antibiotics. Clin Rev Allergy and Immunol 2003;24:201-19. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12721392)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12721392"
+    },
+    {
+      "ref_id": "44469",
+      "citation": "Chambers HF. Penicillins and beta-lactam inhibitors. In: Mandell GL, Bennett JE, Dolin R, eds. Principles and Practice of Infectious Diseases, 7th ed. New York: Churchill Livingstone; 2009:309-22. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "46797",
+      "citation": "Oxacillin injection package insert. Lake Zurich, IL: Fresenius Kabi; 2020 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "46963",
+      "citation": "Bradley JS, Byington CL, Shah SS, et al. The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guideline by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America. Clin Infect Dis 2011;53:e25-76. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21880587)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21880587"
+    },
+    {
+      "ref_id": "48672",
+      "citation": "Vecuronium injection package insert. E. Windsor, NJ: Eugia US LLC; 2023 Jun View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49816",
+      "citation": "Solomkin JS, Mazuski JE, Bradley JS, et al. Diagnosis and management of complicated intra-abdominal infection in adults and children: guidelines by the Surgical Infection Society and the Infectious Diseases Society of America. Clin Infect Dis 2010;50:133-64. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20034345)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20034345"
+    },
+    {
+      "ref_id": "49817",
+      "citation": "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft-tissue infections. Clin Infect Dis 2005;41:1373-406. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16231249)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16231249"
+    },
+    {
+      "ref_id": "49818",
+      "citation": "Lipsky BA, Berendt AR, Deery G, et al. Diagnosis and treatment of diabetic foot infections. Clin Infect Dis 2004;39:885-910. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49827",
+      "citation": "Freifeld AG, Bow EJ, Sepkowitz KA, et al. Clinical practice guideline for the use of antimicrobial agents in neutropenic patients with cancer: 2010 update the the Infectious Diseases Society of America. 2011;52:427-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21258094)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21258094"
+    },
+    {
+      "ref_id": "49841",
+      "citation": "Wright AJ. The penicillins. Mayo Clin Proc 1999;74:290-307. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10090000)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10090000"
+    },
+    {
+      "ref_id": "49842",
+      "citation": "Tomasz A. From penicillin-binding proteins to the lysis and death of bacteria: a 1979 view. Rev Infect Dis. 1979;1:434-467. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/45147)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/45147"
+    },
+    {
+      "ref_id": "49843",
+      "citation": "Rice LB. Mechanisms of resistance and clinical relevance to B-lactams, glycopeptides, and fluoroquinolones. Mayo Clin Proc. 2012;87:198-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "208",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22305032)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22305032"
+    },
+    {
+      "ref_id": "49844",
+      "citation": "Tenover FC. Mechanisms of antimicrobial resistance in bacteria. Am J of Med. 2006;119:S3-10. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16735149)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16735149"
+    },
+    {
+      "ref_id": "49852",
+      "citation": "Gerber MA, Baltimore RS, Eaton CB, et al. Prevention of rheumatic fever and diagnosis and treatment of acute Streptococcal pharyngitis: a scientific statement from the American Heart Association Rheumatic Fever, Endocarditis, and Kawasaki Disease Committee of the Council on Cardiovascular Disease in the Young. Circulation. 2009;119:1541-1551. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19246689)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19246689"
+    },
+    {
+      "ref_id": "49853",
+      "citation": "Chow AW, Benninger MS, Brozek JL, et al. IDSA clinical practice guidelines for acute bacterial rhinosinusitis in children and adults. 2012;54:e72-112. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22438350)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22438350"
+    },
+    {
+      "ref_id": "49863",
+      "citation": "Pichichero ME, Casey JR. Safe use of selected cephalosporins in penicillin-allergic patients: a meta-analysis. Otolaryngol Head Neck Surg 2007;136:340-347. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17321857)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17321857"
+    },
+    {
+      "ref_id": "53199",
+      "citation": "Nafcillin for injection package insert. Princeton, NJ: Sandoz Inc.; 2017 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "60517",
+      "citation": "Methotrexate injection solution package insert. Lake Forrest, IL: Hospira Inc; 2025 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61215",
+      "citation": "Kalil AC, Metersky ML, Klompas M, et al. Management of adults with hospital-acquired and ventilator-associated pneumonia: 2016 Clinical Practice Guidelines by the Infectious Diseases Society of America and the American Thoracic Society. Clin Infect Dis 2016;63:e61-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "111",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27418577)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27418577"
+    },
+    {
+      "ref_id": "64669",
+      "citation": "Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia: An official clinical practice guideline of the American Thoracic Society and Infectious Diseases Society of America. Am J Respir Crit Care Med 2019;200:e45- e67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31573350)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31573350"
+    },
+    {
+      "ref_id": "64966",
+      "citation": "Bader MS, Loeb M, Brooks AA. An update on the management of urinary tract infections in the era of antimicrobial resistance. Postgrad Med 2017;129:242-58. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27712137)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27712137"
+    },
+    {
+      "ref_id": "66152",
+      "citation": "Lantos PM, Rumbaugh J, Bockenstedt LK, et al. Clinical practice guidelines by the Infectious Diseases Society of America (IDSA), American Academy of Neurology (AAN), and American College of Rheumatology (ACR): 2020 guidelines for the prevention, diagnosis, and treatment of Lyme disease. Clin Infect Dis 2020;72:e1-48. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33252652)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33252652"
+    },
+    {
+      "ref_id": "66938",
+      "citation": "Workowski KA, Bachmann LH, Chan PA, et al. Sexually Transmitted Infections Treatment Guidelines, 2021. MMWR Recomm Rep 2021;70:1-187. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34292926)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34292926"
+    },
+    {
+      "ref_id": "67091",
+      "citation": "Khanna S, Pardi DS. Clostridium difficile infection: new insights into management. Mayo Clin Proc 2012;87:1106-17. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23127735)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23127735"
+    },
+    {
+      "ref_id": "67635",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Urinary tract infection (lower): antimicrobial prescribing. NICE guidelines [NG109]. Published: Oct 31, 2018. Accessed May 15, 2022. Available on the World Wide Web at www.nice.org.uk/guidance/ng109. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "67636",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Pyelonephritis (acute): antimicrobial prescribing. NICE guidelines [NG111]. Published: Oct 31, 2018. Accessed May 15, 2022. Available on the world wide web at www.nice.org.uk/guidance/ng111. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "68748",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Urinary tract infection (catheter-associated): antimicrobial prescribing. NICE guidelines. November 23, 2018. Retrieved March 1, 2023. Available on the World Wide Web at: www.nice.org.uk/guidance/ng113. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "70558",
+      "citation": "Pivya (pivmecillinam) package insert. Florham Park, NJ: Utility Therapeutics Ltd.; 2024 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "71515",
+      "citation": "Urinary tract infections in pregnant individuals. Obstet Gynecol 2023;142(2):435-445. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37473414)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37473414"
+    },
+    {
+      "ref_id": "72671",
+      "citation": "European Association of Urology. EAU guidelines on urological infections. Accessed September 16, 2025. Available at: https://uroweb.org/guidelines/urological-infections/chapter/the-guideline View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://uroweb.org/guidelines/urological-infections/chapter/the-guideline"
+    },
+    {
+      "ref_id": "72720",
+      "citation": "Infectious Diseases Society of America. Complicated urinary tract infections (cUTI): clinical guidelines for treatment and management. Accessed September 29, 2025. Available at https://www.idsociety.org/practice-guideline/complicated-urinary-tract-infections/ View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.idsociety.org/practice-guideline/complicated-urinary-tract-infections/"
+    }
+  ],
+  "interaction_count": 5,
+  "interaction_rules": [
+    {
+      "rule_id": "penicillins__anticoagulants_and_antiplatelets",
+      "class_id": "penicillins",
+      "topic": "Anticoagulants and antiplatelets",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Penicillins may cause prolonged bleeding so should be used with caution in combination with anticoagulants and antiplatelets.",
+      "management": "Use with caution; reassess risk-benefit and monitor for expected adverse effects.",
+      "mechanism": "Anticoagulants and antiplatelets",
+      "class_rxclass_keywords": [
+        "penicillin"
+      ],
+      "class_ingredient_keywords": [
+        "pcns",
+        "mssa",
+        "msse",
+        "unspecified",
+        "cdad",
+        "eplerenone",
+        "spironolactone",
+        "idsa",
+        "nice",
+        "lower",
+        "acute",
+        "catheter-associated",
+        "pivmecillinam",
+        "cuti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "anticoagulant",
+        "vitamin k antagonist",
+        "antiplatelet",
+        "platelet aggregation inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Penicillins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "penicillins__drugs_that_undergo_renal_tubular_secretion",
+      "class_id": "penicillins",
+      "topic": "Drugs that undergo renal tubular secretion",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Some drugs (e.g., probenecid) may compete with the penicillins for renal tubular secretion, increasing the penicillin serum concentrations. Thus, these combinations should be used with caution and patients monitored for any increase in side effects.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Drugs that undergo renal tubular secretion",
+      "class_rxclass_keywords": [
+        "penicillin"
+      ],
+      "class_ingredient_keywords": [
+        "pcns",
+        "mssa",
+        "msse",
+        "unspecified",
+        "cdad",
+        "eplerenone",
+        "spironolactone",
+        "idsa",
+        "nice",
+        "lower",
+        "acute",
+        "catheter-associated",
+        "pivmecillinam",
+        "cuti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Penicillins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "penicillins__methotrexate",
+      "class_id": "penicillins",
+      "topic": "Methotrexate",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Penicillins may impair the renal elimination of methotrexate and cause increased methotrexate concentrations. Use caution, and patients should be monitored for methotrexate toxicity if these drugs are administered together.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Methotrexate",
+      "class_rxclass_keywords": [
+        "penicillin"
+      ],
+      "class_ingredient_keywords": [
+        "pcns",
+        "mssa",
+        "msse",
+        "unspecified",
+        "cdad",
+        "eplerenone",
+        "spironolactone",
+        "idsa",
+        "nice",
+        "lower",
+        "acute",
+        "catheter-associated",
+        "pivmecillinam",
+        "cuti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Penicillins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "penicillins__potassium_sparing_diuretics_ace_inhibitors",
+      "class_id": "penicillins",
+      "topic": "Potassium-sparing diuretics, ACE inhibitors",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined use with potassium-containing medications or potassium salts) may cause hyperkalemia, potassium can increase serum potassium, with higher risk when renal function is reduced.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Potassium-sparing diuretics, ACE inhibitors",
+      "class_rxclass_keywords": [
+        "penicillin"
+      ],
+      "class_ingredient_keywords": [
+        "pcns",
+        "mssa",
+        "msse",
+        "unspecified",
+        "cdad",
+        "eplerenone",
+        "spironolactone",
+        "idsa",
+        "nice",
+        "lower",
+        "acute",
+        "catheter-associated",
+        "pivmecillinam",
+        "cuti"
+      ],
+      "partner_ingredient_keywords": [
+        "potassium-containing medications or potassium salts) may cause hyperkalemia",
+        "potassium"
+      ],
+      "partner_rxclass_keywords": [
+        "potassium-sparing diuretic",
+        "aldosterone antagonist",
+        "potassium",
+        "ace inhibitor",
+        "angiotensin converting enzyme inhibitor",
+        "diuretic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Penicillins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "penicillins__vecuronium",
+      "class_id": "penicillins",
+      "topic": "Vecuronium",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Caution should be demonstrated when piperacillin; tazobactam is used perioperatively in the presence of vecuronium; it is thought that the neuromuscular blockade of non-depolarizing neuromuscular blockers such as vecuronium may be prolonged.",
+      "management": "Use with caution; reassess risk-benefit and monitor for expected adverse effects.",
+      "mechanism": "Vecuronium",
+      "class_rxclass_keywords": [
+        "penicillin"
+      ],
+      "class_ingredient_keywords": [
+        "pcns",
+        "mssa",
+        "msse",
+        "unspecified",
+        "cdad",
+        "eplerenone",
+        "spironolactone",
+        "idsa",
+        "nice",
+        "lower",
+        "acute",
+        "catheter-associated",
+        "pivmecillinam",
+        "cuti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Penicillins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 5,
+    "off_label_entries": 11,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 10,
+    "safety_topics": 2,
+    "references": 64
+  }
+}

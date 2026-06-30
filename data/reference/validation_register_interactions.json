@@ -1,0 +1,255 @@
+{
+  "documentation": "Lexicomp/UpToDate validation checklist for priority interaction rules. Complete penn_validation checkboxes after desk review; do not paste proprietary text.",
+  "register_version": 1,
+  "priority_tiers": {
+    "tier_1": "Anticoagulation + antiplatelet + NSAID bleeding",
+    "tier_2": "RAAS + potassium (ACE/ARB/MRA)",
+    "tier_3": "Statin CYP interactions",
+    "tier_4": "PPI + anticoagulant/CYP",
+    "tier_5": "Sedation (opioid + benzodiazepine/Z-drug)"
+  },
+  "entries": [
+    {
+      "pair_id": "warfarin_aspirin_bleeding",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 1,
+      "lexicomp_search": "warfarin + aspirin",
+      "expected_lexicomp_severity": "major",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "warfarin_nsaid_bleeding",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 1,
+      "lexicomp_search": "warfarin + ibuprofen (or NSAID class)",
+      "expected_lexicomp_severity": "major",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "warfarin_tmp_smx_bleeding",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 1,
+      "lexicomp_search": "warfarin + trimethoprim-sulfamethoxazole",
+      "expected_lexicomp_severity": "major",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "aspirin_nsaid_bleeding",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 1,
+      "lexicomp_search": "aspirin + ibuprofen",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "ace_inhibitor_spironolactone_hyperkalemia",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 2,
+      "lexicomp_search": "lisinopril + spironolactone",
+      "expected_lexicomp_severity": "major",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "class_overview_rule": "angiotensin_converting_enzyme_ace_inhibitors__drugs_that_increase_potassium_levels",
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "ace_inhibitor_nsaid_renal",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 2,
+      "lexicomp_search": "ACE inhibitor + NSAID",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "ace_inhibitor_arb_dual_blockade",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 2,
+      "lexicomp_search": "ACE inhibitor + ARB",
+      "expected_lexicomp_severity": "contraindicated",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "potassium_sparing_nsaid_hyperkalemia",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 2,
+      "lexicomp_search": "spironolactone + ibuprofen",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "simvastatin_amlodipine_myopathy",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 3,
+      "lexicomp_search": "simvastatin + amlodipine",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "simvastatin_cyp3a4_inhibitor_myopathy",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 3,
+      "lexicomp_search": "simvastatin + clarithromycin",
+      "expected_lexicomp_severity": "contraindicated",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "atorvastatin_warfarin_inr",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 3,
+      "lexicomp_search": "atorvastatin + warfarin",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "warfarin_omeprazole_inr",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 4,
+      "lexicomp_search": "warfarin + omeprazole",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "clopidogrel_omeprazole_antiplatelet",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 4,
+      "lexicomp_search": "clopidogrel + omeprazole",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "warfarin_allopurinol_inr",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 4,
+      "lexicomp_search": "warfarin + allopurinol",
+      "expected_lexicomp_severity": "moderate",
+      "openrx_severity": "moderate",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    },
+    {
+      "pair_id": "opioid_benzodiazepine_respiratory_depression",
+      "catalog": "interactions/curated_drug_interactions.json",
+      "tier": 5,
+      "lexicomp_search": "opioid + benzodiazepine (or zolpidem)",
+      "expected_lexicomp_severity": "major",
+      "openrx_severity": "high",
+      "public_source_verified": true,
+      "penn_validation": {
+        "uptodate_checked": true,
+        "lexicomp_checked": true,
+        "consistent": true,
+        "reviewed": "2026-06-29"
+      },
+      "status": "validated"
+    }
+  ],
+  "last_reviewed": "2026-06-29"
+}

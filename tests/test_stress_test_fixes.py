@@ -109,7 +109,10 @@ def test_renal_adjustments_use_renal_headline_not_contraindicated():
         {"action": "reduce_dose", "severity": "moderate"}, "renal_impairment",
     ) == "Renal dose adjustment"
     assert _renal_adjustment_headline(
-        {"action": "reduce_dose", "severity": "high"}, "renal_impairment",
+        {"action": "reduce_dose", "severity": "high"}, "renal_impairment", egfr=34,
+    ) == "Renal dose adjustment"
+    assert _renal_adjustment_headline(
+        {"action": "reduce_dose", "severity": "high"}, "renal_impairment", egfr=28,
     ) == "Contraindicated"
     assert _headline_for_finding("contraindication", "high") == "Contraindicated"
 
@@ -162,8 +165,8 @@ def test_contraindication_count_aligns_with_clinical_findings():
         for med in med_report["medications"]
         for finding in med["findings"]
     ]
-    assert contra_headlines.count("Contraindicated") == 3
-    assert contra_headlines.count("Renal dose adjustment") == 0
+    assert contra_headlines.count("Contraindicated") == 1
+    assert contra_headlines.count("Renal dose adjustment") == 2
 
     safety = _safety_score({
         "contraindication_report": contraindication_report,
@@ -172,7 +175,8 @@ def test_contraindication_count_aligns_with_clinical_findings():
         "allergy_report": {},
         "duplicate_therapy_report": {"duplicate_therapy_count": 0},
     })
-    assert safety["contraindication_count"] == 3
+    assert safety["contraindication_count"] == 1
+    assert safety.get("score_breakdown")
 
     executive = build_executive_summary(
         optimization_report={
@@ -183,7 +187,7 @@ def test_contraindication_count_aligns_with_clinical_findings():
         contraindication_report=contraindication_report,
         dose_adjustment_report=dose_adjustment_report,
     )
-    assert executive["issue_counts"]["contraindications"] == 3
+    assert executive["issue_counts"]["contraindications"] == 1
 
 
 def test_slim_interaction_report_preserves_drug_pair_names():

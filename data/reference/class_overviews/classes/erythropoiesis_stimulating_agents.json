@@ -1,0 +1,415 @@
+{
+  "class_id": "erythropoiesis_stimulating_agents",
+  "display_name": "Erythropoiesis-Stimulating Agents",
+  "source_pdf": "Erythropoiesis-Stimulating Agents - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "erythropoiesis-stimulating agents"
+  ],
+  "class_ingredient_keywords": [
+    "esas",
+    "retacrit",
+    "prca",
+    "cabg",
+    "international",
+    "thalidomide",
+    "lenalidomide",
+    "kdigo"
+  ],
+  "summary": "Erythropoiesis-stimulating agents (ESAs) are indicated for the treatment of anemia due to chronic kidney disease, myelosuppressive chemotherapy in individuals with cancer (non- myeloid malignancies), or zidovudine in people living with HIV and to decrease the need for red blood cell transfusions perioperatively in individuals undergoing elective non-cardiac, nonvascular surgery who are unwilling to donate autologous blood. ESAs are not indicated for use in individuals with cancer receiving myelosuppressive therapy when the anticipated outcome is cure or in whom the anemia can be managed by red blood cell transfusion. ESAs are contraindicated in individuals with uncontrolled hypertension and pure red cell aplasia (PRCA). ESAs are associated with increased risk of death, myocardial infarctio",
+  "pharmacology": {
+    "excerpt": "Erythropoiesis-stimulating agents (ESAs) stimulate erythropoiesis by the same mechanism as endogenous erythropoietin (EPO). They interact with the erythropoietin receptor (EPOR) on the cell membrane of precursor stem cells to increase red blood cell synthesis. EPO is a glycoprotein that regulates the production of red blood cells by DRUG CLASS OVERVIEW Erythropoiesis-Stimulating Agents Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: June 16, 2025 - Copyright Elsevier BV. All rights reserved. 30100 31724 33716 45862 63174 69823 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References stimulating the division and differentiation of committed erythroid progenitor cells in the bone marrow. EPO production in the kidney occurs in interstitial cells in the inner cortex that are in immediate proximity to the proximal tubules. Cells are activated to produce EPO as the hematocrit decreases. Renal tubular cells may serve as oxygen sensors transmitting oxygen- dependent signals to the interstitial cells; renal tubular cells contain large amounts of heme protein that may function as an intracellular oxygen sensor and transducer. ESAs have varying durations of action based on their chemical structure. Darbepoetin alfa has an increased carbohydrate content that results in a longer half-life compared to epoetin alfa, leading to a prolonge"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "A biosimilar product is available for epoetin alpha [i.e., epoetin alpha-epbx (Retacrit)]. Correct or exclude other causes of anemia prior to initiating treatment with ESAs. ESA therapy has not been shown to improve quality of life, fatigue, or well-being. increased mortality in individuals receiving MPG-epoetin beta compared to another ESA.",
+    "table_excerpt": "Therapeutic Use Table Indications Darbepoetin Alfa Epoetin Alfa Methoxy polyethylene glycol- epoetin beta Hepatic Impairment Dosing Adjustment Renal Impairment Dosing Adjustment zidovudine-induced anemia Yes surgical anemia prophylaxis Yes myelosuppressive chemotherapy- induced anemia Yes Yes anemia of chronic kidney disease Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended All erythropoiesis-stimulating agents (ESAs) are FDA-approved for the treatment of anemia due to chronic kidney disease (CKD). Darbepoetin alfa and epoetin alfa are FDA-approved for the treatment of myelosuppressive chemotherapy in adults with cancer (non-myeloid malignancies). Epoetin alfa is FDA-approved for the treatment of anemia due to zidovudine in 23683 69823 33716 63433 69824 adults living with HIV and to decrease the need for red blood cell transfusions perioperatively in adults undergoing elective non-cardiac, nonvascular surgery. Darbepoetin alfa and epoetin alfa are FDA-approved for the treatment of anemia due to CKD in children as young as 1 month; methoxy polyethylene glycol-epoetin beta is FDA-approved for the treatment of anemia due to CKD in children as young as 3 months. Epoetin alfa is FDA- approved for the treatment of anemia due to myelosuppressive chemotherapy in children as young as 5 years. A biosimilar product is available for epoetin alpha [i.e., epoetin alpha-epbx (Retacrit)]. Correct or exclude other causes of anemia prior to initiating treatment with ESAs. Ensure adequate iron stores before initiation of ESAs and during therapy. Administer supplemental iron when the serum ferritin is less than 100 mcg/L or when serum transferrin saturation is less than 20%. Targeting hemoglobin concentrations more than 11 g/dL has been associated with an increased risk for serious cardiovascular reactions. ESA therapy has not been shown to improve quality of life, fatigue, or well-being. ESAs are not indicated or recommended as a substitute for red blood cell transfusions in individuals who require immediate correction of anemia. Dosing Frequency by Erythropoiesis-Stimulating Agent (ESA) The recommended dosing frequency varies by ESA and indication. ESA Dosing Frequency Darbepoetin alfa Every 1 to 4 weeks Epoetin alfa Daily to weekly Methoxy polyethylene glycol-epoetin beta Every 2 to 4 weeks 30100 31724 33716 45862 63174 63174 30100 31724 33716 45862 63174 30100 31724 33716 45862 63174 Anemia due to chronic kidney disease Erythropoiesi"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Citation Design/Regimen Results Conclusion Fishbane S, et al. Kidney Int Rep 2019; 4: 1235- 1247. Double-blind, randomized controlled trial comparing the safety and efficacy of epoetin alfa-epbx with epoetin alfa in adults with anemia and dialysis- dependent chronic kidney disease (CKD) on dialysis who were receiving epoetin alfa maintenance treatment Subjects randomized to subcutaneous epoetin alfa-epbx or epoetin alfa in a titration phase (n = 320); subjects who demonstrated stable dosing randomized to epoetin alfa-epbx or epoetin alfa 1 to 3 times/week in a 16-week maintenance phase (n = 246) Weekly hemoglobin concentration and epoetin dose: Least-squares mean difference (95% CI) between treatments Hemoglobin: 0.04 g/dL (-0.17 to 0.24 g/dL) Epoetin alfa dose/kg: -2.34 units/kg/week (-14.51 to 9.82 units/kg/week) Results of 95% CIs were within the prespecified equivalence margins of +/- 0.5 g/dL (weekly hemoglobin) and +/- 45 units/kg/week epoetin dose. Blood transfusion: 4% epoetin alfa-epbx vs. 4.1% epoetin alfa Adverse events: Treatment-emergent adverse events (e.g. nausea, pyrexia, fall, dizziness, injection site pain): 69.7% epoetin alfa-epbx vs. 70.5% epoetin alfa Serious adverse events: 18.9% epoetin alfa-epbx vs. 27% epoetin alfa 5 subjects tested positive for anti-recombinant human erythropoietin antibody (2 subjects tested positive at baseline). All subjects tested negative for neutralizing antibodies. Comparative clinical trial demonstrated equivalence in efficacy and similar safety of subcutaneously administered epoetin alfa-epbx compared to epoetin alfa in adults with anemia due to dialysis- dependent CKD. 69818 Na HY, et al. Kidney Res Clin Pract 2014; 33: 210- 216. Open-label, prospective, randomized crossover trial comparing single biweekly high- dose epoetin alfa with darbepoetin alfa in adults with chronic kidney disease (CKD) not receiving dialysis Subjects randomized to subcutaneous high-dose epoetin alfa or darbepoetin alfa every 2 weeks for 6"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Methoxy polyethylene glycol-epoetin",
+        "summary": "beta cough 12% 4 - 26% 6% edema 12.8% 1 - 3% 7% hypertension 31% 3 - 27.7% 13 - 19% rash 5% 2 - 19%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "abdominal pain 13.2% 8% fever 10.1 - 42% 6% headache 5 - 18% 9 - 22% infection"
+      },
+      {
+        "topic": "Reported",
+        "summary": "vomiting 12 - 28% 6 - 11% arthralgia 10 - 16.2% diarrhea 11% dizziness 9.5% dyspnea 17% myalgia 10% nausea 35 - 56% peripheral edema 17% pharyngitis 6 - 22% stomatitis 10%"
+      },
+      {
+        "topic": "Antibody formation and red cell aplasia",
+        "summary": "The presence of neutralizing antibodies (i.e., anti-erythropoietin antibodies) has been associated with the development of pure red cell aplasia (PRCA) or severe anemia (with or without other cytopenias) in individuals receiving recombinant erythropoietin products. PRCA cases have been reported predominantly in individuals with chronic kidney disease (CKD) receiving erythropoiesis-stimulating agents (ESAs) by subcutaneous administration. If severe anemia and low reticulocyte count develop during treatment, withhold ESA therapy and evaluate for neutralizing antibodies to erythropoietin; contact..."
+      },
+      {
+        "topic": "Hypertension is a common adverse effect associated with use of erythropoiesis-stimulating",
+        "summary": "agents (ESAs).[30100][31724][33716][45862][63174] ESAs cause an imbalance in vasodilator and vasoconstrictor factors, inducing production of vasoconstrictors (e.g., endothelin-1, thromboxane-2, and prostaglandin 2-alpha) and reducing production of the vasodilator prostacyclin.[69823] Appropriately control hypertension during treatment with ESAs. Antihypertensive therapy initiation or intensification may be necessary during ESA therapy. Reduce or withhold ESA therapy if blood pressure becomes difficult to control. Emphasize the importance of compliance with antihypertensive therapy and dietary ..."
+      },
+      {
+        "topic": "Seizures",
+        "summary": "Erythropoiesis-stimulating agents (ESAs) increase the risk for seizures in individuals with chronic kidney disease (CKD). Closely monitor for premonitory neurologic symptoms during the first several months after ESA initiation. Advise individuals to contact their health care provider for premonitory symptoms, new-onset seizures, or change in seizure frequency.[30100][31724][33716] [45862][63174]"
+      },
+      {
+        "topic": "Serious allergic and skin reactions",
+        "summary": "Serious allergic reactions, including anaphylactoid reactions, angioedema, bronchospasm, skin rash, and urticaria may occur with erythropoiesis-stimulating agent (ESA) therapy. Blistering and skin exfoliation reactions including erythema multiforme, Stevens-Johnson syndrome, and toxic epidermal necrolysis have been reported with ESAs. Immediately discontinue ESA therapy and administer appropriate therapy if a serious allergic or cutaneous reaction occurs.[30100][31724] [33716][45862][63174]"
+      },
+      {
+        "topic": "Thromboembolism",
+        "summary": "In controlled clinical trials of adults with chronic kidney disease (CKD) comparing higher hemoglobin targets (13 to 14 g/dL) to lower targets (9 to 11.3 g/dL), erythropoiesis-stimulating agents (ESAs) increased the risk of death, myocardial infarction, stroke, congestive heart failure, thrombosis of hemodialysis vascular access, and other thromboembolic events in the higher target groups. Using ESAs to target a hemoglobin concentration more than 11 g/dL increases the risk of serious adverse cardiovascular reactions and has not been shown to provide additional benefit. A rate of hemoglobin ris..."
+      },
+      {
+        "topic": "Tumor progression or recurrence",
+        "summary": "Erythropoiesis-stimulating agents (ESAs) shortened overall survival and/or increased the risk of tumor progression or recurrence in clinical studies of subjects with breast, non-small cell lung, head and neck, lymphoid, and cervical cancers. Use ESAs only for anemia from myelosuppressive chemotherapy and use the lowest ESA dose sufficient to avoid red blood cell transfusions. Discontinue ESA therapy after the completion of a chemotherapy course.[30100][31724][33716] [45862][63174]"
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Darbepoetin Alfa Epoetin Alfa Methoxy polyethylene glycol-epoetin beta cough 12% 4 - 26% 6% edema 12.8% 1 - 3% 7% hypertension 31% 3 - 27.7% 13 - 19% rash 5% 2 - 19% Reported abdominal pain 13.2% 8% fever 10.1 - 42% 6% headache 5 - 18% 9 - 22% infection Reported 5 - 9% injection site reaction Reported 7 - 13% pruritus 12 - 21% Reported vomiting 12 - 28% 6 - 11% arthralgia 10 - 16.2% diarrhea 11% dizziness 9.5% dyspnea 17% myalgia 10% nausea 35 - 56% peripheral edema 17% pharyngitis 6 - 22% stomatitis 10% Antibody formation and red cell aplasia The presence of neutralizing antibodies (i.e., anti-erythropoietin antibodies) has been associated with the development of pure red cell aplasia (PRCA) or severe anemia (with or without other cytopenias) in individuals receiving recombinant erythropoietin products. PRCA cases have been reported predominantly in individuals with chronic kidney disease (CKD) receiving erythropoiesis-stimulating agents (ESAs) by subcutaneous administration. If severe anemia and low reticulocyte count develop during treatment, withhold ESA therapy and evaluate for neutralizing antibodies to erythropoietin; contact the manufacturer to perform assays for binding and neutralizing antibodies. Further evaluate any lack or a loss of response to ESAs to determine the etiology of the lack or loss of effect. If typical causes of lack or loss of hemoglobin response are excluded, evaluate for PRCA. Permanently discontinue ESA therapy in individuals who develop PRCA after treatment with any erythropoietin protein drug; do not switch to other ESAs as antibodies may cross-react.[30100][31724][33716][45862][63174][66652] Hypertension Hypertension is a common adverse effect associated with use of erythropoiesis-stimulating agents (ESAs).[30100][31724][33716][45862][63174] ESAs cause an imbalance in vasodilator and vasoconstrictor factors, inducing production of vasoconstrictors (e.g., endothe"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Benzyl alcohol preservative",
+        "summary": "The multi-dose vials of epoetin alfa contain benzyl alcohol and are contraindicated in neonates and infants and during pregnancy or breast-feeding. Use a benzyl alcohol-free formulation (i.e., single-dose vial) of epoetin alfa in neonates and infants and during pregnancy or breast-feeding. Do not mix the single-dose epoetin vial with bacteriostatic saline, which also contains benzyl alcohol, when administered to these populations. Serious and fatal reactions including \"gasping syndrome\" can occur in neonates and infants treated with benzyl alcohol-preserved drugs. There is a potential for simi...",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Benzyl alcohol preservative. Concurrent use with alcohol may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Erythropoiesis-stimulating agents (ESAs) are contraindicated for use in individuals with",
+        "summary": "uncontrolled hypertension. Appropriately control hypertension prior to initiating treatment with ESAs.[30100][31724][33716][45862][63174]",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Erythropoiesis-stimulating agents (ESAs) are contraindicated for use in individuals with. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Neoplastic disease",
+        "summary": "Use erythropoiesis-stimulating agents (ESAs) only for anemia from myelosuppressive chemotherapy in individuals with cancer. ESAs are not indicated for use in individuals with cancer receiving hormonal agents, biologic products, or radiotherapy, unless also receiving concomitant myelosuppressive chemotherapy; individuals with cancer receiving myelosuppressive chemotherapy when the anticipated outcome is cure; or individuals with cancer receiving myelosuppressive chemotherapy in whom the anemia can be managed by transfusion.[30100][31724][45862][63174] Methoxy polyethylene glycol epoetin-beta (M...",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Neoplastic disease. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Phenylketonuria",
+        "summary": "Epoetin alfa-epbx (Retacrit) contains phenylalanine, which can be harmful to individuals with phenylketonuria (PKU). Before prescribing epoetin alfa-epbx to an individual with PKU, consider the combined daily amount of phenylalanine from all sources, including epoetin alfa-epbx. [63174]",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Phenylketonuria. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Red cell aplasia",
+        "summary": "Erythropoiesis-stimulating agents (ESAs) are contraindicated in individuals with pure red cell aplasia (PRCA) that begins after treatment with an ESA. Cases of PRCA and severe anemia, with or without other cytopenias, associated with neutralizing antibodies to erythropoietin, have been reported in individuals treated with ESAs, predominantly in individuals with chronic kidney disease receiving ESAs by subcutaneous administration.[30100][31724][33716][45862][63174]",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Red cell aplasia. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Seizure disorder",
+        "summary": "Erythropoiesis-stimulating agents (ESAs) increase the risk for seizures in individuals with chronic kidney disease (CKD). Closely monitor for premonitory neurologic symptoms during the first several months after ESA initiation. Advise individuals to contact their health care provider for premonitory symptoms, new-onset seizures, or in individuals with a history of seizure disorder, a change in seizure frequency.[30100][31724][33716][45862][63174]",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Seizure disorder. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Thromboembolism",
+        "summary": "Individuals with chronic kidney disease (CKD) and an insufficient hemoglobin response to erythropoiesis-stimulating agent (ESA) therapy may be at even greater risk for cardiovascular adverse reactions and mortality than other populations. In controlled clinical trials of adults with CKD comparing higher hemoglobin targets (13 to 14 g/dL) to lower targets (9 to 11.3 g/dL), ESAs increased the risk of death, myocardial infarction, stroke, congestive heart failure, thrombosis of hemodialysis vascular access, and other thromboembolic events in the higher target groups. Using ESAs to target a hemogl...",
+        "paraphrased_summary": "Erythropoiesis-Stimulating Agents: Thromboembolism. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Darbepoetin Alfa Epoetin Alfa Methoxy polyethylene glycol-epoetin beta MedGuide Yes Yes REMS tumor progression or recurrence BBW BBW BBW 49713 58806 thromboembolism BBW BBW BBW red cell aplasia X X X premature neonates X neonates X mortality BBW BBW BBW infants X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Benzyl alcohol preservative The multi-dose vials of epoetin alfa contain benzyl alcohol and are contraindicated in neonates and infants and during pregnancy or breast-feeding. Use a benzyl alcohol-free formulation (i.e., single-dose vial) of epoetin alfa in neonates and infants and during pregnancy or breast-feeding. Do not mix the single-dose epoetin vial with bacteriostatic saline, which also contains benzyl alcohol, when administered to these populations. Serious and fatal reactions including \"gasping syndrome\" can occur in neonates and infants treated with benzyl alcohol-preserved drugs. There is a potential for similar risks to fetuses and infants exposed to benzyl alcohol in utero or through breast milk, respectively. The minimum amount of benzyl alcohol at which serious adverse reactions occur is unknown.[30100][45862][63174] Hypertension Erythropoiesis-stimulating agents (ESAs) are contraindicated for use in individuals with uncontrolled hypertension. Appropriately control hypertension prior to initiating treatment with ESAs.[30100][31724][33716][45862][63174] Neoplastic disease Use erythropoiesis-stimulating agents (ESAs) only for anemia from myelosuppressive chemotherapy in individuals with cancer. ESAs are not indicated for use in individuals with cancer receiving hormonal agents, biologic products, or radiotherapy, unless also receiving concomitant myelosuppressive chemotherapy; individuals with cancer receiving myelosuppressive chemotherapy when the anticipated outcome is cure; or individuals with cancer receiving my"
+  },
+  "references": [
+    {
+      "ref_id": "1247",
+      "citation": "Double-blind, randomized controlled trial comparing the safety and efficacy of epoetin alfa-epbx with epoetin alfa in adults with anemia and dialysis- dependent chronic kidney disease (CKD) on dialysis who were receiving epoetin alfa maintenance treatment Subjects randomized to subcutaneous epoetin alfa-epbx or epoetin alfa in a titration phase (n = 320); subjects who demonstrated stable dosing randomized to epoetin alfa-epbx or epoetin alfa 1 to 3 times/week in a 16-week maintenance phase (n = ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "9",
+      "citation": "82 units/kg/week) Results of 95% CIs were within the prespecified equivalence margins of +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 g/dL (weekly hemoglobin) and +/- 45 units/kg/week epoetin dose. Blood transfusion: 4% epoetin alfa-epbx vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "1% epoetin alfa Adverse events: Treatment-emergent adverse events (e.g. nausea, pyrexia, fall, dizziness, injection site pain):",
+      "reference_url": null
+    },
+    {
+      "ref_id": "69",
+      "citation": "7% epoetin alfa-epbx vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "70",
+      "citation": "5% epoetin alfa Serious adverse events:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "18",
+      "citation": "9% epoetin alfa-epbx vs. 27% epoetin alfa 5 subjects tested positive for anti-recombinant human erythropoietin antibody (2 subjects tested positive at baseline). All subjects tested negative for neutralizing antibodies. Comparative clinical trial demonstrated equivalence in efficacy and similar safety of subcutaneously administered epoetin alfa-epbx compared to epoetin alfa in adults with anemia due to dialysis- dependent CKD. 69818 Na HY, et al. Kidney Res Clin Pract 2014; 33: 210-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "216",
+      "citation": "Open-label, prospective, randomized crossover trial comparing single biweekly high- dose epoetin alfa with darbepoetin alfa in adults with chronic kidney disease (CKD) not receiving dialysis Subjects randomized to subcutaneous high-dose epoetin alfa or darbepoetin alfa every 2 weeks for 6 weeks (n = 60); after a 6-week washout period, subjects switched to the alternate regimen for 6 weeks Hemoglobin concentration: Mean hemoglobin concentrations post- erythropoiesis-stimulating agent (ESA) therap",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "002 There was no statistically significant difference in the percent increase in mean hemoglobin concentrations post-ESA therapy between the treatment groups. Post-darbepoetin alfa vs. post-epoetin alfa: 12.7 +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "5% vs. 7.3 +/- 9.8%; p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "489 Adverse events: Adverse effects were similar in both treatment groups. There were no serious adverse effects leading to withdrawal from treatment.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "16",
+      "citation": "6% darbepoetin alfa vs. 20% epoetin alfa experienced at least 1 adverse effect Biweekly high-dose epoetin alfa may be equally effective as biweekly darbepoetin alfa therapy in maintaining target hemoglobin concentrations in adults with anemia due to non-dialysis-dependent CKD. 69819 Roger SD, et al. Nephrol Dial Transplant 2011; 26: 3980-3986. Randomized multinational trial comparing continuous erythropoietin receptor activator (C.E.R.A.) every 4 weeks with darbepoetin alfa once weekly or every ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "89",
+      "citation": "1 to 97.3; p less than",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "0001) Darbepoetin alfa: 93.5% (95% CI 88.4 to 96.8; p less than 0.0001) Hemoglobin change from baseline:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "62 g/dL C.E.R.A. vs. 1.66 g/dL darbepoetin alfa -0.036 g/dL between-group difference (p less than",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "0001) Percent of subjects above target range during the first 8 weeks:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "25",
+      "citation": "8% C.E.R.A. vs. 47.7% darbepoetin alfa; p less than",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "0001 Adverse Events:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "72",
+      "citation": "7% of C.E.R.A. vs. 79.4% of darbepoetin alfa This difference was not statistically significant. C.E.R.A. every 4 weeks successfully corrects anemia and maintains stable hemoglobin concentrations within the recommended target range in non-dialysis- dependent adults with CKD. C.E.R.A. every 4 weeks was non-inferior to darbepoetin alfa administered weekly to every 2 weeks, with similar hemoglobin concentration changes from baseline, in adults with anemia due to non-dialysis-dependent CKD. 69820 * T",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "68); 70 trials, n = 16,093]. Subjects in ESA treatment groups received 1 unit of blood less than the control group [mean difference -0.98 (95% CI -1.17 to -0.78); 19 trials, n = 4,715]. Hematologic response was observed more often in subjects receiving ESAs [RR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "93 (95% CI 3.1 to 3.71); 31 trials, n = 6,413]. Quality of life: Suggestive evidence that ESAs may improve quality of life Mortality: Strong evidence that ESAs increase mortality during active study period: Hazard ratio (HR) 1.17 (95% CI 1.06 to 1.29); 70 trials, n= 15,935 Some evidence that ESAs decrease overall survival: HR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "05 (95% CI 1 to 1.11); 78 trials, n = 19,003 Thromboembolic complications: Risk for thromboembolic complications was increased in subjects receiving ESAs ESAs decrease the need for red blood cell transfusion; however, they increase the risk of thromboembolic events and mortality. More data are needed on the effect of ESAs on quality of life or tumor progression. 69821 compared to controls [RR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "52 (95% CI 1.34 to 1.74); 57 trials, n = 15,498]. Tumor response: Insufficient evidence to support an effect of ESA on tumor response: Fixed-effect RR 1.02 (95% CI 0.98 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "06); 15 trials, n = 5,012 Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Darbepoetin Alfa Epoetin Alfa Methoxy polyethylene glycol-epoetin beta cough 12% 4 - 26% 6% edema",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "8% 1 - 3% 7% hypertension 31% 3 - 27.7% 13 - 19% rash 5% 2 - 19% Reported abdominal pain",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "2% 8% fever",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "1 - 42% 6% headache 5 - 18% 9 - 22% infection Reported 5 - 9% injection site reaction Reported 7 - 13% pruritus 12 - 21% Reported vomiting 12 - 28% 6 - 11% arthralgia 10 - 16.2% diarrhea 11% dizziness",
+      "reference_url": null
+    },
+    {
+      "ref_id": "9",
+      "citation": "5% dyspnea 17% myalgia 10% nausea 35 - 56% peripheral edema 17% pharyngitis 6 - 22% stomatitis 10% Antibody formation and red cell aplasia The presence of neutralizing antibodies (i.e., anti-erythropoietin antibodies) has been associated with the development of pure red cell aplasia (PRCA) or severe anemia (with or without other cytopenias) in individuals receiving recombinant erythropoietin products. PRCA cases have been reported predominantly in individuals with chronic kidney disease (CKD) re",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23683",
+      "citation": "Erslev AJ. Erythropoietin. Leukemia Res 1990;14:683-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30100",
+      "citation": "Epogen (epoetin alfa) package insert. Thousand Oaks, CA: Amgen Inc.; 2024 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31724",
+      "citation": "Aranesp (darbepoetin alfa) injection package insert. Thousand Oaks, CA: Amgen Inc.; 2024 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33716",
+      "citation": "Mircera (methoxy polyethylene glycol-epoetin beta) injection. St. Gallen, Switzerland: Vifor (International) Inc.; 2024 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45862",
+      "citation": "Procrit (epoetin alfa) package insert. Thousand Oaks, CA: Amgen, Inc.; 2024 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49713",
+      "citation": "Thalomid (thalidomide) package insert. Summit, NJ: Celgene Corporation; 2013 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "58806",
+      "citation": "Revlimid (lenalidomide) tablets package insert. Princeton, NJ: Bristol-Myers Squibb Company; 2023 March. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "63174",
+      "citation": "Retacrit (epoetin alfa-epbx) package insert. Lake Forest, IL: Hospira, Inc.; 2024 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "63433",
+      "citation": "Schmid H. Methoxy polyethylene glycol-epoetin beta for the treatment of anemia associated with chronic renal failure. Expert Rev Hematol 2016;9:5-20. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26573694)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26573694"
+    },
+    {
+      "ref_id": "66652",
+      "citation": "Kidney Disease: Improving Global Outcomes (KDIGO) Anemia Work Group. KDIGO Clinical Practice Guideline for Anemia in Chronic Kidney Disease. Kidney Int Suppl. 2012;2:279-335. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "66828",
+      "citation": "Tibi P, McClure RS, Huang J, et al. STS/SCA/AmSECT/SABM update to the clinical practice guidelines on patient blood management. Ann Thorac Surg 2021;S0003-4975(21)00556-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34217505)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34217505"
+    },
+    {
+      "ref_id": "69818",
+      "citation": "Fishbane S, Spinowitz BS, Wisemandle WA, et al. Randomized controlled trial of subcutaneous epoetin alfa-epbx versus epoetin alfa in end-stage kidney disease. Kidney Int Rep 2019;4:1235-1247. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31517143)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31517143"
+    },
+    {
+      "ref_id": "69819",
+      "citation": "Na HY, Lee YK, Shin SK, et al. A randomized crossover study of single biweekly administration of epoetin-alpha compared with darbepoetin-alpha in chronic kidney disease patients not receiving dialysis. Kidney Res Clin Pract 2014;33:210-216. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26885479)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26885479"
+    },
+    {
+      "ref_id": "69820",
+      "citation": "Roger SD, Locatelli F, Woitas RP, et al. C.E.R.A once every 4 weeks corrects anemia and maintains haemoglobin in patients with chronic kidney disease not on dialysis. Nephrol Dial Transplant 2011;26: 3980-3986. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20179322)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20179322"
+    },
+    {
+      "ref_id": "69821",
+      "citation": "Tonia T, Mettler A, Robert N, et al. Erythropoietin or darbepoetin for patients with cancer. Cochrane Database of Syst Rev 2012; Issue 12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23235597)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23235597"
+    },
+    {
+      "ref_id": "69822",
+      "citation": "Bohlius J, Bohklk K, Castelli R, et al. Management of cancer-associated anemia with erythropoiesis- stimulating agents: ASCO/ASH clinical practice guideline update. Blood Adv 2019;3:1197-1210. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30971397)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30971397"
+    },
+    {
+      "ref_id": "69823",
+      "citation": "Kidanewold A, Woldu B, Enawgaw B, et al. Role of erythropoiesis stimulating agents in the treatment of anemia: a literature review. Clin Lab 2021;67:883-892. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33865269)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33865269"
+    },
+    {
+      "ref_id": "69824",
+      "citation": "Metzenger N, Francis K, Voils S, et al. A comparative review of erythropoiesis stimulating agents. Journal of Pharmacy Practice 2008;21:424-430. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "69954",
+      "citation": "American Society of Anesthesiologists Task Force on Perioperative Blood Management. Practice guidelines for perioperative blood management: an updated report by the American Society of Anesthesiologists Task Force on Perioperative Blood Management. Anesthesiology. 2015;122:241-75. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25545654)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25545654"
+    }
+  ],
+  "interaction_count": 1,
+  "interaction_rules": [
+    {
+      "rule_id": "erythropoiesis_stimulating_agents__angiogenesis_inhibitors",
+      "class_id": "erythropoiesis_stimulating_agents",
+      "topic": "Angiogenesis inhibitors",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Monitor for signs and symptoms of thromboembolic events if concomitant use of an angiogenesis inhibitor (i.e., lenalidomide or thalidomide) and an erythropoiesis-stimulating agent (ESA) is required. Lenalidomide and thalidomide have been associated with venous thromboembolism and concomitant use with an ESA may increase the risk of thrombosis.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Angiogenesis inhibitors",
+      "class_rxclass_keywords": [
+        "erythropoiesis-stimulating agents"
+      ],
+      "class_ingredient_keywords": [
+        "esas",
+        "retacrit",
+        "prca",
+        "cabg",
+        "international",
+        "thalidomide",
+        "lenalidomide",
+        "kdigo"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Erythropoiesis-Stimulating Agents - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 1,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 9,
+    "safety_topics": 7,
+    "references": 47
+  }
+}

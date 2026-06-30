@@ -1,0 +1,752 @@
+{
+  "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+  "display_name": "Selective Serotonin Reuptake Inhibitors (SSRIs)",
+  "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "selective serotonin reuptake inhibitor"
+  ],
+  "class_ingredient_keywords": [
+    "pmdd",
+    "ptsd",
+    "dysthymia",
+    "brisdelle",
+    "dress",
+    "nsaids",
+    "ssris",
+    "pphn",
+    "paroxetine",
+    "citalopram",
+    "escitalopram",
+    "sertraline",
+    "fluoxetine",
+    "canmat",
+    "glad-pc",
+    "faers"
+  ],
+  "summary": "Selective serotonin reuptake inhibitors (SSRIs), as the class name indicates, act primarily by inhibiting the reuptake of serotonin by the serotonin transporter, thereby increasing the synaptic concentration of serotonin that remains available to bind to postsynaptic receptors. SSRIs are comparable to other antidepressants in efficacy, but are markedly safer and better tolerated than first-generation antidepressants (e.g., tricyclic antidepressants, monoamine oxidase inhibitors); consequently, they are preferred for the treatment of numerous psychiatric disorders, including major depression and anxiety disorders. SSRIs differ from each other with respect to their degree of selectivity for the serotonin transporter; however, this has not translated into clinical superiority of any SSRI. The",
+  "pharmacology": {
+    "excerpt": "SSRIs inhibit the reuptake of serotonin by serotonin transporters located on presynaptic neurons, resulting in increased synaptic availability of serotonin at postsynaptic receptors. Therefore, the therapeutic action is presumed to result from presynaptic and postsynaptic adaptive mechanisms secondary to reuptake inhibition, and it evolves over several weeks to months of treatment. The desensitization of 5-HT1A autoreceptors in the dorsal raphe nucleus is one potentially important mechanism. The drug agents in the SSRI class do differ in their degree of selectivity for binding to the serotonin transporter (escitalopram > citalopram > sertraline > fluvoxamine > paroxetine > fluoxetine) and their potency of serotonin reuptake inhibition (paroxetine > sertraline > escitalopram > fluoxetine > citalopram > fluvoxamine), but these factors have not been proven to lead to clinically relevant differences in efficacy. SSRIs do not have a significant affinity for histaminergic, alpha-1 adrenergic, postsynaptic dopamine, GABA, or glutamate receptors nor do they inhibit monoamine oxidase (MAO). The receptor binding activity of SSRIs results in a more favorable safety and adverse event profile compared with first-generation antidepressants such as tricyclics and monoamine oxidase inhibitors. Paroxetine is the only SSRI with clinically relevant anticholinergic effects. These effects may be additive with other anticholinergic medications in any patient, but geriatric adults may be more susce"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "social phobia (social anxiety disorder)",
+        "status_hint": "off_label_recommended",
+        "source_line": "social phobia (social anxiety disorder)",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "premenstrual dysphoric disorder (PMDD)",
+        "status_hint": "off_label_recommended",
+        "source_line": "premenstrual dysphoric disorder (PMDD)",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "premature ejaculation",
+        "status_hint": "off_label_recommended",
+        "source_line": "premature ejaculation",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "posttraumatic stress disorder (PTSD)",
+        "status_hint": "off_label_recommended",
+        "source_line": "posttraumatic stress disorder (PTSD)",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "panic disorder",
+        "status_hint": "off_label_recommended",
+        "source_line": "panic disorder",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "obsessive- compulsive disorder (OCD)",
+        "status_hint": "off_label_recommended",
+        "source_line": "obsessive- compulsive disorder (OCD)",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "hot flashes",
+        "status_hint": "off_label_recommended",
+        "source_line": "hot flashes",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "generalized anxiety disorder",
+        "status_hint": "off_label_recommended",
+        "source_line": "generalized anxiety disorder",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "depression",
+        "status_hint": "off_label_recommended",
+        "source_line": "depression",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "approved for the treatment of depression in children and adolescents 8 years and older. interactions, prior history of response, and efficacy for the selected indication.",
+    "table_excerpt": "Therapeutic Use Table Indications Citalopram Hydrobromide Escitalopram Fluoxetine Hydrochloride Fluvoxamine Maleate Paroxetine Hydrochloride Paroxetine Mesylate Sertra Hydro 28260 46229 62732 45642 46229 61269 62732 50533 50589 50591 50542 64280 63923 Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes social phobia (social anxiety disorder) Yes ✝ Yes ✝ Yes ✝ Yes ✝ Yes Yes Yes premenstrual dysphoric disorder (PMDD) Yes ✝ Yes Yes Yes Yes premature ejaculation Yes ✝ Yes ✝ Yes ✝ Yes ✝ posttraumatic stress disorder (PTSD) Yes ✝ Yes ✝ Yes ✝ Yes Yes Yes panic disorder Yes ✝ Yes ✝ Yes Yes ✝ Yes Yes Yes obsessive- compulsive disorder (OCD) Yes ✝ Yes Yes Yes Yes Yes hot flashes Yes ✝ Yes ✝ Yes Yes Yes ✝ generalized anxiety disorder Yes Yes ✝ Yes ✝ Yes Yes Yes ✝ depression Yes Yes Yes Yes ✝ Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Major depressive disorder Given the absence of consistent or compelling drug class-based differences in efficacy or tolerability in the treatment of depression, the SSRIs are not preferentially recommended over SNRIs. The choice of an SSRI is based on several factors including tolerability, drug interactions, prior history of response, and efficacy for the selected indication. Although no SSRI has an FDA-approved indication for the treatment of persistent depressive disorder (dysthymia), a meta-analysis of 9 randomized placebo-controlled trials (n = 1,454) of an antidepressant in the treatment of dysthymia showed that antidepressants, including SSRIs, are highly effective for this condition. Some SSRIs have been approved for major depression in pediatric patients; guidelines from the American Academy of Child and Adolescent Psychiatry recommend their use when nonpharmacologic treatment is insufficient or illness severity is high. Fluoxetine is approved for the treatment of depression in children and adolescents 8 years and older. Escitalopram is approved for the treatment of depression in pediatric patients 12 years and older. Paroxetine is not FDA-approved for the treatment of major depression in children and adolescents. Three well-controlled trials have shown that paroxetine is no more effective than placebo for the treatment of depression in pediatric patients. Dose Comparisons of SSRIs in the Treatment of Depression Daily dose Citalopram 20-40 mg/day Escitalopram 10-20 mg/day Fluoxetine 20-80 mg/day Fluvoxamine 50-300 mg/day"
+  },
+  "comparative_efficacy": {
+    "excerpt": "A meta-analysis of all head-to-head clinical trials of SSRIs showed very few significant differences between agents in treatment response (50% or greater reduction in symptoms as measured by a change from baseline in score on a validated instrument); however, greater efficacy was demonstrated by escitalopram and sertraline compared with fluoxetine or paroxetine. In this same meta-analysis, escitalopram and sertraline also had the best overall acceptability profile (measured by all-cause discontinuation rates). a b c 50542 50550 59024 67322 44059 43999 28343 55186 50533 50533"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Report",
+        "summary": "diarrhea 8% 8% 8 - 18% 11 - 18% 6 - 18% 6 - 18% 20% dizziness >2% 5% 9% 11 - 15% 6 - 14% 6 - 14% 12% drowsiness 18% 6 - 13% 5 - 17% 22 - 27% 9 - 24% 9 - 24% 11% dyspepsia 5% 3% 6 - 10% 8 - 10% 2 - 5% 2 - 5% 8% ejaculation dysfunction 6.1% 12% 2 - 7% 8 - 11% 13 - 28% 13 - 28% 3 - 8% hyperhidrosis 11% 4 - 5% 2 - 8% 6 - 7% 6 - 11% 6 - 11% 7% insomnia 15% 9 - 12% 10 - 33% 21 - 35% 8 - 24% 8 - 24% 20% libido decrease 1.3 - 3.8% 3 - 6% 1 - 11% 4 - 6% 3 - 12% 3 - 12% 4 - 7% nausea 21% 15 - 18% 12 - 29% 34 - 40% 4.3 - 26% 4.3 - 26% 26% tremor 8%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "3 - 13% 5 - 8% 4 - 11% 4 - 11% 9% xerostomia 20% 6 - 9% 4 - 12% 10 - 14% 3 - 18% 3 - 18% 14% yawning 2% 2% 1 - 11% 2 - 5% 4 - 5% 4 - 5% <2% asthenia"
+      },
+      {
+        "topic": "Reported",
+        "summary": "7 - 21% 14 - 26% 12 - 22% 12 - 22% constipation 3 - 5% 5% 4 - 10% 5 - 16% 5 - 16% 6% fatigue 5% 5 - 8%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<4.9% <4.9% 12% headache 24% 21% 22 - 35% 6.3 - 27% 6.3 - 27%"
+      },
+      {
+        "topic": "Report",
+        "summary": "impotence (erectile dysfunction) 2% 1 - 7% 2% 4 - 10% 4 - 10% 4% anorexia 4% 4 - 17% 6 - 14% 1 - 9% 1 - 9% pharyngitis 3 - 10% 6% 1 - 4% 1 - 4%"
+      },
+      {
+        "topic": "Gastrointestinal effects are the most common adverse events in patients receiving SSRI",
+        "summary": "treatment. Nausea is the most common ADR with any SSRI during the first 2 weeks of therapy. It is most often transient and of mild to moderate intensity. Diarrhea, dry mouth, constipation, and vomiting are other common gastrointestinal ADRs. Pooled data from 15 studies comparing the risk of gastrointestinal effects of SSRIs indicated that sertraline had a higher incidence of diarrhea than citalopram, fluoxetine, fluvoxamine, or paroxetine. Administration with food may offset some adverse GI effects, such as nausea."
+      },
+      {
+        "topic": "Sexual dysfunction",
+        "summary": "Sexual dysfunction is commonly reported with the use of serotonergic agents such as SSRIs and may result in treatment discontinuation in some patients. In men, these symptoms may include ejaculatory failure or delay, decreased libido, and/or erectile dysfunction. Women may experience decreased libido and delayed or absent orgasm. Clinicians should discuss sexual function with patients prior to initiating treatment and throughout treatment to identify any changes in sexual function and determine if they are medication-related or attributed to the underlying psychiatric disorder. Patients should..."
+      },
+      {
+        "topic": "Bleeding",
+        "summary": "Monitor patients taking an SSRI for signs and symptoms of bleeding. Platelet aggregation may be impaired by SSRIs due to platelet serotonin depletion, possibly increasing the risk of a bleeding complication (e.g., gastrointestinal bleeding, ecchymoses, epistaxis, hematomas, petechiae, hemorrhage). In published observational studies, pregnant patients taking SSRIs, particularly in the month prior to obstetric delivery, were at an increased risk of postpartum hemorrhage."
+      },
+      {
+        "topic": "Concurrent use of aspirin, NSAIDs, anticoagulant therapy, thrombolytic therapy, or other",
+        "summary": "medications that enhance bleeding potential may increase the risk of these bleeding complications. Patients should be instructed to promptly report any bleeding events to their health care provider."
+      },
+      {
+        "topic": "Dermatologic and hypersensitivity reactions",
+        "summary": "Severe dermatologic and hypersensitivity reactions, including anaphylactoid reactions, urticaria, Stevens-Johnson syndrome, toxic epidermal necrolysis, erythema multiforme, and Drug Reaction with Eosinophilia and Systemic Symptoms (DRESS), have been reported rarely. Manifestations of"
+      },
+      {
+        "topic": "DRESS typically include pyrexia, rash, facial swelling, and/or lymph node involvement in",
+        "summary": "conjunction with other organ system abnormalities including hepatitis, nephritis, hematologic abnormalities, myocarditis, or myositis. Early manifestations of DRESS such as pyrexia and lymph node involvement may be present without evidence of a rash."
+      },
+      {
+        "topic": "Hyponatremia",
+        "summary": "SSRIs may cause hyponatremia as a result of the syndrome of inappropriate antidiuretic hormone secretion; serum sodium levels less than 110 mmol/L have been reported. Elderly patients, those receiving diuretics or prone to becoming dehydrated, and those who are otherwise volume-depleted (e.g., hypovolemia) appear to be at greatest risk. The syndrome is reversible upon discontinuation of the causative SSRI."
+      },
+      {
+        "topic": "Bone fractures",
+        "summary": "SSRIs appear to interfere with bone formation and have been associated with an increased incidence of osteoporotic fractures, although a causal relationship has not been proven."
+      },
+      {
+        "topic": "QT interval prolongation",
+        "summary": "SSRIs, with the exception of paroxetine, have been associated with a modest but statistically significant increase in the QTc interval. The product labels of SSRIs have varying recommendations regarding use in patients with long QT syndrome, risk factors for QT prolongation, and coadministration with other drugs that cause QT prolongation. The product label for citalopram contains the strongest warnings due to cases of torsade de pointes (TdP), ventricular tachycardia, and sudden death occurring with the drug. In addition, the initially approved maximum recommended dose of citalopram was reduc..."
+      },
+      {
+        "topic": "After birth, symptoms consistent with a discontinuation syndrome (i.e., poor feeding,",
+        "summary": "hypoglycemia, hypothermia, lethargy or irritability, vomiting, etc.) have been reported in infants exposed to SSRIs in utero, particularly during the third trimester. When treating a pregnant woman with an SSRI during the third trimester, the physician should carefully consider the potential risks and benefits of treatment. If clinically feasible, and taking the drug half-life into consideration, tapering of the serotonergic agent prior to delivery may be considered as an alternative."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Citalopram Hydrobromide Escitalopram Fluoxetine Hydrochloride Fluvoxamine Maleate Paroxetine Hydrochloride Paroxetine Mesylate Sertra Hydro anxiety 4% Reported 6 - 15% 5 - 8% 2 - 5% 2 - 5% Report diarrhea 8% 8% 8 - 18% 11 - 18% 6 - 18% 6 - 18% 20% dizziness >2% 5% 9% 11 - 15% 6 - 14% 6 - 14% 12% drowsiness 18% 6 - 13% 5 - 17% 22 - 27% 9 - 24% 9 - 24% 11% dyspepsia 5% 3% 6 - 10% 8 - 10% 2 - 5% 2 - 5% 8% ejaculation dysfunction 6.1% 12% 2 - 7% 8 - 11% 13 - 28% 13 - 28% 3 - 8% hyperhidrosis 11% 4 - 5% 2 - 8% 6 - 7% 6 - 11% 6 - 11% 7% insomnia 15% 9 - 12% 10 - 33% 21 - 35% 8 - 24% 8 - 24% 20% libido decrease 1.3 - 3.8% 3 - 6% 1 - 11% 4 - 6% 3 - 12% 3 - 12% 4 - 7% nausea 21% 15 - 18% 12 - 29% 34 - 40% 4.3 - 26% 4.3 - 26% 26% tremor 8% Reported 3 - 13% 5 - 8% 4 - 11% 4 - 11% 9% xerostomia 20% 6 - 9% 4 - 12% 10 - 14% 3 - 18% 3 - 18% 14% yawning 2% 2% 1 - 11% 2 - 5% 4 - 5% 4 - 5% <2% asthenia Reported Reported 7 - 21% 14 - 26% 12 - 22% 12 - 22% constipation 3 - 5% 5% 4 - 10% 5 - 16% 5 - 16% 6% fatigue 5% 5 - 8% Reported <4.9% <4.9% 12% headache 24% 21% 22 - 35% 6.3 - 27% 6.3 - 27% Report impotence (erectile dysfunction) 2% 1 - 7% 2% 4 - 10% 4 - 10% 4% anorexia 4% 4 - 17% 6 - 14% 1 - 9% 1 - 9% pharyngitis 3 - 10% 6% 1 - 4% 1 - 4% Gastrointestinal adverse reactions Gastrointestinal effects are the most common adverse events in patients receiving SSRI treatment. Nausea is the most common ADR with any SSRI during the first 2 weeks of therapy. It is most often transient and of mild to moderate intensity. Diarrhea, dry mouth, constipation, and vomiting are other common gastrointestinal ADRs. Pooled data from 15 studies comparing the risk of gastrointestinal effects of SSRIs indicated that sertraline had a higher incidence of diarrhea than citalopram, fluoxetine, fluvoxamine, or paroxetine. Administration with food may offset some adverse GI effects, such as nausea. Sexual dysfunction Sexual dysfunction is com"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Increased risk of suicide",
+        "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality ...",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): Increased risk of suicide. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "QT interval prolongation",
+        "summary": "SSRIs, with the exception of paroxetine, have been associated with a modest but statistically significant increase in the QTc interval. The product labels of these SSRIs have varying recommendations regarding use in patients with long QT syndrome, risk factors for QT prolongation, and coadministration with other drugs that cause QT prolongation. The product label for citalopram contains the strongest warnings due to cases of torsade de pointes (TdP), ventricular tachycardia, and sudden death occurring with the drug. However, if citalopram therapy is considered essential in patients with risk f...",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): QT interval prolongation. Concurrent use with ssri may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Bipolar disorder",
+        "summary": "The use of antidepressants has been associated with the precipitation of mania or hypomania in susceptible individuals. If a patient develops manic symptoms, the antidepressant should be withheld, and appropriate therapy initiated to treat the manic symptoms. Depression may also be the presenting symptom of a mixed/manic episode of bipolar disorder. Patients should be adequately screened for bipolar disorder prior to initiating an antidepressant. Such screening should include a detailed psychiatric history, including a family history of suicide, bipolar disorder, and depression.",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): Bipolar disorder. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "Treatment with all selective serotonin reuptake inhibitors (SSRIs) during pregnancy should be individualized. The American Psychiatric Association guidelines state that treatment of depression during early pregnancy requires careful risk-benefit assessment, in collaboration with the patient and potentially a neonatal specialist. Paroxetine has a probable association with congenital cardiac defects and is best avoided during pregnancy. Available data from published epidemiologic studies and postmarketing reports have not established an increased risk of major birth defects or miscarriage from t...",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): Pregnancy. Concurrent use with ssri may increase the risk of serotonin-related toxicity. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Breast-feeding",
+        "summary": "Small concentrations of SSRIs have been measured in breast milk; there are no data on the effects of SSRIs on milk production. Benefits of breast-feeding need to be weighed against potential risk of infant drug exposure. There are reports of agitation, irritability, poor feeding, and poor weight gain in infants exposed to fluoxetine through breast milk; this agent has a longer half-life than the other SSRIs and a breastfed child should be monitored for these potential side effects. A pooled analysis found that maternal use of sertraline and paroxetine usually produced undetectable or low drug ...",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): Breast-feeding. Concurrent use with ssri may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Abrupt discontinuation",
+        "summary": "A discontinuation syndrome is possible when any SSRI is abruptly discontinued. The most commonly reported discontinuation symptoms include fatigue, abdominal pain, nausea, dizziness/light-headedness, tremor, chill, diaphoresis, and incoordination. Other reported symptoms include impaired memory, insomnia, shock sensations, ringing in the ears, dysphoric mood, irritability, anxiety, confusion, lethargy, emotional lability, hypomania, headaches, and agitation or aggression. In general, these symptoms are more frequent with SSRIs having a shorter half-life (e.g., paroxetine) than a long half-life...",
+        "paraphrased_summary": "Selective Serotonin Reuptake Inhibitors (SSRIs): Abrupt discontinuation. Concurrent use with ssri may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Citalopram Hydrobromide Escitalopram Fluoxetine Hydrochloride Fluvoxamine Maleate Paroxetine Hydrochloride Paroxetine Mesylate Sertraline Hydrochl MedGuide Yes Yes Yes Yes Yes Yes Yes REMS suicidal ideation BBW BBW BBW BBW BBW BBW BBW pregnancy X X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Increased risk of suicide The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality are warranted in all patients initiating treatment with an SSRI. QT interval prolongation SSRIs, with the exception of paroxetine, have been associated with a modest but statistically significant increase in the QTc interval. The product labels of these SSRIs have varying recommendations regarding use in patients with long QT syndrome, risk factors for QT prolongation, and coadministration with other drugs that cause QT prolongation. The product label for citalopram contains the strongest warnings due to cases of torsade de pointes (TdP), ventricular tachycardia, and sudden death occurring with the drug. However, if citalopram 50534 62891 67322 70368 therapy is considered essential in patients with risk factors for QT prolongation, baseline and periodic ECG monitoring is recommended. The manufacturer of fluoxetine recommends caution in patients with risk factors for QT interval prolongation due to reports of QT interval prolongati"
+  },
+  "references": [
+    {
+      "ref_id": "6",
+      "citation": "1% 12% 2 - 7% 8 - 11% 13 - 28% 13 - 28% 3 - 8% hyperhidrosis 11% 4 - 5% 2 - 8% 6 - 7% 6 - 11% 6 - 11% 7% insomnia 15% 9 - 12% 10 - 33% 21 - 35% 8 - 24% 8 - 24% 20% libido decrease",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "3 - 3.8% 3 - 6% 1 - 11% 4 - 6% 3 - 12% 3 - 12% 4 - 7% nausea 21% 15 - 18% 12 - 29% 34 - 40%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "3 - 26%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "3 - 26% 26% tremor 8% Reported 3 - 13% 5 - 8% 4 - 11% 4 - 11% 9% xerostomia 20% 6 - 9% 4 - 12% 10 - 14% 3 - 18% 3 - 18% 14% yawning 2% 2% 1 - 11% 2 - 5% 4 - 5% 4 - 5% <2% asthenia Reported Reported 7 - 21% 14 - 26% 12 - 22% 12 - 22% constipation 3 - 5% 5% 4 - 10% 5 - 16% 5 - 16% 6% fatigue 5% 5 - 8% Reported <4.9% <4.9% 12% headache 24% 21% 22 - 35%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "3 - 27%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "3 - 27% Report impotence (erectile dysfunction) 2% 1 - 7% 2% 4 - 10% 4 - 10% 4% anorexia 4% 4 - 17% 6 - 14% 1 - 9% 1 - 9% pharyngitis 3 - 10% 6% 1 - 4% 1 - 4% Gastrointestinal adverse reactions Gastrointestinal effects are the most common adverse events in patients receiving SSRI treatment. Nausea is the most common ADR with any SSRI during the first 2 weeks of therapy. It is most often transient and of mild to moderate intensity. Diarrhea, dry mouth, constipation, and vomiting are other common ",
+      "reference_url": "https://womensmentalhealth.org/research/pregnancyregistry/antidepressants/"
+    },
+    {
+      "ref_id": "25007",
+      "citation": "Kulin NA, Pastuszak A, Sage SR, et al. Pregnancy outcome following maternal use of the new selective serotonin reuptake inhibitors. JAMA 1998;279:609-10. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9486756)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9486756"
+    },
+    {
+      "ref_id": "28260",
+      "citation": "Paxil (paroxetine) tablet and oral suspension package insert. Weston, FL: Apotex Corp.; 2024 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28269",
+      "citation": "Celexa (citalopram) tablets package insert. North Chicago, IL: AbbVie Inc.; 2023 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0) 25007 28260 46229 32025 47179 47180 47181 49961 50598 62732 45642 46229 61269 62732 42869 64743",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28270",
+      "citation": "Lexapro (escitalopram) oral tablet and solution package insert. North Chicago, IL: Abbvie, Inc.; 2023 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28343",
+      "citation": "Zoloft (sertraline) package insert. Morgantown, WV: Viatris Specialty LLC; 2023 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32025",
+      "citation": "Chambers CD, Hernandez-Diaz S, Van Marter LJ, et al. Selective serotonin-reuptake inhibitors and risk of persistent pulmonary hypertension of the newborn. N Engl J Med 2006;354:579-87. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16467545)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16467545"
+    },
+    {
+      "ref_id": "32127",
+      "citation": "Prozac (fluoxetine) capsules package insert. Indianapolis, IN: Eli Lilly and Company; 2023 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "42688",
+      "citation": "Verdel BM, Souverein PC, Egberts TC, et al. Use of antidepressant drugs and risk of osteoporotic and non-osteoporotic fractures. Bone. 2010;47(5):604-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20601295)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20601295"
+    },
+    {
+      "ref_id": "42869",
+      "citation": "Howland RH. Potential adverse effects of discontinuing psychotropic drugs. J Psychosoc Nurs Ment Health Serv 2010;48:11-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20795589)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20795589"
+    },
+    {
+      "ref_id": "43998",
+      "citation": "Pexeva (paroxetine mesylate) package insert. Roswell, GA: Sebela Pharmaceuticals, Inc. 2023 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "43999",
+      "citation": "Paxil CR (paroxetine) tablets package insert. Weston, FL: Apotex Corp.; 2024 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44058",
+      "citation": "Prozac Weekly (fluoxetine hydrochloride delayed-release capsules) package insert. Indianapolis, IN: Lilly USA, LLC; 2017 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44059",
+      "citation": "Fluoxetine hydrochloride tablets for PMDD package insert (generic to Sarafem). Basking Ridge, NJ: TORRENT PHARMA INC; 2023 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45642",
+      "citation": "Weissman AM, Levy BT, Hartz AJ, et al. Pooled analysis of antidepressant levels in lactating mothers, breast milk, and nursing infants. Am J Psychiatry 2004;161:1066-78. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15169695)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15169695"
+    },
+    {
+      "ref_id": "46229",
+      "citation": "ACOG Committee on Practice Bulletins--Obstetrics. ACOG Practice Bulletin: Clinical management guidelines No. 92. Use of psychiatric medications during pregnancy and lactation. Obstet Gynecol. 2008;111:1001-1020. (replaces practice bulletin number 87, November 2007) ACOG Reaffirmed this guideline in August 2022. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18378767)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18378767"
+    },
+    {
+      "ref_id": "47179",
+      "citation": "Wichman CL, Morre KM, Lang TR, et al. Congenital heart disease associated with selective serotonin reuptake inhibitor use during pregnancy. Mayo Clin Proc 2009;84:23-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19121250)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19121250"
+    },
+    {
+      "ref_id": "47180",
+      "citation": "Andrade SE, McPhillips H, Loren D, et al. Antidepressant medication use and risk of persistent pulmonary hypertension of the newborn. Pharmacoepidemiol Drug Safety 2009;18:246-52. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19148882)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19148882"
+    },
+    {
+      "ref_id": "47181",
+      "citation": "Wilson KL, Zelig CM, Harvey JP, et al. Persistent pulmonary hypertension of the newborn is associated with mode of delivery and not with maternal use of selective serotonin reuptake inhibitors. Am J Perinatol 2011;28:19-24. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20607643)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20607643"
+    },
+    {
+      "ref_id": "47184",
+      "citation": "Fluvoxamine tablets package insert. Baudette, MN: ANI Pharmaceuticals, Inc.; 2023 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49961",
+      "citation": "Practice Guideline for the treatment of patients with major depressive disorder, 3rd Edition. American Psychiatric Association Press. November 2010. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50507",
+      "citation": "Luvox CR (fluvoxamine maleate extended-release capsules) package insert. Palo Alto, CA: Jazz Pharmaceuticals, Inc.; 2017 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50533",
+      "citation": "Cipriani A, Furukawa TA, Salanti G, et al. Comparative efficacy and acceptability of 12 new-generation antidepressants: a multiple-treatments meta-analysis. Lancet 2009;373(9665):746-758. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19185342)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19185342"
+    },
+    {
+      "ref_id": "50534",
+      "citation": "Gartlehner G, Hansen RA, Morgan LC, Thaler K, Lux LJ, Van NM, Mager U, Gaynes BN, Thieda P, Strobelberger M, Lloyd S, Reichenpfader U, Lohr KN. Second-generation antidepressants in the pharmacologic treatment of adult depression: an update of the 2007 Comparative Effectiveness Review. Rockville, MD: Agency for Healthcare Research and Quality (US); December, 2011. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50542",
+      "citation": "Koen N, Stein DJ. Pharmacotherapy of anxiety disorders: a critical review. Dialogues Clin Neurosci 2011;13:423-437. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22275848)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22275848"
+    },
+    {
+      "ref_id": "50547",
+      "citation": "Warner CH, Bobo W, Warner C, Reid S, Rachal J. Antidepressant discontinuation syndrome. Am Fam Physician 2006;74:449-456. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16913164)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16913164"
+    },
+    {
+      "ref_id": "50550",
+      "citation": "Reinhold JA, Mandos LA, Rickels K, et al. Pharmacological treatment of generalized anxiety disorder. Expert Opin Pharmacother 2011;12:2457-67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21950420)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21950420"
+    },
+    {
+      "ref_id": "50589",
+      "citation": "Baldessarini RJ. Drugs in the Treatment of Psychiatric Disorders: Depression and Anxiety Disorders. In: Hardman JG and Limbird LE, ed. The Pharmacological Basis of Therapeutics 10th International ed. McGraw Hill; 2001:447-484. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50591",
+      "citation": "Celada P, Puig M, Amargos-Bosch M, et al. The therapeutic role of 5-HT1A and 5-HT2A receptors in depression. J Psychiatry Neurosci 2004;29(4):252-265. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15309042)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15309042"
+    },
+    {
+      "ref_id": "50594",
+      "citation": "Levkovitz Y, Tedeschini E, Papakostas GI. Efficacy of antidepressants for dysthymia: a meta-analysis of placebo-controlled randomized trials. J Clin Psychiatry 2011;72(4):509-514. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21527126)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21527126"
+    },
+    {
+      "ref_id": "50595",
+      "citation": "Spina E, Trifiro G, Caraci F. Clinically significant drug interactions with newer antidepressants. CNS Drugs 2012;26(1):39-67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22171584)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22171584"
+    },
+    {
+      "ref_id": "50598",
+      "citation": "Pedersen LH, Henriksen TB, Vestergaard M, et al. Selective serotonin reuptake inhibitors in pregnancy and congenital malformations: population based cohort study. BMJ 2009;339:b3569. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19776103)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19776103"
+    },
+    {
+      "ref_id": "55186",
+      "citation": "Brisdelle (paroxetine) capsules package insert. Georgetown, Grand Cayman: Legacy Pharma Inc.; 2025 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "58403",
+      "citation": "Gelenberg AJ, Freeman MP, Mardowitz JC, Rosenbaum JF, Thase ME, Trivedi MH, Van Rhoads RS. Practice guideline for the treatment of patients with major depressive disorder, 3rd ed. Arlington, VA: American Psychiatry Association; 2010 Oct: 1-152. Available at: http://psychiatryonline.org.proxy.library.upenn.edu/content.aspx?bookid=28§ionid=1667485. Accessed: Aug 8, 2014. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "58404",
+      "citation": "Lam RW, Kennedy SH, Grigoriadis S, McIntyre RS, Milev R, Ramasubbu R, Parikh SV, Patten SB, Ravindran AV. Canadian Network for Mood and Anxiety Treatments (CANMAT) clinical guidelines for the management of major depressive disorder in adults. III. Pharmacotherapy. J Affect Dis 2009;117:S26-S43. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19674794)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19674794"
+    },
+    {
+      "ref_id": "59024",
+      "citation": "Guideline Development Panel for the Treatment of PTSD in Adults, American Psychological Association. Clinical practice guideline for the treatment of posttraumatic stress disorder (PTSD) in adults. Adopted by the APA in 2017. Am Psychol. 2019;74:596-607. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "59321",
+      "citation": "CredibleMeds. QT drug lists. Available on the World Wide Web at http://www.crediblemeds.org. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61269",
+      "citation": "Fortinguerra F, Clavenna A, Bonati M. Psychotropic drug use during breastfeeding: a review of the evidence. Pediatrics 2009;124:547-56. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19736267)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19736267"
+    },
+    {
+      "ref_id": "62732",
+      "citation": "Payne JL. Psychopharmacology in Pregnancy and Breastfeeding. Med Clin North Am. 2019;10:629-650. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31078197)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31078197"
+    },
+    {
+      "ref_id": "62891",
+      "citation": "Cheung AH, Zuckerbrot RA, Jensen PS, et al. Guidelines for adolescent depression in primary care (GLAD-PC): Part II. Treatment and ongoing management. Pediatrics 2018;141:e20174082. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29483201)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29483201"
+    },
+    {
+      "ref_id": "62974",
+      "citation": "Food and Drug Administration Adverse Event Reporting System. Potential signals of serious risks/new safety information identified from the FDA adverse event reporting system (FAERS): July - September",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2017",
+      "citation": "Available on the worldwide web at https://www-fda- gov.proxy.library.upenn.edu/Drugs/GuidanceComplianceRegulatoryInformation/Surveillance/AdverseD rugEffects/ucm592379.htm View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-"
+    },
+    {
+      "ref_id": "63923",
+      "citation": "2023 American Geriatrics Society Beers Criteria Update Expert Panel. American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc. 2023;71:2052-2081 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37139824)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37139824"
+    },
+    {
+      "ref_id": "64280",
+      "citation": "Nevels RM, Gontkovsky ST, Williams BE. Paroxetine-The Antidepressant from Hell? Probably Not, But Caution Required. Psychopharmacol Bull. 2016;46:77-104. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27738376)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27738376"
+    },
+    {
+      "ref_id": "64391",
+      "citation": "Beach SR, Kostis WJ, Celano CM, et al. Meta-analysis of selective serotonin reuptake inhibitor- associated QTc prolongation. J Clin Psychiatry 2014;75:e441-e449. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24922496)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24922496"
+    },
+    {
+      "ref_id": "64392",
+      "citation": "Glassman AH, O'Connor CM, Califf RM, et al. Sertraline treatment of major depression in patients with acute MI or unstable angina. JAMA 2002;288:701-709. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12169073)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12169073"
+    },
+    {
+      "ref_id": "64396",
+      "citation": "Beach SR, Celano CM, Sugrue AM, et al. QT prolongation, torsades de pointes, and psychotropic medications: a 5-year update. Psychosomatics 2018;59:105-122. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29275963)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29275963"
+    },
+    {
+      "ref_id": "64743",
+      "citation": "Wilson E, Lader M. A review of the management of antidepressant discontinuation symptoms. Ther Adv Psychopharmacol 2015;5:357-68. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26834969)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26834969"
+    },
+    {
+      "ref_id": "67322",
+      "citation": "Walter HJ, Bukstein OG, Abright AR, et al. Clinical practice guideline for the assessment and treatment of children and adolescents with anxiety disorders. J Am Acad Child Adolesc Psychiatry 2020;59:1107-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1124",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32439401)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32439401"
+    },
+    {
+      "ref_id": "70368",
+      "citation": "Walter HJ, Abright AR, Bukstein OG, et al. Clinical practice guidelines for the assessment and treatment of children and adolescents with major and persistent depressive disorders. J Am Acad Child Adolesc Psychiatry 2023;62(5):479-502. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36273673)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36273673"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "selective_serotonin_reuptake_inhibitors_ssris__mao_inhibitors",
+      "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+      "topic": "MAO inhibitors",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Combined serotonergic activity may precipitate serotonin syndrome.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "MAO inhibitors",
+      "class_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ],
+      "class_ingredient_keywords": [
+        "pmdd",
+        "ptsd",
+        "dysthymia",
+        "brisdelle",
+        "dress",
+        "nsaids",
+        "ssris",
+        "pphn",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "sertraline",
+        "fluoxetine",
+        "canmat",
+        "glad-pc"
+      ],
+      "partner_ingredient_keywords": [
+        "linezolid",
+        "methylene blue"
+      ],
+      "partner_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor",
+        "monoamine oxidase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "selective_serotonin_reuptake_inhibitors_ssris__ssris_snris_and_other_serotonergic_drugs",
+      "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+      "topic": "SSRIs, SNRIs, and other serotonergic drugs",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined serotonergic activity may precipitate serotonin syndrome.",
+      "management": "Any use of an SSRI with other serotonergic agents increases the likelihood of serotonergic adverse effects and should be monitored closely.",
+      "mechanism": "SSRIs, SNRIs, and other serotonergic drugs",
+      "class_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ],
+      "class_ingredient_keywords": [
+        "pmdd",
+        "ptsd",
+        "dysthymia",
+        "brisdelle",
+        "dress",
+        "nsaids",
+        "ssris",
+        "pphn",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "sertraline",
+        "fluoxetine",
+        "canmat",
+        "glad-pc"
+      ],
+      "partner_ingredient_keywords": [
+        "lithium"
+      ],
+      "partner_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor",
+        "lithium"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "selective_serotonin_reuptake_inhibitors_ssris__antithrombotic_drugs",
+      "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+      "topic": "Antithrombotic drugs",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Anticoagulants, antiplatelet drugs, nonsteroidal anti-inflammatory drugs (NSAIDs), and aspirin should be administered with caution to any patient taking an SSRI, especially in the elderly. Platelet aggregation may be impaired by SSRIs due to platelet serotonin depletion, possibly increasing the risk of a bleeding complication. Patients should be instructed to monitor for signs and symptoms of bleeding while taking an SSRI with an anticoagulant medication and to promptly report any bleeding event...",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Antithrombotic drugs",
+      "class_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ],
+      "class_ingredient_keywords": [
+        "pmdd",
+        "ptsd",
+        "dysthymia",
+        "brisdelle",
+        "dress",
+        "nsaids",
+        "ssris",
+        "pphn",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "sertraline",
+        "fluoxetine",
+        "canmat",
+        "glad-pc"
+      ],
+      "partner_ingredient_keywords": [
+        "aspirin"
+      ],
+      "partner_rxclass_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid",
+        "cyclooxygenase inhibitor",
+        "anticoagulant",
+        "vitamin k antagonist",
+        "antiplatelet",
+        "platelet aggregation inhibitor",
+        "selective serotonin reuptake inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "selective_serotonin_reuptake_inhibitors_ssris__drugs_that_prolong_the_qt_interval",
+      "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+      "topic": "Drugs that prolong the QT interval",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Combined use may prolong the QT interval and increase arrhythmia risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Drugs that prolong the QT interval",
+      "class_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ],
+      "class_ingredient_keywords": [
+        "pmdd",
+        "ptsd",
+        "dysthymia",
+        "brisdelle",
+        "dress",
+        "nsaids",
+        "ssris",
+        "pphn",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "sertraline",
+        "fluoxetine",
+        "canmat",
+        "glad-pc"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 9,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 15,
+    "safety_topics": 6,
+    "references": 56
+  }
+}

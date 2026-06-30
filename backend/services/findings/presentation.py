@@ -79,6 +79,8 @@ def severity_tier(finding: Finding) -> str:
         return "HIGH"
     if finding.severity == "moderate" or finding.priority() == "moderate":
         return "MEDIUM"
+    if finding.severity == "low" and finding.category in {"guideline_gap", "guideline_optimization"}:
+        return "INFORMATIONAL"
     return "LOW"
 
 

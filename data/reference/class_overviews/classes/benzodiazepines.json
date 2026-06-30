@@ -1,0 +1,1124 @@
+{
+  "class_id": "benzodiazepines",
+  "display_name": "Benzodiazepines",
+  "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "benzodiazepine"
+  ],
+  "class_ingredient_keywords": [
+    "primary",
+    "ssris",
+    "snris",
+    "adults",
+    "geriatric",
+    "nice",
+    "pims",
+    "clonazepam",
+    "diazepam",
+    "lorazepam",
+    "triazolam",
+    "clobazam",
+    "alcohol",
+    "lactmed",
+    "lausanne"
+  ],
+  "summary": "As a class, benzodiazepines are among the most commonly prescribed medications due to a wide variety of indications, including insomnia, anxiety disorders, seizure disorders, anesthesia and peri-procedural sedation, skeletal muscle relaxation, and alcohol withdrawal. Some benzodiazepines (such as lorazepam and diazepam) are used for a variety of indications, whereas others are much more limited in their usage (e.g., clobazam is an orphan drug indicated only for the treatment of seizures associated with Lennox- Gastaut syndrome). Within the class, individual drugs are differentiated primarily by their diverse pharmacokinetic profiles, which reflect large differences in half-life (long-acting, intermediate-acting, and short-acting), onset of action (rapid, intermediate, or slow), and metabol",
+  "pharmacology": {
+    "excerpt": "Benzodiazepines exert their pharmacodynamic effects primarily through modulation of the gamma-aminobutyric acid type A (GABA-A) receptor, the principal inhibitory receptor subtype in the CNS. GABA is an inhibitory neurotransmitter that acts at GABA-A and GABA-B receptors, with GABA-A being the primary site of benzodiazepine activity. Benzodiazepines bind to a benzodiazepine-specific allosteric site on the GABA-A receptor complex, enhancing the inhibitory effects of GABA by increasing the frequency of GABA-mediated chloride channel opening. This results in neuronal hyperpolarization and reduced neuronal excitability. Through these effects, benzodiazepines can produce varying degrees of CNS depression, including anxiolysis, sedation, hypnosis, amnesia, skeletal muscle relaxation, and anticonvulsant activity. Specific benzodiazepine receptor subtypes are thought to be coupled to GABA-A receptors, including BNZ-1 receptors in the cerebellum and cerebral cortex, BNZ-2 receptors in the cerebral cortex and spinal cord, and BNZ-3 receptors in peripheral tissues. Benzodiazepines bind non- selectively to BNZ-1 and BNZ-2 receptors, enhancing GABA-mediated inhibition. Although benzodiazepines are typically subdivided into short, intermediate, and long half-life agents, the pharmacokinetics of benzodiazepines are more complex. Some benzodiazepines have active metabolites whose pharmacokinetic properties need to be incorporated in the overall evaluation of the parent drug. In addition, ben"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "tonic-clonic seizures",
+        "status_hint": "labeled",
+        "source_line": "tonic-clonic seizures",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "tetanus",
+        "status_hint": "off_label_recommended",
+        "source_line": "tetanus",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "status epilepticus",
+        "status_hint": "labeled",
+        "source_line": "status epilepticus",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "sedation maintenance",
+        "status_hint": "off_label_recommended",
+        "source_line": "sedation maintenance",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "sedation induction",
+        "status_hint": "off_label_recommended",
+        "source_line": "sedation induction",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "procedural sedation",
+        "status_hint": "labeled",
+        "source_line": "procedural sedation",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "partial seizures",
+        "status_hint": "labeled",
+        "source_line": "partial seizures",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "panic disorder",
+        "status_hint": "labeled",
+        "source_line": "panic disorder",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "myoclonic seizures",
+        "status_hint": "labeled",
+        "source_line": "myoclonic seizures",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "muscle spasm",
+        "status_hint": "labeled",
+        "source_line": "muscle spasm",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "Lennox- Gastaut syndrome",
+        "status_hint": "labeled",
+        "source_line": "Lennox- Gastaut syndrome",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "insomnia",
+        "status_hint": "off_label_recommended",
+        "source_line": "insomnia",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "general anesthesia maintenance",
+        "status_hint": "labeled",
+        "source_line": "general anesthesia maintenance",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "general anesthesia induction",
+        "status_hint": "labeled",
+        "source_line": "general anesthesia induction",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "anxiety",
+        "status_hint": "labeled",
+        "source_line": "anxiety",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "alcohol withdrawal",
+        "status_hint": "off_label_recommended",
+        "source_line": "alcohol withdrawal",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "acute repetitive seizures",
+        "status_hint": "labeled",
+        "source_line": "acute repetitive seizures",
+        "column_statuses": [
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "absence seizures",
+        "status_hint": "labeled",
+        "source_line": "absence seizures",
+        "column_statuses": [
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "The risks and benefits of ongoing benzodiazepine use should be assessed every 3 months or as clinically indicated. should include dose reductions of 5% to 10% every 2 to 4 weeks and should not exceed 25% every 2 weeks. who tolerate the initial dose reduction may be able to reduce the dose by 10% to 25% every 2 to 4 weeks. All patients and their caregivers should have an emergency seizure treatment plan. Clobazam is used for the adjunct treatment of seizures associated with Lennox-Gastaut syndrome. All patients and their caregivers should have an emergency seizure treatment plan.",
+    "table_excerpt": "Therapeutic Use Table Indications Alprazolam Chlordiazepoxide Hydrochloride Clobazam Clonazepam Clorazepate Dipotassium Diazepam Estazolam Flurazepam Hydrochloride Lorazepam Midazo Hydroc Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes tonic-clonic seizures Yes tetanus Yes Yes ✝ status epilepticus Yes Yes Yes sedation maintenance Yes ✝ Yes 50830 sedation induction Yes Yes Yes ✝ procedural sedation Yes Yes Yes partial seizures Yes Yes panic disorder Yes Yes myoclonic seizures Yes muscle spasm Yes Lennox- Gastaut syndrome Yes Yes insomnia Yes ✝ Yes ✝ Yes Yes Yes general anesthesia maintenance Yes general anesthesia induction Yes anxiety Yes Yes Yes Yes Yes Yes alcohol withdrawal Yes Yes Yes Yes ✝ Yes ✝ acute repetitive seizures Yes Yes absence seizures Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended General Benzodiazepine Use and Tapering recommendations: The risks and benefits of ongoing benzodiazepine use should be assessed every 3 months or as clinically indicated. Individuals who are candidates for discontinuation should be assessed for risks of withdrawal prior to stopping the medication; individuals who are likely to be physically dependent on the benzodiazepine should be tapered off the medication rather than having an abrupt discontinuation. While most tapers can be managed outpatient, patients at imminent risk of harm related to continued use (e.g., drug interactions, falls, or overdose), those with concomitant physical or mental health conditions that may complicate the safe tapering, and those with current or anticipated severe or complicated withdrawals may require inpatient care. Tapering strategies should be patient-specific and may be adjusted as needed to address withdrawal symptoms. Initial dose reductions of 5% are recommended, with an assessment of tolerability made. In general, the pace of benzodiazepine tapering should include dose reductions of 5% to 10% every 2 to 4 weeks and should not exceed 25% every 2 weeks. Individuals at risk of physical dependence, such as those taking a higher dose for more than a year, may require a conservative taper of 5% to 10% every 6 to 8 weeks or slower, depending on symptoms. Those with lower risks of physical dependence or who tolerate the initial dose reduction may be able to reduce the dose by 10% to 25% every 2 to 4 weeks. If withdrawal symptoms occur and interfere with th"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Summary Alprazolam has not been shown in clinical trials to be superior to comparator benzodiazepines in the treatment of panic disorder, with or without agoraphobia; but it has been associated with high rates of rebound anxiety, withdrawal symptoms, and a propensity for abuse. In a systematic review, intravenous (IV) lorazepam was found to be equivalent in efficacy to IV diazepam and safer; children receiving IV lorazepam had less respiratory depression, fewer admissions to pediatric intensive care unit (ICU), and were less likely to need additional anticonvulsant medication to terminate seizures. A meta-analysis of 6 studies comparing midazolam to diazepam found that midazolam by any route was superior to diazepam for seizure cessation and comparable to IV diazepam for seizure control. Comparative Efficacy Trials Citation Design/Regimen Results* Conclusion 27748 60742 62910 73551 73578 70065 72981 48980 20445 48984 Martin JL, et al. J Psychopharmacol .2007;21:774-782 Systematic review and meta-analysis of double-blind, randomized placebo-controlled studies of diazepam (12 trials), lorazepam (7 trials), or alprazolam (4 trials) vs. placebo for the treatment of GAD in adults. Duration mode, 4 weeks; 1 study > 8 weeks. n = 1189, benzodiazepine; N=1137, placebo. All-cause withdrawal: RR drug/placebo = 0.78 (95% CI, 0.62 to 1; p = 0.05) Withdrawal due to lack of efficacy: RR = 0.29 (95% CI, 0.18 to 0.45; p < 0.00001) Withdrawal due to adverse events: RR = 1.54 (95% CI, 1.17 to 2.03; p < 0.002) Benzodiazepines are efficacious in the short-term treatment of GAD in clinical trials (as measured by relative risk of withdrawal due to lack of efficacy), but the evidence for effectiveness (as measured by all-cause withdrawal rates) is weaker. Comparison between benzodiazepines not meaningful due to study heterogeneity. Moylan S, et al. J Clin Psychopharmacol. 2011;31:647-652 Meta-analysis of single- or double-blind, randomized controlled studies of alprazolam vs another benzod"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "0.1 - 1% <1% drowsiness 23 - 76.8% >10% 16 - 25% 26 - 50% >10% 23 - 84% 42% >10% 1.5 - 15.9% 1.2 - 10 respiratory depression"
+      },
+      {
+        "topic": "Report",
+        "summary": "dizziness 1 - 20.8% 5 - 12% 1 - 10% 2 - 5% 7% 1 - 10% 6.9% <1% dysarthria 10.9 - 23.3% 2 - 5% 3 - 4%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "0.1 - 2.4% <2.7% fatigue 13.9 - 49% 3 - 5% 6 - 9%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "fever 0.1 - 0.9% 10 - 17% 0.1 - 1% 0.1 - 1% 4% lethargy 1.7% 5 - 15% <1% apnea 0.1 - 1%"
+      },
+      {
+        "topic": "Reported",
+        "summary": ">1% 2.8 - 15 appetite stimulation 7 - 32.7% 2 - 5% 0.1 - 1% 0.1 - 1% hypoxia"
+      },
+      {
+        "topic": "Reported",
+        "summary": "0.5 - 17% <5.6% weight gain 5.1 - 27.2% 0.1 - 1% <0.1% weight loss 2.3 - 22.6% 0.1 - 1% <0.1% hypertension"
+      },
+      {
+        "topic": "Respiratory depression / Overdose",
+        "summary": "Benzodiazepines cause dose-dependent respiratory depression. Respiratory depression can be characterized by apnea, hyperventilation, hypoventilation, or respiratory failure. When ingested with other CNS depressants or respiratory depressants, such as opioid analgesics or alcohol, the result can be fatal, particularly with overdose. Flumazenil, a parenteral benzodiazepine antagonist, is a rapidly acting and effective treatment for benzodiazepine overdose. Because the duration of action for some benzodiazepines may be much longer than that of flumazenil (half-life in brain of about 0.5 hours, te..."
+      },
+      {
+        "topic": "Neuropsychiatric adverse effects",
+        "summary": "Benzodiazepines can cause dose-related central nervous system impairment, including somnolence, fatigue, anterograde amnesia, impaired concentration or thinking, executive dysfunction, and impaired balance or coordination. Tolerance to some sedative and psychomotor effects may develop after several weeks, but clinically meaningful impairment can persist, particularly with higher doses, long-acting agents, older age, or with concomitant use of central nervous system depressants or alcohol. Paradoxical reactions and central nervous system stimulation have been reported infrequently and may inclu..."
+      },
+      {
+        "topic": "One large cohort study found no",
+        "summary": "association between the use of benzodiazepines and subsequent dementia, even with longer durations of cumulative use or the use of higher doses or longer-acting agents."
+      },
+      {
+        "topic": "Falls",
+        "summary": "According to the Beers Criteria, older adults have an increased sensitivity to benzodiazepines, and, in general, all benzodiazepines increase the risk of cognitive impairment, delirium, falls, fractures, and motor vehicle accidents in older adults. Benzodiazepine use increases the risk of falls in older patients by approximately 50%. Risk is largely dose-dependent, but individuals newly started on benzodiazepines are also at heightened risk. Long-acting benzodiazepines also increase risks in the older adult, and if benzodiazepine use is medically necessary, short-acting agents are preferred fo..."
+      },
+      {
+        "topic": "Drug dependence",
+        "summary": "Physiologic and psychologic dependence may occur with benzodiazepine use. Physiologic dependence with benzodiazepines can occur with therapeutic doses administered for as few as 3 to 6 weeks and with a very high prevalence within 4 months to 1 year of continued treatment. The risk of dependence increases with higher daily dosages and long-term treatment. During treatment discontinuation, benzodiazepines should be slowly tapered to minimize the risk of drug withdrawal."
+      },
+      {
+        "topic": "Withdrawal syndrome",
+        "summary": "Withdrawal symptoms are common if a benzodiazepine is stopped abruptly or withdrawn too quickly. In general, withdrawal symptoms are more likely to occur and be of greater intensity with benzodiazepines that have a short duration of action, such as alprazolam. Panic rebound may be particularly problematic for individuals receiving higher doses for panic disorder. Individuals with a history of a seizure disorder or who are taking other drugs that lower the seizure threshold (e.g., tricyclic antidepressants, phenothiazines) should not be abruptly withdrawn from benzodiazepines because of the ris..."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Alprazolam Chlordiazepoxide Hydrochloride Clobazam Clonazepam Clorazepate Dipotassium Diazepam Estazolam Flurazepam Hydrochloride Lorazepam Midazo Hydroc ataxia 7.2% Reported 2 - 10% 1 - 30% Reported 2 - 5% <0.1% Reported 0.1 - 1% <1% drowsiness 23 - 76.8% >10% 16 - 25% 26 - 50% >10% 23 - 84% 42% >10% 1.5 - 15.9% 1.2 - 10 respiratory depression Reported Reported Reported Reported Reported Reported Reported Reported 8 - 23.3 irritability 1 - 33.1% Reported 3 - 11% Reported Reported Reported Reported Reported Report memory impairment 5.5 - 33.1% Reported 2 - 5% Reported Reported Reported Reported Reported Report dizziness 1 - 20.8% 5 - 12% 1 - 10% 2 - 5% 7% 1 - 10% 6.9% <1% dysarthria 10.9 - 23.3% 2 - 5% 3 - 4% Reported Reported Reported Reported <2% hypotension 0.1 - 4.7% Reported >1% Reported 0.1 - 2.4% <2.7% fatigue 13.9 - 49% 3 - 5% 6 - 9% Reported >10% Reported Reported constipation 8.1 - 26.2% 2 - 10% <5% Reported >1% <1% Reported fever 0.1 - 0.9% 10 - 17% 0.1 - 1% 0.1 - 1% 4% lethargy 1.7% 5 - 15% <1% apnea 0.1 - 1% Reported >1% 2.8 - 15 appetite stimulation 7 - 32.7% 2 - 5% 0.1 - 1% 0.1 - 1% hypoxia Reported Report injection site reaction Reported 0.5 - 17% <5.6% weight gain 5.1 - 27.2% 0.1 - 1% <0.1% weight loss 2.3 - 22.6% 0.1 - 1% <0.1% hypertension Reported impaired cognition 7.2 - 28.8% Reported Respiratory depression / Overdose Benzodiazepines cause dose-dependent respiratory depression. Respiratory depression can be characterized by apnea, hyperventilation, hypoventilation, or respiratory failure. When ingested with other CNS depressants or respiratory depressants, such as opioid analgesics or alcohol, the result can be fatal, particularly with overdose. Flumazenil, a parenteral benzodiazepine antagonist, is a rapidly acting and effective treatment for benzodiazepine overdose. Because the duration of action for some benzodiazepines may be much longer than that of flumazenil (half-li"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "respiratory insufficiency respiratory depression"
+      },
+      {
+        "topic": "X",
+        "summary": "coadministration with certain medications"
+      },
+      {
+        "topic": "Respiratory depression and sedation",
+        "summary": "Benzodiazepines should be avoided when possible in people with significant pulmonary disease, such as severe chronic obstructive pulmonary disease or sleep apnea, because they can exacerbate respiratory depression. In rare instances, death has occurred in individuals with severe pulmonary disease shortly after the initiation of a benzodiazepine. Respiratory depression and sedation may occur in any patient. Observational studies have demonstrated that concomitant use of opioids and benzodiazepines increases the risk of respiratory depression and drug-related mortality compared to use of opioids...",
+        "paraphrased_summary": "Benzodiazepines: Respiratory depression and sedation. Concurrent use with opioid, benzodiazepine may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "The use of long-acting benzodiazepines, such as clonazepam and diazepam, should be avoided in people with severe hepatic impairment or failure. If benzodiazepine use is necessary in these individuals, agents that are shorter-acting, without active metabolites, and that undergo glucuronidation (e.g. oxazepam, lorazepam, or temazepam) may be preferred treatment options. The use of benzodiazepines in people with alcohol-related liver disease can also precipitate or worsen hepatic encephalopathy. Lower starting doses, close monitoring, and careful dose titration are recommended when use of these a...",
+        "paraphrased_summary": "Benzodiazepines: Hepatic impairment. Concurrent use with alcohol, benzodiazepine may increase the risk of hepatic adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "History of substance abuse",
+        "summary": "Benzodiazepines should be used with extreme caution in people with a history of substance abuse due to the increased potential for addiction and abuse/misuse.",
+        "paraphrased_summary": "Benzodiazepines: History of substance abuse. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "In general, benzodiazepine use for the treatment of insomnia should be avoided during pregnancy, as other methods to treat insomnia may be considered. The use of benzodiazepines for mental health conditions, such as panic or anxiety disorders, should be limited to cases in which the benefit outweighs the risk. When benzodiazepines are indicated for emergent seizure control, such as status epilepticus, the benefits of rapid treatment generally outweigh potential fetal risks. Published data from observational studies on the use of benzodiazepines during pregnancy do not report a clear associatio...",
+        "paraphrased_summary": "Benzodiazepines: Pregnancy. Concurrent use with benzodiazepine may increase the risk of fetal or neonatal harm. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Breastfeeding",
+        "summary": "Many benzodiazepines are distributed into breast milk and have the potential for accumulation and adverse effects in the infant, including sedation and feeding difficulties. These concerns are increased with the use of long-acting benzodiazepines, such as clorazepate and chlordiazepoxide, and chronic use of these medications should be avoided during breast-feeding. Diazepam has a long half-life and active metabolites, increasing the risk of passage to a breastfed infant. However, emergent use as a dissolving film, nasal spray, or rectal gel for the acute management of seizures is appropriate a...",
+        "paraphrased_summary": "Benzodiazepines: Breastfeeding. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Geriatric adults",
+        "summary": "Older adults have an increased sensitivity to benzodiazepines. Geriatric adults may have a decreased elimination of some benzodiazepines by 50% or more, which may intensify or prolong the actions and adverse effects of these agents. Benzodiazepines may increase the risk of cognitive impairment, delirium, falls, fractures, and motor vehicle accidents in older adults. Polypharmacy may increase the likelihood of drug interactions and adverse events. According to the Beers Criteria, benzodiazepines are considered potentially inappropriate medications (PIMs) in geriatric adults and avoidance is gen...",
+        "paraphrased_summary": "Benzodiazepines: Geriatric adults. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Pediatric patients",
+        "summary": "Benzodiazepines have specific and limited uses in pediatric individuals, including the treatment of status epilepticus and for anesthesia/conscious sedation in the hospital or office setting. Clobazam and clonazepam are approved for the chronic treatment of specific seizure types in the pediatric population. The routine use of benzodiazepines for the treatment of anxiety or insomnia in children and adolescents is generally not recommended.",
+        "paraphrased_summary": "Benzodiazepines: Pediatric patients. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Alprazolam Chlordiazepoxide Hydrochloride Clobazam Clonazepam Clorazepate Dipotassium Diazepam Estazolam Flurazepam Hydrochloride Lorazepam Mi Hy MedGuide Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes REMS substance abuse disorder BBW BBW BBW BBW BBW BBW BBW BBW BBW BB sleep apnea X X respiratory insufficiency respiratory depression BB requires an experienced clinician BB 61143 28712 41533 62827 28712 41533 41538 41543 46370 56579 28040 30935 44717 41543 53391 30723 41538 requires a specialized care setting BB premature neonates X X neonates X myasthenia gravis X intraarterial administration X infants X hepatic failure X coadministration with certain medications BBW BBW BBW BBW BBW BBW BBW BBW BBW BB Child-Pugh class C X acute angle- closure glaucoma X X X X X X abrupt discontinuation BBW BBW BBW BBW BBW BBW BBW BBW BBW BB X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Respiratory depression and sedation Benzodiazepines should be avoided when possible in people with significant pulmonary disease, such as severe chronic obstructive pulmonary disease or sleep apnea, because they can exacerbate respiratory depression. In rare instances, death has occurred in individuals with severe pulmonary disease shortly after the initiation of a benzodiazepine. Respiratory depression and sedation may occur in any patient. Observational studies have demonstrated that concomitant use of opioids and benzodiazepines increases the risk of respiratory depression and drug-related mortality compared to use of opioids alone. If a decision is made to prescribe a benzodiazepine concomitantly with opioids, prescribe the lowest effective dosages and minimum durations of concomitant use, and follow patients closely for signs and symptoms of respiratory depression and sedation. In patients already receiving an opioid, prescribe a lower initial dose of the benzodiazepine "
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "25 to 0.5 mg 3 times/day (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 to 4 mg/day",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 mg/day Chlordiazepoxide (adults, adolescents, and children 6 years and older) 5 to 10 mg 3 to 4 times/day (adults) 5 mg 2 to 4 times/day (children 6 years and older) 15 to 100 mg/day (adults) 10 to 30 mg/day (pediatrics 6 years and older) 20 mg/day Clonazepam",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "25 mg 2 times/day (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 to 4 mg/day",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 mg/day Clorazepate 15 mg 2 times/day (adults) 15 to 60 mg/day 15 mg/day Diazepam (adults and pediatrics 6 months and older) 2 mg 2 to 4 times/day (adults) 1 to 2.5 mg 3 to 4 times/day (pediatrics 6 months and older) 4 to 40 mg/day (adults) 1 to 2.5 mg 3 to 4 times/day (pediatrics 6 months or older) 5 mg/day Lorazepam (adults, adolescents, and children 12 years and older) 1 mg 2 to 3 times/day (adults) 1 mg twice daily (children 12 years and older) 1 to 10 mg/day 2 mg/day Oxazepam (adults and a",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 to 1 mg at bedtime (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 to 2 mg at bedtime",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 mg at bedtime 1 mg Flurazepam 30 mg at bedtime (adults and adolescents 15 years and older) 15 to 30 mg at bedtime 15 mg at bedtime 30 mg Lorazepam 2 mg at bedtime (adults and children 12 years and older) 2 to 4 mg at bedtime 1 mg at bedtime unspecified Quazepam",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5 to 15 mg at bedtime (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5 to 15 mg at bedtime",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5 mg at bedtime 15 mg Temazepam",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5 to 15 mg at bedtime (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5 to 30 mg at bedtime 15 mg at bedtime 15 mg Triazolam",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "125 to 0.25 mg at bedtime (adults)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "125 to 0.5 mg at bedtime",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "125 mg at bedtime",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "25 mg 69871 46370 28444 61569 69871 46370 28444 62207 73418 * a * OBRA supplies dosage guidance for older (geriatric) adults in long-term care facilities - in these settings, if a higher dose is needed, documentation of necessity is required; when any medication is used to induce sleep, treat a sleep disorder, manage behavior, stabilize mood, or treat a psychiatric disorder, the facility should attempt periodic tapering of the medication or provide documentation of medical necessity per the OBRA",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "62 to 1; p = 0.05) Withdrawal due to lack of efficacy: RR = 0.29 (95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "18 to 0.45; p < 0.00001) Withdrawal due to adverse events: RR = 1.54 (95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "17 to 2.03; p < 0.002) Benzodiazepines are efficacious in the short-term treatment of GAD in clinical trials (as measured by relative risk of withdrawal due to lack of efficacy), but the evidence for effectiveness (as measured by all-cause withdrawal rates) is weaker. Comparison between benzodiazepines not meaningful due to study heterogeneity. Moylan S, et al. J Clin Psychopharmacol. 2011;31:647-652 Meta-analysis of single- or double-blind, randomized controlled studies of alprazolam vs another",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "69; p = 0.01) Benzodiazepine vs. other drug, RR = 0.52 (95% CI, 0.21 to 1.31) AEs Benzodiazepine vs. other drug, RR = 1.31 (95% CI, 0.99 to 1.72) Dropouts Benzodiazepine vs. other drug, RR = 0.93 (95% CI, 0.70 to 1.24) All comparisons of one benzodiazepine to another on all outcome measures were nonsignificant. Benzodiazepine treatment of alcohol withdrawal is highly effective in preventing seizures (vs. placebo) and is equivalent to other drugs for most outcome measures; no significant differen",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "54) Seizure recurrence, IV lorazepam vs IV diazepam: RR = 0.63 (95% CI, 0.27 to 1.46) Respiratory depression, IV lorazepam vs. IV diazepam: RR = 0.18 (95% CI, 0.02 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "37) IV lorazepam is equivalent in efficacy and appears to produce less respiratory depression than IV diazepam for the treatment of acute tonic-clonic convulsions/status epilepticus in children. McMullan J, et al. Acad Emerg Med.2010;17:575-582 Meta-analysis studies comparing non-IV midazolam with diazepam (IV or non-IV) in treatment of status epilepticus in children and young adults. Six studies included, n = 774. Seizure cessation failure, diazepam (any route) vs. midazolam (any route): RR =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "52 (95% CI, 1.27 to 1.82; p <",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "00001) Time to seizure cessation (mean difference), IV diazepam vs non-IV midazolam: 0.68 minutes (95% CI, -0.03 to 1.39) Respiratory complications, diazepam (any route) vs. midazolam (any route): RR =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "49; 95% CI, 0.25 to 8.72) Non-IV midazolam is at least as safe and effective as non-IV or IV diazepam for the treatment of status epilepticus in children. AbuJwaid YK et al. Front Med. 2025;12:1581280. Systematic review and random-effects meta- analysis of 4 randomized controlled trials comparing remimazolam and midazolam for bronchoscopy sedation n=630 patients remimazolam = 432 midazolam=198 Induction time (remimazolam vs midazolam): mean difference: -3.214 minutes; (95% CI -5.513 to -0.914; p",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "006) Recovery time (remimazolam vs midazolam): standardized mean difference: -0.976 ( 95% CI -1.483 to -0.469; p < 0.001) Use of rescue sedation (remimazolam vs midazolam): OR = 0.223 (95% CI 0.107 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "467; p < 0.001). Difference in bronchoscopy duration (remimazolam vs midazolam): mean difference:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "270 minutes, 95% CI -0.674 to 1.214; p = 0.575. No significant differences were observed for hypoxia, hypotension, hypertension, tachycardia, cough, postoperative nausea, or postoperative vomiting. Remimazolam may shorten induction and recovery times and reduce the need for rescue sedation during bronchoscopy. Adverse effects were similar between agents. Additional studies are needed to confirm these findings due to the small number of studies included in the analysis and high heterogeneity amon",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "2% Reported 2 - 10% 1 - 30% Reported 2 - 5% <0.1% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% <1% drowsiness 23 - 76.8% >10% 16 - 25% 26 - 50% >10% 23 - 84% 42% >10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "15",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2 - 10 respiratory depression Reported Reported Reported Reported Reported Reported Reported Reported 8 - 23.3 irritability 1 - 33.1% Reported 3 - 11% Reported Reported Reported Reported Reported Report memory impairment",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "5 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "33",
+      "citation": "1% Reported 2 - 5% Reported Reported Reported Reported Reported Report dizziness 1 - 20.8% 5 - 12% 1 - 10% 2 - 5% 7% 1 - 10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "9% <1% dysarthria",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23",
+      "citation": "3% 2 - 5% 3 - 4% Reported Reported Reported Reported <2% hypotension",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 4.7% Reported >1% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 2.4% <2.7% fatigue",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "9 - 49% 3 - 5% 6 - 9% Reported >10% Reported Reported constipation",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "1 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "26",
+      "citation": "2% 2 - 10% <5% Reported >1% <1% Reported fever",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 0.9% 10 - 17%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% 4% lethargy",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "7% 5 - 15% <1% apnea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% Reported >1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8 - 15 appetite stimulation 7 - 32.7% 2 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% hypoxia Reported Report injection site reaction Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 17% <5.6% weight gain",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "1 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "27",
+      "citation": "2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% <0.1% weight loss",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "22",
+      "citation": "6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% <0.1% hypertension Reported impaired cognition",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28",
+      "citation": "8% Reported Respiratory depression / Overdose Benzodiazepines cause dose-dependent respiratory depression. Respiratory depression can be characterized by apnea, hyperventilation, hypoventilation, or respiratory failure. When ingested with other CNS depressants or respiratory depressants, such as opioid analgesics or alcohol, the result can be fatal, particularly with overdose. Flumazenil, a parenteral benzodiazepine antagonist, is a rapidly acting and effective treatment for benzodiazepine overd",
+      "reference_url": null
+    },
+    {
+      "ref_id": "20445",
+      "citation": "Appleton R, Macleod S, Martland T. Drug management for acute tonic-clonic convulsions including convulsive status epilepticus in children. Cochrane Database Syst Rev. 2008:CD001905 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18646081)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18646081"
+    },
+    {
+      "ref_id": "27748",
+      "citation": "Gurvich T, Cunningham JA. Appropriate Use of Psychotropic Drugs in Nursing Homes. Am Fam Physician 2000;61:1437-1446. Available at: https://www.aafp.org/pubs/afp/issues/2000/0301/p1437.html View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10735348)",
+      "reference_url": "https://www.aafp.org/pubs/afp/issues/2000/0301/p1437.html"
+    },
+    {
+      "ref_id": "28040",
+      "citation": "Xanax (alprazolam tablet) package insert. New York, NY: Pharmacia & Upjohn Company; 2023 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28444",
+      "citation": "Klonopin® (clonazepam) package insert. Nutley, NJ: Roche Laboratories, Inc; 2016 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28712",
+      "citation": "Valium (diazepam) tablet package insert. Wixom, MI: Waylis Therapeutics, LLC; 2023 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30723",
+      "citation": "Stoehr GP, Kroboth PD, Juhl RP, et al. Effect of oral contraceptives on triazolam, temazepam, alprazolam, and lorazepam kinetics. Clin Pharmacol Ther. 1984;36:683-90. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/6149030)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/6149030"
+    },
+    {
+      "ref_id": "30935",
+      "citation": "Ozdemir M, Aktan Y, Boydag BS, et al. Interaction between grapefruit juice and diazepam in humans. Eur J Drug Metab Pharmacokinet. 1998;23:55-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41533",
+      "citation": "Ativan (lorazepam) tablets package insert. Bridgewater, NJ: Bausch Health US, LLC; 2023 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41538",
+      "citation": "Xanax XR (alprazolam extended-release tablet) package insert. New York, NY: Pharmacia & Upjohn Company; 2023 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41543",
+      "citation": "Halcion (triazolam) package insert. New York, NY: Pharmacia and Upjohn Company; 2023 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41814",
+      "citation": "Martin JL, Sainz-Pardo M, Furukawa TA, et al. Benzodiazepines in generalized anxiety disorder: heterogeneity of outcomes based on a systematic review and meta-anaysis of clinical trials. J Psychopharmacol. 2007;21:774-82 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17881433)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17881433"
+    },
+    {
+      "ref_id": "44717",
+      "citation": "Midazolam oral syrup package insert. Miami, FL: Atlantic Biologicals Corporation; 2021 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "46229",
+      "citation": "ACOG Committee on Practice Bulletins--Obstetrics. ACOG Practice Bulletin: Clinical management guidelines No. 92. Use of psychiatric medications during pregnancy and lactation. Obstet Gynecol. 2008;111:1001-1020. (replaces practice bulletin number 87, November 2007) ACOG Reaffirmed this guideline in August 2022. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18378767)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18378767"
+    },
+    {
+      "ref_id": "46370",
+      "citation": "Onfi (clobazam) package insert. Deerfield, IL: Lundbeck Inc.; 2024 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "48980",
+      "citation": "Moylan S, Staples J, Ward SA, et al. The efficacy and safety of alprazolam versus other benzodiazepines in the treatment of panic disorder. J Clin Psychopharmacol. 2011;31:647-52. 61149 63272 67322 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21869686)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21869686"
+    },
+    {
+      "ref_id": "48983",
+      "citation": "Amato L, Minozzi S, Vecchi S, et al. Benzodiazepines for alcohol withdrawal. Cochrane Database Syst Rev. 2010;3:CD005063. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20238336)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20238336"
+    },
+    {
+      "ref_id": "48984",
+      "citation": "McMullan J, Sasson C, Pancioli A, Silbergleit R. Midazolam versus diazepam for the treatment of status epilepticus in children and young adults: a meta-analysis. Acad Emerg Med. 2010;17:575-82 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20624136)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20624136"
+    },
+    {
+      "ref_id": "50828",
+      "citation": "Michelini S, Cassano GB, Frare F, Perugi G. Long-term use of benzodiazepines: tolerance, dependence and clinical problems in anxiety and mood disorders. Pharmacopsychiatry. 1996;29(4):127-134. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8858711)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8858711"
+    },
+    {
+      "ref_id": "50829",
+      "citation": "Ravindran LN, Stein MB. The pharmacologic treatment of anxiety disorders: a review of progress. J Clin Psychiatry. 2010;71(7):839-854. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20667290)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20667290"
+    },
+    {
+      "ref_id": "50830",
+      "citation": "Richey SM, Krystal AD. Pharmacological advances in the treatment of insomnia. Curr Pharm Des. 2011;17(15):1471-1475. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21476952)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21476952"
+    },
+    {
+      "ref_id": "50840",
+      "citation": "Huang AR, Mallet L, Rochefort CM, Eguale T, Buckeridge DL, Tamblyn R. Medication-related falls in the elderly: causative factors and preventive strategies. Drugs Aging. 2012;29(5):359-376. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22550966)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22550966"
+    },
+    {
+      "ref_id": "51212",
+      "citation": "Guaiana G, Meader N, Barbui C, et al. Pharmacological treatments in panic disorder in adults: a network meta-analysis. Cochrane Database Syst Rev. 2023;11(11):CD012729. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38014714)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38014714"
+    },
+    {
+      "ref_id": "52066",
+      "citation": "Bailey L, Ward M, Musa MN. Clinical pharmacokinetics of benzodiazepines. J Clin Pharmacol 1994;34:804-11. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7962667)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7962667"
+    },
+    {
+      "ref_id": "53391",
+      "citation": "Bailey DG, Dresser G, Arnold JM. Grapefruit-medication interactions: Forbidden fruit or avoidable consequences? CMAJ. 2013;18:309-316. Epub 2012 Nov 26. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23184849)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23184849"
+    },
+    {
+      "ref_id": "56579",
+      "citation": "U.S. Food and Drug Administration (FDA). For Healthcare Professionals: FDA's Examples of Drugs that Interact with CYP Enzymes and Transporter Systems. Retrieved Aug 2024. Available at: https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions- labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions-"
+    },
+    {
+      "ref_id": "60685",
+      "citation": "Kelly LE, Poon S, Madadi P, Koren G. Neonatal benzodiazepines exposure during breastfeeding. J Pediatr. 2012;161:448-451. Epub 2012 Apr",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22504099)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22504099"
+    },
+    {
+      "ref_id": "60742",
+      "citation": "U.S. Centers for Medicare and Medicaid Services, Department of Health and Human Services (HHS). Interpretive Guidance for Long-term Care Facilities - Unnecessary Drugs. State Operations Manual Appendix PP - Guidance to Surveyors for Long Term Care Facilities (Rev. 211; Revised 2023). View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61143",
+      "citation": "Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns about serious risks and death when combining opioid pain or cough medicines with benzodiazepines; requires its strongest warning. http://www.fda.gov.proxy.library.upenn.edu/Drugs/DrugSafety/ucm518473.htm. Retrieved August 31, 2016. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61149",
+      "citation": "Mindell JA, Emslie G, Blumer J, et al. Pharmacologic management of insomnia in children and adolescents: consensus statement. Pediatrics. 2006;117:e1223-e1232. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16740821)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16740821"
+    },
+    {
+      "ref_id": "61269",
+      "citation": "Fortinguerra F, Clavenna A, Bonati M. Psychotropic drug use during breastfeeding: a review of the evidence. Pediatrics 2009;124:547-56. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19736267)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19736267"
+    },
+    {
+      "ref_id": "61318",
+      "citation": "Convertino I, Sansone AC, Marino A, et al. Neonatal adaptation issues after maternal exposure to prescription drugs: withdrawal syndromes and residual pharmacological effects. Drug Saf 2016;39:903-24. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27289228)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27289228"
+    },
+    {
+      "ref_id": "61569",
+      "citation": "Glauser T, Shinnar S, Gloss D, et al. Evidence-based guideline: treatment of convulsive status epilepticus in children and adults: report of the guideline committee of the American Epilepsy Society. Epilepsy Currents 2016;16:48-61. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26900382)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26900382"
+    },
+    {
+      "ref_id": "61572",
+      "citation": "Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA review results in new warnings about using general anesthetics and sedation drugs in young children and pregnant women. Retrieved December 14, 2016. Available on the World Wide Web at: http://www.fda.gov.proxy.library.upenn.edu/Drugs/DrugSafety/ucm532356.htm View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62207",
+      "citation": "Sateia MJ; Buysse DJ, Krystal AD, et al. Clinical practice guideline for the pharmacologic treatment of chronic insomnia in adults: an American Academy of Sleep Medicine clinical practice guideline. J Clin Sleep Med 2017;13:307-349. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27998379)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27998379"
+    },
+    {
+      "ref_id": "62732",
+      "citation": "Payne JL. Psychopharmacology in Pregnancy and Breastfeeding. Med Clin North Am. 2019;10:629-650. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31078197)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31078197"
+    },
+    {
+      "ref_id": "62827",
+      "citation": "Chan LN, Anderson GD. Pharmacokinetic and pharmacodynamic drug interactions with ethanol (alcohol). Clin Pharmacokinet. 2014;53:1115-1136. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25267448)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25267448"
+    },
+    {
+      "ref_id": "62910",
+      "citation": "Wilson MP, Pepper D, Currier GW, et al. The psychopharmacology of agitation: consensus statement of the American Association for Emergency Psychiatry Project Beta Psychopharmacology Workgroup. West J Emerg Med. 2012;13:26-34. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22461918)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22461918"
+    },
+    {
+      "ref_id": "63272",
+      "citation": "Owens JA and Moturi S. Pharmacologic treatment of pediatric insomnia. Child Adolesc Psychiatric Clin N Am. 2009; 18(4):1001-16. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "63923",
+      "citation": "2023 American Geriatrics Society Beers Criteria Update Expert Panel. American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc. 2023;71:2052-2081 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37139824)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37139824"
+    },
+    {
+      "ref_id": "65204",
+      "citation": "Quagliato LA, Freire RC, Nardi AE. Risks and benefits of medications for panic disorder: a comparison of SSRIs and benzodiazepines. Expert Opin Drug Saf. 2018;17:315-24. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29357714)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29357714"
+    },
+    {
+      "ref_id": "65209",
+      "citation": "Baldwin DS, Anderson IM, Nutt DJ, et al. Evidence-based pharmacological treatment of anxiety disorders, post-traumatic stress disorder and obsessive-compulsive disorder: A revision of the 2005 guidelines from the British Association for Psychopharmacology. J Psychopharmacol 2014;28:403-39. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24713617)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24713617"
+    },
+    {
+      "ref_id": "65276",
+      "citation": "Zorumski CF, Isenberg KE. Insights into the structure and function of GABA-benzodiazepine receptors: ion channels and psychiatry. Am J Psychiatry 1991;148:162-73. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1702937)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1702937"
+    },
+    {
+      "ref_id": "65896",
+      "citation": "Gaudreault P, Guay J, Thivierge RL, et al. Benzodiazepine poisoning. Clinical and pharmacological considerations and treatment. Drug Saf. 1991;6:247-265. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1888441)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1888441"
+    },
+    {
+      "ref_id": "67322",
+      "citation": "Walter HJ, Bukstein OG, Abright AR, et al. Clinical practice guideline for the assessment and treatment of children and adolescents with anxiety disorders. J Am Acad Child Adolesc Psychiatry 2020;59:1107-1124. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32439401)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32439401"
+    },
+    {
+      "ref_id": "68581",
+      "citation": "Schlatter C, Egger SS, Tchambaz L, et al. Pharmacokinetic changes of psychotropic drugs in patients with liver disease: implications for dose adaptation. Drug Saf. 2009;32:561-578. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19530743)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19530743"
+    },
+    {
+      "ref_id": "69871",
+      "citation": "National Institute for Health and Care Excellence (NICE). Epilepsies in children, young people and adults. Published April 27, 2022. Available on the world wide web at: https://www.nice.org.uk/guidance/ng217 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.nice.org.uk/guidance/ng217"
+    },
+    {
+      "ref_id": "70065",
+      "citation": "Thiessen MEW, Godwin SA, Hatten BW, et al. Clinical policy: Critical issues in the evaluation and management of adult out-of-hospital or emergency department patients presenting with severe agitation. Ann Emerg Med. 2024;83:e1-e30. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38105109)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38105109"
+    },
+    {
+      "ref_id": "70364",
+      "citation": "Drugs and Lactation Database (LactMed) [e-book]. Bethesda (MD): National Institute of Child Health and Human Development; 2006- . Available from: https://www.ncbi.nlm.nih.gov/books/NBK501922/. Accessed February 21, 2024. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/."
+    },
+    {
+      "ref_id": "70365",
+      "citation": "Hales TW, Krutsch K. Hale’s Medications and Mother’s Milk. 20th ed.[e-book]. New York City: Springer Publishing; 2023. Available from: https://www.halesmeds.com/. Accessed February 21, 2024. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.halesmeds.com/."
+    },
+    {
+      "ref_id": "70703",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Generalized anxiety disorder and panic disorder in adults: management. NICE guidelines [CG113]. Published: January 26, 2011. Updated: June 15, 2020. Available on the World Wide Web at https://www.nice.org.uk/guidance/cg113 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31961629)",
+      "reference_url": "https://www.nice.org.uk/guidance/cg113"
+    },
+    {
+      "ref_id": "71716",
+      "citation": "Jophlin LL, Singal AK, Bataller R, et al. ACG clinical guideline: alcohol-associated liver disease. Am J Gastroenterol 2024;119(1):30-54. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38174913)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38174913"
+    },
+    {
+      "ref_id": "72226",
+      "citation": "McKenzie KC, Hahn CD, Friedman JN. Emergency management of the paediatric patient with convulsive status epilepticus. Paediatr Child Health 2021;26(1):50-66. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33552322)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33552322"
+    },
+    {
+      "ref_id": "72981",
+      "citation": "Lewis K, Balas MC, McNett M, et al. A Focused Update to the Clinical Practice Guidelines for the Prevention and Management of Pain, Anxiety, Agitation/Sedation, Delirium, Immobility, and Sleep Disruption in Adult Patients in the ICU. Crit Care Med. 2025; 53(3):e711- e727. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39982143)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/39982143"
+    },
+    {
+      "ref_id": "73206",
+      "citation": "Brunner E, Chen CA, Klein T, et al. ASAM guideline on benzodiazepine tapering - Joint clinical practice guideline on benzodiazepine tapering: Considerations when risks outweigh benefits. J Gen Intern Med, 2025;40:2814-2859. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40526204)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40526204"
+    },
+    {
+      "ref_id": "73418",
+      "citation": "US Department of Veterans Affairs and Department of Defense. VA/DoD clinical practice guideline for management of chronic insomnia disorder and obstructive sleep apnea. Version 3.0. Published January 2025. Accessed April 13, 2026. Available at: https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/insomnia/I-OSA-CPG_2025-Guideline_final_20250915.pdf View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/insomnia/I-OSA-CPG_2025-Guideline_final_20250915.pdf"
+    },
+    {
+      "ref_id": "73551",
+      "citation": "Strayer RJ, Friedman BW, Haroz R, et al. Emergency department management of patients with alcohol intoxication, alcohol withdrawal, and alcohol use disorder: A white paper prepared for the American Academy of Emergency Medicine. J Emerg Med. 2023;64:517-540. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36997435)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36997435"
+    },
+    {
+      "ref_id": "73578",
+      "citation": "Casey MF, Elder NM, Fenn A, et al. Comparative safety of medications for severe agitation: A geriatric emergency department guidelines",
+      "reference_url": null
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "benzodiazepines__cns_depressants_including_alcohol_and_opioids",
+      "class_id": "benzodiazepines",
+      "topic": "CNS depressants, including alcohol and opioids",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concurrent benzodiazepine, opioid, sedative can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "Caution should be exercised when co-prescribing benzodiazepines with other CNS depressants, and patients should be closely monitored for signs of excessive sedation and respiratory depression. Consider alternative treatments or dose adjustments to minimize the risk of adverse effects.",
+      "mechanism": "Concomitant use of benzodiazepines with other CNS depressants, including alcohol and opioids, can lead to additive sedative effects due to their shared mechanism of action on the central nervous system.",
+      "class_rxclass_keywords": [
+        "benzodiazepine"
+      ],
+      "class_ingredient_keywords": [
+        "primary",
+        "ssris",
+        "snris",
+        "adults",
+        "geriatric",
+        "nice",
+        "pims",
+        "clonazepam",
+        "diazepam",
+        "lorazepam",
+        "triazolam",
+        "clobazam",
+        "alcohol",
+        "lactmed",
+        "lausanne"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "benzodiazepine",
+        "opioid",
+        "sedative",
+        "hypnotic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "benzodiazepines__additionally_concomitant_administration_of_benzodi",
+      "class_id": "benzodiazepines",
+      "topic": "Additionally, concomitant administration of benzodiazepines",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Concurrent alcohol, anticonvulsants can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "The concomitant administration of benzodiazepines with other sedatives, opioids, or certain inhibitors of cytochrome P450 enzymes can lead to increased benzodiazepine concentrations and enhanced sedative effects.",
+      "class_rxclass_keywords": [
+        "benzodiazepine"
+      ],
+      "class_ingredient_keywords": [
+        "primary",
+        "ssris",
+        "snris",
+        "adults",
+        "geriatric",
+        "nice",
+        "pims",
+        "clonazepam",
+        "diazepam",
+        "lorazepam",
+        "triazolam",
+        "clobazam",
+        "alcohol",
+        "lactmed",
+        "lausanne"
+      ],
+      "partner_ingredient_keywords": [
+        "alcohol",
+        "anticonvulsants"
+      ],
+      "partner_rxclass_keywords": [
+        "benzodiazepine",
+        "opioid",
+        "sedative",
+        "hypnotic",
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor",
+        "cytochrome p450 2c19 inhibitor",
+        "cyp2c19 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "benzodiazepines__grapefruit_juice",
+      "class_id": "benzodiazepines",
+      "topic": "Grapefruit juice",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Concurrent benzodiazepine, cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Grapefruit juice can inhibit the activity of cytochrome P450 3A4 enzymes, leading to increased concentrations of orally administered benzodiazepines that are substrates of this enzyme.",
+      "class_rxclass_keywords": [
+        "benzodiazepine"
+      ],
+      "class_ingredient_keywords": [
+        "primary",
+        "ssris",
+        "snris",
+        "adults",
+        "geriatric",
+        "nice",
+        "pims",
+        "clonazepam",
+        "diazepam",
+        "lorazepam",
+        "triazolam",
+        "clobazam",
+        "alcohol",
+        "lactmed",
+        "lausanne"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "benzodiazepine",
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "benzodiazepines__oral_contraceptives",
+      "class_id": "benzodiazepines",
+      "topic": "Oral contraceptives",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concurrent benzodiazepine can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "Caution should be exercised when co-prescribing benzodiazepines with oral contraceptives, and patients should be closely monitored for signs of excessive sedation and impaired cognitive function. Consider alternative treatments or dose adjustments to minimize the risk of adverse effects, and advise patients to report any changes in their medication regimen or symptoms.",
+      "mechanism": "The concomitant use of oral contraceptives and benzodiazepines can lead to increased sedation and impaired cognitive function due to the additive effects of these medications on the central nervous system.",
+      "class_rxclass_keywords": [
+        "benzodiazepine"
+      ],
+      "class_ingredient_keywords": [
+        "primary",
+        "ssris",
+        "snris",
+        "adults",
+        "geriatric",
+        "nice",
+        "pims",
+        "clonazepam",
+        "diazepam",
+        "lorazepam",
+        "triazolam",
+        "clobazam",
+        "alcohol",
+        "lactmed",
+        "lausanne"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "benzodiazepine"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 18,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 12,
+    "safety_topics": 9,
+    "references": 120
+  }
+}

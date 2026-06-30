@@ -150,6 +150,113 @@
       "reason": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
       "recommendation": "Review COPD maintenance regimen and step up to LAMA and/or LABA based on symptoms and exacerbation history.",
       "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+    },
+    {
+      "rule_id": "hf_missing_beta_blocker",
+      "route_id": "heart_failure",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "AHA/ACC/HFSA 2022 Heart Failure",
+      "document_id": "aha_acc_hfsa_hf_2022",
+      "topic_id": "hf_gdmt",
+      "absent_rxclass_keywords": [
+        "beta-adrenergic blocker",
+        "beta adrenergic blocker"
+      ],
+      "absent_ingredients": [
+        "metoprolol",
+        "carvedilol",
+        "bisoprolol",
+        "nebivolol"
+      ],
+      "reason": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+      "recommendation": "Consider initiating or optimizing a guideline-directed beta-blocker if not contraindicated.",
+      "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure"
+    },
+    {
+      "rule_id": "hf_missing_mra",
+      "route_id": "heart_failure",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "AHA/ACC/HFSA 2022 Heart Failure",
+      "document_id": "aha_acc_hfsa_hf_2022",
+      "topic_id": "hf_gdmt",
+      "absent_rxclass_keywords": [
+        "aldosterone antagonist",
+        "potassium-sparing diuretic"
+      ],
+      "absent_ingredients": [
+        "spironolactone",
+        "eplerenone",
+        "finerenone"
+      ],
+      "reason": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+      "recommendation": "Consider adding spironolactone or eplerenone when potassium and renal function allow.",
+      "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure"
+    },
+    {
+      "rule_id": "asthma_ics_controller_gap",
+      "route_id": "asthma",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "GINA Asthma",
+      "document_id": "gina_asthma",
+      "topic_id": "asthma_controller",
+      "absent_rxclass_keywords": [
+        "inhaled corticosteroid",
+        "corticosteroid, inhalation"
+      ],
+      "absent_ingredients": [
+        "fluticasone",
+        "budesonide",
+        "beclomethasone",
+        "mometasone",
+        "ciclesonide"
+      ],
+      "reason": "Persistent asthma generally requires daily inhaled corticosteroid controller therapy.",
+      "recommendation": "Add or optimize an ICS-containing controller regimen per GINA step therapy.",
+      "reference_url": "https://ginasthma.org/gina-reports/"
+    },
+    {
+      "rule_id": "copd_dual_bronchodilator_gap",
+      "route_id": "copd",
+      "rule_type": "guideline_optimization",
+      "severity": "low",
+      "guideline": "GOLD COPD",
+      "document_id": "gold_copd",
+      "topic_id": "copd_dual_therapy",
+      "requires_all_rxclass_groups": [
+        ["long-acting beta adrenergic", "long acting beta"],
+        ["long-acting muscarinic", "long acting muscarinic"]
+      ],
+      "reason": "Symptomatic COPD may benefit from dual long-acting bronchodilator therapy (LABA + LAMA).",
+      "recommendation": "If symptoms persist on monotherapy, consider LABA/LAMA combination per GOLD.",
+      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+    },
+    {
+      "rule_id": "lipid_ascvd_statin_gap",
+      "route_id": "diabetes",
+      "rule_type": "guideline_gap",
+      "severity": "moderate",
+      "guideline": "ACC/AHA Cholesterol Guideline",
+      "document_id": "acc_aha_lipid",
+      "topic_id": "ascvd_statin",
+      "requires_condition_keywords": [
+        "hyperlipidemia",
+        "dyslipidemia",
+        "coronary",
+        "ascvd",
+        "atherosclerotic",
+        "statin",
+        "ldl"
+      ],
+      "absent_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "reason": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+      "recommendation": "Confirm appropriate-intensity statin therapy is prescribed unless contraindicated.",
+      "reference_url": "https://www.heart.org/en/health-topics/cholesterol/about-cholesterol"
     }
   ]
 }

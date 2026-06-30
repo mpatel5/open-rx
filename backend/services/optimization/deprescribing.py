@@ -41,6 +41,14 @@ ANTICHOLINERGIC_KEYWORDS = [
 
 OPIOID_RXCLASS_KEYWORDS = ["opioid", "opiate", "narcotic analgesic"]
 
+ORAL_ANTICOAGULANT_KEYWORDS = [
+    "warfarin",
+    "apixaban",
+    "rivaroxaban",
+    "dabigatran",
+    "edoxaban",
+]
+
 SEDATING_PRN_KEYWORDS = [
     "zolpidem",
     "zaleplon",
@@ -181,6 +189,36 @@ def _absent_ingredients(medications: list[dict], keywords: list[str]) -> bool:
     return True
 
 
+def _patient_on_oral_anticoagulant(medications: list[dict]) -> bool:
+    for med in medications:
+        if med.get("status") != "found":
+            continue
+        blob = _med_ingredient_blob(med)
+        if any(keyword in blob for keyword in ORAL_ANTICOAGULANT_KEYWORDS):
+            return True
+        if regimen_has_rxclass([med], ["vitamin k antagonist", "direct factor xa inhibitor", "direct thrombin inhibitor"]):
+            return True
+    return False
+
+
+def _skip_anticoagulant_beers_review(
+    rule: dict,
+    *,
+    patient: dict,
+    medications: list[dict],
+    risk_calculators: dict | None,
+) -> bool:
+    """Do not flag stroke-prevention anticoagulation as deprescribing when still indicated."""
+    if rule.get("rule_id") != "oral_anticoagulants__geriatric_patients":
+        return False
+    if not _has_condition(["atrial fibrillation", "afib", "a-fib"], patient):
+        return False
+    if not _patient_on_oral_anticoagulant(medications):
+        return False
+    score = _calculator_value(risk_calculators, "cha2ds2_vasc")
+    return score is not None and score >= 2
+
+
 def _rule_matches(
     rule: dict,
     medications: list[dict],
@@ -288,6 +326,13 @@ def evaluate_deprescribing_rules(
             risk_calculators=risk_calculators,
         )
         if not matched:
+            continue
+        if _skip_anticoagulant_beers_review(
+            rule,
+            patient=patient,
+            medications=medications,
+            risk_calculators=risk_calculators,
+        ):
             continue
         finding = emit_catalog_rule_finding(
             category="deprescribing",

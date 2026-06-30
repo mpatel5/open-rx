@@ -1,0 +1,449 @@
+{
+  "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+  "display_name": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD)",
+  "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "nonstimulants for attention deficit hyperactivity disorder"
+  ],
+  "class_ingredient_keywords": [
+    "adhd",
+    "maois",
+    "atomoxetine",
+    "clonidine",
+    "viloxazine"
+  ],
+  "summary": "There are 2 broad classes of drugs used in the treatment of attention deficit/hyperactivity disorder (ADHD): stimulant medications (amphetamines and methylphenidate-type preparations) and nonstimulants. For children and adolescents 6 to 18 years of age, drug and/or behavior therapy is recommended; use of both is preferred. For children 4 to 5 years of age, behavior therapy is first-line; drug therapy with methylphenidate is an option if behavioral interventions are not successful. Nonstimulant medications are not the first line treatment of ADHD. However, nonstimulants may be selected as first line therapy if concerns regarding abuse or diversion exists or if a strong preference for nonstimulant medication exists. Atomoxetine and viloxazine have been observed to increase the risk of suicid",
+  "pharmacology": {
+    "excerpt": "Direct or indirect attenuation of dopamine and norepinephrine transmission appears to be the mechanism by which both stimulant and nonstimulant medications work for ADHD. Stimulants block the reuptake of dopamine and norepinephrine into the presynaptic neuron and increase their release into the extraneuronal space. The mechanism of action of atomoxetine for ADHD is thought to be related to selective inhibition of the presynaptic norepinephrine transporter; atomoxetine and viloxazine are selective norepinephrine reuptake inhibitors. Atomoxetine also increases dopamine in the prefrontal cortex, as stimulation of norepinephrine leads to increased synaptic dopamine in the prefrontal cortex. Both clonidine and guanfacine are centrally-acting alpha-2-receptor agonists that modulate both presynaptic and postsynaptic norepinephrine activity. Both drugs improve prefrontal cortex functioning. While both clonidine and guanfacine are approved for the monotherapy treatment of ADHD, addition of an alpha-2- receptor agonist to a stimulant for ADHD may further boost norepinephrine concentrations."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "of evidence supporting their use and their effect size are larger compared to nonstimulants. Stimulants are highly effective in most children and are considered first-line agents. product. Initial use of a low dose with dose titration to balance efficacy and toxicity is advised.",
+    "table_excerpt": "Therapeutic Use Table Indications Atomoxetine Hydrochloride Clonidine Hydrochloride Guanfacine Hydrochloride Viloxazine Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes attention-deficit hyperactivity disorder (ADHD) Yes Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended The AAP guidelines recommend behavior therapy with or without a FDA-approved medication for ADHD. 28405 45960 66575 45959 46923 For children 4 to 5 years of age, parent and/or teacher-administered behavior therapy is first- line, and drug therapy with methylphenidate is an option if behavioral interventions do not provide significant improvement and there is moderate to severe continuing disturbance in the child's function. For children and adolescents 6 to 18 years of age, any FDA-approved medication for ADHD and/or behavior therapy is recommended; use of both pharmacologic and nonpharmacologic approaches is preferred. Initial drug choice depends on drug-specific and/or patient-specific factors. Stimulants and nonstimulants are effective in reducing core ADHD symptoms. For stimulants, both the body of evidence supporting their use and their effect size are larger compared to nonstimulants. Stimulants are highly effective in most children and are considered first-line agents. Either of the two stimulant types may be chosen: a methylphenidate or an amphetamine product. Initial use of a low dose with dose titration to balance efficacy and toxicity is advised. If efficacy is not achieved or if undesirable adverse effects occur with the initial stimulant type, a product from the other type of stimulant or a nonstimulant may be chosen. Nonstimulants may be chosen first-line if abuse or diversion concerns exist or if strong preference against stimulant use exists. Specific drug selection guidance is not available; few direct comparative trials exist, and existing comparative studies used various outcome measures. Initial and Maximum Daily Dose for Nonstimulant ADHD medications Initial Dose Maximum Dose Atomoxetine Children and Adolescents weighing more than 70 kg and Adults: 40 mg/day Children and Adolescents weighing 70 kg or less: 0.5 mg/kg/day Children and Adolescents weighing more than 70 kg and Adults: 100 mg/day Children and Adolescents weighing 70 kg or less: 1.4 mg/kg/day; maximum of 100 mg/day 31588 46924 45900 28405 42037 43566 66575 Clonidine ER Children and Adolescents 6 years and Older: 0.1 mg o"
+  },
+  "comparative_efficacy": {
+    "excerpt": "When reviewing comparative efficacy studies for ADHD drugs, the effect size standardizes the unit of measurement across studies, so that a change in 1 point on the effect size scale has the same meaning in each study. The effect sizes for short-acting and long-acting stimulants are similar and are higher than the effect size for nonstimulants. Some meta-analyses included non- FDA-approved nonstimulants, which likely lowered the effect size for this drug class. NOTE: The AAP guidelines provide an effect size of approximately 1 for the stimulants, 0.7 for atomoxetine, 0.7 for ER guanfacine, and 0.7 for ER clonidine. Citation Design/Regimen Results Conclusion 46924 Faraone SV, Glatt SJ. J Clin Psychiatry 2010;71:754-63. Meta-analysis of 19 RCT in adults Methylphenidate (4 trials) Atomoxetine (3 trials) Dextroamphetamine (2 trials) Mixed amphetamine salts (1 trial) Methylphenidate OROS (2 trials) Dexmethylphenidate ER (1 trial) Lisdexamfetamine (1 trial) Effect size nonstimulants = 0.39 IR stimulants = 0.86 LA stimulants = 0.73 p = 0.006, IR stimulants vs. nonstimulants p = 0.0001, LA stimulants vs. nonstimulants All drugs are effective. However, the effect size of stimulant medications is higher than for nonstimulant medications; no significant differences between immediate and long-acting stimulants. Nonstimulants included bupropion SR, modafinil, bupropion XL, and paroxetine, which are not FDA-approved drugs for ADHD. Hazell PL, et al. J Att Dis 2011;15:674-83. Meta-analysis of 7 studies of atomoxetine vs. methylphenidate for core ADHD symptoms in children and adolescents 7 comparative trials of at least 6 weeks duration 40% or greater reduction in ADHD rating scale total score: Atomoxetine: 53.6% (95% CI 48.6% to 58.4%) Methylphenidate: 54.4% (95% CI 47.6% to 61.1%) Atomoxetine was noninferior to methylphenidate for reducing core ADHD symptoms. 45869 45896 Faraone SV. P T 2009;34:678-94. Meta-analysis of 32 RCT in children and adolescents Methylphenidate (11 trials)"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Viloxazine",
+        "summary": "abdominal pain 7 - 18% <15% 2 - 14% 5% constipation 1 - 8% 1 - 10% 1 - 15% 6% drowsiness 8 - 11% 12 - 33% 5 - 56% 6 - 16% fatigue 6 - 10% 4 - 16% 2 - 22% 6 - 12% headache 2 - 19% 1 - 20% 0.2 - 27% 11 - 17% insomnia 15% 0.5 - 6% 2 - 13% 4 - 23% irritability 5 - 6% 6 - 9% 2 - 7% 3 - 4% nausea 7 - 26% 1 - 13% 2 - 6% 5 - 12% vomiting 4 - 11% 5 - 10.5% 2 - 5% 4% xerostomia 20% <40% 2 - 60% 10% anorexia 2 - 16% 1 - 6% 7 - 10% anxiety 0.4% 38% 2 - 5% dizziness 5 - 8% 2 - 16% 1 - 16% impotence (erectile dysfunction) 8% 2 - 3% 3 - 7% orthostatic hypotension 0.2 - 1.8% 32 - 47% 5 - 9% pruritus <2% 0.7 -..."
+      },
+      {
+        "topic": "Increased Blood Pressure and Heart Rate; Cardiac Toxcitiy",
+        "summary": "Both atomoxetine and viloxazine may increase blood pressure and heart rate and both of these parameters should be monitored regularly during therapy. Tachycardia may be a reason for drug discontinuation. Although rare, atomoxetine has been reported to cause sudden death in children, adolescents, and adults with structural cardiac abnormalities or other serious heart problems."
+      },
+      {
+        "topic": "Hypotension and Bradycardia",
+        "summary": "Clonidine and guanfacine can cause decreases in blood pressure and heart rate. Blood pressure and heart rates should be routinely monitored in individuals taking these medications. Special care should be taken when administering these medications to individuals with underlying conditions that could be worsened by hypotension or bradycardia."
+      },
+      {
+        "topic": "Suicidal Ideation",
+        "summary": "Atomoxetine and viloxazine may increase the risk of suicidal ideation. Monitor and closely observe all children for clinical worsening, suicidality, and unusual changes in behavior, especially during the initial few months of atomoxetine or viloxazine therapy and during dose increases or decreases."
+      },
+      {
+        "topic": "Severe Liver Injury",
+        "summary": "Postmarketing reports associate the use of atomoxetine with possible severe liver injury. Atomoxetine should be discontinued and not restarted in individuals exhibiting signs of jaundice or in individuals with laboratory evidence of liver injury."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Atomoxetine Hydrochloride Clonidine Hydrochloride Guanfacine Hydrochloride Viloxazine 72956 72951 abdominal pain 7 - 18% <15% 2 - 14% 5% constipation 1 - 8% 1 - 10% 1 - 15% 6% drowsiness 8 - 11% 12 - 33% 5 - 56% 6 - 16% fatigue 6 - 10% 4 - 16% 2 - 22% 6 - 12% headache 2 - 19% 1 - 20% 0.2 - 27% 11 - 17% insomnia 15% 0.5 - 6% 2 - 13% 4 - 23% irritability 5 - 6% 6 - 9% 2 - 7% 3 - 4% nausea 7 - 26% 1 - 13% 2 - 6% 5 - 12% vomiting 4 - 11% 5 - 10.5% 2 - 5% 4% xerostomia 20% <40% 2 - 60% 10% anorexia 2 - 16% 1 - 6% 7 - 10% anxiety 0.4% 38% 2 - 5% dizziness 5 - 8% 2 - 16% 1 - 16% impotence (erectile dysfunction) 8% 2 - 3% 3 - 7% orthostatic hypotension 0.2 - 1.8% 32 - 47% 5 - 9% pruritus <2% 0.7 - 26% 2 - 3% confusion 13 - 38% <3% hypotension 44 - 47% 5 - 9% nightmares 4 - 9% <2% erythema 0.5 - 26% Atomoxetine and viloxazine commonly cause anorexia or reduction in appetite, abdominal pain, and irritability. Atomoxetine, viloxazine, and other nonstimulants may cause drowsiness, sedation or fatigue. Additionally, clonidine and guanfacine commonly cause dry mouth. Increased Blood Pressure and Heart Rate; Cardiac Toxcitiy Both atomoxetine and viloxazine may increase blood pressure and heart rate and both of these parameters should be monitored regularly during therapy. Tachycardia may be a reason for drug discontinuation. Although rare, atomoxetine has been reported to cause sudden death in 28405 42037 43566 46924 66575 children, adolescents, and adults with structural cardiac abnormalities or other serious heart problems. Hypotension and Bradycardia Clonidine and guanfacine can cause decreases in blood pressure and heart rate. Blood pressure and heart rates should be routinely monitored in individuals taking these medications. Special care should be taken when administering these medications to individuals with underlying conditions that could be worsened by hypotension or bradycardia. Suicidal Ideation At"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Cardiac conduction disorder",
+        "summary": "Guanfacine and clonidine may worsen sinus node dysfunction and atrioventricular (AV) block, especially in individuals taking other sympatholytic drugs. Since these drugs decrease blood pressure and heart rate, use caution in individuals with a history of hypotension, syncope, AV block, bradycardia, orthostatic hypotension, cardiovascular disease, or dehydration. These drugs should be titrated up to the target dose slowly and vital signs should be monitored frequently.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Cardiac conduction disorder. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Cardiac disease",
+        "summary": "Atomoxetine is contraindicated, and viloxazine should be used with caution, in individuals with severe cardiac or vascular diseases whose condition would be expected to deteriorate from significant increases in blood pressure or heart rate. Both atomoxetine and viloxazine cause increases in blood pressure and/or heart rate. Monitor heart rate and blood pressure with these therapies during use. CYP2D6 poor metabolizers Atomoxetine has specific dose titration requirements for CYP2D6 poor metabolizers or if taking drugs that are inhibitors of the CYP2D6 isoenzyme. Serum concentrations of atomoxet...",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Cardiac disease. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Atomoxetine is contraindicated in individuals with pheochromocytoma or a history of",
+        "summary": "pheochromocytoma. Serious reactions, including increased blood pressure and tachyarrhythmia, have been reported during atomoxetine use in this population. Additionally, the potential risk for a prolonged QT interval has been reported during use.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Atomoxetine is contraindicated in individuals with pheochromocytoma or a history of. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Closed-angle glaucoma",
+        "summary": "Atomoxetine has been associated with increased risk of mydriasis in clinical trials and, thus, use not recommended in individuals with closed-angle glaucoma.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Closed-angle glaucoma. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Psychiatric disorder or suicidal ideation",
+        "summary": "In individuals with pre-existing psychotic disorder, bipolar disorder, or depression, atomoxetine or viloxazine may increase the risk of developing mania, hypomania, or exacerbation of behavior disturbance and thought disorder symptoms. Additionally, atomoxetine and viloxazine carry a boxed warning regarding an increased risk of suicidal ideation in children and adolescents. Monitor for changes in moods or behaviors, particularly at initiation of treatment and at dosage changes.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Psychiatric disorder or suicidal ideation. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "In individuals with anxiety, a nonstimulant medication for ADHD may be",
+        "summary": "preferred, as stimulant medications can worsen anxiety."
+      },
+      {
+        "topic": "Tics or Tourette Syndrome",
+        "summary": "In individuals with tics or Tourette syndrome, a nonstimulant medication may be preferred for the treatment of ADHD.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Tics or Tourette Syndrome. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Substance abuse disorder",
+        "summary": "In individuals with a history of substance abuse disorder, a nonstimulant medication may be preferred for treating ADHD.",
+        "paraphrased_summary": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD): Substance abuse disorder. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Atomoxetine Hydrochloride Clonidine Hydrochloride Guanfacine Hydrochloride Viloxazine MedGuide Yes Yes REMS surgery BBW suicidal ideation BBW BBW postpartum BBW pheochromocytoma X obstetric delivery BBW labor BBW closed-angle glaucoma X bleeding disorder X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Cardiac conduction disorder Guanfacine and clonidine may worsen sinus node dysfunction and atrioventricular (AV) block, especially in individuals taking other sympatholytic drugs. Since these drugs decrease blood pressure and heart rate, use caution in individuals with a history of hypotension, syncope, AV 28405 block, bradycardia, orthostatic hypotension, cardiovascular disease, or dehydration. These drugs should be titrated up to the target dose slowly and vital signs should be monitored frequently. Cardiac disease Atomoxetine is contraindicated, and viloxazine should be used with caution, in individuals with severe cardiac or vascular diseases whose condition would be expected to deteriorate from significant increases in blood pressure or heart rate. Both atomoxetine and viloxazine cause increases in blood pressure and/or heart rate. Monitor heart rate and blood pressure with these therapies during use. CYP2D6 poor metabolizers Atomoxetine has specific dose titration requirements for CYP2D6 poor metabolizers or if taking drugs that are inhibitors of the CYP2D6 isoenzyme. Serum concentrations of atomoxetine may increase in these individuals. Pheochromocytoma Atomoxetine is contraindicated in individuals with pheochromocytoma or a history of pheochromocytoma. Serious reactions, including increased blood pressure and tachyarrhythmia, have been reported during atomoxetine use in this population. Additionally, the potential risk for a prolonged QT interval has been reported during use. Closed-angle glaucoma Atomoxetine has been associated"
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "5 mg/kg/day Children and Adolescents weighing more than 70 kg and Adults: 100 mg/day Children and Adolescents weighing 70 kg or less:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 mg/kg/day; maximum of 100 mg/day 31588 46924 45900 28405 42037 43566 66575 Clonidine ER Children and Adolescents 6 years and Older:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 mg once daily at bedtime Adolescents and Children 6 years and Older:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 mg twice daily (0.4 mg/day) Guanfacine ER Children and Adolescents 6 to 17 years: 1 mg once daily Children 6 to 12 years: 4 mg/day Adolescents 13 to 17 years: 7 mg/day Viloxazine Children 6 to 11 years: 100 mg once daily Children and Adolescents 12 to 17 years: 200 mg once daily Children 6 to 11 years: 400 mg once daily Children and Adolescents 12 to 17 years: 400 mg once daily Comparative Efficacy When reviewing comparative efficacy studies for ADHD drugs, the effect size standardizes the uni",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 for ER guanfacine, and 0.7 for ER clonidine. Citation Design/Regimen Results Conclusion 46924 Faraone SV, Glatt SJ. J Clin Psychiatry 2010;71:754-63. Meta-analysis of 19 RCT in adults Methylphenidate (4 trials) Atomoxetine (3 trials) Dextroamphetamine (2 trials) Mixed amphetamine salts (1 trial) Methylphenidate OROS (2 trials) Dexmethylphenidate ER (1 trial) Lisdexamfetamine (1 trial) Effect size nonstimulants = 0.39 IR stimulants = 0.86 LA stimulants = 0.73 p = 0.006, IR stimulants vs. nonsti",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "24) Guanfacine: -0.67 (-0.85 to -0.50) Adults: Amphetamines: -0.79 (-0.99 to -0.58) Methylphenidate: -0.49 (-0.64 to -0.35) Bupropion: -0.46 (-0.85 to -0.07) Atomoxetine: -0.45 (-0.58 to -0.32) Clonidine: -0.46 (-0.85 to -0.07) Modafanil: 0.16 (-0.28 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "59) All drugs are effective according to clinician ratings in children and adolescents. All drugs except modafanil are effective in adults. 72949 Nasser A, et al. CNS Drugs. 2022;36(8):897-915. RCT in adults n = 374 Rating scale (using AISRS); total score change from baseline to week 6 (least-square means +/- standard error) Viloxazine ER: -15.5 +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "91 Placebo: -11.7 +/- 0.90 p = 0.0040 Viloxazine was effective in adults. Maneeton P, et al. Neuropsychiatr Dis Treat 2025;21:1029-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1045",
+      "citation": "Meta-analysis of 5 RCT in children and adolescents Viloxazine (5 trials) Conjners 3-PS Total Score, Mean Difference versus Placebo (95% CI) Children: -3.88 (95% CI, -5.12 to -2.64) Adolescents: -1.69 (95% CI, -3.03 to -0.36) WFIRS-P Total Score, Mean Difference versus Placebo (95% CI) Children: -0.13 (95% CI, -0.18 to -0.08) Adolescents: -0.03 (95% CI, -0.08 to 0.02) Viloxazine was effective in children; less consistent efficacy was observed in adolescents. Adverse Reactions Adverse Reactions / ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 27% 11 - 17% insomnia 15%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 6% 2 - 13% 4 - 23% irritability 5 - 6% 6 - 9% 2 - 7% 3 - 4% nausea 7 - 26% 1 - 13% 2 - 6% 5 - 12% vomiting 4 - 11% 5 - 10.5% 2 - 5% 4% xerostomia 20% <40% 2 - 60% 10% anorexia 2 - 16% 1 - 6% 7 - 10% anxiety",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "4% 38% 2 - 5% dizziness 5 - 8% 2 - 16% 1 - 16% impotence (erectile dysfunction) 8% 2 - 3% 3 - 7% orthostatic hypotension",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 1.8% 32 - 47% 5 - 9% pruritus <2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 - 26% 2 - 3% confusion 13 - 38% <3% hypotension 44 - 47% 5 - 9% nightmares 4 - 9% <2% erythema",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 26% Atomoxetine and viloxazine commonly cause anorexia or reduction in appetite, abdominal pain, and irritability. Atomoxetine, viloxazine, and other nonstimulants may cause drowsiness, sedation or fatigue. Additionally, clonidine and guanfacine commonly cause dry mouth. Increased Blood Pressure and Heart Rate; Cardiac Toxcitiy Both atomoxetine and viloxazine may increase blood pressure and heart rate and both of these parameters should be monitored regularly during therapy. Tachycardia may ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28405",
+      "citation": "Strattera (atomoxetine) package insert. Indianapolis, IN: Eli Lilly and Company; 2022 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31588",
+      "citation": "American Academy of Pediatrics. Subcommittee on Attention-Deficit/Hyperactivity Disorder and Committee on Quality Improvement. Clinical practice guideline: treatment of the school-aged child with attention-deficit/hyperactivity disorder. Pediatrics 2001;108:1033-44. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11581465)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11581465"
+    },
+    {
+      "ref_id": "42037",
+      "citation": "Kapvay (clonidine hydrochloride) extended-release tablets package insert. St. Michael, Barbados: Concordia Pharmaceuticals Inc.; 2020 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "43566",
+      "citation": "Intuniv (guanfacine extended-release tablets) package insert. Lexington, MA: Shire US Inc.; 2020 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45833",
+      "citation": "Faraone SV. Using meta-analysis to compare the efficacy of medications for attention- deficit/hyperactivity disorder in youths. Pharmacy and therapeutics 2009;34(12):678-683. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20140141)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20140141"
+    },
+    {
+      "ref_id": "45869",
+      "citation": "Faraone SV, Glatt SJ. A comparison of the efficacy of medications for adult attention- deficit/hyperactivity disorder using meta-analysis of effect sizes. J Clin Psychiatry 2010;71(6):754-63. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20051220)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20051220"
+    },
+    {
+      "ref_id": "45896",
+      "citation": "Hazell PL, Kohn MR, Dickson R, et al. Core ADHD symptom improvement with atomoxetine versus methylphenidate: a direct comparison meta-analysis. J Att Dis September 28, 2010. Epub ahead of print: doi:10.1177/1087054710379737 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20837981) 31588 46924 45900 31588 46924 45900",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20837981"
+    },
+    {
+      "ref_id": "45900",
+      "citation": "Pliszka S, AACAP Work Group on Quality Issues. Practice parameter for the assessment and treatment of children and adolescents with attention-deficit hyperactivity disorder. J Am Acad Child Adolesc Psychiatry 2007;46(7):894-921. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17581453)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17581453"
+    },
+    {
+      "ref_id": "45959",
+      "citation": "Stahl SM. Mechanism of action of alpha 2a-adrenergic agonists in attention deficit/hyperactivity disorder with or without oppositional symptoms. J Clin Psychiatry 2010;71(3):223-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20331927)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20331927"
+    },
+    {
+      "ref_id": "45960",
+      "citation": "Wilens TE. Mechanism of action of agents used in attention-deficit/hyperactivity disorder. J Clin Psychiatry 2006;67(suppl 8):32-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16961428)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16961428"
+    },
+    {
+      "ref_id": "46923",
+      "citation": "Spencer TJ, Greenbaum M, Ginsberg LD, et al. Safety and effectiveness of coadministration of guanfacine extended release and psychostimulants in children and adolescents with attention- deficit/hyperactivity disorder. J Child Adolesc Psychopharmacol 2009;19(5):501-10 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19877974)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19877974"
+    },
+    {
+      "ref_id": "46924",
+      "citation": "American Academy of Pediatrics subcommittee on attention-deficit/hyperactivity disorder, steering committee on quality improvement and management. ADHD: clinical practice guideline for the diagnosis, evaluation, and treatment of attention-deficit/hyperactivity disorder in children and adolescents. Pediatrics 2019;144(4):e20192528. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22003063)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22003063"
+    },
+    {
+      "ref_id": "66575",
+      "citation": "Qelbree (viloxazine) extended-release capsules package insert. Rockville, MD: Supernus Pharmaceuticals, Inc.; 2025 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "72949",
+      "citation": "Cortese S, Adamo N, Del Giovane C, et al. Comparative efficacy and tolerability of medications for attention-deficit hyperactivity disorder in children, adolescents, and adults: a systematic review and network meta-analysis. Lancet Psychiatry. 2018;5(9):727-738. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30097390)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30097390"
+    },
+    {
+      "ref_id": "72951",
+      "citation": "Maneeton P, Maneeton B, Winichaikul Y, et al. Efficacy and tolerability of viloxazine compared to placebo on emotional, behavioral, and executive functioning in children and adolescents with ADHD: A systematic review and meta-analysis. Neuropsychiatr Dis Treat 2025;21:1029-1045. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40386549)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40386549"
+    },
+    {
+      "ref_id": "72956",
+      "citation": "Nasser A, Hull JT, Chaturvedi SA, et al. A phase III, randomized, double-blind, placebo-controlled trial assessing the efficacy and safety of viloxazine extended-release capsules in adults with attention- deficit/hyperactivity disorder. CNS Drugs. 2022;36(8):897-915. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35896943)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35896943"
+    }
+  ],
+  "interaction_count": 5,
+  "interaction_rules": [
+    {
+      "rule_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd__monoamine_oxidase_inhibitors_maois",
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "topic": "Monoamine Oxidase Inhibitors (MAOIs)",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Atomoxetine and viloxazine are contraindicated for use with a MAOI or within 14 days of the use of an MAOI. Furthermore, do not initiate an MAOI within 2 weeks of atomoxetine or viloxazine discontinuation. Strong CYP2D6 Inhibitors Atomoxetine is primarily metabolized by CYP2D6. Concomitant administration of atomoxetine with strong CYP2D6 inhibitors (e.g. paroxetine, flouxetine, quinidine), particularly in poor metabolizers, may increase serum concentrations of atomoxetine. In extensive metaboliz...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Monoamine Oxidase Inhibitors (MAOIs)",
+      "class_rxclass_keywords": [
+        "nonstimulants for attention deficit hyperactivity disorder"
+      ],
+      "class_ingredient_keywords": [
+        "adhd",
+        "maois",
+        "atomoxetine",
+        "clonidine",
+        "viloxazine"
+      ],
+      "partner_ingredient_keywords": [
+        "paroxetine",
+        "flouxetine"
+      ],
+      "partner_rxclass_keywords": [
+        "monoamine oxidase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd__antihypertensive_medications",
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "topic": "Antihypertensive Medications",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Atomoxetine and viloxazine may decrease the hypotensive effects of antihypertensive agents.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Antihypertensive Medications",
+      "class_rxclass_keywords": [
+        "nonstimulants for attention deficit hyperactivity disorder"
+      ],
+      "class_ingredient_keywords": [
+        "adhd",
+        "maois",
+        "atomoxetine",
+        "clonidine",
+        "viloxazine"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "antihypertensive"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd__however_guanfacine_and_clonidine_may_enhance_the_h",
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "topic": "However, guanfacine and clonidine may enhance the hypotensive effects of antihypertensive",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "agents. In individuals with hypertension receiving the nonstimulant ADHD drugs, blood pressure should be monitored.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "However, guanfacine and clonidine may enhance the hypotensive effects of antihypertensive",
+      "class_rxclass_keywords": [
+        "nonstimulants for attention deficit hyperactivity disorder"
+      ],
+      "class_ingredient_keywords": [
+        "adhd",
+        "maois",
+        "atomoxetine",
+        "clonidine",
+        "viloxazine"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "antihypertensive"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd__because_the_nonstimulant_adhd_medications_may_caus",
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "topic": "Because the nonstimulant ADHD medications may cause sedation, use these medications with",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concurrent benzodiazepine, opioid, sedative can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "caution with the coadministration of other CNS depressants or drugs that cause sedation.",
+      "mechanism": "Because the nonstimulant ADHD medications may cause sedation, use these medications with",
+      "class_rxclass_keywords": [
+        "nonstimulants for attention deficit hyperactivity disorder"
+      ],
+      "class_ingredient_keywords": [
+        "adhd",
+        "maois",
+        "atomoxetine",
+        "clonidine",
+        "viloxazine"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "benzodiazepine",
+        "opioid",
+        "sedative",
+        "hypnotic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd__sympathomimetics_vasopressors",
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "topic": "Sympathomimetics/Vasopressors",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Atomoxetine can elevate blood pressure and heart rate. As a result, use caution with the coadministration of other drugs that can elevate heart rate or blood pressure, including vasopressor agents and sympathomimetics.",
+      "management": "Use with caution; reassess risk-benefit and monitor for expected adverse effects.",
+      "mechanism": "Sympathomimetics/Vasopressors",
+      "class_rxclass_keywords": [
+        "nonstimulants for attention deficit hyperactivity disorder"
+      ],
+      "class_ingredient_keywords": [
+        "adhd",
+        "maois",
+        "atomoxetine",
+        "clonidine",
+        "viloxazine"
+      ],
+      "partner_ingredient_keywords": [
+        "sympathomimetics"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 5,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 5,
+    "safety_topics": 8,
+    "references": 31
+  }
+}

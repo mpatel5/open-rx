@@ -1,0 +1,397 @@
+{
+  "class_id": "endothelin_receptor_antagonists",
+  "display_name": "Endothelin Receptor Antagonists",
+  "source_pdf": "Endothelin Receptor Antagonists - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "endothelin receptor antagonists"
+  ],
+  "class_ingredient_keywords": [
+    "eras",
+    "combined",
+    "meters",
+    "unspecified",
+    "pvod",
+    "bosentan",
+    "ambrisentan",
+    "aries",
+    "macitentan"
+  ],
+  "summary": "Endothelin receptor antagonists (ERAs) improve exercise ability and delay pulmonary arterial hypertension (PAH) disease progression. Ambrisentan is FDA-approved for concomitant use with tadalafil. ERAs are contraindicated for use during pregnancy and are only available through restricted distribution programs. ERAs are associated with hepatotoxicity, fluid retention, and decreased hemoglobin concentrations and sperm counts. Risks of drug-associated hepatotoxicity are greater and drug interactions are more common with bosentan.",
+  "pharmacology": {
+    "excerpt": "Endothelin receptor antagonists (ERAs) competitively bind to endothelin-A receptors (ET ) on pulmonary arterial smooth muscle cells alone or in combination with endothelin-B receptors (ET ) to inhibit the vasoconstrictive and mitogenic effects of the neurohormone endothelin-1 (ET-1). Stimulation of the ET receptor results in vasoconstriction and smooth muscle cell proliferation while stimulation of the ET receptor produces vasodilation, antiproliferation, and ET-1 clearance. DRUG CLASS OVERVIEW Endothelin Receptor Antagonists Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: December 28, 2016 - Copyright Elsevier BV. All rights reserved. A B A B 28496 33320 56260 58487 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Bosentan and macitentan are dual antagonists at both the ET and ET receptors, with bosentan having slightly higher affinity for ET than ET and macitentan having a 50-fold higher affinity for ET than ET . Ambrisentan is a selective antagonist of the ET receptor with a > 4000-fold higher selectivity for ET vs. ET . High selectivity for the ETA receptor is believed to offer advantages in blocking the deleterious vasoconstrictive effects of ET on pulmonary vasculature, while maintaining the vasodilatory and ET-1 clearance functions of ET in patients with pulmonary arterial hypertension."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "based on risk assessments at the time of diagnosis and during each follow-up visit. clinical parameters, imaging, hemodynamics, exercise capacity, and biochemical markers.",
+    "table_excerpt": "Therapeutic Use Table Indications Ambrisentan Bosentan Macitentan Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment pulmonary hypertension Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Clinical practice guidelines suggest pulmonary arterial hypertension (PAH) treatment selection based on risk assessments at the time of diagnosis and during each follow-up visit. Patients are classified as low, intermediate, or high risk based on several variables, including clinical parameters, imaging, hemodynamics, exercise capacity, and biochemical markers. The overall treatment goal is achieving and maintaining a low-risk status (i.e., World Health Organization functional class II), which correlates to good exercise capacity, quality of life, right ventricular function, and a low mortality risk. Initial monotherapy with an endothelin receptor antagonist (ERA) is an option for patients presenting at low or intermediate risk. Initial combination therapy with an ERA and a phosphodiesterase-5 inhibitor (e.g., ambrisentan plus tadalafil) is an alternative for low- or immediate-risk patients and may result A B A B A B A A B A B 28496 33320 56260 61492 61626 in better long-term outcomes. Double or triple combination therapy including an intravenous prostacyclin analogue is strongly recommended for high-risk patients."
+  },
+  "comparative_efficacy": {
+    "excerpt": "Comparative efficacy studies among the endothelin receptor antagonists (ERAs) have not been conducted. When compared to placebo, ERAs improve 6-minute walking distance and World Health Organization functional class (WHO FC). Compared to ambrisentan or tadalafil monotherapy, ambrisentan plus tadalafil combination therapy demonstrated a significantly lower risk of clinical-failure events, including death from any cause, hospitalization for worsening PAH, disease progression, or unsatisfactory long-term clinical response, in treatment-naive, WHO FC II or III PAH. Macitentan significantly reduced morbidity and mortality vs. placebo and irrespective of whether patients had been previously treated or were treatment-naive. Among the various ERA clinical trials, elevated liver function tests were reported more often than placebo only in bosentan clinical trials. Endothelin Receptor Antagonist Efficacy Trials Citation Design/Regimen Results Conclusion 61520 34135 34190 61498 61500 61499 61500 34135 34190 61498 61499 61500 BREATHE-1 Rubin LJ, et al. N Engl J Med. 2002;346:896-903. Randomized, double-blind, placebo- controlled, multi-center, 16-week trial in WHO FC III or IV primary or connective tissue-associated PAH (n = 213) Bosentan 62.5 mg PO twice daily for 4 weeks then 125 mg or 250 mg PO twice daily vs. placebo Mean Change in 6MWD Bosentan (combined): 44 m (p < 0.01) Bosentan 125 mg twice daily: 35 m (p < 0.01) Bosentan 250 mg twice daily: 54 m (p < 0.001) No significant difference between bosentan doses Improved WHO FC Placebo: 30% Bosentan (combined): 42% (95% CI, -3% to 25%) Abnormal Hepatic Function Placebo: 3% Bosentan improved exercise capacity. Abnormal hepatic function was bosentan dose- dependent. 61498 Bosentan (combined): 9% (p = 0.15) Bosentan 125 mg twice daily: 4% (p = 1) Bosentan 250 mg twice daily: 14% (p = 0.03) EARLY Galie N, et al. Lancet. 2008;37:2093- 2100. Randomized, double-blind, placebo- controlled, multi-center, 6-month trial in WHO FC II idio"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Macitentan",
+        "summary": "anemia 7% 3% 13% elevated hepatic enzymes"
+      },
+      {
+        "topic": "Reported",
+        "summary": "edema 11% 21.9% infection 22% 9% pharyngitis"
+      },
+      {
+        "topic": "Reported",
+        "summary": "20% sinusitis 3% 4% arthralgia 4% chest pain (unspecified) 5% cirrhosis <1% cough 13% dyspepsia 3% influenza 6% palpitations 4% syncope 5%"
+      },
+      {
+        "topic": "Decreases in hemoglobin concentration and hematocrit occur with endothelin receptor",
+        "summary": "antagonist (ERA) therapy and rarely require blood transfusion. These decreases have been observed within the first few weeks of treatment and typically stabilize by 4 to 12 weeks of therapy. Hemoglobin should be measured prior to beginning ERA therapy and periodically thereafter. If a marked decrease in hemoglobin concentration occurs, further evaluation should be undertaken to determine the cause and need for specific treatment."
+      },
+      {
+        "topic": "Edema and fluid retention within weeks of initiating endothelin receptor antagonist (ERA)",
+        "summary": "therapy have been reported; some cases required diuresis, fluid management, or hospitalization for decompensated heart failure. If fluid retention with or without associated weight gain develops, patients should be evaluated to determine the cause and the possible need for a specific intervention or discontinuation of the ERA, which is recommended should pulmonary veno- occlusive disease (PVOD) occur."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Elevated hepatic enzymes, hepatotoxicity, and hepatic failure have been reported with endothelin receptor antagonists (ERAs). Elevations of AST and/or ALT associated with bosentan treatment are dose-dependent, occur both early and late during treatment, usually progress slowly, are typically asymptomatic, and are usually reversible after treatment interruption or discontinuation. Liver function tests must be performed prior to initiation of any ERA and monthly during treatment with bosentan or as clinically indicated for ambrisentan and macitentan."
+      },
+      {
+        "topic": "Teratogenicity",
+        "summary": "Based on data from animal studies, endothelin receptor antagonists (ERAs) are expected to cause fetal harm resulting in major birth defects if administered to a pregnant woman. Females of reproductive potential must have a negative pregnancy test before beginning ERA therapy and monthly pregnancy tests during treatment. The use of acceptable methods of contraception is required during treatment and for 1 month after discontinuation of an ERA."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Ambrisentan Bosentan Macitentan anemia 7% 3% 13% elevated hepatic enzymes Reported 2 - 14% 2.1 - 3.4% fluid retention Reported 11% Reported flushing 4% 4% Reported headache 34% 15% 14% hypotension Reported 4% Reported nasal congestion 6 - 16% Reported Reported peripheral edema 17 - 38% 11% Reported edema 11% 21.9% infection 22% 9% pharyngitis Reported 20% sinusitis 3% 4% arthralgia 4% chest pain (unspecified) 5% cirrhosis <1% cough 13% dyspepsia 3% influenza 6% palpitations 4% syncope 5% Anemia Decreases in hemoglobin concentration and hematocrit occur with endothelin receptor antagonist (ERA) therapy and rarely require blood transfusion. These decreases have been observed within the first few weeks of treatment and typically stabilize by 4 to 12 weeks of therapy. Hemoglobin should be measured prior to beginning ERA therapy and periodically thereafter. If a marked decrease in hemoglobin concentration occurs, further evaluation should be undertaken to determine the cause and need for specific treatment. Edema Edema and fluid retention within weeks of initiating endothelin receptor antagonist (ERA) therapy have been reported; some cases required diuresis, fluid management, or hospitalization for decompensated heart failure. If fluid retention with or without associated weight gain develops, patients should be evaluated to determine the cause and the possible need for a specific intervention or discontinuation of the ERA, which is recommended should pulmonary veno- occlusive disease (PVOD) occur. 28496 33320 56260 58487 28496 33320 56260 58487 Hepatotoxicity Elevated hepatic enzymes, hepatotoxicity, and hepatic failure have been reported with endothelin receptor antagonists (ERAs). Elevations of AST and/or ALT associated with bosentan treatment are dose-dependent, occur both early and late during treatment, usually progress slowly, are typically asymptomatic, and are usually reversible after treatm"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Hepatic impairment",
+        "summary": "Bosentan and ambrisentan are not recommended in patients with moderate or severe hepatic impairment. Additionally, initiation of bosentan should be avoided in patients with elevated transaminases (> 3 times the upper limit of normal) as monitoring hepatotoxicity in these patients may be more difficult. No clinically relevant differences in exposure have been described for macitentan or its active metabolite in patients with mild, moderate, or severe hepatic impairment.",
+        "paraphrased_summary": "Endothelin Receptor Antagonists: Hepatic impairment. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "In patients who have previously experienced liver function",
+        "summary": "abnormalities while taking bosentan, ambrisentan may be considered."
+      },
+      {
+        "topic": "Infertility",
+        "summary": "Endothelin receptor antagonists (ERAs) may cause male infertility. Decreased sperm counts have been observed in males receiving bosentan and in animal studies with ambrisentan. Preclinical data also suggest that ERAs may adversely affect spermatogenesis. Counsel men about potential effects on fertility.",
+        "paraphrased_summary": "Endothelin Receptor Antagonists: Infertility. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "Endothelin receptor antagonists (ERAs) are contraindicated for use in pregnancy. Pregnancy must be excluded before and during ERA therapy. Monthly pregnancy testing and contraceptive use in females of child bearing potential is required. While there are no adequate and well-controlled studies in pregnant women, animal studies have demonstrated that ERAs are teratogenic and likely to cause major birth defects if administered during human pregnancy.",
+        "paraphrased_summary": "Endothelin Receptor Antagonists: Pregnancy. Concurrent use with concomitant interacting drugs may increase the risk of fetal or neonatal harm. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Ambrisentan Bosentan Macitentan MedGuide Yes Yes Yes REMS Yes pregnancy X X X idiopathic pulmonary fibrosis X hepatotoxicity BBW embryo-fetal toxicity BBW BBW BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available 28496 33320 56260 61520 28496 Hepatic impairment Bosentan and ambrisentan are not recommended in patients with moderate or severe hepatic impairment. Additionally, initiation of bosentan should be avoided in patients with elevated transaminases (> 3 times the upper limit of normal) as monitoring hepatotoxicity in these patients may be more difficult. No clinically relevant differences in exposure have been described for macitentan or its active metabolite in patients with mild, moderate, or severe hepatic impairment. In patients who have previously experienced liver function abnormalities while taking bosentan, ambrisentan may be considered. Infertility Endothelin receptor antagonists (ERAs) may cause male infertility. Decreased sperm counts have been observed in males receiving bosentan and in animal studies with ambrisentan. Preclinical data also suggest that ERAs may adversely affect spermatogenesis. Counsel men about potential effects on fertility. Pregnancy Endothelin receptor antagonists (ERAs) are contraindicated for use in pregnancy. Pregnancy must be excluded before and during ERA therapy. Monthly pregnancy testing and contraceptive use in females of child bearing potential is required. While there are no adequate and well-controlled studies in pregnant women, animal studies have demonstrated that ERAs are teratogenic and likely to cause major birth defects if administered during human pregnancy."
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "01) Bosentan 250 mg twice daily: 54 m (p <",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "001) No significant difference between bosentan doses Improved WHO FC Placebo: 30% Bosentan (combined): 42% (95% CI, -3% to 25%) Abnormal Hepatic Function Placebo: 3% Bosentan improved exercise capacity. Abnormal hepatic function was bosentan dose- dependent. 61498 Bosentan (combined): 9% (p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "15) Bosentan 125 mg twice daily: 4% (p = 1) Bosentan 250 mg twice daily: 14% (p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "03) EARLY Galie N, et al. Lancet. 2008;37:2093-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2100",
+      "citation": "Randomized, double-blind, placebo- controlled, multi-center, 6-month trial in WHO FC II idiopathic, familial, or HIV-associated PAH (n = 185) Bosentan 62.5 mg PO twice daily for 4 weeks then 62.5 mg PO twice daily if weight less than 40 kg or 125 mg PO twice daily vs. placebo Mean PVR of Baseline Value Bosentan: 83.2% Placebo: 107.5% (p <",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "0001) Mean Change in 6MWD Bosentan: 19.1 m (p = 0.0758) Worsening WHO FC Placebo: 13.2% Bosentan: 3.4% (p =",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "0285) Abnormal Liver Function Test Bosentan: 8% Placebo: 3% Bosentan improved hemodynamics and prevented clinical deterioration in mildly symptomatic PAH. 34190 ARIES 1 Galie N, et al. Circulation. 2008;117:3010-19. Randomized, double-blind, placebo- controlled, multi-center, 12-week trial in WHO FC I to IV idiopathic, connective tissue disease-, HIV-, or anorexigen-associated PAH (n = 202) Ambrisentan 5 mg or 10 mg PO once daily vs. placebo Mean Change in 6MWD Ambrisentan 5 mg: 31 m (p = 0.008)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "117). Serum Transaminase Concentrations > 3 Times ULN Placebo: 2.3% Ambrisentan: 0% Ambrisentan improved exercise capacity. The favorable efficacy-to-safety profile may offer advantage over other endothelin receptor antagonists. 34135 AMBITION Galie N, et al. N Engl J Med 2015;373:834-44. Randomized, double-blind, placebo- controlled, multi-center, 24-week trial in treatment-naive, WHO FC II or III idiopathic, hereditary, connective tissue disease-, HIV-, drug-, or congenital heart disease- asso",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "31 to 0.72; p <",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "001) Tadalafil: 28% (HR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "53, 95% CI 0.34 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "83; p = 0.005) Median Change in 6MWD Combination therapy: 48.98 m Ambrisentan: 27 m (p < 0.001) Tadalafil: 22.7 m ( p = 0.003) Ambrisentan plus tadalafil combination therapy has a significantly lower risk of clinical-failure events in treatment-naive, WHO FC II or III PAH patients than either agent alone. 61499 SERAPHIN Pulido T, et al. N Engl J Med. 2013;369:809-18. Randomized, double-blind, placebo- controlled, multi-center, 115-week trial in WHO FC II to IV idiopathic, hereditary, connective ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "01) Macitentan 10 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "31",
+      "citation": "4% (HR 0.55, 95% CI 0.39 to 0.76; p < 0.001) Mean Change in 6MWD Macitentan 3 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "16",
+      "citation": "8 m (p = 0.01) Macitentan 10 mg: 22 m (p = 0.008) Improved WHO FC Placebo: 13% Macitentan 3 mg: 20% (p = 0.04) Macitentan 10 mg: 22% (p = 0.006) Macitentan significantly reduced morbidity and mortality. 61500 ALT or AST > 3 Times ULN Placebo: 4.5% Macitentan 3 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "6% Macitentan 10 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "4% Abbreviations: PAH, pulmonary arterial hypertension; HIV, human immunodeficiency virus; WHO FC, World Health Organization functional class; 6MWD, 6-minute walking distance (meters); PVR, pulmonary vascular resistance; ULN, upper limit of normal; ALT, alanine aminotransferase; AST, aspartate aminotransferase Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Ambrisentan Bosentan Macitentan anemia 7% 3% 13% elevated hepatic enzymes Reported 2 - 14%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1 - 3.4% fluid retention Reported 11% Reported flushing 4% 4% Reported headache 34% 15% 14% hypotension Reported 4% Reported nasal congestion 6 - 16% Reported Reported peripheral edema 17 - 38% 11% Reported edema 11%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "21",
+      "citation": "9% infection 22% 9% pharyngitis Reported 20% sinusitis 3% 4% arthralgia 4% chest pain (unspecified) 5% cirrhosis <1% cough 13% dyspepsia 3% influenza 6% palpitations 4% syncope 5% Anemia Decreases in hemoglobin concentration and hematocrit occur with endothelin receptor antagonist (ERA) therapy and rarely require blood transfusion. These decreases have been observed within the first few weeks of treatment and typically stabilize by 4 to 12 weeks of therapy. Hemoglobin should be measured prior to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28496",
+      "citation": "Tracleer (bosentan) package insert. Titusville, NJ: Actelion Pharmaceuticals US, Inc.; 2025 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33320",
+      "citation": "Letairis (ambrisentan) tablet package insert. Foster City, CA: Gilead Sciences, Inc; 2025 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33356",
+      "citation": "McGoon MD, Frost AE, Oudiz RJ, et al. Ambrisentan rescue therapy in patients with pulmonary arterial hypertension who discontinued bosentan or sitaxsentan due to liver function abnormalities. Chest 2006;130:254S View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18812445) 28496 33320 56260 58487 61492 33356 28496 33320 56260 58487 61492 28496 33320 56260 58487 61492",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18812445"
+    },
+    {
+      "ref_id": "34135",
+      "citation": "Galie N, Olschewski H, Oudiz RJ, et al. Ambrisentan for the treatment of pulmonary arterial hypertension: results of the ambrisentan in pulmonary arterial hypertension, randomized, double- blind, placebo-controlled, multicenter efficacy (ARIES) 1 and 2. Circulation 2008;117:3010-19. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18506008)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18506008"
+    },
+    {
+      "ref_id": "34190",
+      "citation": "Galie N, Rubin LJ, Hoepper MM, et al. Treatment of patients with mildly symptomatic pulmonary arterial hypertension with bosentan (EARLY study): a double-blind, randomised controlled trial. Lancet 2008;371:2093-100. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18572079)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18572079"
+    },
+    {
+      "ref_id": "56260",
+      "citation": "Opsumit (macitentan) package insert. Titusville, NJ: Actelion Pharmaceuticals US, Inc.; 2025 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "58487",
+      "citation": "McLaughlin VV, Archer SL, Badesch DB, et al. ACCF/AHA 2009 expert consensus document on pulmonary hypertension: a report of the American College of Cardiology Foundation task force on expert consensus documents and the American Heart Association. Circulation. 2009;119:2250-94. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19332472)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19332472"
+    },
+    {
+      "ref_id": "61492",
+      "citation": "Bishop BM, Mauro VF, Khouri SJ. Practical considerations for the pharmacotherapy of pulmonary arterial hypertension. Pharmacotherapy 2012;32:838-855. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22806762)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22806762"
+    },
+    {
+      "ref_id": "61498",
+      "citation": "Rubin LJ, Badesch DB, Barst RJ, et al. Bosentan therapy for pulmonary arterial hypertension. N Engl J Med 2002;346:896-903. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11907289)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11907289"
+    },
+    {
+      "ref_id": "61499",
+      "citation": "Galie N, Barbera JA, Frost AE, et al. Initial use of ambrisentan plus tadalafil in pulmonary arterial hypertension. N Engl J Med 2015;373:834-44. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26308684)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26308684"
+    },
+    {
+      "ref_id": "61500",
+      "citation": "Pulido T, Adzerikho I, Channick RN, et al, and the SERAPHIN Investigators. Macitentan and morbidity and mortality in pulmonary arterial hypertension. N Engl J Med 2013;369:809–18. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23984728)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23984728"
+    },
+    {
+      "ref_id": "61520",
+      "citation": "Galie N, Humbert M, Vachiery JL, et al. 2015 ESC/ERS guidelines for the diagnosis and treatment of pulmonary hypertension. Eur Resp J 2015;46:879-882. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61626",
+      "citation": "Khadka A, Singh Brashier DB, Tejus A, et al. Macitentan: An important addition to the treatment of pulmonary arterial hypertension. J Pharmacol Pharmacother 2015;6:53-57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25709357)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25709357"
+    }
+  ],
+  "interaction_count": 3,
+  "interaction_rules": [
+    {
+      "rule_id": "endothelin_receptor_antagonists__antihypertensives",
+      "class_id": "endothelin_receptor_antagonists",
+      "topic": "Antihypertensives",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "The vasodilatory effects of endothelin receptor antagonists may contribute to additive hypotension when given with antihypertensive agents. Use caution to avoid excessive systemic hypotension.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Antihypertensives",
+      "class_rxclass_keywords": [
+        "endothelin receptor antagonists"
+      ],
+      "class_ingredient_keywords": [
+        "eras",
+        "combined",
+        "meters",
+        "unspecified",
+        "pvod",
+        "bosentan",
+        "ambrisentan",
+        "aries",
+        "macitentan"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "antihypertensive"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Endothelin Receptor Antagonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "endothelin_receptor_antagonists__cyclosporine",
+      "class_id": "endothelin_receptor_antagonists",
+      "topic": "Cyclosporine",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Concomitant administration of cyclosporine with bosentan or ambrisentan resulted in increases in plasma concentrations and/or exposure of these endothelin receptor antagonists. Cyclosporine plasma concentrations were also decreased during bosentan coadministration. Concurrent use of bosentan and cyclosporine is contraindicated. If ambrisentan is coadministered with cyclosporine, the ambrisentan dose is limited. Drugs that induce or inhibit cytochrome P450 isoenzymes Ambrisentan, bosentan, and ma...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Cyclosporine",
+      "class_rxclass_keywords": [
+        "endothelin receptor antagonists"
+      ],
+      "class_ingredient_keywords": [
+        "eras",
+        "combined",
+        "meters",
+        "unspecified",
+        "pvod",
+        "bosentan",
+        "ambrisentan",
+        "aries",
+        "macitentan"
+      ],
+      "partner_ingredient_keywords": [
+        "cyclosporine"
+      ],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor",
+        "cytochrome p450 2c9 inhibitor",
+        "cyp2c9 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Endothelin Receptor Antagonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "endothelin_receptor_antagonists__hormonal_contraceptives",
+      "class_id": "endothelin_receptor_antagonists",
+      "topic": "Hormonal contraceptives",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Hormonal contraceptives, including oral, injectable, transdermal and implant formulations, may not be reliably effective when given concurrently with bosentan. Coadministration of bosentan and ethinyl estradiol; norethindrone produced average decreases in norethindrone and ethinyl estradiol concentrations of 14% and 31%, respectively; decreases in drug exposure were as high as 56% and 66%, respectively. Hormonal contraceptives should not be used as the sole method to prevent pregnancy in patient...",
+      "management": "Given the risk for birth defects with any of the endothelin receptor antagonis...",
+      "mechanism": "Hormonal contraceptives",
+      "class_rxclass_keywords": [
+        "endothelin receptor antagonists"
+      ],
+      "class_ingredient_keywords": [
+        "eras",
+        "combined",
+        "meters",
+        "unspecified",
+        "pvod",
+        "bosentan",
+        "ambrisentan",
+        "aries",
+        "macitentan"
+      ],
+      "partner_ingredient_keywords": [
+        "oral",
+        "injectable",
+        "transdermal"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Endothelin Receptor Antagonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 3,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 7,
+    "safety_topics": 4,
+    "references": 32
+  }
+}

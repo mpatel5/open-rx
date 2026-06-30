@@ -1,0 +1,381 @@
+{
+  "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+  "display_name": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV)",
+  "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "nucleoside reverse transcriptase inhibitors"
+  ],
+  "class_ingredient_keywords": [
+    "nrtis",
+    "nrti"
+  ],
+  "summary": "Due to development of resistance and inferior virologic activity, NRTIs must be administered in combination with other antiretroviral agents; in special circumstances, triple-NRTI regimens may be used. Tenofovir-containing regimens are preferred by HIV treatment guidelines because of virologic potency, convenient once-daily dosing, and co-formulation with other antiretroviral agents. Emtricitabine; tenofovir disoproxil fumarate (Truvada) and emtricitabine; tenofovir alafenamide (Descovy) are FDA-approved for pre-exposure prophylaxis of uninfected individuals at high risk of acquiring HIV. Tenofovir, lamivudine, emtricitabine have antiviral activity against both HIV and hepatitis B. Although fatal and nonfatal lactic acidosis may occur with any NRTI, it is most commonly associated with stav",
+  "pharmacology": {
+    "excerpt": "Nucleoside reverse transcriptase inhibitors (NRTIs) inhibit viral reverse transcriptase. These drugs are analogs of the naturally occurring deoxynucleotides used in viral DNA synthesis, and compete for incorporation into the growing DNA chain. Unlike natural deoxynucleotide substrates, NRTIs lack the 3’-hydroxyl group on the deoxyribose ring; thus, the next-in-line nucleotide cannot form the 5’ to 3’ phosphodiester linkage to extend the DNA chain."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "",
+    "table_excerpt": "Therapeutic Use Table Indications Abacavir Sulfate Emtricitabine Lamivudine Tenofovir Disoproxil Fumarate Zidovudine Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes human immunodeficiency virus (HIV) prophylaxis Yes ✝ Yes ✝ Yes ✝ Yes ✝ human immunodeficiency virus (HIV) infection Yes Yes Yes Yes Yes hepatitis B infection Yes ✝ Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended For the treatment of HIV, NRTIs must be administered in combination with other antiretroviral agents; in special circumstances, triple-NRTI regimens may be used. Due to development of resistance and inferior virologic activity, avoid NRTI monotherapy. Drug regimen selection should be based on the following: HIV guideline recommendations 24020 virologic efficacy toxicity pill burden dosing frequency, potential drug-drug interactions resistance comorbid conditions lamivudine OR emtricitabine with tenofovir are used in patients co-infected with hepatitis B and HIV Use of NRTIs by Population and Indication HIV Treatment HIV Prophylaxis Adults Adolescents Children Infants Neonates Post- exposure prophylaxis Perinatal transmission prophylaxis Pre- exposure prophylaxis Zidovudine X X X X OL X (Mother /neonate) Didanosine X X X X X Stavudine X X X X X Lamivudine X X X X (>= 3 mos) OL OL (neonate /Infant) Emtricitabine X X X X X OL OL Abacavir X X X X (>=3 mos) OL OL (neonate / Infant) Tenofovir X X X (>= 2 yrs) OL OL X= FDA approved; OL = off-label use a b b b b administer on an empty stomach (30 minutes before or 2 hours after food); FDA-approved when used as the combination product Truvada (emtricitabine; tenofovir disoproxil fumarate) or Descovy (emtricitabine; tenofovir alafenamide) and when used in conjunction with safe sex practices In general, guidelines suggest which regimen is preferred for use; however, the following drug combinations should be avoided: stavudine with didanosine - increased toxicity stavudine with zidovudine - antiretroviral antagonism emtricitabine with lamivudine - similar resistance patterns and no added clinical benefit didanosine with tenofovir - increased toxicity and virologic failure of this combination"
+  },
+  "comparative_efficacy": {
+    "excerpt": "NRTI Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion a c Eron JJ Jr, et al. AIDS. 2000;14:1601-1610 Randomized, open-label, multicenter trial in treatment-naive patients Stavudine, didanosine, indinavir (n=102) vs zidovudine, lamivudine, indinavir (n=103) HIV RNA < 500 copies/mL between weeks 40-48: 61% for stavudine vs. 45% for zidovudine (95% CI for the treatment difference between the 2 groups: 1.7-30.3; p=0.038) Median increase in CD4: 214 x 10 /L for stavudine vs 142 x 10 /L for zidovudine Serious adverse events: 8 patients in each group Over 48 weeks, stavudine, didanosine, indinavir was superior to zidovudine, lamivudine, indinavir at reducing viral load Increase in CD4 counts and incidence of serious adverse events were similar Staszewski S, et al. JAMA. 2001;285:1155- 1163 Randomized, double-blind, multicenter study in antiretroviral-naive patients Triple-NRTI regimen of abacavir, lamivudine, zidovudine (n=262) vs PI- based regimen of indinavir, lamivudine, zidovudine (n=265) HIV RNA <= 400 copies/mL at week 48: 51% of patients in both groups Median increase in CD4: 107 x 10 /L for Triple-NRTI vs 93 x 10 /L for PI-based Treatment-limiting adverse events: no difference Triple-NRTI regimen was equivalent to indinavir- based regimen in antiretroviral-naïve adults Increase in CD4 counts and incidence of serious adverse events were similar 50105 6 6 50106 6 6 DeJesus E, et al. Clin Infect Dis. 2004;39:1038-1046 Randomized, double-blind, non-inferiority, multicenter, study in treatment-naive patients Abacavir (n=253) vs zidovudine (n=250), both with lamivudine and efavirenz HIV RNA <= 50 copies/mL by week 48: 70% for abacavir vs. 69% for zidovudine Virologic failure: 6% for abacavir vs 4% for zidovudine Median increase in CD4: 209 cells/mm for abacavir vs 155 cells/mm for zidovudine Serious adverse events: 20% abacavir vs 14% zidovudine Antiretroviral response to the abacavir-based regimen was non-inferior to the zidovudine-based regi"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Zidovudine",
+        "summary": "abdominal pain 6% 8 - 14% 9% 4 - 22% >5% diarrhea 7% 9 - 23% 8 - 18% 9 - 16% 8% dizziness 6% 4 - 25% 10% 1 - 13% <1% elevated hepatic enzymes 6% 1 - 6% <27% 2 - 10% 1 - 3% fatigue 7 - 12% 9% 27% 9% >5% fever 6 - 9% 18% 10 - 25% 2 - 11% 25% headache 1 - 13% 6 - 22% 35% 5 - 14% 63% nausea 7 - 19% 9 - 18% 8 - 33% 8 - 20% 8 - 51% neutropenia 2 - 5% 2.6 - 5% <15% 1 - 3% <21% rash 5 - 7% 7 - 30% 9 - 12%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "12% vomiting 2 - 10% 2 - 23% 8 - 13% 2 - 13% 8 - 17% anemia <1% 7% 2.9 - 4% 1 - 22% cough"
+      },
+      {
+        "topic": "Reported",
+        "summary": "14 - 28% 15 - 18% 15% infection 4 - 5% <44% <25% 2 - 8% anorexia 10% 3 - 4% 20% malaise 7 - 12% 27% 53% hypercholesterolemia 22% 19 - 22% nasal congestion 8 - 20% 8% rhinitis 12 - 20% <1% skin hyperpigmentation 32%"
+      },
+      {
+        "topic": "Lactic acidosis",
+        "summary": "Nucleoside reverse transcriptase inhibitor (NRTI) associated lactic acidosis is estimated at 1.3 per 1000 person-years. Lactic acidosis may occur with any NRTI, but is most commonly associated with stavudine, zidovudine, and didanosine. Risk factors include females and obesity. The clinical course is characterized by vague complaints of malaise, nausea, vomiting, fatigue, and tachypnea, followed by liver failure, cardiac arrhythmias, and potentially death. Mortality rate is up to 50% in some cases, especially when serum lactate is greater than 10 mmol/L."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Hepatomegaly, with and without steatosis, has been associated with NRTIs; steatosis is most frequently observed with zidovudine, stavudine, and didanosine. Risk factors include obesity and prolonged NRTI exposure. Also, patients with HIV and hepatitis B coinfection may develop severe acute hepatitis exacerbations following discontinuation of tenofovir, lamivudine, or emtricitabine."
+      },
+      {
+        "topic": "Nephrotoxicity",
+        "summary": "Acute renal failure and Fanconi syndrome have been observed following treatment with tenofovir. Most cases occur in patients with underlying systemic or renal disease. Monitoring of renal function is advised. Avoid use with other nephrotoxic medications."
+      },
+      {
+        "topic": "Peripheral neuropathy",
+        "summary": "Peripheral neuropathy is an adverse event most commonly associated with stavudine, but may also occur following use of didanosine and lamivudine. It is manifested as potentially irreversible pain and paresthesias in the lower and upper extremities."
+      },
+      {
+        "topic": "Anemia, neutropenia, and pancytopenia have been observed in patients with advanced HIV",
+        "summary": "infection receiving zidovudine. Frequent monitoring is recommended, and interruption of zidovudine therapy may be required. In most cases, pancytopenia is reversible following treatment discontinuation."
+      },
+      {
+        "topic": "Abacavir hypersensitivity",
+        "summary": "Abacavir has been associated with fatal hypersensitivity reactions. Symptoms usually develop within first 6 weeks of therapy and include fever, rash, fatigue, gastrointestinal and respiratory symptoms. Test patients for HLA-B*5701 gene prior to initiating treatment; patients who test positive for HLA-B*5701 are at highest risk of developing abacavir-associated hypersensitivity. If hypersensitivity develops, stop abacavir therapy; do not rechallenge."
+      },
+      {
+        "topic": "Pancreatitis",
+        "summary": "Fatal pancreatitis has been associated with the use of didanosine and stavudine (when combine with didanosine). The elderly, patients with advanced HIV, and those with renal dysfunction are at increased risk. Treatment with didanosine should be suspended if pancreatitis is suspected and discontinued if confirmed. Due to the increased risk of toxicity, concurrent administration of didanosine and stavudine is contraindicated."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Abacavir Sulfate Emtricitabine Lamivudine Tenofovir Disoproxil Fumarate Zidovudine abdominal pain 6% 8 - 14% 9% 4 - 22% >5% diarrhea 7% 9 - 23% 8 - 18% 9 - 16% 8% dizziness 6% 4 - 25% 10% 1 - 13% <1% elevated hepatic enzymes 6% 1 - 6% <27% 2 - 10% 1 - 3% fatigue 7 - 12% 9% 27% 9% >5% fever 6 - 9% 18% 10 - 25% 2 - 11% 25% headache 1 - 13% 6 - 22% 35% 5 - 14% 63% nausea 7 - 19% 9 - 18% 8 - 33% 8 - 20% 8 - 51% neutropenia 2 - 5% 2.6 - 5% <15% 1 - 3% <21% rash 5 - 7% 7 - 30% 9 - 12% Reported 12% 50104 vomiting 2 - 10% 2 - 23% 8 - 13% 2 - 13% 8 - 17% anemia <1% 7% 2.9 - 4% 1 - 22% cough Reported 14 - 28% 15 - 18% 15% infection 4 - 5% <44% <25% 2 - 8% anorexia 10% 3 - 4% 20% malaise 7 - 12% 27% 53% hypercholesterolemia 22% 19 - 22% nasal congestion 8 - 20% 8% rhinitis 12 - 20% <1% skin hyperpigmentation 32% Lactic acidosis Nucleoside reverse transcriptase inhibitor (NRTI) associated lactic acidosis is estimated at 1.3 per 1000 person-years. Lactic acidosis may occur with any NRTI, but is most commonly associated with stavudine, zidovudine, and didanosine. Risk factors include females and obesity. The clinical course is characterized by vague complaints of malaise, nausea, vomiting, fatigue, and tachypnea, followed by liver failure, cardiac arrhythmias, and potentially death. Mortality rate is up to 50% in some cases, especially when serum lactate is greater than 10 mmol/L. Hepatotoxicity Hepatomegaly, with and without steatosis, has been associated with NRTIs; steatosis is most frequently observed with zidovudine, stavudine, and didanosine. Risk factors include obesity and prolonged NRTI exposure. Also, patients with HIV and hepatitis B coinfection may develop severe acute hepatitis exacerbations following discontinuation of tenofovir, lamivudine, or emtricitabine. Nephrotoxicity Acute renal failure and Fanconi syndrome have been observed following treatment with tenofovir. Most cases occur in patient"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "BBW",
+        "summary": "serious hypersensitivity reactions or anaphylaxis"
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "NRTIs have been associated with fatal and nonfatal lactic acidosis and hepatomegaly with or without steatosis and should be administered cautiously to patients with preexisting hepatic impairment. Use of abacavir is contraindicated in patients with moderate to severe hepatic impairment.",
+        "paraphrased_summary": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV): Hepatic impairment. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Anemia, neutropenia, and pancytopenia have been observed in patients with advanced HIV",
+        "summary": "infection receiving zidovudine. Cautious use of zidovudine is recommended in patients with preexisting bone marrow suppression (granulocyte less than 1000 cells/mm or hemoglobin less than 9.5 g/dL). Frequent monitoring of CBC is advised. 3",
+        "paraphrased_summary": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV): Anemia, neutropenia, and pancytopenia have been observed in patients with advanced HIV. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Cardiac disease",
+        "summary": "There are conflicting data associating the use of abacavir and didanosine with an increased risk of myocardial infarction. As a precaution, consider patients underlying risk for cardiovascular disease prior to initiating regimens containing either abacavir or didanosine.",
+        "paraphrased_summary": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV): Cardiac disease. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table 50115 Safety Issues Abacavir Sulfate Emtricitabine Lamivudine Tenofovir Disoproxil Fumarate Zidovudine MedGuide Yes REMS undiagnosed HIV-1 infection BBW serious hypersensitivity reactions or anaphylaxis BBW myopathy BBW HLA-B*5701-positive X hepatotoxicity or lactic acidosis BBW hepatitis B exacerbation BBW BBW BBW hepatic failure X hematologic toxicity BBW ensure correct formulation selection BBW Child-Pugh class C X Child-Pugh class B X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hepatic impairment NRTIs have been associated with fatal and nonfatal lactic acidosis and hepatomegaly with or without steatosis and should be administered cautiously to patients with preexisting hepatic impairment. Use of abacavir is contraindicated in patients with moderate to severe hepatic impairment. Bone marrow suppression Anemia, neutropenia, and pancytopenia have been observed in patients with advanced HIV infection receiving zidovudine. Cautious use of zidovudine is recommended in patients with preexisting bone marrow suppression (granulocyte less than 1000 cells/mm or hemoglobin less than 9.5 g/dL). Frequent monitoring of CBC is advised. 50117 3 Cardiac disease There are conflicting data associating the use of abacavir and didanosine with an increased risk of myocardial infarction. As a precaution, consider patients underlying risk for cardiovascular disease prior to initiating regimens containing either abacavir or didanosine."
+  },
+  "references": [
+    {
+      "ref_id": "16",
+      "citation": "59) Median increase in CD4: 158 cells/ml for didanosine vs 163 cells/ml for zidovudine Discontinuation due to adverse events: 8% for didanosine vs 14% for zidovudine (p=0.046) At 48 weeks, didanosine- based regimen was non- inferior to zidovudine-based regimen More patients in the zidovudine arm than in the didanosine arm discontinued therapy because of adverse events 50107 3 3 50108 Gallant JE, et al. JAMA. 2004;292:191-201 Randomized, double-blind, prospective, multicenter study in treatment-n",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "6 - 5% <15% 1 - 3% <21% rash 5 - 7% 7 - 30% 9 - 12% Reported 12% 50104 vomiting 2 - 10% 2 - 23% 8 - 13% 2 - 13% 8 - 17% anemia <1% 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9 - 4% 1 - 22% cough Reported 14 - 28% 15 - 18% 15% infection 4 - 5% <44% <25% 2 - 8% anorexia 10% 3 - 4% 20% malaise 7 - 12% 27% 53% hypercholesterolemia 22% 19 - 22% nasal congestion 8 - 20% 8% rhinitis 12 - 20% <1% skin hyperpigmentation 32% Lactic acidosis Nucleoside reverse transcriptase inhibitor (NRTI) associated lactic acidosis is estimated at 1.3 per 1000 person-years. Lactic acidosis may occur with any NRTI, but is most commonly associated with stavudine, zidovudine, and didanosine. Ri",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24020",
+      "citation": "Temsegen Z, Wright AJ. Antiretrovirals. Mayo Clin Proc 1999;74:1284-1301. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10593358)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10593358"
+    },
+    {
+      "ref_id": "50104",
+      "citation": "Sax PE, Tierney C, Collier AC, et al. Abacavir–lamivudine versus tenofovir–emtricitabine for initial HIV- 1 therapy. N Engl J Med. 2009;361(23):2230-2240. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19952143)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19952143"
+    },
+    {
+      "ref_id": "50105",
+      "citation": "Eron JJ, Jr., Murphy RL, Peterson D, et al. A comparison of stavudine, didanosine and indinavir with zidovudine, lamivudine and indinavir for the initial treatment of HIV-1 infected individuals: selection of thymidine analog regimen therapy (START II). AIDS. 2000;14(11):1601-1610. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10983647)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10983647"
+    },
+    {
+      "ref_id": "50106",
+      "citation": "Staszewski S, Keiser P, Montaner J, et al. Abacavir-lamivudine-zidovudine vs indinavir-lamivudine- zidovudine in antiretroviral-naive HIV-infected adults: a randomized equivalence trial. JAMA. 2001;285(9):1155-1163. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11231744)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11231744"
+    },
+    {
+      "ref_id": "50107",
+      "citation": "DeJesus E, Herrera G, Teofilo E, et al. Abacavir versus zidovudine combined with lamivudine and efavirenz, for the treatment of antiretroviral-naive HIV-infected adults. Clin Infect Dis. 2004;39(7):1038-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1046",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15472858)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15472858"
+    },
+    {
+      "ref_id": "50108",
+      "citation": "Berenguer J, Gonzalez J, Ribera E, et al. Didanosine, lamivudine, and efavirenz versus zidovudine, lamivudine, and efavirenz for the initial treatment of HIV type 1 infection: final analysis (48 weeks) of a prospective, randomized, noninferiority clinical trial, GESIDA 3903. Clin Infect Dis. 2008;47(8):1083-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1092",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18781872)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18781872"
+    },
+    {
+      "ref_id": "50109",
+      "citation": "Gallant JE, Staszewski S, Pozniak AL, et al. Efficacy and safety of tenofovir DF vs stavudine in combination therapy in antiretroviral-naive patients: a 3-year randomized trial. JAMA. 2004;292(2):191-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "201",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15249568)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15249568"
+    },
+    {
+      "ref_id": "50110",
+      "citation": "Pozniak AL, Gallant JE, DeJesus E, et al. Tenofovir disoproxil fumarate, emtricitabine, and efavirenz versus fixed-dose zidovudine/lamivudine and efavirenz in antiretroviral-naive patients: virologic, immunologic, and morphologic changes--a 96-week analysis. J Acquir Immune Defic Syndr. 2006;43(5):535-540. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17057609)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17057609"
+    },
+    {
+      "ref_id": "50111",
+      "citation": "Fortgang IS, Belitsos PC, Chaisson RE, Moore RD. Hepatomegaly and steatosis in HIV-infected patients receiving nucleoside analog antiretroviral therapy. Am J Gastroenterol. 1995;90(9):1433-1436. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7661164)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7661164"
+    },
+    {
+      "ref_id": "50112",
+      "citation": "Antoniou T, Weisdorf T, Gough K. Symptomatic hyperlactatemia in an HIV-positive patient: a case report and discussion. CMAJ. 2003;168(2):195-198. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12538549)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12538549"
+    },
+    {
+      "ref_id": "50114",
+      "citation": "Boelaert JR, Dom GM, Huitema AD, Beijnen JH, Lange JM. The boosting of didanosine by allopurinol permits a halving of the didanosine dosage. AIDS. 2002;16(16):2221-2223. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12409745)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12409745"
+    },
+    {
+      "ref_id": "50115",
+      "citation": "McDowell JA, Chittick GE, Stevens CP, Edwards KD, Stein DS. Pharmacokinetic interaction of abacavir (1592U89) and ethanol in human immunodeficiency virus-infected adults. Antimicrob Agents Chemother. 2000;44(6):1686-1690. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10817729)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10817729"
+    },
+    {
+      "ref_id": "50117",
+      "citation": "Soriano V, Puoti M, Sulkowski M, et al. Care of patients coinfected with HIV and hepatitis C virus: 2007 updated recommendations from the HCV-HIV International Panel. AIDS. 2007;21(9):1073-1089. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17502718)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17502718"
+    }
+  ],
+  "interaction_count": 6,
+  "interaction_rules": [
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__allopurinol",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Allopurinol",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Use of allopurinol and didanosine is contraindicated. Systemic exposure to didanosine and risk of didanosine-associated toxicities are increased when administered concurrently with allopurinol.50114",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Allopurinol",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__ribavirin",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Ribavirin",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Coadministration of didanosine with ribavirin is contraindicated because of the increased risk of didanosine-associated toxicity. Additionally, ribavirin may exacerbate the hematologic toxicities of zidovudine; coadministration should be avoided.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Ribavirin",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__drugs_that_are_nephrotoxic",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Drugs that are nephrotoxic",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Tenofovir has been associated with renal impairment; however, a majority of the cases occurred in patients who had underlying systemic or renal disease or who were taking nephrotoxic agents. Due to the increased potential for nephrotoxicity, coadministration of tenofovir with nephrotoxic agents should be avoided. If tenofovir must be administered with a nephrotoxic agent, close monitoring for changes in serum creatinine and phosphorus is recommended.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Drugs that are nephrotoxic",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__ethanol",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Ethanol",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Since abacavir is metabolized via alcohol dehydrogenase, ethanol decreases the elimination of abacavir, causing an increase in overall exposure.",
+      "management": "Since abacavir is metabolized via alcohol dehydrogenase, ethanol decreases the elimination of abacavir, causing an increase in overall exposure.",
+      "mechanism": "Ethanol",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__drugs_that_cause_bone_marrow_suppression",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Drugs that cause bone marrow suppression",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Additive hematologic toxicity may occur following coadministration of zidovudine with other bone marrow suppressive or cytotoxic agents. Consider zidovudine treatment interruption if severe anemia or neutropenia develops.",
+      "management": "Consider zidovudine treatment interruption if severe anemia or neutropenia develops.",
+      "mechanism": "Drugs that cause bone marrow suppression",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__antiretroviral_activity_may_be_impaired_when_stavu",
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "topic": "Antiretroviral activity may be impaired when stavudine and zidovudine are administered",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "concurrently with doxorubicin. In vitro data suggests doxorubicin prevents phosphorylation of stavudine and demonstrates antagonistic actions when administered with zidovudine.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Antiretroviral activity may be impaired when stavudine and zidovudine are administered",
+      "class_rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "nrtis",
+        "nrti"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 6,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 10,
+    "safety_topics": 4,
+    "references": 19
+  }
+}

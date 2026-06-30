@@ -1,0 +1,355 @@
+{
+  "class_id": "surfactants",
+  "display_name": "Surfactants",
+  "source_pdf": "Surfactants - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "surfactants"
+  ],
+  "class_ingredient_keywords": [
+    "ards",
+    "survanta",
+    "infasurf",
+    "curosurf",
+    "lucinactant",
+    "beractant"
+  ],
+  "summary": "Natural human pulmonary surfactants contain a mixture of 90% phospholipids and 10% associated surfactant proteins (SPs), and are responsible for modifying surface tension within the alveoli for normal expansion and ventilation of the lung. Exogenous surfactants are designed to mimic natural pulmonary surfactants and can restore lung compliance in premature infants with respiratory distress syndrome (RDS), who are deficient in natural pulmonary surfactants. Exogenous surfactants can be synthetic or animal derived; animal-derived surfactants include SPs in their composition. While the synthetic surfactant, colfosceril palmitate, increases the early clinical response of RDS-related mortality in infants compared with animal-derived surfactants, they have similar efficacy with regard to long-te",
+  "pharmacology": {
+    "excerpt": "Natural human pulmonary surfactants are secreted by the lamellar bodies of alveolar type-II cells and contain a mixture of roughly 90% phospholipids (eg, phosphatidylcholine and phosphatidylglycerol) and 10% associated SPs (ie, SP-A, SP-B, SP-C, and SP-D). Phospholipids form a lipid-rich monolayer that coats the alveoli and airways of the lung and lowers the surface tension within the alveoli, which is essential for proper inflation and function. Associated SPs, particularly SP-B, appear to be essential in binding, stabilizing, spreading, and recycling phospholipids on the alveolar surfaces. Proteins SP-A and SP-D, which are not currently components of exogenous surfactant products, appear to have additional functions relating to host defenses in the lung. Premature infants (born within 30 weeks of gestation) are deficient in natural pulmonary surfactants, which results in increased surface tension and induces RDS, a significant cause of morbidity and mortality in preterm infants. Surfactants mimic natural lung surfactants and can restore surface tension on the alveolar surfaces and lung compliance when administered intratracheally. Surfactant therapy has been shown to decrease air leaks, neonatal and infant mortality, and cost among survivors."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "",
+    "table_excerpt": "Therapeutic Use Table Indications Beractant Calfactant Poractant Alfa Hepatic Impairment Dosing Adjustment Renal Impairment Dosing Adjustment neonatal respiratory distress syndrome Yes Yes Yes acute respiratory distress syndrome (ARDS) Yes ✝ Yes ✝ Yes ✝ Yes – Labeled Yes † – Off-label, Recommended 50345 50343 50343 NR – Off-label, Not Recommended Surfactants are administered intratracheally in premature infants for the prevention and treatment of neonatal RDS. Surfactants improve survival rates and reduce the incidence of pneumothorax in infants with RDS. Surfactants are being investigated for use in other types of RDS, including acute RDS and burn-inhalation injuries, in both children and adults. Pulmonary surfactants have unique spreading properties, which makes them ideal drug- delivery agents (eg, in surfactant–anti-infective mixtures ); however, this mechanism is under investigation. Initial Dose and Composition of Surfactants Drug Initial Dose Composition Differentiating Factors Beractant (Survanta) 100 mg/kg administered in 4 equal aliquots Derived from minced bovine lung extract. Contains phospholipids, neutral lipids, fatty acids, and SP-B and SP-C with the addition of lipids colfosceril palmitate, palmitic acid, and tripalmitin Contains smaller amounts of phospholipids, SP-B, and plasmalogen, compared with calfactant Calfactant (Infasurf) 100 mg/kg administered in 2 equal aliquots Derived from bronchoalveolar lavage of bovine lungs. Contains phospholipids, neutral lipids, fatty acids, and SP-B and SP-C Has the highest concentration of SP-B compared with beractant and poractant Lucinactant 5.8 mL/kg administered in 4 equal aliquots Contains 4 active ingredients: the proprietary peptide “sinapultide,” which was designed to mimic the human SP-B, a fatty acid, and 2 phospholipids Lucinactant is a synthetic, rather than a natural, surfactant Poractant (Curosurf) 200 mg/kg administered in 2 equal aliquots Derived from minced porcine lungs, subjected to chloroform/methanol extraction, and further purified through liquid-gel chromatography to remove lipids from the extract. Contains 80 mg/mL phospholipid and 1 mg/mL protein Contains the highest amount of phospholipids, distributed in the smallest volumes, as well as the largest amount of plasmalogens, compared with beractant and calfactant 39930 26017 50346 28480 28479 50344"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Throughout the surfactant treatment, mechanical ventilation must be maintained to ensure correct oxygenation. The fraction of inspired oxygen (FiO ; oxygen requirement) is an efficacy measure of the exogenous surfactants used. Prospective as well as retrospective studies comparing beractant and calfactant have shown no significant differences in clinical or economic outcomes in the treatment of RDS. Other studies showed an advantage of calfactant over beractant in duration of effect (quicker ventilator weaning) and need for redosing, possibly related to the higher SP-B content in calfactant. Poractant treatment, however, has shown an advantage in several RCTs regarding FiO requirements, number of additional doses requirements, and survival rates compared with beractant or calfactant. This disparity may be related to the higher amount of phospholipids and plasmalogens in poractant compared with beractant and calfactant. Key findings from these studies/reviews are: Short-term RDS-related mortality rates were lower with animal-derived than synthetic (colfosceril palmitate) surfactants; however, in the long term, mortality was similar between synthetic (lucinactant) and animal-derived surfactants (beractant and poractant combined). Surfactant Comparative Efficacy Trials Citation/Study Name Design/Regimen Results Conclusion 2 24827 50342 50347 50347 50344 2 24827 50342 50343 50348 50349 50342 24827 39929 Halliday HL. Drugs. 1996;51:226-237 Meta-analysis of 11 RCTs: 1. 7 trials with 2488 infants with RDS, beractant vs synthetic colfosceril palmitate 2. 7 trials with 3554 infants with RDS, natural (beractant and calfactant) vs synthetic (colfosceril palmitate) 3. 2 trials, calfactant vs colfosceril palmitate 4. 2 trials, calfactant and poractant vs beractant 1. Risk of death: beractant < colfosceril palmitate (OR, 0.81; 95% CI, 0.65- 1.01) Risk of retinopathy of prematurity: beractant < colfosceril palmitate (OR, 0.81; 95% CI, 0.66-0.99) Combined death or BPD: beractant < "
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "hypertension <1% infection 10.2% intraventricular hemorrhage"
+      },
+      {
+        "topic": "Reported",
+        "summary": "pallor <1% peripheral vasoconstriction <1% sepsis 20.7%"
+      },
+      {
+        "topic": "During the procedure",
+        "summary": "Transient sinus bradycardia, hypotension, and endotracheal tube blockage caused by transient episodes of reflux, transient cyanosis, and oxygen desaturation followed by a state of hypoxia are the most common adverse events. If these events occur, appropriate measures such as manual ventilation or reintubation should be taken to relieve the condition. Once the patient is stabilized the procedure can be resumed."
+      },
+      {
+        "topic": "After the procedure",
+        "summary": "Rapid restoration of lung compliance may lead to hyperoxia and hypocarbia; the latter can reduce blood flow to the brain. Steps to avoid this should be taken by careful and frequent monitoring of arterial blood gases and clinical observation, so that oxygen and ventilatory support can be modified to respond to respiratory changes."
+      },
+      {
+        "topic": "Increase in nosocomial sepsis, intracranial hemorrhage, or pulmonary hemorrhage (with",
+        "summary": "poractant) can occur; however, it is difficult to determine whether these events are related to drug administration or to premature birth. BPD can occur due to use of mechanical ventilation."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Beractant Calfactant Poractant Alfa bradycardia 11.9% 34% Reported 50349 cyanosis Reported 65% Reported hyperoxia Reported Reported Reported hypocarbia Reported Reported Reported hypoxia Reported Reported Reported apnea Reported Reported hypotension <1% Reported intracranial bleeding Reported Reported bleeding Reported hypertension <1% infection 10.2% intraventricular hemorrhage Reported pallor <1% peripheral vasoconstriction <1% sepsis 20.7% During the procedure Transient sinus bradycardia, hypotension, and endotracheal tube blockage caused by transient episodes of reflux, transient cyanosis, and oxygen desaturation followed by a state of hypoxia are the most common adverse events. If these events occur, appropriate measures such as manual ventilation or reintubation should be taken to relieve the condition. Once the patient is stabilized the procedure can be resumed. After the procedure Rapid restoration of lung compliance may lead to hyperoxia and hypocarbia; the latter can reduce blood flow to the brain. Steps to avoid this should be taken by careful and frequent monitoring of arterial blood gases and clinical observation, so that oxygen and ventilatory support can be modified to respond to respiratory changes. Other Increase in nosocomial sepsis, intracranial hemorrhage, or pulmonary hemorrhage (with poractant) can occur; however, it is difficult to determine whether these events are related to drug administration or to premature birth. BPD can occur due to use of mechanical ventilation."
+  },
+  "safety_issues": {
+    "legends": [],
+    "topics": [
+      {
+        "topic": "Neonates",
+        "summary": "Safety and efficacy have not been established in neonates < 600 g or > 1750 g, neonates older than 48 hours, or non-neonatal age groups.",
+        "paraphrased_summary": "Surfactants: Neonates. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Animal-derived surfactants should be used with caution in those with known animal-protein",
+        "summary": "hypersensitivity. Prior to surfactant administration, it is recommended that acidosis, anemia, hypoglycemia, hypotension, and hypothermia are corrected.",
+        "paraphrased_summary": "Surfactants: Animal-derived surfactants should be used with caution in those with known animal-protein. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Neonates Safety and efficacy have not been established in neonates < 600 g or > 1750 g, neonates older than 48 hours, or non-neonatal age groups. Other Animal-derived surfactants should be used with caution in those with known animal-protein hypersensitivity. Prior to surfactant administration, it is recommended that acidosis, anemia, hypoglycemia, hypotension, and hypothermia are corrected."
+  },
+  "references": [
+    {
+      "ref_id": "5",
+      "citation": "8 mL/kg administered in 4 equal aliquots Contains 4 active ingredients: the proprietary peptide “sinapultide,” which was designed to mimic the human SP-B, a fatty acid, and 2 phospholipids Lucinactant is a synthetic, rather than a natural, surfactant Poractant (Curosurf) 200 mg/kg administered in 2 equal aliquots Derived from minced porcine lungs, subjected to chloroform/methanol extraction, and further purified through liquid-gel chromatography to remove lipids from the extract. Contains 80 mg/",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "7 trials with 2488 infants with RDS, beractant vs synthetic colfosceril palmitate",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "7 trials with 3554 infants with RDS, natural (beractant and calfactant) vs synthetic (colfosceril palmitate)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "2 trials, calfactant vs colfosceril palmitate",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "2 trials, calfactant and poractant vs beractant",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "Risk of death: beractant < colfosceril palmitate (OR, 0.81; 95% CI, 0.65-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "01) Risk of retinopathy of prematurity: beractant < colfosceril palmitate (OR,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "81; 95% CI, 0.66-0.99) Combined death or BPD: beractant < colfosceril palmitate (OR, 0.86; 95% CI, 0.75-0.99)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "Risk of death: natural < synthetic (OR, 0.80; 95% CI, 0.66-0.97)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "Risk of death: calfactant = colfosceril palmitate (prophylaxis: OR, 0.72; 95% CI, 0.48-1.06; rescue treatment: OR,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "78; 95% CI, 0.52-1.18)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "Risk of death: calfactant = beractant (OR, 1.09; 95% CI, 0.73-1.62); poractant = beractant (OR, 0.22; 95% CI, 0.02-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "97) Rate of BPD: calfactant = beractant (OR, 0.83; 95% CI, 0.54-1.26); poractant = beractant (OR, 1.11; 95% CI, 0.25-4.85) Natural surfactants have a lower risk of death and lower oxygen requirements than the synthetic surfactant colfosceril palmitate. Apparent longer term benefits from these surfactants were not statistically proven 24827 Bloom BT, et al. Pediatrics. 1997;100:31-38 608 infants with RDS from 13 neonatal intensive care units, of = 2000 g birth weight, participated in the treatmen",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8 vs 6.4 ± 3.1 cmH O; p=0.04) In the prevention arm: Number of infants requiring 4 or more doses of surfactant: calfactant < beractant (19 vs 26%; p=0.30) Comparison of calfactant with beractant for prevention of RDS revealed no significant differences in mortality or oxygen requirement at 36 weeks’ gestation. However, infants receiving calfactant were weaned from oxygen and from the ventilator more quickly than infants receiving beractant, suggesting calfactant produces a longer duration of eff",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8 vs 5.5 ± 2.3 cmH O; p=0.26) There were no significant differences in the incidence of air leaks; complications associated with dosing; or complications of prematurity, mortality, or survival without chronic lung disease in the prevention or treatment arm 2 2 Malloy CA, et al. Acta Paediatr. 2005;94:779-784 58 infants with RDS were randomized to receive beractant or poractant. Mean gestational ages were 29.6 ± 3.6 and 29.3 ±",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9 weeks and average birth weights 1394 ± 699 and 1408 ± 534 g, respectively FiO requirement in the first 48 h after therapy: poractant < beractant (p=0.018) Prevalence of PDA: poractant < beractant (17 vs 45%; p=0.02) The difference in FiO was not associated with a difference in age of first extubation, total intubation time, or incidence of bronchopulmonary dysplasia between groups Infants with RDS treated with poractant had a lower FiO requirement during the first 48 h and fewer PDAs compared ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "67; 95% CI, 0.45-1.00) Lucinactant decreases RDS-related mortality rates compared with beractant 50348 2 2 2 49218 Sinha SK, et al. Pediatrics. 2005;115:1030- 1038 252 very preterm infants, weighing 600 to 1250 g were assigned to receive lucinactant (n=124) or poractant (n=128) within 30 min after birth Survival rates without BPD at 28 days: lucinactant vs poractant (37.8% [95% CI, 29.1-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "46",
+      "citation": "5%] vs 33.1% [95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24",
+      "citation": "8-41.3%]) Mortality rate at day 28: lucinactant vs poractant (11.8% [95% CI, 6.0-17.6%] vs 16.1% [95% CI, 9.7-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "22",
+      "citation": "6%]; ns) There were no differences in major dosing complications or incidences of common complications of prematurity, including intraventricular hemorrhage (grades 3 and 4) and cystic periventricular leukomalacia (lucinactant",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "3% vs poractant 16.9%) Lucinactant and poractant were similar in terms of efficacy and safety when used for the prevention and treatment of RDS among preterm infants Pfister RH, et al. Cochrane Database Syst Rev. 2009;4:CD006180 A systematic review of published RCTs that enrolled preterm infants or low birth weight infants at risk for or having RDS who were treated with either a synthetic (lucinactant) or an animal- derived (poractant or beractant ) surfactant. 2 studies were identified that enr",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "98 (95% CI, 0.75-1.29; p=0.89) Mortality rates: poractant (100 mg/kg) = beractant: RR, 0.89 (95% CI, 0.46-1.74; p=0.74); poractant (200 mg/kg) < beractant: RR, 0.29 (95% CI, 0.12-0.66; p=0.004) Incidence of redosing: poractant (100 or 200 mg/kg) < beractant: RR,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "71 (95% CI, 0.57-0.88; p=0.02); poractant (200 mg/kg) < beractant: RR,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "64 (95% CI, 0.53-0.83; p=0.0008) Length of hospital stay: poractant < beractant: weighted mean difference: -26.3 (95% CI, -36.5 to -16.07; p<0.00001) There were significant reductions in deaths and the need for redosing with high-dose poractant but not low-dose poractant, compared with beractant Abbreviations: BPD, bronchopulmonary dysplasia; PDA, patent ductus arteriosus. Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Beractant Calfactant Poractant Alf",
+      "reference_url": null
+    },
+    {
+      "ref_id": "11",
+      "citation": "9% 34% Reported 50349 cyanosis Reported 65% Reported hyperoxia Reported Reported Reported hypocarbia Reported Reported Reported hypoxia Reported Reported Reported apnea Reported Reported hypotension <1% Reported intracranial bleeding Reported Reported bleeding Reported hypertension <1% infection",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "2% intraventricular hemorrhage Reported pallor <1% peripheral vasoconstriction <1% sepsis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "20",
+      "citation": "7% During the procedure Transient sinus bradycardia, hypotension, and endotracheal tube blockage caused by transient episodes of reflux, transient cyanosis, and oxygen desaturation followed by a state of hypoxia are the most common adverse events. If these events occur, appropriate measures such as manual ventilation or reintubation should be taken to relieve the condition. Once the patient is stabilized the procedure can be resumed. After the procedure Rapid restoration of lung compliance may l",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24827",
+      "citation": "Halliday HL. Natural vs synthetic surfactants in neonatal respiratory distress syndrome. Drugs 1996;51:226-37. 50351 28480 28479 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8808165)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8808165"
+    },
+    {
+      "ref_id": "26017",
+      "citation": "Staudinger T, Bankier A, Strohmaier W, et al. Exogenous surfactant therapy in a patient with adult respiratory distress syndrome after near drowning. Resuscitation 1997;35:179-182. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9316205)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9316205"
+    },
+    {
+      "ref_id": "28479",
+      "citation": "van't Veen A, Gommers D, Mouton JW, et al. Exogenous pulmonary surfactant as a drug delivering agent: influence of antibiotics on surfactant activity. Br J Pharmacol 1996;118:593-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8762082)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8762082"
+    },
+    {
+      "ref_id": "28480",
+      "citation": "Haitsma JJ, Lachmann U, Lachmann B. Exogenous surfactant as a drug delivery agent. Advanced Drug Delivery Reviews 2001;47:197-207. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11311992)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11311992"
+    },
+    {
+      "ref_id": "39929",
+      "citation": "Pfister RH, Soll R, Wiswell TE. Protein-containing synthetic surfactant versus protein-free synthetic surfactant for the prevention and treatment of respiratory distress syndrome. Cochrane Database Syst Rev. 2009:CD006180 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19821357)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19821357"
+    },
+    {
+      "ref_id": "39930",
+      "citation": "Soll R, Ozek E. Multiple versus single doses of exogenous surfactant for the prevention or treatment of neonatal respiratory distress syndrome. Cochrane Database Syst Rev. 2009:CD000141 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19160177)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19160177"
+    },
+    {
+      "ref_id": "49218",
+      "citation": "Moya FR, Gadzinowski J, Bancalari E, et al. A multicenter randomized, masked, comparison trial of lucinactant, colfosceril palmitate and beractant for the prevention of respiratory distress syndrome among very preterm infants. Pediatrics 2005;115:1018-29. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15805380)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15805380"
+    },
+    {
+      "ref_id": "50342",
+      "citation": "Ramanathan R. Animal-derived surfactants: where are we? The evidence from randomized, controlled clinical trials. J Perinatol. 2009;29(Suppl 2):S38-S43. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19399008)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19399008"
+    },
+    {
+      "ref_id": "50343",
+      "citation": "Ramanathan R. Choosing a right surfactant for respiratory distress syndrome treatment. Neonatology. 2009;95(1):1-5. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18832858)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18832858"
+    },
+    {
+      "ref_id": "50344",
+      "citation": "Logan JW, Moya FR. Animal-derived surfactants for the treatment and prevention of neonatal respiratory distress syndrome: summary of clinical trials. Ther Clin Risk Manag. 2009;5(1):251-260. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19436610)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19436610"
+    },
+    {
+      "ref_id": "50345",
+      "citation": "Jobe AH. Pulmonary surfactant therapy. N Engl J Med. 1993;328(12):861-868. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8441430)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8441430"
+    },
+    {
+      "ref_id": "50346",
+      "citation": "Pallua N, Warbanow K, Noah EM, et al. Intrabronchial surfactant application in cases of inhalation injury: first results from patients with severe burns and ARDS. Burns. 1998;24(3):197-206 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9677021)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9677021"
+    },
+    {
+      "ref_id": "50347",
+      "citation": "Bloom BT, Kattwinkel J, Hall RT, et al. Comparison of Infasurf (calf lung surfactant extract) to Survanta (Beractant) in the treatment and prevention of respiratory distress syndrome. Pediatrics. 1997;100(1):31-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "38",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9200357)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9200357"
+    },
+    {
+      "ref_id": "50348",
+      "citation": "Malloy CA, Nicoski P, Muraskas JK. A randomized trial comparing beractant and poractant treatment in neonatal respiratory distress syndrome. Acta Paediatr. 2005;94(6):779-784. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16188788)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16188788"
+    },
+    {
+      "ref_id": "50349",
+      "citation": "Singh N, Hawley KL, Viswanathan K. Efficacy of porcine versus bovine surfactants for preterm newborns with respiratory distress syndrome: systematic review and meta-analysis. Pediatrics. 2011;128(6):e1588-e1595. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22123870)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22123870"
+    },
+    {
+      "ref_id": "50350",
+      "citation": "Sinha SK, Lacaze-Masmonteil T, Soler A, et al. A multicenter, randomized, controlled trial of lucinactant versus poractant alfa among very premature infants at high risk for respiratory distress syndrome. Pediatrics. 2005;115(4):1030-1038. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15805381)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15805381"
+    },
+    {
+      "ref_id": "50351",
+      "citation": "Donn SM, Dalton J. Surfactant replacement therapy in the neonate: beyond respiratory distress syndrome. Respir Care. 2009;54(9):1203-1208. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19712497)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19712497"
+    }
+  ],
+  "interaction_count": 1,
+  "interaction_rules": [
+    {
+      "rule_id": "surfactants__antibiotics",
+      "class_id": "surfactants",
+      "topic": "Antibiotics",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concomitant use of surfactants and antibiotics may reduce the antibacterial activity of the antibiotics in the lungs, potentially leading to decreased efficacy in treating pulmonary infections. This interaction may result in inadequate treatment of infections, potentially leading to worsening of symptoms or disease progression.",
+      "management": "When administering antibiotics via inhalation, consider alternative formulations or delivery methods that do not involve surfactants to minimize potential interactions. Clinicians should closely monitor patients for signs of inadequate infection control and adjust treatment regimens as needed to ensure optimal outcomes.",
+      "mechanism": "Surfactants may inactivate antibiotics, such as aminoglycosides, when administered together via inhalation.",
+      "class_rxclass_keywords": [
+        "surfactants"
+      ],
+      "class_ingredient_keywords": [
+        "ards",
+        "survanta",
+        "infasurf",
+        "curosurf",
+        "lucinactant",
+        "beractant"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Surfactants - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 1,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 5,
+    "safety_topics": 2,
+    "references": 45
+  }
+}

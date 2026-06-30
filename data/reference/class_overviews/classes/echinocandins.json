@@ -1,0 +1,432 @@
+{
+  "class_id": "echinocandins",
+  "display_name": "Echinocandins",
+  "source_pdf": "Echinocandins - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "echinocandins"
+  ],
+  "class_ingredient_keywords": [
+    "thrush",
+    "mics",
+    "lamb",
+    "caspofungin",
+    "anidulafungin",
+    "micafungin",
+    "rezafungin",
+    "restore"
+  ],
+  "summary": "The echinocandins exhibit potent in vitro activity against a wide range of Candida species (sp.), including strains resistant to fluconazole; they are also active against Aspergillus sp. Anidulafungin, caspofungin and micafungin are first-line treatments for candidemia, invasive candidiasis (excluding central nervous system and neonatal candidiasis), and esophageal candidiasis. Use of rezafungin is reserved for the treatment of candidemia or invasive candidiasis in persons with limited or no alternative treatment options. Differences in efficacy and tolerability between the echinocandins are minor. Rezafungin has a prolonged half-life that allows extended-interval (i.e., weekly) dosing while anidulafungin, caspofungin, and micafungin are all dosed daily. Caspofungin and micafungin undergo ",
+  "pharmacology": {
+    "excerpt": "Echinocandins inhibit the 1,3-beta-D-glucan synthase enzyme complex present in fungal cell walls. This transmembrane protein complex is responsible for the synthesis of 1,3-beta-D-glucan, an important structural component of fungal cell walls. Inhibition of 1,3-beta-D-glucan synthase results in morphological changes in the cell walls leading to osmotic instability and fungal cell death. While this enzyme complex is essential for viability of the fungus, it is not present in mammalian cells."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "the potential for microbiologic failure. Echinocandins are also active against Aspergillus species.",
+    "table_excerpt": "Therapeutic Use Table Indications Anidulafungin Caspofungin Micafungin Sodium Rezafungin Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment oropharyngeal candidiasis (thrush) Yes ✝ Yes ✝ Yes ✝ esophageal candidiasis Yes Yes Yes candidiasis Yes Yes Yes Yes candidemia Yes Yes Yes Yes aspergillosis Yes Yes ✝ Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Echinocandins are first-line treatments for candidemia, invasive candidiasis, and esophageal candidiasis. Place in Therapy for Echinocandins According to IDSA Guidelines 26419 28782 32019 44913 50456 50457 68771 68779 68780 30256 31231 50458 49827 60487 61353 Anidulafungin Caspofungin Micafungin Rezafungin* Candidemia First-line First-line First-line Empiric therapy for invasive candidiasis First-line (non- neutropenic) First-line (neutropenic and non-neutropenic) First-line (non- neutropenic) Esophageal candidiasis First-line First-line First-line Candida infections (chronic disseminated, cardiovascular, osteoarticular, oropharyngeal, endophthalmitis) Alternative Alternative Alternative Prophylaxis in chemotherapy-induced neutropenia First-line Prophylaxis for stem cell transplant with neutropenia First-line Invasive aspergillosis Salvage Salvage Prophylaxis for invasive aspergillosis Alternative Alternative *Use not yet evaluated by guidelines. FDA-approved for use only in adults with limited or no other treatment options. Echinocandin antifungal spectrum of activity Antifungal spectrums of the individual echinocandins are mostly identical. The echinocandins are active against most Candida species, including C. glabrata and C. krusei; however, elevated minimum inhibitory concentrations (MICs) with C. parapsilosis and C. guilliermondii suggests the potential for microbiologic failure. Echinocandins are also active against Aspergillus species. Although emergence of echinocandin resistance is rare, reduced susceptibility and resistant isolates have been reported. 68771 50451 50584 50585 68779"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Comparative Efficacy Trials Evaluating the Echinocandins in Candidemia/Invasive Candidiasis Citation Design/Regimen Results Conclusion Pappas PG, et al. Clin Infect Dis. 2007;45:883-893 Multicenter, randomized, double-blind trial in adults with candidemia and/or invasive candidiasis Caspofungin (n = 188) vs. micafungin 100 mg/day (n = 191) and micafungin 150 mg/day (n = 199) Both clinical and microbiological success at end of treatment (14 to 56 days): 72.3% caspofungin vs. 76.4% micafungin 100 mg (difference, 4.1%; 95% CI, -4.4 to 12.3) and 71.4% micafungin 150 mg (difference, -1%; 95% CI, -9.3 to 7.8) All cause mortality: 26.4% caspofungin vs. 29% micafungin 100 mg and 33.2% micafungin 150 mg Adverse events: 23.8% caspofungin vs. 22% micafungin 100 mg and 22.8% micafungin 150 mg Micafungin (100 and 150 mg) was non-inferior to caspofungin in the treatment of candidemia and invasive candidiasis, with no statistical difference in mortality or adverse events Reboli AC, et al. N Engl J Med. 2007;356:2472- 2482 Multicenter, randomized, double-blind, non-inferiority trial in adults with invasive candidiasis Anidulafungin (n = 127) vs. fluconazole 800 mg x1 then 400 mg/day IV (n = 118) Both clinical and microbiological success at end of treatment (1 to 37 days): 75.6% anidulafungin vs. 60.2% fluconazole (difference, 15.4%; 95% CI, 3.9 to 27; p = 0.01) All cause mortality: 22.8% anidulafungin vs. 31.4% fluconazole Anidulafungin was non- inferior to fluconazole in the treatment of invasive candidiasis, with no difference in mortality between treatment groups 50455 50459 Mora-Duarte J, et al. N Engl J Med. 2002;347:2020- 2029 Multicenter, randomized, double-blind trial in adults with candidemia and/or invasive candidiasis Caspofungin (n = 109) vs. amphotericin B (n = 115) 0.6 to 0.7 mg/kg/day or 0.7 to 1 mg/kg/day for neutropenic patients Clinical and microbiological success at end of treatment (14 days after last positive blood culture): 73.4% caspofungin vs. 61.7% amphoter"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Rezafungin",
+        "summary": "abdominal pain 6 - 9% 4 - 9% 4 - 35% 7% diarrhea 9 - 18% 6 - 27% 7 - 77% 11% elevated hepatic enzymes 5 - 9% 4 - 13% 3 - 16% <5% fever 9 - 18% 6 - 30% <61% 12% headache <8% 5 - 15% 9 - 44% <5% hypokalemia <25% 5 - 8% <25% 15% insomnia 15% <5% 37% <5% nausea <24% 9% 7 - 71% 9% urticaria <2% <5% <19% <5% vomiting 7 - 18% 8% 7 - 66% 9% hypotension 15% 3 - 20% <15% phlebitis <2% <18% 19% pruritus <2% 6 - 7% 33% rash <9% 4 - 23% 2 - 30% thrombocytopenia <6% <5% 9 - 75% anxiety <5% 22 - 23% hematuria <5% 4 - 23% sinus tachycardia 4 - 11% 4 - 26% chills 9 - 23% oliguria 23%"
+      },
+      {
+        "topic": "Acute intravascular hemolysis and hemoglobinuria was seen in a healthy volunteer during",
+        "summary": "infusion of micafungin. Cases of significant hemolysis and hemolytic anemia have also been reported in persons treated with micafungin. Monitor persons who develop clinical or laboratory evidence of hemolysis or hemolytic anemia during micafungin therapy closely for evidence of worsening of these conditions and evaluate for the risk/benefit of continuing micafungin therapy."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Laboratory abnormalities in liver function tests have been seen in healthy volunteers and in adult and pediatric patients treated with echinocandins. In some persons with serious underlying conditions who were receiving an echinocandin along with multiple concomitant medications, clinical hepatic abnormalities have occurred, and isolated cases of significant hepatic impairment, hepatitis, and hepatic failure have been reported. Monitor for worsening hepatic function and evaluate for the risk/benefit of continuing echinocandin therapy in persons who develop abnormal liver function tests during ..."
+      },
+      {
+        "topic": "Infusion-related adverse reactions, possibly histamine-related, have been reported with",
+        "summary": "anidulafungin, caspofungin, and rezafungin and include rash, facial swelling, angioedema, urticaria, flushing, sensation of warmth, pruritus, bronchospasm, dyspnea, hypotension, nausea, and chest tightness. To reduce occurrence of these reactions, do not exceed the recommended infusion rates. If infusion-related adverse reactions occur, slow or pause the infusion and restart at a lower rate."
+      },
+      {
+        "topic": "Anaphylactic reactions have been reported with anidulafungin,",
+        "summary": "caspofungin, and micafungin and may include shock or other hypersensitivity reactions."
+      },
+      {
+        "topic": "Cases of Stevens-Johnson syndrome (SJS) and toxic epidermal necrolysis (TEN), some",
+        "summary": "with a fatal outcome, have been reported with use of caspofungin."
+      },
+      {
+        "topic": "Discontinue the",
+        "summary": "echinocandin at the first sign or symptom of a hypersensitivity reaction and administer appropriate treatment."
+      },
+      {
+        "topic": "Nephrotoxicity",
+        "summary": "Elevations in blood urea nitrogen (BUN) and creatinine and isolated cases of significant renal impairment or acute renal failure have been reported in persons who received micafungin. Monitor for evidence of worsening renal function in persons who develop abnormal renal function tests during micafungin therapy."
+      },
+      {
+        "topic": "Photosensitivity",
+        "summary": "Rezafungin may cause photosensitivity. Advise persons to use protection against sunlight (UV) exposure and other sources of UV radiation during rezafungin treatment."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Anidulafungin Caspofungin Micafungin Sodium Rezafungin abdominal pain 6 - 9% 4 - 9% 4 - 35% 7% diarrhea 9 - 18% 6 - 27% 7 - 77% 11% elevated hepatic enzymes 5 - 9% 4 - 13% 3 - 16% <5% fever 9 - 18% 6 - 30% <61% 12% 68783 68782 headache <8% 5 - 15% 9 - 44% <5% hypokalemia <25% 5 - 8% <25% 15% insomnia 15% <5% 37% <5% nausea <24% 9% 7 - 71% 9% urticaria <2% <5% <19% <5% vomiting 7 - 18% 8% 7 - 66% 9% hypotension 15% 3 - 20% <15% phlebitis <2% <18% 19% pruritus <2% 6 - 7% 33% rash <9% 4 - 23% 2 - 30% thrombocytopenia <6% <5% 9 - 75% anxiety <5% 22 - 23% hematuria <5% 4 - 23% sinus tachycardia 4 - 11% 4 - 26% chills 9 - 23% oliguria 23% Hematologic toxicity Acute intravascular hemolysis and hemoglobinuria was seen in a healthy volunteer during infusion of micafungin. Cases of significant hemolysis and hemolytic anemia have also been reported in persons treated with micafungin. Monitor persons who develop clinical or laboratory evidence of hemolysis or hemolytic anemia during micafungin therapy closely for evidence of worsening of these conditions and evaluate for the risk/benefit of continuing micafungin therapy. Hepatotoxicity Laboratory abnormalities in liver function tests have been seen in healthy volunteers and in adult and pediatric patients treated with echinocandins. In some persons with serious underlying conditions who were receiving an echinocandin along with multiple concomitant medications, clinical hepatic abnormalities have occurred, and isolated cases of significant hepatic 44913 impairment, hepatitis, and hepatic failure have been reported. Monitor for worsening hepatic function and evaluate for the risk/benefit of continuing echinocandin therapy in persons who develop abnormal liver function tests during echinocandin therapy. Hypersensitivity / Infusion-related reactions Infusion-related adverse reactions, possibly histamine-related, have been reported with anidulafungin, caspofung"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Hepatic disease",
+        "summary": "A dosage adjustment is necessary for caspofungin in adults with moderate hepatic impairment (Child-Pugh score 7 to 9). There is no clinical experience with caspofungin in adults with severe hepatic impairment (Child-Pugh score more than 9) or in pediatric patients with any degree of hepatic impairment.",
+        "paraphrased_summary": "Echinocandins: Hepatic disease. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "No dosing adjustments are required for anidulafungin, micafungin, or",
+        "summary": "rezafungin for any degree of hepatic impairment."
+      },
+      {
+        "topic": "Hereditary fructose intolerance",
+        "summary": "Anidulafungin is contraindicated in persons with hereditary fructose intolerance (HFI). Anidulafungin contains fructose as an inactive ingredient and may precipitate a metabolic crisis that may include life-threatening hypoglycemia, hypophosphatemia, lactic acidosis, and hepatic failure in persons with HFI. Obtain careful history of HFI symptoms (nausea, vomiting, abdominal pain) with fructose/sucrose exposure prior to anidulafungin administration because a diagnosis of HFI may not yet be established in pediatric patients.",
+        "paraphrased_summary": "Echinocandins: Hereditary fructose intolerance. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Sunlight (UV) exposure",
+        "summary": "Advise persons to use protection against sunlight (UV) exposure and other sources of UV radiation during rezafungin treatment. Rezafungin may cause photosensitivity.",
+        "paraphrased_summary": "Echinocandins: Sunlight (UV) exposure. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "28782 2 28782 44913 44913 44913 Safety Issues Table Safety Issues Anidulafungin Caspofungin Micafungin Sodium Rezafungin MedGuide REMS hereditary fructose intolerance X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hepatic disease A dosage adjustment is necessary for caspofungin in adults with moderate hepatic impairment (Child-Pugh score 7 to 9). There is no clinical experience with caspofungin in adults with severe hepatic impairment (Child-Pugh score more than 9) or in pediatric patients with any degree of hepatic impairment. No dosing adjustments are required for anidulafungin, micafungin, or rezafungin for any degree of hepatic impairment. Hereditary fructose intolerance Anidulafungin is contraindicated in persons with hereditary fructose intolerance (HFI). Anidulafungin contains fructose as an inactive ingredient and may precipitate a metabolic crisis that may include life-threatening hypoglycemia, hypophosphatemia, lactic acidosis, and hepatic failure in persons with HFI. Obtain careful history of HFI symptoms (nausea, vomiting, abdominal pain) with fructose/sucrose exposure prior to anidulafungin administration because a diagnosis of HFI may not yet be established in pediatric patients. Sunlight (UV) exposure Advise persons to use protection against sunlight (UV) exposure and other sources of UV radiation during rezafungin treatment. Rezafungin may cause photosensitivity."
+  },
+  "references": [
+    {
+      "ref_id": "72",
+      "citation": "3% caspofungin vs. 76.4% micafungin 100 mg (difference,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "1%; 95% CI, -4.4 to 12.3) and",
+      "reference_url": null
+    },
+    {
+      "ref_id": "71",
+      "citation": "4% micafungin 150 mg (difference, -1%; 95% CI, -9.3 to 7.8) All cause mortality: 26.4% caspofungin vs. 29% micafungin 100 mg and 33.2% micafungin 150 mg Adverse events: 23.8% caspofungin vs. 22% micafungin 100 mg and 22.8% micafungin 150 mg Micafungin (100 and 150 mg) was non-inferior to caspofungin in the treatment of candidemia and invasive candidiasis, with no statistical difference in mortality or adverse events Reboli AC, et al. N Engl J Med. 2007;356:2472- 2482 Multicenter, randomized, dou",
+      "reference_url": null
+    },
+    {
+      "ref_id": "75",
+      "citation": "6% anidulafungin vs. 60.2% fluconazole (difference, 15.4%; 95% CI, 3.9 to 27; p = 0.01) All cause mortality: 22.8% anidulafungin vs. 31.4% fluconazole Anidulafungin was non- inferior to fluconazole in the treatment of invasive candidiasis, with no difference in mortality between treatment groups 50455 50459 Mora-Duarte J, et al. N Engl J Med. 2002;347:2020- 2029 Multicenter, randomized, double-blind trial in adults with candidemia and/or invasive candidiasis Caspofungin (n = 109) vs. amphoterici",
+      "reference_url": null
+    },
+    {
+      "ref_id": "61",
+      "citation": "7% amphotericin B (difference, 12.7%; 95% CI, -0.7 to 26) All cause mortality: 34.2% caspofungin vs. 30.4% amphotericin B Withdrawal due to adverse events: 2.6% caspofungin vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "23",
+      "citation": "2% amphotericin B Caspofungin was non- inferior to amphotericin B in the treatment of candidemia and invasive candidiasis, with no difference in mortality between treatment groups Significantly more patients in amphotericin B group experienced drug-related adverse events Significantly higher percentage of patients in amphotericin B group had C. albicans as the baseline pathogen (54.1% vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "35",
+      "citation": "6%) Kuse ER, et al. Lancet. 2007;369:1519- 1527 Multicenter, randomized, double-blind trial in adults with candidemia or invasive candidiasis Micafungin (n = 202) vs. amphotericin B liposomal (LAmB) (n = 190) 3 mg/kg/day with optional increase to 5 mg/kg/day after 5 days Clinical and microbiological success at end of treatment (median 15 days): 74.1% micafungin vs. 69.6% LAmB (difference, 4.9%; 95% CI, -3 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "8) All cause mortality: 40% micafungin vs. 40% LAmB Withdrawal due to adverse events: 4.2% micafungin vs. 9% LAmB Micafungin was non- inferior to LAmB in the treatment of candidemia and invasive candidiasis, with no difference in mortality between treatment groups More recipients of LAmB discontinued treatment due to adverse events 50460 50461 Thompson GR, et al. Clin Infect Dis. 2021;73:e3647-55 Multicenter, double-blind, double-dummy, randomized trial in adults with candidemia or invasive cand",
+      "reference_url": null
+    },
+    {
+      "ref_id": "26419",
+      "citation": "Denning DW. Echinocandins and pneumocandins- a new antifungal class with a novel mode of action. J Antimicrob Chemother 1997;40:611-614. 28782 32019 44913 68771 32019 68771 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9421307)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9421307"
+    },
+    {
+      "ref_id": "28782",
+      "citation": "Cancidas (caspofungin) for Injection package insert. Whitehouse Station, NJ: Merck and Co, Inc; 2021 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30256",
+      "citation": "Walsh TJ, Teppler H, Donowitz GR, et al. Caspofungin versus liposomal amphotericin B for empirical antifungal therapy in patients with persistent fever and neutropenia. N Engl J Med 2004;351:1391-1402. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15459300)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15459300"
+    },
+    {
+      "ref_id": "31231",
+      "citation": "Van Burik JH, Ratanatharathorn V, Stepan DE, et al. Micafungin versus fluconazole for prophylaxis against invasive fungal infections during neutropenia in patients undergoing hematopoietic stem cell transplantation. Clin Infect Dis 2004;39:1407-16. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15546073)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15546073"
+    },
+    {
+      "ref_id": "32019",
+      "citation": "Eraxis (anidulafungin) package insert. New York, NY: Pfizer Roerig; 2020 Oct View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44913",
+      "citation": "Mycamine (micafungin) for Injection package insert. Northbrook, IL: Astellas Pharma US, Inc; 2020 July. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49827",
+      "citation": "Freifeld AG, Bow EJ, Sepkowitz KA, et al. Clinical practice guideline for the use of antimicrobial agents in neutropenic patients with cancer: 2010 update the the Infectious Diseases Society of America. 2011;52:427-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21258094)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21258094"
+    },
+    {
+      "ref_id": "50451",
+      "citation": "Chen SC, Slavin MA, Sorrell TC. Echinocandin antifungal drugs in fungal infections: a comparison. Drugs. 2011;71(1):11-41. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21175238)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21175238"
+    },
+    {
+      "ref_id": "50455",
+      "citation": "Pappas PG, Rotstein CM, Betts RF, et al. Micafungin versus caspofungin for treatment of candidemia and other forms of invasive candidiasis. Clin Infect Dis. 2007;45(7):883-893. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17806055)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17806055"
+    },
+    {
+      "ref_id": "50456",
+      "citation": "Vazquez JA, Sobel JD. Anidulafungin: a novel echinocandin. Clin Infect Dis. 2006;43(2):215-222. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16779750)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16779750"
+    },
+    {
+      "ref_id": "50457",
+      "citation": "Mayr A, Aigner M, Lass-Florl C. Anidulafungin for the treatment of invasive candidiasis. Clin Microbiol Infect. 2011;17 Suppl 1:1-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21251147)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21251147"
+    },
+    {
+      "ref_id": "50458",
+      "citation": "Hiramatsu Y, Maeda Y, Fujii N, et al. Use of micafungin versus fluconazole for antifungal prophylaxis in neutropenic patients receiving hematopoietic stem cell transplantation. Int J Hematol. 2008;88(5):588-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "595",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19039629)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19039629"
+    },
+    {
+      "ref_id": "50459",
+      "citation": "Reboli AC, Rotstein C, Pappas PG, et al. Anidulafungin versus fluconazole for invasive candidiasis. N Engl J Med. 2007;356(24):2472-2482. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17568028)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17568028"
+    },
+    {
+      "ref_id": "50460",
+      "citation": "Mora-Duarte J, Betts R, Rotstein C, et al. Comparison of caspofungin and amphotericin B for invasive candidiasis. N Engl J Med. 2002;347(25):2020-2029. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12490683)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12490683"
+    },
+    {
+      "ref_id": "50461",
+      "citation": "Kuse ER, Chetchotisakd P, da Cunha CA, et al. Micafungin versus liposomal amphotericin B for candidaemia and invasive candidosis: a phase III randomised double-blind trial. Lancet. 2007;369(9572):1519-1527. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17482982)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17482982"
+    },
+    {
+      "ref_id": "50584",
+      "citation": "Dodds Ashley ES, Lewis R, Lewis JS, et al. Pharmacology of systemic antifungal agents. Clin Infect Dis. 2006;43(Suppl 1):S28-S39. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50585",
+      "citation": "Walker LA, Gow N, Munro CA. Fungal echinocandin resistance. Fungal Genet Biol. 2010;47(2):117-126. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19770064)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19770064"
+    },
+    {
+      "ref_id": "60487",
+      "citation": "Pappas PG, Kauffman CA, Andes DR, et al. Clinical Practice Guidelines for the Management of Candidiasis: 2016 Update by the Infectious Diseases Society of America. Clin Infect Dis 2016;62:e1-e50. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61353",
+      "citation": "Patterson TF, Thompson GR, Denning DW, et al. Practice guidelines for the diagnosis and management of Aspergillosis: 2016 update by the Infectious Diseases Society of America. Clin Infect Dis 2016;63(4):e1-e60. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27365388)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27365388"
+    },
+    {
+      "ref_id": "68771",
+      "citation": "Rezzayo (rezafungin) for injection package insert. Lincolnshire, IL: Melinta Therapeutics, LLC; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "68779",
+      "citation": "Garcia-Effron G. Rezafungin - Mechanisms of action, susceptibility and resistance: Similarities and differences with the other echinocandins. J Fungi 2020, 6, 262; doi:10.3390/jof6040262 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33139650)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33139650"
+    },
+    {
+      "ref_id": "68780",
+      "citation": "Ong V, Willis S, Watson D, et al. Metabolism, excretion, and mass balance of [14C]-rezafungin in animals and humans. Antimicrob Agents Chemother 2022;66(1):e01390-21. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34662192)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34662192"
+    },
+    {
+      "ref_id": "68782",
+      "citation": "Thompson GR, Soriano A, Cornely OA, et al. Rezafungin versus caspofungin for treatment of candidaemia and invasive candidiasis (ReSTORE): a multicentre, double-blind, double-dummy, randomised phase 3 trial. Lancet. 2023;401:49-59. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36442484)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36442484"
+    },
+    {
+      "ref_id": "68783",
+      "citation": "Thompson GR, Soriano A, Skoutelis A, et al. Rezafungin versus caspofungin in a phase 2, randomized, double-blind study for the treatment of candidemia and invasive candidiasis: The STRIVE Trial. Clin Infect Dis 2021;73(11):e3647-55. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32955088)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32955088"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "echinocandins__elevated_liver_enzymes_have_occurred_in_persons_re",
+      "class_id": "echinocandins",
+      "topic": "Elevated liver enzymes have occurred in persons receiving caspofungin and cyclosporine",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "concomitantly. Only use caspofungin and cyclosporine in those persons for whom the potential benefit outweighs the potential risk. Monitor persons who develop abnormal liver enzymes during concomitant therapy and evaluate the risk/benefit of continuing therapy. CYP3A strong inducers Consider a caspofungin dosage increase if concomitant use with a strong CYP3A inducer is necessary. Increase the caspofungin dose to 70 mg/day in adults and 70 mg/m /day (up to 70 mg/day) in pediatric patients. Conco...",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Elevated liver enzymes have occurred in persons receiving caspofungin and cyclosporine",
+      "class_rxclass_keywords": [
+        "echinocandins"
+      ],
+      "class_ingredient_keywords": [
+        "thrush",
+        "mics",
+        "lamb",
+        "caspofungin",
+        "anidulafungin",
+        "micafungin",
+        "rezafungin",
+        "restore"
+      ],
+      "partner_ingredient_keywords": [
+        "cyclosporine"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Echinocandins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "echinocandins__monitor_for_itraconazole_related_adverse_reactions",
+      "class_id": "echinocandins",
+      "topic": "Monitor for itraconazole-related adverse reactions if micafungin is used concomitantly and",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "reduce the itraconazole dose if necessary. Concomitant use increased itraconazole overall exposure by 22%.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Monitor for itraconazole-related adverse reactions if micafungin is used concomitantly and",
+      "class_rxclass_keywords": [
+        "echinocandins"
+      ],
+      "class_ingredient_keywords": [
+        "thrush",
+        "mics",
+        "lamb",
+        "caspofungin",
+        "anidulafungin",
+        "micafungin",
+        "rezafungin",
+        "restore"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "azole antifungal",
+        "cytochrome p450 3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Echinocandins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "echinocandins__nifedipine",
+      "class_id": "echinocandins",
+      "topic": "Nifedipine",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Monitor for nifedipine-related adverse reactions if micafungin is used concomitantly and reduce the nifedipine dose if necessary. Concomitant use increased nifedipine overall exposure by 18% in the presence of steady-state micafungin compared with nifedipine alone.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Nifedipine",
+      "class_rxclass_keywords": [
+        "echinocandins"
+      ],
+      "class_ingredient_keywords": [
+        "thrush",
+        "mics",
+        "lamb",
+        "caspofungin",
+        "anidulafungin",
+        "micafungin",
+        "rezafungin",
+        "restore"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Echinocandins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "echinocandins__sirolimus",
+      "class_id": "echinocandins",
+      "topic": "Sirolimus",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Monitor for sirolimus-related adverse reactions if micafungin is used concomitantly and reduce the sirolimus dose if necessary. Concomitant use increased sirolimus overall exposure by 21% in the presence of steady-state micafungin compared with sirolimus alone.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Sirolimus",
+      "class_rxclass_keywords": [
+        "echinocandins"
+      ],
+      "class_ingredient_keywords": [
+        "thrush",
+        "mics",
+        "lamb",
+        "caspofungin",
+        "anidulafungin",
+        "micafungin",
+        "rezafungin",
+        "restore"
+      ],
+      "partner_ingredient_keywords": [
+        "sirolimus"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Echinocandins - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 9,
+    "safety_topics": 4,
+    "references": 33
+  }
+}

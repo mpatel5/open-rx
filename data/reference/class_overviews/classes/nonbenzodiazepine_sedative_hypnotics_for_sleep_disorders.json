@@ -1,0 +1,1221 @@
+{
+  "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+  "display_name": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders",
+  "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "benzodiazepine",
+    "sedative",
+    "hypnotic"
+  ],
+  "class_ingredient_keywords": [
+    "h1-blockers",
+    "aasm",
+    "cbt-i",
+    "nbras",
+    "pims",
+    "zaleplon",
+    "eszopiclone",
+    "ramelteon",
+    "doxepin",
+    "doxylamine",
+    "tasimelteon",
+    "suvorexant",
+    "aswpd",
+    "dswpd",
+    "n24swd",
+    "iswrd",
+    "lemborexant",
+    "acog",
+    "daridorexant"
+  ],
+  "summary": "Non-pharmacological therapy (such as cognitive behavioral therapy) is effective and is the standard of care for the initial treatment of insomnia. When pharmacologic management is required, medication choice is based upon the individual characteristics and needs of the patient, including the type of sleep difficulty (e.g., sleep-onset insomnia, sleep maintenance insomnia, frequent awakenings, early morning awakenings, circadian rhythm disruption), treatment goals, prior treatment responses, comorbid conditions, other medications, and cost. The American Academy of Sleep Medicine (AASM) guidelines for the pharmacologic treatment of chronic insomnia in adults suggest the use of ramelteon or zaleplon for sleep-onset insomnia, eszopiclone or zolpidem for sleep-onset and sleep maintenance insomn",
+  "pharmacology": {
+    "excerpt": "Antidepressants Doxepin is a tricyclic antidepressant and is believed to exert sleep maintenance effects due to a strong binding affinity for histamine H1 receptors, which allows the use of the drug as a sedative at doses lower than those required for major depressive disorder. Nonbenzodiazepine Benzodiazepine-Receptor Agonists Zolpidem, eszopiclone, and zaleplon are thought to induce sleep by subunit modulation of the GABA-A receptor chloride channel macromolecular complex. The main site of modulatory drug action is located within the GABA-A receptor complex on the alpha-subunit, which is known as the benzodiazepine (BZ) or omega receptor. Eszopiclone has a longer half-life (6 hours) than the other drugs in the class which contributes to improving sleep maintenance. DRUG CLASS OVERVIEW Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: June 3, 2026 - Copyright Elsevier BV. All rights reserved. 62207 73418 62207 73418 62207 73418 60055 39684 30571 29887 57789 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Melatonin Receptor Agonists Ramelteon and tasimelteon selectively target the melatonin receptors MT1 and MT2, which are located in the suprachiasmatic nucleus (SCN) of the hypothalamus. The SCN functions as the internal clock of the body and regulates the 24-h"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [],
+    "off_label_entries": [
+      {
+        "indication_text": "non-24- hour sleep- wake disorder",
+        "status_hint": "off_label_recommended",
+        "source_line": "non-24- hour sleep- wake disorder",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "jet-lag",
+        "status_hint": "off_label_recommended",
+        "source_line": "jet-lag",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "irregular sleep-wake disorder",
+        "status_hint": "off_label_recommended",
+        "source_line": "irregular sleep-wake disorder",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "insomnia",
+        "status_hint": "off_label_recommended",
+        "source_line": "insomnia",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "delayed sleep phase syndrome",
+        "status_hint": "off_label_recommended",
+        "source_line": "delayed sleep phase syndrome",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "circadian rhythm disruption",
+        "status_hint": "off_label_recommended",
+        "source_line": "circadian rhythm disruption",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      }
+    ],
+    "narrative": "In general, short-term treatment with a sleep agent is an appropriate alternative if non-pharmacological sleep therapy has failed. treatment selection, individuals should be re-evaluated for a comorbid condition if insomnia has not improved in 7 to 10 days. appropriate in select persons for long-term treatment with close monitoring for efficacy and safety. melatonin doses reported significantly greater effects on total sleep time, and a trend towards greater effects on sleep latency.",
+    "table_excerpt": "Therapeutic Use Table Indications Daridorexant Diphenhydramine Hydrochloride Doxepin Hydrochloride Doxylamine Succinate Eszopiclone Lemborexant Melatonin Ramelteon Suvorexant Tas Hepatic Impairmen t Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairmen t Dosing Adjustment shift work sleep disorder Yes ✝ non-24- hour sleep- wake disorder Yes ✝ Yes jet-lag Yes ✝ 31359 56665 57780 64870 67248 60056 63270 irregular sleep-wake disorder Yes ✝ insomnia Yes Yes Yes Yes Yes Yes Yes ✝ Yes Yes delayed sleep phase syndrome Yes ✝ circadian rhythm disruption Yes ✝ Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Insomnia Short-term, prescription treatment (e.g., 7 to 10 days) In general, short-term treatment with a sleep agent is an appropriate alternative if non-pharmacological sleep therapy has failed. Individualized pharmacotherapy is recommended and is based upon factors such as the specific sleep disturbance (e.g., delayed sleep onset, difficulty maintaining sleep), treatment goals, past treatment response and tolerability, comorbid conditions, concomitant drug therapy, and cost. Eszopiclone, lemborexant, suvorexant, daridorexant, and zolpidem controlled-release are the only prescription nonbenzodiazepine drugs shown to improve both sleep onset and sleep maintenance. Regardless of treatment selection, individuals should be re-evaluated for a comorbid condition if insomnia has not improved in 7 to 10 days. Long-term, prescription treatment Long-term efficacy for insomnia has been established in controlled studies of eszopiclone, ramelteon, lemborexant, and suvorexant. Due to their pharmacokinetic properties, eszopiclone, lemborexant, and suvorexant are beneficial for improving both sleep onset and sleep maintenance. Clinically, other prescription sleep agents without long-term efficacy data may be appropriate in select persons for long-term treatment with close monitoring for efficacy and safety. Short-term, non-prescription treatment (e.g., 7 to 10 days) with non-prescription drugs or herbal/dietary supplements Melatonin has shown efficacy in the short-term treatment of insomnia with limited adverse effects. In a meta-analysis evaluating melatonin in primary sleep disorders, melatonin demonstrated a significant benefit in reducing sleep latency, increasing total sleep time, and improving sleep quality compared to placebo. Meta-regression showed that trials using higher melatonin doses reported significantly greater effect"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Citation Design/Regimen Results Conclusion Dundar Y, Dodd, S, Strobl J, et al. Hum Psychopharmacol. 2004;19:305- 22. Systemic review and meta- analysis of randomized controlled trials comparing zolpidem and zaleplon (6 trials). Sleep quality: Zolpidem vs. zaleplon Adverse events: Zolpidem vs. zaleplon Withdrawal symptoms: Zolpidem vs. zaleplon Zolpidem was more likely to improve sleep quality but also more likely to cause withdrawal symptoms compared to zaleplon (7.1% vs. 1.5%). No significant difference in adverse reactions between zaleplon and zolpidem. 62207 64870 67248 a a a 63268 Staner C, Joly F, Jacquot N, et al. Curr Med Res Opin. 2010;26:1423-31. Randomized, double-blind, two- period crossover study comparing zolpidem PO 10 mg tablet and zolpidem SL 10 mg tablet in patients with primary insomnia. Latency to persistent sleep (LPS): Zolpidem SL significantly shortened LPS by 10.3 min vs. zolpidem PO. Sleep onset latency (SOL): Zolpidem SL significantly shortened SOL compared to zolpidem PO. Subjective sleep improvement or next-morning residual effects did not differ between the two formulations. Zolpidem SL is more effective in reducing sleep latency compared to zolpidem PO when given in equivalent doses. Ferracioli-Oda E, Qawasmi A, Bloch MH. PLoS One. 2013;8:e63773. Meta-analysis of randomized, placebo-controlled trials examining the effects of melatonin for the treatment of primary insomnia. A total of 19 trials, n = 1,683. Improved sleep onset latency: Melatonin vs placebo (weighted mean difference = 7.06 minutes) Improved sleep time: Melatonin vs. placebo (weighted mean difference = 8.25 minutes) Improved sleep quality: Melatonin vs. placebo (standardized mean difference = 0.22) No significant side effects observed. Melatonin significantly improved sleep latency, sleep time, and sleep quality compared to placebo. Trials with higher doses and duration of treatment were associated with greater therapeutic effects. Culpepper L, Wingertzahn MA. Prim Care Com"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "8 - 10% 6.9 - 9.6% >10% 3% 4 - 7% > headache 6 - 7% 2.5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "infection <1% 3 - 10% <2% 7 urinary retention"
+      },
+      {
+        "topic": "Reported",
+        "summary": "contact dermatitis 1 - 10% 1 - 10% 0.1 - 1% dysgeusia <1% 8 - 34% skin irritation 23%"
+      },
+      {
+        "topic": "CNS Depression",
+        "summary": "Sedative-hypnotics can cause varying degrees of CNS depression. Instruct treated individuals to avoid driving or operating machinery or performing other tasks requiring mental alertness after taking their dose. Because zolpidem, eszopiclone, lemborexant, suvorexant, and daridorexant have been associated with a potential for next-day cognitive or psychomotor impairment, instruct individuals to avoid driving or operating heavy machinery the day after use as per the time specifications recommended for each product by the manufacturers. Concurrent use of other CNS depressants, including ethanol, m..."
+      },
+      {
+        "topic": "Sleep-Related Behaviors",
+        "summary": "Complex sleep behaviors (performing tasks while not fully awake and often having no memory of the event) such as making phone calls, engaging in sexual activity, eating while asleep, or sleep-driving have occurred with the use of hypnotics, such as zolpidem, eszopiclone, zaleplon, ramelteon, lemborexant, suvorexant, and daridorexant. All sedative-hypnotic medications have the potential to cause sleep-related behaviors. However, the exact incidences among various sedative products are unknown. Therefore, inform the individual of the risks prior to receiving any medication from this class. Alcoh..."
+      },
+      {
+        "topic": "Narcolepsy-like Symptoms",
+        "summary": "Symptoms consistent with narcolepsy have occurred during use of orexin receptor antagonists including lemborexant, suvorexant, and daridorexant. Symptoms include sleep paralysis (an inability to move or speak for up to several minutes during sleep-wake transitions), hypnagogic/hypnopompic hallucinations (vivid and disturbing perceptions when falling asleep or waking up), and cataplexy-like symptoms (periods of leg weakness lasting from seconds to a few minutes). Prescribers should explain the nature of these events prior to prescribing orexin receptor antagonists."
+      },
+      {
+        "topic": "Suicidal Ideation",
+        "summary": "Immediately evaluate patients with suicidal ideation or any new behavioral changes. A variety of abnormal thinking and behavioral changes have been reported with the use of sedative/hypnotics. These changes have included decreased inhibition, aggressiveness, bizarre behavior, agitation, hallucinations, and depersonalization. Amnesia and other neuropsychiatric symptoms may occur unpredictably. Worsening of pre-existing depression, suicidal ideation, and completed suicides have occurred in association with the use of sedative-hypnotics. The exact incidences among various sedative products are un..."
+      },
+      {
+        "topic": "Dependence and Withdrawal",
+        "summary": "Alternatives to zolpidem, zaleplon, eszopiclone, lemborexant, suvorexant, and daridorexant should be considered in people with a history of substance abuse since these agents are controlled substances with the potential for abuse and dependence. There are postmarketing reports of abuse, dependence, and withdrawal with administration of zolpidem, zaleplon and eszopiclone. If therapy with these drugs is continued for more than 2 weeks, the possibility of a withdrawal syndrome should be considered and abrupt discontinuation of therapy avoided. Because of the potential for dependence, close monito..."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Daridorexant Diphenhydramine Hydrochloride Doxepin Hydrochloride Doxylamine Succinate Eszopiclone Lemborexant Melatonin Ramelteon Suvorexant T drowsiness 5 - 6% 22.1% >10% Reported 8 - 10% 6.9 - 9.6% >10% 3% 4 - 7% > headache 6 - 7% 2.5% Reported Reported 13 - 21% 4.5 - 5.9% 1 - 10% Reported 7% 1 dizziness 2 - 3% 2.5% >10% Reported 1 - 7% Reported 4% 3% abnormal dreams Reported Reported 1 - 3% 0.9 - 2.2% Reported 2% 1 nausea <3% Reported 1 - 10% 4 - 5% Reported 3% Reported fatigue 5 - 6% Reported 1 - 10% Reported 6.9 - 9.6% 3% nightmares Reported <1% 0.9 - 2.2% Reported 1 palpitations Reported <0.1% Reported 1 - 10% Reported xerostomia >4.9% >10% Reported 3 - 7% 2% constipation Reported >10% Reported Reported dyspepsia Reported >10% 2 - 6% Reported abdominal pain <1% Reported 1 - 10% appetite stimulation 1 - 10% Reported 0.1 - 1% hyperhidrosis Reported 1 - 10% Reported infection <1% 3 - 10% <2% 7 urinary retention Reported >10% Reported blurred vision Reported >10% Reported contact dermatitis 1 - 10% 1 - 10% 0.1 - 1% dysgeusia <1% 8 - 34% skin irritation 23% CNS Depression Sedative-hypnotics can cause varying degrees of CNS depression. Instruct treated individuals to avoid driving or operating machinery or performing other tasks requiring mental alertness after taking their dose. Because zolpidem, eszopiclone, lemborexant, suvorexant, and daridorexant have been associated with a potential for next-day cognitive or psychomotor impairment, instruct individuals to avoid driving or operating heavy machinery the day after use as per the time specifications recommended for each product by the manufacturers. Concurrent use of other CNS depressants, including ethanol, may increase the risk for next-day impairment, psychomotor impairment, or other CNS-related toxicities with these drugs. One large study did not find an association of nonbenzodiazepine benzodiazepine-receptor agonist (\"Z-drug\") use with a"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "drug- induced complex sleep- related behaviors"
+      },
+      {
+        "topic": "Hepatic disease",
+        "summary": "All non-benzodiazepine sedative/hypnotics are extensively metabolized in the liver; recommendations for use in patients with hepatic impairment vary by medication and severity of impairment. Melatonin is generally not recommended in patients with hepatic disease, as hepatic impairment results in higher endogenous melatonin levels. There are no quantitative guidelines available for diphenhydramine or doxylamine.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Hepatic disease. Concurrent use with benzodiazepine may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Mild hepatic impairment (Child-Pugh Class A)",
+        "summary": "Initial dosage reductions are required in patients receiving doxepin, zaleplon, or zolpidem.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Mild hepatic impairment (Child-Pugh Class A). Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Moderate hepatic impairment (Child-Pugh Class B)",
+        "summary": "Initial dosage reductions are required in patients receiving doxepin, zaleplon, or zolpidem. Maximum dose reductions are recommended in patients receiving lemborexant or daridorexant.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Moderate hepatic impairment (Child-Pugh Class B). Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Severe hepatic impairment (Child-Pugh Class C)",
+        "summary": "Initial dosage reductions are required in patients receiving doxepin. Zaleplon and ramelteon are not recommended since systemic exposure is significantly increased. The dose of eszopiclone should not exceed 2 mg/day because systemic exposure is doubled. Suvorexant, tasimelteon, lemborexant, and daridorexant are not recommended because these drugs have not been studied in severe hepatic impairment. Avoid zolpidem since the drug may contribute to encephalopathy.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Severe hepatic impairment (Child-Pugh Class C). Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Geriatric patients",
+        "summary": "Nonpharmacologic therapy, such as cognitive behavioral therapy for insomnia (CBT-I), is first line treatment for chronic insomnia in older adults. If short term pharmacologic therapy is necessary, careful selection of drug therapy and dosage is important to reduce the risk of adverse events that geriatric adults may be particularly at risk of experiencing.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Geriatric patients. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Per the Beers",
+        "summary": "Criteria, nonbenzodiazepine benzodiazepine-receptor agonists (NBRAs)- including zolpidem, zaleplon, and eszopiclone- are potentially inappropriate medications (PIMs) in geriatric adults and should generally be avoided. In older adults, they can cause benzodiazepine-like adverse reactions, including syncope, falls, fractures, impaired psychomotor function, and delirium, and are associated with increased emergency department visits, hospitalizations, and motor vehicle crashes, despite only minimal improvement in sleep latency and duration. Use a lower maximum daily dose when recommended in produ...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Per the Beers. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "In",
+        "summary": "clinical trials, suvorexant showed no meaningful safety or efficacy differences between geriatric and younger adults. In a pooled analysis of lemborexant, somnolence occurred more often in geriatric patients than in younger adults at the 10 mg/night dosage; caution is recommended with doses above 5 mg/night in older adults. For daridorexant, studies including geriatric patients showed increasing rates of somnolence and fatigue with age, although no age-based dosage adjustment has been recommended. Caution is advised due to the risk of falls and next-day impairment. During clinical trial evalua...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: In. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "However, the American Academy of",
+        "summary": "Sleep Medicine (AASM) guidelines recommend against melatonin as a treatment for primary insomnia in adults due to a lack of reliable efficacy data following an analysis of trials of melatonin 2 mg/day. The Veterans Affairs/Department of Defense (VA/DoD) guidelines also suggest against the use of melatonin for chronic insomnia in adults based on a systematic review of studies using melatonin at doses from 2 mg/day to 10 mg/day.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: However, the American Academy of. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "There is mixed evidence that suggests a possible",
+        "summary": "improvement in sleep latency (but not total sleep time or sleep efficiency) in the older adult population. Most data have not been of sufficient quality to assess for adverse events of melatonin in the geriatric adult.",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: There is mixed evidence that suggests a possible. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Weight, gender, and ethnicity",
+        "summary": "Although systemic exposure to some sleep agents, such as zolpidem, tasimelteon, and melatonin, is higher in women than men, zolpidem is the only agent with a recommended initial dose reduction in women. Systemic exposure to zaleplon is increased in Japanese adults (and possibly other Asian populations), and is thought to be related to body weight differences or may represent differences in enzyme activities resulting from diet, environment, genetic, or other factors. Suvorexant exposure is increased in obese patients compared to non-obese patients, with obese females having the largest increas...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Weight, gender, and ethnicity. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "Non-pharmacologic therapy and good sleep hygiene should be used as first-line therapy for sleep disturbances during pregnancy. Pharmacologic treatment should only be used if the benefit to the mother outweighs the potential risk to the fetus, and patients should be advised not to self-treat with non-prescription drugs or supplements. Data to evaluate the use of non- benzodiazepine sleep agents during pregnancy are limited; therefore, the use of these agents is not routinely recommended during pregnancy. Hypnotic benzodiazepine receptor agonists (HBRAs; e.g., eszopiclone, zaleplon, zolpidem) ha...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Pregnancy. Concurrent use with benzodiazepine may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Breast-feeding",
+        "summary": "Non-benzodiazepine sleep agents are generally not recommended during breast-feeding due to the scant data available; non- pharmacologic methods for treatment should be used first. Doxepin readily distributes into breast milk, leading to potential adverse effects in the nursing infant and should be avoided during lactation. Zaleplon and zolpidem are also excreted in breast milk, but there are small studies suggesting that these two agents may be used during lactation with caution when medically necessary. It is not known if diphenhydramine, doxylamine, eszopiclone, melatonin, ramelteon, suvorex...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Breast-feeding. Concurrent use with benzodiazepine may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Pediatric patients",
+        "summary": "The American Academy of Sleep Medicine (AASM) pediatric insomnia guidelines indicate pharmacologic therapy is not a first- line treatment choice for pediatric patients with sleep disturbances; behavioral interventions are considered first-line therapy in pediatric patients. Most sleep disturbances in children can be successfully managed with a combination of behavior therapy and modification of sleep practices alone. Pharmacologic therapy should be patient-specific and a risk-benefit analysis should be performed before initiating therapy. Melatonin has reduced sleep onset and improved sleep ma...",
+        "paraphrased_summary": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders: Pediatric patients. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Daridorexant Diphenhydramine Hydrochloride Doxepin Hydrochloride Doxylamine Succinate Eszopiclone Lemborexant Melatonin Ramelteon Suvorexant Tasi MedGuide Yes Yes Yes Yes Yes Yes REMS urinary retention X suicidal ideation BBW premature neonates X neonates X narcolepsy X X X glaucoma X drug- induced complex sleep- related behaviors X-BBW breast- feeding X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hepatic disease All non-benzodiazepine sedative/hypnotics are extensively metabolized in the liver; recommendations for use in patients with hepatic impairment vary by medication and severity of impairment. Melatonin is generally not recommended in patients with hepatic disease, as hepatic impairment results in higher endogenous melatonin levels. There are no quantitative guidelines available for diphenhydramine or doxylamine. Mild hepatic impairment (Child-Pugh Class A) Initial dosage reductions are required in patients receiving doxepin, zaleplon, or zolpidem. 56665 60053 60055 60055 56737 52061 39684 29887 57789 31451 Moderate hepatic impairment (Child-Pugh Class B) Initial dosage reductions are required in patients receiving doxepin, zaleplon, or zolpidem. Maximum dose reductions are recommended in patients receiving lemborexant or daridorexant. Severe hepatic impairment (Child-Pugh Class C) Initial dosage reductions are required in patients receiving doxepin. Zaleplon and ramelteon are not recommended since systemic exposure is significantly increased. The dose of eszopiclone should not exceed 2 mg/day because systemic exposure is doubled. Suvorexant, tasimelteon, lemborexant, and daridorexant are not recommended because these drugs have not been studied in severe hepatic impairment. Avoid zolpidem since the drug may contribute to encephalopathy. Geriatric patients Nonpharmacologic therapy, such as cognitive behavioral therapy for in"
+  },
+  "references": [
+    {
+      "ref_id": "22",
+      "citation": "Systemic review and meta- analysis of randomized controlled trials comparing zolpidem and zaleplon (6 trials). Sleep quality: Zolpidem vs. zaleplon Adverse events: Zolpidem vs. zaleplon Withdrawal symptoms: Zolpidem vs. zaleplon Zolpidem was more likely to improve sleep quality but also more likely to cause withdrawal symptoms compared to zaleplon (7.1% vs.",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5%). No significant difference in adverse reactions between zaleplon and zolpidem. 62207 64870 67248 a a a 63268 Staner C, Joly F, Jacquot N, et al. Curr Med Res Opin. 2010;26:1423-31. Randomized, double-blind, two- period crossover study comparing zolpidem PO 10 mg tablet and zolpidem SL 10 mg tablet in patients with primary insomnia. Latency to persistent sleep (LPS): Zolpidem SL significantly shortened LPS by 10.3 min vs. zolpidem PO. Sleep onset latency (SOL): Zolpidem SL significantly short",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "22) No significant side effects observed. Melatonin significantly improved sleep latency, sleep time, and sleep quality compared to placebo. Trials with higher doses and duration of treatment were associated with greater therapeutic effects. Culpepper L, Wingertzahn MA. Prim Care Companion CNS Disord. 2015;17:10.4088/PCC.15r01798. Systematic review of efficacy and safety of OTC agents for the treatment of insomnia. A total of 17 publications. Melatonin: Significant positive effects were reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "83) Benzodiazepines, eszopiclone, and zolpidem were more efficacious than melatonin, ramelteon, and zaleplon (SMD range: 0.27 to 0.71) Discontinuations: Intermediate benzodiazepines (OR;",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "72; 95% CI 0.52 to 0.99), long- acting benzodiazepines (OR: 0.70; 95% CI 0.51 to 0.95), and eszopiclone (OR: 0.71; 95% CI 0.52 to 0.98) had fewer discontinuations due to any cause than ramelteon. Zolpidem caused more dropouts due to adverse events than did placebo (OR 1.79; 1.25 to 2.50) Benzodiazepines, eszopiclone, and zolpidem had more individuals with side effects at the study endpoint than placebo, doxepin, and zaleplon (OR range 1.27 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "78). Long-term treatment (3+ months): Efficacy: Eszopiclone (SMD 0.63; 95% CI:0.36 to 0.90) and lemborexant (SMD 0.41; 95% CI 0.04 to 0.78) were more effective than placebo Eszopiclone was also more effective than ramelteon (SMD 0.63; 95% CI",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "16 to 1.10) and zolpidem (SMD",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "60; 95% CI 0.00 to 1.20). Discontinuation: Eszopiclone (OR 0.43; 95% CI 0.20 to 0.93) and zolpidem (OR 0.43; 95% CI 0.19 to 0.95) had lower rates of all-cause discontinuations compared with ramelteon Zolpidem was associated with a higher number of dropouts due to side effects than placebo (OR 2.00; 95% CI: 1.11 to 3.70) In this analysis, eszopiclone and lemborexant appeared to have the best profiles when assessing efficacy and tolerability. However, eszopiclone has been associated with significa",
+      "reference_url": null
+    },
+    {
+      "ref_id": "22",
+      "citation": "1% >10% Reported 8 - 10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "9 - 9.6% >10% 3% 4 - 7% > headache 6 - 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5% Reported Reported 13 - 21%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "5 - 5.9% 1 - 10% Reported 7% 1 dizziness 2 - 3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5% >10% Reported 1 - 7% Reported 4% 3% abnormal dreams Reported Reported 1 - 3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9 - 2.2% Reported 2% 1 nausea <3% Reported 1 - 10% 4 - 5% Reported 3% Reported fatigue 5 - 6% Reported 1 - 10% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "9 - 9.6% 3% nightmares Reported <1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9 - 2.2% Reported 1 palpitations Reported <0.1% Reported 1 - 10% Reported xerostomia >4.9% >10% Reported 3 - 7% 2% constipation Reported >10% Reported Reported dyspepsia Reported >10% 2 - 6% Reported abdominal pain <1% Reported 1 - 10% appetite stimulation 1 - 10% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% hyperhidrosis Reported 1 - 10% Reported infection <1% 3 - 10% <2% 7 urinary retention Reported >10% Reported blurred vision Reported >10% Reported contact dermatitis 1 - 10% 1 - 10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 1% dysgeusia <1% 8 - 34% skin irritation 23% CNS Depression Sedative-hypnotics can cause varying degrees of CNS depression. Instruct treated individuals to avoid driving or operating machinery or performing other tasks requiring mental alertness after taking their dose. Because zolpidem, eszopiclone, lemborexant, suvorexant, and daridorexant have been associated with a potential for next-day cognitive or psychomotor impairment, instruct individuals to avoid driving or operating heavy machine",
+      "reference_url": null
+    },
+    {
+      "ref_id": "29887",
+      "citation": "Sonata (zaleplon) package insert. Bristol, TN: King Pharmaceuticals; 2019 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30571",
+      "citation": "Lunesta (eszopiclone) tablets package insert. Marlborough, MA: Sunovion Pharmaceuticals Inc; 2019 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31359",
+      "citation": "Rozerem (ramelteon) tablet package insert. Lexington, MA: Takeda Pharmaceuticals America, Inc.; 2021 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31451",
+      "citation": "Ambien CR (zolpidem extended-release tablets) package insert. Bridgewater, NJ: Sanofi-Aventis US, LLC; 2022 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33534",
+      "citation": "Centers for Disease Control and Prevention (CDC). Infant deaths associated with cough and cold medications - two states, 2005. MMWR Weekly 2007;56:1-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17218934)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17218934"
+    },
+    {
+      "ref_id": "33689",
+      "citation": "Merenstein D, Dier-West D, Halbower AC, et al. The trial of infant response to diphenhydramine. The TIRED study - a randomized, controlled, patient-oriented trial. Arch Pediatr Adolesc Med 2006;160:707-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16818836)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16818836"
+    },
+    {
+      "ref_id": "34522",
+      "citation": "Akutsu T, Kobayashi K, Sakurada K, et al. Identification of human cytochrome p450 isozymes involved in diphenhydramine N- demethylation. Drug Metab Dispos 2007;35:72-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17020955)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17020955"
+    },
+    {
+      "ref_id": "39684",
+      "citation": "Silenor (doxepin) package insert. Morristown, NJ. Currax Pharmaceuticals, LLC.; 2020 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "40336",
+      "citation": "Pons G, Francoual C, Guillet Ph, et al. Zolpidem excretion in breast milk. Eur J Clin Pharmacol 1989;37:245-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2612539)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2612539"
+    },
+    {
+      "ref_id": "40912",
+      "citation": "Facciola G, Hidestrand M, von Bahr C, et al: Cytochrome P450 isoforms involved in melatonin metabolism inhuman liver microsomes. Eur J Clin Pharmcol 2001;56(12):881-888. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11317475)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11317475"
+    },
+    {
+      "ref_id": "44125",
+      "citation": "Edluar (zolpidem tartrate sublingual tablets) package insert. Somerset NJ: Meda Pharmaceuticals Inc.; 2019 Aug. 63272 65329 30571 57789 39684 31359 57780 56665 29887 64870 67248 33534 56706 33689 63272 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44126",
+      "citation": "Zolpimist (zolpidem tartrate) Oral Spray package insert. Englewood, CO: Aytu Bioscience, Inc.; 2019 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45971",
+      "citation": "Darwish M, Martin PT, Cevallos WH, et al. Rapid disappearance of zaleplon from breast milk after oral administration to lactating women. J Clin Pharmacol 1999;39:670-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10392321)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10392321"
+    },
+    {
+      "ref_id": "46915",
+      "citation": "Intermezzo (zolpidem tartrate) sublingual tablets package insert. Stamford, CT: Purdue Pharma L.P.; 2019 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "47168",
+      "citation": "Davis FC. Melatonin: role in development. J Biol Rhythms 1997;12:498-508. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9406023)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9406023"
+    },
+    {
+      "ref_id": "52061",
+      "citation": "Unisom SleepTabs (doxylamine) product label. Chattanooga, TN: Chattem Inc.; 2022 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56665",
+      "citation": "Hetlioz (tasimelteon) package insert. Washington, D.C.: Vanda Pharmaceuticals, Inc.; 2020 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56706",
+      "citation": "Russo RM, Gururaj VJ, Allen JE. The effectiveness of diphenhydramine HCl in pediatric sleep disorders. J Clin Pharmacol 1976;16:284-288. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/770511)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/770511"
+    },
+    {
+      "ref_id": "56737",
+      "citation": "Benadryl Allergy Liqui-Gels (diphenhydramine HCl 25 mg liquid gel capsules) consumer product label. Summit, NJ: Kenvue Brands LLC; 2024 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "57780",
+      "citation": "Belsomra (suvorexant) tablets package insert. Rahway, NJ: Merck Sharp & Dohme LLC; 2025 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "57789",
+      "citation": "Ambien (zolpidem immediate-release tablets) package insert. Bridgewater, NJ: Sanofi-Aventis U.S. LLC; 2022 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "60017",
+      "citation": "Wilson SJ, Anderson K, Baldwin D, et al. British Association for Psychopharmacology consensus statement on evidence-based treatment of insomnia, parasomnias and circadian rhythm disorders: an update. J Psychopharmacol 2019;33(8):923-947. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31271339)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31271339"
+    },
+    {
+      "ref_id": "60018",
+      "citation": "Ferracioli-Oda E, Qawasmi A, Bloch MH. Meta-analysis: melatonin for the treatment of primary sleep disorders. 2013. PLoS ONE 8(5): e63773. doi:10.1371/journal.pone.0063773. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "60053",
+      "citation": "Harpsoe NG, Andersen LP, Gogenur I, et a;. Clinical pharmacokinetics of melatonin: a systematic review. Eur J Clin Pharmacol. 2015;71:901-909. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26008214)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26008214"
+    },
+    {
+      "ref_id": "60055",
+      "citation": "Circadin prolonged-release tablets (oral melatonin) European Medicines Agency official product label. Dublin 2, Republic of Ireland; Flynn Pharma Ltd: 2025 Feb. Accessed Sept 26 2025. Available at: https://www.medicines.org.uk/emc/product/2809/smpc View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.medicines.org.uk/emc/product/2809/smpc"
+    },
+    {
+      "ref_id": "60056",
+      "citation": "Health Canada Drugs and Health Products and Natural Health Products Ingredients Database. Melatonin Monograph. First published",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2012",
+      "citation": "Modified April 26, 2024. Web. Accessed September 18, 2025. Available at: webprod.hc-sc.gc.ca/nhpid-bdipsn. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "60088",
+      "citation": "Dolder CR, Nelson MH. Hypnosedative-induced complex behaviours: incidence, mechanisms and management. CNS Drugs. 2008;22:1021-36. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18998740)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18998740"
+    },
+    {
+      "ref_id": "61269",
+      "citation": "Fortinguerra F, Clavenna A, Bonati M. Psychotropic drug use during breastfeeding: a review of the evidence. Pediatrics 2009;124:547-56. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19736267)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19736267"
+    },
+    {
+      "ref_id": "61291",
+      "citation": "Powers EA, Tewell R, Bayard M. Over-the-Counter Medications in Pregnancy. Am Fam Physician. 2023;108(4):360-369 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37843943)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37843943"
+    },
+    {
+      "ref_id": "62207",
+      "citation": "Sateia MJ; Buysse DJ, Krystal AD, et al. Clinical practice guideline for the pharmacologic treatment of chronic insomnia in adults: an American Academy of Sleep Medicine clinical practice guideline. J Clin Sleep Med 2017;13:307-349. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27998379)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27998379"
+    },
+    {
+      "ref_id": "63263",
+      "citation": "Culpepper L, Wingertzahn MA. Over-the-counter agents for the treatment of occasional disturbed sleep or transient insomnia: a systematic review of efficacy and safety. Prim Care Companion CNS Disord. 2015; 17(6): 10.4088/PCC.15r01798. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27057416)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27057416"
+    },
+    {
+      "ref_id": "63264",
+      "citation": "Auger RR, Burgess HJ, Emens JS et al. Clinical Practice Guideline for the Treatment of Intrinsic Circadian Rhythm Sleep-Wake Disorders: Advanced Sleep-Wake Phase Disorder (ASWPD), Delayed Sleep-Wake Phase Disorder (DSWPD), Non-24-Hour Sleep-Wake Rhythm Disorder (N24SWD), and Irregular Sleep-Wake Rhythm Disorder (ISWRD). An Update for 2015: An American Academy of Sleep Medicine Clinical Practice Guideline. J Clin Sleep Med. 2015; 11(10): 1199-236. View In Article | Cross Reference (https://pubmed",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26414986"
+    },
+    {
+      "ref_id": "63268",
+      "citation": "Dundar Y, Dodd S, et al. Comparative efficacy of newer hypnotic drugs for the short-term management of insomnia: a systematic review and meta analysis. Hum Psychopharmacol. 2004; 19(5): 305-22. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15252823)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15252823"
+    },
+    {
+      "ref_id": "63269",
+      "citation": "Staner C, Joly F, et al. Sublingual zolpidem in early onset of sleep compared to oral zolpidem: a polysomnographic study in patients with primary insomnia. Curr Med Res Opin. 2010; 26(6):1423-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20397964)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20397964"
+    },
+    {
+      "ref_id": "63270",
+      "citation": "Culpepper L, Wingertzahn MA. Over-the-counter agents for the treatment of occasional disturbed sleep or transient insomnia: a systematic review of efficacy and safety. Prim Care Companion CNS Disord. 2015; 17(6): 10.4088/PCC.15r01798. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27057416)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27057416"
+    },
+    {
+      "ref_id": "63271",
+      "citation": "Morgenthaler TI, Owens J, et al. Practice parameters for behavioral treatment of bedtime problems and night wakings in infants and young children. SLEEP. 2006; 29(10):1277-81. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17068980)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17068980"
+    },
+    {
+      "ref_id": "63272",
+      "citation": "Owens JA and Moturi S. Pharmacologic treatment of pediatric insomnia. Child Adolesc Psychiatric Clin N Am. 2009; 18(4):1001-16. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "63923",
+      "citation": "2023 American Geriatrics Society Beers Criteria Update Expert Panel. American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc. 2023;71:2052-2081 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37139824)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37139824"
+    },
+    {
+      "ref_id": "64870",
+      "citation": "Dayvigo (lemborexant) tablets package insert. Nutley, NJ: Eisai Inc.; 2025 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "65329",
+      "citation": "Williams Buckley A, Hirtz D, Oskoui M, et al. Practice guideline: Treatment for insomnia and disrupted sleep behavior in children and adolescents with autism spectrum disorder: Report of the Guideline Development, Dissemination, and Implementation Subcommittee of the American Academy of Neurology. Neurology. 2020;94:392-404. Epub 2020 Feb 12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32051244)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32051244"
+    },
+    {
+      "ref_id": "66066",
+      "citation": "American College of Obstetricians and Gynecologists (ACOG) Committee on Practice Bulletins-Obstetrics. ACOG Practice Bulletin Number 189: Nausea and vomiting of pregnancy. Obstet Gynecol 2018;131:15-30. Reaffirmed 2024. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29683896)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29683896"
+    },
+    {
+      "ref_id": "67248",
+      "citation": "Quviviq (daridorexant) tablet package insert. Radnor, PA: Idorsia Pharmaceuticals US Inc; 2024 Sept. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "69243",
+      "citation": "Wikner BN, Kallen B. Are hypnotic benzodiazepine receptor agonists teratogenic in humans? J Clin Psychopharmacol. 2011;31(3):356-359. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21508851)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21508851"
+    },
+    {
+      "ref_id": "69244",
+      "citation": "Miller MA, Mehta N, Clarak-Bilodeau C, et al. Sleep pharmacotherapy for common sleep disorders in pregnancy and lactation. Chest.2020;157(1):184-197. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31622589)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31622589"
+    },
+    {
+      "ref_id": "69256",
+      "citation": "Wikner BN, Stiller CO, Bergman U, et al. Use of benzodiazepines and benzodiazepine receptor agonists during pregnancy: neonatal outcome and congenital malformations. Pharmacoepidemiol Drug Saf. 2007;16:1203-1210. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17894421)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17894421"
+    },
+    {
+      "ref_id": "69257",
+      "citation": "Grigoriadis S, Alibrahim A, Mansfield JK, et al. Hypnotic benzodiazepine receptor agonist exposure during pregnancy and the risk of congenital malformations and other adverse pregnancy outcomes: A systematic review and meta-analysis. Acta Psychiatr Scand. 2022;146:312-324. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35488412)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35488412"
+    },
+    {
+      "ref_id": "69258",
+      "citation": "Meng LC, Lin CW, Lin YC, et al. Association between maternal benzodiazepine or z-hypnotic use in early pregnancy and the risk of stillbirth, preterm birth, and small for gestational age: a nationwide, population-based cohort study in Taiwan. Lancet Psychiatry. 2023;10:499-508. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37353262)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37353262"
+    },
+    {
+      "ref_id": "73418",
+      "citation": "US Department of Veterans Affairs and Department of Defense. VA/DoD clinical practice guideline for management of chronic insomnia disorder and obstructive sleep apnea. Version 3.0. Published January 2025. Accessed April 13, 2026. Available at: https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/insomnia/I-OSA-CPG_2025-Guideline_final_20250915.pdf View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/insomnia/I-OSA-CPG_2025-Guideline_final_20250915.pdf"
+    },
+    {
+      "ref_id": "73427",
+      "citation": "Fung K, Straub L, Bateman BT, et al. Z-drug use in the first trimester of pregnancy and risk of congenital malformations. JAMA Psychiatry 2026;83(2):162-171. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/41432941)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/41432941"
+    },
+    {
+      "ref_id": "73431",
+      "citation": "McLafferty LP, Spada M, Gopalan P. Pharmacologic treatment of sleep disorders in pregnancy. Sleep Med Clin 2022;17(3):445-452. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36150806)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36150806"
+    },
+    {
+      "ref_id": "73432",
+      "citation": "American Geriatrics Society Beers Criteria Alternatives Panel, Steinman MA. Alternative treatments to selected medications in the 2023 American Geriatrics Society Beers Criteria. J Am Geriatr Soc 2025;73(9):2657-2677. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40697073)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40697073"
+    },
+    {
+      "ref_id": "73439",
+      "citation": "De Crescenzo F, D'Alo GL, Ostinelli EG, et al. Comparative effects of pharmacological interventions for the acute and long-term management of insomnia disorder in adults: a systematic review and network meta-analysis. Lancet 2022;400:170-84. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35843245)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35843245"
+    },
+    {
+      "ref_id": "73669",
+      "citation": "Reimers A, Odin P, Ljung H. Drug-Induced Cognitive Impairment. Drug Saf. 2025;48:339-361. Epub 2024 Dec 24. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39718691)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/39718691"
+    },
+    {
+      "ref_id": "73680",
+      "citation": "Osler M, Jorgensen MB. Associations of Benzodiazepines, Z-Drugs, and Other Anxiolytics With Subsequent Dementia in Patients With Affective Disorders: A Nationwide Cohort and Nested Case-Control Study. Am J Psychiatry. 2020;177:497-505. Epub 2020 Apr 7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32252539)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32252539"
+    }
+  ],
+  "interaction_count": 14,
+  "interaction_rules": [
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cns_depressants",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CNS Depressants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concurrent benzodiazepine, opioid, sedative can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "Patients should also be encouraged to confine their activities to those necessary to prepare for bed...",
+      "mechanism": "CNS Depressants",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "benzodiazepine",
+        "opioid",
+        "sedative",
+        "hypnotic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp_inducers_and_inhibitors",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP Inducers and Inhibitors",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by interacting agents, changing drug exposure and toxicity risk.",
+      "management": "Concomitant administration in patients receiving CYP inhibitors or inducers may alter drug exposure, with the potential for affecting efficacy or tolerability.",
+      "mechanism": "CYP Inducers and Inhibitors",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Avoid use with strong CYP3A4 inhibitors Max dose with moderate CYP3A4 inhibitors is 25 mg/night Avoid use with moderate or strong CYP3A4 inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp2d6",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP2D6",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by interacting agents, changing drug exposure and toxicity risk.",
+      "management": "Use cautiously with inducers or inhibitors of CYP2D6",
+      "mechanism": "CYP2D6",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp2c19_cyp2d6",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP2C19, CYP2D6",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 2c19 inhibitor, cyp2c19 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Use cautiously with inducers or inhibitors of CYP2C19 or CYP2D6",
+      "mechanism": "CYP2C19, CYP2D6",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 2c19 inhibitor",
+        "cyp2c19 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Monitor for decreased efficacy when using strong CYP3A4 inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Avoid use with moderate or strong CYP3A4 inhibitors Max dose with weak CYP3A4 inhibitors is 5 mg/night Avoid use with moderate or strong CYP3A inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp1a2",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP1A2",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, cytochrome p450 1a2 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "CYP1A2",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 1a2 inhibitor",
+        "cyp1a2 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp1a2",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP1A2",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, cytochrome p450 1a2 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "CYP1A2",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor",
+        "cytochrome p450 1a2 inhibitor",
+        "cyp1a2 inhibitor",
+        "cytochrome p450 2c9 inhibitor",
+        "cyp2c9 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Monitor for decreased efficacy when using strong CYP3A4 inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp1a2_cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP1A2, CYP3A4",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, cytochrome p450 1a2 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "CYP1A2, CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor",
+        "cytochrome p450 1a2 inhibitor",
+        "cyp1a2 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Monitor for decreased efficacy when using strong CYP3A4 inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__cyp3a4",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "CYP3A4",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Enzyme-mediated metabolism of Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders agents may be altered by cytochrome p450 3a4 inhibitor, cyp3a4 inhibitor, changing drug exposure and toxicity risk.",
+      "management": "Monitor for decreased efficacy when using strong CYP3A4 inducers",
+      "mechanism": "CYP3A4",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__smoking",
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "topic": "Smoking",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "The exposure of tasimelteon, a primary CYP1A2 substrate, in smokers was lower than in non-smokers and therefore the efficacy of tasimelteon may be reduced in smokers. Tobacco smoking causes CYP1A2 induction. Melatonin is primarily metabolized by CYP1A2. Patients who are tobacco smokers have increased melatonin clearance due to the induction of CYP1A2 by tobacco.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Smoking",
+      "class_rxclass_keywords": [
+        "benzodiazepine",
+        "sedative",
+        "hypnotic"
+      ],
+      "class_ingredient_keywords": [
+        "h1-blockers",
+        "aasm",
+        "cbt-i",
+        "nbras",
+        "pims",
+        "zaleplon",
+        "eszopiclone",
+        "ramelteon",
+        "doxepin",
+        "doxylamine",
+        "tasimelteon",
+        "suvorexant",
+        "aswpd",
+        "dswpd",
+        "n24swd"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 1a2 inhibitor",
+        "cyp1a2 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 14,
+    "off_label_entries": 6,
+    "dosing_adjustment_flags": 0,
+    "adverse_reaction_topics": 8,
+    "safety_topics": 14,
+    "references": 73
+  }
+}

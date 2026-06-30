@@ -88,8 +88,9 @@ def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra
     }
     assert ("metformin", "severe_renal_impairment") in curated
     assert ("lisinopril", "pregnancy") in curated
+    assert ("lisinopril", "severe_renal_impairment") in curated
     assert ("hydrochlorothiazide", "anuria") in curated
-    assert contra["contraindication_count"] == 3
+    assert contra["contraindication_count"] == 4
 
     allergy = check_allergy_conflicts(meds, patient["allergies"])
     conflict_meds = {item["medication"] for item in allergy["conflicts"]}

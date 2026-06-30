@@ -1,0 +1,61 @@
+{
+  "documentation": "Human validation log for curated OpenRx rules. R&D only — not loaded by the clinical pipeline. Record checkmarks and dates from Penn resources (ClinicalKey, UpToDate); do not store proprietary text or excerpts from licensed databases.",
+  "register_version": 1,
+  "entries": [
+    {
+      "rule_id": "metformin_severe_renal",
+      "catalog_file": "contraindications/critical_contraindication_rules.json",
+      "clinical_question": "Should metformin be avoided when eGFR is below 30 mL/min/1.73 m²?",
+      "openrx_conclusion": "Contraindicated — avoid metformin when eGFR < 30 (lactic acidosis risk).",
+      "openrx_severity": "high",
+      "public_sources": [
+        {
+          "source": "FDA DailyMed",
+          "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+          "checked": true,
+          "consistent": true,
+          "notes": "Label contraindication below eGFR 30."
+        },
+        {
+          "source": "ADA Standards of Care (diabetes + CKD)",
+          "reference_url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
+          "checked": false,
+          "consistent": null,
+          "notes": "Confirm metformin avoidance/discontinuation threshold in current ADA CKD section."
+        }
+      ],
+      "penn_validation": {
+        "clinicalkey": {
+          "search_terms": ["metformin renal impairment", "metformin eGFR"],
+          "checked": false,
+          "date": null,
+          "consistent": null,
+          "reviewer_notes": "Record Y/N only — do not paste monograph text."
+        },
+        "uptodate": {
+          "search_terms": ["metformin in patients with renal impairment", "metformin chronic kidney disease"],
+          "checked": false,
+          "date": null,
+          "consistent": null,
+          "reviewer_notes": ""
+        },
+        "cochrane": {
+          "needed": false,
+          "checked": false,
+          "date": null,
+          "consistent": null,
+          "reviewer_notes": "Only if label and POC sources disagree."
+        }
+      },
+      "demo_verification": {
+        "fixture": "Test/test_contraindication_demo.txt",
+        "expected": "Metformin contraindication at eGFR 28",
+        "last_run": null,
+        "passed": null
+      },
+      "status": "pending_penn_review",
+      "reviewer": "",
+      "last_reviewed": null
+    }
+  ]
+}

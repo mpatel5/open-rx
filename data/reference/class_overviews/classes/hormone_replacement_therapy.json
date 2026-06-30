@@ -1,0 +1,1081 @@
+{
+  "class_id": "hormone_replacement_therapy",
+  "display_name": "Hormone Replacement Therapy",
+  "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "hormone replacement therapy"
+  ],
+  "class_ingredient_keywords": [
+    "serm",
+    "pregnanes",
+    "estranes",
+    "gonanes",
+    "pepi",
+    "stroke",
+    "fibroids",
+    "hers",
+    "whims",
+    "testolactone",
+    "letrozole",
+    "exemestane",
+    "raloxifene",
+    "hfa-305",
+    "metyrapone",
+    "uspstf",
+    "anastrozole",
+    "tamoxifen"
+  ],
+  "summary": "Postmenopausal estrogen hormone replacement therapy (HRT) is prescribed to treat vasomotor, vaginal and vulvar menopause-related symptoms. In select patients, estrogen HRT is also used to prevent osteoporosis postmenopause. These indications apply regardless of whether menopause is natural or surgical. Estrogen-based HRT is also used in premenopausal patients with hypogonadism or primary ovarian failure; this overview focuses on postmenopausal use. Hormone replacement therapy may be administered as estrogen monotherapy (in patients without a uterus) or as combination therapy with an estrogen plus a progestin cyclically or continuously (in patients with a uterus). Bazedoxifene, a selective estrogen receptor modulator (SERM), may be used in lieu of a progestin (in patients with a uterus). Th",
+  "pharmacology": {
+    "excerpt": "Estrogens and progestins are steroid hormones produced primarily by the ovaries in women. They bind to their corresponding receptors on the female reproductive tract, the mammary gland, the hypothalamus, and the pituitary. In postmenopausal women, estrogens are administered at dosages to elicit all the actions of endogenous estrogens and relieve menopause-related DRUG CLASS OVERVIEW Hormone Replacement Therapy Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: May 8, 2026 - Copyright Elsevier BV. All rights reserved. OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References symptoms, including hot flashes. Estrogens increase cervical secretions, cause proliferation of the endometrium, increase uterine tone, and prevent postmenopausal osteoporosis; they help preserve bone density but do not reverse existing osteoporosis. A progestin is a recommended addition to estrogen-based HRT in women with a uterus to reduce endometrial overgrowth/hyperplasia and the incidence of endometrial cancer. Progestins reduce endometrial growth and risk of endometrial cancer by converting the endometrium from proliferative to secretory. Differences in structure, potencies, and receptor (androgen, glucocorticoid, and mineralocorticoid) affinities may have any impact on the safety and efficacy of the available progestins. Newer progestins are expected "
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "prostate cancer",
+        "status_hint": "labeled",
+        "source_line": "prostate cancer",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "primary ovarian insufficiency",
+        "status_hint": "labeled",
+        "source_line": "primary ovarian insufficiency",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "palliative treatment of breast cancer",
+        "status_hint": "labeled",
+        "source_line": "palliative treatment of breast cancer",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "osteoporosis prophylaxis",
+        "status_hint": "labeled",
+        "source_line": "osteoporosis prophylaxis",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "menopause",
+        "status_hint": "labeled",
+        "source_line": "menopause",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "hypogonadism",
+        "status_hint": "labeled",
+        "source_line": "hypogonadism",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "hot flashes",
+        "status_hint": "labeled",
+        "source_line": "hot flashes",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "dyspareunia",
+        "status_hint": "off_label_recommended",
+        "source_line": "dyspareunia",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "atrophic vaginitis",
+        "status_hint": "off_label_recommended",
+        "source_line": "atrophic vaginitis",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "abnormal uterine bleeding",
+        "status_hint": "labeled",
+        "source_line": "abnormal uterine bleeding",
+        "column_statuses": [
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "Estrogen-based HRT is effective for the prevention of osteoporosis in postmenopausal women. the dose to relief of menopausal symptoms by assessing clinically at regular intervals. found by FDA to be safe and effective, and the labeling of those products has not been FDA-approved.",
+    "table_excerpt": "Therapeutic Use Table Indications Conjugated Estrogens Conjugated Estrogens, Bazedoxifene Conjugated Estrogens, Medroxyprogesterone Acetate Conjugated Estrogens;Conjugated Estrogens, Medroxyprogesterone Acetate Drospirenone, Estradiol Esterified Estrogens, Methyltestosterone Estradiol Estradio Acetate Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes prostate cancer Yes Yes Yes primary ovarian insufficiency Yes Yes Yes palliative treatment of breast cancer Yes Yes Yes osteoporosis prophylaxis Yes Yes Yes Yes Yes Yes menopause Yes Yes Yes Yes Yes Yes Yes Yes hypogonadism Yes Yes Yes hot flashes Yes Yes Yes Yes Yes Yes Yes Yes dyspareunia Yes Yes ✝ Yes Yes Yes Yes atrophic vaginitis Yes Yes ✝ Yes Yes Yes Yes Yes abnormal uterine bleeding Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Indications for use The primary indication for hormone replacement therapy (HRT) in menopausal and postmenopausal women is treatment of moderate to severe vasomotor and genitourinary symptoms in women experiencing natural, premature, or surgical menopause. vasomotor symptoms include: hot flashes/flushes, night sweats genitourinary symptoms include:vaginal dryness, atrophic vaginitis, and dyspareunia Estrogen-based HRT is effective for the prevention of osteoporosis in postmenopausal women. Estrogens help maintain bone density in patients without osteoporosis and reduce the incidence of osteoporotic fractures, such as hip and vertebral fractures. Estrogens should not be used in postmenopausal women to treat known osteoporosis, as they do not replace lost bone density and they do not reduce the risk for fracture in these patients. Estrogen based HRT regimens are only FDA- approved for prevention of osteoporosis. In postmenopausal patients older than 60 years or who have been 10 years or more of menopause onset, other therapies are preferred to target low bone density unless those options are not appropriate. Hormone replacement therapy is not indicated for primary or secondary cardioprotection and cannot be recommended at any age to prevent or treat a decline in cognitive function or dementia. Drug selection Hormone replacement therapy should be individualized to the patient and based on the benefit-risk profile; thus, the following factors should be considered before initiation and during the continuation of treatment: age weight allergies prior use of oral contraceptives or hormone re"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Guidelines consider all estrogen and estrogen-progestin therapies equally efficacious for accepted indications in postmenopausal women. Some studies may be able to delineate advantages of certain HRT formulations (e.g., transdermal versus oral) over one another in clinical use with respect to side effects. However, in the absence of comparable data the known risks of estrogen should be assumed to be similar. There is no evidence that the use of natural estrogens or \"bioidentical HRT\" results in a different clinical risk profile than synthetic estrogens of equivalent estrogen dose. For women aged younger than 60 years or who are within 10 years of the onset of menopause and have no contraindications, estrogen-based HRT may be considered for treatment of bothersome vasomotor symptoms and for those patients at elevated risk for osteoporosis for the prevention of osteoporosis. Periodic reevaluation for benefit-risk is needed. Patients must be included in decisions and informed of potential risks, including risks for cancer. For women who initiate HRT more than 10 or 20 years from menopause onset or are 60 years or older, the benefit-risk ratio is not as favorable because of the increased absolute risks of coronary heart disease, stroke, venous thromboembolism, and dementia. For women with bothersome genitourinary symptoms alone, low-dose vaginal estrogen therapy or other therapies are recommended. All guidelines emphasize individualization of therapy. Use the lowest effective dose consistent with treatment goals that provides benefits and minimizes risks for the individual woman. Hormone Replacement Therapy Comparative Trials of Interest Citation Design/Regimen Results Conclusion 50638 50675 52408 Writing Group for the PEPI Trial. JAMA 1995;273:199- 208.15:1145-1150. Three-year, multicenter, randomized, double-blind, placebo-controlled study conducted to compare placebo, unopposed estrogen, 3 estrogen/progestin combination therapies on risk factors for cardiovascular di"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Acetate",
+        "summary": "abdominal pain <5% 7% 1 - 10% 1 - 10% 3.6 - 6.5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": ">10% >10% amenorrhea >10% >10% >25% >25% >10% >10%"
+      },
+      {
+        "topic": "Reporte",
+        "summary": "breakthrough bleeding 2 - 14% 2 - 14% >10% >10% 2.5 - 14% >10% >10% >10% breast enlargement"
+      },
+      {
+        "topic": "Reported",
+        "summary": "3 - 13% 3 - 13% 1 - 10% >10% >10% >10% fluid retention <5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% headache >5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": ">10% >10% 6% 1 - 10% 5 - 21% 5 - 21% mastalgia 8 - 12% 8 - 12% 8 - 33% 8 - 33% 3.3 - 17.9%"
+      },
+      {
+        "topic": "Reported",
+        "summary": ">10% >10% nausea 6 - 12% 8% 7 - 11% 7 - 11% 3.3%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% arthralgia 3.5 - 14%"
+      },
+      {
+        "topic": "Reporte",
+        "summary": "diarrhea <7% 8% 5 - 7% 5 - 7% 2.2% 5% 5% back pain 13 - 14% 3.3 - 11% 3.3 - 11% pelvic pain 1 - 10%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "3 - 13% 3 - 13% 1 - 10% skin irritation 1 - 10% 1 - 10% dyspepsia 9 - 11% 7% 5 - 8% 5 - 8% a b asthenia 1.4 - 8%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "To minimize the incidence of adverse effects, hormone replacement therapy should be initiated at the lowest dose and titrated to relief of menopausal symptoms. Breakthrough vaginal bleeding, spotting, withdrawal bleeding (with cyclic progestin administration), menorrhagia, dysmenorrhea, vaginitis, vaginal discharge and vaginal candidiasis are commonly reported with hormone replacement therapy. Symptoms should taper and stabilize over 3 to 6 months; symptoms that persist beyond 6 months should be evaluated."
+      },
+      {
+        "topic": "Endometrial hyperplasia and cancer",
+        "summary": "Estrogen-only hormone replacement therapy is associated with an increased risk of endometrial hyperplasia and endometrial cancer at all doses when taken in women with an intact uterus. The reported endometrial cancer risk among unopposed estrogen users is about 2- to 12-times greater than in non-users, and appears dependent on duration of treatment and on estrogen dose. Most studies show no significant increased risk associated with use of estrogens for less than 1 year. The greatest risk appears associated with prolonged use, with increased risks of 15-to 24-fold for 5 to 10 years or more, an..."
+      },
+      {
+        "topic": "Breast cancer",
+        "summary": "The most important randomized clinical trial providing information about breast cancer in estrogen-alone users is the Womens Health Initiative (WHI) study. In the WHI estrogen-alone substudy, after an average follow-up of 7.1 years, daily estrogen monotherapy was not associated with an increased risk of invasive breast cancer [relative risk (RR) 0.80]. The most important randomized clinical trial providing information about breast cancer in patients taking combined estrogen-progestin HRT regimens is the WHI study. After a mean follow-up of 5.6 years, the WHI estrogen-progestin substudy reporte..."
+      },
+      {
+        "topic": "Consistent with the WHI",
+        "summary": "clinical trial, observational studies have also reported an increased risk of breast cancer for estrogen-progestin HRT, and a smaller increased risk for unopposed estrogen therapy, after several years of use. The risk increased with duration of use, and appeared to return to baseline over about 5 years after stopping treatment (only the observational studies have substantial data on risk after stopping). Observational studies also suggest that the risk of breast cancer was greater, and became apparent earlier, with combined HRT as compared to estrogen-alone therapy. These studies have not foun..."
+      },
+      {
+        "topic": "Ovarian cancer",
+        "summary": "The Women's Health Initiative (WHI) estrogen plus progestin substudy reported a statistically non-significant increased risk of ovarian cancer in women taking combined hormone replacement therapy (HRT). After an average follow-up of 5.6 years, the relative risk for ovarian cancer for estrogen (conjugated estrogens, CE) plus a progestin (medroxyprogesterone, MPA) versus placebo was 1.58 (95% CI, 0.77 to 3.24). The absolute risk for CE plus MPA versus placebo was 4 versus 3 cases per 10,000 women- years. A meta-analysis of 17 prospective and 35 retrospective epidemiology studies found that women..."
+      },
+      {
+        "topic": "Thromboembolism and thrombosis",
+        "summary": "An increased risk of cerebrovascular disease (stroke) and deep venous thrombosis (DVT) has been reported with unopposed estrogen therapy. An increased risk of thromboembolism, including pulmonary embolism (PE), DVT, stroke and myocardial infarction (MI) has been reported with estrogen-progestin hormone replacement therapy (HRT)."
+      },
+      {
+        "topic": "A positive",
+        "summary": "relationship between estrogen use and an increased risk for thromboembolism has long been demonstrated. In the WHI estrogen-alone substudy, the risk of VTE (DVT and PE) was increased for women receiving daily unopposed estrogen compared to placebo (30 vs. 22 per 10,000 women-years), although only the increased risk of DVT reached statistical significance (23 vs. 15 per 10,000 women years). The increase in VTE risk was demonstrated during the first 2 years."
+      },
+      {
+        "topic": "In the WHI",
+        "summary": "estrogen-progestin substudy, a statistically significant 2-fold greater rate of VTE was reported in women receiving estrogen- progestin HRT vs. placebo (35 vs. 17 per 10,000 women-years). Statistically significant increases in risk for both DVT (26 vs. 13 per 10,000 women-years) and PE (18 vs. 8 per 10,000 women-years) were also demonstrated. The increase in VTE risk was demonstrated during the first year and persisted."
+      },
+      {
+        "topic": "Estrogens with or without progestins should not be used for the",
+        "summary": "prevention of cardiac disease or cardiovascular disease (e.g., coronary artery disease). In the Women's Health Initiative (WHI) estrogen-alone substudy, no overall effect on coronary heart disease (CHD) events (defined as non-fatal MI, silent MI, or CHD death ) was reported in women receiving conjugated estrogen-alone vs. placebo. Subgroup analyses of women 50 to 59 years of age suggest a statistically non-significant reduction in CHD events (estrogen-alone vs. placebo) in women with less than 10 years since menopause (8 vs. 16 per 10,000 women-years)."
+      },
+      {
+        "topic": "In the WHI estrogen-progestin substudy, there was a statistically",
+        "summary": "non-significant increased risk of CHD events reported in women receiving daily estrogen plus progestin compared to women receiving placebo (41 vs. 34 per 10,000 women-years). An increase in relative risk was demonstrated in year 1, and a trend toward decreasing relative risk was reported in years 2 through 5."
+      },
+      {
+        "topic": "Studies have also shown no cardiovascular benefit to the use",
+        "summary": "of estrogens or estrogen-progestin therapy for secondary prevention in women with documented cardiac disease or CHD. Estrogens also increase the risk for stroke. In the WHI estrogen-alone substudy, a statistically significant increased risk of stroke was reported in women 50 to 79 years of age receiving estrogen-alone vs. placebo (45 vs. 33 per 10,000 women-years). The increase in risk was demonstrated in the first year and persisted. Subgroup analyses of women 50 to 59 years of age suggest no increased risk of stroke for those women receiving estrogen-alone vs. placebo (18 vs. 21 per 10,000 w..."
+      },
+      {
+        "topic": "Data from",
+        "summary": "randomized controlled trials show that estrogen-based HRT increases the risk of ischemic stroke, but has no effect on the rate of stroke recurrence or hemorrhagic stroke in healthy postmenopausal women."
+      },
+      {
+        "topic": "Transdermal estrogen may be",
+        "summary": "associated with a lower incidence of thromboembolism, stroke, and myocardial infarction compared to oral administration; however, additional research is needed to determine the actual risk with transdermal therapy versus no estrogen/hormone replacement therapy."
+      },
+      {
+        "topic": "In a large, multinational study of women taking HRT, drospirenone-estradiol combinations",
+        "summary": "in postmenopausal women were associated with general health risks similar to other estrogen-progestin HRT regimens with a trend toward a lower arterial thromboembolism risk and thus a lower risk for serious cardiovascular-related events."
+      },
+      {
+        "topic": "Hypertension and Cholesterol/Lipid effects",
+        "summary": "Estrogen-based HRT regimens may cause idiosyncratic increases in blood pressure in some patients. Drospirenone-estradiol combinations may lower the risk for fluid retention and blood pressure increases in postmenopausal women with hypertension. Of the available progestins, micronized progesterone and drospirenone therapy may increase HDL cholesterol. In contrast, medroxyprogesterone, norethindrone, norethindrone acetate and levonorgestrel may decrease HDL cholesterol and triglycerides. Additionally, non-oral routes of administration of estrogens, such as transdermal, avoid first-pass hepatic m..."
+      },
+      {
+        "topic": "Headache/Migraine",
+        "summary": "Headaches/migraines may be hormonally mediated; thus, hormone replacement may result in the development of headaches/migraines, alter the frequency, duration or severity of existing migraines or decrease the occurrence of migraines."
+      },
+      {
+        "topic": "Gastrointestinal adverse reactions",
+        "summary": "Diarrhea, dyspepsia, flatulence, nausea, vomiting and abdominal cramps or bloating have been reported. Gallbladder disease, biliary obstruction, cholestatic jaundice, cholelithiasis and cholecycstitis have been reported. Hepatitis, elevated hepatic enzymes, enlargement of hepatic hemangiomas, bowel ischemia due to mesenteric thrombosis, peliosis hepatis, and pancreatitis are rare adverse reactions to estrogen-based hormone replacement. Discontinue hormone replacement therapy and evaluate the individual if jaundice, cholestasis or severe abdominal pain occur."
+      },
+      {
+        "topic": "Cognitive changes",
+        "summary": "Hormone replacement therapy, both estrogen plus progestin and estrogen only therapy, fails to prevent mild cognitive impairment (memory loss) and is positively associated with the risk of developing dementia in women 65 years or older."
+      },
+      {
+        "topic": "Central nervous system adverse reactions",
+        "summary": "Mental depression, dizziness, fatigue or asthenia, nervousness or anxiety, insomnia and paresthesias have all been reported with hormone replacement therapy."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Conjugated Estrogens Conjugated Estrogens, Bazedoxifene Conjugated Estrogens, Medroxyprogesterone Acetate Conjugated Estrogens;Conjugated Estrogens, Medroxyprogesterone Acetate Drospirenone, Estradiol Esterified Estrogens, Methyltestosterone Estradiol Estradio Acetate abdominal pain <5% 7% 1 - 10% 1 - 10% 3.6 - 6.5% Reported >10% >10% amenorrhea >10% >10% >25% >25% >10% >10% Reported Reporte breakthrough bleeding 2 - 14% 2 - 14% >10% >10% 2.5 - 14% >10% >10% >10% breast enlargement Reported Reported 2 - 5% 2 - 5% Reported Reported Reported Reporte depression 5 - 7% Reported 5 - 11% 5 - 11% Reported Reported Reported Reporte dysmenorrhea 1 - 8% Reported 3 - 13% 3 - 13% 1 - 10% >10% >10% >10% fluid retention <5% Reported 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% headache >5% Reported >10% >10% 6% 1 - 10% 5 - 21% 5 - 21% mastalgia 8 - 12% 8 - 12% 8 - 33% 8 - 33% 3.3 - 17.9% Reported >10% >10% nausea 6 - 12% 8% 7 - 11% 7 - 11% 3.3% Reported >10% >10% pruritus <5% Reported 4 - 10% 4 - 10% Reported Reported 1 - 10% 1 - 10% vaginitis 4.2 - 7% Reported 4 - 7% 4 - 7% Reported Reported Reported Reporte weight gain <5% Reported 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% arthralgia 3.5 - 14% Reported Reported Reported Reported Reporte diarrhea <7% 8% 5 - 7% 5 - 7% 2.2% 5% 5% back pain 13 - 14% 3.3 - 11% 3.3 - 11% pelvic pain 1 - 10% Reported 3 - 13% 3 - 13% 1 - 10% skin irritation 1 - 10% 1 - 10% dyspepsia 9 - 11% 7% 5 - 8% 5 - 8% a b asthenia 1.4 - 8% Reported To minimize the incidence of adverse effects, hormone replacement therapy should be initiated at the lowest dose and titrated to relief of menopausal symptoms. Breakthrough vaginal bleeding, spotting, withdrawal bleeding (with cyclic progestin administration), menorrhagia, dysmenorrhea, vaginitis, vaginal discharge and vaginal candidiasis are commonly reported with hormone replacement therapy. Symptoms should taper and stabilize over 3 to "
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "migraine with aura migraine liver tumor liver transplant failure intrahepatic cholestasis of pregnancy increased risk for breast cancer",
+        "paraphrased_summary": "Hormone Replacement Therapy: X. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "X",
+        "summary": "history of significant adverse event(s) associated with previous use hepatocellular adenoma",
+        "paraphrased_summary": "Hormone Replacement Therapy: X. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "X",
+        "summary": "coronary artery disease cerebrovascular disease"
+      },
+      {
+        "topic": "Thromboembolism",
+        "summary": "Hormone replacement therapy (HRT) is contraindicated in patients with an active or past history of stroke, thrombophlebitis, thromboembolic disease, or myocardial infarction (MI). Estrogens are also contraindicated in patients with known thrombophilic disorders, such as protein C deficiency, protein S deficiency and antithrombin deficiency, associated with increased risk of venous thromboembolism (VTE). Deep and superficial venous thrombosis, pulmonary embolism, thrombophlebitis, MI, and stroke have been reported with estrogens and/or progestin therapy. Other risk factors for thromboembolism i...",
+        "paraphrased_summary": "Hormone Replacement Therapy: Thromboembolism. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Coronary heart disease",
+        "summary": "The data regarding the impact of hormone replacement therapy (HRT) on cardiovascular (CV)-related events appear to differ with the timing of therapy initiation, duration of treatment, patient age, choice of therapy (combination estrogen/progestin therapy vs. estrogen monotherapy), and the progestin chosen for use. However, the data clearly suggest that HRT should not be used for either primary or secondary prevention of cardiovascular disease.",
+        "paraphrased_summary": "Hormone Replacement Therapy: Coronary heart disease. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "In the Women's Health Initiative (WHI)",
+        "summary": "estrogen-alone substudy, no overall effect on coronary heart disease (CHD) events (defined as non-fatal MI, silent MI, or CHD death) was reported in women receiving conjugated estrogen-alone vs. placebo. Subgroup analyses of women 50 to 59 years of age suggest a statistically non-significant reduction in CHD events (estrogen-alone vs. placebo) in women with less than 10 years since menopause (8 vs. 16 per 10,000 women-years).",
+        "paraphrased_summary": "Hormone Replacement Therapy: In the Women's Health Initiative (WHI). Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "In the WHI estrogen-progestin substudy, there was a statistically",
+        "summary": "non-significant increased risk of CHD events reported in women receiving daily estrogen plus progestin compared to women receiving placebo (41 vs. 34 per 10,000 women-years). An increase in relative risk was demonstrated in year 1, and a trend toward decreasing relative risk was reported in years 2 through 5. Initiation of HRT within 10 years of menopause or aged 50 to 59 years may result in a lack of effect on or slight reduction in CHD in contrast to starting therapy 20 or more years after menopause or in patients 70 years of age and older, which may result in an increased risk.",
+        "paraphrased_summary": "Hormone Replacement Therapy: In the WHI estrogen-progestin substudy, there was a statistically. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Cancer",
+        "summary": "Estrogens are contraindicated in patients with known, suspected or history of breast cancer, endometrial cancer, endometrial hyperplasia, ovarian cancer, uterine cancer, vaginal cancer, other estrogen-responsive tumors and undiagnosed, abnormal vaginal bleeding. Numerous epidemiologic studies have examined the effects of estrogen and estrogen-progestin hormone replacement therapy (HRT) on the development of new primary malignancy (e.g., breast cancer, endometrial cancer, ovarian cancer) in postmenopausal women. The risk for endometrial cancer is increased in women who take unopposed estrogen. ...",
+        "paraphrased_summary": "Hormone Replacement Therapy: Cancer. Concurrent use with concomitant interacting drugs may increase the risk of bleeding complications. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Hypertension",
+        "summary": "Changes in blood pressure (increase with estrogen and estrogen/progestin therapies and possible decrease with drospirenone) may occur with the initiation of hormone replacement therapy (HRT); patients with hypertension should be closely monitored for changes. Data indicate in most patients the change is not clinically significant. In a small number of case reports, substantial increases in blood pressure have been attributed to idiosyncratic reactions to estrogens. In a large, randomized, placebo- controlled clinical trial, a generalized effect of estrogens on blood pressure was not seen.",
+        "paraphrased_summary": "Hormone Replacement Therapy: Hypertension. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "In the PEPI trial, postmenopausal",
+        "summary": "women 45 to 65 years of age randomized to any HRT regimen experienced increases in both systolic and diastolic blood pressure of 3% to 5% after the first year of treatment, but the increases were not statistically different from placebo.",
+        "paraphrased_summary": "Hormone Replacement Therapy: In the PEPI trial, postmenopausal. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Non-",
+        "summary": "oral estrogen, such as transdermal estrogen, avoids first-pass hepatic metabolism resulting in more consistent blood concentration and may avoid the increases in angiotensinogen seen with oral estrogen therapy. For this reason, transdermal estrogen may be preferred in patients with hypertension.",
+        "paraphrased_summary": "Hormone Replacement Therapy: Non-. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Hepatic disease",
+        "summary": "Hormone replacement therapy (HRT) is contraindicated in the presence of hepatocellular cancer, hepatic adenoma, jaundice, hepatic insufficiency or hepatic disease. Estrogens may be poorly metabolized in women with impaired liver function. Estrogens may induce cholestatic jaundice. Rare adverse reactions include hepatitis (and elevated hepatic enzymes), enlargement of hepatic hemangiomas, ischemic colitis, or pancreatitis. Patients with familial hyperlipoproteinemia may be at greater risk of pancreatitis while on estrogen therapy, which may greatly increase their serum triglycerides. Estrogens ...",
+        "paraphrased_summary": "Hormone Replacement Therapy: Hepatic disease. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Gallbladder disease",
+        "summary": "Estrogens may increase the risk of gallbladder disease; a 2- to 4-fold increase in the risk of gallbladder disease requiring surgery (e.g., cholecystitis) in postmenopausal women receiving estrogens has been reported. The attributable risk for gallbladder disease as self-reported in the Women's Health Initiative (WHI) was an additional 47 cases per 10,000 women per year for estrogen plus progestin and 58 cases per 10,000 women per year for estrogen alone, both statistically significant (p is less than 0.001). Similar increases in gallbladder disease have not been reported with transdermally ad...",
+        "paraphrased_summary": "Hormone Replacement Therapy: Gallbladder disease. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Renal impairment and adrenal insufficiency",
+        "summary": "Drospirenone is a progestin with antimineralocorticoid activity that may increase serum potassium levels or impair adrenal function; thus, HRT products containing drospirenone are contraindicated in patients with renal impairment, renal failure, renal disease or adrenal insufficiency. Caution should be utilized if drospirenone is coadministered with other medications that may increase potassium levels. Monitor serum potassium levels in patients at risk for elevations, particularly during the first month of therapy. Drospirenone may cause hyponatremia in high-risk patients.",
+        "paraphrased_summary": "Hormone Replacement Therapy: Renal impairment and adrenal insufficiency. Concurrent use with potassium may increase the risk of renal adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Conjugated Estrogens Conjugated Estrogens, Bazedoxifene Conjugated Estrogens, Medroxyprogesterone Acetate Conjugated Estrogens;Conjugated Estrogens, Medroxyprogesterone Acetate Drospirenone, Estradiol Esterified Estrogens, Methyltestosterone Estradiol Est Ace MedGuide REMS tobacco smoking thrombophilia X X X X X X X X thromboembolism X X X X X X X X serious cardiovascular events BBW BBW BBW BBW BBW BBW BBW renal impairment X renal failure X pregnancy X X X-BBW X X migraine with aura migraine liver tumor liver transplant failure intrahepatic cholestasis of pregnancy increased risk for breast cancer X X X X X X X X history of significant adverse event(s) associated with previous use hepatocellular adenoma X X X X X X X X 17825 29140 50666 51295 50684 hepatic disease X X X X X X X X estrogen- dependent tumor X X X X X X X X endometrial cancer X-BBW X-BBW X-BBW X-BBW X-BBW X-BBW X-BBW X-B diabetes mellitus dementia BBW BBW BBW BBW BBW BBW BBW decompensated hepatic cirrhosis X X X X X X X X coronary artery disease cerebrovascular disease Budd-Chiari syndrome X X X X X X X X breast-feeding X breast cancer X-BBW X X-BBW X-BBW X-BBW X X-BBW X-B adrenal insufficiency X acute hepatitis X X X X X X X X abnormal uterine bleeding X X X X X X X X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Thromboembolism Hormone replacement therapy (HRT) is contraindicated in patients with an active or past history of stroke, thrombophlebitis, thromboembolic disease, or myocardial infarction (MI). Estrogens are also contraindicated in patients with known thrombophilic disorders, such as protein C deficiency, protein S deficiency and antithrombin deficiency, associated with increased risk of venous thromboembolism (VTE). Deep and superficial venous thrombosis, pulmonary embolism, thrombophlebitis, MI, and stroke have been reported with estrogens and/or progestin"
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "3 mg - 0.45 mg/day PO",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "3 mg - 1.25 mg/day PO Esterfied Estrogens",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "3 mg - 1.25 mg/day PO",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "3 mg - 1.25 mg/day PO Estradiol",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 mg - 2 mg/day PO",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 mg - 2 mg/day PO Estropipate",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 mg - 6 mg/day PO",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 mg - 6 mg/day PO Progestin Preparations Drug Cyclical Dosage Continuous Dosage Drospirenone -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "25 to 0.5 mg/day PO Medroxyprogesterone 5 mg to 10 mg/day PO 10 to 14 days/month",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 mg to 5 mg/day PO Norgestimate",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "09 mg/day for 3 days, given at 3 day intervals - 50638 50675 52408 Norethindrone acetate -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 mg or 0.5 mg/day PO Progesterone 200 mg/day PO in the evening 12 days/month 100 mg/day PO in the evening SERM Preparations Drug Cyclical Dosage Continuous Dosage Bazedoxifene - 20 mg/day PO * Testosterone dosages are not included, as HRT combinations containing methyltestosterone or other androgens have not been found by FDA to be safe and effective, and the labeling of those products has not been FDA-approved. Comparative Efficacy Guidelines consider all estrogen and estrogen-progestin therap",
+      "reference_url": null
+    },
+    {
+      "ref_id": "208",
+      "citation": "15:1145-1150. Three-year, multicenter, randomized, double-blind, placebo-controlled study conducted to compare placebo, unopposed estrogen, 3 estrogen/progestin combination therapies on risk factors for cardiovascular disease in postmenopausal women aged 45 to 64 years with or without a uterus. Postmenopausal Estrogen/Progestin Intervention (PEPI) Study. Placebo: n= 174 CEE 0.625 mg/day: n= 175 CEE 0.625 mg/day plus cyclic MPA 10 mg/day for 12 days/month: n = 174 CEE 0.625 mg/day plus continuous",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6) MP: 0.9 (0.6 to 1.4) Pregnanes: 1.3 (0.8 to 1.9) Norpregnanes: 1.7 (1.1 to 2.6) Nortestosterones: 1.4 (0.8 to 2.5) Multiple Variable Adjusted Hazard Ratios (95% CI) for Idiopathic Venous Thromboembolism Oral Estrogen: 1.7 (1.1 to 2.8) Transdermal Estrogen: 1.1 (0.8 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8) MP: 0.9 (0.6 to 1.5) Pregnanes: 1.3 (0.9 to 2.0) Norpregnanes: 1.8 (1.2 to 2.7) Nortestosterones: 1.4 (0.7 to 2.4) Transdermal estrogen had a lower rate of venous thromboembolism compared to oral estrogen therapy. Nonpregnane progestin derivatives had a higher rate of venous thromboembolism compared to MP and pregnane and nortestosterone progestin derivatives. 51293 a Renoux C, et al. J Thromb Haemost 2010;8:979-986. Population based, nested case-control study to assess the risk of venous thr",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "6 - 6.5% Reported >10% >10% amenorrhea >10% >10% >25% >25% >10% >10% Reported Reporte breakthrough bleeding 2 - 14% 2 - 14% >10% >10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 - 14% >10% >10% >10% breast enlargement Reported Reported 2 - 5% 2 - 5% Reported Reported Reported Reporte depression 5 - 7% Reported 5 - 11% 5 - 11% Reported Reported Reported Reporte dysmenorrhea 1 - 8% Reported 3 - 13% 3 - 13% 1 - 10% >10% >10% >10% fluid retention <5% Reported 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% headache >5% Reported >10% >10% 6% 1 - 10% 5 - 21% 5 - 21% mastalgia 8 - 12% 8 - 12% 8 - 33% 8 - 33%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 17.9% Reported >10% >10% nausea 6 - 12% 8% 7 - 11% 7 - 11%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3% Reported >10% >10% pruritus <5% Reported 4 - 10% 4 - 10% Reported Reported 1 - 10% 1 - 10% vaginitis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "2 - 7% Reported 4 - 7% 4 - 7% Reported Reported Reported Reporte weight gain <5% Reported 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% 1 - 10% arthralgia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "5 - 14% Reported Reported Reported Reported Reporte diarrhea <7% 8% 5 - 7% 5 - 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2% 5% 5% back pain 13 - 14%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 11%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 11% pelvic pain 1 - 10% Reported 3 - 13% 3 - 13% 1 - 10% skin irritation 1 - 10% 1 - 10% dyspepsia 9 - 11% 7% 5 - 8% 5 - 8% a b asthenia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 - 8% Reported To minimize the incidence of adverse effects, hormone replacement therapy should be initiated at the lowest dose and titrated to relief of menopausal symptoms. Breakthrough vaginal bleeding, spotting, withdrawal bleeding (with cyclic progestin administration), menorrhagia, dysmenorrhea, vaginitis, vaginal discharge and vaginal candidiasis are commonly reported with hormone replacement therapy. Symptoms should taper and stabilize over 3 to 6 months; symptoms that persist beyond 6 ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "24, and the absolute risk was 41 vs. 33 cases per 10,000 women-years, for estrogen-progestin compared with placebo. Among women who reported prior use of hormone therapy, the relative risk of invasive breast cancer was 1.86, and the absolute risk was 46 vs. 25 cases per 10,000 women-years for estrogen-progestin vs. placebo. Among women who reported no prior use of hormone therapy, the relative risk of invasive breast cancer was 1.09, and the absolute risk was 40 vs. 36 cases per 10,000 women- ye",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "001). Similar increases in gallbladder disease have not been reported with transdermally administered estradiol, perhaps due to the fact that estradiol does not appear to increase saturation of cholesterol in the bile when administered by this route. Renal impairment and adrenal insufficiency Drospirenone is a progestin with antimineralocorticoid activity that may increase serum potassium levels or impair adrenal function; thus, HRT products containing drospirenone are contraindicated in patient",
+      "reference_url": null
+    },
+    {
+      "ref_id": "17808",
+      "citation": "Hsia J, Langer RD, Manson JE, et al. Conjugated equine estrogens and coronary heart disease. The Women's Health Initiative. Arch Intern Med. 2006;166:357-365. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "17825",
+      "citation": "Cushman M, Kuller LH, Prentice R, et al. Estrogen plus progestin and risk of venous thrombosis. JAMA. 2004;292:1573-1580. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15467059)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15467059"
+    },
+    {
+      "ref_id": "17829",
+      "citation": "Anderson GL, Judd HL, Kaunitz AM, et al. Women's Health Initiative Investigators. Effects of estrogen plus progestin on gynecologic cancers and associated diagnostic procedures: the Women's Health Initiative randomized trial. JAMA 2003;290:1739-1748. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14519708)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14519708"
+    },
+    {
+      "ref_id": "24010",
+      "citation": "The Writing Group for the PEPI Trial. Effects of estrogen or estrogen/progestin regimens on heart disease risk factors in postmenopausal women. JAMA 1995;273:199-208. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "25473",
+      "citation": "The Heart and Estrogen/progestin Replacement Study (HERS) Research Group. Randomized trial of estrogen plus progestin for secondary prevention of coronary heart disease in postmenopausal women. JAMA 1998;280:605-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9718051)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9718051"
+    },
+    {
+      "ref_id": "27270",
+      "citation": "Grady D, Herrington D, Bittner V, et al. Cardiovascular disease outcomes during 6.8 years of hormone therapy: Heart and Estrogen/progestin Replacement Study follow-up (HERS II). JAMA 2002;288:49-57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "27271",
+      "citation": "Hulley S, Furberg C, Barrett-Connor E, et al. Noncardiovascular disease outcomes during 6.8 years of hormone therapy: Heart and Estrogen/progestin Replacement Study follow-up (HERS II). JAMA 2002;288:58-66. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12090863)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12090863"
+    },
+    {
+      "ref_id": "27272",
+      "citation": "Rossouw JE, Anderson GL, Prentice RL, et al. The Writing Group for the Women's Health Initiative Investigators. Risks and benefits of estrogen plus progestin in healthy postmenopausal women: principal results From the Women's Health Initiative randomized controlled trial. JAMA 2002;288:321-333. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12117397)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12117397"
+    },
+    {
+      "ref_id": "27273",
+      "citation": "Lacey JV, Mink PJ, Lubin JH, et al. Menopausal hormone replacement therapy and risk of ovarian cancer. JAMA 2002;288:334-341. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "27451",
+      "citation": "Shumaker SA, Legault C, Rapp SR, et al. Estrogen plus progestin and the incidence of dementia and mild cognitive impairment in postmenopausal women. The Women's Health Initiative Memory Study: A randomized controlled trial (WHIMS). JAMA 2003;289:2651-62. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12771112)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12771112"
+    },
+    {
+      "ref_id": "27530",
+      "citation": "Chlebowski RT, Hendrix SL, Langer RD, et al. Influence of Estrogen Plus Progestin on Breast Cancer and Mammography in Healthy Postmenopausal Women: The Women's Health Initiative Randomized Trial. JAMA 2003;289:3243-53. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12824205)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12824205"
+    },
+    {
+      "ref_id": "27531",
+      "citation": "Li CI, Malone KE, Porter PL, et al. Relationship between long durations and different regimens of hormone therapy and risk of breast cancer. JAMA 2003;289:3254-63. 27272 50638 50675 52408 31698 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12824206)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12824206"
+    },
+    {
+      "ref_id": "28123",
+      "citation": "Teslac (testolactone) package insert. Princeton, NJ: Mead-Johnson Oncology Products, Bristol-Myers Squibb, Co.; 1998 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29101",
+      "citation": "Femara (letrozole) package insert. East Hanover, NJ: Novartis Pharmaceuticals Corporation; 2024 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29110",
+      "citation": "Aromasin (exemestane) tablets package insert. New York, NY: Pfizer Inc; 2024 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29140",
+      "citation": "McLintock LA, Dykes A, Tait RC, et al. Interaction between hormone replacement therapy preparations and oral anticoagulant therapy. BJOG 2003;110:777-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12892692)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12892692"
+    },
+    {
+      "ref_id": "29603",
+      "citation": "Evista (raloxifene) package insert. Indianapolis, IN: Eli Lilly and Company; 2018 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29653",
+      "citation": "U.S. Food and Drug Administration (FDA). Guidance for Industry. Noncontraceptive Estrogen Drug Products for the Treatment of Vasomotor Symptoms and Vulvar and Vaginal Atrophy Symptoms - Recommended Prescribing Information for Health Care Providers and Patient Labeling. Document No. 6932. Division of Dockets Management (HFA-305), FDA, Rockville, MD; Issued November 2005. Guidance withdrawn June 2018, pending further FDA review of these products. View In Article | Cross Reference (https://pubmed.n",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31698",
+      "citation": "Angeliq (drosperinone and estradiol) tablet package insert. Whippany, NJ: Bayer Healthcare Pharmaceuticals, Inc.; 2023 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31707",
+      "citation": "Preston RA, Alonso A, Panzitta D, et al. Additive effect of drospirenone/ 17-β-estradiol in hypertensive postmenopausal women receiving enalapril. Am J Hypertens 2002;15:816-22. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12219878)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12219878"
+    },
+    {
+      "ref_id": "32125",
+      "citation": "Stefanick ML, Anderson GL, Margolis KL, et al. Effects of conjugated equine estrogens on breast cancer and mammography screening in postmenopausal women with hysterectomy. JAMA 2006;295:1647-57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16609086)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16609086"
+    },
+    {
+      "ref_id": "32126",
+      "citation": "Shumaker SA, Legault C, Kuller L, et al. Conjugated equine estrogens and incidence of probable dementia and mild cognitive impairment in postmenopausal women: Women's health initiative memory study. JAMA 2004;291:2947-58. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15213206)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15213206"
+    },
+    {
+      "ref_id": "33528",
+      "citation": "Metopirone (metyrapone) capsule package insert. Farmingdale, NJ: Direct Success, Inc; 2023 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "38488",
+      "citation": "Rossoun JE, Prentice RL, Manson JE. Postmenopausal hormone therapy and risk of cardiovascular disease by age and years since menopause. JAMA. 2007;297:1465-1477. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17405972)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17405972"
+    },
+    {
+      "ref_id": "40617",
+      "citation": "Premarin tablets (conjugated estrogens, equine) package insert. Philadelphia, PA: Wyeth Pharmaceuticals Inc.; 2025 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44470",
+      "citation": "Furness S, Roberts H, Marjoribanks J, Lethaby A, Hickey M, Farquhar C. Hormone therapy in postmenopausal women and risk of endometrial hyperplasia. Cochrane Database Syst Rev. 2009:CD000402 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19370558)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19370558"
+    },
+    {
+      "ref_id": "50627",
+      "citation": "The 2012 hormone therapy position statement of: The North American Menopause Society. Menopause. 2012;19(3):257-271. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22367731)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22367731"
+    },
+    {
+      "ref_id": "50629",
+      "citation": "Chlebowski RT, Anderson GL, Gass M, et al. Estrogen plus progestin and breast cancer incidence and mortality in postmenopausal women. JAMA. 2010;304(15):1684-1692. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20959578)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20959578"
+    },
+    {
+      "ref_id": "50630",
+      "citation": "Greiser CM, Greiser EM, Doren M. Menopausal hormone therapy and risk of breast cancer: a meta-analysis of epidemiological studies and randomized controlled trials. Hum Reprod Update. 2005;11(6):561-573. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16150812)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16150812"
+    },
+    {
+      "ref_id": "50631",
+      "citation": "Farquhar C, Marjoribanks J, Lethaby A, Suckling JA, Lamberts Q. Long term hormone therapy for perimenopausal and postmenopausal women. Cochrane Database Syst Rev. 2009(2):CD004143. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19370593)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19370593"
+    },
+    {
+      "ref_id": "50632",
+      "citation": "Shah NR, Borenstein J, Dubois RW. Postmenopausal hormone therapy and breast cancer: a systematic review and meta-analysis. Menopause. 2005;12(6):668-678. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16278609)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16278609"
+    },
+    {
+      "ref_id": "50633",
+      "citation": "Reeves GK, Beral V, Green J, Gathani T, Bull D. Hormonal therapy for menopause and breast-cancer risk by histological type: a cohort study and meta-analysis. Lancet Oncol. 2006;7(11):910-918. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17081916)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17081916"
+    },
+    {
+      "ref_id": "50634",
+      "citation": "Sare GM, Gray LJ, Bath PM. Association between hormone replacement therapy and subsequent arterial and venous vascular events: a meta-analysis. Eur Heart J. 2008;29(16):2031-2041. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18599555)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18599555"
+    },
+    {
+      "ref_id": "50635",
+      "citation": "Bernstein P, Pohost G. Progesterone, progestins, and the heart. Rev Cardiovasc Med. 2010;11(4):228-236. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21389912)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21389912"
+    },
+    {
+      "ref_id": "50637",
+      "citation": "Palacios S. Advances in hormone replacement therapy: making the menopause manageable. BMC Womens Health. 2008;8:22. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19038018)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19038018"
+    },
+    {
+      "ref_id": "50638",
+      "citation": "\"The 2022 Hormone Therapy Position Statement of The North American Menopause Society” Advisory Panel. The 2022 hormone therapy position statement of The North American Menopause Society. Menopause. 2022;29:767-794. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35797481)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35797481"
+    },
+    {
+      "ref_id": "50644",
+      "citation": "Lisabeth L, Bushnell C. Stroke risk in women: the role of menopause and hormone therapy. Lancet Neurol. 2012;11(1):82-91. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22172623)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22172623"
+    },
+    {
+      "ref_id": "50645",
+      "citation": "Calle EE, Feigelson HS, Hildebrand JS, Teras LR, Thun MJ, Rodriguez C. Postmenopausal hormone use and breast cancer associations differ by hormone regimen and histologic subtype. Cancer. 2009;115(5):936-945. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19156895)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19156895"
+    },
+    {
+      "ref_id": "50646",
+      "citation": "Grady D, Rubin SM, Petitti DB, et al. Hormone therapy to prevent disease and prolong life in postmenopausal women. Ann Intern Med. 1992;117(12):1016-1037. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1443971)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1443971"
+    },
+    {
+      "ref_id": "50648",
+      "citation": "Hogervorst E, Yaffe K, Richards M, Huppert FA. Hormone replacement therapy to maintain cognitive function in women with dementia. Cochrane Database Syst Rev. 2009(1):CD003799. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19160224)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19160224"
+    },
+    {
+      "ref_id": "50661",
+      "citation": "Miller J, Chan BK, Nelson HD. Postmenopausal estrogen replacement and risk for venous thromboembolism: a systematic review and meta-analysis for the U.S. Preventive Services Task Force. Ann Intern Med. 2002;136(9):680-690. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11992304)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11992304"
+    },
+    {
+      "ref_id": "50662",
+      "citation": "Magliano DJ, Rogers SL, Abramson MJ, Tonkin AM. Hormone therapy and cardiovascular disease: a systematic review and meta-analysis. BJOG. 2006;113(1):5-14. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16398764)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16398764"
+    },
+    {
+      "ref_id": "50663",
+      "citation": "Olie V, Canonico M, Scarabin PY. Risk of venous thrombosis with oral versus transdermal estrogen therapy among postmenopausal women. Curr Opin Hematol. 2010;17(5):457-463. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20601871)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20601871"
+    },
+    {
+      "ref_id": "50664",
+      "citation": "Grady D, Herrington D, Bittner V, et al. Cardiovascular disease outcomes during 6.8 years of hormone therapy: Heart and Estrogen/progestin Replacement Study follow-up (HERS II). JAMA. 2002;288(1):49-57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12090862)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12090862"
+    },
+    {
+      "ref_id": "50665",
+      "citation": "Hemminki E, McPherson K. Value of drug-licensing documents in studying the effect of postmenopausal hormone therapy on cardiovascular disease. Lancet. 2000;355(9203):566-569. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10683020)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10683020"
+    },
+    {
+      "ref_id": "50666",
+      "citation": "Rossouw JE, Anderson GL, Prentice RL, et al. Risks and benefits of estrogen plus progestin in healthy postmenopausal women: principal results From the Women's Health Initiative randomized controlled trial. JAMA. 2002;288(3):321-333. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12117397)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12117397"
+    },
+    {
+      "ref_id": "50668",
+      "citation": "Salpeter SR, Walsh JM, Greyber E, Salpeter EE. Brief report: Coronary heart disease events associated with hormone therapy in younger and older women. A meta-analysis. J Gen Intern Med. 2006;21(4):363-366. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16686814)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16686814"
+    },
+    {
+      "ref_id": "50669",
+      "citation": "Hogervorst E, Bandelow S. Sex steroids to maintain cognitive function in women after the menopause: a meta-analyses of treatment trials. Maturitas. 2010;66(1):56-71. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20202765)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20202765"
+    },
+    {
+      "ref_id": "50675",
+      "citation": "Cobin RH, Goodman NF; AACE Reproductive Endocrinology Scientific Committee. American Association of Clinical Endocrinologists and American College of Endocrinology Position Statement on Menopause–2017 Update. Endocr Pract 2017;23:869-880. Erratum in: Endocr Pract. 2017;23:1488. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28703650)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28703650"
+    },
+    {
+      "ref_id": "50676",
+      "citation": "Practice Committee of the American Society for Reproductive Medicine. Estrogen and progestin therapy in postmenopausal women. Fertil Steril 2008;90.S88-102. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19007655)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19007655"
+    },
+    {
+      "ref_id": "50678",
+      "citation": "Nelson HD, Walker M, Zakher B, et al. Menopausal hormone therapy for the primary prevention of chronic conditions: a systematic review to updated the U.S. Preventive Services Task Force recommendations. Ann Intern Med 2012;157:1-10, W1-3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22641231)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22641231"
+    },
+    {
+      "ref_id": "50679",
+      "citation": "Schwartz E, Holtorf K. Hormone replacement therapy in the geriatric patient: current state of the evidence and questions for the future. Estrogens, progesterone, testosterone and thyroid hormone augmentation in geriatric clinical practice: part 1. Clin Geriatr Med 2011;27:541-59. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22062440)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22062440"
+    },
+    {
+      "ref_id": "50680",
+      "citation": "Harmon SM, Vittinghoff E, Brinton EA, et al. Timing and duration of menopausal hormone treatment may affect cardiovascular outcomes. Am J Med 2011;124:199-205. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21396500)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21396500"
+    },
+    {
+      "ref_id": "50681",
+      "citation": "L'Hermite M, Simoncini T, Fuller S, et al. Could transdermal estradiol + progesterone be a safer postmenopausal HRT? A review. Maturitas 2008;60:185-201. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18775609)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18775609"
+    },
+    {
+      "ref_id": "50682",
+      "citation": "van de Weijer PHM, Mattsson LA, Ylikorkala O. Benefits and risks of long-term low-dose oral continuous combined hormone therapy. Maturitas 2007;56:231-48. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17034966)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17034966"
+    },
+    {
+      "ref_id": "50684",
+      "citation": "Koschier FJ, Hong SK, Berndt WO. Serum protein and renal tissue binding of 2,4,5-trichlorophenoxyacetic acid. Toxicol Appl Pharmacol 1979;49:237. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/494275)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/494275"
+    },
+    {
+      "ref_id": "51087",
+      "citation": "Sitruk-Ware R, Nath A. Metabolic effcts of contraceptive steroids. Rev Endocr Metab Disord 2011;12:63-75. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21538049)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21538049"
+    },
+    {
+      "ref_id": "51088",
+      "citation": "Burkman R, Bell C, Serfaty D. The evolution of combined oral contraception: improving the risk-to-benefit ratio. Contraception 2011;84:19-34. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21664507)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21664507"
+    },
+    {
+      "ref_id": "51257",
+      "citation": "Radzikowska E, Maciejewski R, Janicki K, et al. The relationship between estrogen and the development of liver vascular disorders. Ann Univ Mariae Curie Sklodowska Med. 2001;56:189-93. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11977308)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11977308"
+    },
+    {
+      "ref_id": "51281",
+      "citation": "Kuhl H. Pharmacology of estrogens and progestogens: influence of different routes of administration. Climacteric 2005;8:3-63. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16112947)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16112947"
+    },
+    {
+      "ref_id": "51282",
+      "citation": "Sitruk-Ware R. Pharmacology of different progestogens: the special case of drospirenone. Climacteric 2005;8:4-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16203650)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16203650"
+    },
+    {
+      "ref_id": "51283",
+      "citation": "Nath A, Sitruk-Ware. Different cardiovascular effects of progestins accoring to structure and activity. Climacteric 2009;12:96-101. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19811251)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19811251"
+    },
+    {
+      "ref_id": "51284",
+      "citation": "Africaner D, Verhoog N, Hapgood JP. Molecular mechanisms of steroid receptor-mediated actions by synthetic progestins used in HRT and contraception. Steroids 2011;76:636-52. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21414337)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21414337"
+    },
+    {
+      "ref_id": "51292",
+      "citation": "Levin ER, Hammes SR. Chapter 40. Estrogens and Progestins. In: Chabner BA, Brunton LL, Knollman BC, eds. Goodman & Gilman's The Pharmacological Basis of Therapeutics. 12th ed. New York, NY: McGraw-Hill; 2011. ISBN 978-0-07-162442-8 Available at: http://accesspharmacy.mhmedical.com.proxy.lib.umich.edu/book.aspx?bookid=1613. Accessed October 13, 2016. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "51293",
+      "citation": "Canonico M, Fournier A, Carcaillon L, et al Postmenopausal hormone therapy and risk of idiopathic venous thromboembolism: results from the E3N cohort study. Arterioscler Thromb Vasc Biol 2010;30:340-45. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19834106)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19834106"
+    },
+    {
+      "ref_id": "51294",
+      "citation": "Canonico M, Oger E, Plu-Bureau G, et al. Hormone therapy and venous thromboembolism among postmenopausal women: impact of the route of estrogen administration and progestogens: the ESTHER study. Circulation 2007;115:840-5. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17309934)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17309934"
+    },
+    {
+      "ref_id": "51295",
+      "citation": "Renoux C, Dell'Aniello S, Suissa S. Hormone replacement therapy and the risk of venous thromboembolism: a population-based study. J Thromb Haemost 2010;8:979-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20230416)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20230416"
+    },
+    {
+      "ref_id": "52408",
+      "citation": "Gartlehner G, Patel SV, Feltner C, et al. Hormone Therapy for the Primary Prevention of Chronic Conditions in Postmenopausal Women: Evidence Report and Systematic Review for the US Preventive Services Task Force (USPSTF). JAMA. 2017;318:2234-2249. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29234813)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29234813"
+    },
+    {
+      "ref_id": "54612",
+      "citation": "Arimidex (anastrozole) package insert. Wilmington DE: AstraZeneca Pharmaceuticals LP; 2013 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "55470",
+      "citation": "Tamoxifen tablets package insert. Parsippany, NJ: Actavis Pharma, Inc.; 2015 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56074",
+      "citation": "Duavee (conjugated estrogens and bazedoxifene) package insert. Philadelphia, PA: Wyeth Pharmaceuticals Inc.; 2024 March. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62078",
+      "citation": "Preston RA, Norris PM, Alonso AB,et al. Randomized, placebo-controlled trial of the effects of drospirenone-estradiol on blood pressure and potassium balance in hypertensive postmenopausal women receivinghydrochlorothiazide. Menopause. 2007;14(3 Pt 1):408-414. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17224857)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17224857"
+    },
+    {
+      "ref_id": "63113",
+      "citation": "Dinger J, Bardenheuer K, Heinemann K. Drospirenone plus estradiol and the risk of serious cardiovascular events in postmenopausal women. Climacteric. 2016;19:349-356. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27174159)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27174159"
+    },
+    {
+      "ref_id": "63589",
+      "citation": "Soltamox (tamoxifen) oral solution package insert. Raleigh, NC: Midatech Pharma US Inc.; 2019 April. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "66837",
+      "citation": "Camacho PM, Petak SM, Binkley N, et al. American Association of Clinical Endocrinologists/American College of Endocrinology clinical practice guidelines for the diagnosis and treatment of postmenopausal osteoporosis-2020 update. Endocr Pract 2020;26(Suppl 1):1-46. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32427503)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32427503"
+    },
+    {
+      "ref_id": "67125",
+      "citation": "Eastell R, Rosen CJ, Black DM, et al. Pharmacological management of osteoporosis in postmenopausal women: an Endocrine Society clinical practice guideline. J Clin Endocrinol Metab 2019;104:1595-1622. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30907953)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30907953"
+    },
+    {
+      "ref_id": "72399",
+      "citation": "Qaseem A, Hicks L, Etxeandia-Ikobaltzeta I, et al. Pharmacologic Treatment of Primary Osteoporosis or Low Bone Mass to Prevent Fractures in Adults: A Living Clinical Guideline From the American College of Physicians. Ann Intern Med.2023;176:224-238. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36592456)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36592456"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "hormone_replacement_therapy__aromatase_inhibitors_or_selective_estrogen_recepto",
+      "class_id": "hormone_replacement_therapy",
+      "topic": "Aromatase inhibitors or Selective estrogen receptor modulators",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Estrogen therapy is not recommended during aromatase inhibitor treatment (e.g., aminoglutethimide, anastrozole, exemestane, letrozole, testolactone, vorozole) or selective estrogen receptor modulator (SERM) treatment (e.g., tamoxifen, raloxifene) for hormonally-responsive cancers due to opposing pharmacologic actions and potential reduction in efficacy of the cancer treatment. Bazedoxifene is a SERM and should not be used with other SERMs or with progestins.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Aromatase inhibitors or Selective estrogen receptor modulators",
+      "class_rxclass_keywords": [
+        "hormone replacement therapy"
+      ],
+      "class_ingredient_keywords": [
+        "serm",
+        "pregnanes",
+        "estranes",
+        "gonanes",
+        "pepi",
+        "stroke",
+        "fibroids",
+        "hers",
+        "whims",
+        "testolactone",
+        "letrozole",
+        "exemestane",
+        "raloxifene",
+        "hfa-305",
+        "metyrapone"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "hormone_replacement_therapy__metyrapone",
+      "class_id": "hormone_replacement_therapy",
+      "topic": "Metyrapone",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "A subtherapeutic response to metyrapone can be seen in patients on estrogen therapy. When metapyrone is used as a diagnostic drug for testing hypothalamic-pituitary ACTH function, the effect of estrogen may need to be considered, or, another diagnostic test chosen. If possible, consider discontinuing estrogen use before and during testing. During use for Cushing's syndrome, estrogen therapy may increase cortisol levels, which may attenuate the response to metyrapone treatment.",
+      "management": "consider discontinuing estrogen use before and during testing.",
+      "mechanism": "Metyrapone",
+      "class_rxclass_keywords": [
+        "hormone replacement therapy"
+      ],
+      "class_ingredient_keywords": [
+        "serm",
+        "pregnanes",
+        "estranes",
+        "gonanes",
+        "pepi",
+        "stroke",
+        "fibroids",
+        "hers",
+        "whims",
+        "testolactone",
+        "letrozole",
+        "exemestane",
+        "raloxifene",
+        "hfa-305",
+        "metyrapone"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "hormone_replacement_therapy__warfarin",
+      "class_id": "hormone_replacement_therapy",
+      "topic": "Warfarin",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Estrogen-based hormone replacement therapy (HRT) products are contraindicated in patients with an active thromboembolic condition or a history of stroke, cerebrovascular disease, coronary artery disease, coronary thrombosis, thrombophlebitis, thromboembolic disease (including pulmonary embolism and DVT), or valvular heart disease with complications. Concurrent use of HRT in female patients receiving anticoagulation with warfarin is generally avoided. The Women's Health Initiative Trials demonstr...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Warfarin",
+      "class_rxclass_keywords": [
+        "hormone replacement therapy"
+      ],
+      "class_ingredient_keywords": [
+        "serm",
+        "pregnanes",
+        "estranes",
+        "gonanes",
+        "pepi",
+        "stroke",
+        "fibroids",
+        "hers",
+        "whims",
+        "testolactone",
+        "letrozole",
+        "exemestane",
+        "raloxifene",
+        "hfa-305",
+        "metyrapone"
+      ],
+      "partner_ingredient_keywords": [
+        "warfarin"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "hormone_replacement_therapy__drugs_that_increase_serum_potassium",
+      "class_id": "hormone_replacement_therapy",
+      "topic": "Drugs that increase serum potassium",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined use with potassium, eplerenone, spironolactone, drospirenone can increase serum potassium, with higher risk when renal function is reduced.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Drugs that increase serum potassium",
+      "class_rxclass_keywords": [
+        "hormone replacement therapy"
+      ],
+      "class_ingredient_keywords": [
+        "serm",
+        "pregnanes",
+        "estranes",
+        "gonanes",
+        "pepi",
+        "stroke",
+        "fibroids",
+        "hers",
+        "whims",
+        "testolactone",
+        "letrozole",
+        "exemestane",
+        "raloxifene",
+        "hfa-305",
+        "metyrapone"
+      ],
+      "partner_ingredient_keywords": [
+        "potassium",
+        "eplerenone",
+        "spironolactone",
+        "drospirenone"
+      ],
+      "partner_rxclass_keywords": [
+        "potassium-sparing diuretic",
+        "aldosterone antagonist",
+        "potassium",
+        "ace inhibitor",
+        "angiotensin converting enzyme inhibitor",
+        "diuretic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 10,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 29,
+    "safety_topics": 14,
+    "references": 104
+  }
+}

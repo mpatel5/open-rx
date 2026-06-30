@@ -1,0 +1,1009 @@
+{
+  "class_id": "opioid_agonists",
+  "display_name": "Opioid Agonists",
+  "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "opioid"
+  ],
+  "class_ingredient_keywords": [
+    "weak",
+    "hours",
+    "immediate-release",
+    "allodynia",
+    "maois",
+    "pdmps",
+    "nows",
+    "oxycodone",
+    "asipp",
+    "hydrocodone",
+    "ismp",
+    "demerol",
+    "oliceridine",
+    "trv130"
+  ],
+  "summary": "Opioid agonists are indicated to treat severe pain when alternative treatments have failed or are inadequate. It is prudent to limit the use of long-acting opioids to the treatment of chronic, severe pain that requires long-term opioid treatment. Analgesic efficacy is generally considered equal at equipotent doses between opioid agonists; opioid selection may be based on patient specific factors (e.g., comorbidities or previous experience with opioid therapy), dosage form preference, and/or cost. Individualize therapy for each patient; consider opioid-tolerance, the physical and medical status of the patient, the degree of analgesia desired, the clinical environment, and risk factors for addiction, abuse, and misuse. Query prescription drug monitoring programs (PDMPs) before prescribing an",
+  "pharmacology": {
+    "excerpt": "Opioid agonists bind to the mu-opioid receptors within and outside the central nervous system. Opioid analgesia is mediated through changes in the perception of pain at the spinal cord and higher levels in the central nervous system. Opioid analgesics also alter the emotional response to pain. The stimulatory effects of opioids are the result of disinhibition as the release of inhibitory neurotransmitters such as gamma-aminobutyric acid (GABA) and acetylcholine are blocked. Some opioids also inhibit norepinephrine (NE) and serotonin (5-HT) reuptake suppressing the transmission of pain. The effects of opioid agonists depend on the varying degrees of affinity for receptors and the genetic differences in opioid receptor sensitivity. Oliceridine is a mu-opioid receptor ligand that preferentially engages the G protein pathway and has minimal to no recruitment of beta-arrestin signaling compared to conventional opioids, which is believed to reduce its opioid-related adverse event profile. Classification and Receptor Activity of Opioid Agonists Subclass Opioid Agonist Receptor Activity DRUG CLASS OVERVIEW Opioid Agonists Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: June 24, 2026 - Copyright Elsevier BV. All rights reserved. 40951 40951 68447 28314 29623 33136 33654 39926 40951 51182 56303 65809 40951 65733 40951 46350 50846 56303 62532 50846 65809 65818 50846 "
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "shaking chills",
+        "status_hint": "off_label_recommended",
+        "source_line": "shaking chills",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "severe pain",
+        "status_hint": "labeled",
+        "source_line": "severe pain",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "postoperative shivering",
+        "status_hint": "off_label_recommended",
+        "source_line": "postoperative shivering",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "moderate pain",
+        "status_hint": "off_label_recommended",
+        "source_line": "moderate pain",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "mild pain",
+        "status_hint": "labeled",
+        "source_line": "mild pain",
+        "column_statuses": [
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "analgesia desired, the clinical environment, and risk factors for addiction, abuse, and misuse. can lead to accumulation of normeperidine and predispose patients to neurotoxicity. bioavailability between different formulations; they can only provide an estimate of an equivalent dose. literature suggests a conversion ratio of 1:2.5 to 3.3 (morphine equivalents: tapentadol). *Divide the total daily methadone dose by the dosing interval (i.e., for administration every 8 hours, divide total daily dose by 3).",
+    "table_excerpt": "Therapeutic Use Table Indications Codeine Sulfate Fentanyl Citrate Hydrocodone Bitartrate Hydromorphone Hydrochloride Levorphanol Tartrate Meperidine Hydrochloride Methadone Hydrochloride Morphine Sulfate Oliceridine Oxyco Hydro Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Yes shaking chills Yes ✝ severe pain Yes Yes Yes Yes Yes Yes Yes Yes Yes postoperative shivering Yes ✝ moderate pain Yes Yes ✝ Yes mild pain Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Clinical practice guidelines support the use of opioid agonists for the treatment of acute and chronic non-cancer and cancer pain. Analgesic efficacy is generally considered equal at equipotent doses between opioid agonists; selection of an opioid agonist may be based on patient specific factors (e.g., comorbidities, concomitant drug use, adverse effects with previous opioid therapy), patient dosage form preference (e.g., oral, patch), and/or cost. Individualize therapy for each patient; consider opioid-tolerance, the physical and medical status of the patient, the degree of analgesia desired, the clinical environment, and risk factors for addiction, abuse, and misuse. a 65817b 36122 50847 52198 62518 Methadone should be used for pain management only after the failure of other opioid therapy and by clinicians knowledgeable about methadone pharmacokinetics and pharmacodynamics. Methadone is not fully cross-tolerant with other opioid agonists. Use extreme caution when converting from other opioid agonists to methadone; deaths have been reported. Avoid the use of meperidine for pain control, especially in elderly and renal-compromised patients. Repeated administration can lead to accumulation of normeperidine and predispose patients to neurotoxicity. Opioid conversion Opioid agent conversion charts cannot account for individual differences in patient metabolism or organ function and bioavailability between different formulations; they can only provide an estimate of an equivalent dose. When switching between different opioid agents, calculate a 24-hour equivalent, divide the dose by the dosing schedule, and then under-dose with subsequent titration to adequate analgesic effect. Opioid Equianalgesic Doses and Duration of Action Comparisons (Adults and Children weighing 50 kg or more) Drug Approximate Equianalgesic Dose Oral Parenteral Codeine 200 mg NA Fentanyl -- 100 mcg Hydr"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Opioid Comparative Efficacy Trials Citation Design Results Conclusion APOLLO-2 Singla NK, et al. Pain Pract. 2019;19:715-731. Randomized, placebo- and active-controlled trial (n = 401) comparing oliceridine (1.5 mg IV loading dose then demand doses of 0.1, 0.35, or 0.5 mg IV) vs. morphine (4 mg IV loading dose then demand doses of 1 mg IV) vs. placebo for moderate to severe acute pain after abdominoplasty. Demand doses were delivered by a patient-controlled analgesia (PCA) device; PCA doses were allowed 10 minutes after the loading dose and limited by a 6-minute lockout interval. Clinician-administered, blinded supplemental doses of oliceridine 0.75 mg and morphine 2 mg were allowed as often as hourly. Responder rate at 24 hours Oliceridine 0.1 mg: 61% Oliceridine 0.35 mg: 76.3% Oliceridine 0.5 mg: 70% Morphine: 78.3% Placebo: 45.7% (p less than 0.05 for all comparisons) Respiratory safety burden (RSB) Mean hours [SD] Oliceridine 0.1 mg: 0.43 [1.56] Oliceridine 0.35 mg: 1.48 [3.83] (p = 0.27 vs. morphine) Oliceridine 0.5 mg: 1.59 [4.26] (p = 0.54 vs. morphine) Morphine: 1.72 [3.86] (p less than 0.05 vs. placebo) Placebo: 0.6 [2.82] (p more than 0.05 for all oliceridine comparisons) Gastrointestinal Adverse Events Oliceridine 0.1 mg: 49.4% Oliceridine 0.35 mg: 65.8% Oliceridine 0.5 mg: 78.8% Morphine: 79.3% Placebo: 47% Rescue antiemetic medication receipt Oliceridine 0.1 mg: 32.5% (p less than 0.05 vs. morphine) Oliceridine 0.35 mg: 55% Oliceridine 0.5 mg: 61.3% Morphine: 65.1% Oliceridine 0.35 and 0.5 mg regimens were equianalgesic to morphine based on noninferiority analysis. Oliceridine has a favorable safety and tolerability profile for respiratory and gastrointestinal adverse effects compared to morphine. 65818"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "<5% 1.1 - 4.9% <5% fever >1% 1 - 10% 2% >10% 1.1 - 4.9% <5% hallucinations >1% <2%"
+      },
+      {
+        "topic": "Reported",
+        "summary": ">1% <2% <3% <1% hypokalemia <15% 1 - 10% <2%"
+      },
+      {
+        "topic": "Adrenal insufficiency",
+        "summary": "Rarely, adrenocortical insufficiency has been reported in association with opioid use. Patients should seek immediate medical attention if they experience symptoms such as nausea, vomiting, loss of appetite, fatigue, weakness, dizziness, or hypotension. If adrenocortical insufficiency is suspected, confirm with diagnostic testing as soon as possible. If diagnosed, the patient should be treated with physiologic replacement doses of corticosteroids, and if appropriate, weaned off of opioid therapy. If the opioid can be discontinued, a follow-up assessment of adrenal function should be performed ..."
+      },
+      {
+        "topic": "Allergic adverse reactions",
+        "summary": "True IgE-mediated opioid hypersensitivity reactions are rare; most reactions are due to histamine release from mast cell degranulation. If true allergic reaction occurs (e.g., rash, severe hypotension, bronchospasm, angioedema), a nonopioid analgesic or an opioid analgesic from a different subclass, with close monitoring, may be used."
+      },
+      {
+        "topic": "Pruritus, urticaria,",
+        "summary": "flushing, and sneezing suggest pseudoallergy due to histamine release and may be managed by decreasing the opioid dose or concurrent use of an antihistamine."
+      },
+      {
+        "topic": "Central nervous system adverse reactions",
+        "summary": "Sedation is common with opioid agonists. Counsel patients about transient and lasting cognitive impairment that may affect activities requiring mental alertness as well as the effects and risks of concomitant exposure to other sedating agents. Opioid agonists, especially in high doses, can precipitate seizures."
+      },
+      {
+        "topic": "Significant neurotoxicity (e.g., tremors,",
+        "summary": "delirium, seizures) has been reported with meperidine use, primarily due to the accumulation of the normeperidine metabolite. These central nervous system effects may occur with repeat meperidine exposure even in patients with normal renal function. Do not use meperidine for the treatment of chronic pain."
+      },
+      {
+        "topic": "Gastrointestinal adverse reactions",
+        "summary": "Nausea, vomiting, and constipation are common with opioid agonist therapy. Constipation does not resolve with continued exposure; hence, routine initiation of a bowel regimen (e.g., increased fluid and fiber intake, stool softeners, laxatives) is advised."
+      },
+      {
+        "topic": "Hyperalgesia",
+        "summary": "Cases of opioid-induced hyperalgesia (OIH) have been reported, both with short-term and longer-term use of opioids. OIH occurs when an opioid paradoxically causes an increase in pain or an increase in sensitivity to pain. Symptoms of OIH include increased levels of pain upon opioid dosage increase, decreased levels of pain upon opioid dosage decrease, or pain from ordinarily non-painful stimuli (allodynia). These symptoms may suggest OIH only if there is no evidence of underlying disease progression, opioid tolerance, opioid withdrawal, or addictive behavior. Data suggests a strong biologic pl..."
+      },
+      {
+        "topic": "QT interval prolongation",
+        "summary": "QT prolongation and torsade de pointes have been reported with methadone use. Guidelines for methadone safety recommend a baseline electrocardiogram (ECG) for patients with risk factors for QT prolongation, prior QT prolongation on an ECG, or history of ventricular arrhythmia, and follow-up ECGs are recommended based on baseline ECG findings, methadone dose changes, and other risk factors for QTc interval prolongation. Although the risk of QT prolongation appears to be dose- related, with the greatest incidence occurring in patients receiving large doses for pain management (i.e., more than 20..."
+      },
+      {
+        "topic": "Physiological dependence",
+        "summary": "Physiological dependence develops as a result of repeated drug use. It manifests with a withdrawal syndrome after abrupt discontinuation or significant dose reduction, or administration of an agent with opioid antagonist activity (e.g., naloxone). The shorter the onset and duration of action of the opioid agonist, the greater the intensity and rapidity of onset of withdrawal symptoms. Withdrawal is characterized by restlessness, lacrimation, rhinorrhea, yawning, perspiration, chills, myalgia, and mydriasis. Other symptoms include irritability, anxiety, backache, joint pain, weakness, abdominal..."
+      },
+      {
+        "topic": "Respiratory depression",
+        "summary": "Serious, life-threatening, or fatal respiratory depression may occur with opioid agonist use. Treat symptomatic respiratory depression with an opioid antagonist such as naloxone. Use extreme caution when administering opioid antagonists to individuals physically dependent on opioids to avoid precipitating acute withdrawal syndrome."
+      },
+      {
+        "topic": "Serotonin syndrome",
+        "summary": "Serotonin syndrome has been reported in patients taking opioids at recommended doses. Advise patients to seek immediate medical attention if they develop symptoms such as agitation, hallucinations, tachycardia, fever, excessive sweating, shivering or shaking, muscle twitching or stiffness, trouble with coordination, nausea, vomiting, or diarrhea. Symptoms generally present within hours to days of taking an opioid with another serotonergic agent, but may also occur later, particularly after a dosage increase. If serotonin syndrome is suspected, either the opioid and/or the other agent should be..."
+      },
+      {
+        "topic": "Tolerance",
+        "summary": "Pharmacological tolerance may develop with the chronic use of opioid agonists. Tolerance is characterized by a reduced response to a drug after repeated administration. Methadone is not fully cross-tolerant with other opioid agonists. Use extreme caution when converting from other opioid agonists to methadone; deaths have been reported."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Codeine Sulfate Fentanyl Citrate Hydrocodone Bitartrate Hydromorphone Hydrochloride Levorphanol Tartrate Meperidine Hydrochloride Methadone Hydrochloride Morphine Sulfate Oliceridine Oxyc Hyd constipation Reported <26% 3 - 15% 7 - 31% Reported Reported Reported >6% 10 - 17% 3 - 2 dizziness Reported >1% 1 - 7% 2 - 11% Reported Reported Reported >5% 9 - 35% >3% flushing Reported Reported 1 - 10% Reported Reported Reported Reported Reported 1.1 - 4.9% 1 - 5 nausea Reported >1% 7 - 17% 9 - 28% Reported Reported Reported 7 - 17% 1.1 - 75% <23% pruritus Reported >1% <5% 1 - 8% Reported Reported Reported >10% 1.1 - 17% >2.6 vomiting Reported <33% 3 - 7% 6 - 14% Reported Reported Reported >10% 9 - 43% <21% xerostomia Reported >1% <5% 1 - 5% Reported Reported Reported <10% 1.1 - 4.9% <6% drowsiness Reported >1% 1 - 8% 1 - 15% Reported Reported 2 - 19% <19% 3 - 2 headache Reported >1% <8% 5 - 12% Reported Reported >4% 1.1 - 26% >3% anxiety Reported >1% <10% 2 - 4% Reported 2 - 6% 1.1 - 4.9% <5% euphoria Reported >1% <2% Reported Reported Reported <5% 1 - 5 agitation >1% <1% <2% Reported Reported <5% <5% dyspepsia >1% 1 - 10% 4% Reported <5% 1.1 - 4.9% <5% fever >1% 1 - 10% 2% >10% 1.1 - 4.9% <5% hallucinations >1% <2% Reported Reported <3% <1% tremor >1% <10% <2% Reported <5% <5% hypoxia Reported <1% Reported 5 - 10% 5 - 20% vertigo Reported >1% <2% <3% <1% hypokalemia <15% 1 - 10% <2% Reported 1.1 - 4.9% emotional lability >1% <1% Adrenal insufficiency Rarely, adrenocortical insufficiency has been reported in association with opioid use. Patients should seek immediate medical attention if they experience symptoms such as nausea, vomiting, loss of appetite, fatigue, weakness, dizziness, or hypotension. If adrenocortical insufficiency is suspected, confirm with diagnostic testing as soon as possible. If diagnosed, the patient should be treated with physiologic replacement doses of corticosteroids, and if a"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "increased risk for procedure- related complications"
+      },
+      {
+        "topic": "BBW",
+        "summary": "conditions contributing to an elevated core body temperature"
+      },
+      {
+        "topic": "BBW",
+        "summary": "coadministration with certain medications"
+      },
+      {
+        "topic": "Addiction, abuse, and misuse",
+        "summary": "Opioid use exposes patients to the risks of addiction, abuse, and misuse, which can lead to overdose and death. Assess each patient's risk before prescribing opioids and monitor patients closely for the development of these behaviors and conditions. Query prescription drug monitoring programs (PDMPs) before prescribing and dispensing opioids to determine or verify an individual's history of use of controlled substances.",
+        "paraphrased_summary": "Opioid Agonists: Addiction, abuse, and misuse. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Consider prescribing a limited duration of opioids for acute",
+        "summary": "pain episodes, particularly upon hospital discharge."
+      },
+      {
+        "topic": "Diversion of controlled substances by health care employees may",
+        "summary": "endanger health care workers, compromise patient safety, cause substandard patient care, and increase costs. Consider implementing a proactive approach within health care organizations to prevent, identify, report, and respond to controlled substance drug diversion according to best safety practices.",
+        "paraphrased_summary": "Opioid Agonists: Diversion of controlled substances by health care employees may. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Accidental exposure",
+        "summary": "Accidental exposure to opioids can result in respiratory depression and death."
+      },
+      {
+        "topic": "Instruct patients to store their medication",
+        "summary": "securely and provide patients with resources about proper disposal of unused medication, including medication take back locations.",
+        "paraphrased_summary": "Opioid Agonists: Instruct patients to store their medication. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Naloxone use",
+        "summary": "Discuss the availability of naloxone with all patients and consider prescribing it in patients who are at increased risk of opioid overdose, including those also using other CNS depressants, with a history of opioid use disorder (OUD), who have experienced a previous opioid overdose, or with household members or close contacts at risk for accidental ingestion or overdose. Instruct patients and their caregivers about proper naloxone use.",
+        "paraphrased_summary": "Opioid Agonists: Naloxone use. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Appropriate use",
+        "summary": "Long-acting opioids should not be used for as-needed analgesia in patients with acute pain. Monitor all patients closely for respiratory depression, especially during initiation and dose escalation.",
+        "paraphrased_summary": "Opioid Agonists: Appropriate use. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "QT prolongation",
+        "summary": "Methadone is associated with an increased risk for QT prolongation and torsade de pointes. Although the risk of QT prolongation appears to be dose-related, with greatest incidence occurring in patients receiving large doses for pain management (i.e., more than 200 mg/day in adults), smaller doses have also been implicated. Dose-dependent QT prolongation was observed during dedicated QT/QTc studies with oliceridine; the underlying mechanism and clinical significance of the transient QT changes seen in healthy volunteers are unknown. Do not exceed a cumulative total daily dose of oliceridine 27 ...",
+        "paraphrased_summary": "Opioid Agonists: QT prolongation. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Hypotension",
+        "summary": "Opioid agonists may cause severe hypotension including orthostatic hypotension and syncope in ambulatory patients. There is an increased risk in patients whose ability to maintain blood pressure is compromised (e.g., depleted blood volume, concomitant agents that compromise vasomotor tone). Monitor these patients for signs of hypotension after initiation and dose titration. Avoid opioid use in patients with circulatory shock.",
+        "paraphrased_summary": "Opioid Agonists: Hypotension. Concurrent use with opioid may increase the risk of hypotension or blood pressure changes. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Biliary tract disease/pancreatitis",
+        "summary": "Monitor patients with biliary tract disease, including acute pancreatitis, for worsening symptoms. Opioid agonists can reduce biliary and pancreatic secretions and cause spasm of the sphincter of Oddi.",
+        "paraphrased_summary": "Opioid Agonists: Biliary tract disease/pancreatitis. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Chronic pulmonary disease",
+        "summary": "Patients with significant chronic obstructive pulmonary disease or cor pulmonale, and those with a substantially decreased respiratory reserve, hypoxia, hypercapnia, or pre-existing respiratory depression are at increased risk of decreased respiratory drive, including apnea, with opioid use, even at recommended dosages. Consider the use of non-opioid analgesics in these patients. Monitor all patients closely for respiratory depression, especially during opioid initiation and dose escalation.",
+        "paraphrased_summary": "Opioid Agonists: Chronic pulmonary disease. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Gastric motility disorders",
+        "summary": "Opioids are contraindicated in persons with known or suspected gastrointestinal obstruction, including paralytic ileus. Opioids cause a reduction in motility associated with an increase in smooth muscle tone in the antrum of the stomach and in the duodenum. Digestion of food in the small intestine is delayed and propulsive contractions are decreased. Propulsive peristaltic waves in the colon are decreased, while tone may be increased to the point of spasm, resulting in constipation.",
+        "paraphrased_summary": "Opioid Agonists: Gastric motility disorders. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor for GI bleeding, ulceration, perforation, and anemia symptoms."
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "Use opioid agonists cautiously in patients with hepatic impairment; dosage adjustment may be necessary. Oxymorphone is contraindicated in patients with moderate to severe hepatic impairment. The metabolite normeperidine may accumulate in patients with hepatic impairment who receive meperidine and increase the risk of seizures.",
+        "paraphrased_summary": "Opioid Agonists: Hepatic impairment. Concurrent use with opioid may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Renal impairment",
+        "summary": "Use opioids cautiously in persons with renal impairment; dosage adjustment may be necessary. Opioids are known to be excreted by the kidney and their clearance may be decreased in persons with renal impairment. Persons with renal impairment may have higher opioid plasma concentrations than those with normal renal function.",
+        "paraphrased_summary": "Opioid Agonists: Renal impairment. Concurrent use with opioid may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Increased intracranial pressure",
+        "summary": "Monitor patients who may be susceptible to the intracranial effect of carbon dioxide retention (e.g., those with evidence of increased intracranial pressure, brain tumor, or intracranial mass) for signs of sedation and respiratory depression, particularly when initiating opioid therapy. Opioids may reduce respiratory drive and resultant carbon dioxide retention can further increase intracranial pressure.",
+        "paraphrased_summary": "Opioid Agonists: Increased intracranial pressure. Concurrent use with arb, opioid may increase the risk of clinically significant adverse effects. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Exposure to heat",
+        "summary": "Instruct patients to avoid exposing the fentanyl transdermal patch application site and surrounding area to direct external heat sources, such as heating pads or electric blankets, heat or tanning lamps, sunbathing, hot baths, saunas, hot tubs, and heated water beds, while wearing the patch; exposure to heat may increase fentanyl absorption and there have been reports of overdose and death as a result of exposure to heat.",
+        "paraphrased_summary": "Opioid Agonists: Exposure to heat. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Older adults",
+        "summary": "Use opioids with caution in older adults, starting at the low end of the dosing range and titrating slowly. Monitor for signs of central nervous system and respiratory depression. Older adults may have increased sensitivity to opioids, reflecting the greater frequency of decreased hepatic, renal, or cardiac function and concomitant disease or other drug therapy. Pediatrics and ultra-rapid metabolizers of CYP2D6 Do not use codeine, dihydrocodeine, and tramadol in persons who are CYP2D6 ultrarapid metabolizers. Some individuals may be ultrarapid metabolizers due to a specific CYP2D6 genotype (ge...",
+        "paraphrased_summary": "Opioid Agonists: Older adults. Concurrent use with opioid may increase the risk of renal adverse effects. Monitor for clinical warning signs and counsel patients on when to seek urgent care."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "Prolonged maternal use of opioids during pregnancy may result in neonatal opioid withdrawal syndrome (NOWS). Monitor the exposed neonate for withdrawal symptoms, including irritability, hyperactivity and abnormal sleep pattern, high-pitched cry, tremor, vomiting, diarrhea, and failure to gain weight, and manage accordingly. Onset, duration, and severity of opioid withdrawal may vary based on the specific opioid used, duration of use, timing and amount of last maternal use, and rate of elimination by the newborn.",
+        "paraphrased_summary": "Opioid Agonists: Pregnancy. Concurrent use with opioid may increase the risk of fetal or neonatal harm. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Guidelines recommend early universal screening of pregnant patients for opioid use and",
+        "summary": "opioid use disorder at the first prenatal visit. Obtain a thorough history of substance use and review the Prescription Drug Monitoring Program to determine if patients have received prior prescriptions for opioids. Discuss the risks and benefits of opioid use during pregnancy, including the risk of becoming physiologically dependent on opioids, the possibility for NOWS, and how long-term opioid use may affect care during a future pregnancy.",
+        "paraphrased_summary": "Opioid Agonists: Guidelines recommend early universal screening of pregnant patients for opioid use and. Concurrent use with opioid may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Lactation",
+        "summary": "If an infant is exposed to an opioid through breast milk, monitor for excessive sedation and respiratory depression. Withdrawal symptoms can occur in breast-fed infants when maternal use of an opioid is stopped or when breast-feeding is stopped. Because of the potential for serious adverse reactions, including excess sedation and respiratory depression in a breast-fed infant, advise patients that breast-feeding is not recommended during treatment with codeine, dihydrocodeine, and tramadol as well as long- acting opioids.",
+        "paraphrased_summary": "Opioid Agonists: Lactation. Concurrent use with opioid may increase the risk of fetal or neonatal harm. Monitor clinically with appropriate labs, vitals, and symptom review."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Codeine Sulfate Fentanyl Citrate Hydrocodone Bitartrate Hydromorphone Hydrochloride Levorphanol Tartrate Meperidine Hydrochloride Methadone Hydrochloride Morphine Sulfate Oliceridine Ox Hy MedGuide Yes Yes Yes Yes Yes Yes Yes Yes Yes REMS Yes Yes Yes Yes Yes Yes Yes Yes Yes small bowel inflammatory disease X short bowel syndrome X serious adverse effects BBW BBW BBW BBW BBW BBW BBW BBW BBW BB risk of medication errors BBW BBW BBW BBW BBW BB respiratory depression X X X X X X X X X X requires a specialized care setting BBW QT prolongation BBW premature neonates X 40951 46350 33136 40951 46350 33136 40951 46350 peritonitis X opioid-naive individuals X X neonates X-BBW X Meckel diverticulum X infants X-BBW X increased risk for procedure- related complications X-BBW hepatic failure GI obstruction X X X X X X X X X X ethanol ingestion BBW BBW ensure correct formulation selection BBW cystic fibrosis X CYP2D6 ultrarapid metabolizers BBW conditions contributing to an elevated core body temperature BBW coadministration with certain medications BBW BBW BBW BBW BBW BBW BBW BBW BBW BB children X-BBW X adolescents BBW X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Addiction, abuse, and misuse Opioid use exposes patients to the risks of addiction, abuse, and misuse, which can lead to overdose and death. Assess each patient's risk before prescribing opioids and monitor patients closely for the development of these behaviors and conditions. Query prescription drug monitoring programs (PDMPs) before prescribing and dispensing opioids to determine or verify an individual's history of use of controlled substances. Consider prescribing a limited duration of opioids for acute pain episodes, particularly upon hospital discharge. Diversion of controlled substances by health care employees may endanger health care workers, compromise patient safety, cause "
+  },
+  "references": [
+    {
+      "ref_id": "7",
+      "citation": "5 mg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 mg Levorphanol 2 mg NA Meperidine 300 mg 100 mg Methadone -- -- Morphine 30 mg 10 mg Oxycodone 20 mg NA Oxymorphone 10 mg 1 mg Tapentadol 75 mg NA Tramadol -- NA 62537 62534 62535 50849 e a b c d NA = Not available in the US Codeine doses above 60 mg do not result in increased analgesia but are associated with a higher incidence of side effects (Max recommended dose: 360 mg/24 hours). Refer to conversion table below; methadone has incomplete cross-tolerance with other opioids and even when sta",
+      "reference_url": null
+    },
+    {
+      "ref_id": "76",
+      "citation": "3% Oliceridine 0.5 mg: 70% Morphine: 78.3% Placebo: 45.7% (p less than 0.05 for all comparisons) Respiratory safety burden (RSB) Mean hours [SD] Oliceridine 0.1 mg: 0.43 [1.56] Oliceridine 0.35 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "48 [3.83] (p = 0.27 vs. morphine) Oliceridine 0.5 mg: 1.59 [4.26] (p = 0.54 vs. morphine) Morphine: 1.72 [3.86] (p less than 0.05 vs. placebo) Placebo: 0.6 [2.82] (p more than 0.05 for all oliceridine comparisons) Gastrointestinal Adverse Events Oliceridine 0.1 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "49",
+      "citation": "4% Oliceridine 0.35 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "65",
+      "citation": "8% Oliceridine 0.5 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "78",
+      "citation": "8% Morphine: 79.3% Placebo: 47% Rescue antiemetic medication receipt Oliceridine 0.1 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "32",
+      "citation": "5% (p less than 0.05 vs. morphine) Oliceridine 0.35 mg: 55% Oliceridine 0.5 mg:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "61",
+      "citation": "3% Morphine: 65.1% Oliceridine 0.35 and 0.5 mg regimens were equianalgesic to morphine based on noninferiority analysis. Oliceridine has a favorable safety and tolerability profile for respiratory and gastrointestinal adverse effects compared to morphine. 65818 Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Codeine Sulfate Fentanyl Citrate Hydrocodone Bitartrate Hydromorphone Hydrochloride Levorphanol Tartrate Meperidine Hydrochloride Methadone Hydrochl",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% 1 - 5 nausea Reported >1% 7 - 17% 9 - 28% Reported Reported Reported 7 - 17%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 75% <23% pruritus Reported >1% <5% 1 - 8% Reported Reported Reported >10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 17% >2.6 vomiting Reported <33% 3 - 7% 6 - 14% Reported Reported Reported >10% 9 - 43% <21% xerostomia Reported >1% <5% 1 - 5% Reported Reported Reported <10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% <6% drowsiness Reported >1% 1 - 8% 1 - 15% Reported Reported 2 - 19% <19% 3 - 2 headache Reported >1% <8% 5 - 12% Reported Reported >4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 26% >3% anxiety Reported >1% <10% 2 - 4% Reported 2 - 6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% <5% euphoria Reported >1% <2% Reported Reported Reported <5% 1 - 5 agitation >1% <1% <2% Reported Reported <5% <5% dyspepsia >1% 1 - 10% 4% Reported <5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% <5% fever >1% 1 - 10% 2% >10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% <5% hallucinations >1% <2% Reported Reported <3% <1% tremor >1% <10% <2% Reported <5% <5% hypoxia Reported <1% Reported 5 - 10% 5 - 20% vertigo Reported >1% <2% <3% <1% hypokalemia <15% 1 - 10% <2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 4.9% emotional lability >1% <1% Adrenal insufficiency Rarely, adrenocortical insufficiency has been reported in association with opioid use. Patients should seek immediate medical attention if they experience symptoms such as nausea, vomiting, loss of appetite, fatigue, weakness, dizziness, or hypotension. If adrenocortical insufficiency is suspected, confirm with diagnostic testing as soon as possible. If diagnosed, the patient should be treated with physiologic replacement doses of cortico",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28225",
+      "citation": "CredibleMeds. Drugs to avoid in congenital long QT. Available on the World Wide Web at http://www.crediblemeds.org. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28314",
+      "citation": "Tramadol hydrochloride tablets package insert. East Windsor, NJ: Advagen Pharma Ltd.; 2025 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28319",
+      "citation": "Krantz MJ, Kutinsky IB, Robertson AD, et al. Dose-related effects of methadone on QT prolongation in a series of patients with torsade de pointes. Pharmacotherapy 2003;23:802-5. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12820821)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12820821"
+    },
+    {
+      "ref_id": "28320",
+      "citation": "Walker PW, Klein D, Kasza L. High dose methadone and ventricular arrhythmias: a report of three cases. Pain 2003;103:321-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12791438)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12791438"
+    },
+    {
+      "ref_id": "28321",
+      "citation": "Kornick CA, Kilborn MJ, Santiago-Palma J, et al. QTc interval prolongation associated with intravenous methadone. Pain 2003;105:499-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "506",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14527710)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14527710"
+    },
+    {
+      "ref_id": "28322",
+      "citation": "Gil M, Sala M, Anguera I, et al. QT prolongation and Torsades de Pointes in patients infected with human immunodeficiency virus and treated with methadone. Am J Cardiol 2003;92:995-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14556883)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14556883"
+    },
+    {
+      "ref_id": "29623",
+      "citation": "Fentanyl transdermal system package insert. Webster Groves, MO: SpecGx LLC; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29774",
+      "citation": "Acetaminophen; caffeine; dihydrocodeine tablets package insert. Canton, MS: Larken Laboratories; 2021 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32438",
+      "citation": "Oxymorphone hydrochloride tablets package insert. Laurelton, NY: Epic Pharma, LLC; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33136",
+      "citation": "Methadone hydrochloride tablets package insert. East Windsor, NJ: Aurobindo Pharma USA, Inc.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "33654",
+      "citation": "Codeine sulfate tablets package insert. Berkeley Heights, NJ: Hikma Pharmaceuticals USA, Inc.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "36122",
+      "citation": "Chou R, Fanciullo GJ, Fine PG, et al. Clinical guidelines for the use of chronic opioid therapy in chronic noncancer pain. J Pain 2009;10(2):113-30. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19187889)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19187889"
+    },
+    {
+      "ref_id": "39635",
+      "citation": "Hydromorphone hydrochloride extended-release tablets package insert. Minneapolis, MN: Padagis; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "39926",
+      "citation": "OxyContin (oxycodone hydrochloride) extended-release tablets package insert. Stamford, CT: Purdue Pharma L.P.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "40951",
+      "citation": "MS Contin (morphine sulfate extended-release tablets) package insert. Stamford, CT: Purdue Pharma L.P.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "46350",
+      "citation": "Morphine sulfate tablet package insert. Berkeley Heights, NJ: Hikma Pharmaceuticals USA, Inc.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50846",
+      "citation": "Trescot AM, Datta S, Lee M, et al. Opioid pharmacology. Pain Physician 2008;11(2 Suppl):S133-153. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18443637) 28314 29774 33654 40951 51182 56303 61897",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18443637"
+    },
+    {
+      "ref_id": "50847",
+      "citation": "American Society of Anesthesiologists Task Force on Acute Pain Management. Practice guidelines for acute pain management in the perioperative setting: an updated report by the American Society of Anesthesiologists Task Force on Acute Pain Management. Anesthesiology 2012;116(2):248-273. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22227789)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22227789"
+    },
+    {
+      "ref_id": "50849",
+      "citation": "Trescot AM, Helm S, Hansen H, et al. Opioids in the management of chronic non-cancer pain: an update of American Society of the Interventional Pain Physicians' (ASIPP) Guidelines. Pain Physician 2008;11(2 Suppl):S5-S62. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18443640)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18443640"
+    },
+    {
+      "ref_id": "50850",
+      "citation": "Portenoy RK. Treatment of cancer pain. Lancet 2011;377(9784):2236-2247. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21704873)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21704873"
+    },
+    {
+      "ref_id": "51182",
+      "citation": "Demerol (meperidine tablets and oral solution) package insert. West Caldwell, NJ: Quagen Pharmaceuticals LLC; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "51201",
+      "citation": "Oxymorphone hydrochloride extended-release tablets package insert. Brookhaven, NY: Amneal Pharmaceuticals of NY, LLC; 2026 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "51312",
+      "citation": "Methadone hydrochloride solution for injection package insert. Morgantown, WV: Mylan Institutional LLC; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "52198",
+      "citation": "World Health Organization. Cancer pain relief and palliative care in children. Geneva, Switzerland: World Health Organization, 1998. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56303",
+      "citation": "Hydrocodone bitartrate extended-release capsules package insert. Morristown, NJ: Alvogen, Inc.; 2023 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "57282",
+      "citation": "Chou R, Cruciani RA, Fiellin DA. Methadone safety: a clinical practice guideline from the American Pain Society and College on Problems of Drug Dependence, in collaboration with the Heart Rhythm Society. J Pain 2014;15:321-337. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24685458)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24685458"
+    },
+    {
+      "ref_id": "58531",
+      "citation": "Hysingla ER (hydrocodone) extended release tablets package insert. Stamford, CT: Purdue Pharma L.P.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "60162",
+      "citation": "Food and Drug Administration (FDA) Drug Safety Communication: FDA evaluating the risks of using the pain medicine tramadol in children aged 17 years and younger. Retrieved September 21, 2015. Available on the World Wide Web http://www.fda.gov.proxy.library.upenn.edu/Drugs/DrugSafety/ucm462991.htm? source=govdelivery&utm_medium=email&utm_source=govdelivery View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61143",
+      "citation": "Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns about serious risks and death when combining opioid pain or cough medicines with benzodiazepines; requires its strongest warning. http://www.fda.gov.proxy.library.upenn.edu/Drugs/DrugSafety/ucm518473.htm. Retrieved August 31, 2016. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61890",
+      "citation": "FDA Drug Safety Communication: FDA restricts use of prescription codeine pain and cough medicines and tramadol pain medicines in children; recommends against use in breastfeeding women. Available at: https://www-fda- gov.proxy.library.upenn.edu/Drugs/DrugSafety/ucm549679.htm?source=govdelivery&utm_medium=email&utm_source=govdelivery. Accessed April 20, 2017. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-"
+    },
+    {
+      "ref_id": "61897",
+      "citation": "RoxyBond (oxycodone hydrochloride) immediate release tablet package insert. Princeton, NJ: Protega Pharmaceuticals Inc.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62518",
+      "citation": "Ripamonti CI, Santini D, Maranzano E, et al. Management of cancer pain: ESMO clinical practice guidelines. Ann Oncol 2012;23:139-154. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22997447)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22997447"
+    },
+    {
+      "ref_id": "62531",
+      "citation": "Gudin J, Fudin J, Nalamachu S. Levorphanol use: past, present and future. Postgrad Med;128:46-53. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26635068)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26635068"
+    },
+    {
+      "ref_id": "62532",
+      "citation": "Vadivelu N, Chang D, Helander EM, et al. Ketorolac, oxymorphone, tapentadol, and tramadol: a comprehensive review. Anesthesiol Clin 2017;35:e1-e20. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28526155)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28526155"
+    },
+    {
+      "ref_id": "62533",
+      "citation": "Jacox A, Carr DB, Payne R. Management of cancer pain. Clinical Practice Guideline No. 9. AHCPR Publication No. 94-0592. Rockville, MD. Agency for Health Care Policy and Research, U.S. Department of Health and Human Services, Public Health Services. 1994 Mar. Available at: https://www.ncbi.nlm.nih.gov/books/NBK52307/?report=reader#!po=12.5000 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK52307/?report=reader#!po=12.5000"
+    },
+    {
+      "ref_id": "62534",
+      "citation": "Institute for Safe Medication Practices (ISMP). Reducing patient harm from opiates. Acute Care ISMP Medication Safety Alert;2007 Feb. Available at: https://www.ismp.org/newsletters/acutecare/articles/20070222.asp. Accessed October 20, 2017. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.ismp.org/newsletters/acutecare/articles/20070222.asp."
+    },
+    {
+      "ref_id": "62535",
+      "citation": "Koczmara C, Perri D, Hyland S, et al. Meperidine (Demerol) safety issues. Dynamics 2005;16:8-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15835452)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15835452"
+    },
+    {
+      "ref_id": "62537",
+      "citation": "Manchikanti L, Kave AM, Knezevic NN, et al. Responsible, safe, and effective prescription of opioids for chronic non-cancer pain: American Society of Interventional Pain Physicians (ASIPP) guidelines. Pain Physician 2017;20:S3-S92. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28226332)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28226332"
+    },
+    {
+      "ref_id": "62538",
+      "citation": "Vadivelu N, Huang Y, Mirante B, et al. Patient considerations in the use of tapentadol for moderate to severe pain. Drug Healthc Patient Saf 2013;5:151-159. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23861601)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23861601"
+    },
+    {
+      "ref_id": "62539",
+      "citation": "Mercandante S, Porzio G, Aiellli F, et al. Opioid switching from and to tapentadol extended release in cancer patients: conversion ratio with other opioids. Curr Med Res Opin 2013;39:661-666. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23540512)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23540512"
+    },
+    {
+      "ref_id": "62540",
+      "citation": "Imanaka K, Tominaga Y, Etropoiski M, et al. Ready conversion of patients with well-controlled, moderate to severe, chronic malignant tumor-related pain on other opioids to tapentadol extended release. Clin Drug Invest 2014;34:501-511. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24906437)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24906437"
+    },
+    {
+      "ref_id": "62599",
+      "citation": "Dowell D, Haegerich TM, Chou R. CDC guideline for prescribing opioids for chronic pain-United States, 2016. JAMA 2016;315:1624-1625. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26977696)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26977696"
+    },
+    {
+      "ref_id": "62600",
+      "citation": "Centers for Medicare and Medicaid Services. Opioid oral morphine milligram equivalent (MME) conversion factors. Accessed Apr 1, 2021. https://www.hhs.gov/guidance/sites/default/files/hhs-guidance- documents/Opioid%20Morphine%20EQ%20Conversion%20Factors%20%28vFeb%202018%29.pdf. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-"
+    },
+    {
+      "ref_id": "62602",
+      "citation": "Li PH, Ue KL, Wagner A, et al. Opioid hypersensitivity: predictors of allergy and role of drug provocation testing. J Allergy Clin Immunol Pract 2017;S2213-S2198:doi: 10.1016/j.jaip.2017.03.035. [Epub ahead of print] View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28550985)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28550985"
+    },
+    {
+      "ref_id": "62603",
+      "citation": "Gilbar PJ, Ridge AM. Inappropriate labeling of patients as opioid allergic. J Oncol Pharm Practice 2004;10:177-182. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62604",
+      "citation": "Nutescu E, Hunt C, Teeters J. Multidisciplinary approach to improving allergy documentation. Am J Health Syst Pharm 1998;55:364-368. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9504196)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9504196"
+    },
+    {
+      "ref_id": "63932",
+      "citation": "Crockett SD, Greer KB, Heidelbaugh JJ, et al; American Gastroenterological Association Institute Clinical Guidelines Committee. American Gastroenterological Association Institute Guideline on the Medical Management of Opioid-Induced Constipation. Gastroenterology. 2019;156:218-226. Epub 2018 Oct 16. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30340754)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30340754"
+    },
+    {
+      "ref_id": "64838",
+      "citation": "The American College of Obstetricians and Gynecologists (Joint with the American Society of Addiction Medicine). Committee Opinion No. 711: Opioid Use and Opioid Use Disorder in Pregnancy. Obstet Gynecol. 2017;130:e81-e94. Reaffirmed 2021. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28742676)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28742676"
+    },
+    {
+      "ref_id": "64909",
+      "citation": "Mills, JR, Huizinga MM, Robinson SB, et al. Opioid-Prescribing Guidelines for Uncomplicated Normal Spontaneous Vaginal Birth. Obstetrics and Gynecology 2019;133:81-90. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30531583)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30531583"
+    },
+    {
+      "ref_id": "65733",
+      "citation": "Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA recommends health care professionals discuss naloxone with all patients when prescribing opioid pain relievers or medicines to treat opioid use disorder. https://www-fda- gov.proxy.library.upenn.edu/media/140360/download. Retrieved July 23, 2020. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-"
+    },
+    {
+      "ref_id": "65809",
+      "citation": "Olinvyk (oliceridine) injection package insert. Chesterbrook, PA: Trevana, Inc. 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "65817",
+      "citation": "Viscusi ER, Skobieranda F, Soergel DG, et al. APOLLO-1: a randomized placebo and active-controlled phase III study investigating oliceridine (TRV130), a G protein-biased ligand at the µ-opioid receptor, for management of moderate-to-severe acute pain following bunionectomy. J Pain Res 2019;12:927-943. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30881102)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30881102"
+    },
+    {
+      "ref_id": "65818",
+      "citation": "Singla NK, Skobieranda F, Soergel DG, et al. APOLLO-2: a randomized, placebo and active-controlled phase III study investigating oliceridine (TRV130), a G protein-biased ligand at the mu-opioid receptor, for management of moderate-to-severe acute pain following abdominoplasty. Pain Pract 2019;19:715-731. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31162798)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31162798"
+    },
+    {
+      "ref_id": "66134",
+      "citation": "Herzig SJ, Calcaterra SL, Mosher HJ, et al. Safe Opioid Prescribing for Acute Noncancer Pain in Hospitalized Adults: A Systematic Review of Existing Guidelines. J Hospital Med 2018;13:256-262. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29624188)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29624188"
+    },
+    {
+      "ref_id": "68447",
+      "citation": "Institute for Safe Medication Practices (ISMP). Community/Ambulatory Care ISMP Medication Safety Alert. PDMPs can identify duplicate opioid therapy. 2022 Dec;21(12):4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "68838",
+      "citation": "Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA updates prescribing information for all opioid pain medicines to provide additional guidance for safe use. https://www-fda-gov.proxy.library.upenn.edu/media/167058/download. Retrieved April 13, 2023. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-gov.proxy.library.upenn.edu/media/167058/download."
+    },
+    {
+      "ref_id": "69109",
+      "citation": "Institute for Safe Medication Practices (ISMP). Acute Care ISMP Medication Safety Alert. Controlled substance drug diversion by health care workers as a threat to patient safety-Part 2. 2023 Mar;28(5):1-5. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    }
+  ],
+  "interaction_count": 8,
+  "interaction_rules": [
+    {
+      "rule_id": "opioid_agonists__anticholinergics",
+      "class_id": "opioid_agonists",
+      "topic": "Anticholinergics",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concomitant use of opioid agonists and anticholinergic drugs may increase the risk of urinary retention and/or severe constipation, which may lead to paralytic ileus. Monitor patients for signs of urinary retention or reduced gastric motility when opioids are used concomitantly with anticholinergic drugs. Drugs that inhibit or induce CYP3A4 and/or CYP2D6 Many opioid agonists are metabolized by CYP3A4 and/or CYP2D6. Concurrent use of an enzyme inhibitor or discontinuation of a concurrently used e...",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Anticholinergics",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid",
+        "cytochrome p450 3a4 inhibitor",
+        "cyp3a4 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__central_nervous_system_depressants",
+      "class_id": "opioid_agonists",
+      "topic": "Central nervous system depressants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Concurrent alcohol, benzodiazepines, coma, death can increase sedation, psychomotor impairment, and respiratory depression risk.",
+      "management": "monitor patients closely for signs and symptoms of respiratory depression and sedation.",
+      "mechanism": "Central nervous system depressants",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [
+        "alcohol",
+        "benzodiazepines",
+        "coma",
+        "death"
+      ],
+      "partner_rxclass_keywords": [
+        "opioid",
+        "benzodiazepine"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__mixed_opioid_agonists_antagonists_and_partial_agon",
+      "class_id": "opioid_agonists",
+      "topic": "Mixed opioid agonists/antagonists and partial agonists",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Avoid concomitant use of opioid agonists with mixed opioid agonists/antagonists and partial opioid agonists (e.g., buprenorphine, butorphanol, nalbuphine, pentazocine). Concomitant use may reduce the analgesic effect of the opioid agonist and/or precipitate withdrawal symptoms.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Mixed opioid agonists/antagonists and partial agonists",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__monoamine_oxidase_inhibitors_maois",
+      "class_id": "opioid_agonists",
+      "topic": "Monoamine oxidase inhibitors (MAOIs)",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Combined serotonergic activity may precipitate serotonin syndrome.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Monoamine oxidase inhibitors (MAOIs)",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid",
+        "monoamine oxidase inhibitor",
+        "proton pump inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__serotonergic_drugs",
+      "class_id": "opioid_agonists",
+      "topic": "Serotonergic drugs",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined serotonergic activity may precipitate serotonin syndrome.",
+      "management": "If use together is necessary, carefully observe the patient and discontinue either agent if serotonin syndrome is suspected.",
+      "mechanism": "Serotonergic drugs",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__drugs_that_prolong_the_qt_interval",
+      "class_id": "opioid_agonists",
+      "topic": "Drugs that prolong the QT interval",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined use may prolong the QT interval and increase arrhythmia risk.",
+      "management": "monitor patients closely for cardiac conduction changes during concomitant use.",
+      "mechanism": "Drugs that prolong the QT interval",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__skeletal_muscle_relaxants",
+      "class_id": "opioid_agonists",
+      "topic": "Skeletal muscle relaxants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Opioid agonists may potentiate the neuromuscular blocking action of skeletal muscle relaxants and increase the risk of respiratory depression. Monitor patients for signs of respiratory depression that may be more than otherwise expected and adjust the dosage of opioid and/or muscle relaxant as necessary.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Skeletal muscle relaxants",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "opioid_agonists__diuretics",
+      "class_id": "opioid_agonists",
+      "topic": "Diuretics",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined use may prolong the QT interval and increase arrhythmia risk.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Diuretics",
+      "class_rxclass_keywords": [
+        "opioid"
+      ],
+      "class_ingredient_keywords": [
+        "weak",
+        "hours",
+        "immediate-release",
+        "allodynia",
+        "maois",
+        "pdmps",
+        "nows",
+        "oxycodone",
+        "asipp",
+        "hydrocodone",
+        "ismp",
+        "demerol",
+        "oliceridine",
+        "trv130"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "opioid",
+        "diuretic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 8,
+    "off_label_entries": 5,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 14,
+    "safety_topics": 23,
+    "references": 76
+  }
+}

@@ -1,0 +1,600 @@
+{
+  "class_id": "vasodilators",
+  "display_name": "Vasodilators",
+  "source_pdf": "Vasodilators - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "vasodilators"
+  ],
+  "class_ingredient_keywords": [
+    "camp",
+    "unspecified",
+    "pde5",
+    "labetalol",
+    "fenoldopam",
+    "clevidipine",
+    "nicardipine",
+    "stat"
+  ],
+  "summary": "Vasodilators dilate or prevent constriction of blood vessels, allowing greater blood flow to various organs in the body. Intravenous vasodilators are used to treat a variety of medical conditions, including acute hypertension and hypertensive emergencies due to diverse causes (e.g., preeclampsia/eclampsia, head injury, renal disease), heart failure, and myocardial infarction. Agent selection is determined by drug- and patient-specific factors such as the drug's pharmacokinetic parameters (e.g., rapid-acting, short half-life) and adverse effects, the underlying cause of hypertension, the presence and type of end organ damage, and the presence of comorbidities.",
+  "pharmacology": {
+    "excerpt": "Vasodilators dilate or prevent constriction of the blood vessels, allowing greater blood flow to various organs in the body. Mechanism of Vasodilators Class Drug(s) Mechanism ACE inhibitors enalaprilat Prevents the conversion of angiotensin I to angiotensin II, a potent vasoconstrictor Alpha -blockers phentolamine Competitively binds to alpha -adrenergic receptors in vascular smooth muscle, inhibiting peripheral vasoconstriction; also antagonizes alpha -receptors Beta-blockers labetalol Competitively binds to alpha -adrenergic receptors in vascular smooth muscle, inhibiting peripheral vasoconstriction; nonselective beta-blocker Calcium-channel blockers (dihydropyridines) clevidipine, nicardipine Selectively blocks calcium channels in arterial smooth muscle, causing vasodilation; selective for vascular smooth muscle over myocardium Direct-acting hydralazine Exact mechanism unknown; direct relaxation of vascular smooth muscle, preferentially dilates arteries as compared to veins DRUG CLASS OVERVIEW Vasodilators Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: June 30, 2020 - Copyright Elsevier BV. All rights reserved. 65599 30865 31365 34680 42601 50089 51247 54335 65599 65609 65613 1 1 2 1 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Dopamine -agonists fenoldopam Stimulation of dopamine receptors causing vasodilat"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "hypertensive emergency",
+        "status_hint": "off_label_recommended",
+        "source_line": "hypertensive emergency",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "hypertension",
+        "status_hint": "labeled",
+        "source_line": "hypertension",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "heart failure",
+        "status_hint": "off_label_recommended",
+        "source_line": "heart failure",
+        "column_statuses": [
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "however, it may be useful in hypertension associated with high plasma renin activity. Hydralazine has unpredictable effects and often leads to excessive blood pressure lowering. function; it is associated with cyanide toxicity and increased intracranial pressure. Phentolamine is used for hypertensive emergencies caused by catecholamine excess.",
+    "table_excerpt": "Therapeutic Use Table Indications Clevidipine Enalaprilat Fenoldopam Mesylate Hydralazine Hydrochloride Labetalol Hydrochloride Milrinone Lactate Nicardipine Hydrochloride Nitroglycerin Phentolamine Mesylate 1 1 65597 65598 Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes hypertensive emergency Yes ✝ Yes Yes Yes ✝ Yes ✝ Yes Yes ✝ hypertension Yes Yes Yes Yes Yes Yes heart failure Yes Yes ✝ Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Hypertensive emergencies Vasodilator selection is determined by drug- and patient-specific factors such as the drug's pharmacokinetic parameters (rapid-acting, short half-life) and adverse effects, the underlying cause of hypertension, the presence and type of end-organ damage, and the presence of comorbidities. Most hypertensive emergencies can be treated with labetalol or nicardipine; nitroprusside is also commonly used but should be avoided in renal insufficiency or patients with neurological symptoms. Clevidipine has a rapid onset, short duration of action, and organ-independent metabolism; it is an attractive option for patients who require rapid blood pressure adjustments. Enalaprilat has a relatively slow onset and long duration of action, making it a poor choice for hypertensive emergencies; however, it may be useful in hypertension associated with high plasma renin activity. Fenoldopam improves renal perfusion and may be beneficial in patients with impaired renal function; however, clinically significant reduction in death or renal replacement therapy in patients at risk for acute renal failure has not been demonstrated. Hydralazine has unpredictable effects and often leads to excessive blood pressure lowering. Labetalol is recommended in aortic dissection because it has both alpha- and beta-blockade effects; its relatively long half- life may result in difficult titration. Nicardipine is known for its stability in regulating blood pressure within a narrow range; it requires fewer dosage adjustments and produces fewer adverse effects than nitroprusside. Nitroglycerin is generally only used adjunctively for acute hypertension in patients with acute coronary syndrome or acute pulmonary edema. Nitroprusside should only be used when other options are not available and only in patients with normal renal and hepatic function; it is associated with cyanide toxicity and increased intracranial pressure. Phentolamine is used for hypertensive emer"
+  },
+  "comparative_efficacy": {
+    "excerpt": "There is no high-quality evidence to identify the most effective treatment for hypertensive emergencies. Studies comparing labetalol and nicardipine have shown faster achievement of blood pressure control and less variability in blood pressure with nicardipine but no significant differences in morbidity and mortality. Nicardipine-treated patients were 2.7 times more likely to achieve the specified systolic blood pressure goal within 30 minutes compared to those treated with labetalol in a prospective comparison of patients with severe acute hypertension in the emergency department (n = 226). In acutely hypertensive stroke patients (n = 54), nicardipine-treated patients had better maintenance of blood pressure, a greater percentage of time within goal, and significantly less blood pressure variability over 24 hours compared to labetalol- treated patients. In a study comparing nitroprusside with nicardipine for postoperative hypertension (n = 139), nicardipine controlled hypertension more rapidly with fewer dosage adjustments. Clevidipine was more effective than nitroglycerin and nitroprusside in maintaining blood pressure within range during the perioperative period of cardiac surgery. When compared to nicardipine in the postoperative period, clevidipine was equivalent until the prespecified blood pressure range was narrowed, at which point clevidipine was associated with less variability."
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Mesylate",
+        "summary": "headache 6.3% 2 - 5% 24% >10% 2% 2.9% 6.2 - 15% 50 - 64% 3% nausea 4.8 - 21% 1% 12% >10% <19%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1% 2.9 - 10.7% 6% 4% angina 2% 0.5 - 5% 1 - 10%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1 - 10% fatigue 1 - 3% 1 - 10% renal failure (unspecified) 9%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "ventricular tachycardia <12% <1% conjunctival hyperemia 12% dental pain <10% ocular pain 16%"
+      },
+      {
+        "topic": "Vasodilatory effects",
+        "summary": "Headache, dizziness, flushing, and orthostatic hypotension can occur secondary to vasodilation.[28947][34680][49263][65601]"
+      },
+      {
+        "topic": "Hypotension and reflex tachycardia",
+        "summary": "Systemic hypotension and reflex tachycardia are potential consequences of rapid vasodilator titration. Correct hypovolemia and decrease the vasodilator dose if necessary.[28947][34680]"
+      },
+      {
+        "topic": "Allergic and inflammatory reactions",
+        "summary": "Angioedema has been reported in patients treated with angiotensin-converting enzyme (ACE) inhibitors such as enalaprilat. If angioedema occurs, promptly discontinue therapy, institute appropriate medical treatment, and monitor the patient until complete and sustained resolution has occurred.[33903] Hydralazine has been implicated in producing lupus-like symptoms including glomerulonephritis.[31365][54068][65611] Fenoldopam is formulated with sodium metabisulfite, which is a sulfite that may cause allergic-type reactions, including anaphylactic symptoms and life-threatening or less severe episo..."
+      },
+      {
+        "topic": "Cyanide toxicity",
+        "summary": "Cyanide can accumulate during prolonged or high-dose nitroprusside infusions or in the setting of renal or hepatic dysfunction. Monitor patients for metabolic acidosis, a preterminal indicator of cyanide toxicity; irreversible neurologic changes and cardiac arrest may occur.[51247][65597][65601][65611]"
+      },
+      {
+        "topic": "Withdrawal effects",
+        "summary": "Abrupt withdrawal of beta-blockers has resulted in exacerbation of angina and transient symptoms (e.g., tremors, sweating, headache) in patients with and without coronary artery disease, respectively; in some cases, abrupt discontinuation has been associated with myocardial infarction and ventricular arrhythmias.[42601] Rebound hypertension may occur with continuous infusion of some vasodilators; monitor the patient after the treatment is stopped and consider the lag time of onset when starting oral antihypertensive therapy.[34680][45209]"
+      },
+      {
+        "topic": "Tolerance",
+        "summary": "Tachyphylaxis may occur with extended use of nitroglycerin and nitroprusside.[57101][65597]"
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Clevidipine Enalaprilat Fenoldopam Mesylate Hydralazine Hydrochloride Labetalol Hydrochloride Milrinone Lactate Nicardipine Hydrochloride Nitroglycerin Phentolam Mesylate headache 6.3% 2 - 5% 24% >10% 2% 2.9% 6.2 - 15% 50 - 64% 3% nausea 4.8 - 21% 1% 12% >10% <19% Reported 1.9 - 5% 1 - 10% Reported vomiting 3.2% 1% 6% 1 - 10% <4% Reported 0.4 - 5% <1% <3% hypotension Reported 1 - 7% >5% Reported 1% 2.9 - 10.7% 6% 4% angina 2% 0.5 - 5% 1 - 10% Reported 1.2% 6 - 7% 2% Reported 51038 57101 57101 65612 65612 51038 57101 65612 65613 65597 65598 65602 65603 65605 65606 65607 65602 65603 24773 50089 dizziness 1 - 8% 0.5 - 5% Reported 1 - 16% 1.6 - 6.9% 5% Reported flushing Reported >5% Reported 1% 5.6 - 9.7% Reported Reported sinus tachycardia Reported 0.5 - 5% >10% Reported 0.8 - 4% Reported 5% orthostatic hypotension 2% Reported 1 - 58% 0.9% 4% Reported palpitations Reported 0.5 - 5% >10% 2.8 - 4.1% Reported diarrhea 1 - 2% 1 - 10% <1% Reported <3% atrial fibrillation 21% Reported <8% <1% thrombocytopenia Reported <58% Reported anorexia Reported 1 - 10% fatigue 1 - 3% 1 - 10% renal failure (unspecified) 9% Reported ventricular tachycardia <12% <1% conjunctival hyperemia 12% dental pain <10% ocular pain 16% Vasodilatory effects Headache, dizziness, flushing, and orthostatic hypotension can occur secondary to vasodilation.[28947][34680][49263][65601] Hypotension and reflex tachycardia Systemic hypotension and reflex tachycardia are potential consequences of rapid vasodilator titration. Correct hypovolemia and decrease the vasodilator dose if necessary.[28947][34680] Allergic and inflammatory reactions Angioedema has been reported in patients treated with angiotensin-converting enzyme (ACE) inhibitors such as enalaprilat. If angioedema occurs, promptly discontinue therapy, institute appropriate medical treatment, and monitor the patient until complete and sustained resolution has occurred.[33903] Hydral"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "improper use hypotension high output acute heart failure hereditary optic nerve atrophy (Leber's disease) embryo-fetal toxicity",
+        "paraphrased_summary": "Vasodilators: X. Concurrent use with concomitant interacting drugs may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "BBW",
+        "summary": "diabetes when coadministered with certain medications"
+      },
+      {
+        "topic": "X",
+        "summary": "cyanide toxicity coronary artery disease"
+      },
+      {
+        "topic": "X",
+        "summary": "cerebrovascular insufficiency cardiogenic shock"
+      },
+      {
+        "topic": "X",
+        "summary": "arteriovenous shunt aortic coarctation angioedema"
+      },
+      {
+        "topic": "Valvular heart disease",
+        "summary": "Use vasodilators with caution in patients with severe aortic or pulmonary valve stenosis; severe myocardial ischemia may occur. [30865][33903][34680][65553] Hyperdynamic circulation caused by vasodilators may accentuate cardiovascular inadequacies (e.g., increase pulmonary artery pressure in patients with mitral valve disease).[31365]",
+        "paraphrased_summary": "Vasodilators: Valvular heart disease. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Coronary artery disease",
+        "summary": "Hypotension and reflex tachycardia increase myocardial oxygen demand and aggravate angina and ischemia and may precipitate myocardial infarction.[31365] (_WPS/RefShow.aspx?rid=31365) Nitroprusside has been associated with coronary steal, a phenomenon where vasodilation results in redistribution of oxygenated blood away from areas of ischemia toward nonischemic myocardium.[65609] (_WPS/RefShow.aspx?rid=65609)",
+        "paraphrased_summary": "Vasodilators: Coronary artery disease. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Heart failure",
+        "summary": "Patients with heart failure are at risk for excessive hypotension with vasodilator use.[33903] Negative inotropic effects produced by dihydropyridine calcium channel blockers (clevidipine, nicardipine) and beta-blockers (labetalol) can exacerbate heart failure.[34680][42601][50340] Nitroglycerin is contraindicated in patients with conditions where cardiac output is dependent upon venous return (e.g., cardiac tamponade, restrictive cardiomyopathy, constrictive pericarditis).[45209]",
+        "paraphrased_summary": "Vasodilators: Heart failure. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Hypovolemia",
+        "summary": "Patients with severe volume and/or salt depletion are at increased risk for hypotension with vasodilator use.[33903] (_WPS/RefShow.aspx?rid=33903) [65095] (_WPS/RefShow.aspx?rid=65095)",
+        "paraphrased_summary": "Vasodilators: Hypovolemia. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Increased intracranial pressure",
+        "summary": "Nitroprusside and nitroglycerin can increase intracranial pressure, which is detrimental in patients with neurologic injury. [31385][51247][61121][65095][65611] Fenoldopam causes dose-dependent increases in intraocular pressure and its use should be avoided in patients at risk of intraocular or intracranial hypertension.[65611]",
+        "paraphrased_summary": "Vasodilators: Increased intracranial pressure. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "Labetalol and nicardipine are hepatically metabolized; consider lower dosages and closely monitor vasodilator response in patients with impaired hepatic dysfunction.[42601] (_WPS/RefShow.aspx?rid=42601) [50340] (_WPS/RefShow.aspx?rid=50340) Use nitroprusside with caution in patients with hepatic insufficiency, as cyanide is metabolized by hepatic enzymes and may accumulate.[51247] (_WPS/RefShow.aspx?rid=51247)",
+        "paraphrased_summary": "Vasodilators: Hepatic impairment. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Renal impairment",
+        "summary": "Enalaprilat, hydralazine, milrinone, nicardipine, and nitroprusside are primarily eliminated by the kidneys and require dosage adjustment and/or careful titration in patients with renal insufficiency.[31365][33903][50340][51247][65552] Patients with impaired renal function are at increased risk of cyanide toxicity after prolonged, rapid infusions of nitroprusside.[51247] Patients receiving hemodialysis are at increased risk for excessive hypotension.[33903]",
+        "paraphrased_summary": "Vasodilators: Renal impairment. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pregnancy",
+        "summary": "Do not use enalaprilat in pregnant women. Angiotensin-converting enzyme (ACE) inhibitors can cause fetal and neonatal injury, such as hypotension, neonatal skull hypoplasia, anuria, reversible or irreversible renal failure, and death when administered to pregnant women during the second and third trimesters.[33903]",
+        "paraphrased_summary": "Vasodilators: Pregnancy. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Obstructive airway disease",
+        "summary": "Nonselective beta-blockers such as labetalol are contraindicated in patients with obstructive airway disease including asthma because of an increased risk of bronchoconstriction.[42601] Fenoldopam is formulated with sodium metabisulfite, which is a sulfite that may cause allergic-type reactions, including anaphylactic symptoms and life-threatening or less severe episodes in certain susceptible people, such as patients with asthma.[28947] [65611]",
+        "paraphrased_summary": "Vasodilators: Obstructive airway disease. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Lipid disorders",
+        "summary": "Clevidipine is delivered in a lipid emulsion vehicle that may aggravate lipid metabolism disorders. Clevidipine is contraindicated in patients with defective lipid metabolism, including pathologic hyperlipidemia, lipoid nephrosis, or acute pancreatitis accompanied by hyperlipidemia. Lipid restrictions may be necessary in patients with disorders of lipid metabolism to compensate for the lipid infused from clevidipine.[34680] (_WPS/RefShow.aspx?rid=34680)",
+        "paraphrased_summary": "Vasodilators: Lipid disorders. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Clevidipine Enalaprilat Fenoldopam Mesylate Hydralazine Hydrochloride Labetalol Hydrochloride Milrinone Lactate Nicardipine Hydrochloride Nitroglycerin Phentolamine Mesylate MedGuide REMS toxic optic neuropathy shock X severe aortic stenosis X X second or third-degree AV block X restrictive cardiomyopathy X mitral valve rheumatic heart disease X minimal change disease X intracerebral hemorrhage X increased intracranial pressure X improper use hypotension high output acute heart failure hereditary optic nerve atrophy (Leber's disease) embryo-fetal toxicity BBW diabetes when coadministered with certain medications X cyanide toxicity coronary artery disease X X constrictive pericarditis X chronic obstructive pulmonary disease X cerebrovascular insufficiency cardiogenic shock X cardiac tamponade X brain injury X bradycardia X asthma X arteriovenous shunt aortic coarctation angioedema X acute heart failure X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Valvular heart disease Use vasodilators with caution in patients with severe aortic or pulmonary valve stenosis; severe myocardial ischemia may occur. [30865][33903][34680][65553] Hyperdynamic circulation caused by vasodilators may accentuate cardiovascular inadequacies (e.g., increase pulmonary artery pressure in patients with mitral valve disease).[31365] Coronary artery disease Hypotension and reflex tachycardia increase myocardial oxygen demand and aggravate angina and ischemia and may precipitate myocardial infarction.[31365] (_WPS/RefShow.aspx?rid=31365) Nitroprusside has been associated with coronary steal, a phenomenon where vasodilation results in redistribution of oxygenated blood away from areas of ischemia toward nonischemic myocardium.[65609] (_WPS/RefShow.aspx?rid=65609) Heart failure Patients with heart failure are at risk for excessive hypotension with vasodilator use.[3390"
+  },
+  "references": [
+    {
+      "ref_id": "6",
+      "citation": "3% 2 - 5% 24% >10% 2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "2 - 15% 50 - 64% 3% nausea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "8 - 21% 1% 12% >10% <19% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 5% 1 - 10% Reported vomiting",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "2% 1% 6% 1 - 10% <4% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "4 - 5% <1% <3% hypotension Reported 1 - 7% >5% Reported 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "7% 6% 4% angina 2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 5% 1 - 10% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2% 6 - 7% 2% Reported 51038 57101 57101 65612 65612 51038 57101 65612 65613 65597 65598 65602 65603 65605 65606 65607 65602 65603 24773 50089 dizziness 1 - 8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 5% Reported 1 - 16%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 - 6.9% 5% Reported flushing Reported >5% Reported 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "6 - 9.7% Reported Reported sinus tachycardia Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 5% >10% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8 - 4% Reported 5% orthostatic hypotension 2% Reported 1 - 58%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9% 4% Reported palpitations Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 5% >10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8 - 4.1% Reported diarrhea 1 - 2% 1 - 10% <1% Reported <3% atrial fibrillation 21% Reported <8% <1% thrombocytopenia Reported <58% Reported anorexia Reported 1 - 10% fatigue 1 - 3% 1 - 10% renal failure (unspecified) 9% Reported ventricular tachycardia <12% <1% conjunctival hyperemia 12% dental pain <10% ocular pain 16% Vasodilatory effects Headache, dizziness, flushing, and orthostatic hypotension can occur secondary to vasodilation.[28947][34680][49263][65601] Hypotension and reflex tachycardi",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24773",
+      "citation": "Halpern NA, Goldberg M, Neely C, et al. Postoperative hypertension: a multicenter, prospective, randomized comparison between intravenous nicardipine and sodium nitroprusside. Crit Care Med 1992;20:1637-43. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1458938)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1458938"
+    },
+    {
+      "ref_id": "28947",
+      "citation": "Corlopam (fenoldopam mesylate) package insert. Lake Forest, IL: Hospira, Inc., 2020 Sept. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30865",
+      "citation": "Milrinone injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2018 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31365",
+      "citation": "Hydralazine injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2025 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31385",
+      "citation": "Varon J, Marik PE. The diagnosis and management of hypertensive crises. Chest 2000;118:214-27. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10893382)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10893382"
+    },
+    {
+      "ref_id": "33903",
+      "citation": "Enalaprilat injection package insert. Princeton, NJ: Dr. Reddy's Laboratories Inc.; 2023 April. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "34680",
+      "citation": "Cleviprex (clevidipine) injectable emulsion for intravenous use package insert. Cary, NC: Chiesi USA, Inc.; 2021 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "42601",
+      "citation": "Labetalol hydrochloride injection solution package insert. Lake Forest, IL: Hospira, Inc.; 2022 Nov. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45209",
+      "citation": "Nitroglycerin in dextrose package insert. Deerfield, IL: Baxter Healthcare Corporation; 2014 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49263",
+      "citation": "Phentolamine mesylate injection package insert. Eatontown, NJ: Hikma Pharmaceuticals; 2022 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50004",
+      "citation": "Wright RS, Anderson JL, Adams CD, et al. 2011 ACCF/AHA Focused Update Incorporated Into the ACC/AHA 2007 Guidelines for the Management of Patients with Unstable Angina/Non-ST-Elevation Myocardial Infarction. Circulation 2011;123:e426-e579. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21444888)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21444888"
+    },
+    {
+      "ref_id": "50089",
+      "citation": "Aronson S, Dyke CM, Stierer KA, et al. The ECLIPSE trials: comparative studies of clevidipine to nitroglycerin, sodium nitroprusside, and nicardipine for acute hypertension treatment in cardiac surgery patients. Anesth Analg. 2008;107(4):1110-1121. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18806012)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18806012"
+    },
+    {
+      "ref_id": "50340",
+      "citation": "Cardene (nicardipine) injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2026 March. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "51038",
+      "citation": "Heart Failure Society of America. Executive summary: HFSA 2010 comprehensive heart failure practice guideline. J Cardiac Function 2010;16:475-539. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20610207)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20610207"
+    },
+    {
+      "ref_id": "51247",
+      "citation": "Sodium nitroprusside injection package insert. Freehold, NJ: Armas Pharmaceuticals, Inc; 2022 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "54068",
+      "citation": "Chang C, Gershwin ME. Drug induced lupus erythematosus: incidence, management, and prevention. Drug Saf 2011;34:367-374. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21513360)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21513360"
+    },
+    {
+      "ref_id": "54335",
+      "citation": "Overgaard CB, Dzavik V. Inotropes and vasopressors: review of physiology and clinical use in cardiovascular disease. Circulation 2008;118:1047-1056. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18765387)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18765387"
+    },
+    {
+      "ref_id": "57101",
+      "citation": "Yancy CW, Jessup M, Bozkurt B, et al. 2013 ACCF/AHA guideline for the management of heart failure: a report of the American College of Cardiology Foundation/American Heart Association Task Force on Practice Guidelines. J Am Coll Cardiol 2013;62:e147-239. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23747642)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23747642"
+    },
+    {
+      "ref_id": "61121",
+      "citation": "Nitroglycerin in 5% dextrose injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2016 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64716",
+      "citation": "Powers WJ, Rabinstein AA, Ackerson T, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update to the 2018 guidelines for the early management of acute ischemic stroke: a guideline for healthcare professionals from the American Heart Association/American Stroke Association. Stroke;2019: doi: 10.1161/STR.0000000000000211. [Epub ahead of print] View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31662037)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31662037"
+    },
+    {
+      "ref_id": "64836",
+      "citation": "American College of Obstetricians and Gynecologists. ACOG Practice Bulletin No. 202: Gestational hypertension and preeclampsia. Obstet Gynecol 2019;133:e1-e25. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30575675)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30575675"
+    },
+    {
+      "ref_id": "65094",
+      "citation": "Taylor DA. Hypertensive crisis: a review of pathophysiology and treatment. Crit Care Nurs Clin North Am 2015;27:439-447. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26567490)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26567490"
+    },
+    {
+      "ref_id": "65095",
+      "citation": "Brathwaite L, Reif M. Hypertensive emergencies: a review of common presentations and treatment options. Cardiol Clin 2019;37:275-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "286",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31279421)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31279421"
+    },
+    {
+      "ref_id": "65552",
+      "citation": "Allen JM. Understanding vasoactive medications: focus on pharmacology and effective titration. J Infus Nurs 2014;37:82-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24583937)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24583937"
+    },
+    {
+      "ref_id": "65553",
+      "citation": "Cooper BE. Review and update on inotropes and vasopressors. AACN Adv Crit Care 2008;19:5-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18418098)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18418098"
+    },
+    {
+      "ref_id": "65597",
+      "citation": "Whelton PK, Carey RM, Aronow WS, et al. Guideline for the prevention, detection, evaluation, and management of high blood pressure in adults: a report from the American College of Cardiology/American Heart Association Task Force on Clinical Practice Guidelines. Hypertension 2018;71:e13-e115. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "65598",
+      "citation": "van den Born BJ, Lip GY, Brguljan-Hitij J, et al. ESC Council on hypertension position document on the management of hypertensive emergencies. Eur Heart J Cardiovasc Pharmacother 2019;5:37-46. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30165588)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30165588"
+    },
+    {
+      "ref_id": "65599",
+      "citation": "Hariri L, Patel J. Vasodilators. In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; 2020 Jan-. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "65600",
+      "citation": "Peixoto AJ. Acute severe hypertension. N Engl J Med 2019;381:1843-1852. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31693807)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31693807"
+    },
+    {
+      "ref_id": "65601",
+      "citation": "Elkayam U, Janmohamed M, Habib M, et al. Vasodilators in the management of acute heart failure. Crit Care Med 2008;36:S95-S105. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18158484)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18158484"
+    },
+    {
+      "ref_id": "65602",
+      "citation": "Peacock WF, Varon J, Baumann BM, et al. CLUE: a randomized comparative effectiveness trial of IV nicardipine versus labetalol use in the emergency department. Crit Care 2011;15:R157. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21707983)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21707983"
+    },
+    {
+      "ref_id": "65603",
+      "citation": "Liu-DeRyke X, Levy PD, Parker D, et al. A prospective evaluation of labetalol versus nicardipine for blood pressure management in patients with acute stroke. Neurocrit Care 2013;19:41-47. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23760911)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23760911"
+    },
+    {
+      "ref_id": "65605",
+      "citation": "Liu-DeRyke X, Janisse J, Coplin WM, et al. A comparison of nicardipine and labetalol for acute hypertension management following stroke. Neurocrit Care 2008;9:167-176. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18250979)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18250979"
+    },
+    {
+      "ref_id": "65606",
+      "citation": "Peacock WF, Hilleman DE, Levy PD, et al. A systemic review of nicardipine vs labetalol for the management of hypertensive crises. Am J Emerg Med 2012;30:981-993. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21908132)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21908132"
+    },
+    {
+      "ref_id": "65607",
+      "citation": "Varon J, Soto-Ruiz KM, Baumann BM, et al. The management of acute hypertension in patients with renal dysfunction: labetalol or nicardipine? Postgrad Med 2014;126:124-130. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25141250)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25141250"
+    },
+    {
+      "ref_id": "65608",
+      "citation": "Katz JN, Gore JM, Amin A, et al. Practice patterns, outcomes, and end-organ dysfunction for patients with acute severe hypertension: the Studying the Treatment of Acute hyperTension (STAT) registry. Am Heart J 2009;158:599-606. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19781420)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19781420"
+    },
+    {
+      "ref_id": "65609",
+      "citation": "Rhoney D, Peacock WF. Intravenous therapy for hypertensive emergencies, part 1. Am J Health-Syst Pharm 2009;66:1343-1352. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19635770)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19635770"
+    },
+    {
+      "ref_id": "65610",
+      "citation": "Varon J. Diagnosis and management of labile blood pressure during acute cerebrovascular accidents and other hypertensive crises. Am J Emerg Med 2007;25:949-959. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17920983)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17920983"
+    },
+    {
+      "ref_id": "65611",
+      "citation": "Varon J. The diagnosis and treatment of hypertensive crises. Postgrad Med 2009;212:5-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19179809)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19179809"
+    },
+    {
+      "ref_id": "65612",
+      "citation": "Scott MC, Winters ME. Congestive heart failure. Emerg Med Clin N Am 2015;33:553-562. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26226866)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26226866"
+    },
+    {
+      "ref_id": "65613",
+      "citation": "Farmakis D, Agostoni P, Baholli L, et al. A pragmatic approach to the use of inotropes for the management of acute and advanced heart failure: an expert panel consensus. Int J Cardiol 2019;297:83-90. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31615650)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31615650"
+    }
+  ],
+  "interaction_count": 2,
+  "interaction_rules": [
+    {
+      "rule_id": "vasodilators__antihypertensives",
+      "class_id": "vasodilators",
+      "topic": "Antihypertensives",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Hypotensive effects of vasodilators may be enhanced with coadministration of other antihypertensive agents; observe patients for several hours for any excessive fall in blood pressure.[31365]",
+      "management": "Hypotensive effects of vasodilators may be enhanced with coadministration of other antihypertensive agents; observe patients for several hours for any excessive fall in blood pressure.[31365]",
+      "mechanism": "Antihypertensives",
+      "class_rxclass_keywords": [
+        "vasodilators"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "unspecified",
+        "pde5",
+        "labetalol",
+        "fenoldopam",
+        "clevidipine",
+        "nicardipine",
+        "stat"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "antihypertensive"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Vasodilators - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "vasodilators__diuretics",
+      "class_id": "vasodilators",
+      "topic": "Diuretics",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Patients receiving diuretics and especially those in whom diuretic therapy was recently started may experience an excessive reduction of blood pressure after initiation of a vasodilator. These effects can be minimized with intravenous volume expansion, diuretic discontinuation, or an increase in salt intake.[33903] Phosphodiesterase type 5 inhibitors Concomitant use of nitroglycerin and phosphodiesterase type 5 (PDE5) inhibitors is contraindicated as it can cause severe hypotension, syncope, or ...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Diuretics",
+      "class_rxclass_keywords": [
+        "vasodilators"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "unspecified",
+        "pde5",
+        "labetalol",
+        "fenoldopam",
+        "clevidipine",
+        "nicardipine",
+        "stat"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "diuretic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Vasodilators - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 2,
+    "off_label_entries": 3,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 10,
+    "safety_topics": 15,
+    "references": 61
+  }
+}

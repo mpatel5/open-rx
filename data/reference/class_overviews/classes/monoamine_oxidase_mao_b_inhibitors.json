@@ -1,0 +1,543 @@
+{
+  "class_id": "monoamine_oxidase_mao_b_inhibitors",
+  "display_name": "Monoamine Oxidase (MAO)-B Inhibitors",
+  "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "monoamine oxidase"
+  ],
+  "class_ingredient_keywords": [
+    "maois",
+    "mao-b",
+    "updrs",
+    "rasagiline",
+    "safinamide"
+  ],
+  "summary": "Monoamine oxidase type B (MAO-B) inhibitors selectively inhibit the B-isoform of the enzyme involved in breakdown of dopamine, thereby increasing central dopamine activity. These agents are used for the treatment of the signs and symptoms of idiopathic early Parkinson disease and can also reduce \"off \" time when added to levodopa in more advanced disease. Rasagiline is used as monotherapy or adjunct therapy; safinamide is used as adjunct therapy to levodopa/carbidopa for motor fluctuations; selegiline products are adjunct therapy options, with formulation-specific administration constraints (e.g., orally disintegrating tablet timing with food/liquids). Key selection issues for individuals with Parkinson disease include drug interaction risks, dosing constraints related to hepatic impairmen",
+  "pharmacology": {
+    "excerpt": "Monoamine oxidase inhibitors (MAOIs) inhibit the key enzymes responsible for oxidative deamination and breakdown of monoamine neurotransmitters, increasing their synaptic availability. Selegiline, safinamide, and rasagiline are monoamine oxidase type B (MAO-B) inhibitors that selectively inhibit dopamine metabolism in the brain. This increase in synaptic dopamine is essential in the treatment of Parkinson disease, which is characterized by dopaminergic cell death in the pars compacta region of the substantia nigra in the brain and subsequently reduced dopamine release in the striatum. Selectivity for MAO-B is dose- dependent, and loss of selectivity may occur at higher doses, typically above dosing used in clinical practice. Pharmacokinetics Selegiline is rapidly absorbed and metabolized to 3 active metabolites: desmethylselegiline, levoamphetamine, and levomethamphetamine. The selegiline orally disintegrating dosage form is absorbed via the buccal mucosa and avoids first-pass metabolism in the liver and gut, resulting in lower levels of metabolites. Rasagiline and safinamide do not generate amphetamine or methamphetamine metabolites, and are more potent and more selective inhibitors of MAO-B compared to selegiline."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "patients with motor fluctuations, such as the levodopa end-of-dose \"wearing off \" effect. selegiline typically given twice daily and rasagiline and safinamide given once daily.",
+    "table_excerpt": "Therapeutic Use Table Indications Rasagiline Safinamide Selegiline Hydrochloride Hepatic Impairment Dosing Adjustment Yes Yes Yes Renal Impairment Dosing Adjustment Yes Parkinson disease Yes Yes Yes depression Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended 73712 50489 28660 32436 50489 50490 32223 61825 50489 MAO-B inhibitors may be used as monotherapy for mild motor symptoms in early Parkinson disease when symptomatic therapy is initiated. They are also helpful as adjuncts to levodopa in patients with motor fluctuations, such as the levodopa end-of-dose \"wearing off \" effect. Early treatment within the course of Parkinson disease with MAO-B inhibitors is largely based on their ability to provide mild, symptomatic benefits prior to initiation of dopaminergic therapy. Selegiline and rasagiline have demonstrated neuroprotective effects in laboratory models; however, clinical trials have not conclusively established disease-modifying benefits, as symptomatic effects may confound interpretation. Rasagiline has been studied in \"delayed-start\" trials to attempt to elucidate disease-modifying effects, and although neuroprotection was not conclusively established. Earlier treatment with rasagiline may provide symptomatic or functional advantages, but long-term studies are needed to assess the effect of rasagiline on cumulative disability. Demonstrated benefits of MAO-B inhibitors include improved Unified Parkinson's Disease Rating Scale (UPDRS) scores (which includes motor, activities of daily living, and mental function subscales), reduction of \"off \" time (times of poor motor function) for patients taking levodopa, and levodopa sparing effects. Overall, MAO-B inhibitors are well tolerated. They offer patient convenience, with oral selegiline typically given twice daily and rasagiline and safinamide given once daily. Patient comorbidities (such as hepatic impairment, sleep disorders, retinal disease) and concomitant medications (such as CYP1A2 inhibitors) help to determine which MAO-B inhibitor is best for a specific individual."
+  },
+  "comparative_efficacy": {
+    "excerpt": "Monoamine Oxidase (MAO)-B Inhibitors Comparative Efficacy Trials Citation Design/Regimen Results Conclusion 50489 70384 73717 73718 50489 26271 32245 50506 50489 26271 32245 32249 32247 50491 50489 32436 32223 61825 32436 32223 61825 Binde CD et al. Br J Clin Pharmacol 2018;84:1917-27. Systematic review of 27 randomized controlled trials examining rasagiline, safinamide, and selegiline as monotherapy and in combination with levodopa or dopamine agonists compared with placebo. Monotherapy comparison (vs. placebo), UPDRS responders effect ratio: Rasagiline: 1.560; 95% CrI: 1.409 to 1.734 Selegiline: 1.532; 95% CrI: 1.337 to 1.757 Safinamide: 1.449; 95% CrI: 0.873 to 2.413 Levodopa adjunct comparison (vs. placebo), UPDRS responders effect ratio: Rasagiline: 1.573; 95% CrI: 1.369 to 1.803 Selegiline: 2.307; 95% CrI: 1.802 to 2.936 Safinamide: 1.178; 95% CrI: 1.031 to 1.350 Levodopa adjunct comparison (vs. placebo) adjusted for disease duration: Rasagiline: 1.374; 95% CrI: 1.237 to 1.525 Rasagiline, safinamide, selegiline all demonstrated responded point estimates favoring monotherapy over placebo. Indirect comparisons did not indicate one agent was superior to another. When used as an adjunct to levodopa, all MAO-B inhibitors showed improved response outcomes when compared with placebo. Selegiline had the highest probability for improvement; this outcome was maintained when adjusted for disease duration. Rasagiline and safinamide showed similar point estimates when added to a dopamine agonist, but neither clearly differed from placebo combined with a dopamine agonist. These findings should be interpreted cautiously as they are based on indirect comparisons across heterogeneous trials and no trial directly compared all three MAO-B inhibitors. 73748 Selegiline: 2.410; 95% CrI: 1.874 to 3.105 Safinamide: 1.311; 95% CrI: 1.132 to 1.508 Dopamine agonist adjunct comparison (vs. placebo) effect ratio: Rasagiline: 1.076; 95% CrI: 0.860 to 1.361 Safinamide: 1.191; 95% CrI: 0.994"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "3% dyskinesia 18% 17 - 21% 6% dyspepsia 7% <2% 4 - 5% hallucinations 1.3 - 5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "4.1 - 18% nausea 10 - 12% 3 - 6% 11 - 20.4% orthostatic hypotension 6 - 9% 2% <21% rash 3 - 6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "4% abdominal pain 2 - 5% 8.2% arthralgia 7%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "constipation 4 - 9% 4% diarrhea 5 - 7% 2 - 9% elevated hepatic enzymes 5 - 7%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "insomnia 1 - 4% 7 - 12% rhinitis 3% 7% vomiting 4 - 7% 3% weight loss 2 - 9%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "xerostomia 2 - 6% 4 - 8% confusion 6.1% dizziness 11 - 14.3%"
+      },
+      {
+        "topic": "Rasagiline and safinamide may cause drowsiness or sudden sleep onset, including during",
+        "summary": "activities of daily living and sometimes without warning. These risks may be increased in people with baseline somnolence, sleep disorders, or concomitant use of alcohol, central nervous system depressants, or drugs that increase exposure to these MAO-B medications. These symptoms may go unnoticed unless specifically asked; recipients of rasagiline or safinamide should be assessed regularly for drowsiness and somnolence. Patients should be informed of these risks before starting the medication and should avoid driving or other hazardous activities if symptoms occur. For some individuals, disco..."
+      },
+      {
+        "topic": "Alternatively, the amphetamine metabolites of selegiline may result",
+        "summary": "in insomnia; therefore, the drug is recommended to be dosed before noon. Less insomnia may be seen with selegiline orally disintegrating tablets, as first pass hepatic metabolism is avoided and lower concentrations of amphetamine metabolites are formed due to buccal absorption."
+      },
+      {
+        "topic": "Neuropsychiatric effects and impulse-control behaviors",
+        "summary": "Use of MAO-B inhibitors increases central dopaminergic tone, which can exacerbate psychotic symptoms. Hallucinations have been reported with MAO-B use. Postmarketing reports indicate that rasagiline may cause or exacerbate new or worsening mental status and behavior changes, including psychotic-like behavior, paranoia, confusion, agitation, delusion, hallucinations, or delirium. Dose reduction or discontinuation of treatment should be considered in people who develop hallucinations or psychotic-like behaviors while taking an MAO-B inhibitor. Increased dopaminergic tone has also been associated..."
+      },
+      {
+        "topic": "Dyskinesias",
+        "summary": "MAO-B inhibitors may potentiate dopaminergic side effects of levodopa and can cause dyskinesia or exacerbate preexisting dyskinesia. Decreasing the dose of levodopa or other dopaminergic medications may reduce dyskinesia."
+      },
+      {
+        "topic": "Orthostatic hypotension, dizziness, falls, and syncope may occur with MAO-B inhibitors,",
+        "summary": "especially with concomitant levodopa or underlying autonomic dysfunction. These risks appear to be highest during the initial months of treatment, particularly when dose titrations occur, and are reduced over time. Geriatric adults may be at increased risk of orthostatic hypotension and subsequent dizziness and falls. Monitor blood pressure and assess for fall risk when initiating or titrating therapy."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Rasagiline Safinamide Selegiline Hydrochloride drowsiness 4 - 6% Reported 3% dyskinesia 18% 17 - 21% 6% dyspepsia 7% <2% 4 - 5% hallucinations 1.3 - 5% Reported 4 - 6.1% headache 14% Reported 4.1 - 18% nausea 10 - 12% 3 - 6% 11 - 20.4% orthostatic hypotension 6 - 9% 2% <21% rash 3 - 6% Reported 4% abdominal pain 2 - 5% 8.2% arthralgia 7% Reported constipation 4 - 9% 4% diarrhea 5 - 7% 2 - 9% elevated hepatic enzymes 5 - 7% Reported insomnia 1 - 4% 7 - 12% rhinitis 3% 7% vomiting 4 - 7% 3% weight loss 2 - 9% Reported xerostomia 2 - 6% 4 - 8% confusion 6.1% dizziness 11 - 14.3% Sleep-related adverse reactions Rasagiline and safinamide may cause drowsiness or sudden sleep onset, including during activities of daily living and sometimes without warning. These risks may be increased in people with baseline somnolence, sleep disorders, or concomitant use of alcohol, central nervous system depressants, or drugs that increase exposure to these MAO-B medications. These symptoms may go unnoticed unless specifically asked; recipients of rasagiline or safinamide should be assessed regularly for drowsiness and somnolence. Patients should be informed of these risks before starting the medication and should avoid driving or other hazardous activities if symptoms occur. For some individuals, discontinuation may be necessary; dose reduction has not been proven to prevent recurrence. Alternatively, the amphetamine metabolites of selegiline may result in insomnia; therefore, the drug is recommended to be dosed before noon. Less insomnia may be seen with selegiline orally disintegrating tablets, as first pass hepatic metabolism is avoided and lower concentrations of amphetamine metabolites are formed due to buccal absorption. Neuropsychiatric effects and impulse-control behaviors Use of MAO-B inhibitors increases central dopaminergic tone, which can exacerbate psychotic symptoms. Hallucinations have been reported w"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Tyramine-containing foods",
+        "summary": "Nonselective MAO inhibitors affect both MAO-B and MAO-A, an enzyme responsible for the breakdown of ingested amines (such as tyramine) in the gastrointestinal tract and liver. This nonspecific blockade can predispose patients to developing hypertensive crisis due to a buildup of tyramine. MAO-B inhibitors selectively inhibit the B-isoform, and at recommended doses they not inhibit MAO-A; however, selectivity is known to decrease with increasing doses. The possibility of hypertension with MAO-B inhibitors may still exist at recommended doses, and the risk of hypertensive reactions increases wit...",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: Tyramine-containing foods. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Monitor for GI bleeding, ulceration, perforation, and anemia symptoms."
+      },
+      {
+        "topic": "Psychosis and hallucinations",
+        "summary": "MAO-B inhibitors should be used with caution in people with a major psychotic disorder; increased central dopaminergic tone from the medication may cause or worsen hallucinations and psychosis. In addition, many medications used for treatment of psychosis may decrease the effectiveness of MAO-B inhibitors. Consider a dose reduction or discontinuation of treatment in any patient who develops hallucinations or psychotic-like behaviors while taking an MAO-B inhibitor.",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: Psychosis and hallucinations. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Symptoms resembling neuroleptic malignant syndrome (characterized by elevated temperature,",
+        "summary": "muscular rigidity, and altered consciousness) have occurred in patients after rapid dose reduction or withdrawal of drugs that increase dopaminergic activity. Discontinuation of MAO-B inhibitors should proceed slowly and patients should be closely monitored for adverse effects.",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: Symptoms resembling neuroleptic malignant syndrome (characterized by elevated temperature,. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "MAO-B inhibitors may cause hypertension or orthostatic hypotension and syncope, with risk",
+        "summary": "increased by concomitant dopaminergic therapy, interacting medications, autonomic dysfunction, or other medications that lower blood pressure. Assess baseline blood pressure risk, monitor orthostatic blood pressure after initiation and dose changes, and counsel patients to rise slowly and report dizziness or fainting when they occur.",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: MAO-B inhibitors may cause hypertension or orthostatic hypotension and syncope, with risk. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "Rasagiline requires a dose adjustment in people with mild hepatic impairment and should not be used in people with moderate to severe hepatic impairment. For safinamide, the maximum recommended dose is lower in individuals with moderate hepatic impairment, and use is contraindicated in severe hepatic impairment. Selegiline does not require dose adjustment or precaution in those with hepatic impairment; it may be preferred for use in people with hepatic impairment.",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: Hepatic impairment. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Retinal pathology",
+        "summary": "Retinal degeneration and loss of photoreceptor cells were observed in animal studies of oral safinamide. Periodically monitor treated individuals for visual changes in patients with a history of retinal or macular degeneration, uveitis, inherited retinal conditions, family history of hereditary retinal disease, albinism, retinitis pigmentosa, or any active retinopathy (e.g., diabetic retinopathy).",
+        "paraphrased_summary": "Monoamine Oxidase (MAO)-B Inhibitors: Retinal pathology. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Rasagiline Safinamide Selegiline Hydrochloride MedGuide Yes REMS suicidal ideation BBW pheochromocytoma X hepatic failure X children X Child-Pugh class C X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available 32223 61825 32436 32223 61825 32436 32223 Tyramine-containing foods Nonselective MAO inhibitors affect both MAO-B and MAO-A, an enzyme responsible for the breakdown of ingested amines (such as tyramine) in the gastrointestinal tract and liver. This nonspecific blockade can predispose patients to developing hypertensive crisis due to a buildup of tyramine. MAO-B inhibitors selectively inhibit the B-isoform, and at recommended doses they not inhibit MAO-A; however, selectivity is known to decrease with increasing doses. The possibility of hypertension with MAO-B inhibitors may still exist at recommended doses, and the risk of hypertensive reactions increases with increased dose and concomitant use of sympathomimetic medications or foods with very high tyramine content. Treated individuals and/or their caregivers should be made aware of these risks and should be monitored closely for hypertension. Psychosis and hallucinations MAO-B inhibitors should be used with caution in people with a major psychotic disorder; increased central dopaminergic tone from the medication may cause or worsen hallucinations and psychosis. In addition, many medications used for treatment of psychosis may decrease the effectiveness of MAO-B inhibitors. Consider a dose reduction or discontinuation of treatment in any patient who develops hallucinations or psychotic-like behaviors while taking an MAO-B inhibitor. Abrupt discontinuation Symptoms resembling neuroleptic malignant syndrome (characterized by elevated temperature, muscular rigidity, and altered consciousness) have occurred in patients after rapid dose reduction or withdrawal of drugs that increase dopami"
+  },
+  "references": [
+    {
+      "ref_id": "1",
+      "citation": "734 Selegiline: 1.532; 95% CrI: 1.337 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "757 Safinamide: 1.449; 95% CrI: 0.873 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "413 Levodopa adjunct comparison (vs. placebo), UPDRS responders effect ratio: Rasagiline: 1.573; 95% CrI: 1.369 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "803 Selegiline: 2.307; 95% CrI: 1.802 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "936 Safinamide: 1.178; 95% CrI: 1.031 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "350 Levodopa adjunct comparison (vs. placebo) adjusted for disease duration: Rasagiline: 1.374; 95% CrI: 1.237 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "525 Rasagiline, safinamide, selegiline all demonstrated responded point estimates favoring monotherapy over placebo. Indirect comparisons did not indicate one agent was superior to another. When used as an adjunct to levodopa, all MAO-B inhibitors showed improved response outcomes when compared with placebo. Selegiline had the highest probability for improvement; this outcome was maintained when adjusted for disease duration. Rasagiline and safinamide showed similar point estimates when added to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "105 Safinamide: 1.311; 95% CrI: 1.132 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "508 Dopamine agonist adjunct comparison (vs. placebo) effect ratio: Rasagiline: 1.076; 95% CrI: 0.860 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "361 Safinamide: 1.191; 95% CrI: 0.994 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "461 Cereda E et al. J Neurol 2017;264:1254-63. Case-control retrospective study comparing the effects of selegiline and rasagiline on levodopa treatment outcomes in patients with Parkinson disease over a 3-year follow-up. Total change in UPDRS score, mean (SD): Selegiline: 6.77 (0.91) Rasagiline: 8.06 (0.90) No MAO-B inhibitor: 7.52 (0.57) p = 0.333 Change in levodopa dose (mg/day), mean (SD): Selegiline: 136 (23) Rasagiline: 107 (22) No MAO-B inhibitor: 217 (16) p less than 0.001 Change in dysk",
+      "reference_url": null
+    },
+    {
+      "ref_id": "71",
+      "citation": "7% Rasagiline (1 mg): SMD=0.3007; 95% CI: 0.1648 to 0.4366 z-score: 4.34; p less than 0.0001; I =55.8%; SUCRA=",
+      "reference_url": null
+    },
+    {
+      "ref_id": "70",
+      "citation": "64%. Change in PDQ-39 scores from baseline: Safinamide (100 mg): SMD=0.2521; 95% CI: 0.1073 to 0.3969 z-score: 3.41; p=0.0006; I = 26.8%; SUCRA= 97.28% All other treatments had non-significant results. Change in mean daily OFF-time: Safinamide and rasagiline were efficacious when used as add-on therapy for patients with Parkinson disease. Safinamide (100 mg) ranked slightly higher than rasagiline (1 mg) for improvement in UPDRS-III scores, but differences were small. Safinamide (50 mg) had lower",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2231 to 0.8652 p=0.0174; I = 0%; SUCRA=99.34% Safinamide (100 mg): OR 0.9575; 95% CI: 0.6520 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4061 p=0.8246; I =0%; SUCRA 66.96% UPDRS, Unified Parkinson's Disease Rating Scale; CrI, credibility interval; SD, standard deviation; SMD, standardized mean difference; OR, odds ratio; SUCRA, Surface Under Cumulative Ranking curve; PDQ-39, Parkinson's Disease Questionnaire-39 2 2 2 2 Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Rasagiline Safinamide Selegiline Hydrochloride drowsiness 4 - 6% Reported 3% dyskinesia 18% 17 - 21% 6% dyspepsia 7% <2% 4 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "3 - 5% Reported 4 - 6.1% headache 14% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "1 - 18% nausea 10 - 12% 3 - 6% 11 - 20.4% orthostatic hypotension 6 - 9% 2% <21% rash 3 - 6% Reported 4% abdominal pain 2 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "2% arthralgia 7% Reported constipation 4 - 9% 4% diarrhea 5 - 7% 2 - 9% elevated hepatic enzymes 5 - 7% Reported insomnia 1 - 4% 7 - 12% rhinitis 3% 7% vomiting 4 - 7% 3% weight loss 2 - 9% Reported xerostomia 2 - 6% 4 - 8% confusion",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "1% dizziness 11 - 14.3% Sleep-related adverse reactions Rasagiline and safinamide may cause drowsiness or sudden sleep onset, including during activities of daily living and sometimes without warning. These risks may be increased in people with baseline somnolence, sleep disorders, or concomitant use of alcohol, central nervous system depressants, or drugs that increase exposure to these MAO-B medications. These symptoms may go unnoticed unless specifically asked; recipients of rasagiline or saf",
+      "reference_url": null
+    },
+    {
+      "ref_id": "26271",
+      "citation": "Parkinson study group. Effects of tocopherol and deprenyl on the progression of disability in early parkinsons's disease. N Engl J Med 1993;328:176-83 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28660",
+      "citation": "Selegiline hydrochloride capsules package insert. East Windsor, NJ: Novitium Pharma LLC; 2021 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32223",
+      "citation": "Azilect (rasagiline mesylate) tablets. Kansas City, MO: Teva Neurosciences, Inc.; 2020 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32245",
+      "citation": "Parkinson Study Group. A controlled, randomized, delayed-start study of rasagiline in early Parkinson disease. Arch Neurol 2004;61:561-6. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15096406)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15096406"
+    },
+    {
+      "ref_id": "32247",
+      "citation": "Parkinson Study Group. A randomized placebo-controlled trial of rasagiline in levodopa-treated patients with Parkinson disease and motor fluctuations: the PRESTO study. Arch Neurol 2005;62:241-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15710852)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15710852"
+    },
+    {
+      "ref_id": "32249",
+      "citation": "Parkinson Study Group. A controlled trial of rasagiline in early Parkinson disease: the TEMPO Study. Arch Neurol. 2002;59:1937-43. 32223 61825 32436 61825 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12470183)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12470183"
+    },
+    {
+      "ref_id": "32436",
+      "citation": "Zelapar (selegiline orally-disintegrating tablets) package insert. Bridgewater, NJ: Bausch Health U.S., LLC; 2021 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50489",
+      "citation": "Olanow CW, Stern MB, Sethi K. The scientific and clinical basis for the treatment of Parkinson disease (2009). Neurology. 2009;72(21 Suppl 4):S1-136 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19470958)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19470958"
+    },
+    {
+      "ref_id": "50490",
+      "citation": "Mahmood I. Clinical pharmacokinetics and pharmacodynamics of selegiline. An update. Clin Pharmacokinet. 1997;33(2):91-102. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9260033)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9260033"
+    },
+    {
+      "ref_id": "50491",
+      "citation": "Waters CH, Sethi KD, Hauser RA, Molho E, Bertoni JM. Zydis selegiline reduces off time in Parkinson's disease patients with motor fluctuations: a 3-month, randomized, placebo-controlled study. Mov Disord. 2004;19(4):426-432. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15077240)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15077240"
+    },
+    {
+      "ref_id": "50493",
+      "citation": "Reynolds GP, Elsworth JD, Blau K, Sandler M, Lees AJ, Stern GM. Deprenyl is metabolized to methamphetamine and amphetamine in man. Br J Clin Pharmacol. 1978;6(6):542-544. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/728327)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/728327"
+    },
+    {
+      "ref_id": "50494",
+      "citation": "Jacob G, Gamboa A, Diedrich A, Shibao C, Robertson D, Biaggioni I. Tyramine-induced vasodilation mediated by dopamine contamination: a paradox resolved. Hypertension. 2005;46(2):355-359. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15967868)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15967868"
+    },
+    {
+      "ref_id": "50506",
+      "citation": "Olanow CW, Rascol O, Hauser R, et al. A double-blind, delayed-start trial of rasagiline in Parkinson's disease. N Engl J Med 2009;361:1268-1278. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19776408)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19776408"
+    },
+    {
+      "ref_id": "61825",
+      "citation": "Xadago (safinamide) package insert. Rockville, MD: MDD US Operations, LLC; 2021 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "70384",
+      "citation": "Pringsheim T, Day GS, Smith DB, et al. Dopaminergic therapy for motor symptoms in early Parkinson disease practice guideline summary: a report of the AAN guideline subcommittee. Neurology. 2021;97(20):942-957. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34782410)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34782410"
+    },
+    {
+      "ref_id": "73712",
+      "citation": "Stocchi F, Bravi D, Emmi A, et al. Parkinson disease therapy: current strategies and future research priorities. Nat Rev Neurol. 2024;20(12):695-707. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39496848)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/39496848"
+    },
+    {
+      "ref_id": "73717",
+      "citation": "Naoi M, Maruyama W, Shamoto-Nagai M. Neuroprotective function of rasagiline and selegiline, inhibitors of type B monoamine oxidase, and role of monoamine oxidases in synucleinopathies. Int J Mol Sci. 2022;23(19):11059. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36232361)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36232361"
+    },
+    {
+      "ref_id": "73718",
+      "citation": "Ward, CD. Does selegiline delay progression of Parkinson's disease? A critical re-evaluation of the DATATOP study. J Neurol Neurosurg Psychiatry. 1994;57(2):217-20. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8126510)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8126510"
+    },
+    {
+      "ref_id": "73743",
+      "citation": "Khalid MB, Shahzad F, Siddiqui MR, et al. Comparative efficacy and safety of irreversible (rasagiline) and reversible (safinamide) monoamine oxidase inhibitors as add-on therapy for Parkinson’s disease. J Neurol. 2025;272(7):486. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40590994)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40590994"
+    },
+    {
+      "ref_id": "73748",
+      "citation": "Binde CD, Tvete IF, Gasemyr J, et al. A multiple treatment comparison meta-analysis of monoamine oxidase type B inhibitors for Parkinson’s disease. Br J Clin Pharmacol 2018;84:1917-27. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29847694)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29847694"
+    },
+    {
+      "ref_id": "73763",
+      "citation": "Cereda E, Cilia R, Canesi M, et al. Efficacy of rasagiline and selegiline in Parkinson's disease: a head-to- head 3-year retrospective case-control study. J Neurol. 2017;264(6):1254-1263. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28550482)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28550482"
+    }
+  ],
+  "interaction_count": 6,
+  "interaction_rules": [
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__mao_inhibitors",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "MAO inhibitors",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "MAO-B inhibitors are contraindicated for use with other MAO inhibitors (MAOIs) or drugs that possess MAOI-like activity due to the possibility of severe hypertensive crisis. A minimum of 14 days should elapse between discontinuation of an MAO-B and initiation of treatment with a medication that has MAOI properties.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "MAO inhibitors",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "monoamine oxidase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__opioids_with_serotonergic_activity",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "Opioids with Serotonergic activity",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "The use of serotonergic opioids (such as meperidine, methadone, and tramadol) or cyclobenzaprine is contraindicated in individuals receiving MAO-B inhibitors. Reactions such as sweating, hypertension, severe respiratory depression, coma, and death may occur. MAO-B inhibitors should not be used within 2 weeks before or after treatment with these medications.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Opioids with Serotonergic activity",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [
+        "meperidine",
+        "methadone",
+        "tramadol) or cyclobenzaprine is contraindicated in individuals receiving mao-b inhibitors",
+        "sweating",
+        "hypertension",
+        "coma"
+      ],
+      "partner_rxclass_keywords": [
+        "opioid"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__concomitant_use_of_dextromethorphan_and_mao_b_inhi",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "Concomitant use of dextromethorphan and MAO-B inhibitors is contraindicated. The",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "combination of MAO inhibitors and dextromethorphan has also been reported to cause brief episodes of psychosis or bizarre behavior.",
+      "management": "combination of MAO inhibitors and dextromethorphan has also been reported to cause brief episodes of psychosis or bizarre behavior.",
+      "mechanism": "Concomitant use of dextromethorphan and MAO-B inhibitors is contraindicated. The",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__antidepressants",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "Antidepressants",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Combined serotonergic activity may precipitate serotonin syndrome.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Antidepressants",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "proton pump inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__because_mao_b_inhibitors_are_selective_maois_at_us",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "Because MAO-B inhibitors are selective MAOIs at usual prescription doses, hypertensive",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "reactions are not ordinarily expected with the concomitant use of sympathomimetic medications.",
+      "management": "reactions are not ordinarily expected with the concomitant use of sympathomimetic medications.",
+      "mechanism": "Because MAO-B inhibitors are selective MAOIs at usual prescription doses, hypertensive",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "monoamine oxidase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "monoamine_oxidase_mao_b_inhibitors__however_caution_should_be_exercised_when_concomita",
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "topic": "However, caution should be exercised when concomitantly using MAO-B inhibitors with any",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "sympathomimetic medications including nasal, oral, and ophthalmic decongestants and cold remedies. There have been rare reports of severe hypertension when these medications are used together. Drugs that inhibit CYP1A2 Rasagiline is extensively metabolized by CYP1A2. Dosage adjustments are necessary in people taking CYP1A2 inhibitors.",
+      "management": "Dosage adjustments are necessary in people taking CYP1A2 inhibitors.",
+      "mechanism": "However, caution should be exercised when concomitantly using MAO-B inhibitors with any",
+      "class_rxclass_keywords": [
+        "monoamine oxidase"
+      ],
+      "class_ingredient_keywords": [
+        "maois",
+        "mao-b",
+        "updrs",
+        "rasagiline",
+        "safinamide"
+      ],
+      "partner_ingredient_keywords": [
+        "nasal",
+        "oral"
+      ],
+      "partner_rxclass_keywords": [
+        "cytochrome p450 1a2 inhibitor",
+        "cyp1a2 inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 6,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 11,
+    "safety_topics": 6,
+    "references": 40
+  }
+}

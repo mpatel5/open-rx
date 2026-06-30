@@ -96,13 +96,28 @@ def check_duplicate_therapy(medications: list[dict]) -> dict:
         else:
             reason = "same_therapeutic_class"
             class_label = shared_classes[0].replace("_", " ")
-            recommendation = (
-                f"Possible duplicate {class_label} therapy detected. "
-                "Review whether both medications in the same therapeutic "
-                "class are needed."
-            )
+            drug1 = med_a.get("raw_name") or med_a.get("generic_name") or "Medication A"
+            drug2 = med_b.get("raw_name") or med_b.get("generic_name") or "Medication B"
+            if shared_classes[0] == "statin":
+                recommendation = (
+                    "Duplicate HMG-CoA reductase inhibitor therapy detected. "
+                    f"Concurrent {drug1} and {drug2} is rarely indicated. "
+                    "Verify whether one medication should be discontinued and continue "
+                    "a single evidence-based statin at an appropriate intensity."
+                )
+                clinical_effect = (
+                    "Two statins increase myopathy and rhabdomyolysis risk without "
+                    "proven additive LDL benefit."
+                )
+            else:
+                recommendation = (
+                    f"Possible duplicate {class_label} therapy detected. "
+                    "Review whether both medications in the same therapeutic "
+                    "class are needed."
+                )
+                clinical_effect = None
 
-        duplicates.append({
+        entry = {
             "drug1": med_a.get("raw_name"),
             "drug2": med_b.get("raw_name"),
             "generic1": med_a.get("generic_name"),
@@ -114,7 +129,12 @@ def check_duplicate_therapy(medications: list[dict]) -> dict:
             "reason": reason,
             "severity": "high",
             "recommendation": recommendation,
-        })
+        }
+        if shared_classes and shared_classes[0] == "statin":
+            entry["clinical_effect"] = clinical_effect
+            entry["pair_label"] = f"{entry['drug1']} + {entry['drug2']}"
+            entry["finding_type"] = "duplicate_therapy"
+        duplicates.append(entry)
 
     return {
         "duplicate_therapy_count": len(duplicates),

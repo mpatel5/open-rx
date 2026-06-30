@@ -1,0 +1,1199 @@
+{
+  "manifest_version": 2,
+  "documentation": "Full ingest of ClinicalKey Drug Class Overview PDFs (all major sections).",
+  "pdf_source_dir": "~/Desktop/Drug Class Overviews",
+  "ingested_at": "2026-06-30",
+  "class_count": 78,
+  "totals": {
+    "interaction_rules": 424,
+    "off_label_entries": 277,
+    "dosing_adjustment_flags": 142,
+    "adverse_reaction_topics": 895,
+    "safety_topics": 517,
+    "references": 4998
+  },
+  "classes": [
+    {
+      "class_id": "aldosterone_receptor_antagonists",
+      "display_name": "Aldosterone Receptor Antagonists",
+      "source_pdf": "Aldosterone Receptor Antagonists - ClinicalKey.pdf",
+      "class_file": "classes/aldosterone_receptor_antagonists.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 4,
+        "references": 48
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "alpha_blockers",
+      "display_name": "Alpha Blockers",
+      "source_pdf": "Alpha Blockers - ClinicalKey.pdf",
+      "class_file": "classes/alpha_blockers.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 2,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 8,
+        "references": 99
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "alpha_glucosidase_inhibitors",
+      "display_name": "Alpha-Glucosidase Inhibitors",
+      "source_pdf": "Alpha-Glucosidase Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/alpha_glucosidase_inhibitors.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 3,
+        "safety_topics": 2,
+        "references": 16
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "amphetamine_stimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "display_name": "Amphetamine Stimulants for Attention Deficit Hyperactivity Disorder (ADHD)",
+      "source_pdf": "Amphetamine Stimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+      "class_file": "classes/amphetamine_stimulants_for_attention_deficit_hyperactivity_disorder_adhd.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 1,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 11,
+        "safety_topics": 7,
+        "references": 45
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "angiotensin_receptor_blockers_arbs",
+      "display_name": "Angiotensin Receptor Blockers (ARBs)",
+      "source_pdf": "Angiotensin Receptor Blockers (ARBs) - ClinicalKey.pdf",
+      "class_file": "classes/angiotensin_receptor_blockers_arbs.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 7,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 6,
+        "references": 107
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "angiotensin_converting_enzyme_ace_inhibitors",
+      "display_name": "Angiotensin-Converting Enzyme (ACE) Inhibitors",
+      "source_pdf": "Angiotensin-Converting Enzyme (ACE) Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/angiotensin_converting_enzyme_ace_inhibitors.json",
+      "counts": {
+        "interaction_rules": 7,
+        "off_label_entries": 9,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 11,
+        "safety_topics": 9,
+        "references": 119
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "aromatase_inhibitors",
+      "display_name": "Aromatase Inhibitors",
+      "source_pdf": "Aromatase Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/aromatase_inhibitors.json",
+      "counts": {
+        "interaction_rules": 0,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 7,
+        "safety_topics": 6,
+        "references": 118
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "atypical_antipsychotics",
+      "display_name": "Atypical Antipsychotics",
+      "source_pdf": "Atypical Antipsychotics - ClinicalKey.pdf",
+      "class_file": "classes/atypical_antipsychotics.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 8,
+        "references": 85
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "azole_antifungals_systemic",
+      "display_name": "Azole Antifungals (systemic)",
+      "source_pdf": "Azole Antifungals (systemic) - ClinicalKey.pdf",
+      "class_file": "classes/azole_antifungals_systemic.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 14,
+        "safety_topics": 7,
+        "references": 38
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "benzodiazepines",
+      "display_name": "Benzodiazepines",
+      "source_pdf": "Benzodiazepines - ClinicalKey.pdf",
+      "class_file": "classes/benzodiazepines.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 18,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 9,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "beta_blockers_systemic",
+      "display_name": "Beta-Blockers (systemic)",
+      "source_pdf": "Beta-Blockers (systemic) - ClinicalKey.pdf",
+      "class_file": "classes/beta_blockers_systemic.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 14,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 6,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "bisphosphonates",
+      "display_name": "Bisphosphonates",
+      "source_pdf": "Bisphosphonates - ClinicalKey.pdf",
+      "class_file": "classes/bisphosphonates.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 14,
+        "safety_topics": 4,
+        "references": 87
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "calcitonin_gene_related_peptide_antagonists",
+      "display_name": "Calcitonin Gene-Related Peptide Antagonists",
+      "source_pdf": "Calcitonin Gene-Related Peptide Antagonists - ClinicalKey.pdf",
+      "class_file": "classes/calcitonin_gene_related_peptide_antagonists.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 3,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 4,
+        "references": 26
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "calcium_channel_blockers",
+      "display_name": "Calcium Channel Blockers",
+      "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+      "class_file": "classes/calcium_channel_blockers.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 10,
+        "references": 74
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "carbapenems",
+      "display_name": "Carbapenems",
+      "source_pdf": "Carbapenems - ClinicalKey.pdf",
+      "class_file": "classes/carbapenems.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 5,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 11,
+        "safety_topics": 3,
+        "references": 100
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "catechol_o_methyltransferase_comt_inhibitors",
+      "display_name": "Catechol-O-methyltransferase (COMT) inhibitors",
+      "source_pdf": "Catechol-O-methyltransferase (COMT) inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/catechol_o_methyltransferase_comt_inhibitors.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 9,
+        "references": 34
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "cephalosporins_1st_generation",
+      "display_name": "Cephalosporins - 1st Generation",
+      "source_pdf": "Cephalosporins - 1st Generation - ClinicalKey.pdf",
+      "class_file": "classes/cephalosporins_1st_generation.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 1,
+        "references": 41
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "cephalosporins_2nd_generation",
+      "display_name": "Cephalosporins - 2nd Generation",
+      "source_pdf": "Cephalosporins - 2nd Generation - ClinicalKey.pdf",
+      "class_file": "classes/cephalosporins_2nd_generation.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 2,
+        "references": 79
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "cephalosporins_3rd_generation_and_higher",
+      "display_name": "Cephalosporins - 3rd Generation and Higher",
+      "source_pdf": "Cephalosporins - 3rd Generation and Higher - ClinicalKey.pdf",
+      "class_file": "classes/cephalosporins_3rd_generation_and_higher.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 3,
+        "references": 95
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "cholinesterase_inhibitors",
+      "display_name": "Cholinesterase Inhibitors",
+      "source_pdf": "Cholinesterase Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/cholinesterase_inhibitors.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 4,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 4,
+        "safety_topics": 4,
+        "references": 53
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "colony_stimulating_factors_csfs",
+      "display_name": "Colony-Stimulating Factors (CSFs)",
+      "source_pdf": "Colony-Stimulating Factors (CSFs) - ClinicalKey.pdf",
+      "class_file": "classes/colony_stimulating_factors_csfs.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 5,
+        "references": 29
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "corticosteroids_inhaled_respiratory",
+      "display_name": "Corticosteroids, Inhaled (Respiratory)",
+      "source_pdf": "Corticosteroids, Inhaled (Respiratory) - ClinicalKey.pdf",
+      "class_file": "classes/corticosteroids_inhaled_respiratory.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 16,
+        "safety_topics": 3,
+        "references": 33
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "corticosteroids_nasal",
+      "display_name": "Corticosteroids, Nasal",
+      "source_pdf": "Corticosteroids, Nasal - ClinicalKey.pdf",
+      "class_file": "classes/corticosteroids_nasal.json",
+      "counts": {
+        "interaction_rules": 0,
+        "off_label_entries": 4,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 9,
+        "references": 31
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "corticosteroids_systemic",
+      "display_name": "Corticosteroids, Systemic",
+      "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+      "class_file": "classes/corticosteroids_systemic.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 7,
+        "safety_topics": 16,
+        "references": 57
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "corticosteroids_topical",
+      "display_name": "Corticosteroids, Topical",
+      "source_pdf": "Corticosteroids, Topical - ClinicalKey.pdf",
+      "class_file": "classes/corticosteroids_topical.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 6,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 10,
+        "references": 96
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "dipeptidyl_peptidase_4_dpp_4_inhibitors",
+      "display_name": "Dipeptidyl Peptidase-4 (DPP-4) Inhibitors",
+      "source_pdf": "Dipeptidyl Peptidase-4 (DPP-4) Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/dipeptidyl_peptidase_4_dpp_4_inhibitors.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 22,
+        "safety_topics": 4,
+        "references": 68
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "dopamine_agonists",
+      "display_name": "Dopamine Agonists",
+      "source_pdf": "Dopamine Agonists - ClinicalKey.pdf",
+      "class_file": "classes/dopamine_agonists.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 2,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 9,
+        "references": 72
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "echinocandins",
+      "display_name": "Echinocandins",
+      "source_pdf": "Echinocandins - ClinicalKey.pdf",
+      "class_file": "classes/echinocandins.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 4,
+        "references": 33
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "endothelin_receptor_antagonists",
+      "display_name": "Endothelin Receptor Antagonists",
+      "source_pdf": "Endothelin Receptor Antagonists - ClinicalKey.pdf",
+      "class_file": "classes/endothelin_receptor_antagonists.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 7,
+        "safety_topics": 4,
+        "references": 32
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "erythropoiesis_stimulating_agents",
+      "display_name": "Erythropoiesis-Stimulating Agents",
+      "source_pdf": "Erythropoiesis-Stimulating Agents - ClinicalKey.pdf",
+      "class_file": "classes/erythropoiesis_stimulating_agents.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 7,
+        "references": 47
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "fibric_acid_derivatives",
+      "display_name": "Fibric Acid Derivatives",
+      "source_pdf": "Fibric Acid Derivatives - ClinicalKey.pdf",
+      "class_file": "classes/fibric_acid_derivatives.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 14,
+        "safety_topics": 5,
+        "references": 52
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "glucagon_like_peptide_1_glp_1_receptor_agonists_and_dual_agonists",
+      "display_name": "Glucagon-like Peptide-1 (GLP-1) Receptor Agonists and Dual Agonists",
+      "source_pdf": "Glucagon-like Peptide-1 (GLP-1) Receptor Agonists and Dual Agonists - ClinicalKey.pdf",
+      "class_file": "classes/glucagon_like_peptide_1_glp_1_receptor_agonists_and_dual_agonists.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 59,
+        "safety_topics": 9,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "glycopeptides",
+      "display_name": "Glycopeptides",
+      "source_pdf": "Glycopeptides - ClinicalKey.pdf",
+      "class_file": "classes/glycopeptides.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 5,
+        "references": 47
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "glycoprotein_iib_iiia_inhibitors",
+      "display_name": "Glycoprotein IIb_IIIa Inhibitors",
+      "source_pdf": "Glycoprotein IIb_IIIa Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/glycoprotein_iib_iiia_inhibitors.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 4,
+        "references": 50
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "h2_blockers",
+      "display_name": "H2-Blockers",
+      "source_pdf": "H2-Blockers - ClinicalKey.pdf",
+      "class_file": "classes/h2_blockers.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 13,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 11,
+        "safety_topics": 5,
+        "references": 98
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "hiv_1_entry_inhibitors",
+      "display_name": "HIV-1 Entry Inhibitors",
+      "source_pdf": "HIV-1 Entry Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/hiv_1_entry_inhibitors.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 7,
+        "references": 35
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "hmg_coa_reductase_inhibitors_statins",
+      "display_name": "HMG-CoA Reductase Inhibitors (Statins)",
+      "source_pdf": "HMG-CoA Reductase Inhibitors (Statins) - ClinicalKey.pdf",
+      "class_file": "classes/hmg_coa_reductase_inhibitors_statins.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 4,
+        "references": 100
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "hormone_replacement_therapy",
+      "display_name": "Hormone Replacement Therapy",
+      "source_pdf": "Hormone Replacement Therapy - ClinicalKey.pdf",
+      "class_file": "classes/hormone_replacement_therapy.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 10,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 29,
+        "safety_topics": 14,
+        "references": 104
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "inotropes",
+      "display_name": "Inotropes",
+      "source_pdf": "Inotropes - ClinicalKey.pdf",
+      "class_file": "classes/inotropes.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 3,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 5,
+        "references": 33
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "insulins",
+      "display_name": "Insulins",
+      "source_pdf": "Insulins - ClinicalKey.pdf",
+      "class_file": "classes/insulins.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 7,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 3,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "integrase_strand_transfer_inhibitors_instis",
+      "display_name": "Integrase Strand Transfer Inhibitors (INSTIs)",
+      "source_pdf": "Integrase Strand Transfer Inhibitors (INSTIs) - ClinicalKey.pdf",
+      "class_file": "classes/integrase_strand_transfer_inhibitors_instis.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 3,
+        "references": 36
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "low_molecular_weight_heparins_lmwhs",
+      "display_name": "Low Molecular Weight Heparins (LMWHs)",
+      "source_pdf": "Low Molecular Weight Heparins (LMWHs) - ClinicalKey.pdf",
+      "class_file": "classes/low_molecular_weight_heparins_lmwhs.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 7,
+        "safety_topics": 6,
+        "references": 23
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "macrolides",
+      "display_name": "Macrolides",
+      "source_pdf": "Macrolides - ClinicalKey.pdf",
+      "class_file": "classes/macrolides.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 8,
+        "references": 67
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "methylphenidate_class_stimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "display_name": "Methylphenidate-Class Stimulants for Attention Deficit_Hyperactivity Disorder (ADHD)",
+      "source_pdf": "Methylphenidate-Class Stimulants for Attention Deficit_Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+      "class_file": "classes/methylphenidate_class_stimulants_for_attention_deficit_hyperactivity_disorder_adhd.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 5,
+        "references": 30
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "monoamine_oxidase_mao_b_inhibitors",
+      "display_name": "Monoamine Oxidase (MAO)-B Inhibitors",
+      "source_pdf": "Monoamine Oxidase (MAO)-B Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/monoamine_oxidase_mao_b_inhibitors.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 11,
+        "safety_topics": 6,
+        "references": 40
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "neuromuscular_blocking_agents",
+      "display_name": "Neuromuscular Blocking Agents",
+      "source_pdf": "Neuromuscular Blocking Agents - ClinicalKey.pdf",
+      "class_file": "classes/neuromuscular_blocking_agents.json",
+      "counts": {
+        "interaction_rules": 7,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 18,
+        "safety_topics": 15,
+        "references": 60
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "non_nucleoside_reverse_transcriptase_inhibitors_nnrtis",
+      "display_name": "Non-Nucleoside Reverse Transcriptase Inhibitors (NNRTIs)",
+      "source_pdf": "Non-Nucleoside Reverse Transcriptase Inhibitors (NNRTIs) - ClinicalKey.pdf",
+      "class_file": "classes/non_nucleoside_reverse_transcriptase_inhibitors_nnrtis.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 9,
+        "safety_topics": 3,
+        "references": 25
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
+      "display_name": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders",
+      "source_pdf": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders - ClinicalKey.pdf",
+      "class_file": "classes/nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders.json",
+      "counts": {
+        "interaction_rules": 14,
+        "off_label_entries": 6,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 14,
+        "references": 73
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "nonsteroidal_antiinflammatory_drugs_nsaids",
+      "display_name": "Nonsteroidal Antiinflammatory Drugs (NSAIDs)",
+      "source_pdf": "Nonsteroidal Antiinflammatory Drugs (NSAIDs) - ClinicalKey.pdf",
+      "class_file": "classes/nonsteroidal_antiinflammatory_drugs_nsaids.json",
+      "counts": {
+        "interaction_rules": 10,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 17,
+        "safety_topics": 18,
+        "references": 71
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd",
+      "display_name": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD)",
+      "source_pdf": "Nonstimulants for Attention Deficit Hyperactivity Disorder (ADHD) - ClinicalKey.pdf",
+      "class_file": "classes/nonstimulants_for_attention_deficit_hyperactivity_disorder_adhd.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 8,
+        "references": 31
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv",
+      "display_name": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV)",
+      "source_pdf": "Nucleoside Reverse Transcriptase Inhibitors (NRTIs) (HIV) - ClinicalKey.pdf",
+      "class_file": "classes/nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 4,
+        "references": 19
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "opioid_agonists",
+      "display_name": "Opioid Agonists",
+      "source_pdf": "Opioid Agonists - ClinicalKey.pdf",
+      "class_file": "classes/opioid_agonists.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 5,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 14,
+        "safety_topics": 23,
+        "references": 76
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "oral_anticoagulants",
+      "display_name": "Oral Anticoagulants",
+      "source_pdf": "Oral Anticoagulants - ClinicalKey.pdf",
+      "class_file": "classes/oral_anticoagulants.json",
+      "counts": {
+        "interaction_rules": 87,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 12,
+        "references": 84
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "oral_contraceptives_combinations",
+      "display_name": "Oral Contraceptives, Combinations",
+      "source_pdf": "Oral Contraceptives, Combinations - ClinicalKey.pdf",
+      "class_file": "classes/oral_contraceptives_combinations.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 9,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 25,
+        "safety_topics": 14,
+        "references": 95
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "oral_nucleoside_analogs_for_herpes_simplex_virus",
+      "display_name": "Oral Nucleoside Analogs for Herpes Simplex Virus",
+      "source_pdf": "Oral Nucleoside Analogs for Herpes Simplex Virus - ClinicalKey.pdf",
+      "class_file": "classes/oral_nucleoside_analogs_for_herpes_simplex_virus.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 3,
+        "references": 46
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "penicillins",
+      "display_name": "Penicillins",
+      "source_pdf": "Penicillins - ClinicalKey.pdf",
+      "class_file": "classes/penicillins.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 2,
+        "references": 64
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "phosphate_absorption_inhibitors",
+      "display_name": "Phosphate Absorption Inhibitors",
+      "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/phosphate_absorption_inhibitors.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 1,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 4,
+        "references": 63
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "protease_inhibitors_hiv",
+      "display_name": "Protease Inhibitors (HIV)",
+      "source_pdf": "Protease Inhibitors (HIV) - ClinicalKey.pdf",
+      "class_file": "classes/protease_inhibitors_hiv.json",
+      "counts": {
+        "interaction_rules": 31,
+        "off_label_entries": 1,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 20,
+        "safety_topics": 8,
+        "references": 67
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "proton_pump_inhibitors_ppis",
+      "display_name": "Proton Pump Inhibitors (PPIs)",
+      "source_pdf": "Proton Pump Inhibitors (PPIs) - ClinicalKey.pdf",
+      "class_file": "classes/proton_pump_inhibitors_ppis.json",
+      "counts": {
+        "interaction_rules": 6,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 19,
+        "safety_topics": 0,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "quinolones_systemic",
+      "display_name": "Quinolones (systemic)",
+      "source_pdf": "Quinolones (systemic) - ClinicalKey.pdf",
+      "class_file": "classes/quinolones_systemic.json",
+      "counts": {
+        "interaction_rules": 7,
+        "off_label_entries": 8,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 8,
+        "references": 86
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "sedatives_for_icu_sedation",
+      "display_name": "Sedatives for ICU Sedation",
+      "source_pdf": "Sedatives for ICU Sedation - ClinicalKey.pdf",
+      "class_file": "classes/sedatives_for_icu_sedation.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 12,
+        "safety_topics": 13,
+        "references": 34
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "selective_antimuscarinics_for_overactive_bladder_and_urinary_incontinence",
+      "display_name": "Selective Antimuscarinics for Overactive Bladder and Urinary Incontinence",
+      "source_pdf": "Selective Antimuscarinics for Overactive Bladder and Urinary Incontinence - ClinicalKey.pdf",
+      "class_file": "classes/selective_antimuscarinics_for_overactive_bladder_and_urinary_incontinence.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 3,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 13,
+        "safety_topics": 5,
+        "references": 82
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "selective_serotonin_agonists_triptans",
+      "display_name": "Selective Serotonin Agonists (Triptans)",
+      "source_pdf": "Selective Serotonin Agonists (Triptans) - ClinicalKey.pdf",
+      "class_file": "classes/selective_serotonin_agonists_triptans.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 2,
+        "dosing_adjustment_flags": 0,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 5,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "selective_serotonin_reuptake_inhibitors_ssris",
+      "display_name": "Selective Serotonin Reuptake Inhibitors (SSRIs)",
+      "source_pdf": "Selective Serotonin Reuptake Inhibitors (SSRIs) - ClinicalKey.pdf",
+      "class_file": "classes/selective_serotonin_reuptake_inhibitors_ssris.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 9,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 15,
+        "safety_topics": 6,
+        "references": 56
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "serotonin_modulator_antidepressants",
+      "display_name": "Serotonin Modulator Antidepressants",
+      "source_pdf": "Serotonin Modulator Antidepressants - ClinicalKey.pdf",
+      "class_file": "classes/serotonin_modulator_antidepressants.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 6,
+        "references": 18
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "serotonin_norepinephrine_reuptake_inhibitors_snris",
+      "display_name": "Serotonin Norepinephrine Reuptake Inhibitors (SNRIs)",
+      "source_pdf": "Serotonin Norepinephrine Reuptake Inhibitors (SNRIs) - ClinicalKey.pdf",
+      "class_file": "classes/serotonin_norepinephrine_reuptake_inhibitors_snris.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 12,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 16,
+        "safety_topics": 7,
+        "references": 64
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "serotonin_receptor_antagonists",
+      "display_name": "Serotonin Receptor Antagonists",
+      "source_pdf": "Serotonin Receptor Antagonists - ClinicalKey.pdf",
+      "class_file": "classes/serotonin_receptor_antagonists.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 11,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 4,
+        "safety_topics": 6,
+        "references": 56
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "sodium_glucose_cotransporter_2_sglt2_inhibitors",
+      "display_name": "Sodium-Glucose Cotransporter-2 (SGLT2) Inhibitors",
+      "source_pdf": "Sodium-Glucose Cotransporter-2 (SGLT2) Inhibitors - ClinicalKey.pdf",
+      "class_file": "classes/sodium_glucose_cotransporter_2_sglt2_inhibitors.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 6,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 42,
+        "safety_topics": 8,
+        "references": 120
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "sulfonylureas",
+      "display_name": "Sulfonylureas",
+      "source_pdf": "Sulfonylureas - ClinicalKey.pdf",
+      "class_file": "classes/sulfonylureas.json",
+      "counts": {
+        "interaction_rules": 5,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 6,
+        "references": 88
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "surfactants",
+      "display_name": "Surfactants",
+      "source_pdf": "Surfactants - ClinicalKey.pdf",
+      "class_file": "classes/surfactants.json",
+      "counts": {
+        "interaction_rules": 1,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 2,
+        "references": 45
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "tetracyclines_and_tetracycline_analogs_systemic",
+      "display_name": "Tetracyclines and Tetracycline Analogs (Systemic)",
+      "source_pdf": "Tetracyclines and Tetracycline Analogs (Systemic) - ClinicalKey.pdf",
+      "class_file": "classes/tetracyclines_and_tetracycline_analogs_systemic.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 8,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 7,
+        "safety_topics": 4,
+        "references": 63
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "thiazolidinediones",
+      "display_name": "Thiazolidinediones",
+      "source_pdf": "Thiazolidinediones - ClinicalKey.pdf",
+      "class_file": "classes/thiazolidinediones.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 2,
+        "references": 56
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "thrombolytics",
+      "display_name": "Thrombolytics",
+      "source_pdf": "Thrombolytics - ClinicalKey.pdf",
+      "class_file": "classes/thrombolytics.json",
+      "counts": {
+        "interaction_rules": 3,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 5,
+        "safety_topics": 4,
+        "references": 46
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "topical_head_lice_products",
+      "display_name": "Topical Head Lice Products",
+      "source_pdf": "Topical Head Lice Products - ClinicalKey.pdf",
+      "class_file": "classes/topical_head_lice_products.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 6,
+        "safety_topics": 7,
+        "references": 43
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "tricyclic_antidepressants_tcas",
+      "display_name": "Tricyclic Antidepressants (TCAs)",
+      "source_pdf": "Tricyclic Antidepressants (TCAs) - ClinicalKey.pdf",
+      "class_file": "classes/tricyclic_antidepressants_tcas.json",
+      "counts": {
+        "interaction_rules": 4,
+        "off_label_entries": 14,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 15,
+        "safety_topics": 5,
+        "references": 26
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "vasodilators",
+      "display_name": "Vasodilators",
+      "source_pdf": "Vasodilators - ClinicalKey.pdf",
+      "class_file": "classes/vasodilators.json",
+      "counts": {
+        "interaction_rules": 2,
+        "off_label_entries": 3,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 10,
+        "safety_topics": 15,
+        "references": 61
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "vasopressors",
+      "display_name": "Vasopressors",
+      "source_pdf": "Vasopressors - ClinicalKey.pdf",
+      "class_file": "classes/vasopressors.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 5,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 4,
+        "safety_topics": 3,
+        "references": 42
+      },
+      "status": "ingested"
+    },
+    {
+      "class_id": "vitamin_d_analogs_systemic",
+      "display_name": "Vitamin D Analogs (Systemic)",
+      "source_pdf": "Vitamin D Analogs (Systemic) - ClinicalKey.pdf",
+      "class_file": "classes/vitamin_d_analogs_systemic.json",
+      "counts": {
+        "interaction_rules": 8,
+        "off_label_entries": 0,
+        "dosing_adjustment_flags": 2,
+        "adverse_reaction_topics": 8,
+        "safety_topics": 5,
+        "references": 41
+      },
+      "status": "ingested"
+    }
+  ],
+  "errors": [],
+  "paraphrased_at": "2026-06-30",
+  "paraphrase_mode": "heuristic",
+  "rules_built_at": "2026-06-30",
+  "rule_catalog_counts": {
+    "contraindications": 122,
+    "class_overview_generated_contraindications": 118,
+    "dosing_adjustment_rules": 142,
+    "deprescribing_rules": 22,
+    "interaction_pairs": 226
+  },
+  "paraphrase_scope": "safety_topics_only"
+}

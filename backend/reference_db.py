@@ -573,6 +573,48 @@ def load_contraindication_critical_catalog() -> dict:
     return _load_static_catalog("contraindications/critical_contraindication_rules.json")
 
 
+def load_curated_drug_interactions_catalog() -> dict:
+    """Pharmacist-curated DDI pairs (Lexicomp/UpToDate-validated); supplements openFDA label scan."""
+    return _load_static_catalog("interactions/curated_drug_interactions.json")
+
+
+def load_class_overview_interactions_catalog() -> dict:
+    """Interaction rules from ClinicalKey class overview ingest.
+
+    Runtime matching prefers ``load_class_overview_interaction_pairs()`` which reads
+    per-class JSON in ``class_overviews/classes/`` with boilerplate filtering.
+    This consolidated file is kept for tooling/export compatibility.
+    """
+    path = DATA_DIR / "class_overviews" / "class_overview_interactions.json"
+    if not path.exists():
+        return {"pairs": [], "evidence_defaults": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_class_overview_therapeutic_catalog() -> dict:
+    """Therapeutic use and off-label entries from class overview ingest."""
+    path = DATA_DIR / "class_overviews" / "class_overview_therapeutic_use.json"
+    if not path.exists():
+        return {"entries": [], "evidence_defaults": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_class_overview_safety_catalog() -> dict:
+    """Safety issue topics from class overview ingest."""
+    path = DATA_DIR / "class_overviews" / "class_overview_safety.json"
+    if not path.exists():
+        return {"entries": [], "evidence_defaults": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_class_overview_dosing_rules_catalog() -> dict:
+    """Dosing adjustment rules derived from class overview therapeutic tables."""
+    path = DATA_DIR / "class_overviews" / "class_overview_dosing_rules.json"
+    if not path.exists():
+        return {"rules": [], "evidence_defaults": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_lactation_rules_catalog() -> dict:
     """Curated lactation safety rules when breastfeeding is documented."""
     return _load_static_catalog("contraindications/lactation_rules.json")

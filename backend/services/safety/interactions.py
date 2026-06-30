@@ -21,6 +21,10 @@ from collections import defaultdict
 
 from backend.pipeline.cache import get_openfda_label_sections
 from backend.services.findings.emitter import emit_interaction_finding
+from backend.services.safety.curated_interactions import (
+    apply_curated_overlay,
+    find_curated_only_pairs,
+)
 from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import truncate_excerpt
 
@@ -165,6 +169,14 @@ def _classes_text(med_info: dict) -> str:
 
 
 def _drug_class_label(ingredient: str, med_info: dict) -> str:
+    display = (med_info.get("raw_name") or med_info.get("generic_name") or "").strip()
+    if display:
+        display = re.sub(r"\s+\d+(\.\d+)?\s*(mg|mcg|g|ml|units?).*$", "", display, flags=re.I).strip()
+        if display and display != display.lower():
+            return display
+        if display:
+            return display.title()
+
     classes = _classes_text(med_info)
     ingredient_l = ingredient.lower()
 
@@ -904,23 +916,93 @@ def check_interactions(medications: list[dict]) -> dict:
             pair_matches,
             clinical["clinical_significance"],
         )
+        curated = apply_curated_overlay(
+            severity=severity,
+            risk=risk,
+            clinical_significance=clinical["clinical_significance"],
+            recommendation_steps=recommendation_steps,
+            evidence_summary=evidence_summary.get("evidence", ""),
+            reference_url=_dailymed_reference_url(ingredient_a),
+            source="openFDA drug label API",
+            ingredient_a=ingredient_a,
+            ingredient_b=ingredient_b,
+            med_a=med_a,
+            med_b=med_b,
+        )
+        final_summary = (
+            curated["evidence_summary"]
+            if curated.get("evidence_summary")
+            else evidence_summary
+        )
         interactions.append(emit_interaction_finding({
             "drug1": med_a["raw_name"],
             "drug1_aliases": med_a["aliases"],
             "drug2": med_b["raw_name"],
             "drug2_aliases": med_b["aliases"],
             "ingredients": [ingredient_a, ingredient_b],
-            "severity": severity,
+            "severity": curated["severity"],
             "pair_label": clinical["pair_label"],
-            "clinical_significance": clinical["clinical_significance"],
-            "summary": clinical["clinical_significance"],
-            "risk": risk,
-            "evidence_summary": evidence_summary,
-            "reference_url": _dailymed_reference_url(ingredient_a),
-            "source": "openFDA drug label API",
-            "recommendation_steps": recommendation_steps,
-            "recommendation": "\n".join(recommendation_steps),
+            "clinical_significance": curated["clinical_significance"],
+            "summary": curated["clinical_significance"],
+            "risk": curated["risk"],
+            "evidence_summary": final_summary,
+            "reference_url": curated["reference_url"],
+            "source": curated["source"],
+            "recommendation_steps": curated["recommendation_steps"],
+            "recommendation": "\n".join(curated["recommendation_steps"]),
+            "curated_pair_id": curated.get("curated_pair_id"),
         }, pair_matches=pair_matches))
+
+    for ingredient_a, ingredient_b, _entry in find_curated_only_pairs(ingredient_to_med):
+        pair_key = tuple(sorted([ingredient_a, ingredient_b]))
+        if pair_key in pair_evidence:
+            continue
+
+        med_a = ingredient_to_med[ingredient_a]
+        med_b = ingredient_to_med[ingredient_b]
+        if med_a["raw_name"] == med_b["raw_name"]:
+            continue
+
+        med_pair = tuple(sorted([med_a["raw_name"], med_b["raw_name"]]))
+        if med_pair in seen_med_pairs:
+            continue
+        seen_med_pairs.add(med_pair)
+
+        evidence: list[dict] = []
+        clinical = _build_clinical_significance(
+            ingredient_a, ingredient_b, med_a, med_b, evidence,
+        )
+        curated = apply_curated_overlay(
+            severity="needs_review",
+            risk="Curated interaction pair",
+            clinical_significance=clinical["clinical_significance"],
+            recommendation_steps=["Review this interaction pair."],
+            evidence_summary="",
+            reference_url=_dailymed_reference_url(ingredient_a),
+            source="Curated interaction catalog",
+            ingredient_a=ingredient_a,
+            ingredient_b=ingredient_b,
+            med_a=med_a,
+            med_b=med_b,
+        )
+        interactions.append(emit_interaction_finding({
+            "drug1": med_a["raw_name"],
+            "drug1_aliases": med_a["aliases"],
+            "drug2": med_b["raw_name"],
+            "drug2_aliases": med_b["aliases"],
+            "ingredients": [ingredient_a, ingredient_b],
+            "severity": curated["severity"],
+            "pair_label": clinical["pair_label"],
+            "clinical_significance": curated["clinical_significance"],
+            "summary": curated["clinical_significance"],
+            "risk": curated["risk"],
+            "evidence_summary": curated["evidence_summary"],
+            "reference_url": curated["reference_url"],
+            "source": curated["source"],
+            "recommendation_steps": curated["recommendation_steps"],
+            "recommendation": "\n".join(curated["recommendation_steps"]),
+            "curated_pair_id": curated.get("curated_pair_id"),
+        }, pair_matches=[]))
 
     return {
         "interaction_count": len(interactions),

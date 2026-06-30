@@ -25,6 +25,10 @@ from backend.services.safety.contraindications import check_contraindications
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.safety.class_overview_findings import (
+    build_class_overview_report,
+    class_overview_finding_count,
+)
 from backend.services.safety.geriatric_safety import build_geriatric_safety_report
 from backend.services.safety.duplicate_therapy import check_duplicate_therapy
 from backend.services.safety.interactions import check_interactions
@@ -63,6 +67,29 @@ from backend.services.reports.safety_issues import (
     build_safety_issue_report,
 )
 from backend.services.reports.executive_summary import build_executive_summary
+from backend.services.reports.medication_plan import build_medication_optimization_plan
+from backend.services.reports.cost_optimization import build_cost_optimization_report
+from backend.services.reports.deprescribing_detail import build_deprescribing_detail_report
+from backend.services.reports.expected_clinical_outcomes import build_expected_clinical_outcomes
+from backend.services.reports.action_dashboard import build_action_dashboard
+from backend.services.reports.clinical_payload import build_clinical_payload
+from backend.services.reports.recommendation_engine import build_recommendation_registry
+from backend.services.reports.registry_enrichment import (
+    enrich_medication_sections,
+    enrich_recommendation_registry,
+)
+from backend.services.reports.shared_decision_making import build_shared_decision_making_report
+from backend.services.reports.monitoring_care_plan import build_monitoring_care_plan
+from backend.services.reports.patient_report import build_patient_report
+from backend.services.reports.preventive_care import build_preventive_care_report
+from backend.services.optimization.optimized_regimen import build_recommended_regimen
+from backend.services.optimization.score_simulator import (
+    build_optimization_projection,
+    build_score_simulations,
+)
+from backend.services.reports.optimization_impact_dashboard import build_optimization_impact_dashboard
+from backend.services.reports.optimization_pathways import build_optimization_pathways_preview
+from backend.services.reports.validation_benchmark import build_validation_benchmark_spec
 from backend.services.reports.hepatic_dosing import hepatic_dose_count
 from backend.services.reports.reproductive_safety import (
     lactation_safety_count,
@@ -220,6 +247,8 @@ def build_clinical_report(
     normalized_result: dict,
     patient: dict | None = None,
     cost_report: dict | None = None,
+    prior_recommendation_registry: dict | None = None,
+    visit_date: str | None = None,
 ):
     patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
@@ -286,9 +315,18 @@ def build_clinical_report(
         dose_adjustment_report=dose_adjustment_report,
         risk_calculators=risk_calculators,
     )
+    class_overview_report = build_class_overview_report(
+        medications,
+        patient_for_calculators,
+    )
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
-    pill_burden_report = score_pill_burden(medications, combination_report)
+    pill_burden_report = score_pill_burden(
+        medications,
+        combination_report,
+        duplicate_therapy_report=duplicate_therapy_report,
+        deprescribing_report=deprescribing_report,
+    )
 
     clinical_bundle = {
         "interaction_report": interaction_report,
@@ -299,6 +337,7 @@ def build_clinical_report(
         "pregnancy_dose_report": pregnancy_dose_report,
         "deprescribing_report": deprescribing_report,
         "geriatric_safety_report": geriatric_safety_report,
+        "class_overview_report": class_overview_report,
         "combination_report": combination_report,
         "dose_adjustment_report": dose_adjustment_report,
     }
@@ -323,6 +362,7 @@ def build_clinical_report(
         pregnancy_report=pregnancy_dose_report,
         deprescribing_report=deprescribing_report,
         geriatric_safety_report=geriatric_safety_report,
+        class_overview_report=class_overview_report,
         guideline_report=guideline_raw,
     )
     ranked_findings = rank_findings(pipeline_findings)
@@ -350,6 +390,116 @@ def build_clinical_report(
         pill_burden_report,
         cost_report=cost_report,
     )
+    cost_optimization_report = build_cost_optimization_report(
+        cost_report=cost_report,
+        medications=medications,
+        duplicate_therapy_report=duplicate_therapy_report,
+        guideline_report=guideline_raw,
+        patient=patient,
+        deprescribing_report=deprescribing_report,
+    )
+    score_simulations = build_score_simulations(
+        clinical_bundle,
+        pill_burden_report,
+        cost_report,
+        medications=medications,
+        current_score=optimization_report.get("overall_score"),
+    )
+    recommended_regimen = build_recommended_regimen(
+        medications,
+        duplicate_therapy_report=duplicate_therapy_report,
+        deprescribing_report=deprescribing_report,
+        guideline_report=guideline_raw,
+        optimization_report=optimization_report,
+        score_simulations=score_simulations,
+        cost_optimization_report=cost_optimization_report,
+        interaction_report=interaction_report,
+        patient=patient,
+    )
+    optimization_projection = build_optimization_projection(
+        clinical_bundle,
+        pill_burden_report,
+        cost_report,
+        optimization_report,
+        medications=medications,
+        patient=patient,
+        recommended_regimen=recommended_regimen,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+        patient_for_calculators=patient_for_calculators,
+        ascvd_result=ascvd_result,
+        risk_calculators=risk_calculators,
+        score_simulations=score_simulations,
+    )
+    projected = optimization_projection.get("projected") or {}
+    monthly_clinical_savings = projected.get("monthly_cost_savings")
+    if monthly_clinical_savings and cost_optimization_report.get("annual_financial_impact"):
+        full_annual = round(float(monthly_clinical_savings) * 12, 2)
+        labeled = cost_optimization_report["annual_financial_impact"].setdefault(
+            "annual_savings_labeled",
+            [],
+        )
+        if not any(row.get("label") == "Full clinical optimization" for row in labeled):
+            labeled.append({
+                "label": "Full clinical optimization",
+                "annual_savings": full_annual,
+            })
+    recommended_regimen = build_recommended_regimen(
+        medications,
+        duplicate_therapy_report=duplicate_therapy_report,
+        deprescribing_report=deprescribing_report,
+        guideline_report=guideline_raw,
+        optimization_report=optimization_report,
+        score_simulations=score_simulations,
+        cost_optimization_report=cost_optimization_report,
+        optimization_projection=optimization_projection,
+        interaction_report=interaction_report,
+        patient=patient,
+    )
+    optimization_impact_dashboard = build_optimization_impact_dashboard(
+        optimization_projection,
+        duplicate_therapy_report=duplicate_therapy_report,
+        guideline_report=guideline_raw,
+        recommended_regimen=recommended_regimen,
+        cost_optimization_report=cost_optimization_report,
+        score_simulations=score_simulations,
+    )
+    deprescribing_detail_report = build_deprescribing_detail_report(deprescribing_report)
+    monitoring_care_plan = build_monitoring_care_plan(
+        patient=patient,
+        recommended_regimen=recommended_regimen,
+        lab_assessment=lab_assessment,
+        medications=medications,
+    )
+    preventive_care_report = build_preventive_care_report(
+        patient=patient,
+        medications=medications,
+        recommended_regimen=recommended_regimen,
+        guideline_report=guideline_raw,
+        duplicate_therapy_report=duplicate_therapy_report,
+        lab_assessment=lab_assessment,
+        visit_date=visit_date,
+    )
+    shared_decision_making_report = {}
+    medication_optimization_plan = build_medication_optimization_plan(
+        medication_safety_report_full,
+        ranked_findings=ranked_findings,
+        findings_catalog=findings_catalog,
+        medications=medications,
+        duplicate_therapy_report=duplicate_therapy_report,
+        guideline_report=guideline_raw,
+        dose_adjustment_report=dose_adjustment_report,
+        deprescribing_report=deprescribing_report,
+        interaction_report=interaction_report,
+        patient=patient,
+        recommended_regimen=recommended_regimen,
+    )
+    expected_clinical_outcomes = build_expected_clinical_outcomes(
+        optimization_projection,
+        recommended_regimen=recommended_regimen,
+        interaction_catalog=medication_optimization_plan.get("interaction_catalog"),
+        patient=patient,
+    )
     executive_summary = build_executive_summary(
         findings_catalog=findings_catalog,
         ranked_findings=ranked_findings,
@@ -365,7 +515,66 @@ def build_clinical_report(
         lactation_report=lactation_report,
         pregnancy_report=pregnancy_report,
         deprescribing_report=deprescribing_report,
+        medication_optimization_plan=medication_optimization_plan,
+        patient=patient,
     )
+    executive_summary["score_tiers"] = optimization_impact_dashboard.get("score_tiers") or []
+    recommendation_registry = enrich_recommendation_registry(
+        build_recommendation_registry(
+            recommended_regimen=recommended_regimen,
+            interaction_catalog=medication_optimization_plan.get("interaction_catalog"),
+            patient=patient,
+            monitoring_care_plan=monitoring_care_plan,
+            prior_registry=prior_recommendation_registry,
+            visit_date=visit_date,
+        ),
+        medication_sections=medication_optimization_plan.get("medications"),
+        interaction_catalog=medication_optimization_plan.get("interaction_catalog"),
+        recommended_regimen=recommended_regimen,
+        patient=patient,
+        lab_assessment=lab_assessment,
+        visit_date=visit_date,
+    )
+    medication_optimization_plan["medications"] = enrich_medication_sections(
+        medication_optimization_plan.get("medications") or [],
+        recommendation_registry,
+    )
+    shared_decision_making_report = build_shared_decision_making_report(
+        recommended_regimen,
+        recommendation_registry=recommendation_registry,
+    )
+    action_dashboard = build_action_dashboard(
+        recommended_regimen,
+        interaction_catalog=medication_optimization_plan.get("interaction_catalog"),
+        recommendation_registry=recommendation_registry,
+    )
+    clinical_payload = build_clinical_payload(
+        patient=patient,
+        medications=medications,
+        recommended_regimen=recommended_regimen,
+        interaction_catalog=medication_optimization_plan.get("interaction_catalog"),
+        monitoring_care_plan=monitoring_care_plan,
+        optimization_report=optimization_report,
+        optimization_projection=optimization_projection,
+        lab_assessment=lab_assessment,
+        recommendation_registry=recommendation_registry,
+    )
+    patient_report = build_patient_report(
+        patient=patient,
+        lab_assessment=lab_assessment,
+        executive_summary=executive_summary,
+        medication_optimization_plan=medication_optimization_plan,
+        score_simulations=score_simulations,
+        cost_optimization_report=cost_optimization_report,
+        recommended_regimen=recommended_regimen,
+        recommendation_registry=recommendation_registry,
+    )
+    optimization_pathways = build_optimization_pathways_preview(
+        recommended_regimen=recommended_regimen,
+        cost_optimization_report=cost_optimization_report,
+        optimization_projection=optimization_projection,
+    )
+    validation_benchmark = build_validation_benchmark_spec()
 
     # ── Per-medication DailyMed + openFDA lookups (from prefetch cache) ───────
     report = []
@@ -444,9 +653,11 @@ def build_clinical_report(
         "hepatic_dose_count": hepatic_dose_count(dose_adjustment_report),
         "deprescribing_finding_count": deprescribing_finding_count(deprescribing_report),
         "geriatric_safety_finding_count": geriatric_safety_finding_count(geriatric_safety_report),
+        "class_overview_finding_count": class_overview_finding_count(class_overview_report),
         "guideline_optimizer_finding_count": guideline_optimizer_finding_count(guideline_report),
         "deprescribing_report": deprescribing_report,
         "geriatric_safety_report": geriatric_safety_report,
+        "class_overview_report": class_overview_report,
         "safety_issue_report": safety_issue_report,
         "medication_safety_report": medication_safety_report,
         "guideline_report": guideline_report,
@@ -455,7 +666,24 @@ def build_clinical_report(
         "combination_report": combination_report,
         "pill_burden_report": pill_burden_report,
         "optimization_report": optimization_report,
+        "cost_optimization_report": cost_optimization_report,
+        "score_simulations": score_simulations,
+        "optimization_projection": optimization_projection,
+        "optimization_impact_dashboard": optimization_impact_dashboard,
+        "recommended_regimen": recommended_regimen,
+        "monitoring_care_plan": monitoring_care_plan,
+        "preventive_care_report": preventive_care_report,
+        "expected_clinical_outcomes": expected_clinical_outcomes,
+        "shared_decision_making_report": shared_decision_making_report,
+        "deprescribing_detail_report": deprescribing_detail_report,
+        "patient_report": patient_report,
+        "action_dashboard": action_dashboard,
+        "recommendation_registry": recommendation_registry,
+        "clinical_payload": clinical_payload,
+        "medication_optimization_plan": medication_optimization_plan,
         "executive_summary": executive_summary,
         "ranked_findings": ranked_findings,
         "lab_assessment": lab_assessment,
+        "optimization_pathways": optimization_pathways,
+        "validation_benchmark": validation_benchmark,
     }

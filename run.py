@@ -9,8 +9,9 @@ Usage:
     python run.py path/to/file.txt --json
 
 Output:
-    Prints a clinician-readable Medication Safety Summary by default.
+    Prints separate Prescriber Report and Patient Report sections by default.
     Use --json for the full structured payload (saved to output.json).
+    Use --prescriber-only or --patient-only to print a single section.
 """
 
 import json
@@ -25,17 +26,32 @@ from backend.pipeline.orchestrator import (
     PipelineInputError,
     execute_pipeline,
 )
-from backend.services.reports.formatter import format_medication_safety_summary
+from backend.services.reports.formatter import (
+    format_medication_safety_summary,
+    format_patient_report_section,
+    format_prescriber_report,
+)
 
 
 def main():
     args = sys.argv[1:]
     json_only = "--json" in args
-    file_args = [arg for arg in args if arg != "--json"]
+    prescriber_only = "--prescriber-only" in args
+    patient_only = "--patient-only" in args
+    summary_view = "--summary" in args
+    standard_view = "--standard" in args
+    full_view = "--full" in args
+    detail_level = "summary" if summary_view else "standard" if standard_view else "full"
+    cli_flags = {"--json", "--prescriber-only", "--patient-only", "--summary", "--standard", "--full"}
+    file_args = [arg for arg in args if arg not in cli_flags]
 
     if not file_args:
-        print("Usage: python run.py <path_to_pdf_txt_or_image> [--json]")
+        print("Usage: python run.py <path_to_pdf_txt_or_image> [--json] [--prescriber-only] [--patient-only] [--summary|--standard|--full]")
         print("Example: python run.py Test/test_polypharmacy.txt")
+        sys.exit(1)
+
+    if prescriber_only and patient_only:
+        print("Error: choose only one of --prescriber-only or --patient-only.")
         sys.exit(1)
 
     file_path = file_args[0]
@@ -70,7 +86,16 @@ def main():
     print("\n[4/4] Clinical and cost reports complete")
 
     print("\n" + "─" * 60)
-    print(format_medication_safety_summary(result).rstrip())
+    if prescriber_only:
+        report_text = format_prescriber_report(result, detail_level=detail_level).rstrip()
+    elif patient_only:
+        report_text = format_patient_report_section(result).rstrip()
+        if not report_text:
+            print("No patient report available for this case.")
+            sys.exit(0)
+    else:
+        report_text = format_medication_safety_summary(result, detail_level=detail_level).rstrip()
+    print(report_text)
     print("─" * 60)
 
     with open("output.json", "w") as f:

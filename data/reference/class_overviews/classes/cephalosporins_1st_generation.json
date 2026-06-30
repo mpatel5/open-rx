@@ -1,0 +1,372 @@
+{
+  "class_id": "cephalosporins_1st_generation",
+  "display_name": "Cephalosporins - 1st Generation",
+  "source_pdf": "Cephalosporins - 1st Generation - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "cephalosporin"
+  ],
+  "class_ingredient_keywords": [
+    "non-psa",
+    "mssa",
+    "mrsa",
+    "msse",
+    "cdad",
+    "phila",
+    "suppl"
+  ],
+  "summary": "First generation cephalosporins are mainly bactericidal with activity against most gram-positive bacteria; they provide some gram-negative coverage. Principal use is in infections of skin and soft tissue and surgical prophylaxis. The primary difference between the first generation cephalosporins is the route of administration; cefazolin is administered parenterally and cefadroxil and cephalexin are administered orally. Choice of oral first generation cephalosporin is based on patient or physician preference and cost. Cephalosporins should be used cautiously in patients with documented penicillin allergies because of the potential for cross reactions. Serious class-related class adverse effects include pseudomembranous colitis and dermatologic disorders such as Stevens- Johnson syndrome and",
+  "pharmacology": {
+    "excerpt": "Cephalosporins are beta-lactam antibiotics that disrupt the final stage of bacterial cell wall synthesis by inhibiting the synthesis of peptidoglycan, a fundamental structural element of the cell wall. Penicillin-binding proteins (PBPs), which normally transport peptidoglycan polymers to the cell wall for assembly, are permanently inactivated when cephalosporins, which resemble the polymers, bind to them. Ultimately, bacterial cell lysis occurs. Beta-lactams exhibit concentration-independent or time-dependent killing. In vitro and in vivo animal studies have demonstrated that the major pharmacodynamic parameter that determines efficacy for beta-lactams is the amount of time free (non-protein bound) drug concentrations exceed the minimum inhibitory concentration (MIC) of the organism. Beta-lactam resistance involves reduced access to the PBPs (porin channel changes and efflux pumps), decreased PBP affinity, and enzymatic destruction via beta-lactamases."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. oral first-generation cephalosporin is based on patient or physician preference and cost. Generally reported as active; differences exist regionally and locally. Local and patient-specific susceptibility should be applied. choice for secondary prophylaxis of rheumatic fever, with sulfadiazine, macrolide, or azalide serving as alternatives. gentamicin in patients with a penicillin allergy who do not exhibit immediate-type hypersensitivity to beta-lactam antibiotics.",
+    "table_excerpt": "Therapeutic Use Table DRUG CLASS OVERVIEW Cephalosporins - 1st Generation Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: June 24, 2026 - Copyright Elsevier BV. All rights reserved. 28646 49857 34143 34145 35436 35437 35438 35439 49843 49844 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Indications Cefadroxil Cefazolin Sodium Cefazolin Sodium, Dextrose Cephalexin Hydrochloride Cephalexin Monohydrate Hepatic Impairment Dosing Adjustment Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes urinary tract infection Yes Yes Yes Yes Yes tonsillitis Yes Yes Yes surgical infection prophylaxis Yes Yes skin and skin structure infections Yes Yes Yes Yes Yes rheumatic fever prophylaxis Yes Yes Yes pneumonia Yes Yes Yes Yes pharyngitis Yes Yes Yes endocarditis Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended NOTE: Initial drug choice of any antibiotic should be based on published data, antibacterial spectrum of activity, and local resistance patterns. Additional patient factors such as allergies, site of infection, renal/hepatic function, and compliance history should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. First-generation cephalosporins can be used as first-line treatments for some skin or soft tissue infections and for surgical prophylaxis. They do not cross the blood-brain barrier and thus do not provide sufficient cerebrospinal fluid concentrations necessary for the treatment of meningitis. Few randomized trials directly comparing first-generation cephalosporins exist. In published trials, there is little evidence that clinical efficacy differs among them. The primary difference between the first-generation cephalosporins is the route of administration; cefazolin is administered parenterally and cefadroxil and cephalexin are administered orally. The choice of oral first-generation cephalosporin is based on patient or physician preference and cost. Table X. Spectrum of Activity of Cephalosporins Against Selected Micro-Organisms Micro-organisms 1 Generation 2 Generation Cefoxitin Cefotetan 3rd Generation (non-PSA) Ceftazidime Ceftazidime; avibactam Cefepime Cefepime; entmetazobactam Cefepime; zidebactam Ceftaroline Ceftobiprole Ceftolozane; tazobactam Cefideroco Aerobic gram-positive organi"
+  },
+  "comparative_efficacy": {
+    "excerpt": ""
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "<1% <1% nausea <5% 14.8% 14.8% <5% <5% neutropenia <1%"
+      },
+      {
+        "topic": "Superinfection / Pseudomembranous colitis",
+        "summary": "Microbial overgrowth and superinfection can occur with antibiotic use. Candidiasis may occur as oral candidiasis or vaginal candidiasis. C. difficile-associated diarrhea (CDAD) or pseudomembranous colitis has been reported with cephalosporins. If pseudomembranous colitis is suspected or confirmed, ongoing antibacterial therapy not directed against C. difficile may need to be discontinued. Institute appropriate fluid and electrolyte management, protein supplementation, C. difficile-directed antibacterial therapy, and surgical evaluation as clinically appropriate."
+      },
+      {
+        "topic": "Dermatologic reactions",
+        "summary": "Cephalosporin use may result in a variety of dermatologic reactions, which occur in approximately 1% to 3% of treatment courses. Clinical presentation can range from mild rashes and urticaria to Stevens-Johnson Syndrome and toxic epidermal necrolysis. Angioedema may also occur. Anaphylactic reactions are likely to occur in 0.0001% to 0.1% of patients."
+      },
+      {
+        "topic": "Seizures",
+        "summary": "Cephalosporins have been implicated in causing seizures, particularly in patients with renal impairment who did not receive dose reductions. If seizures occur, the drug should be discontinued and anticonvulsant treatment used as needed."
+      },
+      {
+        "topic": "Hematologic toxicities",
+        "summary": "Cephalosporins have been associated with immune-mediated thrombocytopenia. Leukopenia or thrombocytopenia may occur after several weeks of treatment. These toxicities are reversible upon drug discontinuation."
+      },
+      {
+        "topic": "Hypoprothrombinemia",
+        "summary": "Many cephalosporins are associated with the development of hypoprothrombinemia. Patients at greater risk include those who are malnourished, debilitated, or have vitamin K deficiency. Vitamin K supplementation may be given during treatment if necessary."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Cefadroxil Cefazolin Sodium Cefazolin Sodium, Dextrose Cephalexin Hydrochloride Cephalexin Monohydrate anaphylactoid reactions <0.1% Reported Reported <0.1% <0.1% aplastic anemia Reported Reported Reported Reported Reported diarrhea <5% Reported Reported <5% <5% elevated hepatic enzymes 1 - 7% Reported Reported Reported Reported erythema multiforme Reported Reported Reported <1% <1% hemolytic anemia <1% Reported Reported Reported Reported interstitial nephritis <1% Reported Reported <1% <1% nausea <5% 14.8% 14.8% <5% <5% neutropenia <1% Reported Reported Reported Reported rash 1 - 3% Reported Reported 1 - 3% 1 - 3% seizures Reported Reported Reported <1% <1% Stevens-Johnson syndrome Reported Reported Reported <1% <1% thrombocytopenia <1% Reported Reported Reported Reported toxic epidermal necrolysis Reported Reported Reported <1% <1% urticaria 1 - 3% Reported Reported 1 - 3% 1 - 3% vomiting <5% Reported Reported <5% <5% headache 4.9% 4.9% Reported Reported angioedema 1 - 3% Reported Reported pruritus 1 - 3% Reported Reported injection site reaction 6.6% 6.6% Superinfection / Pseudomembranous colitis Microbial overgrowth and superinfection can occur with antibiotic use. Candidiasis may occur as oral candidiasis or vaginal candidiasis. C. difficile-associated diarrhea (CDAD) or pseudomembranous colitis has been reported with cephalosporins. If pseudomembranous colitis is suspected or confirmed, ongoing antibacterial therapy not directed against C. difficile may need to be discontinued. Institute appropriate fluid and electrolyte management, protein supplementation, C. difficile-directed antibacterial therapy, and surgical evaluation as clinically appropriate. 38567 49861 49862 31699 43869 66141 67091 Dermatologic reactions Cephalosporin use may result in a variety of dermatologic reactions, which occur in approximately 1% to 3% of treatment courses. Clinical presentation can range from mild rashes"
+  },
+  "safety_issues": {
+    "legends": [],
+    "topics": [
+      {
+        "topic": "Cross-sensitivity with penicillins",
+        "summary": "Cephalosporins should be used cautiously in patients with hypersensitivity to penicillins, as structural similarity may lead to cross-reactivity. Reactions can range from a mild rash to anaphylaxis. Patients with a history of IgE-mediated reactions to penicillin (e.g., immediate urticaria or anaphylaxis) should not receive a cephalosporin. Hypersensitivity reactions have occurred in up to 10% of patients with a documented penicillin allergy. First generation cephalosporins have a higher incidence of hypersensitivity reactions than other generations. A meta-analysis examining cross-allergies fo...",
+        "paraphrased_summary": "Cephalosporins - 1st Generation: Cross-sensitivity with penicillins. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Cross-sensitivity with penicillins Cephalosporins should be used cautiously in patients with hypersensitivity to penicillins, as structural similarity may lead to cross-reactivity. Reactions can range from a mild rash to anaphylaxis. Patients with a history of IgE-mediated reactions to penicillin (e.g., immediate urticaria or anaphylaxis) should not receive a cephalosporin. Hypersensitivity reactions have occurred in up to 10% of patients with a documented penicillin allergy. First generation cephalosporins have a higher incidence of hypersensitivity reactions than other generations. A meta-analysis examining cross-allergies found a significantly high rate of allergic reactions to first generation drugs in penicillin-allergic patients. Second and third generation drugs were not associated with elevated risk for cross-reactivity. First generation cephalosporins share a chemical side chain similar to penicillin, which may explain higher cross-reactivity rates. 28646 44646 44647 23981 31699 43869 44649 66141 28646 43869 44646 44647 44649 49857 66141 31043 max 29923 49863"
+  },
+  "references": [
+    {
+      "ref_id": "14",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "8% <5% <5% neutropenia <1% Reported Reported Reported Reported rash 1 - 3% Reported Reported 1 - 3% 1 - 3% seizures Reported Reported Reported <1% <1% Stevens-Johnson syndrome Reported Reported Reported <1% <1% thrombocytopenia <1% Reported Reported Reported Reported toxic epidermal necrolysis Reported Reported Reported <1% <1% urticaria 1 - 3% Reported Reported 1 - 3% 1 - 3% vomiting <5% Reported Reported <5% <5% headache",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "9% Reported Reported angioedema 1 - 3% Reported Reported pruritus 1 - 3% Reported Reported injection site reaction",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "6% Superinfection / Pseudomembranous colitis Microbial overgrowth and superinfection can occur with antibiotic use. Candidiasis may occur as oral candidiasis or vaginal candidiasis. C. difficile-associated diarrhea (CDAD) or pseudomembranous colitis has been reported with cephalosporins. If pseudomembranous colitis is suspected or confirmed, ongoing antibacterial therapy not directed against C. difficile may need to be discontinued. Institute appropriate fluid and electrolyte management, protein",
+      "reference_url": null
+    },
+    {
+      "ref_id": "19544",
+      "citation": "Bisno AL, Gerber MA, Gwaltney JM, et al. Practice guidelines for the diagnosis and management of group A streptococcal pharyngitis. The Infectious Diseases Society of America. Clin Infect Dis 2002;35:113-25 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "23981",
+      "citation": "Nicholls PJ. Neurotoxicity of penicillins. J Antimicrob Chemother 1980;6:161-72. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7380762)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7380762"
+    },
+    {
+      "ref_id": "28646",
+      "citation": "Marshall WF, Blair JE. The cephalosporins. Mayo Clinic Proc 1999;74:187-95. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29923",
+      "citation": "Jayasagar G, Krishna Kumar M, Chandrasekhar K, et al. Effect of cephalexin on the pharmacokinetics of metformin in healthy human volunteers. Drug Metabol Drug Interact 2002;19:41-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12222753)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12222753"
+    },
+    {
+      "ref_id": "31043",
+      "citation": "Brown GR. Cephalosporin-probenecid drug interactions. Clin Pharmacokinet 1993;24(4):289-300. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8491057)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8491057"
+    },
+    {
+      "ref_id": "31699",
+      "citation": "Cefadroxil capsule package insert. East Windsor, NJ: Aurobindo Pharma USA, Inc.; 2022 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "34143",
+      "citation": "Ambrose PG, Bhavnani SM, Rubino CM, et al. Pharmacokinetics-pharmacodynamics of antimicrobial therapy: it's not just for mice anymore. Clin Infect Dis 2007;44(1):79-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17143821)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17143821"
+    },
+    {
+      "ref_id": "34145",
+      "citation": "Craig WA. Pharmacokinetic/pharmacodynamic parameters: rationale for antibacterial dosing of mice and men. Clin Infect Dis 1998;26:1-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9455502)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9455502"
+    },
+    {
+      "ref_id": "35436",
+      "citation": "DeRyke CA, Lee SY, Kuti JL, et al. Optimising dosing strategies of antibacterials utilising pharmacodynamic principles: impact on the development of resistance. Drugs 2006;66:1-14. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16398565)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16398565"
+    },
+    {
+      "ref_id": "35437",
+      "citation": "Drusano GL. Prevention of resistance: a goal for dose selection for antimicrobial agents. Clin Infect Dis 2003;36(S1):S42-50. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12516029)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12516029"
+    },
+    {
+      "ref_id": "35438",
+      "citation": "Lodise TP, Lomaestro BM, Drusano GL. Application of antimicrobial pharmacodynamic concepts into clinical practice: focus on beta- lactam antibiotics. Pharmacotherapy 2006;26:1320-1332. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16945055)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16945055"
+    },
+    {
+      "ref_id": "35439",
+      "citation": "Drusano GL. Antimicrobial pharmacodynamics: critical interactions of 'bug and drug'. Nat Rev Microbiol 2004;2:289-300. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15031728)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15031728"
+    },
+    {
+      "ref_id": "35507",
+      "citation": "Gerber MA, Baltimore RS, Eaton CB, et al. Prevention of rheumatic fever and diagnosis and treatment of acute streptococcal pharyngitis: a scientific statement from the American Heart Association Rheumatic Fever, Endocarditis, and Kawasaki Disease Committee of the council on Functional Genomics and Translational Biology, and the Interdisciplinary Council on Quality of Care and Outcomes Research. Circulation 2009;119:1541-1551. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/192",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19246689"
+    },
+    {
+      "ref_id": "38567",
+      "citation": "Baddour LM, Wilson WR, Bayer AS, et al. Infective endocarditis: diagnosis, antimicrobial treatment and management of complications: a statement for healthcare professionals from the Committee on Rheumatic Fever, Endocarditis, and Kawasaki Disease, Council on Cardiovascular Disease in the Young, and the Councils on Clinical Cardiology, Stroke, and Cardiovascular Surgery and Anesthesia, American Heart Association: endorsed by the Infectious Diseases Society of America. Circulation. 2005;111(23):e3",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "39175",
+      "citation": "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft-tissue infections. Clin Infect Dis. 2005;41:1373-1406. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16231249)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16231249"
+    },
+    {
+      "ref_id": "41084",
+      "citation": "Bratzler DW, Houck PM. Antimicrobial prophylaxis for surgery: an advisory statement from the National Surgical Infection Prevention Project. Clin Infect Dis 2004;38:1706-15. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15227616)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15227616"
+    },
+    {
+      "ref_id": "43869",
+      "citation": "Cephalexin capsule, tablet, suspension package insert. North Wales, PA: Teva Pharmaceuticals USA; 2020 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44646",
+      "citation": "Moreno E, Macias E, Davila I, et al. Hypersensitivity reactions to cephalosporins. Expert Opin Drug Saf 2008;7:295-304 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18462187)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18462187"
+    },
+    {
+      "ref_id": "44647",
+      "citation": "Madaan A, Li JTC. Cephalosporin allergy. Immunol Allergy Clin N Am 2004;24:463-76. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44649",
+      "citation": "Andes DR, Craig WA. Cephalosporins. In: Mandell GL, Bennett JE, Dolin R, eds. Principles and Practice of Infectious Diseases, 7th ed. New York: Churchill Livingstone; 2009:323-39. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "46963",
+      "citation": "Bradley JS, Byington CL, Shah SS, et al. The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guideline by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America. Clin Infect Dis 2011;53:e25-76. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21880587)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21880587"
+    },
+    {
+      "ref_id": "49843",
+      "citation": "Rice LB. Mechanisms of resistance and clinical relevance to B-lactams, glycopeptides, and fluoroquinolones. Mayo Clin Proc. 2012;87:198-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "208",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22305032)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22305032"
+    },
+    {
+      "ref_id": "49844",
+      "citation": "Tenover FC. Mechanisms of antimicrobial resistance in bacteria. Am J of Med. 2006;119:S3-10. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16735149)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16735149"
+    },
+    {
+      "ref_id": "49857",
+      "citation": "Kalman D, Barriere SL. Review of the pharmacology, pharmacokinetics, and clinical use of cephalosporins. Tex Heart Inst J 1990;17:203-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "215",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15227172)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15227172"
+    },
+    {
+      "ref_id": "49858",
+      "citation": "Lipsky BA, Pecoraro RE, Larson SA, et al. Outpatient management of uncomplicated lower-extremity infections in diabetic patients. Arch Intern Med 1990;150:790-797. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2183732)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2183732"
+    },
+    {
+      "ref_id": "49859",
+      "citation": "Song F, Glenny AM. Antimicrobial prophylaxis in colorectal surgery: a systematic review of randomized controlled trials. Br J Surg 1998;85:1232-1241. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9752867)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9752867"
+    },
+    {
+      "ref_id": "49860",
+      "citation": "Curtin CD, Casey JR, Murray PC, et al. Efficacy of cephalexin two vs. three times daily vs. cefadroxil once daily for streptococcal tonsillopharyngitis. Clin Pediatr (Phila) 2003;42:519-526. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12921453)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12921453"
+    },
+    {
+      "ref_id": "49861",
+      "citation": "Quinn EL, Pohlod D, Madhavan T, et al. Clinical experiences with cefazolin and other cephalosporins in bacterial endocarditis. J Infect Dis 1973;128(suppl):386S-389S. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/4744022)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/4744022"
+    },
+    {
+      "ref_id": "49862",
+      "citation": "Nannini EC, Singh KV, Murray BE. Relapse of type A beta-lactamase-producing Staphylococcus aureus native valve endocarditis during cefazolin therapy: revisiting the issue. Clin Infect Dis 2003;37:1194-1198. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14557964)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14557964"
+    },
+    {
+      "ref_id": "49863",
+      "citation": "Pichichero ME, Casey JR. Safe use of selected cephalosporins in penicillin-allergic patients: a meta-analysis. Otolaryngol Head Neck Surg 2007;136:340-347. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17321857)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17321857"
+    },
+    {
+      "ref_id": "66141",
+      "citation": "Cefazolin Duplex package insert. Bethlehem, PA: B. Braun Medical Inc.; 2021 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "67091",
+      "citation": "Khanna S, Pardi DS. Clostridium difficile infection: new insights into management. Mayo Clin Proc 2012;87:1106-17. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23127735)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23127735"
+    }
+  ],
+  "interaction_count": 2,
+  "interaction_rules": [
+    {
+      "rule_id": "cephalosporins_1st_generation__probenicid",
+      "class_id": "cephalosporins_1st_generation",
+      "topic": "Probenicid",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Probenecid competitively inhibits renal tubular secretion of first generation cephalosporins, subsequently resulting in higher serum drug levels of the cephalosporin. For some infections, the interaction is used intentionally, to increase serum concentrations of the cephalosporin.",
+      "management": "For some infections, the interaction is used intentionally, to increase serum concentrations of the cephalosporin.",
+      "mechanism": "Probenicid",
+      "class_rxclass_keywords": [
+        "cephalosporin"
+      ],
+      "class_ingredient_keywords": [
+        "non-psa",
+        "mssa",
+        "mrsa",
+        "msse",
+        "cdad",
+        "phila",
+        "suppl"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Cephalosporins - 1st Generation - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "cephalosporins_1st_generation__metformin",
+      "class_id": "cephalosporins_1st_generation",
+      "topic": "Metformin",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "In healthy subjects given single 500 mg doses of cephalexin and metformin, the mean C and AUC of metformin increased by an average of 34% and 24%, respectively. Metformin mean renal clearance decreased by 14%. Information describing the interaction with multiple dosing is not available.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Metformin",
+      "class_rxclass_keywords": [
+        "cephalosporin"
+      ],
+      "class_ingredient_keywords": [
+        "non-psa",
+        "mssa",
+        "mrsa",
+        "msse",
+        "cdad",
+        "phila",
+        "suppl"
+      ],
+      "partner_ingredient_keywords": [
+        "metformin"
+      ],
+      "partner_rxclass_keywords": [
+        "metformin",
+        "biguanide"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Cephalosporins - 1st Generation - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 2,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 6,
+    "safety_topics": 1,
+    "references": 41
+  }
+}

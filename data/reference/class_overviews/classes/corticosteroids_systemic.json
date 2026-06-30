@@ -1,0 +1,733 @@
+{
+  "class_id": "corticosteroids_systemic",
+  "display_name": "Corticosteroids, Systemic",
+  "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "corticosteroid"
+  ],
+  "class_ingredient_keywords": [
+    "croup",
+    "ards",
+    "copd",
+    "cinv",
+    "nsaids",
+    "varicella",
+    "vzig",
+    "threadworm",
+    "methylprednisolone",
+    "budesonide",
+    "lond",
+    "prednisone",
+    "deflazacort",
+    "hexadrol",
+    "acog",
+    "acip",
+    "hydrocortisone",
+    "vamorolone",
+    "gold"
+  ],
+  "summary": "Systemic corticosteroids are widely used for their potent anti-inflammatory and immunosuppressive properties. Naturally occurring glucocorticoids (e.g., cortisone, hydrocortisone) are primarily used as replacement therapy in adrenocortical deficiency syndromes due to their combination of glucocorticoid and mineralocorticoid actions. Synthetic glucocorticoids have a potent glucocorticoid effect. Of the systemic corticosteroids, prednisone is commonly used as it is affordable and has been widely studied in a variety of allergic and inflammatory conditions. Fludrocortisone has exclusive mineralocorticoid activity and is excluded from this overview. Long-term use of any systemic corticosteroid can cause serious adverse effects, like adrenocortical insufficiency and immunosuppression. Systemic ",
+  "pharmacology": {
+    "excerpt": "Glucocorticoids are hormones that prevent or suppress inflammation and immune responses when administered at pharmacological doses. Corticosteroid agents mimic the endogenous steroid hormones produced by the adrenal cortex, particularly the glucocorticoid (cortisol); some agents additionally mimic mineralocorticoid activity (aldosterone). Under non- stressed conditions, adult endogenous cortisol secretions are approximately equivalent to 5 to 7.5 mg of prednisone per day (physiologic dose); the pattern of secretion follows a diurnal pattern and more cortisol is produced in times of physiologic stress. Given the similar structure to cortisol, exogenous glucocorticoids depress the hypothalamic-pituitary axis (HPA) and decrease the release of adrenocorticotropic hormone (ACTH). The degree of clinical effect of exogenous glucocorticoid administration is normally related to the dosage administered. Likewise, the numerous adverse effects of glucocorticoids are usually related to the dosage and/or the duration of therapy. Glucocorticoids have complex actions within the body, and the effects are driven by their intracellular actions. Unbound glucocorticoids readily cross cell membranes throughout the body and bind with high affinity to specific receptors, known as glucocorticoid receptors (GR); these GR are found primarily in the cytoplasm of the cells. Glucocorticoid receptors (GR) are present in virtually all cell types and tissues with varying degrees of binding affinity. Once for"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "administration of prednisone in the morning mimics natural cortisol secretion and helps limit HPA-axis suppression. Prednisolone: Used similarly to prednisone; does not require liver bioactivation. liquid formulations are available, and thus is often used in young children and infants. maturation/neonatal respiratory distress syndrome prophylaxis in pregnant individuals at risk for preterm delivery.",
+    "table_excerpt": "Therapeutic Use Table Indications Cortisone Acetate Deflazacort Dexamethasone Hydrocortisone Methylprednisolone Prednisolone Prednisone Triamcinolo Acetonide Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment vasculitis Yes ✝ Yes urticaria Yes Yes Yes Yes Yes ulcerative colitis Yes Yes Yes Yes Yes Yes Yes tuberculosis infection Yes Yes Yes Yes Yes Yes toxic epidermal necrolysis Yes ✝ Yes ✝ Yes ✝ tenosynovitis Yes Yes Yes Yes Yes Yes Yes temporal arteritis Yes ✝ Yes Yes Yes Yes Yes ✝ Yes systemic lupus erythematosus Yes Yes Yes Yes Yes Yes Yes Stevens-Johnson syndrome Yes Yes Yes Yes Yes Yes Yes status asthmaticus Yes spinal cord injury Yes ✝ 50600 68680 68688 68689 68692 68680 68688 68689 68680 68688 68689 68692 rheumatoid arthritis Yes Yes Yes Yes Yes Yes psoriatic arthritis Yes Yes Yes Yes Yes Yes Yes psoriasis Yes Yes Yes Yes Yes Yes Yes non-Hodgkin's lymphoma (NHL) Yes Yes Yes Yes Yes Yes Yes nephrotic syndrome Yes Yes Yes Yes Yes Yes Yes myasthenia gravis Yes ✝ Yes Yes Yes ✝ Yes ✝ multiple sclerosis Yes ✝ Yes Yes Yes Yes ✝ Yes multiple myeloma Yes ✝ Yes Yes ✝ Yes ✝ Yes ✝ Yes ✝ lupus nephritis Yes Yes Yes Yes laryngotracheobronchitis (croup) Yes ✝ Yes ✝ Kawasaki disease Yes ✝ Yes ✝ Yes ✝ juvenile rheumatoid arthritis (JRA)/juvenile idiopathic arthritis (JIA) Yes Yes Yes Yes Yes Yes Yes immune thrombocytopenic purpura Yes Yes Yes Yes Yes Yes Hodgkin lymphoma Yes Yes Yes Yes Yes Yes Yes erythema multiforme Yes Yes Yes Yes Yes Yes Duchenne muscular dystrophy Yes Yes ✝ drug-susceptible tuberculosis infection Yes Yes Yes Yes Yes Yes Crohn disease Yes Yes Yes Yes Yes Yes Yes corticosteroid- responsive dermatoses Yes Yes Yes Yes Yes Yes congenital adrenal hyperplasia Yes Yes Yes Yes Yes Yes Yes chronic obstructive pulmonary disease Yes Yes Yes ✝ Yes Yes chemotherapy-induced nausea/vomiting prophylaxis Yes ✝ bursitis Yes Yes Yes Yes Yes Yes Yes Bell's palsy Yes ✝ Yes ✝ asthma maintenance Yes Yes Yes Yes Yes asthma exacerbation Yes Yes Yes Yes Yes Yes ankylosing spondylitis Yes Yes Yes Yes Yes Yes Yes angioedema Yes Yes Yes Yes Yes Yes anaphylaxis Yes Yes Yes Yes Yes Yes adrenocortical insufficiency Yes Yes Yes Yes Yes Yes Yes Addison's disease Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Systemic Corticosteroid Selection - Selecting a corticosteroid is often driven by indication and acute vs. chronic use; listed are some common examples: Acute - allergic events/anaphylaxis, acute respirat"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Comparison of Glucocorticoid Corticosteroids Drug Relative Potency Approximate Equivalent Dose (mg) Activity Duration*** Cortisone 0.8 25 Short Hydrocortisone 1 20 Short Methylprednisolone 5 4 Intermediate Prednisolone 4 5 Intermediate 66494 66033 72283 68680 52910 64318 34979 67192 61750 69702 64435 69147 69183 69184 63066 56202 56146 64312 68688 * ** a a, b b Prednisone 4 5 Intermediate Triamcinolone 5 4 Intermediate Dexamethasone 25 0.75 Long Betamethasone 25 0.75 Long * Fludrocortisone is omitted from this table due to its exclusive mineralocorticoid activity and its lack of interchange with the listed drugs. Betamethasone and Triamcinolone are included in this table but are no longer marketed as oral products in the U.S. Budesonide, deflazacort, and vamorolone are also omitted from the comparison due to their specific indications for use. ** Equivalent doses are approximate; conversion doses may vary with route of administration and indication for use. ***Determined by approximate duration of biologic action/HPA-axis suppression. Short = 8 to 12 hours; Intermediate = 12 to 36 hours; Long = 24 to 72 hours. a. Of the glucocorticoids, cortisone and hydrocortisone have the most mineralocorticoid activity, making them preferred agents in the treatment of primary adrenal insufficiency (Addison's disease) and congenital adrenal hyperplasia; fludrocortisone may also be needed in such patients. Prednisolone and prednisone have lesser mineralocorticoid activity and usually necessitate co- use of fludrocortisone if they are used for these conditions. b. Oral dose = Intravenous dose."
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "3 - 12% pharyngitis 10% 11% >2% cough 12% 7 - 10% ocular hemorrhage 6 - 23% <4% rhinitis 11% 3 - 7%"
+      },
+      {
+        "topic": "Cushingoid",
+        "summary": "features 7 - 29% dental caries 11% iritis 5 - 15% The adverse effects of systemic corticosteroid use have been well described across this class of medications and are usually reflected in the precautions and safety considerations for the use of this class of medications."
+      },
+      {
+        "topic": "Short term, low-dose therapy",
+        "summary": "usually causes fewer side effects than high-dose or long-term use, and any effects from short-term use are usually manageable with decreased dose or discontinuation of therapy. Higher doses and/or long-term corticosteroid therapy is associated with a higher risk for serious side effects. Whenever possible, the corticosteroid should be maintained at the lowest dosage and duration that results in adequate clinical response and to discontinue therapy by tapering the corticosteroid when the condition resolves or stabilizes. Adverse events associated with systemic corticosteroid use across systemat..."
+      },
+      {
+        "topic": "Sleep disturbances, adrenal",
+        "summary": "suppression, metabolic syndrome, weight gain, and hypertension were reported to occur commonly in one systematic review of corticosteroid use. Risks for serious adverse reactions increased within the first 30 days of treatment."
+      },
+      {
+        "topic": "Adverse Reactions of the Systemic Corticosteroids, by Organ System:",
+        "summary": "Endocrine and metabolic - hyperglycemia, increased appetite, weight gain, metabolic syndrome, Cushingoid features (e.g., moon facies, lipodystrophy), HPA axis suppression"
+      },
+      {
+        "topic": "Gastrointestinal - gastric irritation, GI ulceration, GI perforation",
+        "summary": "Immune - immunosuppression, risk for infection (viral, bacterial, fungal, and other) or reactivation of latent infections, sepsis Musculoskeletal - decreased bone mineral density and osteoporosis risk, growth inhibition in pediatric patients, muscle wasting, myopathy Nervous System and Psychiatry - insomnia and other sleep disturbances, euphoria, mood or personality changes, depression, and psychotic disturbances"
+      },
+      {
+        "topic": "Ophthalmic - cataracts, glaucoma",
+        "summary": "Renal and Cardiovascular - fluid retention or edema, elevation of blood pressure, hypokalemia"
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Cortisone Acetate Deflazacort Dexamethasone Hydrocortisone Methylprednisolone Prednisolone Prednisone Triamcinolone Acetonide Vamor appetite stimulation Reported 14% Reported Reported Reported Reported Reported Reported 3 - 7% Cushing syndrome Reported 33 - 60% Reported Reported Reported Reported Reported Reported Report weight gain Reported 20 - 28% Reported Reported Reported Reported Reported Reported <11% abdominal pain Reported 6 - 18% Reported Reported Reported Reported Reported 4.7% erythema Reported 8 - 28% Reported Reported Reported Reported Reported 1 - 10% fever Reported 9% Reported 56% Reported Reported Reported Reported hirsutism Reported 10 - 35% Reported Reported Reported Reported Reported Reported vomiting Reported Reported 39% Reported Reported Reported Reported 14 - 17 arthralgia Reported Reported Reported Reported Reported Reported 6 - 16% diarrhea Reported 11% Reported Reported Reported 3% 3 - 7% b 49507 51324 30015 41361 32057 54049 60760 64165 68680 66494 41361 54049 60760 68680 ocular hypertension Reported Reported Reported Reported Reported Reported 6 - 60% conjunctivitis Reported <28% Reported ocular pain 1 - 8% Reported 3 - 12% pharyngitis 10% 11% >2% cough 12% 7 - 10% ocular hemorrhage 6 - 23% <4% rhinitis 11% 3 - 7% Cushingoid features 7 - 29% dental caries 11% iritis 5 - 15% The adverse effects of systemic corticosteroid use have been well described across this class of medications and are usually reflected in the precautions and safety considerations for the use of this class of medications. Short term, low-dose therapy usually causes fewer side effects than high-dose or long-term use, and any effects from short-term use are usually manageable with decreased dose or discontinuation of therapy. Higher doses and/or long-term corticosteroid therapy is associated with a higher risk for serious side effects. Whenever possible, the corticosteroid should be maintained at th"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "X",
+        "summary": "rupture of posterior ocular lens capsule"
+      },
+      {
+        "topic": "Yes – REMS or MedGuide is available",
+        "summary": "Safety issues and precautions are well described for systemic corticosteroid medications.",
+        "paraphrased_summary": "Corticosteroids, Systemic: Yes – REMS or MedGuide is available. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Alterations in Endocrine Function and Withdrawal/Dosage Taper",
+        "summary": "Corticosteroids may cause Cushing syndrome, weight gain, and hyperglycemia. Monitor patients for these conditions with chronic use. Metabolic clearance of corticosteroids is decreased in hypothyroid patients and increased in hyperthyroid patients; changes in thyroid status of the patient may necessitate adjustment in dosage. Corticosteroids can produce reversible hypothalamic-pituitary adrenal (HPA) axis suppression with the potential for adrenal insufficiency after withdrawal of treatment. Drug-induced secondary adrenocortical insufficiency may be minimized by gradual reduction of dosage. Thi...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Alterations in Endocrine Function and Withdrawal/Dosage Taper. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Tapering corticosteroid treatment:",
+        "summary": "It is generally not necessary to taper doses in those who receive corticosteroids for 5 to 10 days. A taper of a corticosteroid regimen is often required when used at higher than physiologic dosing or beyond 2 to 3 weeks to allow natural HPA regulation, cortisol synthesis and steroidogenesis to recover and to prevent withdrawal and adrenal insufficiency. Tapering may also be useful in reducing aggravation or flare of the underlying condition being treated, particularly when severe disease is present, the patient is very ill, if Cushingoid signs/symptoms are present, or if the patient is suspec...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Tapering corticosteroid treatment:. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Immunosuppression and Increased Infection Risk",
+        "summary": "Corticosteroids reduce immune function and may increase the risks related to infections with any pathogen, including viral, bacterial, fungal, protozoan, or helminthic pathogens. The degree to which the dose, route and duration of corticosteroid administration correlates with the specific risks of infection is not well characterized, however, with increasing doses and durations of use of corticosteroids, the rate of occurrence of infectious complications increases.",
+        "paraphrased_summary": "Corticosteroids, Systemic: Immunosuppression and Increased Infection Risk. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Mask some signs of infection",
+        "summary": "Corticosteroid-associated infections can be mild but can be severe and at times fatal. The rate of infectious complications increases with increasing corticosteroid dosages. Monitor for the development of infection and consider corticosteroid withdrawal or dosage reduction as needed",
+        "paraphrased_summary": "Corticosteroids, Systemic: Mask some signs of infection. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Summary of some specific pathogen concerns:",
+        "summary": "Systemic corticosteroid use is generally contraindicated in the presence of a systemic fungal infection, and most systemic corticosteroid product labels, but not all, continue to state this contraindication to use. Corticosteroids may exacerbate systemic fungal infections; therefore, avoid corticosteroid use in the presence of a fungal infection unless a corticosteroid is needed to control drug reactions. Use of corticosteroids for active tuberculosis (TB) should be restricted to those cases of fulminating or disseminated TB and in conjunction with an appropriate anti-TB regimen. If corticoste...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Summary of some specific pathogen concerns:. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Alterations in Cardiovascular/Renal Function",
+        "summary": "Corticosteroids can cause elevation of blood pressure, salt, and water retention, and increased excretion of potassium and calcium. These effects are particularly likely with hydrocortisone and cortisone due to their mineralocorticoid activity. Dietary salt restriction and potassium supplementation may be necessary. Use with caution in patients with congestive heart failure, hypertension, or renal insufficiency. Literature reports suggest an apparent association between use of corticosteroids and left ventricular free wall rupture after a recent myocardial infarction (MI); use corticosteroids ...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Alterations in Cardiovascular/Renal Function. Concurrent use with potassium may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Behavioral and Mood Disturbances",
+        "summary": "Corticosteroids use may be associated with central nervous system effects ranging from euphoria, insomnia, mood swings, personality changes, and severe depression, to frank psychotic manifestations. Also, existing emotional instability or psychotic tendencies may be aggravated.",
+        "paraphrased_summary": "Corticosteroids, Systemic: Behavioral and Mood Disturbances. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Ophthalmic Effects",
+        "summary": "Prolonged use of corticosteroids may produce posterior subcapsular cataracts, glaucoma with possible damage to the optic nerves, and may enhance the establishment of secondary ocular infections due to fungi or viruses. Oral corticosteroid use is not recommended in the treatment of optic neuritis and may lead to an increase in the risk of new episodes. Intraocular pressure may become elevated in some individuals. If systemic corticosteroid therapy is continued for more than 6 weeks, intraocular pressure should be monitored. Use corticosteroids cautiously in patients with ocular herpes simplex b...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Ophthalmic Effects. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Neuromuscular Effects",
+        "summary": "Although controlled clinical trials have shown corticosteroids to be effective in speeding the resolution of acute exacerbations of multiple sclerosis, they do not show that they affect the ultimate outcome or natural history of the disease; relatively high doses of corticosteroids are necessary to demonstrate a significant effect. An acute myopathy has been observed with the use of high doses of corticosteroids, most often occurring in patients with disorders of neuromuscular transmission (e.g., myasthenia gravis), or in patients receiving concomitant therapy with neuromuscular blocking drugs...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Neuromuscular Effects. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Kaposi's Sarcoma",
+        "summary": "Kaposi's sarcoma has been reported to occur in patients receiving systemic corticosteroid therapy, most often for chronic conditions. Discontinuation of the corticosteroid may result in clinical improvement of KS.",
+        "paraphrased_summary": "Corticosteroids, Systemic: Kaposi's Sarcoma. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Decrease in Bone Density",
+        "summary": "Corticosteroids decrease bone formation and increase bone resorption both through their effect on calcium regulation (i.e., decreasing absorption and increasing excretion) and inhibition of osteoblast function. This, together with a decrease in the protein matrix of the bone secondary to an increase in protein catabolism, and reduced sex hormone production, may lead to inhibition of bone growth in children and adolescents and the development of osteoporosis at any age. Special consideration should be given to patients at increased risk of osteoporosis (i.e., postmenopausal women) before initia...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Decrease in Bone Density. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pediatric Growth and Development; Neonatal concerns",
+        "summary": "Long-term use of corticosteroids can have negative effects on growth and development in children. Growth and development of pediatric patients on prolonged corticosteroid therapy should be carefully monitored. Some injectable formulations of corticosteroids contain benzyl alcohol and should not be used in neonates or premature neonates due to the potential for a serious \"gasping syndrome\".",
+        "paraphrased_summary": "Corticosteroids, Systemic: Pediatric Growth and Development; Neonatal concerns. Concurrent use with alcohol may increase the risk of clinically significant adverse effects. Monitor clinically with appropriate labs, vitals, and symptom review."
+      },
+      {
+        "topic": "Pregnancy and Embryo-Fetal Toxicity",
+        "summary": "There is little evidence from human studies to support a significant teratogenic risk from corticosteroid use. Human studies suggest a small but inconsistent increased risk of cleft lip (with or without cleft palate) with use of systemic corticosteroids during the first trimester of pregnancy. Intrauterine growth restriction and decreased birth weight have also been reported. However, the underlying maternal condition and severity may also contribute to these risks. There is insufficient evidence to determine whether systemic corticosteroids are linked to gestational diabetes mellitus. One rev...",
+        "paraphrased_summary": "Corticosteroids, Systemic: Pregnancy and Embryo-Fetal Toxicity. Concurrent use with concomitant interacting drugs may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Information available on the use of corticosteroids during pregnancy generally",
+        "summary": "supports use during pregnancy when the risk of uncontrolled underlying disease is much greater than the potential risk of steroid therapy. Experts often recommend aiming for corticosteroid-free disease stabilization prior to pregnancy when possible.",
+        "paraphrased_summary": "Corticosteroids, Systemic: Information available on the use of corticosteroids during pregnancy generally. Concurrent use with concomitant interacting drugs may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Cortisone Acetate Deflazacort Dexamethasone Hydrocortisone Methylprednisolone Prednisolone Prednisone Triamcinolone Acetonide Vamo MedGuide Yes REMS tympanic membrane perforation X systemic fungal infection X X X X X X X rupture of posterior ocular lens capsule X peritonitis X intrathecal administration X X GI perforation X GI obstruction X fistula X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Safety issues and precautions are well described for systemic corticosteroid medications. Alterations in Endocrine Function and Withdrawal/Dosage Taper 51324 41961 42031 54278 61750 30015 32057 41361 51324 54049 54286 60760 61750 64165 66033 69702 72283 Corticosteroids may cause Cushing syndrome, weight gain, and hyperglycemia. Monitor patients for these conditions with chronic use. Metabolic clearance of corticosteroids is decreased in hypothyroid patients and increased in hyperthyroid patients; changes in thyroid status of the patient may necessitate adjustment in dosage. Corticosteroids can produce reversible hypothalamic-pituitary adrenal (HPA) axis suppression with the potential for adrenal insufficiency after withdrawal of treatment. Drug-induced secondary adrenocortical insufficiency may be minimized by gradual reduction of dosage. This type of relative insufficiency may persist for months after discontinuation of chronic therapy; therefore, in any situation of stress occurring during that period, hormone therapy should be reinstituted. If the patient is receiving corticosteroids already, the dosage may have to be increased. Tapering corticosteroid treatment: It is generally not necessary to taper doses in those who receive corticosteroids for 5 to 10 days. A taper of a corticosteroid regimen is often required when used at higher than physiologic dosing or beyond 2 to 3 weeks to allow natural HPA regulation, cortisol synthesis and ster"
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "8 25 Short Hydrocortisone 1 20 Short Methylprednisolone 5 4 Intermediate Prednisolone 4 5 Intermediate 66494 66033 72283 68680 52910 64318 34979 67192 61750 69702 64435 69147 69183 69184 63066 56202 56146 64312 68688 * ** a a, b b Prednisone 4 5 Intermediate Triamcinolone 5 4 Intermediate Dexamethasone 25",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 Long Betamethasone 25",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 Long * Fludrocortisone is omitted from this table due to its exclusive mineralocorticoid activity and its lack of interchange with the listed drugs. Betamethasone and Triamcinolone are included in this table but are no longer marketed as oral products in the U.S. Budesonide, deflazacort, and vamorolone are also omitted from the comparison due to their specific indications for use. ** Equivalent doses are approximate; conversion doses may vary with route of administration and indication for us",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "7% erythema Reported 8 - 28% Reported Reported Reported Reported Reported 1 - 10% fever Reported 9% Reported 56% Reported Reported Reported Reported hirsutism Reported 10 - 35% Reported Reported Reported Reported Reported Reported vomiting Reported Reported 39% Reported Reported Reported Reported 14 - 17 arthralgia Reported Reported Reported Reported Reported Reported 6 - 16% diarrhea Reported 11% Reported Reported Reported 3% 3 - 7% b 49507 51324 30015 41361 32057 54049 60760 64165 68680 66494 ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "26417",
+      "citation": "Cohn JN, Kowey PR, Whelton PK, Prisant LM. New guidelines for potassium replacement in clinical practice: a contemporary review by the National Council on Potassium in Clinical Practice. Arch Intern Med 2000;160:2429-2436. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10979053)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10979053"
+    },
+    {
+      "ref_id": "30015",
+      "citation": "Medrol (methylprednisolone) tablet package insert. New York, NY: Pfizer; Pharmacia and Upjohn Company LLC; 2025 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30585",
+      "citation": "Pandit MK, Burke J, Gustafson AB, et al. Drug-induced disorders of glucose tolerance. Ann Intern Med 1993;118:529-39. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8442624)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8442624"
+    },
+    {
+      "ref_id": "32057",
+      "citation": "Cortef (hydrocortisone tablets, USP) package insert. New York, NY: Pharmacia & Upjohn Co., Inc.; 2024 June View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "34979",
+      "citation": "Entocort EC (budesonide) capsules package insert. Wilmington, DE: AstraZeneca LP; 2020 July View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41361",
+      "citation": "Solu-Medrol (methylprednisolone sodium succinate for injection) package insert. New York, NY: Pfizer; Pharmacia and Upjohn Company LLC; 2025 Oct. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "41961",
+      "citation": "Pancuronium injection package insert. Lake Forest, IL: Hospira, Inc; 2019 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "42031",
+      "citation": "Rocuronium bromide package insert. Lake Zurich, IL: Fresenius Kabi; 2025 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "49507",
+      "citation": "Fludrocortisone acetate package insert. Bridgewater, NJ: Amneal Pharmaceuticals LLC; 2020 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50600",
+      "citation": "Barnes PJ. Anti-inflammatory actions of glucocorticoids: molecular mechanisms. Clin Sci (Lond). 1998;94(6):557-572. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9854452)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9854452"
+    },
+    {
+      "ref_id": "50683",
+      "citation": "Bracken MB. Steroids for acute spinal cord injury. Cochrane Database Syst Rev. 2012:CD001046 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22258943)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22258943"
+    },
+    {
+      "ref_id": "51002",
+      "citation": "Chan JC, Cockram CS, Critchley JA. Drug-induced disorders of glucose metabolism. Mechanisms and management. Drug Saf 1996;15:135 —57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8884164)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8884164"
+    },
+    {
+      "ref_id": "51324",
+      "citation": "Rayos (prednisone) delayed-release tablets package insert. Deerfield, IL: Horizon Pharma USA, Inc.; 2024 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "52910",
+      "citation": "Uceris (budesonide) tablets package insert. San Diego, CA: Santarus Inc.; 2020 April. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "54049",
+      "citation": "Solu-cortef (hydrocortisone sodium succinate) injection package insert. New York, NY: Pharmacia & Upjohn Co.; 2024 July. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "54278",
+      "citation": "Solu-Cortef (hydrocortisone sodium succinate) injection package insert. New York, NY: Pharmacia and Upjohn Co.; 2024 July. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "54286",
+      "citation": "Dexamethasone tablets, oral solution, and Intensol (oral solution concentrate) package insert. Berkeley Heights, NJ: Hikma Pharmaceuticals USA, Inc.; 2024 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56146",
+      "citation": "Kenalog-40 (triamcinolone acetonide) injection package insert. Princeton, NJ: Bristol-Myers Squibb Company; 2024 June View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56202",
+      "citation": "Kenalog-10 (triamcinolone acetonide) injection package insert. Princeton, NJ: Bristol-Myers Squibb Company; 2024 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "56579",
+      "citation": "U.S. Food and Drug Administration (FDA). For Healthcare Professionals: FDA's Examples of Drugs that Interact with CYP Enzymes and Transporter Systems. Retrieved Aug 2024. Available at: https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions- labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions-"
+    },
+    {
+      "ref_id": "60760",
+      "citation": "Dexamethasone sodium phosphate injection package insert. E. Windsor, NJ: Eugia US LLC; 2024 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "61750",
+      "citation": "Emflaza (deflazacort) tablets and oral suspension. Warren, NJ: PTC Therapeutics, Inc.; 2024 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62853",
+      "citation": "Amin M, Suksomboon N. Pharmacotherapy of type 2 diabetes mellitus: an update on drug-drug interactions. Drug Saf. 2014;37:903-919. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25249046)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25249046"
+    },
+    {
+      "ref_id": "63066",
+      "citation": "Celestone Soluspan (Betamethasone sodium phosphate and betamethasone acetate injection) package insert. Jersey City, NJ: Organon LLC; 2024 July. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "63197",
+      "citation": "Hesketh PJ, Kris MG, Basch E, et al. Antiemetics: American Society of Clinical Oncology clinical practice guideline update. J Clin Oncol 2017;35:3240-61. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28759346)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28759346"
+    },
+    {
+      "ref_id": "64165",
+      "citation": "Dexamethasone (Hexadrol) tablets package insert. Grand Bay, Mauritus: Aspen Global Inc.; 2024 June View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30120163)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30120163"
+    },
+    {
+      "ref_id": "64312",
+      "citation": "Kenalog-80 (triamcinolone acetonide) injection package insert. Princeton, NJ: Bristol-Myers Squibb Company; 2024 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64318",
+      "citation": "Ortikos (budesonide) capsules package insert. Cranbury, NJ: Sun Pharmaceutical Industries, Inc; 2019 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64435",
+      "citation": "American College of Obstetricians and Gynecologists (ACOG) Committee on Practice Bulletins-Obstetrics. Practice Bulletin No. 171: Management of Preterm Labor (Interim update). Obstet Gynecol. 2016;128:e155-e164. Reaffirmed 2020. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27661654)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27661654"
+    },
+    {
+      "ref_id": "65107",
+      "citation": "Kroger A, Bahta L, Hunter P. General Best Practice Guidelines for Immunization. Best Practices Guidance of the Advisory Committee on Immunization Practices (ACIP). Accessed April 25, 2024. Available at https://www.cdc.gov/vaccines/hcp/imz-best-practices/? CDC_AAref_Val=https://www.cdc.gov/vaccines/hcp/acip-recs/general-recs/index.html. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.cdc.gov/vaccines/hcp/imz-best-practices/?"
+    },
+    {
+      "ref_id": "66033",
+      "citation": "Alkindi sprinkle oral granules (hydrocortisone) package insert. Baden-Wuerttemberg, Germany: Glatt Pharmaceutical Services GmbH & Co.; 2022 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "66494",
+      "citation": "Bornstein SR, Allolio B, Arlt W, et al. Diagnosis and treatment of primary adrenal insufficiency: an Endocrine Society clinical practice guideline. J Clin Endocrinol Metab. 2016;101:364-389. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26760044)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26760044"
+    },
+    {
+      "ref_id": "67192",
+      "citation": "Tarpeyo (budesonide) delayed release capsules package insert. Stockholm, Sweden: Calliditas Therapeutics AB; 2024 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "68680",
+      "citation": "Williams DM. Clinical Pharmacology of Corticosteroids. Respir Care. 2018;63:655-670. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29794202)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29794202"
+    },
+    {
+      "ref_id": "68684",
+      "citation": "Afshari AR, Sanati M, Aminyavari S, et al. Advantages and drawbacks of dexamethasone in glioblastoma multiforme. Crit Rev Oncol Hematol. 2022 Apr;172:103625. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35158070)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35158070"
+    },
+    {
+      "ref_id": "68688",
+      "citation": "Zoorob RJ, Cender D. A different look at corticosteroids. Am Fam Physician. 1998;58:443-450. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9713398)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9713398"
+    },
+    {
+      "ref_id": "68689",
+      "citation": "Ramamoorthy S, Cidlowski JA. Corticosteroids: Mechanisms of Action in Health and Disease. Rheum Dis Clin North Am. 2016;42:15-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26611548)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26611548"
+    },
+    {
+      "ref_id": "68690",
+      "citation": "Sarnes E, Crofford L, Watson M, et al. Incidence and US costs of corticosteroid-associated adverse events: a systematic literature review. Clin Ther. 2011;33:1413-1432. Epub 2011 Oct 13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21999885)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21999885"
+    },
+    {
+      "ref_id": "68691",
+      "citation": "Waljee AK, Rogers MA, Lin P, et al. Short term use of oral corticosteroids and related harms among adults in the United States: population-based cohort study. BMJ. 2017;357:j1415. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28404617)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28404617"
+    },
+    {
+      "ref_id": "68692",
+      "citation": "Miller WL, Auchus RJ. The molecular biology, biochemistry, and physiology of human steroidogenesis and its disorders. Endocr Rev. 2011 ;32:81-151. Epub 2010 Nov 4. Erratum in: Endocr Rev. 2011;32(4):579. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21051590)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21051590"
+    },
+    {
+      "ref_id": "68694",
+      "citation": "Bandoli G, Palmsten K, Forbess Smith CJ, et al. A Review of Systemic Corticosteroid Use in Pregnancy and the Risk of Select Pregnancy and Birth Outcomes. Rheum Dis Clin North Am. 2017;43:489-502. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28711148)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28711148"
+    },
+    {
+      "ref_id": "69147",
+      "citation": "American College of Obstetricians and Gynecologists Committee on Practice Bulletins - Obstetrics. Prelabor rupture of membranes: ACOG Practice Bulletin, Number 217. Obstet Gynecol 2020;135:e80-e97. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32080050)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32080050"
+    },
+    {
+      "ref_id": "69153",
+      "citation": "Jacobs TG, Marzolini C, Back DJ, Burger DM. Dexamethasone is a dose-dependent perpetrator of drug-drug interactions: implications for use in people living with HIV. J Antimicrob Chemother. 2022 Feb 23;77(3):568-573. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34791318)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34791318"
+    },
+    {
+      "ref_id": "69183",
+      "citation": "Stock SJ, Thomson AJ, Papworth S; the Royal College of Obstetricians, Gynaecologists. Antenatal corticosteroids to reduce neonatal morbidity and mortality. BJOG 2022;29:e35-e60. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35172391)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35172391"
+    },
+    {
+      "ref_id": "69184",
+      "citation": "American College of Obstetricians and Gynecologists. Practice Advisory: Use of antental corticosteroids at 22 weeks gestation. September",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2021",
+      "citation": "Retrieved July 17, 2023. Available on the World Wide Web at: https://www.acog.org/clinical/clinical-guidance/practice- advisory/articles/2021/09/use-of-antenatal-corticosteroids-at-22-weeks-of-gestation. Reaffirmed October 2022. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-"
+    },
+    {
+      "ref_id": "69702",
+      "citation": "Agamree (vamorolone) package insert. Burlington, MA: Santhera Pharmaceuticals; 2024 June. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "72283",
+      "citation": "Khindivi (hydrocortisone) oral solution package insert. Cranbury, NJ: Eton Pharmaceuticals, Inc.; 2025 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "72926",
+      "citation": "Global Initiative for Chronic Obstructive Lung Disease (GOLD). Global Strategy for the Diagnosis, Management and Prevention of Chronic Obstructive Pulmonary Disease (2026 report). Accessed 6/4/2026. Available on the World Wide Web at https://goldcopd.org/wp- content/uploads/2026/01/GOLD-REPORT-2026-v1.3-8Dec2025_WMV2.pdf View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://goldcopd.org/wp-"
+    },
+    {
+      "ref_id": "73268",
+      "citation": "Odufalu FD, Long M, Lin K, Mahadevan U; PIANO Investigators from the Crohn's and Colitis Foundation (CCF) Clinical Research Alliance. Exposure to corticosteroids in pregnancy is associated with adverse perinatal outcomes among infants of mothers with inflammatory bowel disease: results from the PIANO registry. Gut. 2022;71(9):1766-1772. Epub 2021 Oct 22. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34686575)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34686575"
+    },
+    {
+      "ref_id": "73269",
+      "citation": "Fehlings MG, Wilson JR, Tetreault LA, et al. A Clinical Practice Guideline for the Management of Patients With Acute Spinal Cord Injury: Recommendations on the Use of Methylprednisolone Sodium Succinate. Global Spine J. 2017;7(3 Suppl):203S-211S. Epub 2017 Sep 5. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29164025)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29164025"
+    },
+    {
+      "ref_id": "73270",
+      "citation": "Eli I, Lerner DP, Ghogawala Z. Acute Traumatic Spinal Cord Injury. Neurol Clin. 2021;39(2):471-488. Epub 2021 Mar 31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33896529)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33896529"
+    },
+    {
+      "ref_id": "73272",
+      "citation": "Hurlbert RJ, Hadley MN, Walters BC, et al. Pharmacological therapy for acute spinal cord injury. Neurosurgery. 2015;76 Suppl 1:S71-83. [Chapter 8 of a supplement issue in Neurosurgery - Guidelines for the Management of Acute Cervical Spine and Spinal Cord Injuries] View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25692371)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25692371"
+    }
+  ],
+  "interaction_count": 6,
+  "interaction_rules": [
+    {
+      "rule_id": "corticosteroids_systemic__agents_used_to_treat_diabetes_mellitus",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Agents used to treat Diabetes mellitus",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Systemic corticosteroids are known to increase blood glucose and worsen glycemic control. The main risk factors for impaired glucose tolerance due to corticosteroids are the dose of steroid and duration of treatment. Corticosteroids stimulate hepatic glucose production and inhibit peripheral glucose uptake into muscle and fatty tissues, producing insulin resistance. Decreased insulin production may occur in the pancreas due to a direct effect on pancreatic beta cells.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Agents used to treat Diabetes mellitus",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "insulin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "corticosteroids_systemic__vaccines_and_skin_testing",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Vaccines and Skin Testing",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "It is advisable to refer to the most recent CDC guidance before administering any vaccine to an individual receiving chronic systemic corticosteroid treatment. Killed or inactivated vaccines and toxoids may generally be administered; however, the response to such vaccines cannot be predicted. In some cases, immunization schedules may need to be altered or delayed. In general, 2 mg/kg/day or 20 mg/day or more of prednisone or equivalent (high-dose corticosteroids), when administered for 14 or mor...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Vaccines and Skin Testing",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "corticosteroids_systemic__aspirin_and_nonsteroidal_antiinflammatory_drugs_ns",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Aspirin and Nonsteroidal Antiinflammatory Drugs (NSAIDs)",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "NSAIDs such as aspirin may reduce therapeutic effect and worsen renal function or blood pressure control with Corticosteroids, Systemic.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Aspirin and Nonsteroidal Antiinflammatory Drugs (NSAIDs)",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [
+        "aspirin"
+      ],
+      "partner_rxclass_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid",
+        "cyclooxygenase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "corticosteroids_systemic__agents_that_can_case_hypokalemia",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Agents that can case Hypokalemia",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Combined use with potassium can increase serum potassium, with higher risk when renal function is reduced.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Agents that can case Hypokalemia",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [
+        "potassium"
+      ],
+      "partner_rxclass_keywords": [
+        "potassium-sparing diuretic",
+        "aldosterone antagonist",
+        "potassium",
+        "diuretic"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "corticosteroids_systemic__immunosuppressants_and_biologic_agents",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Immunosuppressants and Biologic Agents",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "When systemic corticosteroids are given in combination with other immunosuppressive agents, including certain disease- modifying biologic agents, there is an increased risk for significant immunosuppression, which may result in serious infection or other adverse reactions.",
+      "management": "When systemic corticosteroids are given in combination with other immunosuppressive agents, including certain disease- modifying biologic agents, there is an increased risk for significant immunosuppression, which may result in serious infection or other adverse reactions.",
+      "mechanism": "Immunosuppressants and Biologic Agents",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [
+        "certain disease- modifying biologic agents"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "corticosteroids_systemic__neuromuscular_blockers",
+      "class_id": "corticosteroids_systemic",
+      "topic": "Neuromuscular Blockers",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "An acute myopathy has been observed with the use of high doses of corticosteroids in patients receiving concomitant long-term therapy with neuromuscular blockers. Limit the period of use of neuromuscular blockers and corticosteroids and only use when the specific advantages of the drugs outweigh the risks of acute myopathy. Clinical improvement or recovery after stopping therapy may require weeks to years.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Neuromuscular Blockers",
+      "class_rxclass_keywords": [
+        "corticosteroid"
+      ],
+      "class_ingredient_keywords": [
+        "croup",
+        "ards",
+        "copd",
+        "cinv",
+        "nsaids",
+        "varicella",
+        "vzig",
+        "threadworm",
+        "methylprednisolone",
+        "budesonide",
+        "lond",
+        "prednisone",
+        "deflazacort",
+        "hexadrol",
+        "acog"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "proton pump inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Corticosteroids, Systemic - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 6,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 7,
+    "safety_topics": 16,
+    "references": 57
+  }
+}

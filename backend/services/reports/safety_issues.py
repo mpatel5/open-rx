@@ -28,6 +28,7 @@ from backend.services.reports.clinical_text import (
     is_usable_renal_dose_guidance,
     truncate_excerpt,
 )
+from backend.services.reports.evidence_summary import clinical_evidence_summary
 
 SEVERITY_RANK = {"none": 0, "low": 1, "moderate": 2, "high": 3, "needs_review": 1}
 
@@ -210,18 +211,47 @@ def _reason_for_contraindication(entry: dict, renal_function: dict | None) -> st
     return TRIGGER_DISPLAY.get(condition, condition.replace("_", " ").title())
 
 
-def _renal_adjustment_headline(adjustment: dict, issue_type: str) -> str | None:
+def _renal_adjustment_headline(
+    adjustment: dict,
+    issue_type: str,
+    *,
+    egfr: float | None = None,
+) -> str | None:
     severity = (adjustment.get("severity") or "").lower()
     action = (adjustment.get("action") or "").lower()
+    dose_band_action = action in {"reduce_dose", "limit_dose", "monitor", "adjust"}
+    if egfr is not None and egfr >= 30 and dose_band_action:
+        return "Renal dose adjustment"
     if action in {"contraindicated", "avoid", "discontinue", "do_not_use"}:
-        return "Contraindicated"
-    if severity == "high":
+        if egfr is None or egfr < 30:
+            return "Contraindicated"
+        if dose_band_action:
+            return "Renal dose adjustment"
+    if severity == "high" and (egfr is None or egfr < 30):
         return "Contraindicated"
     if issue_type == "renal_dose_adjustment":
         return "Renal dose adjustment"
-    if action in {"reduce_dose", "limit_dose", "monitor", "adjust"}:
+    if dose_band_action:
         return "Renal dose adjustment"
     return None
+
+
+def _renal_dedup_key(issue_type: str, egfr: float | None) -> str:
+    canonical = _canonical_finding_type(issue_type)
+    if egfr is not None and egfr >= 30 and canonical in {
+        "renal_impairment", "renal_dose_adjustment",
+    }:
+        return "renal_care"
+    return canonical
+
+
+def _cap_renal_severity(adjustment: dict, egfr: float | None) -> str:
+    severity = adjustment.get("severity", "moderate")
+    action = (adjustment.get("action") or "").lower()
+    if egfr is not None and 30 <= egfr < 45:
+        if action in {"reduce_dose", "limit_dose", "monitor", "adjust"}:
+            return "moderate"
+    return severity
 
 
 def _headline_for_finding(finding_type: str, severity: str, *, allergy_caution: bool = False) -> str:
@@ -293,6 +323,37 @@ def _reference_url_from_evidence(evidence: list[dict]) -> str | None:
     return None
 
 
+def _interaction_pair_label(
+    entry: dict,
+    primary: str,
+    partner: str,
+    lookup: dict[str, str],
+    meta: dict[str, dict],
+) -> str:
+    if entry.get("pair_label"):
+        label = entry["pair_label"]
+        generic_classes = {
+            "Statin", "ACE inhibitor", "ARB", "Beta blocker", "Biguanide",
+            "Thiazide diuretic", "Loop diuretic", "Anticoagulant", "TMP-SMX",
+            "Sulfonamide antibiotic",
+        }
+        parts = [part.strip() for part in label.split("+")]
+        if not any(part in generic_classes for part in parts):
+            return label
+
+    primary_key = _resolve_canonical_key(primary, lookup)
+    partner_key = _resolve_canonical_key(partner, lookup)
+    primary_display = (
+        meta.get(primary_key, {}).get("display_name")
+        or _title_case_medication(primary)
+    )
+    partner_display = (
+        meta.get(partner_key, {}).get("display_name")
+        or _title_case_medication(partner)
+    )
+    return f"{primary_display} + {partner_display}"
+
+
 def _public_finding(finding: dict) -> dict:
     raw_excerpts = finding.get("raw_excerpts") or []
     evidence = finding.get("evidence") or []
@@ -317,6 +378,7 @@ def _public_finding(finding: dict) -> dict:
         public["pair_label"] = finding["pair_label"]
     if finding.get("therapeutic_alternatives"):
         public["therapeutic_alternatives"] = finding["therapeutic_alternatives"]
+    public["evidence_summary"] = clinical_evidence_summary(public)
     return public
 
 
@@ -528,6 +590,8 @@ def build_medication_safety_report(
     for entry in (contraindication_report or {}).get("contraindications") or []:
         medication = entry.get("medication") or ""
         issue_type = entry.get("matched_condition") or "contraindication"
+        if issue_type == "severe_renal_impairment" and egfr is not None and egfr >= 30:
+            continue
         bucket = _get_bucket(buckets, medication, lookup, meta, entry.get("raw_name"))
         reason = entry.get("trigger_display") or _reason_for_contraindication(entry, renal_function)
         if issue_type in {"severe_renal_impairment", "renal_impairment"}:
@@ -542,7 +606,9 @@ def build_medication_safety_report(
         evidence_items = entry.get("evidence") or [{}]
         for evidence in evidence_items:
             bucket.upsert_finding(
-                _canonical_finding_type(issue_type),
+                _renal_dedup_key(issue_type, egfr) if issue_type in {
+                    "severe_renal_impairment", "renal_impairment",
+                } else _canonical_finding_type(issue_type),
                 finding_type=issue_type,
                 headline=contra_headline,
                 reason=reason,
@@ -565,20 +631,24 @@ def build_medication_safety_report(
         recommendation = _renal_finding(adjustment, renal_function)
         egfr = (renal_function or {}).get("egfr")
         reason = f"eGFR {egfr:g}" if egfr is not None else "Renal impairment"
+        severity = _cap_renal_severity(adjustment, egfr)
         bucket.upsert_finding(
-            _canonical_finding_type(issue_type),
+            _renal_dedup_key(issue_type, egfr),
             finding_type=issue_type,
-            headline=_renal_adjustment_headline(adjustment, issue_type),
+            headline=_renal_adjustment_headline(adjustment, issue_type, egfr=egfr),
             reason=reason,
             recommendation=recommendation,
-            severity=adjustment.get("severity", "moderate"),
+            severity=severity,
             evidence_item={
-                "source": adjustment.get("source") or "FDA renal dosing",
+                "source": adjustment.get("source") or "FDA DailyMed",
+                "source_type": "label",
                 "type": "renal_dose",
                 "action": adjustment.get("action"),
                 "rule_id": adjustment.get("rule_id"),
                 "reference_url": adjustment.get("reference_url"),
                 "citation": adjustment.get("how_to_adjust") or adjustment.get("recommendation"),
+                "section": "dosage_and_administration",
+                "evidence_excerpt": adjustment.get("label_excerpt") or adjustment.get("fda_dailymed_excerpt"),
             },
             raw_excerpt=adjustment.get("label_excerpt") or adjustment.get("fda_dailymed_excerpt"),
         )
@@ -619,6 +689,9 @@ def build_medication_safety_report(
             raw_excerpt=entry.get("label_excerpt"),
             allergy_caution=True,
         )
+        finding = bucket.findings_map["allergy_caution"]
+        finding["severity"] = "low"
+        finding["priority"] = "low"
 
     seen_interaction_pairs: set[tuple[str, str]] = set()
     for entry in (interaction_report or {}).get("interactions") or []:
@@ -646,10 +719,22 @@ def build_medication_safety_report(
         if rec_steps:
             recommendation = "\n".join(rec_steps)
         dedup_key = f"interaction:{partner_key}"
+        pair_label = _interaction_pair_label(entry, primary, partner, lookup, meta)
+        evidence_list = entry.get("evidence") or [{
+            "source": entry.get("source") or "FDA DailyMed",
+            "source_type": "label",
+            "type": "interaction",
+            "action": partner,
+            "reference_url": entry.get("reference_url"),
+            "citation": entry.get("clinical_significance") or entry.get("summary"),
+        }]
+        primary_evidence = dict(evidence_list[0])
+        if "openfda" in (primary_evidence.get("source") or "").lower():
+            primary_evidence["source"] = "FDA DailyMed"
         bucket.upsert_finding(
             dedup_key,
             finding_type="interaction",
-            headline=entry.get("pair_label") or "Interaction",
+            headline=pair_label,
             reason=(
                 entry.get("clinical_significance")
                 or entry.get("summary")
@@ -657,17 +742,12 @@ def build_medication_safety_report(
             ),
             recommendation=recommendation,
             severity=entry.get("severity", "moderate"),
-            evidence_item={
-                "source": entry.get("source") or "FDA label",
-                "type": "interaction",
-                "action": partner,
-                "reference_url": entry.get("reference_url"),
-                "citation": entry.get("clinical_significance") or entry.get("summary"),
-            },
+            evidence_item=primary_evidence,
         )
         finding = bucket.findings_map[dedup_key]
-        if entry.get("pair_label"):
-            finding["pair_label"] = entry["pair_label"]
+        finding["pair_label"] = pair_label
+        for evidence in evidence_list[1:]:
+            _append_evidence(finding["evidence"], evidence)
 
     high_priority_meds = _resolve_high_priority_meds(buckets)
 

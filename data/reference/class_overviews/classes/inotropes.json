@@ -1,0 +1,444 @@
+{
+  "class_id": "inotropes",
+  "display_name": "Inotropes",
+  "source_pdf": "Inotropes - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "inotropes"
+  ],
+  "class_ingredient_keywords": [
+    "camp",
+    "pvcs",
+    "pdis",
+    "maois",
+    "linezolid"
+  ],
+  "summary": "Inotropes are vasoactive medications that increase cardiac output. Inotropes are used to support cardiac function in low cardiac output states caused by decompensated heart failure, shock, surgery, or cardiac arrest. Many vasoactive agents have both vasopressor and inotropic actions; choice of agent primarily depends on the etiology of hemodynamic instability and goals of treatment.",
+  "pharmacology": {
+    "excerpt": "Systemic blood pressure is determined by systemic vascular resistance (SVR) and cardiac output. Inotropes increase cardiac contractility and cardiac output via stimulation of beta -receptors in the heart. Catecholamines mediate their cardiovascular actions predominately through 3 types of receptors: 1) alpha-adrenergic, 2) beta-adrenergic, and 3) dopaminergic. Dopamine displays dose-related receptor activity, targeting dopaminergic receptors at low doses, dopaminergic and beta-receptors at mid-range doses, and shifting to beta- and (preferentially) alpha-receptor stimulation at high doses. Dobutamine is a synthetic catecholamine with a strong affinity for both beta - and beta - receptors. Epinephrine is a potent nonselective alpha- and beta-agonist. Its beta effects DRUG CLASS OVERVIEW Inotropes Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: October 27, 2021 - Copyright Elsevier BV. All rights reserved. 1 65552 65553 1 2 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References predominate at lower doses, while alpha -mediated vasoconstriction predominates at high doses. Isoproterenol is a potent nonselective beta-agonist with a very low affinity for alpha-receptors. Milrinone is a phosphodiesterase inhibitor (PDI) distinct from other inotropes. PDIs increase cyclic adenosine monophosphate (cAMP) by inhibiting breakdown wi"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "septic shock",
+        "status_hint": "off_label_recommended",
+        "source_line": "septic shock",
+        "column_statuses": [
+          "off_label_recommended",
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "heart failure",
+        "status_hint": "labeled",
+        "source_line": "heart failure",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "cardiogenic shock",
+        "status_hint": "off_label_recommended",
+        "source_line": "cardiogenic shock",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "off_label_recommended"
+        ]
+      }
+    ],
+    "narrative": "Mixed agents generally increase CO at lower doses, but may decrease CO at higher doses.",
+    "table_excerpt": "Therapeutic Use Table Indications Dobutamine Hydrochloride Dopamine Hydrochloride Epinephrine Hydrochloride Isoproterenol Hydrochloride Milrinone Lactate Hepatic Impairment Dosing Adjustment Renal Impairment Dosing Adjustment Yes septic shock Yes ✝ Yes Yes Yes Yes ✝ heart failure Yes Yes Yes Yes cardiogenic shock Yes Yes Yes ✝ Yes Yes ✝ Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Agents with both alpha- and beta- effects (e.g., dopamine, epinephrine) are used in cardiogenic shock to increase both mean arterial pressure (MAP) and cardiac output (CO). Mixed agents generally increase CO at lower doses, but may decrease CO at higher doses. Pure inotropes (e.g., dobutamine, milrinone) are used for treating heart failure or for postoperative CO support when MAP is adequate. 1 1 2 1 65299 65553 65554 65553 65299 65553 Inotropes are also used in distributive/vasodilatory shock once adequate perfusion pressure is established, to increase oxygen delivery. Dobutamine is recommended in hemodynamically stable patients with cardiogenic shock and low-output syndrome. It is also recommended as an adjunct to norepinephrine in patients with septic shock and cardiac dysfunction with persistent hypoperfusion despite adequate volume status and arterial blood pressure. Dobutamine is preferred over milrinone in patients who are acutely unstable, hypotensive, or those with renal insufficiency. Milrinone is preferred for patients with chronic heart failure, especially in the presence of significant right ventricular dysfunction, pulmonary hypertension, or concomitant beta- blocker therapy. Isoproterenol use is limited to patients refractory to other inotropic agents."
+  },
+  "comparative_efficacy": {
+    "excerpt": "Few clinical outcome data are available to guide initial selection of vasoactive agents in patients with cardiogenic shock. There was no significant difference in mortality when comparing dopamine and norepinephrine as first-line vasoactive agents in the treatment of shock (n = 1,679); however, dopamine was associated with a higher rate of arrhythmias, including arrhythmias severe enough to require discontinuation of the study drug. Among patients with cardiogenic shock (n = 280), mortality was significantly higher in the dopamine group. Both epinephrine and norepinephrine-dobutamine improved cardiac index, arterial pressure, and oxygen delivery in patients with cardiogenic shock (without acute coronary syndrome) after failure of dopamine (n = 30); however, epinephrine was associated with transient lactic acidosis, inadequate gastric mucosa perfusion, increased heart rate, and arrhythmia. Dobutamine and milrinone have similar clinical effects in patients with severe heart failure. Both dobutamine and milrinone were used successfully as a pharmacologic bridge to heart transplantation (n = 36) with no significant differences in right heart hemodynamics, need for additional vasodilator/inotropic therapy, need for mechanical cardiac support, or death. There was no difference in mortality between chronic dobutamine or milrinone in patients with stage D heart failure being discharged from the hospital (n = 112). 65553 31689 65298 65299 65564 67037 65564 65578 65583 65564 65578 65583 65552 65299 43703 65585 65584 65583"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "<12% premature ventricular contractions (PVCs)"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<8% thrombocytopenia <1% <58% abdominal pain 1 - 4% atrial flutter <8% atrial tachycardia <8% epistaxis 10% fatigue 10% nasal congestion 19% nasal dryness 10% paresthesias 10% pruritus <4% rhinalgia 10% rhinorrhea 3 - 19% sneezing 4 - 14% throat irritation 2 - 19%"
+      },
+      {
+        "topic": "Cardiovascular effects",
+        "summary": "Inotropes may decrease blood pressure and induce hypotension; vasodilatory effects are most common with milrinone and less likely with dobutamine and low-dose dopamine.[65553] (_WPS/RefShow.aspx?rid=65553) [65564] (_WPS/RefShow.aspx?rid=65564) Similar to vasoconstrictors, inotropic agents can induce arrhythmias and myocardial ischemia by increasing myocardial oxygen consumption. Beta-agonists and phosphodiesterase inhibitors (PDIs) increase myocardial oxygen consumption by increasing heart rate and contractility.[65553] (_WPS/RefShow.aspx?rid=65553) Risk of tachycardia and tachyarrhythmias is ..."
+      },
+      {
+        "topic": "Catecholamines may have potentially harmful effects on pituitary hormone secretion and",
+        "summary": "immune function; these effects appear to be greatest with dopamine.[65553] (_WPS/RefShow.aspx? rid=65553) [65554] (_WPS/RefShow.aspx?rid=65554) [65557] (_WPS/RefShow.aspx?rid=65557) [65563] (_WPS/RefShow.aspx?rid=65563) [65564] (_WPS/RefShow.aspx?rid=65564)"
+      },
+      {
+        "topic": "Epinephrine can increase blood glucose and lactate concentrations via stimulation of beta-",
+        "summary": "receptors.[65550] (_WPS/RefShow.aspx?rid=65550) Beta -agonists such as isoproterenol and dobutamine can decrease serum potassium concentrations.[65553] (_WPS/RefShow.aspx?rid=65553)"
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Dobutamine Hydrochloride Dopamine Hydrochloride Epinephrine Hydrochloride Isoproterenol Hydrochloride Milrinone Lactate headache 1 - 3% Reported 6 - 18% Reported 2.9% hypertension 7.5% Reported Reported Reported hypotension Reported Reported Reported 2.9 - 10.7% ventricular tachycardia Reported Reported Reported <12% premature ventricular contractions (PVCs) Reported Reported 8.5% atrial fibrillation Reported <8% thrombocytopenia <1% <58% abdominal pain 1 - 4% atrial flutter <8% atrial tachycardia <8% epistaxis 10% fatigue 10% nasal congestion 19% nasal dryness 10% paresthesias 10% pruritus <4% rhinalgia 10% rhinorrhea 3 - 19% sneezing 4 - 14% throat irritation 2 - 19% Cardiovascular effects Inotropes may decrease blood pressure and induce hypotension; vasodilatory effects are most common with milrinone and less likely with dobutamine and low-dose dopamine.[65553] (_WPS/RefShow.aspx?rid=65553) [65564] (_WPS/RefShow.aspx?rid=65564) Similar to vasoconstrictors, inotropic agents can induce arrhythmias and myocardial ischemia by increasing myocardial oxygen consumption. Beta-agonists and phosphodiesterase inhibitors (PDIs) increase myocardial oxygen consumption by increasing heart rate and contractility.[65553] (_WPS/RefShow.aspx?rid=65553) Risk of tachycardia and tachyarrhythmias is generally highest with dopamine and lowest with milrinone, although milrinone can cause reflex tachycardia.[65553] (_WPS/RefShow.aspx?rid=65553) [65564] (_WPS/RefShow.aspx?rid=65564) Endocrine effects Catecholamines may have potentially harmful effects on pituitary hormone secretion and immune function; these effects appear to be greatest with dopamine.[65553] (_WPS/RefShow.aspx? rid=65553) [65554] (_WPS/RefShow.aspx?rid=65554) [65557] (_WPS/RefShow.aspx?rid=65557) [65563] (_WPS/RefShow.aspx?rid=65563) [65564] (_WPS/RefShow.aspx?rid=65564) Metabolic effects Epinephrine can increase blood glucose and lactate concentratio"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Hypovolemia",
+        "summary": "Correct hypovolemia by restoring blood volume with a suitable plasma expander or whole blood before inotrope administration; inotropes will worsen tachyarrhythmias and induce ischemia if preload is inadequate.[32400] (_WPS/RefShow.aspx?rid=32400) [65553] (_WPS/RefShow.aspx?rid=65553)",
+        "paraphrased_summary": "Inotropes: Hypovolemia. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Hypotension",
+        "summary": "Milrinone has the potential to cause hypotension based on its mechanism of action; avoid loading doses, and decrease the initial maintenance dose in patients with hypotension, if necessary.[65552] (_WPS/RefShow.aspx?rid=65552) Vasodilatory effects are most common with milrinone and less likely with dobutamine and low-dose dopamine and more likely in patients with hypovolemia or low systemic vascular resistance (SVR).[65564] (_WPS/RefShow.aspx?rid=65564)",
+        "paraphrased_summary": "Inotropes: Hypotension. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Renal impairment",
+        "summary": "Milrinone is primarily eliminated by the kidneys and requires dosage adjustment in those with renal insufficiency.[30865] (_WPS/RefShow.aspx?rid=30865) [65552] (_WPS/RefShow.aspx?rid=65552)",
+        "paraphrased_summary": "Inotropes: Renal impairment. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Aortic stenosis",
+        "summary": "Use phosphodiesterase inhibitors and sympathomimetic amines with beta effects with caution in patients with severe aortic or pulmonary valve stenosis; severe myocardial ischemia may occur. [65553] (_WPS/RefShow.aspx?rid=65553)",
+        "paraphrased_summary": "Inotropes: Aortic stenosis. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Pheochromocytoma",
+        "summary": "Patients with a pheochromocytoma may experience a greater sensitivity to the adverse effects of catecholamines.[32400][60589]",
+        "paraphrased_summary": "Inotropes: Pheochromocytoma. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Dobutamine Hydrochloride Dopamine Hydrochloride Epinephrine Hydrochloride Isoproterenol Hydrochloride Milrinone Lactate MedGuide REMS tachycardia X pheochromocytoma X hypertrophic obstructive cardiomyopathy X digitalis toxicity- induced AV block X angina X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hypovolemia Correct hypovolemia by restoring blood volume with a suitable plasma expander or whole blood before inotrope administration; inotropes will worsen tachyarrhythmias and induce ischemia if preload is inadequate.[32400] (_WPS/RefShow.aspx?rid=32400) [65553] (_WPS/RefShow.aspx?rid=65553) Hypotension Milrinone has the potential to cause hypotension based on its mechanism of action; avoid loading doses, and decrease the initial maintenance dose in patients with hypotension, if necessary.[65552] (_WPS/RefShow.aspx?rid=65552) Vasodilatory effects are most common with milrinone and less likely with dobutamine and low-dose dopamine and more likely in patients with hypovolemia or low systemic vascular resistance (SVR).[65564] (_WPS/RefShow.aspx?rid=65564) Renal impairment Milrinone is primarily eliminated by the kidneys and requires dosage adjustment in those with renal insufficiency.[30865] (_WPS/RefShow.aspx?rid=30865) [65552] (_WPS/RefShow.aspx?rid=65552) Aortic stenosis Use phosphodiesterase inhibitors and sympathomimetic amines with beta effects with caution in patients with severe aortic or pulmonary valve stenosis; severe myocardial ischemia may occur. [65553] (_WPS/RefShow.aspx?rid=65553) Pheochromocytoma Patients with a pheochromocytoma may experience a greater sensitivity to the adverse effects of catecholamines.[32400][60589]"
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "5 to 5 - + - ++++ 5 to 10 + ++ - +++ 10 to 20 +++ ++ - + Epinephrine",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "01 to 0.1 + +++ ++ -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 to 0.2 +++ ++ ++ - Isoproterenol - ++++ ++++ - *Dose listed for dose-related receptor activity only Locations and Responses of Select Receptors Receptor Primary Location Stimulation Response 1 54335 65549 65550 30865 54335 54335 65550 65549 65564 1 1 2 54335 65549 65550 Alpha vascular smooth muscle vasoconstriction Beta heart positive inotropy and chronotropy Beta vascular and bronchial smooth muscle vasodilation, bronchodilation Dopamine renovascular smooth muscle renal vasodilation Therapeut",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9% hypertension",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "5% Reported Reported Reported hypotension Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9 - 10.7% ventricular tachycardia Reported Reported Reported <12% premature ventricular contractions (PVCs) Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "5% atrial fibrillation Reported <8% thrombocytopenia <1% <58% abdominal pain 1 - 4% atrial flutter <8% atrial tachycardia <8% epistaxis 10% fatigue 10% nasal congestion 19% nasal dryness 10% paresthesias 10% pruritus <4% rhinalgia 10% rhinorrhea 3 - 19% sneezing 4 - 14% throat irritation 2 - 19% Cardiovascular effects Inotropes may decrease blood pressure and induce hypotension; vasodilatory effects are most common with milrinone and less likely with dobutamine and low-dose dopamine.[65553] (_WP",
+      "reference_url": null
+    },
+    {
+      "ref_id": "27957",
+      "citation": "Phenelzine sulfate film-coated tablet package insert. Morgantown, WV: Greenstone LLC, labeled by Mylan Pharmaceuticals; 2025 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28004",
+      "citation": "Isoproterenol injection package insert. Freehold, NJ: Armas Pharmaceuticals, Inc.; 2023 Jul. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "28599",
+      "citation": "Zyvox (linezolid) package insert. New York, NY: Pharmacia and Upjohn Company; 2026 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30865",
+      "citation": "Milrinone injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2018 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31689",
+      "citation": "Antman EM, Anbe DT, Armstrong PW, et al. ACC/AHA guidelines for the management of patients with ST-elevation myocardial infarction: a report of the American College of Cardiology/American Heart Association Task Force on Practice Guidelines (Committee to Revise the 1999 Guidelines for the Management of Patients With Acute Myocardial Infarction). Circulation 2004;110:e82-e293. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15339869)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15339869"
+    },
+    {
+      "ref_id": "32400",
+      "citation": "Dopamine hydrochloride and 5% dextrose injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2017 Jul. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "43703",
+      "citation": "De Backer D, Biston P, Devriendt J, et al. Comparison of dopamine and norepinephrine in the treatment of shock. N Engl J Med 2010;362:779-89. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20200382)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20200382"
+    },
+    {
+      "ref_id": "54335",
+      "citation": "Overgaard CB, Dzavik V. Inotropes and vasopressors: review of physiology and clinical use in cardiovascular disease. Circulation 2008;118:1047-1056. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18765387)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18765387"
+    },
+    {
+      "ref_id": "60589",
+      "citation": "Epinephrine 1 mg/mL injection package insert. Hyderabad, India: Gland Pharma Limited; 2023 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "65298",
+      "citation": "Hollenberg SM. Vasoactive drugs in circulatory shock. Am J Respir Crit Care Med 2011;183:847-855. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21097695)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21097695"
+    },
+    {
+      "ref_id": "65299",
+      "citation": "van Diepen S, Katz JN, Albert NM, et al. Contemporary management of cardiogenic shock: a scientific statement from the American Heart Association. Circulation 2017;136:e232-e268. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28923988)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28923988"
+    },
+    {
+      "ref_id": "65549",
+      "citation": "Bockenstedt TL, Baker SN, Weant KA, et al. Review of vasopressor therapy in the setting of vasodilatory shock. Adv Emerg Nurs J 2012;34:16-23. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22313897)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22313897"
+    },
+    {
+      "ref_id": "65550",
+      "citation": "Stratton L, Berlin DA, Arbo JE. Vasopressors and inotropes in sepsis. Emerg Med Clin N Am 2017;35:75-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "91",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27908339)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27908339"
+    },
+    {
+      "ref_id": "65552",
+      "citation": "Allen JM. Understanding vasoactive medications: focus on pharmacology and effective titration. J Infus Nurs 2014;37:82-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24583937)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24583937"
+    },
+    {
+      "ref_id": "65553",
+      "citation": "Cooper BE. Review and update on inotropes and vasopressors. AACN Adv Crit Care 2008;19:5-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18418098)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18418098"
+    },
+    {
+      "ref_id": "65554",
+      "citation": "Hollenberg SM. Inotrope and vasopressor therapy of septic shock. Crit Care Clin 2009;25:781-802. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19892253)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19892253"
+    },
+    {
+      "ref_id": "65557",
+      "citation": "Myburgh JA, Higgins A, Jovanovska A. A comparison of epinephrine and norepinephrine in critically ill patients. Intensive Care Med 2008;34:2226-2234. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18654759)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18654759"
+    },
+    {
+      "ref_id": "65563",
+      "citation": "Bangash MN, Kong ML, Pearse RM. Use of inotropes and vasopressor agents in critically ill patients. Br J Pharmacol 2012;165:2015-2033. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21740415)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21740415"
+    },
+    {
+      "ref_id": "65564",
+      "citation": "Jentzer JC, Coons JC, Link CB, et al. Pharmacotherapy update on the use of vasopressors and inotropes in the intensive care unit. J Cardiovasc Pharmacol Ther 2015;20:249-260. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25432872)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25432872"
+    },
+    {
+      "ref_id": "65578",
+      "citation": "Peterson JW, Felker M. Inotropes in the management of acute heart failure. Crit Care Med 2008;36:S106-S111 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18158469)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18158469"
+    },
+    {
+      "ref_id": "65583",
+      "citation": "Gorodeski EZ, Chu EC, Reese JR, et al. Prognosis on chronic dobutamine or milrinone infusions for stage D heart failure. Circ Hear Fail 2009;2:320-324. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19808355)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19808355"
+    },
+    {
+      "ref_id": "65584",
+      "citation": "Aranda JM, Schofield R, Pauly DF, et al. Comparison of dobutamine versus milrinone therapy in hospitalized patients awaiting cardiac transplantation: a prospective, randomized trial. Am Heart J 2003;145:324-329. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12595851)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12595851"
+    },
+    {
+      "ref_id": "65585",
+      "citation": "Levy B, Perez P, Perny J, et al. Comparison of norepinephrine-dobutamine to epinephrine for hemodynamics, lactate metabolism, and organ function variables in cardiogenic shock: a prospective, randomized pilot study. Crit Care Med 2011;39:450-455. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21037469)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21037469"
+    },
+    {
+      "ref_id": "67037",
+      "citation": "Evans L, Rhodes A, Alhazzani W, et al. Surviving sepsis campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med 2021; doi:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "1097/CCM.0000000000005337. Epub ahead of print. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34605781)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34605781"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "inotropes__antihypertensives",
+      "class_id": "inotropes",
+      "topic": "Antihypertensives",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "In general, antihypertensives decrease the response to sympathomimetics.[60589] (_WPS/RefShow.aspx?rid=60589) The cardiac effects of dopamine are antagonized by beta-blockers. However, beta-blockers may potentiate the pressor and arrhythmogenic effects of epinephrine. [32400] (_WPS/RefShow.aspx?rid=32400) [60589] (_WPS/RefShow.aspx?rid=60589) 2",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Antihypertensives",
+      "class_rxclass_keywords": [
+        "inotropes"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "pvcs",
+        "pdis",
+        "maois",
+        "linezolid"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "beta-adrenergic blocker",
+        "beta blocker",
+        "antihypertensive"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Inotropes - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "inotropes__halogenated_anesthetics_increase_cardiac_autonomic",
+      "class_id": "inotropes",
+      "topic": "Halogenated anesthetics increase cardiac autonomic irritability and may sensitize the",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "myocardium to the action of intravenous catecholamines resulting in ventricular arrhythmias. [28004] (_WPS/RefShow.aspx?rid=28004) [32400] (_WPS/RefShow.aspx?rid=32400) [60589] (_WPS/RefShow.aspx? rid=60589) [65553] (_WPS/RefShow.aspx?rid=65553)",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Halogenated anesthetics increase cardiac autonomic irritability and may sensitize the",
+      "class_rxclass_keywords": [
+        "inotropes"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "pvcs",
+        "pdis",
+        "maois",
+        "linezolid"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Inotropes - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "inotropes__monoamine_oxidase_inhibitors",
+      "class_id": "inotropes",
+      "topic": "Monoamine oxidase inhibitors",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Use sympathomimetic amines with caution in patients taking monoamine oxidase inhibitors (MAOIs), including linezolid, due to the risk of severe, prolonged hypertension; reduce the initial inotropic dose and carefully titrate. In general, do not use sympathomimetic agents concurrently or within 14 days of an MAOI due to an increased risk of hypertensive crisis.[27957] (_WPS/RefShow.aspx?rid=27957) [28599] (_WPS/RefShow.aspx?rid=28599) [32400] (_WPS/RefShow.aspx?rid=32400) [60589] (_WPS/RefShow.as...",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Monoamine oxidase inhibitors",
+      "class_rxclass_keywords": [
+        "inotropes"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "pvcs",
+        "pdis",
+        "maois",
+        "linezolid"
+      ],
+      "partner_ingredient_keywords": [
+        "linezolid"
+      ],
+      "partner_rxclass_keywords": [
+        "monoamine oxidase inhibitor"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Inotropes - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "inotropes__tricyclic_antidepressants",
+      "class_id": "inotropes",
+      "topic": "Tricyclic antidepressants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Use sympathomimetic amines with caution in patients taking tricyclic antidepressants due to the risk of severe, prolonged hypertension.[32400]",
+      "management": "Use with caution; reassess risk-benefit and monitor for expected adverse effects.",
+      "mechanism": "Tricyclic antidepressants",
+      "class_rxclass_keywords": [
+        "inotropes"
+      ],
+      "class_ingredient_keywords": [
+        "camp",
+        "pvcs",
+        "pdis",
+        "maois",
+        "linezolid"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Inotropes - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 3,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 5,
+    "safety_topics": 5,
+    "references": 33
+  }
+}

@@ -32,6 +32,8 @@ def run_pipeline(
     *,
     file_path: str | None = None,
     input_result: dict | None = None,
+    prior_recommendation_registry: dict | None = None,
+    visit_date: str | None = None,
 ) -> dict:
     """
     Run the full OpenRx pipeline and return the merged JSON payload.
@@ -68,7 +70,13 @@ def run_pipeline(
     ensure_costplus_products()
 
     cost_report = build_cost_report(result)
-    clinical_report = build_clinical_report(result, patient=patient, cost_report=cost_report)
+    clinical_report = build_clinical_report(
+        result,
+        patient=patient,
+        cost_report=cost_report,
+        prior_recommendation_registry=prior_recommendation_registry,
+        visit_date=visit_date,
+    )
     _attach_reports(result, clinical_report, cost_report)
     return strip_developer_fields(result)
 
@@ -77,11 +85,18 @@ def execute_pipeline(
     *,
     file_path: str | None = None,
     input_result: dict | None = None,
+    prior_recommendation_registry: dict | None = None,
+    visit_date: str | None = None,
 ) -> dict:
     """Run the pipeline inside a request-scoped evidence context."""
     begin_request_evidence()
     try:
-        return run_pipeline(file_path=file_path, input_result=input_result)
+        return run_pipeline(
+            file_path=file_path,
+            input_result=input_result,
+            prior_recommendation_registry=prior_recommendation_registry,
+            visit_date=visit_date,
+        )
     finally:
         reset_request_evidence()
 
@@ -111,6 +126,23 @@ def _attach_reports(result: dict, clinical_report: dict, cost_report: dict) -> N
     result["combination_report"] = clinical_report["combination_report"]
     result["pill_burden_report"] = clinical_report["pill_burden_report"]
     result["optimization_report"] = clinical_report["optimization_report"]
+    result["cost_optimization_report"] = clinical_report.get("cost_optimization_report") or {}
+    result["score_simulations"] = clinical_report.get("score_simulations") or []
+    result["optimization_projection"] = clinical_report.get("optimization_projection") or {}
+    result["optimization_impact_dashboard"] = clinical_report.get("optimization_impact_dashboard") or {}
+    result["recommended_regimen"] = clinical_report.get("recommended_regimen") or {}
+    result["monitoring_care_plan"] = clinical_report.get("monitoring_care_plan") or {}
+    result["preventive_care_report"] = clinical_report.get("preventive_care_report") or {}
+    result["expected_clinical_outcomes"] = clinical_report.get("expected_clinical_outcomes") or {}
+    result["action_dashboard"] = clinical_report.get("action_dashboard") or {}
+    result["recommendation_registry"] = clinical_report.get("recommendation_registry") or {}
+    result["clinical_payload"] = clinical_report.get("clinical_payload") or {}
+    result["shared_decision_making_report"] = clinical_report.get("shared_decision_making_report") or {}
+    result["deprescribing_detail_report"] = clinical_report.get("deprescribing_detail_report") or {}
+    result["patient_report"] = clinical_report.get("patient_report") or {}
+    result["medication_optimization_plan"] = clinical_report.get("medication_optimization_plan") or {}
     result["executive_summary"] = clinical_report["executive_summary"]
     result["lab_assessment"] = clinical_report["lab_assessment"]
+    result["optimization_pathways"] = clinical_report.get("optimization_pathways") or {}
+    result["validation_benchmark"] = clinical_report.get("validation_benchmark") or {}
     result["cost_report"] = cost_report

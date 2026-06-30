@@ -650,6 +650,10 @@ def emit_interaction_finding(
     top_match = pair_matches[0] if pair_matches else {}
     excerpt = top_match.get("full_evidence") or top_match.get("evidence_summary")
     summary = interaction.get("evidence_summary") or top_match.get("evidence_summary")
+    section = top_match.get("section")
+    source = interaction.get("source") or "FDA DailyMed"
+    if "openfda" in source.lower() or "fda label" in source.lower():
+        source = "FDA DailyMed"
     finding = emit_finding(
         category="interaction",
         severity=interaction.get("severity", "moderate"),
@@ -657,12 +661,13 @@ def emit_interaction_finding(
         rationale=interaction.get("clinical_significance") or interaction.get("summary") or recommendation,
         evidence=[
             Evidence(
-                source=interaction.get("source") or "openFDA drug label API",
+                source=source,
                 source_type="label",
                 reference_url=reference_url,
                 citation=summary or recommendation,
                 evidence_excerpt=excerpt,
                 confidence="high" if interaction.get("severity") == "high" else "moderate",
+                section=section,
             )
         ],
         confidence="high" if interaction.get("severity") == "high" else "moderate",

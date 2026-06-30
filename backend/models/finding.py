@@ -77,6 +77,7 @@ class Evidence:
     retrieved_at: str | None = None
     last_updated: str | None = None
     confidence: str = "unknown"
+    section: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
@@ -88,6 +89,7 @@ class Evidence:
             "retrieved_at": self.retrieved_at,
             "last_updated": self.last_updated,
             "confidence": self.confidence,
+            "section": self.section,
         }
         return {key: value for key, value in payload.items() if value is not None}
 

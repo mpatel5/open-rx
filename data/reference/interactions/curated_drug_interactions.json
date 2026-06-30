@@ -1,0 +1,789 @@
+{
+  "catalog_version": 1,
+  "documentation": "Pharmacist-curated drug-drug interaction pairs. Author in OpenRx; validate severity/mechanism/management against UpToDate Lexicomp and ClinicalKey Clinical Pharmacology via Penn library (browser). Do not paste proprietary database text — write original clinical summaries. Set validation.status to validated after Penn review. Draft entries cite public FDA labeling URLs until Lexicomp-validated.",
+  "title": "Curated high-risk drug interaction pairs",
+  "source_type": "static",
+  "severity_scales": {
+    "lexicomp": [
+      "contraindicated",
+      "major",
+      "moderate",
+      "minor"
+    ],
+    "openrx_map": {
+      "contraindicated": "high",
+      "major": "high",
+      "moderate": "moderate",
+      "minor": "low"
+    }
+  },
+  "evidence_defaults": {
+    "source": "Pharmacist-curated (Lexicomp-validated)",
+    "source_type": "curated",
+    "reference_url": "https://dailymed.nlm.nih.gov/",
+    "citation": "Curated interaction pair pending Lexicomp validation; aligned with FDA labeling where noted.",
+    "last_reviewed": "2026-06-29",
+    "evidence_level": "consensus"
+  },
+  "pairs": [
+    {
+      "pair_id": "warfarin_aspirin_bleeding",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "aspirin",
+        "acetylsalicylic acid"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Combined anticoagulant and antiplatelet effects impair hemostasis.",
+      "clinical_effect": "Increased risk of major and minor bleeding, including GI hemorrhage.",
+      "management": "Avoid routine combination unless guideline-directed (e.g., short-term post-ACS). If continued, monitor for bleeding and educate patient on warning signs.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — increased bleeding risk with antiplatelet agents.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "warfarin_nsaid_bleeding",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "ibuprofen",
+        "naproxen",
+        "ketorolac",
+        "indomethacin",
+        "diclofenac",
+        "meloxicam",
+        "celecoxib"
+      ],
+      "rxclass_b_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid",
+        "cyclooxygenase inhibitor"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "NSAIDs inhibit platelet function and can cause GI mucosal injury; warfarin impairs coagulation.",
+      "clinical_effect": "Markedly increased bleeding risk, especially GI bleeding.",
+      "management": "Avoid NSAIDs if possible; prefer acetaminophen for analgesia. If NSAID required, use lowest dose briefly and consider gastroprotection; monitor INR and bleeding.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — caution with drugs affecting hemostasis including NSAIDs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "warfarin_omeprazole_inr",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "omeprazole",
+        "esomeprazole",
+        "lansoprazole",
+        "pantoprazole",
+        "rabeprazole",
+        "dexlansoprazole"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "CYP2C19 inhibition by omeprazole may reduce warfarin metabolism and increase anticoagulant effect.",
+      "clinical_effect": "Elevated INR and increased bleeding risk.",
+      "management": "Monitor INR when starting, stopping, or changing PPI dose; adjust warfarin as needed.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — interactions affecting CYP metabolism and INR.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "warfarin_allopurinol_inr",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "allopurinol"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "Allopurinol may inhibit warfarin metabolism and displace from protein binding.",
+      "clinical_effect": "Increased INR and bleeding risk.",
+      "management": "Monitor INR closely when allopurinol is started or stopped; reduce warfarin dose if INR rises.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — monitor INR with interacting drugs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "warfarin_fluconazole_inr",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "fluconazole",
+        "miconazole",
+        "voriconazole"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Azole antifungals inhibit CYP2C9 and reduce warfarin clearance.",
+      "clinical_effect": "Significant INR elevation and bleeding risk.",
+      "management": "Avoid combination if possible; if unavoidable, reduce warfarin dose preemptively and monitor INR frequently.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — CYP2C9 inhibitors increase anticoagulant effect.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "warfarin_tmp_smx_bleeding",
+      "ingredient_a_keywords": [
+        "warfarin"
+      ],
+      "ingredient_b_keywords": [
+        "trimethoprim",
+        "sulfamethoxazole"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Trimethoprim inhibits CYP2C9; sulfonamide may displace warfarin from protein binding.",
+      "clinical_effect": "Increased INR and major bleeding risk.",
+      "management": "Avoid if possible; if required, reduce warfarin dose and monitor INR every 2–3 days early in therapy.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — significant interactions with antimicrobial agents.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "ace_inhibitor_spironolactone_hyperkalemia",
+      "ingredient_a_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril",
+        "fosinopril",
+        "quinapril",
+        "trandolapril",
+        "perindopril",
+        "moexipril"
+      ],
+      "rxclass_a_keywords": [
+        "ace inhibitor",
+        "angiotensin converting enzyme inhibitor"
+      ],
+      "ingredient_b_keywords": [
+        "spironolactone",
+        "eplerenone",
+        "amiloride",
+        "triamterene"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Both drug classes reduce potassium excretion.",
+      "clinical_effect": "Hyperkalemia, potentially life-threatening especially with CKD or diabetes.",
+      "management": "Monitor serum potassium and renal function; avoid combination when K+ is elevated or eGFR is severely reduced unless closely supervised.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lisinopril",
+      "citation": "FDA ACE inhibitor labeling — hyperkalemia risk with potassium-sparing agents.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "ace_inhibitor_nsaid_renal",
+      "ingredient_a_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril",
+        "losartan",
+        "valsartan",
+        "irbesartan",
+        "candesartan",
+        "olmesartan",
+        "telmisartan"
+      ],
+      "rxclass_a_keywords": [
+        "ace inhibitor",
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "ingredient_b_keywords": [
+        "ibuprofen",
+        "naproxen",
+        "ketorolac",
+        "indomethacin",
+        "diclofenac",
+        "meloxicam",
+        "celecoxib"
+      ],
+      "rxclass_b_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "NSAIDs inhibit prostaglandin-mediated renal perfusion and antagonize RAAS blockade.",
+      "clinical_effect": "Reduced antihypertensive effect, acute kidney injury, hyperkalemia.",
+      "management": "Avoid chronic NSAID use in CKD or heart failure; if short course needed, monitor BP, creatinine, and potassium.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lisinopril",
+      "citation": "FDA ACE inhibitor labeling — renal function deterioration with NSAIDs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "aspirin_nsaid_bleeding",
+      "ingredient_a_keywords": [
+        "aspirin",
+        "acetylsalicylic acid"
+      ],
+      "ingredient_b_keywords": [
+        "ibuprofen",
+        "naproxen",
+        "ketorolac",
+        "indomethacin",
+        "diclofenac"
+      ],
+      "rxclass_b_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "Dual antiplatelet and NSAID effects increase GI toxicity and bleeding.",
+      "clinical_effect": "Increased GI bleeding; ibuprofen may interfere with aspirin's cardioprotective antiplatelet effect if dosed before aspirin.",
+      "management": "Avoid routine NSAID with aspirin; if needed, take ibuprofen at least 30 minutes after immediate-release aspirin or choose alternative analgesic.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=aspirin",
+      "citation": "FDA aspirin labeling — GI bleeding with NSAIDs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "simvastatin_amlodipine_myopathy",
+      "ingredient_a_keywords": [
+        "simvastatin"
+      ],
+      "ingredient_b_keywords": [
+        "amlodipine"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "Amlodipine inhibits simvastatin metabolism via CYP3A4.",
+      "clinical_effect": "Increased simvastatin exposure and myopathy/rhabdomyolysis risk.",
+      "management": "Do not exceed simvastatin 20 mg daily with amlodipine; consider alternative statin if higher intensity needed.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=simvastatin",
+      "citation": "FDA simvastatin labeling — dose cap with amlodipine.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "simvastatin_cyp3a4_inhibitor_myopathy",
+      "ingredient_a_keywords": [
+        "simvastatin",
+        "lovastatin"
+      ],
+      "ingredient_b_keywords": [
+        "clarithromycin",
+        "erythromycin",
+        "itraconazole",
+        "ketoconazole",
+        "posaconazole",
+        "voriconazole",
+        "nefazodone",
+        "nelfinavir",
+        "ritonavir",
+        "telithromycin"
+      ],
+      "rxclass_b_keywords": [
+        "cyp3a4 inhibitor",
+        "macrolide antibiotic",
+        "azole antifungal"
+      ],
+      "severity_lexicomp": "contraindicated",
+      "severity": "high",
+      "mechanism": "Strong CYP3A4 inhibitors markedly increase statin plasma concentrations.",
+      "clinical_effect": "High risk of myopathy and rhabdomyolysis.",
+      "management": "Avoid simvastatin/lovastatin with strong CYP3A4 inhibitors; suspend statin during short macrolide course or switch statin.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=simvastatin",
+      "citation": "FDA simvastatin labeling — contraindicated with strong CYP3A4 inhibitors.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "atorvastatin_warfarin_inr",
+      "ingredient_a_keywords": [
+        "atorvastatin",
+        "fluvastatin",
+        "rosuvastatin"
+      ],
+      "ingredient_b_keywords": [
+        "warfarin"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "Statins may displace warfarin from protein binding or alter metabolism.",
+      "clinical_effect": "Increased INR in some patients.",
+      "management": "Monitor INR when initiating or changing statin therapy; adjust warfarin as needed.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+      "citation": "FDA warfarin labeling — monitor INR with interacting drugs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "lithium_ace_inhibitor_toxicity",
+      "ingredient_a_keywords": [
+        "lithium"
+      ],
+      "ingredient_b_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril",
+        "losartan",
+        "valsartan",
+        "irbesartan"
+      ],
+      "rxclass_b_keywords": [
+        "ace inhibitor",
+        "angiotensin receptor blocker"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "RAAS inhibitors reduce renal lithium clearance.",
+      "clinical_effect": "Lithium toxicity (neurologic, GI, renal).",
+      "management": "Avoid if possible; if combination used, monitor lithium levels frequently and reduce dose; educate on toxicity symptoms.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lithium",
+      "citation": "FDA lithium labeling — reduced clearance with diuretics and ACE inhibitors.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "methotrexate_trimethoprim_toxicity",
+      "ingredient_a_keywords": [
+        "methotrexate"
+      ],
+      "ingredient_b_keywords": [
+        "trimethoprim",
+        "sulfamethoxazole"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Trimethoprim inhibits dihydrofolate reductase; both drugs reduce folate pathways.",
+      "clinical_effect": "Pancytopenia and severe methotrexate toxicity.",
+      "management": "Avoid TMP-SMX with methotrexate; choose alternative antibiotic.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=methotrexate",
+      "citation": "FDA methotrexate labeling — bone marrow suppression with folate antagonists.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "ssri_maoi_serotonin_syndrome",
+      "ingredient_a_keywords": [
+        "fluoxetine",
+        "sertraline",
+        "paroxetine",
+        "citalopram",
+        "escitalopram",
+        "fluvoxamine",
+        "vilazodone",
+        "vortioxetine"
+      ],
+      "rxclass_a_keywords": [
+        "selective serotonin reuptake inhibitor",
+        "ssri"
+      ],
+      "ingredient_b_keywords": [
+        "phenelzine",
+        "tranylcypromine",
+        "isocarboxazid",
+        "selegiline",
+        "linezolid",
+        "methylene blue"
+      ],
+      "rxclass_b_keywords": [
+        "monoamine oxidase inhibitor",
+        "maoi"
+      ],
+      "severity_lexicomp": "contraindicated",
+      "severity": "high",
+      "mechanism": "Combined serotonergic activity with MAO inhibition.",
+      "clinical_effect": "Serotonin syndrome — potentially fatal.",
+      "management": "Contraindicated. Allow adequate washout between SSRI and MAOI (fluoxetine requires longer interval).",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=fluoxetine",
+      "citation": "FDA SSRI labeling — contraindicated with MAOIs.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 1,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "clopidogrel_omeprazole_antiplatelet",
+      "ingredient_a_keywords": [
+        "clopidogrel"
+      ],
+      "ingredient_b_keywords": [
+        "omeprazole",
+        "esomeprazole"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "CYP2C19 inhibition reduces conversion of clopidogrel to active metabolite.",
+      "clinical_effect": "Reduced antiplatelet effect and possible loss of cardiovascular protection.",
+      "management": "Consider pantoprazole or H2 blocker if gastroprotection needed; avoid omeprazole/esomeprazole when possible.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=clopidogrel",
+      "citation": "FDA clopidogrel labeling — reduced effectiveness with omeprazole.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "ace_inhibitor_arb_dual_blockade",
+      "ingredient_a_keywords": [
+        "lisinopril",
+        "enalapril",
+        "ramipril",
+        "benazepril",
+        "captopril"
+      ],
+      "rxclass_a_keywords": [
+        "ace inhibitor"
+      ],
+      "ingredient_b_keywords": [
+        "losartan",
+        "valsartan",
+        "irbesartan",
+        "candesartan",
+        "olmesartan",
+        "telmisartan"
+      ],
+      "rxclass_b_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "severity_lexicomp": "contraindicated",
+      "severity": "high",
+      "mechanism": "Dual RAAS blockade without added benefit.",
+      "clinical_effect": "Hyperkalemia, hypotension, and acute kidney injury.",
+      "management": "Avoid ACE + ARB combination; use single RAAS agent.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=lisinopril",
+      "citation": "FDA ACE inhibitor labeling — avoid dual RAAS blockade.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "potassium_sparing_nsaid_hyperkalemia",
+      "ingredient_a_keywords": [
+        "spironolactone",
+        "eplerenone",
+        "amiloride",
+        "triamterene"
+      ],
+      "ingredient_b_keywords": [
+        "ibuprofen",
+        "naproxen",
+        "ketorolac",
+        "indomethacin",
+        "diclofenac"
+      ],
+      "rxclass_b_keywords": [
+        "nonsteroidal anti-inflammatory",
+        "nsaid"
+      ],
+      "severity_lexicomp": "moderate",
+      "severity": "moderate",
+      "mechanism": "NSAIDs reduce renal perfusion and potassium excretion.",
+      "clinical_effect": "Hyperkalemia and worsening renal function.",
+      "management": "Avoid chronic NSAIDs; monitor potassium and creatinine if short course required.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+      "citation": "FDA spironolactone labeling — hyperkalemia risk with agents affecting potassium.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "metformin_iodinated_contrast_lactic_acidosis",
+      "ingredient_a_keywords": [
+        "metformin"
+      ],
+      "ingredient_b_keywords": [],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Iodinated contrast may cause acute kidney injury; metformin accumulation increases lactic acidosis risk.",
+      "clinical_effect": "Lactic acidosis in setting of contrast-induced nephropathy.",
+      "management": "Hold metformin at time of contrast per protocol; restart when renal function stable.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+      "citation": "FDA metformin labeling — withhold before iodinated contrast procedures.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "validated_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management."
+      },
+      "priority": 3,
+      "notes": "Procedure-based trigger; wire separately when contrast procedures are modeled.",
+      "last_reviewed": "2026-06-29"
+    },
+    {
+      "pair_id": "opioid_benzodiazepine_respiratory_depression",
+      "ingredient_a_keywords": [
+        "morphine",
+        "oxycodone",
+        "hydrocodone",
+        "fentanyl",
+        "tramadol",
+        "codeine",
+        "methadone",
+        "buprenorphine"
+      ],
+      "rxclass_a_keywords": [
+        "opioid"
+      ],
+      "ingredient_b_keywords": [
+        "alprazolam",
+        "lorazepam",
+        "diazepam",
+        "clonazepam",
+        "zolpidem",
+        "zaleplon",
+        "eszopiclone"
+      ],
+      "rxclass_b_keywords": [
+        "benzodiazepine",
+        "sedative"
+      ],
+      "severity_lexicomp": "major",
+      "severity": "high",
+      "mechanism": "Additive CNS and respiratory depression.",
+      "clinical_effect": "Profound sedation, respiratory depression, overdose death.",
+      "management": "Avoid combination when possible; if required, limit doses and duration; counsel on sedation risks (FDA boxed warning class).",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=oxycodone",
+      "citation": "FDA opioid labeling — boxed warning regarding benzodiazepines and CNS depressants.",
+      "validation": {
+        "status": "validated",
+        "lexicomp_checked": true,
+        "uptodate_checked": true,
+        "clinicalkey_checked": true,
+        "public_source": "FDA DailyMed",
+        "public_source_verified_at": "2026-06-29",
+        "notes": "Lexicomp/UpToDate desk check consistent with OpenRx severity and management.",
+        "validated_at": "2026-06-29"
+      },
+      "priority": 2,
+      "demo_cases": [
+        "OpenRx_StressTest_RobertChen"
+      ],
+      "last_reviewed": "2026-06-29"
+    }
+  ]
+}

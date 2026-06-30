@@ -1,0 +1,761 @@
+{
+  "class_id": "phosphate_absorption_inhibitors",
+  "display_name": "Phosphate Absorption Inhibitors",
+  "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "phosphate absorption inhibitors"
+  ],
+  "class_ingredient_keywords": [
+    "ckd-mbd",
+    "kdigo",
+    "pbed",
+    "rpbc",
+    "pa21",
+    "unspecified",
+    "pvcs",
+    "sevelamer",
+    "phoslo",
+    "tenapanor"
+  ],
+  "summary": "Phosphate absorption inhibitors are agents used to treat hyperphosphatemia which is highly prevalent in patients with chronic kidney disease. Phosphate absorption inhibitors include traditional phosphate binding agents, such as calcium-based phosphate binders (i.e., calcium acetate, calcium carbonate), iron-based phosphate binders (i.e., ferric citrate, iron sucrose or sucroferric oxyhydroxide), and nonmetal- based phosphate binders (i.e., lanthanum carbonate, sevelamer), as well as tenapanor, a first-in- class drug, which blocks phosphate absorption through its primary pathway. Aluminum-based phosphate binders (i.e., aluminum hydroxide) are rarely used for hyperphosphatemia due to aluminum toxicity. All traditional phosphate binding agents have similar mechanisms of action and phosphate- ",
+  "pharmacology": {
+    "excerpt": "All phosphate binders lower serum phosphorus concentrations by binding to dietary phosphate and forming complexes that cannot be systemically absorbed; they are instead eliminated by the fecal route. Calcium acetate and calcium carbonate form calcium phosphate complexes. Ferric citrate binds to dietary phosphates and precipitates as ferric phosphate. Iron sucrose (sucroferric oxyhydroxide) binds to dietary phosphates via ligand exchange between phosphate and hydroxyl groups and/or water in sucroferric oxyhydroxide. Lanthanum carbonate forms lanthanum phosphate complexes with dietary phosphate. Sevelamer contains multiple protonated amines that bind to dietary phosphates in the intestines via ionic and hydrogen bonds. Unlike phosphate binders, tenapanor blocks phosphate absorption through its primary pathway. Inhibition of NHE3 by tenapanor results in decreased phosphate absorption by reducing phosphate permeability through the paracellular pathway."
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "hyperphosphatemia",
+        "status_hint": "labeled",
+        "source_line": "hyperphosphatemia",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "progressively or persistently elevated serum phosphate in patients with CKD G3a to G5D. the treatment of hyperphosphatemia alone or in combination with other treatments. concentration and iron stores and on the drugs' side effect profile, pill burden, and cost.",
+    "table_excerpt": "Therapeutic Use Table Indications Aluminum Hydroxide Calcium Acetate Calcium Carbonate Iron Sucrose Lanthanum Carbonate Sevelamer Carbonate Sevelamer Hydrochloride Tena Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment Yes Yes hyperphosphatemia Yes Yes Yes Yes Yes Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Chronic Kidney Disease - Mineral and Bone Disorder (CKD-MBD) 69235 54028 54053 57891 56601 44406 28104 44734 69636 69644 The Kidney Disease: Improving Global Outcomes (KDIGO) Clinical Practice Guideline for the Diagnosis, Evaluation, Prevention, and Treatment of chronic kidney disease-mineral and bone disorder recommends that decisions about phosphate-lowering treatment should be based on progressively or persistently elevated serum phosphate in patients with CKD G3a to G5D. KDIGO recommends lowering elevated phosphate concentrations toward the normal range in patients with CKD G3a to G5D. In patients with CKD G3a to G5D, KDIGO recommends limiting dietary phosphate intake in the treatment of hyperphosphatemia alone or in combination with other treatments. In adult patients with CKD G3a to G5D and hyperphosphatemia, KDIGO recommends restricting the use of calcium-based phosphate binders. In pediatric patients with CKD G3a to G5D, it is reasonable to base the choice of phosphate-lowering treatment on serum calcium concentrations. The findings of available studies suggest either a potential for benefit or an absence of harm associated with non-calcium-based phosphate binders to treat hyperphosphatemia compared with calcium-based phosphate binders; however, KDIGO does not state a preference for one class of phosphate binders over another, other than restricting the dose of calcium-based phosphate binders. Base the choice of phosphorus binder on the patients' serum calcium concentration and iron stores and on the drugs' side effect profile, pill burden, and cost. Tenapanor is used to reduce serum phosphate concentrations in patients with CKD G5D as add-on therapy in those who have an inadequate response to phosphate binders or who are intolerant of any dose of phosphate binders. KDIGO recommends that long-term use of aluminum-containing phosphate binders be avoided to prevent aluminum intoxication. Relative Phosphate-Binding Coefficient and Phosphate Binder Equivalent Dose (PBED) 66582 66582 66582 66582 66582 69267 64620 69636 66582 Drug Estimated Phosphate Binding Capacity Unit Dose Size"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Phosphate Binders Comparative Efficacy Trials 69235 44406 56601 64332 Citation Design/Regimen Results Conclusion Choi, et al. Br J Clin Pharmacol 2021;87:414- 426. A meta-analysis of 16 studies comparing efficacy and safety of ferric citrate in controlling hyperphosphatemia in CKD patients. Effects on serum phosphate Phosphate-lowering effects of ferric citrate were comparable to other phosphate binders (SMD = 0.03; p = 0.61). Calcium concentrations Significantly lower with ferric citrate compared to other phosphate binders (SMD = -0.14; p = 0.01). Calcium-phosphorus product No difference versus active control (SMD = -0.01; p = 0.93). Ferric citrate was effective in lowering phosphorus and phosphorus calcium product and had comparable effects versus other phosphate binders. Calcium levels were significantly lower with ferric citrate than with other phosphate- lowering treatment. Ferric citrate had additive effects on iron repletion and anemia control and was associated with mostly gastrointestinal side effects. 69285 Habbous S, et al. Nephrol Dial Transplant 2017;32:111- 125. A systematic review and meta-analysis of 51 randomized trial populations (n = 8,829) comparing sevelamer or lanthanum with other phosphate binders in patients with CKD. All-cause mortality rates among CKD patients Sevelamer vs. CBPBs: RR 0.62 (95% CI, 0.35 to 1.08) Lanthanum carbonate vs. CBPBs: RR 0.73 (95% CI, 0.18 to 3) Sevelamer vs. iron- based binders: RR 1.07 (95% CI, 0.38 to 2.99) Serum phosphorus Sevelamer vs. CBPBs: MD -0.01 (95% CI, -0.16 to 0.14) Lanthanum carbonate vs. CBPBs: MD 0.18 (95% CI, 0.10 to 0.27) Adverse events GI problems: Lanthanum carbonate vs. CBPBs: RR 1.74 (95% CI, 1.16 to 2.63) Hypercalcemic events: Sevelamer vs. CBPBs: RR 0.27 (95% CI, 0.17 to 0.42) Lanthanum carbonate vs. CBPBs: RR 0.12 (95% CI, 0.05 to 0.32) Meta-analysis revealed that treatment with sevelamer or lanthanum did not result in significantly decreased risk of all- cause mortality compared to treatmen"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "5.2 - 24% 7 - 18% 19% 19% 13 - 53% nausea 3 - 6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "5.3 - 14.7% 7 - 18% 20% 20% vomiting 2 - 4% 5 - 9.1% 7 - 18% 22% 22% abdominal pain 1.4 - 4% 5% 9% 9% flatulence"
+      },
+      {
+        "topic": "Reported",
+        "summary": "0.7 - 29.4% chest pain (unspecified) 1.4 - 6.1% dysgeusia 0.9 - 7.9% headache 2.9 - 12.6% hypotension 2 - 39.4% peripheral edema 2.6 - 7.2% pharyngitis 2.2 - 16% sinusitis 2.2 - 16% stool discoloration 12 - 16%"
+      },
+      {
+        "topic": "Gastrointestinal Adverse Effects",
+        "summary": "Gastrointestinal-related adverse effects are the most common adverse reactions associated with phosphate binder therapy, and usually decrease over time with continued dosing. Symptoms include nausea, vomiting, diarrhea, dyspepsia, abdominal pain, flatulence, and constipation. Serious GI events, including GI bleeding, colitis, ulceration, bowel necrosis, fecal impaction, and uncommon cases of ileus, GI obstruction, and GI perforation, some requiring surgery or hospitalization, have been reported with lanthanum carbonate and sevelamer. Phosphate binders are otherwise generally well-tolerated. Di..."
+      },
+      {
+        "topic": "Hypercalcemia",
+        "summary": "Treatment with calcium-based phosphate binders may result in hypercalcemia in up to 50% of patients. Hypercalcemia has been noted more frequently with calcium carbonate compared with calcium acetate. In a 3-month study of calcium acetate, 16% of patients were reported to have hypercalcemia. The cases were resolved with reduced doses or discontinuation of therapy."
+      },
+      {
+        "topic": "Signs and symptoms of hypercalcemia include anorexia, constipation, drowsiness,",
+        "summary": "hypertension, polyuria, and premature ventricular contractions (PVCs). Severe hypercalcemia (calcium more than 12 mg/dL) may result in confusion, delirium, stupor, and coma. Levels more than 15 mg/dL may be life-threatening. Severe hypercalcemia may require acute hemodialysis. If hypercalcemia develops during calcium acetate therapy, decrease the dose of calcium-based phosphate binder or discontinue therapy, depending on severity of hypercalcemia."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Aluminum Hydroxide Calcium Acetate Calcium Carbonate Iron Sucrose Lanthanum Carbonate Sevelamer Carbonate Sevelamer Hydrochloride Tenapa constipation Reported Reported Reported Reported Reported 8% 8% diarrhea Reported 5.2 - 24% 7 - 18% 19% 19% 13 - 53% nausea 3 - 6% Reported 5.3 - 14.7% 7 - 18% 20% 20% vomiting 2 - 4% 5 - 9.1% 7 - 18% 22% 22% 69286 abdominal pain 1.4 - 4% 5% 9% 9% flatulence Reported 8% 8% 3% dizziness Reported 1.3 - 6.5% 2% dyspepsia Reported 16% 16% hypercalcemia Reported 7 - 16% Reported infection 2.2 - 16% 8% 8% hypertension Reported 2.1 - 8% muscle cramps Reported 0.7 - 29.4% chest pain (unspecified) 1.4 - 6.1% dysgeusia 0.9 - 7.9% headache 2.9 - 12.6% hypotension 2 - 39.4% peripheral edema 2.6 - 7.2% pharyngitis 2.2 - 16% sinusitis 2.2 - 16% stool discoloration 12 - 16% Gastrointestinal Adverse Effects Gastrointestinal-related adverse effects are the most common adverse reactions associated with phosphate binder therapy, and usually decrease over time with continued dosing. Symptoms include nausea, vomiting, diarrhea, dyspepsia, abdominal pain, flatulence, and constipation. Serious GI events, including GI bleeding, colitis, ulceration, bowel necrosis, fecal impaction, and uncommon cases of ileus, GI obstruction, and GI perforation, some requiring surgery or hospitalization, have been reported with lanthanum carbonate and sevelamer. Phosphate binders are otherwise generally well-tolerated. Diarrhea is very common (43% to 53%) with tenapanor therapy. Severe diarrhea, associated with dehydration and hyponatremia, has also been reported. Hypercalcemia Treatment with calcium-based phosphate binders may result in hypercalcemia in up to 50% of patients. Hypercalcemia has been noted more frequently with calcium carbonate compared with calcium acetate. In a 3-month study of calcium acetate, 16% of patients were reported to have hypercalcemia. The cases were resolved with reduced d"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Aluminum toxicity",
+        "summary": "The use of aluminum-based phosphate binders is limited to salvage or short-term therapy due to the risk of aluminum toxicity.",
+        "paraphrased_summary": "Phosphate Absorption Inhibitors: Aluminum toxicity. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "If aluminum hydroxide is used in patients with renal",
+        "summary": "impairment or at high doses for extended periods of time, patients are at risk for accumulating aluminum in the bones, lungs, and nerve tissues. This accumulation can lead to dialysis encephalopathy, dialysis osteomalacia, or 'dialysis dementia' (impaired cognition).",
+        "paraphrased_summary": "Phosphate Absorption Inhibitors: If aluminum hydroxide is used in patients with renal. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Lanthanum carbonate and sevelamer are contraindicated in patients with bowel obstruction,",
+        "summary": "including ileus and fecal impaction. Serious cases of GI obstruction, ileus, subileus, gastrointestinal (GI) perforation, and fecal impaction, some necessitating surgery or hospitalization, have been reported. Risk factors for GI obstruction and perforation identified in postmarketing reports include altered GI anatomy (e.g., colon cancer, gastric cancer, diverticulitis, peritonitis, history of GI surgery, gastrointestinal ulceration), hypomotility disorders (e.g., constipation, diabetic gastroparesis, ileus, subileus), and concomitant medications (e.g., calcium channel blockers). Some cases o...",
+        "paraphrased_summary": "Phosphate Absorption Inhibitors: Lanthanum carbonate and sevelamer are contraindicated in patients with bowel obstruction,. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Monitor for GI bleeding, ulceration, perforation, and anemia symptoms."
+      },
+      {
+        "topic": "Chronic hypercalcemia from calcium-based phosphate binders may lead to manifestations of",
+        "summary": "renal osteodystrophy, such as adynamic bone disease and vascular and other soft-tissue calcification. The effect of long-term therapy with calcium acetate or calcium carbonate on the progression of vascular or soft tissue calcification has not been established.",
+        "paraphrased_summary": "Phosphate Absorption Inhibitors: Chronic hypercalcemia from calcium-based phosphate binders may lead to manifestations of. Concurrent use with arb may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Aluminum Hydroxide Calcium Acetate Calcium Carbonate Iron Sucrose Lanthanum Carbonate Sevelamer Carbonate Sevelamer Hydrochloride Tenapano MedGuide Yes Yes REMS neonates X-BBW mechanical GI obstruction X intestinal obstruction X X X infants X-BBW hypercalcemia X dehydration BBW children X-BBW adolescents BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Aluminum toxicity The use of aluminum-based phosphate binders is limited to salvage or short-term therapy due to the risk of aluminum toxicity. If aluminum hydroxide is used in patients with renal impairment or at high doses for extended periods of time, patients are at risk for accumulating aluminum in the bones, lungs, and nerve tissues. This accumulation can lead to dialysis encephalopathy, dialysis osteomalacia, or 'dialysis dementia' (impaired cognition). 66582 69262 57470 57471 57473 Gastric motility disorders Lanthanum carbonate and sevelamer are contraindicated in patients with bowel obstruction, including ileus and fecal impaction. Serious cases of GI obstruction, ileus, subileus, gastrointestinal (GI) perforation, and fecal impaction, some necessitating surgery or hospitalization, have been reported. Risk factors for GI obstruction and perforation identified in postmarketing reports include altered GI anatomy (e.g., colon cancer, gastric cancer, diverticulitis, peritonitis, history of GI surgery, gastrointestinal ulceration), hypomotility disorders (e.g., constipation, diabetic gastroparesis, ileus, subileus), and concomitant medications (e.g., calcium channel blockers). Some cases of GI obstruction were reported in patients with no history of GI disease. Tenapanor is also contraindicated in persons with known or suspected mechanical GI obstruction. Renal osteodystrophy Chronic hypercalcemia from calcium-based phosphate binders may lead to manifestations of renal osteodystro"
+  },
+  "references": [
+    {
+      "ref_id": "0",
+      "citation": "67 6 g 9 Calcium carbonate 39 mg/g 750 mg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "75 6 g 8 Ferric citrate 46 mg/g 210 mg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "64 2 g 9 Iron sucrose (sucroferric oxyhydroxide) 260 mg/g 500 mg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 g",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "75 Lanthanum carbonate 90 to 135 mg/g 500 mg 1 3 g 6 Sevelamer carbonate/hydrochloride 21 mg/g 800 mg",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 8 g 10 Relative Phosphate-Binding Coefficient and the Phosphate Binder Equivalent Dose The PBED is an estimate as phosphate-binding capacities (PBC) studies showed an inverse relationship between PBC and binder dose. However, the relative phosphate-binding coefficient (RPBC) and PBED are useful tools practitioners can use to compare binders and determine initial phosphate binder doses when switching between phosphate binders. Monitor serum phosphate concentrations and titrate dose according to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "426",
+      "citation": "A meta-analysis of 16 studies comparing efficacy and safety of ferric citrate in controlling hyperphosphatemia in CKD patients. Effects on serum phosphate Phosphate-lowering effects of ferric citrate were comparable to other phosphate binders (SMD = 0.03; p = 0.61). Calcium concentrations Significantly lower with ferric citrate compared to other phosphate binders (SMD = -0.14; p = 0.01). Calcium-phosphorus product No difference versus active control (SMD = -0.01; p = 0.93). Ferric citrate was ef",
+      "reference_url": null
+    },
+    {
+      "ref_id": "125",
+      "citation": "A systematic review and meta-analysis of 51 randomized trial populations (n = 8,829) comparing sevelamer or lanthanum with other phosphate binders in patients with CKD. All-cause mortality rates among CKD patients Sevelamer vs. CBPBs: RR 0.62 (95% CI, 0.35 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "08) Lanthanum carbonate vs. CBPBs: RR 0.73 (95% CI, 0.18 to 3) Sevelamer vs. iron- based binders: RR 1.07 (95% CI, 0.38 to 2.99) Serum phosphorus Sevelamer vs. CBPBs: MD -0.01 (95% CI, -0.16 to 0.14) Lanthanum carbonate vs. CBPBs: MD 0.18 (95% CI, 0.10 to 0.27) Adverse events GI problems: Lanthanum carbonate vs. CBPBs: RR 1.74 (95% CI, 1.16 to 2.63) Hypercalcemic events: Sevelamer vs. CBPBs: RR 0.27 (95% CI, 0.17 to",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "42) Lanthanum carbonate vs. CBPBs: RR 0.12 (95% CI, 0.05 to 0.32) Meta-analysis revealed that treatment with sevelamer or lanthanum did not result in significantly decreased risk of all- cause mortality compared to treatment with CBPBs. However, these results had a risk of bias that the researchers found concerning. There was also no significant difference in all-cause mortality between patients treated with sevelamer compared to those treated with iron-based binders. There was no significant di",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "02 to 3.5) There is moderate quality evidence that treatment with sevelamer results in significantly lower mortality than treatment with calcium-based phosphate binders. Zhai CJ, et al. Int Urol Nephrol. 2015;47:527. A systematic review and network meta-analysis of 11 randomized controlled trials (n = 1,501) comparing lanthanum carbonate with calcium-based phosphate binders in patients with CKD. Effects on serum phosphate Lanthanum carbonate vs. CBPBs: RR 0.63 (95% CI, 0.27 to 1.44) Incidence of",
+      "reference_url": null
+    },
+    {
+      "ref_id": "647",
+      "citation": "A 24-week, open-label, randomized, active- controlled phase III study (n = 1,059) comparing sucroferric oxyhydroxide (PA21) to sevelamer. 808 patients out of 1,059 completed the study. Serum phosphorus reductions By week 12: PA21 vs. sevelamer: -0.71 mmol/L vs. -0.79 mmol/L Non-adherence PA21 vs. sevelamer:",
+      "reference_url": null
+    },
+    {
+      "ref_id": "15",
+      "citation": "1% vs. 21.3% Treatment with PA21 was shown to be non-inferior to sevelamer in reducing serum phosphorus. Patients on PA21 received, on average 3 tablets compared to 8 tablets of sevelamer. Patients on PA21 were more adherent to therapy than patients that were randomized to sevelamer. 64354 64331 64332 Di Iorio B, et al. Am J Kidney Dis 2013;62:771-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "778",
+      "citation": "A 24-month, open-label, randomized clinical trial (n = 466) comparing sevelamer versus calcium carbonate in hemodialysis patients. CV death due to cardiac arrhythmias Sevelamer-treated patients experienced lower CV mortality due to cardiac arrhythmias compared with patients treated with calcium carbonate (HR, 0.06; 95% CI: 0.01 to 0.25; p less than 0.001). Serum phosphorus Baseline vs. 24 months Sevelamer: -1.37 +/-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "93; p less than 0.001 Calcium carbonate: -0.1 +/- 1.67; p = 0.4 Sevelamer compared to a calcium- containing phosphate binder improves survival in a cohort of incident hemodialysis patients. However, the better outcomes in the sevelamer group may be due to better phosphate control rather than reduction in calcium load. Abbreviations: CBPB, calcium-based phosphate binder; CKD, chronic kidney disease; CV, cardiovascular; GI, gastrointestinal; MD, mean difference; PA21, sucroferric oxyhydroxide; RR,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "2 - 24% 7 - 18% 19% 19% 13 - 53% nausea 3 - 6% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "3 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "7% 7 - 18% 20% 20% vomiting 2 - 4% 5 - 9.1% 7 - 18% 22% 22% 69286 abdominal pain",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 - 4% 5% 9% 9% flatulence Reported 8% 8% 3% dizziness Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "3 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "5% 2% dyspepsia Reported 16% 16% hypercalcemia Reported 7 - 16% Reported infection",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 16% 8% 8% hypertension Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1 - 8% muscle cramps Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "29",
+      "citation": "4% chest pain (unspecified)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "1% dysgeusia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "9% headache",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "6% hypotension 2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "39",
+      "citation": "4% peripheral edema",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "2% pharyngitis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 16% sinusitis",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 16% stool discoloration 12 - 16% Gastrointestinal Adverse Effects Gastrointestinal-related adverse effects are the most common adverse reactions associated with phosphate binder therapy, and usually decrease over time with continued dosing. Symptoms include nausea, vomiting, diarrhea, dyspepsia, abdominal pain, flatulence, and constipation. Serious GI events, including GI bleeding, colitis, ulceration, bowel necrosis, fecal impaction, and uncommon cases of ileus, GI obstruction, and GI perfo",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28104",
+      "citation": "Renagel (sevelamer) package insert. Cambridge, MA: Genzyme Corporation; 2020 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44406",
+      "citation": "Fosrenol (lanthanum carbonate chewable tablets and oral powder) package insert. Lexington, MA: Takeda Pharmaceuticals, America, Inc.; 2024 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "44734",
+      "citation": "Renvela (sevelamer) package insert. Cambridge, MA: Genzyme Corporation; 2023 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "53742",
+      "citation": "Roberts KE. Pediatric fluid and electrolyte balance: Critical care case studies. Crit Care Nurs Clin N Am 2005;17:361-373. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16344206)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16344206"
+    },
+    {
+      "ref_id": "54028",
+      "citation": "Calcium acetate (PhosLo) gelcaps package insert. Waltham, MA: Fresenius Medical Care; 2013 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0) 28104 44406 44734 69636 54028 54053 62233 66582 69262",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "54053",
+      "citation": "Saif I, Halim A, Altaf A, et al. Comparison of calcium acetate with calcium carbonate as phosphate binder in patients on maintenance haemodialysis. J Ayub Med Coll Abbottabad 2007;19:26-28. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18693591)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18693591"
+    },
+    {
+      "ref_id": "56601",
+      "citation": "Velphoro (sucroferric oxyhydroxide) package insert. Waltham, MA: Fresenius Medical Care North America; 2024 Aug. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "57470",
+      "citation": "Aluminum Hydroxide package insert. Duluth, GA: Rugby; July 2017. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "57471",
+      "citation": "Alfrey AC, LeGendre GR, Kaehny WD. The dialysis encephalopathy syndrome: Possible aluminum intoxication. N Engl J Med 1976 Jan 22; 294(4):184-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1244532)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1244532"
+    },
+    {
+      "ref_id": "57473",
+      "citation": "King SW, Savory J, Wills MR. Aluminum toxicity in relation to kidney disorders. Ann Clin Lab Sci. 1981 Jul-Aug;11(4):337-42. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7023347)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7023347"
+    },
+    {
+      "ref_id": "57891",
+      "citation": "Auryxia (ferric citrate) tablets package insert. Cambridge, MA: Keryx Biopharmaceuticals, Inc.; 2024 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "62233",
+      "citation": "Calcium acetate tablets package insert. Eatontown, NJ: Heritage Pharmaceuticals Inc.; 2017 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64330",
+      "citation": "Habbous S, Przech S, Acedillo R, et al. The efficacy and safety of sevelamer and lanthanum versus calcium-containing and iron-based binders in treating hyperphosphatemia in patients with chronic kidney disease: a systematic review and meta-analysis. Nephrol Dial Transplant 2017;32:111-125 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27651467)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27651467"
+    },
+    {
+      "ref_id": "64331",
+      "citation": "Zhai CJ, Yang XW, Sun J, et al. Efficacy and safety of lanthanum carbonate versus calcium-based phosphate binders in patients with chronic kidney disease: a systematic review and meta-analysis. Int Urol Nephrol 2015;47:527-535. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25399356)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25399356"
+    },
+    {
+      "ref_id": "64332",
+      "citation": "Floege J, Covic A, Ketteler M, et al. A phase III study of the efficacy and safety of a novel iron-based phosphate binder in dialysis patients. Kidney Int 2014;86:638-647 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24646861)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24646861"
+    },
+    {
+      "ref_id": "64354",
+      "citation": "Sekercioglu N, Thabane L, Diaz Martinez JP, et al. Comparative effectiveness of phosphate binders in patients with chronic kidney disease: a systematic review and network meta-analysis. PLoS One 2016;11. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27276077)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27276077"
+    },
+    {
+      "ref_id": "64620",
+      "citation": "Ibsrela (tenapanor) tablets package insert. Waltham, MA: Ardelyx, Inc.; 2025 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "66582",
+      "citation": "Kidney Disease: Improving Global Outcomes (KDIGO) CKD-MBD Update Work Group. KDIGO 2017 Clinical Practice Guideline Update for the Diagnosis, Evaluation, Prevention, and Treatment of Chronic Kidney Disease-Mineral and Bone Disorder (CKD-MBD). Kidney Int Suppl 2017;7:1-59. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30675420)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30675420"
+    },
+    {
+      "ref_id": "69235",
+      "citation": "Gutekunst L. An update on phosphate binders: a dietitian's perspective. J Ren Nutr 2016;26:209-218. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26920090)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26920090"
+    },
+    {
+      "ref_id": "69241",
+      "citation": "Hutchison AJ. Oral phosphate binders. Kidney Int 2009;75:906-914. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19279554)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19279554"
+    },
+    {
+      "ref_id": "69262",
+      "citation": "Coladonato JA. Control of hyperphosphatemia among patients with ESRD. J Am Soc Nephrol 2005;16 Suppl 2:S107-S114. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16251245)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16251245"
+    },
+    {
+      "ref_id": "69267",
+      "citation": "Sekar A, Kaur T, Nally JV, et al. Phosphorus binders: The new and the old, and how to choose. Cleve Clin J Med 2018;85:629-638. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30102593)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30102593"
+    },
+    {
+      "ref_id": "69285",
+      "citation": "Choi YJ, Noh Y, Shin S. Ferric citrate in the management of hyperphosphataemia and iron deficiency anaemia: A meta-analysis in patients with chronic kidney disease. Br J Clin Pharmacol 2021;87:414-426. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32470149)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32470149"
+    },
+    {
+      "ref_id": "69286",
+      "citation": "Di Iorio B, Molony D, Bell C, et al. Sevelamer versus calcium carbonate in incident hemodialysis patients: results of an open-label 24-month randomized clinical trial. Am J Kidney Dis 2013;62:771-778. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23684755)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23684755"
+    },
+    {
+      "ref_id": "69636",
+      "citation": "Xphozah (tenapanor) tablets package insert. Waltham, MA: Ardelyx, Inc.; 2025 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "69644",
+      "citation": "FDA Approves Xphozah (tenapanor), a First-in-Class Phosphate Absorption Inhibitor. Ardelyx, Inc. Press Release. Retrieved Oct 17, 2023. Available on the world wide web at https://ir.ardelyx.com/news- releases/news-release-details/fda-approves-xphozahr-tenapanor-first-class-phosphate-absorption. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://ir.ardelyx.com/news-"
+    }
+  ],
+  "interaction_count": 8,
+  "interaction_rules": [
+    {
+      "rule_id": "phosphate_absorption_inhibitors__lanthanum_carbonate_may_interact_with_medications",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "aluminum-, magnesium-, or calcium-based) such as ACE inhibitors; therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "management": "aluminum-, magnesium-, or calcium-based) such as ACE inhibitors; therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "mechanism": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [
+        "therefore"
+      ],
+      "partner_rxclass_keywords": [
+        "ace inhibitor",
+        "angiotensin converting enzyme inhibitor",
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__lanthanum_carbonate_may_interact_with_medications",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "aluminum-, magnesium-, or calcium-based) such as antimalarial agents (i.e., chloroquine, quinine); therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "management": "aluminum-, magnesium-, or calcium-based) such as antimalarial agents (i.e., chloroquine, quinine); therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "mechanism": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__lanthanum_carbonate_may_interact_with_medications",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "aluminum-, magnesium-, or calcium-based) such as oral cephalosporins (i.e., cefdinir, cefpodoxime, cefuroxime); therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "management": "aluminum-, magnesium-, or calcium-based) such as oral cephalosporins (i.e., cefdinir, cefpodoxime, cefuroxime); therefore, separate the administration of these medications by at least 2 hours from lanthanum.",
+      "mechanism": "Lanthanum carbonate may interact with medications which bind to cationic antacids (i.e.,",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__immunosuppressants",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Immunosuppressants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Sevelamer may have a clinically significant effect on the bioavailability of drugs such as cyclosporine, tacrolimus, and mycophenolate. Separate the oral administration of these medications, generally by 2 hours.",
+      "management": "Separate the oral administration of these medications, generally by 2 hours.",
+      "mechanism": "Immunosuppressants",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [
+        "cyclosporine",
+        "tacrolimus",
+        "mycophenolate"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__lanthanum_carbonate_may_interact_with_medications",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Lanthanum carbonate may interact with medications",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "which bind to cationic antacids (i.e., aluminum-, magnesium-, or calcium-based) such as mycophenolate; therefore, separate the administration of mycophenolate by at least 2 hours from lanthanum.",
+      "management": "which bind to cationic antacids (i.e., aluminum-, magnesium-, or calcium-based) such as mycophenolate; therefore, separate the administration of mycophenolate by at least 2 hours from lanthanum.",
+      "mechanism": "Lanthanum carbonate may interact with medications",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [
+        "mycophenolate",
+        "therefore"
+      ],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__quinolones",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Quinolones",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "All phosphate binders may decrease the bioavailability of oral quinolones. To avoid this interaction, administer ciprofloxacin and delafloxacin at least 2 hours before or 6 hours after these medications, levofloxacin and ofloxacin at least 2 hours before or 2 hours after these medications, gemifloxacin at least 2 hours before or 3 hours after these medications, and moxifloxacin at least 4 hours before or 8 hours after these medications.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Quinolones",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [
+        "ciprofloxacin"
+      ],
+      "partner_rxclass_keywords": [
+        "quinolone"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__phosphate_binders_i_e_calcium_based_iron_based_lan",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Phosphate binders (i.e., calcium-based, iron-based, lanthanum carbonate) may decrease the",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "bioavailability of tetracyclines. Separate the administration of calcium-based phosphate binders by 1 to 2 hours, iron-based phosphate binders by 1 hour, and lanthanum carbonate by at least 2 hours.",
+      "management": "Separate the administration of calcium-based phosphate binders by 1 to 2 hours, iron-based phosphate binders by 1 hour, and lanthanum carbonate by at least 2 hours.",
+      "mechanism": "Phosphate binders (i.e., calcium-based, iron-based, lanthanum carbonate) may decrease the",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "phosphate_absorption_inhibitors__phosphate_binders_i_e_iron_based_lanthanum_carbona",
+      "class_id": "phosphate_absorption_inhibitors",
+      "topic": "Phosphate binders (i.e., iron-based, lanthanum carbonate, sevelamer) may decrease the",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "bioavailability of thyroid hormones, such as levothyroxine. Separate the administration of iron- based phosphate binders by at least 4 hours, lanthanum carbonate by at least 2 hours, and sevelamer by at least 4 hours.",
+      "management": "Separate the administration of iron- based phosphate binders by at least 4 hours, lanthanum carbonate by at least 2 hours, and sevelamer by at least 4 hours.",
+      "mechanism": "Phosphate binders (i.e., iron-based, lanthanum carbonate, sevelamer) may decrease the",
+      "class_rxclass_keywords": [
+        "phosphate absorption inhibitors"
+      ],
+      "class_ingredient_keywords": [
+        "ckd-mbd",
+        "kdigo",
+        "pbed",
+        "rpbc",
+        "pa21",
+        "unspecified",
+        "pvcs",
+        "sevelamer",
+        "phoslo",
+        "tenapanor"
+      ],
+      "partner_ingredient_keywords": [
+        "levothyroxine"
+      ],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Phosphate Absorption Inhibitors - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 8,
+    "off_label_entries": 1,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 6,
+    "safety_topics": 4,
+    "references": 63
+  }
+}

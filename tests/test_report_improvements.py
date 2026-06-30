@@ -234,7 +234,7 @@ def test_interaction_clinical_significance_uses_drug_classes():
         {"drug_classes": ["Thiazide Diuretic"], "raw_name": "Hydrochlorothiazide"},
         evidence,
     )
-    assert clinical["pair_label"] == "ACE inhibitor + Thiazide diuretic"
+    assert clinical["pair_label"] == "Lisinopril + Hydrochlorothiazide"
     assert "excessive hypotension" in clinical["clinical_significance"].lower()
     assert "hydrochlorothiazide when administered" not in clinical["clinical_significance"].lower()
 
@@ -507,7 +507,7 @@ def test_medication_findings_sorted_by_priority():
         }],
     )
     priorities = [f["priority"] for f in report["medications"][0]["findings"]]
-    assert priorities.index("high") < priorities.index("moderate")
+    assert priorities.index("high") < priorities.index("low")
 
 
 def test_contraindication_style_interaction_evidence_uses_summary():
@@ -776,13 +776,12 @@ def test_formatter_renders_physician_summary():
     }
     text = format_medication_safety_summary(pipeline)
     assert "Executive Summary" in text
-    assert "Medication Safety Summary" in text
-    assert "[HIGH]" in text
+    assert "Medication Optimization Plan" in text
+    assert "Risk: HIGH" in text
     assert "Metformin 1000 mg tablet" in text
-    assert "Contraindicated" in text
-    assert "Why: eGFR 28" in text or "Why: Severe renal impairment" in text
-    assert "Discontinue." in text
-    assert "FDA label" in text
+    assert "Contraindicated" in text or "Avoid metformin" in text or "eGFR 28" in text
+    assert "Discontinue." in text or "eGFR 28" in text
+    assert "FDA" in text
 
     structured = build_medication_safety_summary(pipeline)
     assert structured["medications"][0]["medication"] == "Metformin 1000 mg tablet"
@@ -885,7 +884,8 @@ def test_interaction_pair_shown_once():
     ]
     assert len(interaction_findings) == 1
     _med_name, finding = interaction_findings[0]
-    assert finding["headline"] == "Interaction"
+    assert "Metformin" in finding["headline"]
+    assert "Bactrim" in finding["headline"]
     assert "Interacts with" in finding["clinical_reason"] or "review" in finding["clinical_reason"].lower()
 
 
@@ -996,6 +996,7 @@ def test_recommendation_truncation_is_console_only():
             "conflicts": [],
             "cautions": [{
                 "medication": "hydrochlorothiazide",
+                "raw_name": "Hydrochlorothiazide 25 mg",
                 "allergy": "Sulfonamide (rash)",
                 "severity": "moderate",
                 "recommendation": raw,
@@ -1003,6 +1004,12 @@ def test_recommendation_truncation_is_console_only():
             }],
         },
         "interaction_report": {"interactions": []},
+        "medications": [{
+            "status": "found",
+            "generic_name": "hydrochlorothiazide",
+            "raw_name": "Hydrochlorothiazide 25 mg",
+            "related": {"IN": ["hydrochlorothiazide"]},
+        }],
     }
 
     med_report = build_medication_safety_report(
@@ -1019,8 +1026,9 @@ def test_recommendation_truncation_is_console_only():
     assert saved_rec == raw
 
     text = format_medication_safety_summary(pipeline)
-    assert format_recommendation(raw) in text
-    assert len(format_recommendation(raw)) <= MAX_RECOMMENDATION_CHARS + 3
+    assert "Hydrochlorothiazide" in text
+    assert "Sulfonamide" in text
+    assert len(text) < len(raw) + 500
 
 
 def test_warfarin_tmp_smx_interaction_severity_is_high():

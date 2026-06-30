@@ -47,6 +47,46 @@ ALLOWED_EVIDENCE_LEVELS = frozenset({
 
 ALLOWED_CONFIDENCE = frozenset({"high", "moderate", "low"})
 
+EVIDENCE_HIERARCHY = (
+    {"tier": "FDA labeling", "weight": 5, "weight_label": "Very strong"},
+    {"tier": "Society guideline", "weight": 5, "weight_label": "Very strong"},
+    {"tier": "Clinical reference", "weight": 4, "weight_label": "Strong"},
+    {"tier": "Reference-validated rule", "weight": 4, "weight_label": "Strong"},
+    {"tier": "Systematic review", "weight": 4, "weight_label": "Strong"},
+    {"tier": "RCT", "weight": 4, "weight_label": "Strong"},
+    {"tier": "OpenRx structured clinical rule", "weight": 3, "weight_label": "Moderate"},
+    {"tier": "Observational", "weight": 3, "weight_label": "Moderate"},
+    {"tier": "Expert opinion", "weight": 2, "weight_label": "Low"},
+    {"tier": "Internal heuristic", "weight": 2, "weight_label": "Internal"},
+    {"tier": "Curated rule", "weight": 3, "weight_label": "Moderate"},
+)
+
+_EVIDENCE_TIER_ALIASES = {
+    "label": "FDA labeling",
+    "fda labeling": "FDA labeling",
+    "guideline": "Society guideline",
+    "society guideline": "Society guideline",
+    "consensus": "Society guideline",
+    "clinical reference": "Clinical reference",
+    "clinicalkey": "Clinical reference",
+    "class overview": "Clinical reference",
+    "reference-validated rule": "Reference-validated rule",
+    "lexicomp-validated": "Reference-validated rule",
+    "curated": "OpenRx structured clinical rule",
+    "openrx clinical rule": "OpenRx structured clinical rule",
+    "openrx structured clinical rule": "OpenRx structured clinical rule",
+    "retrieved": "Observational",
+}
+
+
+def evidence_hierarchy_label(tier: str | None, *, source_type: str | None = None) -> dict:
+    normalized = (tier or source_type or "Curated rule").strip().lower()
+    normalized = _EVIDENCE_TIER_ALIASES.get(normalized, tier or "Curated rule")
+    for entry in EVIDENCE_HIERARCHY:
+        if entry["tier"].lower() == str(normalized).lower():
+            return dict(entry)
+    return {"tier": tier or "Curated rule", "weight": 2, "weight_label": "Internal"}
+
 RULE_EVIDENCE_KEYS = frozenset({
     "source",
     "reference_url",

@@ -209,13 +209,25 @@ def test_format_medication_safety_summary_uses_ranked_sections():
     text = format_medication_safety_summary({
         "findings_catalog": catalog,
         "executive_summary": executive_summary,
+        "ranked_findings": findings,
         "medication_safety_report": {
             "title": "Medication Safety Summary",
             "medications": [{
                 "display_name": "lisinopril",
-                "finding_refs": [findings[0].resolved_finding_id()],
+                "medication": "lisinopril",
+                "findings": [{
+                    "finding_type": "pregnancy",
+                    "headline": "Pregnancy safety",
+                    "clinical_reason": "Pregnancy",
+                    "recommendation": "Avoid ACE inhibitors in pregnancy.",
+                    "severity": "high",
+                    "priority": "high",
+                    "issue_id": findings[0].resolved_finding_id(),
+                    "evidence": [{"source": "FDA label", "type": "pregnancy"}],
+                    "evidence_sources": ["FDA label"],
+                }],
             }],
         },
     })
-    assert "Pregnancy & Lactation Safety" in text
-    assert "Priority Findings" in text
+    assert "Executive Summary" in text
+    assert "lisinopril" in text.lower()

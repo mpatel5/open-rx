@@ -8,7 +8,9 @@ import sys
 from backend.reference_db import (
     load_assessment_gaps_catalog,
     load_catalog_blob,
+    load_class_overview_interactions_catalog,
     load_contraindication_critical_catalog,
+    load_curated_drug_interactions_catalog,
     load_deprescribing_rules_catalog,
     load_geriatric_safety_rules_catalog,
     load_guideline_optimizer_rules_catalog,
@@ -17,6 +19,7 @@ from backend.reference_db import (
 )
 from backend.services.reports.evidence_metadata import (
     build_evidence_metadata,
+    resolve_rule_evidence,
     validate_curated_catalog_rules,
     validate_evidence_metadata,
 )
@@ -37,8 +40,27 @@ def validate_assessment_gaps_catalog(catalog: dict) -> list[str]:
     return errors
 
 
+def validate_curated_interaction_pairs(catalog: dict) -> list[str]:
+    errors: list[str] = []
+    defaults = catalog.get("evidence_defaults") or {}
+    for pair in catalog.get("pairs") or []:
+        pair_id = pair.get("pair_id") or "unknown"
+        merged = resolve_rule_evidence(pair, catalog)
+        metadata = build_evidence_metadata({"evidence_metadata": merged, "source": merged.get("source")})
+        errors.extend(validate_evidence_metadata(metadata, finding_id=pair_id))
+        if not pair.get("mechanism") and not pair.get("clinical_effect"):
+            errors.append(f"{pair_id}: missing mechanism and clinical_effect")
+        if not pair.get("management") and not pair.get("recommendation"):
+            errors.append(f"{pair_id}: missing management")
+    if not defaults and not catalog.get("pairs"):
+        errors.append("curated_drug_interactions: empty catalog")
+    return errors
+
+
 CATALOG_LOADERS = [
     ("critical_contraindications", load_contraindication_critical_catalog),
+    ("curated_drug_interactions", load_curated_drug_interactions_catalog),
+    ("class_overview_interactions", load_class_overview_interactions_catalog),
     ("lactation_rules", load_lactation_rules_catalog),
     ("pregnancy_dose_rules", load_pregnancy_dose_rules_catalog),
     ("deprescribing_rules", load_deprescribing_rules_catalog),
@@ -55,6 +77,8 @@ def main() -> int:
         catalog = loader()
         if name == "assessment_gaps":
             errors = validate_assessment_gaps_catalog(catalog)
+        elif name in {"curated_drug_interactions", "class_overview_interactions"}:
+            errors = validate_curated_interaction_pairs(catalog)
         else:
             errors = validate_curated_catalog_rules(catalog)
         if errors:

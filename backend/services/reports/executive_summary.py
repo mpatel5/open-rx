@@ -38,6 +38,10 @@ from backend.services.reports.optimization_safety import (
     guideline_optimizer_finding_count,
     optimization_immediate_action_refs,
 )
+from backend.services.reports.executive_narrative import (
+    build_clinical_narrative,
+    top_priority_items,
+)
 from backend.services.reports.safety_issues import build_medication_safety_report
 
 PRIORITY_RANK = {"none": 0, "low": 1, "moderate": 2, "high": 3, "needs_review": 1}
@@ -348,6 +352,8 @@ def build_executive_summary(
     lactation_report: dict | None = None,
     pregnancy_report: dict | None = None,
     deprescribing_report: dict | None = None,
+    medication_optimization_plan: dict | None = None,
+    patient: dict | None = None,
 ) -> dict:
     catalog = findings_catalog or {}
     if not catalog and medication_safety_report:
@@ -436,6 +442,17 @@ def build_executive_summary(
             else:
                 issue_counts[key] = value
 
+    action_plan = (medication_optimization_plan or {}).get("action_plan") or []
+    clinical_narrative = build_clinical_narrative(
+        patient=patient,
+        lab_assessment=lab_assessment,
+        issue_counts=issue_counts,
+        action_plan=action_plan,
+        duplicate_therapy_report=duplicate_therapy_report,
+        guideline_report=guideline_report,
+        overall_risk=overall_risk,
+    )
+
     return {
         "title": "Executive Summary",
         "optimization_score_title": optimization.get(
@@ -444,12 +461,16 @@ def build_executive_summary(
         "optimization_score": score,
         "optimization_score_display": score_display,
         "score_category": optimization.get("score_category"),
+        "score_breakdown": optimization.get("score_breakdown") or [],
+        "clinical_narrative": clinical_narrative,
+        "top_priorities": top_priority_items(action_plan, limit=5),
         "overall_risk": overall_risk,
         "overall_risk_label": safety.get("risk_level"),
         "key_findings": key_findings,
         "ranked_finding_refs": ranked_refs,
         "ranked_priority_lines": ranked_lines,
         "immediate_action_refs": immediate_action_refs_list,
+        "action_plan": action_plan,
         "issue_counts": issue_counts,
         "guideline_optimization": {
             "status": "enabled" if guideline_optimizer_finding_count(guideline_report) else "no_findings",
@@ -467,5 +488,7 @@ def build_executive_summary(
                 else None
             ),
             "daily_schedule": schedule,
+            "schedule_display": pill_burden.get("schedule_display"),
+            "simplification_suggestions": pill_burden.get("simplification_suggestions") or [],
         },
     }

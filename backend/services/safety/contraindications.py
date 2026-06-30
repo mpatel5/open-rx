@@ -202,12 +202,19 @@ def _recommendation_for_trigger(
 
 
 def _evidence_source_label(source: str, match_type: str) -> str:
+    lower = (source or "").lower()
+    if "class overview" in lower or match_type.startswith("class_overview"):
+        if source.strip():
+            return source.replace("Class overview", "ClinicalKey class overview", 1)
+        return "ClinicalKey class overview"
     if match_type == "curated_rule":
-        return "Curated safety rule"
+        if "lexicomp" in lower or "pharmacist" in lower:
+            return "Lexicomp/ClinicalKey-validated clinical rule"
+        return source or "OpenRx structured clinical rule"
     if match_type == "label_hypersensitivity":
-        return "FDA label (hypersensitivity)"
+        return "FDA DailyMed (hypersensitivity)"
     if "DailyMed" in source or match_type == "label_contraindication":
-        return "FDA label"
+        return "FDA DailyMed"
     return source
 
 

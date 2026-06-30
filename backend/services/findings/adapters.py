@@ -301,6 +301,41 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
     return findings
 
 
+def adapt_class_overview_report(report: dict | None) -> list[Finding]:
+    findings: list[Finding] = []
+    for entry in (report or {}).get("findings") or []:
+        evidence_items = [
+            _evidence_from_dict(
+                entry,
+                default_source=entry.get("source") or "Class overview catalog",
+                default_source_type="curated",
+                fallback_url=entry.get("reference_url"),
+            )
+            for _ in (entry.get("evidence") or [entry])
+        ]
+        category = entry.get("category") or "therapeutic_use"
+        findings.append(Finding(
+            category=category,
+            severity=entry.get("severity") or "low",
+            recommendation=entry.get("recommendation") or "",
+            rationale=entry.get("rationale") or "",
+            evidence=evidence_items,
+            confidence=_confidence_from_finding(entry, evidence_items),
+            medication=entry.get("medication"),
+            display_name=entry.get("display_name") or entry.get("medication"),
+            rule_id=entry.get("rule_id"),
+            engine="class_overview",
+            match_type=entry.get("match_type") or "class_overview_therapeutic",
+            reference_url=entry.get("reference_url"),
+            finding_id=entry.get("issue_id") or entry.get("finding_id"),
+            legacy_finding_type=entry.get("legacy_finding_type") or category,
+            extra={"evidence_metadata": entry.get("evidence_metadata")},
+            **explainability_kwargs(entry),
+            audit=audit_from_legacy(entry, engine="class_overview", evidence=evidence_items),
+        ))
+    return findings
+
+
 def adapt_geriatric_safety_report(report: dict | None) -> list[Finding]:
     findings: list[Finding] = []
     for entry in (report or {}).get("findings") or []:
@@ -491,6 +526,7 @@ def collect_pipeline_findings(
     pregnancy_report: dict | None = None,
     deprescribing_report: dict | None = None,
     geriatric_safety_report: dict | None = None,
+    class_overview_report: dict | None = None,
     guideline_report: dict | None = None,
     use_granular_med_safety: bool = False,
 ) -> list[Finding]:
@@ -515,5 +551,6 @@ def collect_pipeline_findings(
     findings.extend(adapt_pregnancy_report(pregnancy_report))
     findings.extend(adapt_deprescribing_report(deprescribing_report))
     findings.extend(adapt_geriatric_safety_report(geriatric_safety_report))
+    findings.extend(adapt_class_overview_report(class_overview_report))
     findings.extend(adapt_guideline_gap_report(guideline_report))
     return findings

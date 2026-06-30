@@ -74,6 +74,36 @@ def is_usable_renal_dose_guidance(text: str | None) -> bool:
     return True
 
 
+def summarize_supporting_excerpt(text: str | None, *, max_length: int = EXCERPT_DISPLAY_MAX) -> str:
+    """Turn raw SPL fragments into a short clinician-facing supporting evidence line."""
+    cleaned = clean_clinical_text(text)
+    if not cleaned:
+        return ""
+
+    cleaned = re.sub(r"^\d+\.?\s*", "", cleaned)
+    cleaned = re.sub(r"^table\s+\d+\s*:?\s*", "", cleaned, flags=re.I)
+    cleaned = re.sub(
+        r"^(dosage and administration|drug interactions|warnings and precautions|"
+        r"contraindications|use in specific populations)\s*",
+        "",
+        cleaned,
+        flags=re.I,
+    ).strip()
+
+    for separator in (". ", "; "):
+        if separator in cleaned:
+            first = cleaned.split(separator, 1)[0].strip().rstrip(".")
+            if len(first) >= 24:
+                cleaned = first + "."
+                break
+
+    cleaned = re.sub(r"\b(do not exceed doses greater than|do not exceed)\b", "Do not exceed", cleaned, flags=re.I)
+    if cleaned and cleaned[0].islower():
+        cleaned = cleaned[0].upper() + cleaned[1:]
+
+    return truncate_excerpt(cleaned, max_length=max_length)
+
+
 def truncate_excerpt(text: str | None, max_length: int = EXCERPT_DISPLAY_MAX) -> str:
     """Truncate FDA label excerpts for clinician-facing JSON; full text stays in module reports."""
     cleaned = clean_clinical_text(text)

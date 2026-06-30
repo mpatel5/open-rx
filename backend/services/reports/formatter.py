@@ -13,9 +13,52 @@ DYNAMIC
 from __future__ import annotations
 
 from backend.services.findings.presentation import format_ranked_detailed_sections, sort_catalog_refs_by_rank
+from backend.services.reports.clinical_definitions import format_clinical_definitions_block
+from backend.services.reports.mos_appendix import format_mos_appendix_text
 from backend.services.reports.clinical_text import format_recommendation
 from backend.services.reports.executive_summary import build_executive_summary, format_immediate_action
 from backend.services.reports.finding_catalog import resolve_finding
+from backend.services.optimization.optimized_regimen import format_recommended_regimen_text
+from backend.services.reports.optimization_impact_dashboard import format_optimization_impact_dashboard
+from backend.services.reports.optimization_pathways import format_optimization_pathways_text
+from backend.services.reports.validation_benchmark import format_validation_benchmark_text
+from backend.services.reports.cost_optimization import (
+    format_cost_savings_table,
+    format_medication_prices_lines,
+)
+from backend.services.reports.action_dashboard import format_action_dashboard_text
+from backend.services.reports.expected_clinical_outcomes import format_expected_clinical_outcomes_text
+from backend.services.reports.presentation_engine import (
+    format_action_dashboard_rec_centric,
+    format_cost_optimization_grouped,
+    format_medication_analysis,
+    format_monitoring_from_registry,
+    format_recommendation_registry_master,
+    format_recommendation_tasks,
+)
+from backend.services.reports.mos_product import format_mos_hero
+from backend.services.reports.report_layers import (
+    DETAIL_LEVEL_LAYERS,
+    LAYER_APPENDIX,
+    LAYER_DETAILS,
+    LAYER_EVIDENCE,
+    LAYER_EXECUTIVE,
+    LAYER_ACTION_ITEMS,
+    LAYER_MEDICATION_REVIEW,
+    REPORT_LAYERS,
+    format_layer_banner,
+    layers_for_detail_level,
+)
+from backend.services.reports.interaction_registry import format_interaction_catalog_text
+from backend.services.reports.evidence_provenance import (
+    format_evidence_concise,
+    format_evidence_provenance,
+    format_recommendation_confidence_lines,
+)
+from backend.services.reports.shared_decision_making import format_shared_decision_making_text
+from backend.services.reports.monitoring_care_plan import format_monitoring_care_plan_text
+from backend.services.reports.patient_report import format_patient_report_text
+from backend.services.reports.preventive_care import format_preventive_care_text
 from backend.services.reports.safety_issues import PRIORITY_RANK, build_medication_safety_report
 
 PRIORITY_LABELS = {
@@ -228,11 +271,36 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
         lactation_report=pipeline_result.get("lactation_report"),
         pregnancy_report=pipeline_result.get("pregnancy_report") or pipeline_result.get("pregnancy_dose_report"),
         deprescribing_report=pipeline_result.get("deprescribing_report"),
+        medication_optimization_plan=pipeline_result.get("medication_optimization_plan"),
+        patient=pipeline_result.get("patient"),
     )
     patient_context = build_patient_context(
         pipeline_result.get("patient"),
         pipeline_result.get("lab_assessment"),
     )
+
+    medication_optimization_plan = pipeline_result.get("medication_optimization_plan")
+    if not medication_optimization_plan:
+        from backend.services.reports.medication_plan import build_medication_optimization_plan
+
+        med_report = build_medication_safety_report(
+            pipeline_result.get("contraindication_report"),
+            pipeline_result.get("dose_adjustment_report"),
+            pipeline_result.get("allergy_report"),
+            pipeline_result.get("interaction_report"),
+            medications=pipeline_result.get("medications"),
+            patient=pipeline_result.get("patient"),
+        )
+        medication_optimization_plan = build_medication_optimization_plan(
+            med_report,
+            ranked_findings=pipeline_result.get("ranked_findings"),
+            findings_catalog=pipeline_result.get("findings_catalog"),
+            medications=pipeline_result.get("medications"),
+            duplicate_therapy_report=pipeline_result.get("duplicate_therapy_report"),
+            guideline_report=pipeline_result.get("guideline_report"),
+            dose_adjustment_report=pipeline_result.get("dose_adjustment_report"),
+            deprescribing_report=pipeline_result.get("deprescribing_report"),
+        )
 
     return {
         "title": med_meta["title"],
@@ -247,6 +315,9 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
         "lactation_report": pipeline_result.get("lactation_report"),
         "pregnancy_report": pipeline_result.get("pregnancy_report") or pipeline_result.get("pregnancy_dose_report"),
         "deprescribing_report": pipeline_result.get("deprescribing_report"),
+        "deprescribing_detail_report": pipeline_result.get("deprescribing_detail_report"),
+        "patient_report": pipeline_result.get("patient_report"),
+        "medication_optimization_plan": medication_optimization_plan,
         "lactation_safety_count": pipeline_result.get("lactation_safety_count", 0),
         "pregnancy_safety_count": pipeline_result.get("pregnancy_safety_count", 0),
         "deprescribing_finding_count": pipeline_result.get("deprescribing_finding_count", 0),
@@ -254,9 +325,8 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
     }
 
 
-def _format_executive_summary_block(summary: dict) -> list[str]:
+def _format_executive_summary_block(summary: dict, *, include_priorities: bool = True) -> list[str]:
     exec_summary = summary.get("executive_summary") or {}
-    catalog = summary.get("findings_catalog") or {}
     lines = [
         "Executive Summary",
         "=================",
@@ -264,12 +334,35 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
     ]
 
     score_display = exec_summary.get("optimization_score_display")
-    score_category = exec_summary.get("score_category")
+    score_tiers = exec_summary.get("score_tiers") or []
     if score_display:
         title = exec_summary.get("optimization_score_title", "Medication Optimization Score")
         lines.append(f"{title}: {score_display}")
+        score_category = exec_summary.get("score_category")
         if score_category:
             lines.append(score_category)
+        if score_tiers:
+            lines.append("Score tiers:")
+            for tier in score_tiers:
+                score = tier.get("score")
+                if score is not None:
+                    lines.append(f"  • {tier.get('label')}: {score:g}")
+        breakdown = exec_summary.get("score_breakdown") or []
+        if breakdown:
+            lines.append("Score breakdown:")
+            for item in breakdown:
+                label = item.get("label") or item.get("component")
+                penalty = item.get("penalty")
+                contribution = item.get("contribution")
+                if penalty is not None:
+                    lines.append(f"  • {label}: −{penalty}")
+                elif contribution is not None:
+                    lines.append(f"  • {label}: {contribution:g}")
+        lines.append("")
+
+    narrative = exec_summary.get("clinical_narrative")
+    if narrative:
+        lines.append(narrative)
         lines.append("")
 
     overall_risk = exec_summary.get("overall_risk_label") or exec_summary.get("overall_risk")
@@ -277,92 +370,436 @@ def _format_executive_summary_block(summary: dict) -> list[str]:
         lines.append(f"Overall Risk: {overall_risk}")
         lines.append("")
 
-    key_findings = exec_summary.get("key_findings") or []
-    ranked_lines = exec_summary.get("ranked_priority_lines") or []
-    if ranked_lines:
-        lines.append("Priority Findings")
-        for item in ranked_lines:
-            lines.append(f"  • {item}")
-        lines.append("")
-    elif key_findings:
-        lines.append("Key Findings")
-        for item in key_findings:
-            lines.append(f"  • {item}")
-        lines.append("")
-
-    if ranked_lines and key_findings:
-        lines.append("Additional Context")
-        for item in key_findings:
-            lines.append(f"  • {item}")
-        lines.append("")
-
-    guideline_recs = (summary.get("guideline_report") or {}).get("guideline_recommendations") or {}
-    if not guideline_recs and exec_summary.get("guideline_recommendations"):
-        guideline_recs = exec_summary.get("guideline_recommendations") or {}
-    rec_items = guideline_recs.get("recommendations") or []
-    if rec_items:
-        lines.append("Guideline Recommendations")
-        for item in rec_items[:4]:
-            society = (item.get("guideline") or {}).get("society") or "Guideline"
-            topic = item.get("topic") or item.get("condition") or "Recommendation"
-            lines.append(f"  • {society} — {topic}")
-            recommendation = item.get("recommendation")
-            if recommendation:
-                lines.append(f"    {format_recommendation(recommendation)}")
-        lines.append("")
-
-    action_refs = exec_summary.get("immediate_action_refs") or []
-    legacy_actions = exec_summary.get("immediate_actions") or []
-    if action_refs or legacy_actions:
-        lines.append("Immediate Actions")
-        if action_refs:
-            for finding_ref in action_refs:
-                finding = resolve_finding(catalog, finding_ref) or {}
-                display = finding.get("display_name") or finding.get("medication") or finding_ref
-                lines.append(f"  • {format_immediate_action(display, finding)}")
-        else:
-            for item in legacy_actions:
-                action = item.get("action") if isinstance(item, dict) else item
-                lines.append(f"  • {action}")
-        lines.append("")
-
-    guideline = exec_summary.get("guideline_optimization") or {}
-    if guideline.get("status") == "no_findings":
-        lines.append("Guideline Optimization: No medication-list gaps identified")
-        lines.append("")
-    elif guideline.get("status") == "not_enabled":
-        lines.append("Guideline Optimization: Not enabled in this build")
-        lines.append("")
-    elif guideline.get("finding_count"):
-        lines.append(
-            f"Guideline Optimization Findings: {guideline.get('finding_count', 0)}",
-        )
+    top_priorities = exec_summary.get("top_priorities") or []
+    if include_priorities and top_priorities:
+        lines.append("Top Priorities")
+        for action in top_priorities:
+            tier = action.get("tier") or "MEDIUM"
+            med = action.get("medication") or "Regimen"
+            text = action.get("action") or "Review"
+            lines.append(f"  {action.get('priority', '?')}. [{tier}] {med}: {text}")
         lines.append("")
 
     counts = exec_summary.get("issue_counts") or {}
     if counts:
-        lines.append(f"Major Drug Interactions: {counts.get('interactions', 0)}")
-        lines.append(f"Contraindications: {counts.get('contraindications', 0)}")
-        lines.append(f"Allergy Conflicts: {counts.get('allergy_conflicts', 0)}")
-        lines.append(f"Allergy Cautions: {counts.get('allergy_cautions', 0)}")
-        lines.append(f"Dose Adjustments: {counts.get('dose_adjustments', 0)}")
-        lines.append(f"Lactation Safety Findings: {counts.get('lactation_safety', 0)}")
-        lines.append(f"Pregnancy Safety Findings: {counts.get('pregnancy_safety', 0)}")
-        lines.append(f"Hepatic Dose Adjustments: {counts.get('hepatic_dose', 0)}")
-        lines.append(f"Deprescribing Findings: {counts.get('deprescribing', 0)}")
-        lines.append(f"Guideline Optimization Findings: {counts.get('guideline_optimization', 0)}")
-        lines.append("")
+        summary_bits = []
+        if counts.get("interactions"):
+            summary_bits.append(f"{counts['interactions']} interactions")
+        if counts.get("contraindications"):
+            summary_bits.append(f"{counts['contraindications']} contraindications")
+        if counts.get("dose_adjustments"):
+            summary_bits.append(f"{counts['dose_adjustments']} renal dose issues")
+        if counts.get("hepatic_dose"):
+            summary_bits.append(f"{counts['hepatic_dose']} hepatic dose issues")
+        if counts.get("deprescribing"):
+            summary_bits.append(f"{counts['deprescribing']} deprescribing")
+        if counts.get("guideline_optimization"):
+            summary_bits.append(f"{counts['guideline_optimization']} guideline gaps")
+        if summary_bits:
+            lines.append("Summary: " + ", ".join(summary_bits))
+            lines.append("")
 
     pill_burden = exec_summary.get("pill_burden") or {}
     if pill_burden.get("display"):
         lines.append(f"Estimated Pill Burden: {pill_burden['display']}")
-        schedule = pill_burden.get("daily_schedule") or {}
-        if any(schedule.values()):
-            lines.append(f"  Morning: {schedule.get('morning', 0)}")
-            lines.append(f"  Afternoon: {schedule.get('afternoon', 0)}")
-            lines.append(f"  Evening: {schedule.get('evening', 0)}")
+        schedule = pill_burden.get("schedule_display")
+        if schedule:
+            lines.append(f"  By time of day: {schedule}")
+        suggestions = pill_burden.get("simplification_suggestions") or []
+        if suggestions:
+            lines.append("  Simplification opportunities:")
+            for suggestion in suggestions[:3]:
+                lines.append(f"    • {suggestion}")
         lines.append("")
 
+    return lines
+
+
+def _format_top_priorities_block(exec_summary: dict) -> list[str]:
+    top_priorities = exec_summary.get("top_priorities") or []
+    if not top_priorities:
+        return []
+    lines = [
+        "Top Five Actions",
+        "================",
+        "",
+    ]
+    for action in top_priorities[:5]:
+        tier = action.get("tier") or "MEDIUM"
+        med = action.get("medication") or "Regimen"
+        text = action.get("action") or "Review"
+        lines.append(f"  {action.get('priority', '?')}. [{tier}] {med}: {text}")
+    lines.append("")
+    return lines
+
+
+def _format_optimization_score_block(dashboard: dict, optimization_report: dict | None = None) -> list[str]:
+    scores = (dashboard or {}).get("scores") or {}
+    opt = optimization_report or {}
+    methodology = opt.get("publishable_methodology") or {}
+    breakdown = opt.get("score_breakdown") or []
+    if not scores and not breakdown and not methodology:
+        return []
+
+    lines = [
+        opt.get("score_title") or "OpenRx Optimization Score",
+        "=" * len(opt.get("score_title") or "OpenRx Optimization Score"),
+        "",
+    ]
+
+    overall = scores.get("overall") or {}
+    if overall.get("current") is not None and overall.get("projected") is not None:
+        lines.append(f"Overall: {overall['current']:g} → {overall['projected']:g}")
+        lines.append("")
+
+    components = methodology.get("components") or []
+    if components:
+        lines.append("Score breakdown (earned / max)")
+        for row in components:
+            earned = row.get("earned")
+            max_points = row.get("max_points")
+            label = row.get("label") or "Component"
+            weight = row.get("weight_pct")
+            if earned is not None and max_points is not None:
+                suffix = f" ({weight}% weight)" if weight is not None else ""
+                lines.append(f"  {label}{suffix}: {earned:g}/{max_points:g}")
+        target = methodology.get("target_model") or []
+        if target:
+            lines.append("  Target model (planned): " + ", ".join(
+                f"{row['label']} {row['weight_pct']}%"
+                for row in target
+            ))
+        for equation in methodology.get("equations") or []:
+            lines.append(f"  {equation}")
+        taxonomy = methodology.get("safety_penalty_taxonomy") or []
+        if taxonomy:
+            lines.append("  Safety penalty taxonomy:")
+            for item in taxonomy:
+                lines.append(f"    • {item.get('label')}: {item.get('description')}")
+        applied = methodology.get("safety_penalties_applied") or []
+        if applied:
+            lines.append("  Penalties applied this case:")
+            for item in applied:
+                lines.append(f"    • {item.get('label')}: −{item.get('penalty')}")
+        note = methodology.get("note") or opt.get("weight_model_note")
+        if note:
+            lines.append(f"  Note: {note}")
+        lines.append("")
+    elif opt.get("weights"):
+        lines.append("Scoring methodology (active weights)")
+        weight_rows = (
+            ("safety", "Safety"),
+            ("cost", "Cost"),
+            ("pill_burden", "Pill burden"),
+        )
+        weights = opt.get("weights") or {}
+        for key, label in weight_rows:
+            weight = weights.get(key)
+            block = scores.get(key) or {}
+            if weight is not None and block.get("current") is not None:
+                pct = int(round(float(weight) * 100))
+                lines.append(f"  {label}: {pct}% weight (current subscore {block['current']:g})")
+        lines.append("")
+
+    for key, label in (
+        ("safety", "Safety"),
+        ("cost", "Cost"),
+        ("pill_burden", "Pill burden"),
+    ):
+        block = scores.get(key) or {}
+        if block.get("current") is not None and block.get("projected") is not None:
+            lines.append(f"{label}: {block['current']:g} → {block['projected']:g}")
+    lines.append("")
+    return lines
+
+
+def _format_guideline_section(summary: dict) -> list[str]:
+    return _format_guideline_optimization_block(summary)
+
+
+def _format_report_appendix(
+    summary: dict,
+    pipeline_result: dict | None = None,
+) -> list[str]:
+    """Simulator and supplemental detail at end of report."""
+    lines: list[str] = []
+    exec_summary = summary.get("executive_summary") or {}
+    score_sims = (
+        (pipeline_result or {}).get("score_simulations")
+        or summary.get("score_simulations")
+        or []
+    )
+    sim_block = _format_score_simulator_block(
+        score_sims,
+        exec_summary.get("optimization_score"),
+        score_tiers=(
+            exec_summary.get("score_tiers")
+            or ((pipeline_result or {}).get("optimization_impact_dashboard") or {}).get("score_tiers")
+        ),
+    )
+    if sim_block:
+        lines.extend(sim_block)
+
+    repro_lines = _format_reproductive_safety_block(summary)
+    if repro_lines:
+        if not lines:
+            lines.append("")
+        lines.extend(repro_lines)
+
+    hepatic_lines = _format_hepatic_dose_block(summary, pipeline_result)
+    if hepatic_lines and not any(
+        "hepatic" in (item.get("display_name") or "").lower()
+        for item in (summary.get("medication_optimization_plan") or {}).get("medications") or []
+    ):
+        if not lines:
+            lines.append("")
+        lines.extend(hepatic_lines)
+
+    pathways_lines = format_optimization_pathways_text(
+        (pipeline_result or {}).get("optimization_pathways"),
+    )
+    if pathways_lines:
+        if not lines:
+            lines.append("")
+        lines.extend(pathways_lines)
+
+    validation_lines = format_validation_benchmark_text(
+        (pipeline_result or {}).get("validation_benchmark"),
+    )
+    if validation_lines:
+        if not lines:
+            lines.append("")
+        lines.extend(validation_lines)
+
+    mos_lines = format_mos_appendix_text(
+        (pipeline_result or {}).get("optimization_report")
+        or summary.get("optimization_report"),
+    )
+    if mos_lines:
+        if not lines:
+            lines.append("")
+        lines.extend(mos_lines)
+
+    return lines
+
+
+def _format_medication_cards(plan: dict) -> list[str]:
+    medications = plan.get("medications") or []
+    if not medications:
+        return []
+
+    title = plan.get("title", "Medication Analysis")
+    if title == "Medication Optimization Plan":
+        title = "Medication Analysis"
+    lines = [
+        title,
+        "=" * len(title),
+        "",
+    ]
+
+    for med in medications:
+        display = med.get("display_name") or med.get("medication") or "Medication"
+        lines.append(display)
+        lines.append("-" * len(display))
+        lines.append(f"Risk: {med.get('risk') or med.get('overall_tier') or 'LOW'}")
+        lines.append("")
+
+        hepatic_card = med.get("hepatic_card")
+        if hepatic_card:
+            lines.append("Hepatic dosing (Child-Pugh)")
+            if hepatic_card.get("child_pugh_class"):
+                lines.append(f"  Child-Pugh class: {hepatic_card['child_pugh_class']}")
+            if hepatic_card.get("current_dose"):
+                lines.append(f"  Current dose: {hepatic_card['current_dose']}")
+            if hepatic_card.get("recommended"):
+                lines.append(f"  Recommended: {hepatic_card['recommended']}")
+            if hepatic_card.get("monitor"):
+                lines.append(f"  Monitor: {hepatic_card['monitor']}")
+            lines.append("")
+
+        grouped = med.get("grouped_items") or {}
+        if grouped:
+            for group_name in ("Critical", "Moderate", "Minor"):
+                group_items = grouped.get(group_name) or []
+                if not group_items:
+                    continue
+                lines.append(group_name)
+                for item in group_items:
+                    lines.append(f"  • {item.get('problem') or item.get('label')}")
+                lines.append("")
+
+        detail_items = med.get("items") or []
+        if detail_items:
+            for item in detail_items[:6]:
+                headline = item.get("problem") or item.get("label")
+                lines.append(headline)
+                if item.get("why_it_matters"):
+                    lines.append(f"  Why it matters: {item['why_it_matters']}")
+                if item.get("recommended_action"):
+                    lines.append(f"  Recommended change: {item['recommended_action']}")
+                concise = format_evidence_concise(
+                    item.get("evidence") or [],
+                    include_confidence=True,
+                )
+                if concise:
+                    lines.append("  Evidence:")
+                    for prov_line in concise:
+                        lines.append(f"    {prov_line}")
+                elif item.get("evidence_sources"):
+                    lines.append(f"  Evidence: {', '.join(item['evidence_sources'])}")
+                monitoring = item.get("monitoring") or item.get("follow_up")
+                if monitoring:
+                    lines.append(f"  Monitoring: {monitoring}")
+                expected = item.get("expected_benefit") or item.get("expected_outcome")
+                if expected:
+                    lines.append(f"  Expected outcome: {expected}")
+                lines.append("")
+
+        evidence = med.get("evidence") or []
+        if evidence and not detail_items:
+            lines.append("Evidence")
+            lines.append(f"  {', '.join(evidence)}")
+            lines.append("")
+
+    return lines
+
+
+def _format_cost_optimization_block(cost_report: dict | None) -> list[str]:
+    report = cost_report or {}
+    opportunities = report.get("opportunities") or []
+    if (
+        not opportunities
+        and report.get("estimated_monthly_regimen_cost") is None
+        and not report.get("medication_prices")
+    ):
+        return []
+
+    lines = [
+        report.get("title", "Cost Optimization Findings"),
+        "=" * len(report.get("title", "Cost Optimization Findings")),
+        "",
+    ]
+
+    price_lines = format_medication_prices_lines(report.get("medication_prices"))
+    if price_lines:
+        lines.extend(price_lines)
+        lines.append("")
+
+    if report.get("estimated_monthly_regimen_cost") is not None:
+        lines.append(f"Estimated monthly regimen cost (Cost Plus proxy): ${report['estimated_monthly_regimen_cost']:g}")
+        priced = report.get("medications_priced")
+        checked = report.get("medications_checked")
+        if priced is not None and checked is not None:
+            lines.append(f"  ({priced} of {checked} medications priced above)")
+        lines.append("")
+
+    savings_table = format_cost_savings_table(report)
+    if savings_table:
+        lines.extend(savings_table)
+
+    lines.append("Clinical-value opportunities")
+    lines.append("")
+    for index, item in enumerate(opportunities, start=1):
+        lines.append(f"{index}. {item.get('medication') or 'Regimen'} — {item.get('issue')}")
+        if item.get("current"):
+            lines.append(f"   Current: {item['current']}")
+        if item.get("alternative"):
+            lines.append(f"   Alternative: {item['alternative']}")
+        if item.get("estimated_monthly_cost") is not None:
+            lines.append(f"   Estimated cost: ${item['estimated_monthly_cost']:g}/month")
+        if item.get("estimated_savings_note"):
+            lines.append(f"   Savings note: {item['estimated_savings_note']}")
+        if item.get("rationale"):
+            lines.append(f"   Rationale: {item['rationale']}")
+        lines.append("")
+
+    note = report.get("coverage_note")
+    if note:
+        lines.append(note)
+        lines.append("")
+    return lines
+
+
+def _format_score_simulator_block(
+    simulations: list[dict],
+    current_score: float | None,
+    *,
+    score_tiers: list[dict] | None = None,
+) -> list[str]:
+    if not simulations or current_score is None:
+        return []
+    lines = [
+        "Medication Change Simulator",
+        "===========================",
+        "",
+    ]
+    if score_tiers:
+        lines.append("Score reference (these tiers should not be confused):")
+        for tier in score_tiers:
+            score = tier.get("score")
+            if score is not None:
+                lines.append(f"  • {tier.get('label')}: {score:g}")
+        lines.append("")
+    else:
+        lines.append(f"Current regimen score: {current_score:g}")
+        lines.append("")
+
+    current_cost = simulations[0].get("current_monthly_cost") if simulations else None
+    if current_cost is not None:
+        lines.append(f"Current estimated monthly medicine cost (Cost Plus proxy): ${current_cost:g}")
+        lines.append("")
+
+    recommended = next(
+        (t.get("score") for t in (score_tiers or []) if t.get("key") == "recommended_regimen"),
+        None,
+    )
+    if recommended is not None:
+        lines.append(
+            f"Note: Recommended regimen score ({recommended:g}) is a full re-analysis. "
+            "Simulator steps below model cumulative incremental changes and may reach a "
+            "higher projected achievable score."
+        )
+        lines.append("")
+
+    lines.append("Cumulative scenarios (each step builds on the prior):")
+    lines.append("")
+    for sim in simulations:
+        projected = sim.get("projected_score")
+        delta = sim.get("score_delta")
+        delta_text = f" (+{delta:g})" if delta is not None and delta > 0 else ""
+        cost_bits = []
+        if sim.get("projected_monthly_cost") is not None:
+            cost_bits.append(f"~${sim['projected_monthly_cost']:g}/mo")
+        if sim.get("projected_monthly_cost_savings"):
+            cost_bits.append(f"save ~${sim['projected_monthly_cost_savings']:g}/mo")
+        cost_text = f" [{', '.join(cost_bits)}]" if cost_bits else ""
+        label = sim.get("label") or "Scenario"
+        if "→ projected" in label:
+            label = label.split("→ projected", 1)[0].strip()
+        if projected is not None:
+            lines.append(f"  • {label}: {projected:g}{delta_text}{cost_text}")
+    lines.append("")
+    return lines
+
+
+def _format_clinical_appendix(summary: dict, pipeline_result: dict | None = None) -> list[str]:
+    """Brief supplemental sections not yet folded into medication cards."""
+    lines: list[str] = []
+    dep_lines = _format_deprescribing_block(summary)
+    if dep_lines:
+        lines.extend(dep_lines)
+    guide_lines = _format_guideline_optimization_block(summary)
+    if guide_lines:
+        lines.extend(guide_lines)
+    repro_lines = _format_reproductive_safety_block(summary)
+    if repro_lines:
+        lines.extend(repro_lines)
+    hepatic_lines = _format_hepatic_dose_block(summary, pipeline_result)
+    if hepatic_lines and not any(
+        "hepatic" in (item.get("display_name") or "").lower()
+        for item in (summary.get("medication_optimization_plan") or {}).get("medications") or []
+    ):
+        lines.extend(hepatic_lines)
     return lines
 
 
@@ -474,7 +911,7 @@ def _format_hepatic_dose_block(summary: dict, pipeline_result: dict | None = Non
 
 
 def _format_deprescribing_block(summary: dict) -> list[str]:
-    deprescribing_report = summary.get("deprescribing_report") or {}
+    deprescribing_report = summary.get("deprescribing_detail_report") or summary.get("deprescribing_report") or {}
     findings = deprescribing_report.get("findings") or []
     if not findings:
         return []
@@ -486,20 +923,26 @@ def _format_deprescribing_block(summary: dict) -> list[str]:
     ]
     count = deprescribing_report.get(
         "deprescribing_finding_count",
-        summary.get("deprescribing_finding_count", len(findings)),
+        deprescribing_report.get("finding_count", summary.get("deprescribing_finding_count", len(findings))),
     )
     lines.append(f"Findings ({count})")
     lines.append("")
 
     for finding in findings:
         severity = PRIORITY_LABELS.get(finding.get("severity") or "moderate", "MODERATE")
-        headline = finding.get("rule_id") or finding.get("action") or "Deprescribing review"
-        lines.append(f"  [{severity}] {headline}")
+        meds = ", ".join(finding.get("matched_medications") or []) or "Medication review"
+        lines.append(f"  [{severity}] {meds}")
         if finding.get("source"):
             lines.append(f"    Source: {finding['source']}")
-        if finding.get("matched_medications"):
-            lines.append(f"    Medications: {', '.join(finding['matched_medications'][:5])}")
-        excerpt = finding.get("recommendation_excerpt") or finding.get("recommendation")
+        if finding.get("why_inappropriate"):
+            lines.append(f"    Why inappropriate: {finding['why_inappropriate']}")
+        if finding.get("expected_benefit"):
+            lines.append(f"    Expected benefit: {finding['expected_benefit']}")
+        if finding.get("suggested_taper"):
+            lines.append(f"    Suggested taper: {finding['suggested_taper']}")
+        if finding.get("monitoring"):
+            lines.append(f"    Monitoring: {finding['monitoring']}")
+        excerpt = finding.get("recommended_action") or finding.get("recommendation_excerpt") or finding.get("recommendation")
         if excerpt:
             lines.append(f"    {format_recommendation(excerpt)}")
         if finding.get("reference_url"):
@@ -553,77 +996,251 @@ def _format_guideline_optimization_block(summary: dict) -> list[str]:
     return lines
 
 
-def format_medication_safety_summary(pipeline_result: dict) -> str:
-    """Render a physician-readable text report."""
+REPORT_SECTION_RULE = "=" * 80
+
+
+def _format_report_section_header(title: str) -> list[str]:
+    return [
+        REPORT_SECTION_RULE,
+        title.upper(),
+        REPORT_SECTION_RULE,
+        "",
+    ]
+
+
+_LAYER_BY_ID = {layer["id"]: layer for layer in REPORT_LAYERS}
+
+
+def _layer_header(layer_id: str) -> list[str]:
+    layer = _LAYER_BY_ID.get(layer_id)
+    return format_layer_banner(layer) if layer else []
+
+
+def _detail_level_footer(detail_level: str) -> list[str]:
+    if detail_level == "full":
+        return []
+    shown = " → ".join(
+        layer["title"]
+        for layer in REPORT_LAYERS
+        if layer["id"] in layers_for_detail_level(detail_level)
+    )
+    return [
+        "",
+        "─" * 60,
+        f"{detail_level.title()} view: {shown}.",
+        "Use --full for Evidence and Appendix. REC details: clinical_payload.recommendation_index.",
+        "",
+    ]
+
+
+def format_prescriber_report(pipeline_result: dict, *, detail_level: str = "full") -> str:
+    """Render the clinician/prescriber-facing medication optimization report."""
+    if detail_level not in DETAIL_LEVEL_LAYERS:
+        detail_level = "full"
+    visible_layers = layers_for_detail_level(detail_level)
+
     summary = build_medication_safety_summary(pipeline_result)
-    lines: list[str] = []
+    lines: list[str] = list(_format_report_section_header("Prescriber Report"))
 
     patient_context = summary.get("patient_context") or {}
+    context_lines: list[str] = []
     if patient_context.get("patient_line"):
-        lines.append(f"Patient: {patient_context['patient_line']}")
+        context_lines.append(f"Patient: {patient_context['patient_line']}")
     if patient_context.get("pregnant") is True:
-        lines.append("Pregnant: Yes")
+        context_lines.append("Pregnant: Yes")
     elif patient_context.get("pregnant") is False:
-        lines.append("Pregnant: No")
+        context_lines.append("Pregnant: No")
     if patient_context.get("breastfeeding") is True:
-        lines.append("Breastfeeding: Yes")
+        context_lines.append("Breastfeeding: Yes")
     elif patient_context.get("breastfeeding") is False:
-        lines.append("Breastfeeding: No")
+        context_lines.append("Breastfeeding: No")
     if patient_context.get("pregnancy_trimester"):
-        lines.append(f"Pregnancy trimester: {patient_context['pregnancy_trimester']}")
+        context_lines.append(f"Pregnancy trimester: {patient_context['pregnancy_trimester']}")
     if patient_context.get("conditions"):
-        lines.append(f"Key conditions: {', '.join(patient_context['conditions'])}")
+        context_lines.append(f"Key conditions: {', '.join(patient_context['conditions'])}")
     if patient_context.get("labs"):
-        lines.append(f"Key labs: {', '.join(patient_context['labs'])}")
+        context_lines.append(f"Key labs: {', '.join(patient_context['labs'])}")
     missing_labs = patient_context.get("missing_labs") or []
     if missing_labs:
-        lines.append(f"Missing labs for regimen review: {', '.join(missing_labs)}")
-    if lines:
+        context_lines.append(f"Missing labs for regimen review: {', '.join(missing_labs)}")
+    if context_lines:
+        lines.extend(context_lines)
         lines.append("")
 
-    lines.extend(_format_executive_summary_block(summary))
-    ranked_refs = (summary.get("executive_summary") or {}).get("ranked_finding_refs") or []
-    catalog = summary.get("findings_catalog") or {}
-    if ranked_refs:
-        lines.extend(format_ranked_detailed_sections(catalog, ranked_refs))
-    else:
-        lines.extend(_format_reproductive_safety_block(summary))
-        lines.extend(_format_hepatic_dose_block(summary, pipeline_result))
-        lines.extend(_format_deprescribing_block(summary))
-        lines.extend(_format_guideline_optimization_block(summary))
+    registry = pipeline_result.get("recommendation_registry") or summary.get("recommendation_registry") or {}
+    clinical_payload = pipeline_result.get("clinical_payload") or summary.get("clinical_payload") or {}
+    plan = summary.get("medication_optimization_plan") or pipeline_result.get("medication_optimization_plan") or {}
 
-    lines.extend([
-        summary["title"],
-        "=" * len(summary["title"]),
-        "",
-    ])
+    if LAYER_EXECUTIVE in visible_layers:
+        lines.extend(_layer_header(LAYER_EXECUTIVE))
+        lines.extend(_format_executive_summary_block(summary, include_priorities=False))
+        mos_lines = format_mos_hero(clinical_payload.get("mos"))
+        if mos_lines:
+            lines.extend(mos_lines)
 
-    if not summary.get("medications"):
-        lines.append("No medication safety issues identified.")
-        return "\n".join(lines)
+    if LAYER_MEDICATION_REVIEW in visible_layers:
+        lines.extend(_layer_header(LAYER_MEDICATION_REVIEW))
+        if plan.get("medications"):
+            med_lines = format_medication_analysis(
+                plan.get("medications"),
+                registry,
+                recommended_regimen=pipeline_result.get("recommended_regimen") or summary.get("recommended_regimen"),
+            )
+            if med_lines:
+                lines.extend(med_lines)
+            else:
+                lines.extend(_format_medication_cards(plan))
+        else:
+            ranked_refs = (summary.get("executive_summary") or {}).get("ranked_finding_refs") or []
+            catalog = summary.get("findings_catalog") or {}
+            if ranked_refs:
+                lines.extend(format_ranked_detailed_sections(catalog, ranked_refs))
+            elif not summary.get("medications"):
+                lines.append("No medication safety issues identified.")
+                lines.extend(_detail_level_footer(detail_level))
+                return "\n".join(lines).rstrip() + "\n"
 
-    for item in summary["medications"]:
-        lines.append(item["medication"])
-        for finding in item["findings"]:
-            priority = PRIORITY_LABELS.get(finding.get("priority") or "low", "LOW")
-            lines.append(f"  [{priority}] {finding['headline']}")
-            if finding.get("clinical_reason"):
-                lines.append(f"  Why: {finding['clinical_reason']}")
-            if finding.get("potential_consequence") and finding.get("potential_consequence") != finding.get("clinical_reason"):
-                lines.append(f"  If ignored: {finding['potential_consequence']}")
-            if finding.get("monitoring"):
-                lines.append(f"  Monitor: {finding['monitoring']}")
-            if finding.get("follow_up"):
-                lines.append(f"  Follow-up: {finding['follow_up']}")
-            for rec_line in _format_recommendation_block(finding.get("recommendation")):
-                lines.append(f"  Recommendation: {rec_line}")
-            for alt in finding.get("therapeutic_alternatives") or []:
-                lines.append(f"  Alternative: {alt.get('suggestion')}")
-                if alt.get("caution"):
-                    lines.append(f"    Note: {alt['caution']}")
-            if finding.get("evidence"):
-                lines.append(f"  Evidence: {', '.join(finding['evidence'])}")
+    if LAYER_ACTION_ITEMS in visible_layers:
+        lines.extend(_layer_header(LAYER_ACTION_ITEMS))
+        lines.append(
+            "Open work items reference canonical REC-### objects "
+            "(clinical_payload.recommendation_index)."
+        )
+        lines.append("")
+        dashboard_lines = format_action_dashboard_rec_centric(
+            pipeline_result.get("action_dashboard") or summary.get("action_dashboard") or {},
+        )
+        if dashboard_lines:
+            lines.extend(dashboard_lines)
             lines.append("")
-        lines.append("")
+        task_lines = format_recommendation_tasks(registry)
+        if task_lines:
+            lines.extend(task_lines)
 
+    if LAYER_DETAILS in visible_layers:
+        lines.extend(_layer_header(LAYER_DETAILS))
+        priority_lines = format_recommendation_registry_master(registry)
+        if priority_lines:
+            lines.extend(priority_lines)
+
+        dashboard = (
+            pipeline_result.get("optimization_impact_dashboard")
+            or summary.get("optimization_impact_dashboard")
+            or {}
+        )
+        dashboard_lines = format_optimization_impact_dashboard(dashboard)
+        if dashboard_lines:
+            lines.extend(dashboard_lines)
+
+        exec_summary = summary.get("executive_summary") or {}
+        if not dashboard_lines:
+            score_block = _format_optimization_score_block(
+                dashboard,
+                pipeline_result.get("optimization_report") or summary.get("optimization_report"),
+            )
+            if score_block:
+                lines.extend(score_block)
+
+        regimen_lines = format_recommended_regimen_text(
+            pipeline_result.get("recommended_regimen") or {},
+        )
+        if regimen_lines:
+            lines.extend(regimen_lines)
+
+        sdm_lines = format_shared_decision_making_text(
+            pipeline_result.get("shared_decision_making_report") or {},
+        ).rstrip()
+        if sdm_lines:
+            lines.extend([sdm_lines, ""])
+
+        if plan.get("medications"):
+            monitoring = format_monitoring_from_registry(registry)
+            if monitoring:
+                lines.extend(monitoring)
+                lines.append("")
+            else:
+                monitoring_legacy = format_monitoring_care_plan_text(
+                    pipeline_result.get("monitoring_care_plan") or {},
+                ).rstrip()
+                if monitoring_legacy:
+                    lines.extend([monitoring_legacy, ""])
+
+            preventive = format_preventive_care_text(
+                pipeline_result.get("preventive_care_report") or {},
+            ).rstrip()
+            if preventive:
+                lines.extend([preventive, ""])
+
+        cost_block = format_cost_optimization_grouped(
+            pipeline_result.get("cost_optimization_report") or summary.get("cost_optimization_report"),
+            registry=registry,
+        )
+        if cost_block:
+            lines.extend(cost_block)
+
+        dep_lines = _format_deprescribing_block(summary)
+        if dep_lines:
+            lines.extend(dep_lines)
+
+        if not plan.get("medications"):
+            lines.extend(_format_reproductive_safety_block(summary))
+            lines.extend(_format_hepatic_dose_block(summary, pipeline_result))
+            lines.extend(_format_guideline_optimization_block(summary))
+            lines.extend([
+                summary["title"],
+                "=" * len(summary["title"]),
+                "",
+            ])
+            for item in summary.get("medications") or []:
+                lines.append(item["medication"])
+                for finding in item["findings"]:
+                    priority = PRIORITY_LABELS.get(finding.get("priority") or "low", "LOW")
+                    lines.append(f"  [{priority}] {finding['headline']}")
+                    if finding.get("clinical_reason"):
+                        lines.append(f"  Why: {finding['clinical_reason']}")
+                    for rec_line in _format_recommendation_block(finding.get("recommendation")):
+                        lines.append(f"  Recommendation: {rec_line}")
+                    lines.append("")
+                lines.append("")
+
+    if LAYER_EVIDENCE in visible_layers:
+        lines.extend(_layer_header(LAYER_EVIDENCE))
+        catalog = plan.get("interaction_catalog") or {}
+        catalog_lines = format_interaction_catalog_text(catalog, recommendation_registry=registry)
+        if catalog_lines:
+            lines.extend(catalog_lines)
+            lines.append("")
+
+        outcomes = format_expected_clinical_outcomes_text(
+            pipeline_result.get("expected_clinical_outcomes") or {},
+        ).rstrip()
+        if outcomes:
+            lines.extend([outcomes, ""])
+
+    if LAYER_APPENDIX in visible_layers:
+        lines.extend(_layer_header(LAYER_APPENDIX))
+        lines.extend(format_clinical_definitions_block())
+        lines.extend(_format_report_appendix(summary, pipeline_result))
+
+    lines.extend(_detail_level_footer(detail_level))
     return "\n".join(lines).rstrip() + "\n"
+
+
+def format_patient_report_section(pipeline_result: dict) -> str:
+    """Render the patient-facing plain-language report section."""
+    patient_report = pipeline_result.get("patient_report")
+    if not patient_report:
+        return ""
+
+    lines = list(_format_report_section_header("Patient Report"))
+    lines.append(format_patient_report_text(patient_report).rstrip())
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def format_medication_safety_summary(pipeline_result: dict, *, detail_level: str = "full") -> str:
+    """Render prescriber and patient reports as separate labeled sections."""
+    prescriber = format_prescriber_report(pipeline_result, detail_level=detail_level).rstrip()
+    patient = format_patient_report_section(pipeline_result).rstrip()
+    if patient:
+        return f"{prescriber}\n\n{patient}\n"
+    return prescriber + "\n"

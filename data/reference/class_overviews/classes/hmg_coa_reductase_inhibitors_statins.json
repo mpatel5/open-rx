@@ -1,0 +1,708 @@
+{
+  "class_id": "hmg_coa_reductase_inhibitors_statins",
+  "display_name": "HMG-CoA Reductase Inhibitors (Statins)",
+  "source_pdf": "HMG-CoA Reductase Inhibitors (Statins) - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "hmg-coa reductase inhibitor",
+    "statin"
+  ],
+  "class_ingredient_keywords": [
+    "ascvd",
+    "unspecified",
+    "pitavastatin",
+    "pravastatin",
+    "reversal",
+    "regress",
+    "naples"
+  ],
+  "summary": "HMG-CoA reductase inhibitors (Statins) lower total cholesterol, low density lipoprotein (LDL), and triglyceride concentrations and increase high density lipoprotein (HDL) concentrations with varying potencies. Primary use is for primary and secondary prevention of coronary heart disease. Serious class-related adverse effects are hepatotoxicity and myopathy. Myopathy risk can be reduced by avoiding high statin concentrations, which can be a result of the dose, impaired elimination, and/or drug interactions.",
+  "pharmacology": {
+    "excerpt": "HMG-CoA reductase inhibitors competitively inhibit the enzyme hydroxymethylglutaryl-CoA (HMG-CoA) reductase. HMG-CoA reductase is the rate-limiting hepatic enzyme responsible for converting HMG-CoA to mevalonate, which is a precursor of sterols including cholesterol. HMG-CoA reductase inhibitors decrease LDL concentrations by reducing hepatic cholesterol production and increasing LDL clearance from the blood. The sustained inhibition of cholesterol synthesis in the liver also decreases concentrations of very low density lipoproteins (VLDL). In addition, HMG-CoA reductase inhibitors raise HDL concentrations and lower triglyceride concentrations. The reduction in triglyceride concentrations may be through hepatic synthesis inhibition and lipoprotein lipase activity enhancement in adipocytes. In addition to specific lipoprotein effects, HMG-CoA reductase inhibitors have been shown to halt the progression and facilitate the regression of atherosclerotic lesions. In addition to the beneficial lipoprotein effects, statins appear to have anti-ischemic and anti-anginal properties possibly by plaque stabilization. Statins deplete the lipid content of plaques and inhibit LDL oxidation, inflammation, and apoptosis within the plaque. Also, increased collagen content and anti- inflammatory mediator expression occurs. Statins may also preserve myocardial perfusion and may also provide ischemia-reperfusion injury protection. DRUG CLASS OVERVIEW HMG-CoA Reductase Inhibitors (Statins) Informa"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [],
+    "narrative": "affected; simvastatin and lovastatin interact with many drugs that affect their dose.",
+    "table_excerpt": "Therapeutic Use Table Indications Atorvastatin Calcium Fluvastatin Sodium Lovastatin Pitavastatin Calcium Pitavastatin Magnesium Pitavastatin Sodium Pravastatin Sodium Rosuvastati Calcium Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes stroke prophylaxis Yes Yes Yes reduction of cardiovascular mortality Yes Yes Yes myocardial infarction prophylaxis Yes Yes Yes Yes hypertriglyceridemia Yes Yes Yes hyperlipoproteinemia Yes Yes Yes Yes hypercholesterolemia Yes Yes Yes Yes Yes Yes Yes Yes atherosclerosis Yes ✝ Yes Yes Yes ✝ Yes ✝ Yes ✝ Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Several factors are important when considering selection of a statin: LDL reduction needed Concomitant drugs - some statins are contraindicated for use with other drugs and/or the statin dose is affected; simvastatin and lovastatin interact with many drugs that affect their dose. Renal function The 2018 AHA/ACC Cholesterol Clinical Practice Guidelines recommend statin therapy in the following patient populations : Patients with clinical atherosclerotic cardiovascular disease (ASCVD) should begin high-intensity statin or maximally tolerated statin therapy to reduce LDL-C levels by 50% or greater. If patients are unable to tolerate high-intensity therapy, moderate-intensity statin therapy should be utilized to reduce LDL-C levels by 30% to 49%. 63783 Patients at very high risk of ASCVD, such as those with a history of multiple major ASCVD events or 1 major ASCVD event with multiple high-risk conditions, should receive maximally-tolerated statin therapy to achieve an LDL-C level less than 70 mg/dL. In patients unable to achieve an LDL-C less than 70 mg/dL on maximally-tolerated statin therapy, it may be reasonable to add ezetimibe therapy. In patients on maximally tolerated statin therapy and ezetimibe therapy with an LDL-C of 70 mg/dL or greater, a PCSK9 inhibitor may be added. Patients with severe primary hypercholesterolemia (LDL-C = 190 mg/dL or greater) should begin high- intensity statin therapy without calculation of the 10-year ASCVD risk. In patients unable to achieve an LDL-C less than 100 mg/dL on statin therapy, it may be reasonable to add ezetimibe therapy. In patients on statin and ezetimibe therapy with an LDL-C of 100 mg/dL or greater and multiple risk factors for ASCVD events, a PCSK9 inhibitor may be added. Patients 40 to 75 years of age with diabetes "
+  },
+  "comparative_efficacy": {
+    "excerpt": "HMG-CoA Reductase Inhibitor Comparative Efficacy Trials Citation Design/Regimen Results Conclusion Jupiter Study Group. N Engl J Med2008;359; 2195-207. Randomized Controlled Trial in healthy adults with elevated CRP Rosuvastatin 20 mg/day (n = 8901) vs. placebo (n = 8901) for a median of 1.9 years (maximum 5 years) Results vs. placebo Combination of myocardial infarction, stroke, arterial revascularization, hospitalization for unstable angina, or death from cardiovascular causes: HR 0.56 (95% CI, 0.46 to 0.69) Framingham 10-year risk < 5%: HR 0.64 (95% CI, 0.23 to 1.81) Framingham 10-year risk 5-10%: HR 0.55 (95% CI, 0.36 to 0.84) Framingham 10-year risk 11-20%: HR 0.51 (95% CI, 0.39 to 0.68) Framingham 10-year risk > 20%: HR 0.70 (95% CI, 0.43 to 1.14) Physician-reported diabetes mellitus: 3% of rosuvastatin vs 2.4% of placebo, p=0.01 Rosuvastatin significantly reduced CVD events in adults with LDL < 130 mg/dl but CRP >= 2 mg/L Further evaluation demonstrated that the reduced risk is among patients with at least a five percent 10-year risk of an event 34555 Mills JE, Rachlis B, Wu P, et al. J Am Coll Cardiol 2008;52:1769- 81. Meta-analysis of 20 primary prevention randomized controlled trials atorvastatin (n = 15,907) pravastatin (n = 38,367) fluvastatin (n = 3463) lovastatin (n = 7,524) Results vs. control (placebo, standard treatment, or no treatment) All-cause mortality: RR 0.93 (95% CI, 0.87-0.99) CVD death: RR 0.89 (95% CI, 0.81- 0.98) Major CV events: RR 0.85 (95% CI, 0.77-0.95) Myocardial infarction: RR 0.77 (95% CI, 0.63-0.95) No statistically significant differences between statin-statin comparison for all-cause mortality and CVD mortality. For primary prevention, atorvastatin, pravastatin, fluvastatin, and lovastatin reduce all-cause mortality and CVD mortality similarly. Head-to-head studies are needed to determine if individual drugs have greater efficacy. 45562 Zhou Z, Rahme E, Abrahamowicz, et al. CMAJ 2005; 172(9):1187-94. Retrospective cohort of med"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "6 - 13% 2.4% 5. arthralgia 4.3 - 11.7% 2.1% 0.5 - 6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "4.1% 2.6 - 3% 5% myalgia 2.7 - 8.4% 2.2 - 5% 1.8 - 3% 1.9 - 3.1% 1.9 - 3.1% 1.9 - 3.1% 2.3% 1.9 - 12.7% 3. nausea 3.7 - 7.1% 2.5 - 3.2% 1.9 - 2.5%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "7.4% <6.3% 5 constipation 3.3% 2 - 3.5% 1.5 - 3.6% 1.5 - 3.6% 1.5 - 3.6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "2.1 - 4.7% 2. diarrhea 5.2 - 14.1% 3.3 - 4.9% 2 - 3% 1.5 - 2.6% 1.5 - 2.6% 1.5 - 2.6% 3 - 7%"
+      },
+      {
+        "topic": "Re",
+        "summary": "chest pain (unspecified) 0.5 - 1% 2.7 - 10% musculoskeletal pain 2.3 - 5.2% 24.9% cough 2.5 - 8.2%"
+      },
+      {
+        "topic": "General",
+        "summary": "Statins appear to be fairly well tolerated at least among clinical trial populations. In a meta-analysis of 36,062 patients who received atorvastatin, rosuvastatin, fluvastatin, pravastatin, simvastatin, or lovastatin, 1017 patients had an adverse event. In contrast, 811 of 35,046 placebo recipients had an adverse event. The data suggest that the relative likelihood of an adverse event is atorvastatin > pravastatin = simvastatin = lovastatin > fluvastatin. NOTE: Pitavastatin was not available at the time this analysis."
+      },
+      {
+        "topic": "Myopathy/Rhabdomyolysis",
+        "summary": "Of the possible adverse effects of HMG-CoA reductase inhibitors, myopathy is the most serious. The incidence of myopathy is dose dependent; therefore, any situation that may cause increased serum concentrations (e.g., use of more then 1 statin, concomitant use with certain drugs) should be avoided. Statin- induced myopathy may present as diffuse myalgias, unexplained muscle tenderness or weakness, and/or marked elevation of CPK. Fortunately, rhabdomyolysis appears to be a rare event. Among 36,062 patients who received a statin, 10 (9 simvastatin recipients and 1 lovastatin recipient) developed..."
+      },
+      {
+        "topic": "Hepatotoxicity",
+        "summary": "Rarely, statins have been associated with elevated hepatic transaminases of at least 3-times the upper limit of normal. In most cases, elevated hepatic enzymes are transient and resolve or improve on continued therapy or after a brief therapy interruption. Evaluation of liver function tests is advised; statins are contraindicated for use by patients with active liver disease including unexplained persistent transaminase elevations."
+      },
+      {
+        "topic": "Diabetes mellitus",
+        "summary": "In a meta-analysis of 13 trials (91,140 patients) and a mean statin exposure of 4 years, a 9% increase in the likelihood of the development of diabetes (OR 1.09. 95% CI 1.02 to 1.17) or 1 additional case of diabetes for every 255 patients taking statin therapy was found. When comparing statins, there was no difference in the risk of diabetes mellitus. The risk is highest in trials that included high-risk patients (i.e., age 70—82 years with or at high risk of cardiovascular disease, myocardial infarction within the last 6 months, or heart failure)."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Atorvastatin Calcium Fluvastatin Sodium Lovastatin Pitavastatin Calcium Pitavastatin Magnesium Pitavastatin Sodium Pravastatin Sodium Rosuvastatin Calcium Si abdominal pain Reported 3.7 - 6.3% 2 - 2.5% Reported Reported Reported 6 - 13% 2.4% 5. 45563 arthralgia 4.3 - 11.7% 2.1% 0.5 - 6% Reported Reported Reported Reported 3.8 - 10.1% Re diabetes mellitus 6.1% Reported Reported Reported Reported Reported Reported 2.8% 4. dizziness <2% 3.9% 0.5 - 2% Reported Reported Reported 3.5 - 7.3% 4% Re elevated creatine kinase Reported <0.1% 11% Reported Reported Reported 4.1% 2.6 - 3% 5% myalgia 2.7 - 8.4% 2.2 - 5% 1.8 - 3% 1.9 - 3.1% 1.9 - 3.1% 1.9 - 3.1% 2.3% 1.9 - 12.7% 3. nausea 3.7 - 7.1% 2.5 - 3.2% 1.9 - 2.5% Reported Reported Reported 7.4% <6.3% 5 constipation 3.3% 2 - 3.5% 1.5 - 3.6% 1.5 - 3.6% 1.5 - 3.6% Reported 2.1 - 4.7% 2. diarrhea 5.2 - 14.1% 3.3 - 4.9% 2 - 3% 1.5 - 2.6% 1.5 - 2.6% 1.5 - 2.6% 3 - 7% Re fatigue Reported 1.6 - 2.7% Reported Reported Reported Reported 8.4% Re headache 4.7 - 8.9% 2.1 - 8% Reported Reported Reported 3 - 13% 3.1 - 8.5% 2. rash Reported 0.8 - 1.3% Reported Reported Reported 4.5 - 7.2% Reported Re dyspepsia 3.2 - 6% 3.5 - 7.9% 1 - 1.6% Reported Reported Reported Re influenza 5.1 - 7.1% 5% Reported Reported Reported 2 - 9.2% flatulence Reported 1.4 - 2.6% 3.7 - 4.5% 3 - 17% Re infection Reported 1.6 - 2.7% 2 - 16% Reported 3. vomiting Reported 0.5 - 1% 7.4% Re chest pain (unspecified) 0.5 - 1% 2.7 - 10% musculoskeletal pain 2.3 - 5.2% 24.9% cough 2.5 - 8.2% General Statins appear to be fairly well tolerated at least among clinical trial populations. In a meta-analysis of 36,062 patients who received atorvastatin, rosuvastatin, fluvastatin, pravastatin, simvastatin, or lovastatin, 1017 patients had an adverse event. In contrast, 811 of 35,046 placebo recipients had an adverse event. The data suggest that the relative likelihood of an adverse event is atorvastatin > pra"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Pregnancy/Breast-feeding",
+        "summary": "Statin therapy should be discontinued once pregnancy is identified in most patients. Alternatively, consider the ongoing therapeutic needs of the individual patient, particularly those at very high risk for cardiovascular events during pregnancy, such as those with homozygous familial hypercholesterolemia or with established cardiovascular disease. Based on the mechanism of action, statins may cause fetal harm when administered to pregnant patients due to decreases in the synthesis of cholesterol and possibly other biologically active substances derived from cholesterol.",
+        "paraphrased_summary": "HMG-CoA Reductase Inhibitors (Statins): Pregnancy/Breast-feeding. Concurrent use with statin may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Cholesterol and other products of cholesterol biosynthesis are",
+        "summary": "important for fetal development including synthesis of steroids and cell membranes. The U.S. Food and Drug Administration (FDA) completed a review of data from case series, prospective and retrospective observational cohort studies over decades of statin use in pregnant patients and concluded that these studies have not identified a drug-associated risk of major congenital malformations associated with statin use during pregnancy. The FDA also re-reviewed non-clinical, animal data statin development programs and concluded that statins have a limited potential to cause malformations or embryofe...",
+        "paraphrased_summary": "HMG-CoA Reductase Inhibitors (Statins): Cholesterol and other products of cholesterol biosynthesis are. Concurrent use with statin may increase the risk of fetal or neonatal harm. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Overall, available data have not identified a drug-associated risk of major",
+        "summary": "congenital malformations, but published data are insufficient to determine if there is a drug-associated risk of miscarriage. Temporary discontinuation of lipid-lowering therapy should have minimal impact on long- term therapy of primary hyperlipidemia, as atherosclerosis is a chronic process.",
+        "paraphrased_summary": "HMG-CoA Reductase Inhibitors (Statins): Overall, available data have not identified a drug-associated risk of major. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Advise pregnant patients",
+        "summary": "and patients of child-bearing potential of the potential risk of statin therapy to the fetus and the importance of informing their health care provider of known or suspected pregnancy.",
+        "paraphrased_summary": "HMG-CoA Reductase Inhibitors (Statins): Advise pregnant patients. Concurrent use with statin may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Atorvastatin Calcium Fluvastatin Sodium Lovastatin Pitavastatin Calcium Pitavastatin Magnesium Pitavastatin Sodium Pravastatin Sodium Rosuvastatin Calcium Si MedGuide REMS hepatic disease X decompensated hepatic cirrhosis X X X X X X X X X acute hepatic failure X X X X X X X X X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Pregnancy/Breast-feeding Statin therapy should be discontinued once pregnancy is identified in most patients. Alternatively, consider the ongoing therapeutic needs of the individual patient, particularly those at very high risk for cardiovascular events during pregnancy, such as those with homozygous familial hypercholesterolemia or with established cardiovascular disease. Based on the mechanism of action, statins may cause fetal harm when administered to pregnant patients due to decreases in the synthesis of cholesterol and possibly other biologically active substances derived from cholesterol. Cholesterol and other products of cholesterol biosynthesis are important for fetal development including synthesis of steroids and cell membranes. The U.S. Food and Drug Administration (FDA) completed a review of data from case series, prospective and retrospective observational cohort studies over decades of statin use in pregnant patients and concluded that these studies have not identified a drug-associated risk of major congenital malformations associated with statin use during pregnancy. The FDA also re-reviewed non-clinical, animal data statin development programs and 67456 68182 concluded that statins have a limited potential to cause malformations or embryofetal lethality, and limited potential to affect nervous system development during embryofetal development during the pre- and post- natal period. Overall, available data have not identified a drug-associated risk of major congenital malformations, but published "
+  },
+  "references": [
+    {
+      "ref_id": "7",
+      "citation": "5% or greater should begin moderate-intensity statin therapy if a patient-caregiver risk discussion of treatment options favor statin therapy. If initiated on statin therapy, reduce LDL-C 30% or greater. If 10- year ASCVD risk is 20% or greater, reduce LDL-C by 50% or greater. Nondiabetic patients 40 to 75 years of age with 10-year ASCVD risk of 7.5% to 19.9% with risk-enhancing factors (i.e. family history of premature ASCVD, persistently elevated LDL-C 160 mg/dL or greater, metabolic syndrome,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "56 (95% CI, 0.46 to 0.69) Framingham 10-year risk < 5%: HR 0.64 (95% CI, 0.23 to 1.81) Framingham 10-year risk 5-10%: HR 0.55 (95% CI, 0.36 to 0.84) Framingham 10-year risk 11-20%: HR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "51 (95% CI, 0.39 to 0.68) Framingham 10-year risk > 20%: HR",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "70 (95% CI, 0.43 to 1.14) Physician-reported diabetes mellitus: 3% of rosuvastatin vs 2.4% of placebo, p=0.01 Rosuvastatin significantly reduced CVD events in adults with LDL < 130 mg/dl but CRP >= 2 mg/L Further evaluation demonstrated that the reduced risk is among patients with at least a five percent 10-year risk of an event 34555 Mills JE, Rachlis B, Wu P, et al. J Am Coll Cardiol 2008;52:1769-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "81",
+      "citation": "Meta-analysis of 20 primary prevention randomized controlled trials atorvastatin (n = 15,907) pravastatin (n = 38,367) fluvastatin (n = 3463) lovastatin (n = 7,524) Results vs. control (placebo, standard treatment, or no treatment) All-cause mortality: RR 0.93 (95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "87-0.99) CVD death: RR 0.89 (95% CI, 0.81-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "98) Major CV events: RR 0.85 (95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "77-0.95) Myocardial infarction: RR 0.77 (95% CI, 0.63-0.95) No statistically significant differences between statin-statin comparison for all-cause mortality and CVD mortality. For primary prevention, atorvastatin, pravastatin, fluvastatin, and lovastatin reduce all-cause mortality and CVD mortality similarly. Head-to-head studies are needed to determine if individual drugs have greater efficacy. 45562 Zhou Z, Rahme E, Abrahamowicz, et al. CMAJ 2005; 172(9):1187-94. Retrospective cohort of medic",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "7 - 6.3% 2 - 2.5% Reported Reported Reported 6 - 13%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "45563 arthralgia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "3 - 11.7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 6% Reported Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "8 - 10.1% Re diabetes mellitus",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "1% Reported Reported Reported Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "dizziness <2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 2% Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "5 - 7.3% 4% Re elevated creatine kinase Reported <0.1% 11% Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "6 - 3% 5% myalgia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "7 - 8.4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8 - 3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 3.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 3.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 3.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 12.7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "nausea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "7 - 7.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 - 3.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5% Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "4% <6.3% 5 constipation",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3% 2 - 3.5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 3.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 3.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 3.6% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1 - 4.7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "diarrhea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "2 - 14.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 4.9% 2 - 3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 2.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 2.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 2.6% 3 - 7% Re fatigue Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 - 2.7% Reported Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "4% Re headache",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "7 - 8.9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1 - 8% Reported Reported Reported 3 - 13%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "1 - 8.5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "rash Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "3% Reported Reported Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "5 - 7.2% Reported Re dyspepsia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "2 - 6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "5 - 7.9% 1 - 1.6% Reported Reported Reported Re influenza",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "1 - 7.1% 5% Reported Reported Reported 2 - 9.2% flatulence Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 - 2.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "7 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "5% 3 - 17% Re infection Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 - 2.7% 2 - 16% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "vomiting Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "4% Re chest pain (unspecified)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "7 - 10% musculoskeletal pain",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 - 5.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24",
+      "citation": "9% cough",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 - 8.2% General Statins appear to be fairly well tolerated at least among clinical trial populations. In a meta-analysis of 36,062 patients who received atorvastatin, rosuvastatin, fluvastatin, pravastatin, simvastatin, or lovastatin, 1017 patients had an adverse event. In contrast, 811 of 35,046 placebo recipients had an adverse event. The data suggest that the relative likelihood of an adverse event is atorvastatin > pravastatin = simvastatin = lovastatin > fluvastatin. NOTE: Pitavastatin was",
+      "reference_url": null
+    },
+    {
+      "ref_id": "33273",
+      "citation": "Crouse JR III, Raichlen JS, Riley WA, et al. Effect of rosuvastatin on progression of carotid intima-media thickness in low-risk individuals with subclinical atherosclerosis: the METEOR Trial. JAMA 2007;297:1344-53. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17384434)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17384434"
+    },
+    {
+      "ref_id": "33274",
+      "citation": "Nissen SE, Nicholls SJ, Sipahi I, et al. Effect of very high-intensity statin therapy on regression of coronary atherosclerosis: the ASTEROID trial. JAMA 2006;295:1556-65. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16533939)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16533939"
+    },
+    {
+      "ref_id": "34555",
+      "citation": "Ridker PM, Danielson D, Fonseca FAH, et al. Rosuvastatin to prevent vascular events in men and women with elevated C-reactive protein. N Engl J Med 2008;359:2195-207. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18997196)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18997196"
+    },
+    {
+      "ref_id": "36344",
+      "citation": "Livalo (pitavastatin) package insert. Montgomery, AL: Kowa Pharmaceuticals America, Inc; 2024 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45507",
+      "citation": "Pravachol (pravastatin sodium) package insert. Princeton, New Jersey: Bristol-Myers Squibb Company; 2022 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "45526",
+      "citation": "Silva MA, Swanson AC, Gandhi PJ, et al. Statin-related adverse events: a meta-analysis. Clin Ther 2006;28:26-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16490577)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16490577"
+    },
+    {
+      "ref_id": "45539",
+      "citation": "Saiki A, Murano T, Watanabe F, et al. Pitavastatin enhanced lipoprotein lipase expression in 3T3-L1 preadipocytes. J Atheroscler Thromb. 2005;12(3):163–8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16020917)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16020917"
+    },
+    {
+      "ref_id": "45542",
+      "citation": "Bots ML, Palmer MK, Dogan S, et al. Intensive lipid lowering may reduce progression of carotid atherosclerosis within12 months of treatment: the METEOR study. J Intern Med 2009;265(6):698–707. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19298496)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19298496"
+    },
+    {
+      "ref_id": "45543",
+      "citation": "Nissen SE, Tuzcu EM, Schoenhagen P, et al. Reversal of atherosclerosis with aggressive lipid lowering (REVERSAL) investigators. Statin therapy, LDL cholesterol, C-reactive protein, and coronary artery disease. New England Journal of Medicine 2005;352(1):29-38. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15635110)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15635110"
+    },
+    {
+      "ref_id": "45548",
+      "citation": "Pedersen TR, Kjekshus J, Pyorala K, et al. Effect of simvastatin on ischemic signs and symptoms in the Scandinavian simvastatin survival study (4S). Am J Cardiol. 1998;81(3):333–5. 67456 67457 67458 67459 67456 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9468077)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9468077"
+    },
+    {
+      "ref_id": "45549",
+      "citation": "Aengevaeren WR, Uijen GJ, Jukema JW, et al. Functional evaluation of lipid-lowering therapy by pravastatin in the Regression Growth Evaluation Statin Study (REGRESS). Circulation 1997;96(2):429–35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9244208)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9244208"
+    },
+    {
+      "ref_id": "45550",
+      "citation": "Pitt B, Waters D, Brown WV, et al. Aggressive lipid-lowering therapy compared with angioplasty in stable coronary artery disease. Atorvastatin versus Revascularization Treatment Investigators. N Engl J Med 1999;341(2):70–6. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10395630)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10395630"
+    },
+    {
+      "ref_id": "45551",
+      "citation": "Deanfield JE, Selleir P, Thaulow E, et al. Potent anti-ischaemic effects of statins in chronic stable angina: incremental benefitbeyond lipid lowering? Eur Heart J 2010;31(21):2650-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20494902)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20494902"
+    },
+    {
+      "ref_id": "45552",
+      "citation": "Crisby M, Nordin-Fredriksson G, Shah PK, et al. Pravastatin treatment increases collagen content and decreases lipid content,inflammation, metalloproteinases, and cell death in human carotidplaques: implications for plaque stabilization. Circulation 2001;103(7):926–33. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11181465)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11181465"
+    },
+    {
+      "ref_id": "45553",
+      "citation": "Mostaza JM, Gomez MV, Gallardo F, et al. Cholesterol reduction improves myocardial perfusion abnormalities in patients with coronary artery disease and average cholesterol levels. J Am Coll Cardiol 2000;35(1):76–82. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10636263)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10636263"
+    },
+    {
+      "ref_id": "45554",
+      "citation": "Omori H, Nagashima H, Tsurumi Y, et al. Direct in vivo evidence of a vascular statin: a single dose of cerivastatin rapidly increases vascular endothelial responsiveness in healthy normocholesterolaemic subjects. Br J Clin Pharmacol 2002;54(4):395–9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12392587)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12392587"
+    },
+    {
+      "ref_id": "45555",
+      "citation": "Liu PY, Liu YW, Lin LJ, et al. Evidence for statin pleiotropy in humans: differential effects of statins and ezetimibe on rho-associated coiled-coil containing protein kinase activity, endothelial function, and inflammation. Circulation 2009;119(1):131–8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19075102)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19075102"
+    },
+    {
+      "ref_id": "45556",
+      "citation": "Kayikcioglu M, Payzin S, Yavuzgil O, et al. Benefits of statin treatment in cardiac syndrome-X. Eur Heart J 2003;24(22):1999–2005. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14613735)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14613735"
+    },
+    {
+      "ref_id": "45559",
+      "citation": "Briguori C, Visconti G, Focaccio A, et al. Novel approaches for preventing or limiting events (Naples) II trial: impact of asingle high loading dose of atorvastatin on periprocedural myocardial infarction. J Am Coll Cardiol 2009;54(23):2157–63. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19664895)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19664895"
+    },
+    {
+      "ref_id": "45560",
+      "citation": "Briguori C, Colombo A, Airoldi F, et al. Statin administration before percutaneous coronary intervention: impact on periprocedural myocardial infarction. Eur Heart J 2004;25(20):1822–8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15474697)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15474697"
+    },
+    {
+      "ref_id": "45562",
+      "citation": "Mills EJ, Rachlis B, Wu P, et al. Primary prevention of cardiovascular mortality and events with statin treatments: a network meta-analysis involving more than 65,000 patients. J Am Coll Cardiol 2008;52(22):1769-81. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19022156)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19022156"
+    },
+    {
+      "ref_id": "45563",
+      "citation": "Zhou Z, Rahme E, Abrahamowicz M, et al. Effectiveness of statins for secondary prevention in elderly patients after acute myocardial infarction: an evaluation of class effect. CMAJ 2005;172(9):1187-94. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15851712)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15851712"
+    },
+    {
+      "ref_id": "63783",
+      "citation": "Grundy SM, Stone NJ, Bailey AL et al. 2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol. J Am Coll Cardiol 2019;73(24):e285-e350. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30423393)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30423393"
+    },
+    {
+      "ref_id": "67456",
+      "citation": "Food and Drug Administration (US FDA) MedWatch. Drug safety communication: FDA requests removal of strongest warning against using cholesterol-lowering statins during pregnancy. Retrieved March 14, 2022. Available on the World Wide Web at: https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-safety-and-availability/fda-requests- removal-strongest-warning-against-using-cholesterol-lowering-statins-during-pregnancy. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-safety-and-availability/fda-requests-"
+    },
+    {
+      "ref_id": "67457",
+      "citation": "Chang JC, Chen YJ, Chen IC, et al. Perinatal outcomes after statin exposure during pregnancy. JAMA Netw Open 2021;4:e2141321.doi: 10.1001/jamanetworkopen.2021.41321. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34967881)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34967881"
+    },
+    {
+      "ref_id": "67458",
+      "citation": "Bateman BT, Hernandez-Diaz S, Fischer MA, et al. Statins and congenital malformations: cohort study. BMJ 2015;350:h1035 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25784688)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25784688"
+    },
+    {
+      "ref_id": "67459",
+      "citation": "McGrogan A, Snowball J, Charlton RA. Statins during pregnancy: a cohort study using the General Practice Research Database to investigate pregnancy loss. Pharmacoepidemiol Drug Saf 2017;26:843-852. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28176447)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28176447"
+    },
+    {
+      "ref_id": "68182",
+      "citation": "Baardman ME, Kerstjens-Frederikse WS, Berger RMF et al. The role of maternal-fetal cholesterol transport in early fetal life: current insights. Biology of Reproduction 2013;88;24,1-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23153566)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23153566"
+    }
+  ],
+  "interaction_count": 2,
+  "interaction_rules": [
+    {
+      "rule_id": "hmg_coa_reductase_inhibitors_statins__general",
+      "class_id": "hmg_coa_reductase_inhibitors_statins",
+      "topic": "General",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Some statins are contraindicated for use or require dose modifications if used with another drug. Most of these interactions that require a dose modification are to prevent supratherapeutic statin concentrations and thus toxicity. Strong CYP 3A4 inhibitors Atorvastatin, lovastatin, and simvastatin are all 3A4 substrates. Coadministration of drugs that are strong CYP 3A4 inhibitors with any of these statins can markedly increase the statin serum concentration and increase the risk of myopathy, rh...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "General",
+      "class_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "class_ingredient_keywords": [
+        "ascvd",
+        "unspecified",
+        "pitavastatin",
+        "pravastatin",
+        "reversal",
+        "regress",
+        "naples"
+      ],
+      "partner_ingredient_keywords": [
+        "atorvastatin",
+        "simvastatin"
+      ],
+      "partner_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "HMG-CoA Reductase Inhibitors (Statins) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "hmg_coa_reductase_inhibitors_statins__other_drugs_associated_with_myopathy",
+      "class_id": "hmg_coa_reductase_inhibitors_statins",
+      "topic": "Other drugs associated with myopathy",
+      "severity": "high",
+      "severity_lexicomp": "contraindicated",
+      "clinical_effect": "Increased drug concentrations of statins may increase the risk of myopathy. Use of more than 1 statin is generally inadvisable. Also, cautious use with other drugs that also increase myopathy risk (e.g., gemfibrozil, niacin, fenofibrate) is advised. Although clinical situations sometimes require the combined use of statins and fibric acid derivatives, caution is advised. Additionally, concomitant use of simvastatin and gemfibrozil is contraindicated because of the increased risk of rhabomyolysis...",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Other drugs associated with myopathy",
+      "class_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "class_ingredient_keywords": [
+        "ascvd",
+        "unspecified",
+        "pitavastatin",
+        "pravastatin",
+        "reversal",
+        "regress",
+        "naples"
+      ],
+      "partner_ingredient_keywords": [
+        "simvastatin"
+      ],
+      "partner_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "HMG-CoA Reductase Inhibitors (Statins) - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 2,
+    "off_label_entries": 0,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 9,
+    "safety_topics": 4,
+    "references": 100
+  }
+}

@@ -20,12 +20,57 @@
     {
       "catalog_id": "contraindication_critical",
       "file": "contraindications/critical_contraindication_rules.json",
-      "source_type": "static"
+      "source_type": "static",
+      "sync_script": "scripts/build_class_overview_rules.py",
+      "notes": "Seed rules merged with class overview safety topics"
+    },
+    {
+      "catalog_id": "curated_drug_interactions",
+      "file": "interactions/curated_drug_interactions.json",
+      "source_type": "static",
+      "notes": "Pharmacist-curated DDI pairs; validate via UpToDate Lexicomp at Penn"
+    },
+    {
+      "catalog_id": "class_overview_interactions",
+      "file": "class_overviews/class_overview_interactions.json",
+      "source_type": "static",
+      "sync_script": "scripts/ingest_class_overview_pdfs.py",
+      "notes": "Interaction rules from Desktop ClinicalKey PDFs; rebuild with scripts/build_class_overview_rules.py"
+    },
+    {
+      "catalog_id": "class_overview_therapeutic_use",
+      "file": "class_overviews/class_overview_therapeutic_use.json",
+      "source_type": "static",
+      "sync_script": "scripts/ingest_class_overview_pdfs.py"
+    },
+    {
+      "catalog_id": "class_overview_safety",
+      "file": "class_overviews/class_overview_safety.json",
+      "source_type": "static",
+      "sync_script": "scripts/ingest_class_overview_pdfs.py"
+    },
+    {
+      "catalog_id": "class_overview_adverse_reactions",
+      "file": "class_overviews/class_overview_adverse_reactions.json",
+      "source_type": "static",
+      "sync_script": "scripts/ingest_class_overview_pdfs.py"
+    },
+    {
+      "catalog_id": "class_overview_dosing_rules",
+      "file": "class_overviews/class_overview_dosing_rules.json",
+      "source_type": "static",
+      "sync_script": "scripts/build_class_overview_rules.py"
     },
     {
       "catalog_id": "clinical_dose_overrides",
       "file": "catalogs/clinical_dose_overrides.json",
       "source_type": "static"
+    },
+    {
+      "catalog_id": "validation_register",
+      "file": "validation_register.json",
+      "source_type": "static",
+      "notes": "R&D validation log only; not consumed by clinical pipeline"
     }
   ]
 }

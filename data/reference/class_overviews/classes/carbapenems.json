@@ -1,0 +1,847 @@
+{
+  "class_id": "carbapenems",
+  "display_name": "Carbapenems",
+  "source_pdf": "Carbapenems - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "angiotensin receptor blocker",
+    "angiotensin ii receptor antagonist",
+    "carbapenem"
+  ],
+  "class_ingredient_keywords": [
+    "pbps",
+    "mutation",
+    "esbls",
+    "mssa",
+    "msse",
+    "esbl",
+    "cutis",
+    "mics",
+    "cdad",
+    "s-4661"
+  ],
+  "summary": "Carbapenems are the most potent class of beta-lactam antibiotics and have a relatively broad spectrum of activity against gram-negative and gram-positive organisms, including anaerobes. Carbapenem selection between imipenem; cilastatin, imipenem; cilastatin; relebactam, meropenem, or meropenem; vaborbactam is based on local resistance patterns, physician preferences, and cost. Ertapenem lacks key nosocomial activity, and use is most commonly for community-based infections. Another deciding factor on carbapenem choice may be anticipated use in the pediatric population; ertapenem, imipenem; cilastatin, and meropenem have data to support use in pediatric patients. Primary uses include pneumonia, febrile neutropenia, and significant polymicrobial infections. Carbapenems have a safety profile s",
+  "pharmacology": {
+    "excerpt": "Carbapenems are beta-lactam antibiotics that disrupt the final stage of bacterial cell wall synthesis by inhibiting the synthesis of peptidoglycan, a fundamental structural element of the cell wall. Penicillin-binding proteins (PBPs), which normally transport peptidoglycan polymers to the cell wall for assembly, are permanently inactivated when carbapenems, which resemble the polymers, bind to them. Ultimately, bacterial cell lysis occurs. Cell lysis is mediated by bacterial cell wall autolytic enzymes (i.e., autolysins). The relationship between PBPs and autolysins is unclear, but it is possible that the beta-lactam antibiotic interferes with an autolysin inhibitor. Prevention of the autolysin response to beta-lactam antibiotic exposure through loss of autolytic activity (mutation) or inactivation of autolysin (low-medium pH) by the microorganism can lead to tolerance to the beta-lactam antibiotic resulting in bacteriostatic activity. Vaborbactam and relebactam are beta-lactamase inhibitors that protect meropenem and imipenem; cilastatin, respectively, from degradation by certain serine beta-lactamases, such as Klebsiella pneumoniae carbapenemase (KPC). They do not have any antibacterial activity and do not decrease the activity of the carbapenem against susceptible organisms. Beta-lactams exhibit concentration-independent or time-dependent killing. In vitro and in vivo animal studies have demonstrated that the major pharmacodynamic parameter that determines efficacy for bet"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "urinary tract infection",
+        "status_hint": "off_label_recommended",
+        "source_line": "urinary tract infection",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "surgical infection prophylaxis",
+        "status_hint": "labeled",
+        "source_line": "surgical infection prophylaxis",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "skin and skin structure infections",
+        "status_hint": "labeled",
+        "source_line": "skin and skin structure infections",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "pneumonia",
+        "status_hint": "off_label_recommended",
+        "source_line": "pneumonia",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "intraabdominal infections",
+        "status_hint": "labeled",
+        "source_line": "intraabdominal infections",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "altered once specific microorganisms are isolated and susceptibilities are known. negative and gram-positive bacteria, including many multidrug-resistant (MDR) pathogens. utilized when resistant organisms are present or suspected in serious infections. Imipenem; cilastatin is approved for use in pediatric patients as young as neonates. susceptibility should be applied. Multiple-drug resistance possible for many organisms. option in polymicrobial infections when P. aeruginosa and A. baumanii are not suspected.",
+    "table_excerpt": "Therapeutic Use Table Indications Ertapenem Imipenem, Cilastatin Sodium Imipenem, Cilastatin, Relebactam Meropenem Meropenem, Vaborbactam Tebipenem Pivoxil Hepatic Impairment Dosing Adjustment Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes urinary tract infection Yes Yes Yes Yes ✝ Yes Yes surgical infection prophylaxis Yes skin and skin structure infections Yes Yes Yes 35440 35441 50326 62277 64440 35440 35441 62277 pneumonia Yes Yes Yes Yes ✝ intraabdominal infections Yes Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended NOTE: Initial drug choice should be based on published data, antibacterial spectrum of activity, and local resistance patterns. Additional patient factors such as allergies, site of infection, renal/hepatic function, and compliance history should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. Carbapenems exhibit broad-spectrum activity against a variety of aerobic and anaerobic gram- negative and gram-positive bacteria, including many multidrug-resistant (MDR) pathogens. They are indicated for broad-spectrum coverage in several infectious diseases and are generally utilized when resistant organisms are present or suspected in serious infections. Meropenem; vaborbactam and imipenem; cilastatin; relebactam may have increased activity against pathogens resistant to other carbapenems. Imipenem; cilastatin is approved for use in pediatric patients as young as neonates. Meropenem and ertapenem are approved for use in infants 3 months and older; however, data support the use of meropenem off-label in younger infants and neonates. Meropenem; vaborbactam and imipenem; cilastatin; relebactam are not FDA-approved for use in any pediatric population. Spectrum of Activity of Carbapenems Against Selected Microorganisms 28347 29047 30920 62277 64440 62277 64440 28347 29047 30920 62277 64440 a Micro-organisms Ertapenam Imipenem; cilastatin Imipenem; cilastatin; relebactam Meropenem Meropenem; vaborbactam Tebipenem pivoxil Aerobic gram-positive organisms Staphylococcus aureus (MSSA) + + + + + + Staphylococcus epidermidis (MSSE) + + + + + + Streptococcus pneumoniae + + + + + + Streptococcus pyogenes + + + + + + Streptococcus sp., Viridans group + + + + + + Enterococcus faecalis + + +/- +/- + Enterococcus faecium - Aerobic gram-negative organisms Escherichia coli + + + + + + Haemophilus influenzae + + + + + + Klebsiella sp. + + + + + + Mo"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Imipenem and meropenem are considered enhanced-spectrum carbapenems used for the treatment of severe nosocomial and polymicrobial infections. Meropenem; vaborbactam and imipenem; cilastatin; relebactam may have increased activity against pathogens resistant to other carbapenems. Ertapenem does not share the full nosocomial spectrum of activity of the other carbapenems; therefore, it is not comparable to imipenem or meropenem in terms of therapeutic positioning. Ertapenem's more limited spectrum is better suited for community-acquired infections and outpatient intravenous therapy. In vitro comparison Some studies compare in vitro potency of the carbapenems. However, direct comparison in these large studies is difficult as the lowest concentrations are not always consistent, thereby hindering the determination of definitive MICs. Smaller studies have shown direct comparison of MICs. Meropenem tends to have lower minimum-inhibitory concentrations (MICs) for select gram- negative multi-drug resistant (MDR) organisms than imipenem. Overall gram-negative susceptibility is similar between the two agents. In contrast, imipenem tends to have lower MICs for gram-positive organisms than meropenem which may translate to increased activity, especially for Enterococcus faecalis. The addition of vaborbactam to meropenem protects meropenem from degradation by certain serine beta-lactamases, such as Klebsiella pneumoniae carbapenemase (KPC). Clinical comparison 50449 53477 35441 49816 49827 50326 50448 53570 57437 61215 62277 64440 35441 49816 50448 53570 57437 50396 50397 50398 50399 50400 50401 50402 62277 Studies comparing meropenem and imipenem have shown them equally safe and efficacious for a variety of infections. In a meta-analysis of clinical trials comparing meropenem with imipenem in the treatment of severe infections, meropenem was associated with slightly, but significantly greater, clinical and bacteriologic responses and a nonsignificant reduction in mortality."
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Pivoxil",
+        "summary": "diarrhea 5.5 - 11.7% 1.8 - 3.9% 6 - 9% 3.5 - 7% 3.3% 8% elevated hepatic enzymes 0.6 - 8.8%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "3 - 11.7% >0.2% 1.5 - 1.8% 1% headache 2.2 - 6.8% <0.2% 4 - 6% 2.3 - 7.8% 8.8% 3% nausea 0.6 - 8.5% 2% 6 - 7% 0.8 - 7.8% 1.8% 1% rash 2.3 - 2.9% 0.9 - 2.2% 4% 1.6 - 6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "fever 2.3 - 5% 0.5% 2 - 4.1% <1% 1.5% infection 0.6 - 6.5% <0.2% >1%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<1% injection site reaction 0.2 - 7.1% 0.2 - 3.1% 2 - 5% 0.2 - 2.4% 4.4% phlebitis >0.1% 2.2 - 3.1% 2 - 5% 0.8% 4.4% vomiting 2.1 - 10.2% 1.1 - 1.5% 3 - 15% 0.8 - 3.6% <1% agitation 3.3 - 5.1%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1% <1% drowsiness 0.6 - 5.1% 0.2% 1% <1% hypokalemia >0.1% 7.9% <1% 1.1% anemia 5.7% 1 - 10.5% 0.1 - 5.5% constipation 2.3 - 4% 4% 1.4 - 7% cough 0.2 - 4.4% <1% hyponatremia"
+      },
+      {
+        "topic": "Carnitine deficiency",
+        "summary": "Pivalate-containing compounds, including tebipenem pivoxil, can cause carnitine deficiency."
+      },
+      {
+        "topic": "Carbapenem-induced hematologic toxicities, including hemolytic anemia, neutropenia,",
+        "summary": "granulocytopenia, and thrombocytopenia, have been reported."
+      },
+      {
+        "topic": "Hypersensitivity reactions",
+        "summary": "Carbapenem use may result in a variety of dermatologic reactions. Clinical presentation can range from mild rashes and urticaria to less common and severe reactions such as Stevens-"
+      },
+      {
+        "topic": "Johnson Syndrome and toxic epidermal necrolysis. Serum sickness-like reactions have been",
+        "summary": "reported. Angioedema and anaphylaxis have been reported with beta-lactams."
+      },
+      {
+        "topic": "Seizures",
+        "summary": "There is an association with seizure activity for imipenem; cilastatin and to a lesser extent meropenem and ertapenem. The factors for increasing the risk of seizures in patients include low body weight, impaired renal function, seizure history, CNS lesions, and excessive doses of imipenem; cilastatin. Dosage monitoring systems have diminished the probability of seizures associated with imipenem; cilastatin to be more comparable to the probability of seizures with meropenem and ertapenem."
+      },
+      {
+        "topic": "Superinfection / Pseudomembranous colitis",
+        "summary": "Microbial overgrowth and superinfection can occur with antibiotic use. Candidiasis may occur as oral candidiasis or vaginal candidiasis. C. difficile-associated diarrhea (CDAD) or pseudomembranous colitis has been reported with carbapenems. If pseudomembranous colitis is suspected or confirmed, ongoing antibacterial therapy not directed against C. difficile may need to be discontinued. Institute appropriate fluid and electrolyte management, protein supplementation, C. difficile-directed antibacterial therapy, and surgical evaluation as clinically appropriate."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Ertapenem Imipenem, Cilastatin Sodium Imipenem, Cilastatin, Relebactam Meropenem Meropenem, Vaborbactam Tebipenem Pivoxil diarrhea 5.5 - 11.7% 1.8 - 3.9% 6 - 9% 3.5 - 7% 3.3% 8% elevated hepatic enzymes 0.6 - 8.8% Reported 3 - 11.7% >0.2% 1.5 - 1.8% 1% headache 2.2 - 6.8% <0.2% 4 - 6% 2.3 - 7.8% 8.8% 3% nausea 0.6 - 8.5% 2% 6 - 7% 0.8 - 7.8% 1.8% 1% rash 2.3 - 2.9% 0.9 - 2.2% 4% 1.6 - 6% Reported <1% seizures 0.5% 0.4 - 5.9% Reported 0.7% Reported Reported abdominal pain 0.6 - 4.7% <0.2% <1% Reported 1% confusion 3.3 - 5.1% <0.2% 1% <1% Reported fever 2.3 - 5% 0.5% 2 - 4.1% <1% 1.5% infection 0.6 - 6.5% <0.2% >1% Reported <1% injection site reaction 0.2 - 7.1% 0.2 - 3.1% 2 - 5% 0.2 - 2.4% 4.4% phlebitis >0.1% 2.2 - 3.1% 2 - 5% 0.8% 4.4% vomiting 2.1 - 10.2% 1.1 - 1.5% 3 - 15% 0.8 - 3.6% <1% agitation 3.3 - 5.1% Reported 1% <1% drowsiness 0.6 - 5.1% 0.2% 1% <1% hypokalemia >0.1% 7.9% <1% 1.1% anemia 5.7% 1 - 10.5% 0.1 - 5.5% 50402 50403 50404 50405 50406 50407 50408 50409 constipation 2.3 - 4% 4% 1.4 - 7% cough 0.2 - 4.4% <1% hyponatremia Reported 6.4% Carnitine deficiency Pivalate-containing compounds, including tebipenem pivoxil, can cause carnitine deficiency. Reversible decreases in serum carnitine concentrations were observed during treatment with tebipenem pivoxil for up to 10 days. Hematologic toxicities Carbapenem-induced hematologic toxicities, including hemolytic anemia, neutropenia, granulocytopenia, and thrombocytopenia, have been reported. Hypersensitivity reactions Carbapenem use may result in a variety of dermatologic reactions. Clinical presentation can range from mild rashes and urticaria to less common and severe reactions such as Stevens- Johnson Syndrome and toxic epidermal necrolysis. Serum sickness-like reactions have been reported. Angioedema and anaphylaxis have been reported with beta-lactams. Seizures There is an association with seizure activity for imipenem; cilastatin"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "Tebipenem pivoxil is contraindicated in individuals with primary or secondary carnitine",
+        "summary": "deficiency or inborn errors of metabolism that may result in clinically significant carnitine deficiency.",
+        "paraphrased_summary": "Carbapenems: Tebipenem pivoxil is contraindicated in individuals with primary or secondary carnitine. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Cross-sensitivity with other beta-lactams",
+        "summary": "Use carbapenems cautiously in patients with hypersensitivity to penicillins or cephalosporins, as structural similarity may lead to cross-reactivity. Reactions can range from a mild rash to anaphylaxis.",
+        "paraphrased_summary": "Carbapenems: Cross-sensitivity with other beta-lactams. Concurrent use with arb may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Seizures have been reported during treatment with carbapenems, most commonly in patients",
+        "summary": "with central nervous system disorders, including seizure disorder. Continue anticonvulsant therapy in patients with known seizure disorders.",
+        "paraphrased_summary": "Carbapenems: Seizures have been reported during treatment with carbapenems, most commonly in patients. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Ertapenem Imipenem, Cilastatin Sodium Imipenem, Cilastatin, Relebactam Meropenem Meropenem, Vaborbactam Tebipenem Pivoxil MedGuide REMS carnitine deficiency X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Carnitine deficiency Tebipenem pivoxil is contraindicated in individuals with primary or secondary carnitine deficiency or inborn errors of metabolism that may result in clinically significant carnitine deficiency. Cross-sensitivity with other beta-lactams Use carbapenems cautiously in patients with hypersensitivity to penicillins or cephalosporins, as structural similarity may lead to cross-reactivity. Reactions can range from a mild rash to anaphylaxis. Seizure disorder Seizures have been reported during treatment with carbapenems, most commonly in patients with central nervous system disorders, including seizure disorder. Continue anticonvulsant therapy in patients with known seizure disorders. 73664 28347 29047 30920 62277 64440 28347 29047 30920 62277 64440"
+  },
+  "references": [
+    {
+      "ref_id": "5",
+      "citation": "5 - 11.7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8 - 3.9% 6 - 9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "5 - 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3% 8% elevated hepatic enzymes",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 8.8% Reported 3 - 11.7% >0.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5 - 1.8% 1% headache",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 6.8% <0.2% 4 - 6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 - 7.8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "8",
+      "citation": "8% 3% nausea",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 8.5% 2% 6 - 7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8 - 7.8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8% 1% rash",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 - 2.9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "9 - 2.2% 4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 - 6% Reported <1% seizures",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "4 - 5.9% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7% Reported Reported abdominal pain",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 4.7% <0.2% <1% Reported 1% confusion",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 5.1% <0.2% 1% <1% Reported fever",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5% 2 - 4.1% <1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "5% infection",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 6.5% <0.2% >1% Reported <1% injection site reaction",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 7.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 3.1% 2 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 2.4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "4% phlebitis >0.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "2 - 3.1% 2 - 5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "4% vomiting",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "1 - 10.2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1 - 1.5% 3 - 15%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8 - 3.6% <1% agitation",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "3 - 5.1% Reported 1% <1% drowsiness",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 5.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2% 1% <1% hypokalemia >0.1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "9% <1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1% anemia",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "7% 1 - 10.5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "1 - 5.5% 50402 50403 50404 50405 50406 50407 50408 50409 constipation",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "3 - 4% 4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "4 - 7% cough",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "2 - 4.4% <1% hyponatremia Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "4% Carnitine deficiency Pivalate-containing compounds, including tebipenem pivoxil, can cause carnitine deficiency. Reversible decreases in serum carnitine concentrations were observed during treatment with tebipenem pivoxil for up to 10 days. Hematologic toxicities Carbapenem-induced hematologic toxicities, including hemolytic anemia, neutropenia, granulocytopenia, and thrombocytopenia, have been reported. Hypersensitivity reactions Carbapenem use may result in a variety of dermatologic reactio",
+      "reference_url": null
+    },
+    {
+      "ref_id": "28347",
+      "citation": "Merrem (meropenem for injection) package insert. New York, NY: Pfizer Inc.; 2025 May. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29047",
+      "citation": "Primaxin (imipenem and cilastatin solution for injection) package insert. Whitehouse Station, NJ: Merck & Co, Inc.; 2022 Jan. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "30920",
+      "citation": "Invanz (ertapenem for injection) package insert. Whitehouse Station, NJ: Merck & Co., Inc.; 2022 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "32690",
+      "citation": "Tunkel AR, Hartman BJ, Kaplan SL, et al. Practice guidelines for the management of bacterial meningitis. Clin Infect Dis 2004;39:1267-84. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15494903)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15494903"
+    },
+    {
+      "ref_id": "34143",
+      "citation": "Ambrose PG, Bhavnani SM, Rubino CM, et al. Pharmacokinetics-pharmacodynamics of antimicrobial therapy: it's not just for mice anymore. Clin Infect Dis 2007;44(1):79-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17143821)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17143821"
+    },
+    {
+      "ref_id": "34145",
+      "citation": "Craig WA. Pharmacokinetic/pharmacodynamic parameters: rationale for antibacterial dosing of mice and men. Clin Infect Dis 1998;26:1-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9455502)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9455502"
+    },
+    {
+      "ref_id": "35436",
+      "citation": "DeRyke CA, Lee SY, Kuti JL, et al. Optimising dosing strategies of antibacterials utilising pharmacodynamic principles: impact on the development of resistance. Drugs 2006;66:1-14. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16398565)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16398565"
+    },
+    {
+      "ref_id": "35437",
+      "citation": "Drusano GL. Prevention of resistance: a goal for dose selection for antimicrobial agents. Clin Infect Dis 2003;36(S1):S42-50. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12516029)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12516029"
+    },
+    {
+      "ref_id": "35438",
+      "citation": "Lodise TP, Lomaestro BM, Drusano GL. Application of antimicrobial pharmacodynamic concepts into clinical practice: focus on beta-lactam antibiotics. Pharmacotherapy 2006;26:1320-1332. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16945055)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16945055"
+    },
+    {
+      "ref_id": "35439",
+      "citation": "Drusano GL. Antimicrobial pharmacodynamics: critical interactions of 'bug and drug'. Nat Rev Microbiol 2004;2:289-300. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15031728)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15031728"
+    },
+    {
+      "ref_id": "35440",
+      "citation": "Baldwin CM, Lyseng-Williamson KA, Keam SJ. Meropenem: a review of its use in the treatment of serious bacterial infections. Drugs 2008;68:803-838. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18416587)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18416587"
+    },
+    {
+      "ref_id": "35441",
+      "citation": "Zhanel GC, Wiebe R, Dilay L. Comparative review of the carbapenems. Drugs 2007;67:1027-1052. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17488146)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17488146"
+    },
+    {
+      "ref_id": "49816",
+      "citation": "Solomkin JS, Mazuski JE, Bradley JS, et al. Diagnosis and management of complicated intra-abdominal infection in adults and children: guidelines by the Surgical Infection Society and the Infectious Diseases Society of America. Clin Infect Dis 2010;50:133-64. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20034345)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20034345"
+    },
+    {
+      "ref_id": "49827",
+      "citation": "Freifeld AG, Bow EJ, Sepkowitz KA, et al. Clinical practice guideline for the use of antimicrobial agents in neutropenic patients with cancer: 2010 update the the Infectious Diseases Society of America. 2011;52:427-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21258094)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21258094"
+    },
+    {
+      "ref_id": "49842",
+      "citation": "Tomasz A. From penicillin-binding proteins to the lysis and death of bacteria: a 1979 view. Rev Infect Dis. 1979;1:434-467. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/45147)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/45147"
+    },
+    {
+      "ref_id": "49843",
+      "citation": "Rice LB. Mechanisms of resistance and clinical relevance to B-lactams, glycopeptides, and fluoroquinolones. Mayo Clin Proc. 2012;87:198-208. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22305032)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22305032"
+    },
+    {
+      "ref_id": "49844",
+      "citation": "Tenover FC. Mechanisms of antimicrobial resistance in bacteria. Am J of Med. 2006;119:S3-10. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16735149)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16735149"
+    },
+    {
+      "ref_id": "50323",
+      "citation": "Hellinger WC, Brewer NS. Carbapenems and monobactams: imipenem, meropenem, and aztreonam. Mayo Clin Proc 1999;74;420-34. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10221472)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10221472"
+    },
+    {
+      "ref_id": "50326",
+      "citation": "Nicolau DP. Carbapenems: a potent class of antibiotics. Expert Opin Pharmacother 2008;9:23-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18076336)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18076336"
+    },
+    {
+      "ref_id": "50327",
+      "citation": "Linden P. Safety profile of meropenem: an updated review of over 6,000 patients treated with meropenem. Drug Saf 2007;30:657-68. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17696578)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17696578"
+    },
+    {
+      "ref_id": "50328",
+      "citation": "Koppel BS, Hauser WA, Politis C, et al. Seizures in the critically ill: the role of imipenem. Epilepsia 2001;42:1590-3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11879372)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11879372"
+    },
+    {
+      "ref_id": "50329",
+      "citation": "Norrby SR. Neurotoxicity of carbapenem antibiotics: consequences for their use in bacterial meningitis. J Antimicrob Chemother 2000;45:5-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10629006)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10629006"
+    },
+    {
+      "ref_id": "50330",
+      "citation": "Livermore DM, Sefton AM, Scott GM. Properties and potential of ertapenem. J Antimicrob Chemother 2003;42:331-44. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12917243)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12917243"
+    },
+    {
+      "ref_id": "50331",
+      "citation": "Clandra BG, Lydick E, Carrigan J, et al. Factors predisposing to seizures in seriously ill patients receiving antibiotics: experience with imipenem-cilastatin. Am J Med 1988;84:911-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/3284342)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/3284342"
+    },
+    {
+      "ref_id": "50332",
+      "citation": "Shimada J, Kanemitsu K, Shoji Y, et al. A comparative study of the convulsant activity of carbapenems and beta-lactams. Drugs Exp Clin Res 1992;18:377-81. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1338591)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1338591"
+    },
+    {
+      "ref_id": "50333",
+      "citation": "Job ML, Dretler RH. Seizure activity with imipenem therapy: incidence and risk factors. DICP 1990;24:467-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2343592)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2343592"
+    },
+    {
+      "ref_id": "50334",
+      "citation": "Williams PD, Bennett DB, Comereski CR. Animal model for evaluating the convulsive liability of beta- lactam antibiotics. Antimicrob Agents Chemother 1988;32:758-60. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/3395104)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/3395104"
+    },
+    {
+      "ref_id": "50396",
+      "citation": "Jones RN, Sader HS, Fritsche TR. Comparative activity of doripenem and three other carbapenems tested against gram-negative bacilli with various beta-lactamase resistance mechanisms. Diagn Microbiol Infect Dis. 2005;52:71-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15878447)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15878447"
+    },
+    {
+      "ref_id": "50397",
+      "citation": "Ge Y, Wiler MA, Sahm DF, et al. In vitro antimicrobial activity of doripenem, a new carbapenem. Antimicrob Agents Chemother 2004;48:1384-96. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15047550)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15047550"
+    },
+    {
+      "ref_id": "50398",
+      "citation": "Fritsche TR, Stilwell MG, Jones RN. Antimicrobial activity of doripenem (S-4661): a global surveillance report (2003). Clin Microbiol Infect 2005;11:974-84. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16307551)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16307551"
+    },
+    {
+      "ref_id": "50399",
+      "citation": "Brown SD, Traczewski MM. Comparative in vitro antimicrobial activity of a new carbapenem, doripenem: tentative disk diffusion criteria and quality control. J Antimicrob Chemother 2005;55:944-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50400",
+      "citation": "Tsuji M, Toshikazu I, Ohno A, et al. In vitro and in vivo antibacterial activity for S-4661, a new carbapenem. Antimicrob Agents Chemother 1998;42:94-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9449267)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9449267"
+    },
+    {
+      "ref_id": "50401",
+      "citation": "Castanheira M, Jones RN, Livermore DM. Antimicrobial activities of doripenem and other carbapenems against Pseudomonas aeruginosa, other nonfermentative bacilli, and Aeromonal spp. Diagn Microbiol Infect Dis 2009;63:426-433. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50402",
+      "citation": "Dreetz M, Hamacher J, Eller J, et al. Serum bactericidal activities and comparative pharmacokinetics of meropenem and imipenem-cilastatin. Antimicrob Agents Chemother 1996;40:105-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8787889)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8787889"
+    },
+    {
+      "ref_id": "50403",
+      "citation": "Colardyn F, Faulkner KL. Intravenous meropenem versus imipenem-cilastatin in the treatment of serious bacterial infections in hospitalized patients. J Antimicrob Chemother 1996;38:523-37. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8889726)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8889726"
+    },
+    {
+      "ref_id": "50404",
+      "citation": "Shah PM, Heller A, Fuhr HG, et al. Empirical monotherapy with meropenem versus imipenem- cilastatin for febrile episodes in neutropenic patients. Infection 1996;24:480-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9007599)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9007599"
+    },
+    {
+      "ref_id": "50405",
+      "citation": "Garau J, Blanquer J, Cobo L, et al. Prospective, randomized, multicentre study of meropenem versus imipenem-cilastatin as empiric monotherapy in severe nosocomial infections. Eur J Clin Microbiol Infect Dis 1997;16:789-96. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9447899)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9447899"
+    },
+    {
+      "ref_id": "50406",
+      "citation": "Maggioni P, Stefano F, Facchini V, et al. Treatment of obstetric and gynecologic infections with meropenem: comparison with imipenem-cilastatin. J Chemother 1998;10:114-21. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9603636)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9603636"
+    },
+    {
+      "ref_id": "50407",
+      "citation": "Zanetti G, Harbarth SJ, Trampuz A, et al. Meropenem (1.5 g/day) is as effective as imipenem/cilastatin (2 g/day) for the treatment of moderately severe intra-abdominal infections. Int J Antimicrob Agents 1999;11:107-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10221413)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10221413"
+    },
+    {
+      "ref_id": "50408",
+      "citation": "Verwaest C, Belgain Multicenter Study Group. Meropenem versus imipenem-cilastatin as empirical monotherapy for serious bacterial infections in the intensive care unit. Clin Microbiol Infect 2000;6:294-302. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11168137)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11168137"
+    },
+    {
+      "ref_id": "50409",
+      "citation": "Edwards SJ, Emmas CE, Campbell HE. Systematic review comparing meropenem with imipenem plus cilastatin in the treatment of severe infections. Curr Med Res Opin 2005;21:785-794. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15969878)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15969878"
+    },
+    {
+      "ref_id": "50448",
+      "citation": "Kanj SS, Kanafani ZA. Current concepts in antimicrobial therapy against resistant gram-negative organisms: extended-spectrum beta-lactamase-producing Enterobacteriaceae, carbapenem-resistant enterobacteriaceae, and multidrug-resistant Pseudomonas aeruginosa. Mayo Clin Proc 2011;86:250-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21364117)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21364117"
+    },
+    {
+      "ref_id": "50449",
+      "citation": "Enzler MJ, Berbari E, Osmon DR. Antimicrobial prophylaxis in adults. Mayo Clin Proc 2011;86:686-701. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21719623)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21719623"
+    },
+    {
+      "ref_id": "51465",
+      "citation": "Tipper DJ. Mode of action of beta-lactam antibiotics. Pharmacol Ther 1985;27:1-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/3889939)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/3889939"
+    },
+    {
+      "ref_id": "53477",
+      "citation": "Bratzler DW, Patchen E, Olsen KM, et al. Clinical practice guidelines for antimicrobial prophylaxis in surgery. Am J Health-Syst Pharm 2013;70-195-283. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23327981)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23327981"
+    },
+    {
+      "ref_id": "53570",
+      "citation": "Lipsky BA, Berendt AR, Cornia PB, et al. 2012 Infectious Diseases Society of America clinical practice guidelines for the diagnosis and treatment of diabetic foot infections. Clin Infect Dis 2012;54:132-73. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22619242)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22619242"
+    },
+    {
+      "ref_id": "57437",
+      "citation": "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis 2014;59:e10-52. Erratum in: Clin Infect Dis. 2015 May 1;60(9):1448. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24973422)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24973422"
+    },
+    {
+      "ref_id": "61215",
+      "citation": "Kalil AC, Metersky ML, Klompas M, et al. Management of adults with hospital-acquired and ventilator- associated pneumonia: 2016 Clinical Practice Guidelines by the Infectious Diseases Society of America and the American Thoracic Society. Clin Infect Dis 2016;63:e61-111. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27418577)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27418577"
+    },
+    {
+      "ref_id": "62277",
+      "citation": "Vabomere (meropenem; vaborbactam) package insert. Parsippany, NJ: Melinta Therapeutics, LLC; 2026 Feb. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64440",
+      "citation": "Recarbrio (imipenem; cilastatin; relebactam) package insert. Whitehouse Station, NJ: Merck & Co, Inc.; 2025 Dec. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "64669",
+      "citation": "Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia: An official clinical practice guideline of the American Thoracic Society and Infectious Diseases Society of America. Am J Respir Crit Care Med 2019;200:e45-e67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31573350)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31573350"
+    },
+    {
+      "ref_id": "67091",
+      "citation": "Khanna S, Pardi DS. Clostridium difficile infection: new insights into management. Mayo Clin Proc 2012;87:1106-17. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23127735)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23127735"
+    },
+    {
+      "ref_id": "73664",
+      "citation": "Utebzi (tebipenem pivoxil) package insert. Durham, NC: GlaxoSmithKline; 2026 Jun. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "73732",
+      "citation": "Sayood S, Neuner E, Dumm R, et al. The oral penems and carbapenems. Clin Microbiol Rev 2025;38:1-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "31",
+      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40899846)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40899846"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "carbapenems__concomitant_use_of_tebipenem_pivoxil_and_other_piv",
+      "class_id": "carbapenems",
+      "topic": "Concomitant use of tebipenem pivoxil and other pivalate-generating drugs is generally not",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "recommended. Pivalate elimination associated with concomitant use of other pivalate-generating drugs (e.g., valproic acid, divalproex sodium, adefovir dipivoxil, pivmecillinam, cefditoren pivoxil) decreases plasma carnitine concentrations, which may increase the risk of carnitine depletion- associated adverse reactions.",
+      "management": "Pivalate elimination associated with concomitant use of other pivalate-generating drugs (e.g., valproic acid, divalproex sodium, adefovir dipivoxil, pivmecillinam, cefditoren pivoxil) decreases plasma carnitine concentrations, which may increase the risk of carnitine depletion- associated adverse reactions.",
+      "mechanism": "Concomitant use of tebipenem pivoxil and other pivalate-generating drugs is generally not",
+      "class_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist",
+        "carbapenem"
+      ],
+      "class_ingredient_keywords": [
+        "pbps",
+        "mutation",
+        "esbls",
+        "mssa",
+        "msse",
+        "esbl",
+        "cutis",
+        "mics",
+        "cdad",
+        "s-4661"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Carbapenems - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "carbapenems__probenicid",
+      "class_id": "carbapenems",
+      "topic": "Probenicid",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Probenecid interferes with the renal secretion of carbapenems, resulting in increased plasma concentrations of carbapenems. Coadministration of probenecid with carbapenems is not recommended.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Probenicid",
+      "class_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist",
+        "carbapenem"
+      ],
+      "class_ingredient_keywords": [
+        "pbps",
+        "mutation",
+        "esbls",
+        "mssa",
+        "msse",
+        "esbl",
+        "cutis",
+        "mics",
+        "cdad",
+        "s-4661"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Carbapenems - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "carbapenems__no_clinically_significant_differences_in_the_pharm",
+      "class_id": "carbapenems",
+      "topic": "No clinically significant differences in the pharmacokinetics",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "of imipenem or relebactam were observed when imipenem; cilastatin; relebactam was used concomitantly with probenecid.",
+      "management": "of imipenem or relebactam were observed when imipenem; cilastatin; relebactam was used concomitantly with probenecid.",
+      "mechanism": "No clinically significant differences in the pharmacokinetics",
+      "class_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist",
+        "carbapenem"
+      ],
+      "class_ingredient_keywords": [
+        "pbps",
+        "mutation",
+        "esbls",
+        "mssa",
+        "msse",
+        "esbl",
+        "cutis",
+        "mics",
+        "cdad",
+        "s-4661"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Carbapenems - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "carbapenems__valproic_acid",
+      "class_id": "carbapenems",
+      "topic": "Valproic acid",
+      "severity": "high",
+      "severity_lexicomp": "major",
+      "clinical_effect": "Coadministration of carbapenems with valproic acid or divalproex sodium may reduce the serum concentration of valproic acid potentially increasing the risk of breakthrough seizures. Avoid concomitant carbapenem and valproic acid use. Consider alternative antibacterial therapies other than carbapenems to treat infections in patients whose seizures are well controlled with valproic acid or divalproex sodium. If coadministered, monitor valproic acid concentrations.",
+      "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
+      "mechanism": "Valproic acid",
+      "class_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist",
+        "carbapenem"
+      ],
+      "class_ingredient_keywords": [
+        "pbps",
+        "mutation",
+        "esbls",
+        "mssa",
+        "msse",
+        "esbl",
+        "cutis",
+        "mics",
+        "cdad",
+        "s-4661"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "angiotensin receptor blocker",
+        "angiotensin ii receptor antagonist"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Carbapenems - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 5,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 11,
+    "safety_topics": 3,
+    "references": 100
+  }
+}

@@ -1,0 +1,820 @@
+{
+  "class_id": "calcium_channel_blockers",
+  "display_name": "Calcium Channel Blockers",
+  "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+  "ingest_version": 2,
+  "class_rxclass_keywords": [
+    "calcium channel blocker"
+  ],
+  "class_ingredient_keywords": [
+    "non-dhps",
+    "psvt",
+    "heartburn",
+    "unspecified",
+    "agep",
+    "cyp3a4",
+    "p-gp",
+    "jnc-vii",
+    "gerd",
+    "diltiazem",
+    "cyclosporine",
+    "allhat"
+  ],
+  "summary": "In general, calcium channel blockers (CCBs) are used most often for the management of hypertension and angina. There are 2 classes of CCBs: the dihydropyridines (DHPs), which have greater selectivity for vascular smooth muscle cells than for cardiac myocytes, and the non-DHPs, which have greater selectivity for cardiac myocytes and are used for cardiac arrhythmias. The DHPs cause peripheral edema, headaches, and postural hypotension most commonly, all of which are due to the peripheral vasodilatory effects of the drugs in this class of CCBs. The non-DHPs are negative inotropes and chronotropes; they can cause bradycardia and depress AV node conduction, increasing the risk of heart failure exacerbation, bradycardia, and AV block. Clevidipine is a DHP calcium channel blocker administered via",
+  "pharmacology": {
+    "excerpt": "CCBs selectively inhibit the voltage-gated L-type calcium channels on cardiac myocytes, vascular smooth muscle cells, and cells within the sinoatrial (SA) and atrioventricular (AV) nodes, preventing influx of extracellular calcium. CCBs act by either deforming the channels, inhibiting ion-control gating mechanisms, and/or interfering with the release of calcium from the major cellular calcium store, the endoplasmic reticulum. Calcium influx via these channels serves for excitation-contraction coupling and electrical discharge in the heart and vasculature. A decrease in intracellular calcium will result in inhibition of the contractile process of the myocardial smooth muscle cells, resulting in dilation of the coronary and peripheral arterial vasculature. As a consequence, peripheral resistance is decreased leading to a decrease in systemic BP, improved oxygen delivery to the myocardial tissue, reduction of heart rate, and slowing of AV conduction. DRUG CLASS OVERVIEW Calcium Channel Blockers Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: November 10, 2023 - Copyright Elsevier BV. All rights reserved. 50075 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References There are 2 general subclasses of CCBs, grouped according to their chemical structure: the dihydropyridines (DHPs - amlodipine, clevidipine, felodipine, isradipine"
+  },
+  "therapeutic_use": {
+    "legends": [
+      "Yes – Labeled",
+      "Yes † – Off-label",
+      "NR – Off-label"
+    ],
+    "dosing_adjustment_flags": [
+      {
+        "adjustment_type": "hepatic",
+        "present_in_table": true,
+        "note": "Class overview includes hepatic impairment dosing adjustment row for one or more agents."
+      },
+      {
+        "adjustment_type": "renal",
+        "present_in_table": true,
+        "note": "Class overview includes renal impairment dosing adjustment row for one or more agents."
+      }
+    ],
+    "off_label_entries": [
+      {
+        "indication_text": "variant angina",
+        "status_hint": "off_label_recommended",
+        "source_line": "variant angina",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "unstable angina",
+        "status_hint": "off_label_recommended",
+        "source_line": "unstable angina",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "subarachnoid hemorrhage",
+        "status_hint": "labeled",
+        "source_line": "subarachnoid hemorrhage",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "perioperative hypertension",
+        "status_hint": "off_label_recommended",
+        "source_line": "perioperative hypertension",
+        "column_statuses": [
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "paroxysmal supraventricular tachycardia (PSVT) prophylaxis paroxysmal supraventricular tachycardia",
+        "status_hint": "labeled",
+        "source_line": "paroxysmal supraventricular tachycardia (PSVT) prophylaxis paroxysmal supraventricular tachycardia",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "migraine prophylaxis hypertensive urgency",
+        "status_hint": "off_label_recommended",
+        "source_line": "migraine prophylaxis hypertensive urgency",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "hypertensive emergency",
+        "status_hint": "off_label_recommended",
+        "source_line": "hypertensive emergency",
+        "column_statuses": [
+          "off_label_recommended",
+          "off_label_recommended"
+        ]
+      },
+      {
+        "indication_text": "hypertension",
+        "status_hint": "labeled",
+        "source_line": "hypertension",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled",
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "atrial flutter",
+        "status_hint": "labeled",
+        "source_line": "atrial flutter",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "atrial fibrillation",
+        "status_hint": "labeled",
+        "source_line": "atrial fibrillation",
+        "column_statuses": [
+          "labeled"
+        ]
+      },
+      {
+        "indication_text": "angina",
+        "status_hint": "off_label_recommended",
+        "source_line": "angina",
+        "column_statuses": [
+          "labeled",
+          "labeled",
+          "off_label_recommended",
+          "off_label_recommended",
+          "labeled",
+          "labeled"
+        ]
+      }
+    ],
+    "narrative": "cause mortality did not differ between CCBs and other first-line antihypertensive agents. for hypertension; this approximation may not represent the equivalence for other indications.",
+    "table_excerpt": "Therapeutic Use Table Indications Amlodipine Besylate Clevidipine Diltiazem Hydrochloride Felodipine Isradipine Nicardipine Hydrochloride Nifedipine Nimodipine Nisoldipi Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes variant angina Yes Yes Yes Yes ✝ unstable angina Yes ✝ subarachnoid hemorrhage Yes perioperative hypertension Yes ✝ paroxysmal supraventricular tachycardia (PSVT) prophylaxis paroxysmal supraventricular tachycardia Yes migraine prophylaxis hypertensive urgency Yes ✝ Yes ✝ Yes ✝ hypertensive emergency Yes ✝ Yes ✝ hypertension Yes Yes Yes Yes Yes Yes Yes Yes atrial flutter Yes atrial fibrillation Yes 50076 50075 angina Yes Yes Yes ✝ Yes ✝ Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended CCBs are considered a first-line treatment option for patients with hypertension as monotherapy or as a part of combination antihypertensive therapy. CCBs have been shown to reduce cardiovascular disease events in patients with diabetes in several clinical trials. Large-scale meta-analyses of available data demonstrate that major antihypertensive drug classes do not differ significantly for their overall ability to reduce BP in hypertension. Studies established that the risk of all- cause mortality did not differ between CCBs and other first-line antihypertensive agents. Data suggest that CCBs are less effective in reducing the risk of heart failure; however, they are more effective in reducing the risk of stroke and myocardial infarction compared with all other antihypertensive drugs. With regard to reducing combined cardiovascular events including stroke and CHD (but excluding HF), CCBs are more efficacious than beta-blockers, but similar in efficacy to diuretics. Because of their pharmacology, verapamil and diltiazem may be used to treat various arrhythmias, including atrial fibrillation and atrial flutter (without accessory pathways) and paroxysmal supraventricular tachycardia. Verapamil has more negative chronotropic effects than diltiazem and may be preferred for the acute and chronic treatment of atrial arrhythmias. ACLS guidelines recommend the use of diltiazem or verapamil for stable, narrow-complex tachycardias if rhythm remains uncontrolled or unconverted by adenosine or vagal maneuvers or if SVT is recurrent. CCBs increase renal blood flow and glomerular filtration rate, and verapamil and diltiazem reduce albuminuria by improving glomerular permselecti"
+  },
+  "comparative_efficacy": {
+    "excerpt": "Head-to-head trials within the class are uncommon. DHP CCBs have been shown to be more protective against the risk of death from all causes compared with non-DHP CCBs. Evidence from active-controlled trials was either insufficient or did not differentiate one CCB from another for effectiveness or safety for the treatment of hypertension, angina, supraventricular arrhythmia, or systolic dysfunction. 50081 50075 Calcium Channel Blocker Comparative Efficacy Trials Citation/Study Name Design/Regimen Results Conclusion Lenert LA, et al. Am J Manag Care. 1999;5:1535-1540 Retrospective review of effectiveness of amlodipine and nifedipine in the initial treatment of hypertension Patients who switched to another CCB: Amlodipine: 10.3% Nifedipine: 15.8% Patients who switched to another antihypertensive class: Amlodipine: 13.2% Nifedipine: 7.3% Patients who received adjunctive antihypertensive drugs: Amlodipine: 42% Nifedipine: 35% Rates of adherence and AEs were similar Effectiveness of amlodipine and nifedipine in the treatment of hypertension is similar Manzo BA, et al. Pharmacotherapy. 2003;23:1508-1512 Determine patient satisfaction and tolerability of conversion from amlodipine to felodipine. Also compared blood pressure and heart rate effects Parameters reduced when amlodipine was switched to felodipine: Mean systolic BP: by 4.4 mm Hg (p=0.166) Mean diastolic BP: by 2.6 mm Hg (p=0.187) Heart rate: by 4.2 beats/minute (p=0.008) Felodipine was as effective in reducing BP and well tolerated 50090 50092 White WB, et al. Am J Hypertens. 2003;16(9 Pt 1):739-745 A prospective trial to determine efficacy of nisoldipine compared to amlodipine on BP and HR in Black patients Mean changes from baseline in 24 h BP: Nisoldipine ER: -23/-16 +/- 3/2 mm Hg Amlodipine: -20/15 +/- 3/2 mm Hg (Between-group comparisons, p=0.07 for systolic BP; p=0.50 for diastolic BP) Similar reductions were observed for clinic, awake, and sleep BP Nisoldipine ER was as efficacious as amlodipine in reducing"
+  },
+  "adverse_reactions": {
+    "topics": [
+      {
+        "topic": "Reported",
+        "summary": "1.2 - 1.8% 1.9 - 5% 2 - 11% 1.2% 2% syncope <1% <1% <2%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<3% 1 - 10% <1% headache 6.3% <8.9% 10.6 - 14.7% 13% 6.2 - 15% 10 - 23% 1.2% 22% heart failure"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<1% palpitations 0.7 - 4.5% <2% 0.4 - 2.5% 1.2 - 4% 2.8 - 4.1% <7% <1% 3% peripheral edema 13.6 - 32.4% <15%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "7 - 27% dizziness <10% 2.7 - 3.7% <1% 1.6 - 6.9% 4 - 27% <1% 3 - 7% flushing 0.7 - 4.5% <1.7%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1.9 - 2.6% 5.6 - 9.7% <25% <1% atrial fibrillation <1% 21% <2% <1% <1% <1% <1% constipation <1% <3.6%"
+      },
+      {
+        "topic": "Reported",
+        "summary": "1.7% 0.6% <3.3% tremor <1% <2% 0.6% <8% <1% angina"
+      },
+      {
+        "topic": "Reported",
+        "summary": "<2% 0.5 - 1.5% 6 - 7% <1% muscle cramps <2% <2% <8% rhinitis <9.6% <1% <3% <1% edema 1.8 - 14.6% 0.6 - 1% infection <6% 1 - 10% <1% pyrosis (heartburn)"
+      },
+      {
+        "topic": "Reported",
+        "summary": "11% renal failure (unspecified) 9% <2% weakness 1.2% 10 - 12%"
+      },
+      {
+        "topic": "Peripheral edema",
+        "summary": "Peripheral edema can occur with all CCBs but is more commonly reported with the dihydropyridines (DHP). The incidence increases with duration of therapy and leads to discontinuation of treatment in greater than 5% of patients. Peripheral edema is a dose-related effect and is more common in women. The peripheral edema can be confused with symptoms of heart failure; clinicians should be aware of this relatively common adverse effect."
+      },
+      {
+        "topic": "Constipation",
+        "summary": "Compared to other CCBs, the rate of constipation appears to be highest with verapamil."
+      },
+      {
+        "topic": "Headache / Postural hypotension",
+        "summary": "Headache and postural or orthostatic hypotension, along with dizziness, are relatively common adverse effects associated with DHP calcium channel blocker therapy."
+      },
+      {
+        "topic": "Rash",
+        "summary": "Skin reactions can occur with verapamil or diltiazem. These reactions are generally mild and regress with discontinuation of therapy but, in some cases, can progress to erythema multiforme, exfoliative dermatitis, or Stevens- Johnson syndrome. Diltiazem has been associated with acute generalized exanthematous pustulosis (AGEP)."
+      },
+      {
+        "topic": "Bradycardia / AV block",
+        "summary": "Diltiazem and verapamil depress AV node conduction and can cause bradycardia and AV block, especially in patients with heart failure, conduction abnormalities or taking beta-blockers. Heart rate should be monitored in patients taking diltiazem and verapamil."
+      }
+    ],
+    "table_excerpt": "Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Amlodipine Besylate Clevidipine Diltiazem Hydrochloride Felodipine Isradipine Nicardipine Hydrochloride Nifedipine Nimodipine Nisoldipine nausea 2.9% 4.8 - 21% <2.2% Reported 1.2 - 1.8% 1.9 - 5% 2 - 11% 1.2% 2% syncope <1% <1% <2% Reported 3.7 - 7.3% 0.8% <1% Reported <1% diarrhea <1% <2% Reported 1.1% Reported <3% 1 - 10% <1% headache 6.3% <8.9% 10.6 - 14.7% 13% 6.2 - 15% 10 - 23% 1.2% 22% heart failure Reported <2% Reported <1% Reported 2 - 6.7% Reported <1% palpitations 0.7 - 4.5% <2% 0.4 - 2.5% 1.2 - 4% 2.8 - 4.1% <7% <1% 3% peripheral edema 13.6 - 32.4% <15% Reported 7.2 - 15.2% 4.4 - 8% 4 - 30% Reported 7 - 27% dizziness <10% 2.7 - 3.7% <1% 1.6 - 6.9% 4 - 27% <1% 3 - 7% flushing 0.7 - 4.5% <1.7% Reported 1.9 - 2.6% 5.6 - 9.7% <25% <1% atrial fibrillation <1% 21% <2% <1% <1% <1% <1% 50088 constipation <1% <3.6% Reported 1.7% 0.6% <3.3% tremor <1% <2% 0.6% <8% <1% angina Reported <2% 0.5 - 1.5% 6 - 7% <1% muscle cramps <2% <2% <8% rhinitis <9.6% <1% <3% <1% edema 1.8 - 14.6% 0.6 - 1% infection <6% 1 - 10% <1% pyrosis (heartburn) Reported 11% renal failure (unspecified) 9% <2% weakness 1.2% 10 - 12% Peripheral edema Peripheral edema can occur with all CCBs but is more commonly reported with the dihydropyridines (DHP). The incidence increases with duration of therapy and leads to discontinuation of treatment in greater than 5% of patients. Peripheral edema is a dose-related effect and is more common in women. The peripheral edema can be confused with symptoms of heart failure; clinicians should be aware of this relatively common adverse effect. Constipation Compared to other CCBs, the rate of constipation appears to be highest with verapamil. Headache / Postural hypotension Headache and postural or orthostatic hypotension, along with dizziness, are relatively common adverse effects associated with DHP calcium channel blocker therapy. Rash Skin reactions can occur with verapamil or diltiazem. T"
+  },
+  "safety_issues": {
+    "legends": [
+      "X – Contraindicated",
+      "X-BBW –",
+      "BBW –",
+      "Yes – REMS"
+    ],
+    "topics": [
+      {
+        "topic": "REMS",
+        "summary": "wide QRS complex ventricular tachycardia"
+      },
+      {
+        "topic": "X",
+        "summary": "cardiac accessory conduction pathway syndrome acute myocardial infarction"
+      },
+      {
+        "topic": "Sublingual nifedipine",
+        "summary": "Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood ...",
+        "paraphrased_summary": "Calcium Channel Blockers: Sublingual nifedipine. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Heart failure",
+        "summary": "Nifedipine, verapamil, and diltiazem should be avoided in patients with heart failure. Nifedipine can precipitate or exacerbate heart failure due to its negative inotropic effects, particularly in patients receiving concomitant beta-blocker therapy. The development or worsening of pulmonary edema is a marker for discontinuation of nifedipine. Both diltiazem and verapamil can precipitate or exacerbate heart failure; do not use in patients with heart failure with reduced ejection fraction. Additionally, the DHP class of calcium channel blockers are often associated with peripheral edema; when us...",
+        "paraphrased_summary": "Calcium Channel Blockers: Heart failure. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Renal impairment",
+        "summary": "Although dosage adjustments are not generally needed, the manufacturer does recommend cautious use of verapamil in patients with renal impairment. Approximately 70% of a dose is excreted renally.",
+        "paraphrased_summary": "Calcium Channel Blockers: Renal impairment. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Hepatic impairment",
+        "summary": "All CCBs are metabolized hepatically. Cautious use in patients with hepatic disease is warranted. Dosage reductions may be required; the dose should be adjusted as clinical response dictates.",
+        "paraphrased_summary": "Calcium Channel Blockers: Hepatic impairment. Concurrent use with concomitant interacting drugs may increase the risk of hepatic adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Lipid disorders and pancreatitis",
+        "summary": "Disorders of lipid metabolism can be aggravated by the emulsion vehicle in which clevidipine is delivered. Clevidipine is an emulsion that provides 0.2 gram of lipid (approximately 2 kcal) per ml. If fat is inadequately cleared from the body, clevidipine dosage adjustment may be needed. As such, clevidipine is contraindicated in patients with defective lipid metabolism such as pathologic hyperlipidemia, acute pancreatitis accompanied by hyperlipidemia, and lipoid nephrosis. Lipid restrictions to compensate for the amount of lipid infused as part of the clevidipine formulation may be necessary ...",
+        "paraphrased_summary": "Calcium Channel Blockers: Lipid disorders and pancreatitis. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      },
+      {
+        "topic": "Gastroesophageal reflux disease",
+        "summary": "It is thought that CCBs decrease lower esophageal sphincter pressure, and, as a result, symptoms of reflux may be exacerbated in patients with gastroesophageal reflux disease (GERD). Elderly patients may be especially susceptible.",
+        "paraphrased_summary": "Calcium Channel Blockers: Gastroesophageal reflux disease. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "Severe obstructive coronary heart disease",
+        "summary": "Rarely, patients with severe obstructive coronary heart disease may experience precipitation or exacerbation of angina or an acute myocardial infarction following initiation of or dose increase in CCB therapy.",
+        "paraphrased_summary": "Calcium Channel Blockers: Severe obstructive coronary heart disease. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
+      },
+      {
+        "topic": "AV block",
+        "summary": "Diltiazem and verapamil are contraindicated in patients with second or third degree atrioventricular (AV) block, sick sinus syndrome, or cardiogenic shock. Diltiazem and verapamil have the potential to precipitate or exacerbate heart failure, induce severe bradycardia, impair atrioventricular conduction, cause cardiac conduction abnormalities, cause asystole, or lead to severe hypotension in these patient populations.",
+        "paraphrased_summary": "Calcium Channel Blockers: AV block. Concurrent use with concomitant interacting drugs may increase the risk of hypotension or blood pressure changes. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
+      }
+    ],
+    "table_excerpt": "Safety Issues Table Safety Issues Amlodipine Besylate Clevidipine Diltiazem Hydrochloride Felodipine Isradipine Nicardipine Hydrochloride Nifedipine Nimodipine Nisoldipine MedGuide REMS wide QRS complex ventricular tachycardia X severe aortic stenosis X X pulmonary edema X parenteral administration BBW minimal change disease X cardiogenic shock X X cardiac accessory conduction pathway syndrome acute myocardial infarction X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Sublingual nifedipine Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood Pressure (JNC-VII), the use of nifedipine liquid-filled capsules is not acceptable in the setting of hypertensive urgency, hypertensive crisis, or hypertensive emergency. 24121 50078 24732 Heart failure Nifedipine, verapamil, and diltiazem should be avoided in patients with heart failure. Nifedipine can precipitate or exacerbate heart failure due to its negative inotropic effects, particularly in patients receiving concomitant beta-blocker therapy. The development or worsening of pulmonary edema is a marker for discontinuation of nifedipine. Both diltiazem and verapamil can precipitate or exacerbate heart failure; do not use in patients with heart failure with reduced ejection fraction. Additionally, the DHP class of calcium channel blockers are often associated with peripheral edema; when usi"
+  },
+  "references": [
+    {
+      "ref_id": "2",
+      "citation": "5 to 10 5 mg once daily Greater selectivity for vascular smooth muscle relative to myocardial muscle than nifedipine Isradipine 5 (IR) 5 to 10 (IR)",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 mg twice daily (IR) Isradipine is longer acting than regular-release nifedipine but has a shorter duration of action than amlodipine Nicardipine (IR and SR) 60 60 to 120 20 mg 3x/day (IR) 30 mg twice daily (ER) More selective for cerebral and coronary blood vessels than other DHPs Nifedipine 30 to 60 (ER) 30 to 90 (ER) 30 mg once daily Immediate-release formulations should not be used for hypertension Nisoldipine 17 17 to 34 17 mg once daily Diltiazem 120 to 240 (ER) 60 to 120 (SR) 120 to 540 ",
+      "reference_url": null
+    },
+    {
+      "ref_id": "12",
+      "citation": "2-12.5 Non-DHPs: 3.1%; 95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8-3.4 p<0.0001 Withdrawal due to edema: DHPs: 2.4%; 95% CI, 2.2-",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "5 Non-DHPs: 0.6%; 95% CI,",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "35-0.85; p<0.0001 Compared with non-DHP, more patients receiving a DHP CCB experienced peripheral edema and discontinued drug therapy due to edema. Abbreviations: AE, adverse event; BP, blood pressure; CI, confidence interval; NS, not significant; OR, odds ratio; RR, relative risk. Adverse Reactions Adverse Reactions / Side Effects Table Adverse Reactions / Side Effects Amlodipine Besylate Clevidipine Diltiazem Hydrochloride Felodipine Isradipine Nicardipine Hydrochloride Nifedipine Nimodipine N",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "8 - 21% <2.2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 - 5% 2 - 11%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2% 2% syncope <1% <1% <2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "3",
+      "citation": "7 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "3%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "8% <1% Reported <1% diarrhea <1% <2% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "1% Reported <3% 1 - 10% <1% headache",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "3% <8.9%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "10",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "14",
+      "citation": "7% 13%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "6",
+      "citation": "2 - 15% 10 - 23%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2% 22% heart failure Reported <2% Reported <1% Reported 2 - 6.7% Reported <1% palpitations",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 - 4.5% <2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "4 - 2.5%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2 - 4%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "8 - 4.1% <7% <1% 3% peripheral edema",
+      "reference_url": null
+    },
+    {
+      "ref_id": "13",
+      "citation": "6 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "32",
+      "citation": "4% <15% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "7",
+      "citation": "2 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "15",
+      "citation": "2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "4",
+      "citation": "4 - 8% 4 - 30% Reported 7 - 27% dizziness <10%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "7 - 3.7% <1%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "6 - 6.9% 4 - 27% <1% 3 - 7% flushing",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "7 - 4.5% <1.7% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "9 -",
+      "reference_url": null
+    },
+    {
+      "ref_id": "2",
+      "citation": "6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "5",
+      "citation": "6 - 9.7% <25% <1% atrial fibrillation <1% 21% <2% <1% <1% <1% <1% 50088 constipation <1% <3.6% Reported",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "7%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6% <3.3% tremor <1% <2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6% <8% <1% angina Reported <2%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "5 - 1.5% 6 - 7% <1% muscle cramps <2% <2% <8% rhinitis <9.6% <1% <3% <1% edema",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "8 - 14.6%",
+      "reference_url": null
+    },
+    {
+      "ref_id": "0",
+      "citation": "6 - 1% infection <6% 1 - 10% <1% pyrosis (heartburn) Reported 11% renal failure (unspecified) 9% <2% weakness",
+      "reference_url": null
+    },
+    {
+      "ref_id": "1",
+      "citation": "2% 10 - 12% Peripheral edema Peripheral edema can occur with all CCBs but is more commonly reported with the dihydropyridines (DHP). The incidence increases with duration of therapy and leads to discontinuation of treatment in greater than 5% of patients. Peripheral edema is a dose-related effect and is more common in women. The peripheral edema can be confused with symptoms of heart failure; clinicians should be aware of this relatively common adverse effect. Constipation Compared to other CCBs",
+      "reference_url": null
+    },
+    {
+      "ref_id": "24121",
+      "citation": "Gifford RW. Management of hypertensive crises. JAMA 1991;266:829-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1865522)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1865522"
+    },
+    {
+      "ref_id": "24732",
+      "citation": "Grossman E, Messerli FH, Grodzicki T, et al. Should a moratorium be placed on sublingual nifedipine capsules given for hypertensive emergencies and pseudoemergencies? JAMA 1996;276:1328-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8861992)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8861992"
+    },
+    {
+      "ref_id": "25454",
+      "citation": "Kantola T, Kivisto KT, Neuvonen PJ. Erythromycin and verapamil considerably increase serum simvastatin and simvastatin acid concentrations. Clin Pharmacol Ther 1998;64:177-82. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9728898)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9728898"
+    },
+    {
+      "ref_id": "27736",
+      "citation": "Beylot C, Doutre M, Beylot-Barry M. Acute generalized exanthematous pustulosis. Semin Cutan Med Surg 1996;15(4):244-249. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9069592)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9069592"
+    },
+    {
+      "ref_id": "28277",
+      "citation": "Cardizem CD (diltiazem) package insert. Bridgewater, NJ: Bausch Health US, LLC.; 2024 Apr. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "29198",
+      "citation": "Sandimmune (cyclosporine) package insert. East Hanover, NJ: Novartis Pharmaceuticals Corporation; 2026 Mar. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "31978",
+      "citation": "Jerling M, Huan B, Leung K, et al. Studies to investigate the pharmacokinetic interactions between ranolazine and ketoconazole, diltiazem, or simvastatin during combined administration in healthy subjects. J Clin Pharmacol 2005;45:422-33. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15778423)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15778423"
+    },
+    {
+      "ref_id": "45649",
+      "citation": "Neumar RW, Otto CW, Link MS, et al. Part 8: Adult Advanced Cardiovascular Life Support: 2010 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2010;122:S729-S767. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20956224)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20956224"
+    },
+    {
+      "ref_id": "50075",
+      "citation": "McDonagh MS, Eden KB, Peterson K. Drug Class Review on Calcium Channel Blockers. Portland, Oregon: OHSU; March, 2005. Oregon Health & Science University. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50076",
+      "citation": "Elliott WJ, Ram CV. Calcium channel blockers. J Clin Hypertens (Greenwich ). 2011;13(9):687-689 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21896151)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21896151"
+    },
+    {
+      "ref_id": "50078",
+      "citation": "Jones DW, Hall JE. Seventh report of the Joint National Committee on Prevention, Detection, Evaluation, and Treatment of High Blood Pressure and evidence from new hypertension trials. Hypertension. 2004;43(1):1-3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14676222)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14676222"
+    },
+    {
+      "ref_id": "50079",
+      "citation": "Mancia G, Laurent S, Agabiti-Rosei E, et al. Reappraisal of European guidelines on hypertension management: a European Society of Hypertension Task Force document. Blood Press. 2009;18(6):308-347. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20001654)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20001654"
+    },
+    {
+      "ref_id": "50080",
+      "citation": "Tomassoni D, Lanari A, Silvestrelli G, Traini E, Amenta F. Nimodipine and its use in cerebrovascular disease: evidence from recent preclinical and controlled clinical studies. Clin Exp Hypertens. 2008;30(8):744-766. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19021025)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19021025"
+    },
+    {
+      "ref_id": "50081",
+      "citation": "Costanzo P, Perrone-Filardi P, Petretta M, et al. Calcium channel blockers and cardiovascular outcomes: a meta-analysis of 175,634 patients. J Hypertens. 2009;27(6):1136-1151. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19451836)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19451836"
+    },
+    {
+      "ref_id": "50083",
+      "citation": "The ALLHAT Officers and Coordinators for the ALLHAT Collaborative Research Group. Major outcomes in high-risk hypertensive patients randomized to angiotensin-converting enzyme inhibitor or calcium channel blocker vs diuretic: The Antihypertensive and Lipid-Lowering Treatment to Prevent Heart Attack Trial (ALLHAT). JAMA 2002;288:2981-2997. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/0)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/0"
+    },
+    {
+      "ref_id": "50085",
+      "citation": "Webb AJ, Fischer U, Mehta Z, Rothwell PM. Effects of antihypertensive-drug class on interindividual variation in blood pressure and risk of stroke: a systematic review and meta-analysis. Lancet. 2010;375(9718):906-915. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20226989)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20226989"
+    },
+    {
+      "ref_id": "50086",
+      "citation": "Chen N, Zhou M, Yang M, et al. Calcium channel blockers versus other classes of drugs for hypertension. Cochrane Database Syst Rev. 2010(8):CD003654. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20687074)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20687074"
+    },
+    {
+      "ref_id": "50087",
+      "citation": "Sciarretta S, Palano F, Tocci G, Baldini R, Volpe M. Antihypertensive treatment and development of heart failure in hypertension: a Bayesian network meta-analysis of studies in patients with hypertension and high cardiovascular risk. Arch Intern Med. 2011;171(5):384-394. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21059964)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21059964"
+    },
+    {
+      "ref_id": "50088",
+      "citation": "Makani H, Bangalore S, Romero J, et al. Peripheral edema associated with calcium channel blockers: incidence and withdrawal rate--a meta-analysis of randomized trials. J Hypertens. 2011;29(7):1270-1280. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21558959)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21558959"
+    },
+    {
+      "ref_id": "50090",
+      "citation": "Lenert LA, Linde-Zwirble W, Newbold R, III, Korenblat BM, Doherty J, Smith ME. Using administrative data to compare the relative effectiveness of amlodipine vs nifedipine CC. Am J Manag Care. 1999;5(12):1535-1540 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11066620)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11066620"
+    },
+    {
+      "ref_id": "50091",
+      "citation": "White WB, Saunders E, Noveck RJ, Ferdinand K. Comparative efficacy and safety of nisoldipine extended-release (ER) and amlodipine (CESNA-III study) in African American patients with hypertension. Am J Hypertens. 2003;16(9 Pt 1):739-745. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12944032)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12944032"
+    },
+    {
+      "ref_id": "50092",
+      "citation": "Manzo BA, Matalka MS, Ravnan SL. Evaluation of a therapeutic conversion from amlodipine to felodipine. Pharmacotherapy. 2003;23(11):1508-1512. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14620396)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14620396"
+    },
+    {
+      "ref_id": "50094",
+      "citation": "Menzin J, Lang K, Elliott WJ, et al. Adherence to calcium channel blocker therapy in older adults: a comparison of amlodipine and felodipine. J Int Med Res. 2004;32(3):233-239. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15174215)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15174215"
+    },
+    {
+      "ref_id": "50095",
+      "citation": "Hamada A, Ishii J, Doi K, et al. Increased risk of exacerbating gastrointestinal disease among elderly patients following treatment with calcium channel blockers. J Clin Pharm Ther. 2008;33(6):619-624. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19138239)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19138239"
+    },
+    {
+      "ref_id": "50096",
+      "citation": "Mahgoub AA, El-Medany AH, Abdulatif AS. A comparison between the effects of diltiazem and isosorbide dinitrate on digoxin pharmacodynamics and kinetics in the treatment of patients with chronic ischemic heart failure. Saudi Med J. 2002;23(6):725- 731 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12070557)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12070557"
+    },
+    {
+      "ref_id": "50097",
+      "citation": "Rodin SM, Johnson BF, Wilson J, Ritchie P, Johnson J. Comparative effects of verapamil and isradipine on steady-state digoxin kinetics. Clin Pharmacol Ther. 1988;43(6):668-672. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2967742)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2967742"
+    },
+    {
+      "ref_id": "50865",
+      "citation": "Aronow WS, Fleg JL, Pepine CJ, et al. ACCF/AHA 2011 expert consensus document on hypertension in the elderly: a report of the American College of Cardiology Foundation Task Force on Clinical Expert Consensus Documents. J Am Soc Hypertens. 2011;5:259-352. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21771565)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21771565"
+    },
+    {
+      "ref_id": "60469",
+      "citation": "DeSchryver N, Wittebole X, VandenBergh P, et al. Severe rhabdomyolysis associated with simvastatin and role of ciprofloxacin and amlodipine coadministration. Case Rep Nephrol 2015. Epub ahead of print, doi: 10.1155/2015/761393. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25883814)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25883814"
+    },
+    {
+      "ref_id": "62854",
+      "citation": "Whelton PK, Carey RM, et al. 2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults: A Report of the American College of Cardiology/American Heart Association Task Force on Clinical Practice Guidelines. J Am Coll Cardiol 2017;S0735-1097:41519-1. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29146535)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29146535"
+    },
+    {
+      "ref_id": "66459",
+      "citation": "Laurent S. Antihypertension drugs. Pharmacol Res. 2017;124:116-125. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28780421)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28780421"
+    },
+    {
+      "ref_id": "66466",
+      "citation": "Anon. Drugs for hypertension. Med Lett Drugs Ther. 2020;62:73-80. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32555118)",
+      "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32555118"
+    }
+  ],
+  "interaction_count": 4,
+  "interaction_rules": [
+    {
+      "rule_id": "calcium_channel_blockers__digoxin",
+      "class_id": "calcium_channel_blockers",
+      "topic": "Digoxin",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Verapamil and diltiazem increase peak and steady-state serum digoxin concentrations. Verapamil and diltiazem reduce renal and nonrenal clearance of digoxin. Monitor digoxin serum concentrations periodically during therapy. In addition, verapamil and diltiazem have additive effects to slow AV conduction.",
+      "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
+      "mechanism": "Digoxin",
+      "class_rxclass_keywords": [
+        "calcium channel blocker"
+      ],
+      "class_ingredient_keywords": [
+        "non-dhps",
+        "psvt",
+        "heartburn",
+        "unspecified",
+        "agep",
+        "cyp3a4",
+        "p-gp",
+        "jnc-vii",
+        "gerd",
+        "diltiazem",
+        "cyclosporine",
+        "allhat"
+      ],
+      "partner_ingredient_keywords": [
+        "digoxin"
+      ],
+      "partner_rxclass_keywords": [
+        "digoxin"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "calcium_channel_blockers__beta_blockers",
+      "class_id": "calcium_channel_blockers",
+      "topic": "Beta-blockers",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Additive hypotensive effects occur when CCBs are coadministered with beta-blockers, which is often a wanted therapeutic effect. However, beta-blockers and verapamil and diltiazem are negative inotropes and chronotropes and coadministration can cause significant AV nodal blockade manifesting in heart block, bradycardia, cardiac conduction abnormalities and/or prolonged PR interval. Furthermore, diltiazem has been shown to increase propranolol concentrations by 50%, and verapamil has been shown to...",
+      "management": "[28273",
+      "mechanism": "Beta-blockers",
+      "class_rxclass_keywords": [
+        "calcium channel blocker"
+      ],
+      "class_ingredient_keywords": [
+        "non-dhps",
+        "psvt",
+        "heartburn",
+        "unspecified",
+        "agep",
+        "cyp3a4",
+        "p-gp",
+        "jnc-vii",
+        "gerd",
+        "diltiazem",
+        "cyclosporine",
+        "allhat"
+      ],
+      "partner_ingredient_keywords": [],
+      "partner_rxclass_keywords": [
+        "beta-adrenergic blocker",
+        "beta blocker"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "calcium_channel_blockers__immunosuppressants",
+      "class_id": "calcium_channel_blockers",
+      "topic": "Immunosuppressants",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Coadministration of verapamil, diltiazem, amlodipine, or nicardipine with cyclosporine can lead to increased cyclosporine concentrations and toxicity. Also, cyclosporine may increase nifedipine concentrations. Use cautiously in patients stabilized on cyclosporine; changes in dose may be required. Coadministration of amlodipine, felodipine, nicardipine, diltiazem, or verapamil and tacrolimus may increase tacrolimus plasma concentrations; dosage adjustments may be necessary.",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Immunosuppressants",
+      "class_rxclass_keywords": [
+        "calcium channel blocker"
+      ],
+      "class_ingredient_keywords": [
+        "non-dhps",
+        "psvt",
+        "heartburn",
+        "unspecified",
+        "agep",
+        "cyp3a4",
+        "p-gp",
+        "jnc-vii",
+        "gerd",
+        "diltiazem",
+        "cyclosporine",
+        "allhat"
+      ],
+      "partner_ingredient_keywords": [
+        "amlodipine",
+        "cyclosporine"
+      ],
+      "partner_rxclass_keywords": [],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    },
+    {
+      "rule_id": "calcium_channel_blockers__simvastatin",
+      "class_id": "calcium_channel_blockers",
+      "topic": "Simvastatin",
+      "severity": "moderate",
+      "severity_lexicomp": "moderate",
+      "clinical_effect": "Because of the increased risk of myopathy, including rhabdomyolysis, there are daily dose limits for some calcium channel blockers when taken with simvastatin, and vice versa. In patients taking verapamil, do not exceed a simvastatin dose of 10 mg/day. In patients taking diltiazem, do not exceed a diltiazem dose of 240 mg/day and/or a simvastatin dose of 10 mg/day. The maximum daily dose of simvastatin is 20 mg/day in patients taking amlodipine. For patients maintained on simvastatin 80 mg/day, ...",
+      "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
+      "mechanism": "Simvastatin",
+      "class_rxclass_keywords": [
+        "calcium channel blocker"
+      ],
+      "class_ingredient_keywords": [
+        "non-dhps",
+        "psvt",
+        "heartburn",
+        "unspecified",
+        "agep",
+        "cyp3a4",
+        "p-gp",
+        "jnc-vii",
+        "gerd",
+        "diltiazem",
+        "cyclosporine",
+        "allhat"
+      ],
+      "partner_ingredient_keywords": [
+        "rhabdomyolysis",
+        "amlodipine",
+        "simvastatin"
+      ],
+      "partner_rxclass_keywords": [
+        "hmg-coa reductase inhibitor",
+        "statin",
+        "calcium channel blocker"
+      ],
+      "validation": {
+        "status": "paraphrased_pending_lexicomp",
+        "source_pdf": "Calcium Channel Blockers - ClinicalKey.pdf",
+        "clinicalkey_checked": false,
+        "lexicomp_checked": false,
+        "paraphrased_at": "2026-06-30"
+      }
+    }
+  ],
+  "counts": {
+    "interaction_rules": 4,
+    "off_label_entries": 11,
+    "dosing_adjustment_flags": 2,
+    "adverse_reaction_topics": 13,
+    "safety_topics": 10,
+    "references": 74
+  }
+}
