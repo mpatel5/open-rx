@@ -15,6 +15,7 @@ python-dotenv>=1.0.0
 # Web framework (for later when you wire up the FastAPI server)
 fastapi==0.111.0
 uvicorn==0.29.0
+python-multipart>=0.0.9
 
 # Guideline RAG retrieval
 numpy>=1.26.0
