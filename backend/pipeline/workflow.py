@@ -579,7 +579,10 @@ def extract_patient_context(text: str) -> dict:
         _extract_section_items(
         lines,
         section_headers=["medical history", "conditions", "diagnoses", "problem list"],
-        stop_headers=["current medications", "medications", "allerg", "pharmacy", "insurance"],
+        stop_headers=[
+            "current medications", "medications", "allerg", "pharmacy", "insurance",
+            "labs", "lab results", "laboratory", "vitals", "clinical note",
+        ],
         ),
     )
 

@@ -52,6 +52,11 @@ def _objective(pr: dict) -> dict:
     for item in (lab_assessment.get("documented_labs") or []) + (lab_assessment.get("computed_labs") or []):
         label = item.get("label") or item.get("lab")
         value = item.get("display") or item.get("value")
+        # Display strings often repeat the label ("Creatinine 2.1"); strip it so
+        # the rendered line is "Creatinine: 2.1", not "Creatinine: Creatinine 2.1".
+        if isinstance(value, str) and label and value.lower().startswith(str(label).lower()):
+            stripped = value[len(str(label)):].strip(" :=-")
+            value = stripped or value
         documented.append({"label": label, "value": value})
     unavailable = [
         item.get("label") or item.get("lab")
@@ -125,7 +130,9 @@ def _drug_therapy_problems(pr: dict) -> list[dict]:
         ):
             continue
         dtps.append({
-            "medication": conflict.get("medication") or conflict.get("label"),
+            # Lab conflicts have no medication; their issue text already names
+            # the analyte, so no label fallback (avoids "eGFR: eGFR has ...").
+            "medication": conflict.get("medication"),
             "problem": conflict.get("issue"),
             "action": conflict.get("recommendation"),
             "severity": conflict.get("severity"),

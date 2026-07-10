@@ -18,6 +18,28 @@ def _conditions_text(patient: dict | None) -> str:
     return " ".join(str(item).lower() for item in conditions)
 
 
+def _join_names(names: list[str]) -> str:
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + f" and {names[-1]}"
+
+
+def _duplicate_names(duplicate_therapy_report: dict | None) -> list[str]:
+    """Name each duplicate by shared class or drug, never assuming 'statin'."""
+    names: list[str] = []
+    for dup in (duplicate_therapy_report or {}).get("duplicates") or []:
+        classes = dup.get("shared_therapeutic_classes") or []
+        candidate = str(classes[0]) if classes else ""
+        if not candidate:
+            token = (dup.get("generic1") or dup.get("drug1") or "").strip().lower().split()
+            candidate = token[0] if token else ""
+        if candidate and candidate not in names:
+            names.append(candidate)
+    if not names and (duplicate_therapy_report or {}).get("duplicate_therapy_count"):
+        names.append("medication")
+    return names
+
+
 def _top_themes(
     action_plan: list[dict],
     issue_counts: dict,
@@ -49,11 +71,18 @@ def _top_themes(
         themes.append("hyperkalemia risk with RAAS-blocking therapy")
 
     bleeding_terms = ("warfarin", "aspirin", "ibuprofen", "nsaid", "bleeding")
-    if sum(term in actions_text for term in bleeding_terms) >= 2:
-        themes.append("bleeding risk from combined anticoagulant, antiplatelet, and NSAID use")
+    matched_bleeding = [term for term in bleeding_terms if term in actions_text]
+    if len(matched_bleeding) >= 2:
+        # Name only the agents actually present so the narrative never claims
+        # drugs the patient is not taking.
+        agents = [term for term in matched_bleeding if term != "bleeding"]
+        if agents:
+            themes.append(f"bleeding risk with {_join_names(agents)}")
+        else:
+            themes.append("bleeding risk from the current regimen")
 
-    if (duplicate_therapy_report or {}).get("duplicate_therapy_count"):
-        themes.append("duplicate statin therapy")
+    for name in _duplicate_names(duplicate_therapy_report):
+        themes.append(f"duplicate {name} therapy")
 
     renal_issues = issue_counts.get("dose_adjustments", 0)
     hepatic_issues = issue_counts.get("hepatic_dose", 0)
@@ -129,12 +158,9 @@ def build_clinical_narrative(
 
     urgent: list[str] = []
     for theme in themes:
-        if "hyperkalemia" in theme:
-            urgent.append("hyperkalemia risk with lisinopril plus spironolactone")
-        elif "bleeding" in theme:
-            urgent.append("bleeding risk from warfarin combined with aspirin and ibuprofen")
-        elif "duplicate statin" in theme:
-            urgent.append("duplicate statin therapy")
+        if "hyperkalemia" in theme or "bleeding" in theme or "duplicate" in theme:
+            # These themes already name the actual agents/classes involved.
+            urgent.append(theme)
         elif "renal or hepatic" in theme:
             urgent.append("several medications requiring renal or hepatic dose adjustment")
         elif "sglt2" in theme.lower():
