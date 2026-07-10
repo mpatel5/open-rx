@@ -218,6 +218,8 @@ def format_medication_analysis(
                         lines.append(f"    {mon}")
                 if item.get("reason"):
                     lines.append(f"  Reason: {_display(item['reason'])}")
+                if item.get("assessment_limitation"):
+                    lines.append(f"  Assessment limitation: {_display(item['assessment_limitation'])}")
                 if item.get("last_reviewed"):
                     lines.append(f"  Last reviewed: {item['last_reviewed']}")
                 lines.append("")
@@ -268,6 +270,8 @@ def format_medication_analysis(
                     lines.append(f"    Follow-up tasks: {', '.join(follow)}  (see Registry)")
             elif item.get("reason"):
                 lines.append(f"  Reason: {item['reason']}")
+            if item.get("assessment_limitation"):
+                lines.append(f"  Assessment limitation: {_display(item['assessment_limitation'])}")
             lines.append("")
 
     return lines

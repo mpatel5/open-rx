@@ -104,4 +104,4 @@ Last Updated
 Demo coverage: warfarin bleeding stack (aspirin, clopidogrel, ibuprofen); amiodarone interactions;
 penicillin allergy vs cephalexin; sulfonamide allergy vs TMP-SMX (conflict) and thiazide (caution);
 renal/electrolyte/INR/geriatric dosing; CYP2C19 clopidogrel PGx; CHA2DS2-VASc and HAS-BLED scores.
-See Test/test_contraindication_demo.txt for curated contraindication catalog coverage.
+See examples/demo_inputs/test_contraindication_demo.txt for curated contraindication catalog coverage.

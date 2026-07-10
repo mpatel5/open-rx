@@ -28,7 +28,7 @@ Demo coverage:
 - Curated hepatic override rules (oxycodone_child_pugh_b)
 
 Run:
-  PYTHONPATH=. python run.py Test/test_hepatic_child_pugh_demo.txt
+  PYTHONPATH=. python run.py examples/demo_cases/hepatic_child_pugh_demo.txt
 
 Expected:
   hepatic_dose_count >= 1

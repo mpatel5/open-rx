@@ -3,9 +3,9 @@
 Quick demo of dose_adjustment_report without RxNorm API calls.
 
 Usage:
-    python scripts/demo_dose_adjustments.py Test/test_hf_dosing.txt
-    python scripts/demo_dose_adjustments.py Test/test_pediatric_dosing.txt
-    python scripts/demo_dose_adjustments.py Test/test_tier_full_dosing.txt
+    python scripts/demo_dose_adjustments.py examples/demo_inputs/test_hf_dosing.txt
+    python scripts/demo_dose_adjustments.py examples/demo_inputs/test_pediatric_dosing.txt
+    python scripts/demo_dose_adjustments.py examples/demo_inputs/test_tier_full_dosing.txt
 """
 
 import json

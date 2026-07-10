@@ -438,18 +438,54 @@ def _immunization_card(
 
     history = _preventive_history(patient)
     entry = _history_entry(history, gap_id)
-    status = "Unknown"
-    if entry:
-        status = polish_clinical_display(entry.get("status") or "Documented")
+    status, recommendation = _immunization_status(
+        gap_id, entry, history, meta, patient=patient
+    )
 
     return {
         "id": gap_id,
         "label": short_label,
         "status": status,
-        "recommendation": meta.get("due_recommendation") or "Due",
+        "recommendation": recommendation,
         "evidence": evidence,
         "checked": False,
     }
+
+
+_DECLINED_STATUSES = {"declined", "refused", "patient declined", "patient refused"}
+
+
+def _has_immunization_history(patient: dict | None, history: dict) -> bool:
+    """Was any immunization record supplied at all for this patient?"""
+    if history.get("immunizations"):
+        return True
+    return "preventive_care" in (patient or {})
+
+
+def _immunization_status(
+    gap_id: str,
+    entry: dict | None,
+    history: dict,
+    meta: dict,
+    *,
+    patient: dict | None,
+) -> tuple[str, str]:
+    """Distinguish Declined vs Not documented vs Unknown for a due vaccine.
+
+    (Completed is handled earlier via _is_preventive_complete.)
+    """
+    due_reco = meta.get("due_recommendation") or "Due"
+    if entry:
+        raw = (entry.get("status") or "").strip().lower()
+        if raw in _DECLINED_STATUSES:
+            return "Patient declined", "Re-offer and document shared decision"
+        return polish_clinical_display(entry.get("status") or "Documented"), due_reco
+    # No entry for this vaccine.
+    if _has_immunization_history(patient, history):
+        # We have an immunization record for this patient, and this vaccine is absent.
+        return "Not documented", due_reco
+    # No immunization data supplied at all — we genuinely cannot say.
+    return "Unknown", due_reco
 
 
 def _risk_scores(guideline_report: dict | None) -> list[dict]:

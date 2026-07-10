@@ -1,0 +1,31 @@
+{
+  "description": "Fully documented record — engine should be confident and make definitive dispositions.",
+  "patient": {
+    "sex": "male",
+    "age": 70,
+    "conditions": ["Hypertension", "Type 2 diabetes"],
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {"creatinine": 1.0, "egfr": 78, "potassium": 4.2}
+  },
+  "medications": [
+    {"generic_name": "lisinopril", "raw_name": "Lisinopril 10 mg", "status": "found"},
+    {"generic_name": "metformin", "raw_name": "Metformin 500 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [
+      {"lab": "creatinine", "label": "Creatinine"},
+      {"lab": "potassium", "label": "Potassium"}
+    ],
+    "computed_labs": [{"lab": "egfr", "label": "eGFR"}],
+    "missing_labs": []
+  },
+  "expect": {
+    "completeness_pct": 100,
+    "confidence_level": "high",
+    "reliability": "high",
+    "risk_indeterminate": false,
+    "domains": {"Labs": 100.0, "Allergies": 100.0},
+    "dispositions": {"lisinopril": "Continue", "metformin": "Continue"}
+  }
+}

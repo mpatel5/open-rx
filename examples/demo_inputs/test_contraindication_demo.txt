@@ -46,7 +46,7 @@ Demo coverage:
 - Penicillin allergy: cephalexin conflict
 
 Run:
-  PYTHONPATH=. python run.py Test/test_contraindication_demo.txt
+  PYTHONPATH=. python run.py examples/demo_inputs/test_contraindication_demo.txt
 
 Expected curated contraindications (3+):
   metformin — severe_renal_impairment

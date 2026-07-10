@@ -31,6 +31,7 @@ def _executable_row(
     *,
     target_dose: str | None = None,
     patient: dict | None = None,
+    data_limited: bool = False,
 ) -> dict:
     current_dose = _current_dose_text(med)
     row = {
@@ -40,6 +41,8 @@ def _executable_row(
         "current_dose": current_dose,
         "target_dose": target_dose,
     }
+    if data_limited:
+        row["data_limited"] = True
     if current_dose and target_dose and action.lower() in {"reduce", "adjust"}:
         row["dose_change"] = f"{current_dose} → {target_dose}"
     return _attach_plan_metadata(row, patient=patient)
@@ -56,9 +59,23 @@ def _conditions_blob(optimization_report: dict | None) -> str:
     )
 
 
-def _plan_evidence(action: str, generic: str, reason: str) -> tuple[str, str]:
+def _plan_evidence(
+    action: str,
+    generic: str,
+    reason: str,
+    *,
+    data_limited: bool = False,
+) -> tuple[str, str]:
     action_l = (action or "").lower()
     reason_l = (reason or "").lower()
+    # Recommendation exists because required data is missing — label it as such
+    # so it is never confused with an evidence-based clinical recommendation.
+    # The explicit flag is authoritative; the reason-text markers are a fallback
+    # for rows built outside the data-limited action generators.
+    if data_limited or any(
+        marker in reason_l for marker in ("unable to", "not documented", "no recent")
+    ):
+        return "OpenRx Clinical Assessment", "Low"
     if action_l == "add" and generic in {"empagliflozin", "dapagliflozin", "canagliflozin"}:
         return "ADA/KDIGO", "High"
     if action_l == "stop" and "duplicate statin" in reason_l:
@@ -88,6 +105,7 @@ def _attach_plan_metadata(row: dict, *, patient: dict | None = None) -> dict:
         row.get("action") or "",
         generic,
         row.get("reason") or "",
+        data_limited=bool(row.get("data_limited")),
     )
     enriched = dict(row)
     enriched["evidence"] = evidence
@@ -96,6 +114,12 @@ def _attach_plan_metadata(row: dict, *, patient: dict | None = None) -> dict:
         enriched["evidence_tier"] = "Society guideline"
     elif evidence == "FDA renal dosing":
         enriched["evidence_tier"] = "FDA labeling"
+    elif evidence == "OpenRx Clinical Assessment":
+        enriched["evidence_tier"] = "Data-limited review"
+        enriched["assessment_limited"] = True
+        enriched["evidence_note"] = (
+            "Recommendation generated because required patient information is unavailable."
+        )
     else:
         enriched["evidence_tier"] = "Clinical review"
     enriched["reasoning_chain"] = build_reasoning_chain(
@@ -106,6 +130,39 @@ def _attach_plan_metadata(row: dict, *, patient: dict | None = None) -> dict:
         reason=row.get("reason"),
     )
     return enriched
+
+
+_RENAL_MONITORED = {
+    "lisinopril", "enalapril", "ramipril", "benazepril", "losartan", "valsartan",
+    "olmesartan", "spironolactone", "eplerenone", "allopurinol", "metformin",
+    "gabapentin", "pregabalin", "dabigatran", "rivaroxaban", "apixaban",
+    "hydrochlorothiazide", "furosemide", "sitagliptin",
+}
+_POTASSIUM_MONITORED = {
+    "lisinopril", "enalapril", "ramipril", "benazepril", "losartan", "valsartan",
+    "olmesartan", "spironolactone", "eplerenone", "amiloride", "triamterene",
+}
+
+
+def _assessment_limitation(generic: str, patient: dict | None) -> str | None:
+    """Flag what could NOT be verified for a Continue disposition given missing labs.
+
+    Keeps 'Continue' honest: the med is reasonable to continue, but we state plainly
+    which routine monitoring could not be confirmed from the available record.
+    """
+    from backend.services.data_availability import has_renal_function
+
+    labs = (patient or {}).get("labs") or {}
+    notes: list[str] = []
+    if generic in _RENAL_MONITORED and not has_renal_function(patient):
+        notes.append(
+            "Unable to verify renal monitoring — no recent creatinine/eGFR available"
+        )
+    if generic in _POTASSIUM_MONITORED and labs.get("potassium") is None:
+        notes.append(
+            "Unable to verify potassium monitoring — no recent serum potassium available"
+        )
+    return "; ".join(notes) or None
 
 
 def _continue_reason(generic: str, conditions: str) -> str:
@@ -162,7 +219,18 @@ def _spironolactone_regimen_action(
                 "hyperkalemia is addressed, then reassess dose depending on indication"
             ),
         }
-    if "lisinopril" in active_generics:
+    if potassium is None and "lisinopril" in active_generics:
+        return {
+            "action": "Review",
+            "target_dose": None,
+            "reason": (
+                "Unable to determine potassium status — serum potassium not documented. "
+                "Obtain serum potassium before changing spironolactone dose"
+            ),
+            "confidence": "Low",
+            "data_limited": True,
+        }
+    if potassium is not None and "lisinopril" in active_generics:
         return {
             "action": "Reduce",
             "target_dose": "Lower dose with close monitoring",
@@ -185,9 +253,22 @@ def _aspirin_regimen_action(active_generics: set[str]) -> dict | None:
 
 
 def _metformin_regimen_action(patient: dict | None, med: dict | None = None) -> dict | None:
+    from backend.services.data_availability import has_renal_function
+
     labs = (patient or {}).get("labs") or {}
     egfr = labs.get("egfr")
     if egfr is None:
+        if not has_renal_function(patient):
+            return {
+                "action": "Review",
+                "target_dose": None,
+                "reason": (
+                    "Unable to verify renal dosing — no recent eGFR or creatinine documented. "
+                    "Obtain renal function before confirming metformin dose"
+                ),
+                "confidence": "Low",
+                "data_limited": True,
+            }
         return None
     egfr_value = float(egfr)
     if egfr_value < 30:
@@ -375,6 +456,7 @@ def build_recommended_regimen(
                     renal_action["reason"],
                     target_dose=renal_action.get("target_dose"),
                     patient=patient,
+                    data_limited=bool(renal_action.get("data_limited")),
                 ))
                 continue
         if generic == "allopurinol":
@@ -411,6 +493,7 @@ def build_recommended_regimen(
                     spiro_action["reason"],
                     target_dose=spiro_action.get("target_dose"),
                     patient=patient,
+                    data_limited=bool(spiro_action.get("data_limited")),
                 ))
                 continue
         if generic == "aspirin":
@@ -433,11 +516,15 @@ def build_recommended_regimen(
         if review:
             regimen_plan.append(_executable_row(med, "Review", review, patient=patient))
             continue
-        regimen_plan.append(_attach_plan_metadata({
+        continue_row = _attach_plan_metadata({
             "medication": _med_display(med),
             "action": "Continue",
             "reason": _continue_reason(generic, conditions),
-        }, patient=patient))
+        }, patient=patient)
+        limitation = _assessment_limitation(generic, patient)
+        if limitation:
+            continue_row["assessment_limitation"] = limitation
+        regimen_plan.append(continue_row)
 
     suggested_generics = {
         _generic(med) for med in active if _generic(med) not in remove_generics

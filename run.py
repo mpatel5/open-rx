@@ -42,12 +42,28 @@ def main():
     standard_view = "--standard" in args
     full_view = "--full" in args
     detail_level = "summary" if summary_view else "standard" if standard_view else "full"
+
+    note_type = None
+    for arg in args:
+        if arg.startswith("--note="):
+            note_type = arg.split("=", 1)[1]
+    if "--note" in args:
+        idx = args.index("--note")
+        if idx + 1 < len(args):
+            note_type = args[idx + 1]
+
     cli_flags = {"--json", "--prescriber-only", "--patient-only", "--summary", "--standard", "--full"}
-    file_args = [arg for arg in args if arg not in cli_flags]
+    file_args = [
+        arg for arg in args
+        if arg not in cli_flags
+        and not arg.startswith("--note")
+        and arg != note_type
+    ]
 
     if not file_args:
-        print("Usage: python run.py <path_to_pdf_txt_or_image> [--json] [--prescriber-only] [--patient-only] [--summary|--standard|--full]")
-        print("Example: python run.py Test/test_polypharmacy.txt")
+        print("Usage: python run.py <path_to_pdf_txt_or_image> [--json] [--prescriber-only] [--patient-only] [--summary|--standard|--full] [--note pharmacist-soap|physician-soap|patient-education]")
+        print("Example: python run.py examples/demo_inputs/test_polypharmacy.txt")
+        print("Example: python run.py case.pdf --note pharmacist-soap")
         sys.exit(1)
 
     if prescriber_only and patient_only:
@@ -86,6 +102,20 @@ def main():
     print("\n[4/4] Clinical and cost reports complete")
 
     print("\n" + "─" * 60)
+    if note_type:
+        from backend.services.documentation import NOTE_RENDERERS, render_note
+
+        if note_type not in NOTE_RENDERERS:
+            print(f"Unknown note type {note_type!r}. Valid: {', '.join(sorted(NOTE_RENDERERS))}")
+            sys.exit(1)
+        report_text = render_note(result, note_type).rstrip()
+        print(report_text)
+        print("─" * 60)
+        with open("output.json", "w") as f:
+            json.dump(result, f, indent=2)
+        print("\nSaved full JSON to output.json")
+        return
+
     if prescriber_only:
         report_text = format_prescriber_report(result, detail_level=detail_level).rstrip()
     elif patient_only:

@@ -151,6 +151,53 @@ def extract_medications_from_file(file_path: str) -> list[str]:
     ]
 
 
+# Short aliases (Na, Ca) collide with ordinary prose ("CA 125", "ca."), so they
+# require an explicit separator; full analyte names do not.
+_LAB_OBSERVATION_PATTERNS = {
+    "egfr": (r"\b(?:egfr|gfr)\s*[:\-]?\s*(\d{1,3}(?:\.\d+)?)", "eGFR"),
+    "creatinine": (r"\b(?:creatinine|scr)\s*[:\-]?\s*(\d+(?:\.\d+)?)", "Creatinine"),
+    "potassium": (r"\b(?:potassium|k\+)\s*[:\-]?\s*(\d+(?:\.\d+)?)", "Potassium"),
+    "inr": (r"\b(?:inr)\s*[:\-]?\s*(\d+(?:\.\d+)?)", "INR"),
+    "sodium": (r"\b(?:sodium\s*[:\-]?|na\+?\s*[:\-])\s*(\d{2,3}(?:\.\d+)?)", "Sodium"),
+    "calcium": (r"\b(?:calcium\s*[:\-]?|ca\s*[:\-])\s*(\d+(?:\.\d+)?)", "Calcium"),
+}
+
+# Lines that state thresholds, goals, or reference ranges rather than measured
+# results ("hold metformin if eGFR below 30", "reference range 3.5-5.0").
+_NON_RESULT_LINE_RE = re.compile(
+    r"\b(?:if|when|unless|until|below|above|under|over|less than|greater than|"
+    r"at least|goal|target|hold|avoid|range|reference|normal|threshold)\b",
+    re.IGNORECASE,
+)
+
+
+def _collect_lab_observations(text: str) -> list[dict]:
+    """Collect ALL occurrences of key labs so conflicting values are detectable.
+
+    ``labs`` keeps a single scalar per analyte; this keeps the full set of
+    readings seen in the document so the consistency engine can spot
+    contradictions (e.g. eGFR 28 in one section, 72 in another).
+
+    Scans line by line and skips lines that read like thresholds or reference
+    ranges rather than results — treating "hold if eGFR below 30" as an
+    observation would fabricate a conflict against the real reading. Skipping
+    is deliberately conservative: a dropped genuine reading only means one
+    fewer observation, while a fabricated one creates a false conflict.
+    """
+    observations: list[dict] = []
+    for line in text.splitlines():
+        if _NON_RESULT_LINE_RE.search(line):
+            continue
+        for lab, (pattern, label) in _LAB_OBSERVATION_PATTERNS.items():
+            for match in re.finditer(pattern, line, re.IGNORECASE):
+                try:
+                    value = float(match.group(1))
+                except (TypeError, ValueError):
+                    continue
+                observations.append({"lab": lab, "label": label, "value": value})
+    return observations
+
+
 def extract_patient_context(text: str) -> dict:
     """Parse demographics, conditions, allergies, and insurance from upload text."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -214,11 +261,13 @@ def extract_patient_context(text: str) -> dict:
                     break
 
     pregnant_flag = _parse_yes_no_table_field(lines, "pregnant")
-    if pregnant_flag is not None:
+    if pregnant_flag is True or pregnant_flag is False:
         patient["pregnant"] = pregnant_flag
+    elif pregnant_flag == "unknown":
+        patient["pregnant"] = None
     elif re.search(r"\b(not pregnant|no pregnancy|pregnant\s+no)\b", text, re.IGNORECASE):
         patient["pregnant"] = False
-    elif re.search(r"\b(pregnant|pregnancy|gravid)\b", text, re.IGNORECASE):
+    elif re.search(r"\b(currently pregnant|is pregnant|patient is pregnant|gravid)\b", text, re.IGNORECASE):
         patient["pregnant"] = True
 
     trimester_match = re.search(
@@ -240,12 +289,14 @@ def extract_patient_context(text: str) -> dict:
             patient["pregnancy_trimester"] = int(trimester_num.group(1))
 
     breastfeeding_flag = _parse_yes_no_table_field(lines, "breastfeeding")
-    if breastfeeding_flag is not None:
+    if breastfeeding_flag is True or breastfeeding_flag is False:
         patient["breastfeeding"] = breastfeeding_flag
+    elif breastfeeding_flag == "unknown":
+        patient["breastfeeding"] = None
     elif re.search(r"\b(not breastfeeding|formula fed|not nursing|breastfeeding\s+no)\b", text, re.IGNORECASE):
         patient["breastfeeding"] = False
     elif re.search(
-        r"\b(breastfeeding|breast feeding|lactating|nursing(?:\s+mother)?)\b",
+        r"\b(currently breastfeeding|is breastfeeding|breast feeding|lactating|nursing(?:\s+mother)?)\b",
         text,
         re.IGNORECASE,
     ):
@@ -416,6 +467,10 @@ def extract_patient_context(text: str) -> dict:
     if labs:
         patient["labs"] = labs
 
+    lab_observations = _collect_lab_observations(text)
+    if lab_observations:
+        patient["lab_observations"] = lab_observations
+
     pgx = {}
     pgx_patterns = {
         "cyp2d6_poor_metabolizer": r"cyp2d6\s*(?:poor|pm)\s*metabolizer",
@@ -561,20 +616,40 @@ def _parse_table_field_value(
     return None
 
 
-def _parse_yes_no_table_field(lines: list[str], field_name: str) -> bool | None:
-    """Parse table-style uploads where the value is on the line after the field label."""
+_UNKNOWN_FIELD_VALUES = {
+    "unknown", "unk", "u", "n/a", "na", "not documented", "not recorded",
+    "not reported", "not available", "not assessed", "declined", "pending", "?",
+}
+
+
+def _classify_yes_no(value: str | None) -> bool | str:
+    """Classify a field value as True/False or the ``"unknown"`` sentinel."""
+    v = (value or "").strip().lower()
+    if v in {"yes", "true", "y"}:
+        return True
+    if v in {"no", "false", "n"}:
+        return False
+    return "unknown"
+
+
+def _parse_yes_no_table_field(lines: list[str], field_name: str) -> bool | str | None:
+    """Parse yes/no fields in both inline (``Field: value``) and table (``Field``
+    then value on the next line) uploads.
+
+    Returns True/False for an explicit yes/no, the sentinel ``"unknown"`` when the
+    field is present but the value is missing or non-committal (so callers must not
+    guess), or ``None`` when the field label is absent entirely.
+    """
     target = field_name.strip().lower()
+    inline_re = re.compile(rf"^{re.escape(target)}\s*[:\-]\s*(.+)$", re.IGNORECASE)
     for index, line in enumerate(lines):
         stripped = line.strip()
-        if stripped.lower() != target:
-            continue
-        if index + 1 >= len(lines):
-            return None
-        value = lines[index + 1].strip().lower()
-        if value in {"yes", "true", "y"}:
-            return True
-        if value in {"no", "false", "n"}:
-            return False
+        inline = inline_re.match(stripped)
+        if inline:
+            return _classify_yes_no(inline.group(1))
+        if stripped.lower() == target:
+            value = lines[index + 1].strip() if index + 1 < len(lines) else ""
+            return _classify_yes_no(value)
     return None
 
 
