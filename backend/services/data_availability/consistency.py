@@ -174,6 +174,21 @@ def _detect_unindicated_meds(medications: list[dict], patient: dict) -> list[dic
     return conflicts
 
 
+def conflicted_critical_labs(patient: dict | None) -> dict[str, list[float]]:
+    """Map of lab key -> distinct values for clinically contradictory readings.
+
+    Only high-severity conflicts (spread crosses the per-analyte management
+    threshold) are returned: those are the ones that must block a definitive
+    dose-change recommendation until the true value is verified. Minor
+    discrepancies do not gate action.
+    """
+    return {
+        conflict["lab"]: conflict["values"]
+        for conflict in _detect_conflicting_labs(patient or {})
+        if conflict.get("severity") == "high"
+    }
+
+
 def build_consistency_report(
     medications: list[dict] | None,
     patient: dict | None,

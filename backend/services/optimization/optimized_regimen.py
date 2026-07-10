@@ -165,6 +165,54 @@ def _assessment_limitation(generic: str, patient: dict | None) -> str | None:
     return "; ".join(notes) or None
 
 
+# Definitive dose-change actions that must not be issued off a contradicted lab.
+_DEFINITIVE_ACTIONS = {"stop", "reduce", "adjust", "temporarily hold", "hold"}
+
+
+def _conflict_guard(
+    action: dict | None,
+    *,
+    lab_keys: tuple[str, ...],
+    lab_label: str,
+    patient: dict | None,
+) -> dict | None:
+    """Downgrade a definitive lab-driven dose change to an urgent review when the
+    driving lab has clinically contradictory readings in the record.
+
+    Policy: conservative values still drive risk *detection* (safety findings and
+    scores are unchanged), but OpenRx does not issue a definitive Stop/Reduce/Hold
+    off a value that the record itself disputes — the concern is surfaced
+    prominently and verification is required first.
+    """
+    if not action or (action.get("action") or "").lower() not in _DEFINITIVE_ACTIONS:
+        return action
+
+    from backend.services.data_availability import conflicted_critical_labs
+
+    conflicts = conflicted_critical_labs(patient)
+    values = next((conflicts[key] for key in lab_keys if key in conflicts), None)
+    if not values:
+        return action
+
+    labs = (patient or {}).get("labs") or {}
+    trigger = next((labs.get(key) for key in lab_keys if labs.get(key) is not None), None)
+    trigger_text = f"{float(trigger):g}" if trigger is not None else f"{values[0]:g}"
+    values_text = " and ".join(f"{v:g}" for v in values)
+    return {
+        "action": "Review",
+        "target_dose": None,
+        "reason": (
+            f"Urgent review — conflicting {lab_label} values documented ({values_text}). "
+            f"{lab_label} {trigger_text} triggered this concern: {action.get('reason')}. "
+            f"Verify current {lab_label} before changing therapy"
+        ),
+        "confidence": "Low",
+        "data_limited": True,
+        "data_conflicted": True,
+        "urgency": "Immediate",
+    }
+
+
 def _continue_reason(generic: str, conditions: str) -> str:
     reasons = {
         "warfarin": "Stroke prevention for atrial fibrillation",
@@ -318,6 +366,25 @@ def _egfr_from_patient(patient: dict | None) -> float | None:
     return float(value) if value is not None else None
 
 
+def _row_from_action(med: dict, action: dict, *, patient: dict | None) -> dict:
+    row = _executable_row(
+        med,
+        action["action"],
+        action["reason"],
+        target_dose=action.get("target_dose"),
+        patient=patient,
+        data_limited=bool(action.get("data_limited")),
+    )
+    if action.get("data_conflicted"):
+        row["data_conflicted"] = True
+        row["urgency_override"] = action.get("urgency") or "Immediate"
+        row["evidence_note"] = (
+            "Recommendation limited because lab values in the record conflict — "
+            "verify the current value before acting."
+        )
+    return row
+
+
 def build_recommended_regimen(
     medications: list[dict] | None,
     *,
@@ -448,27 +515,24 @@ def build_recommended_regimen(
             regimen_plan.append(dict(action_by_generic[generic]))
             continue
         if generic == "metformin":
-            renal_action = _metformin_regimen_action(patient, med)
+            renal_action = _conflict_guard(
+                _metformin_regimen_action(patient, med),
+                lab_keys=("egfr", "creatinine"),
+                lab_label="eGFR",
+                patient=patient,
+            )
             if renal_action:
-                regimen_plan.append(_executable_row(
-                    med,
-                    renal_action["action"],
-                    renal_action["reason"],
-                    target_dose=renal_action.get("target_dose"),
-                    patient=patient,
-                    data_limited=bool(renal_action.get("data_limited")),
-                ))
+                regimen_plan.append(_row_from_action(med, renal_action, patient=patient))
                 continue
         if generic == "allopurinol":
-            renal_action = _allopurinol_regimen_action(patient)
+            renal_action = _conflict_guard(
+                _allopurinol_regimen_action(patient),
+                lab_keys=("egfr", "creatinine"),
+                lab_label="eGFR",
+                patient=patient,
+            )
             if renal_action:
-                regimen_plan.append(_executable_row(
-                    med,
-                    renal_action["action"],
-                    renal_action["reason"],
-                    target_dose=renal_action.get("target_dose"),
-                    patient=patient,
-                ))
+                regimen_plan.append(_row_from_action(med, renal_action, patient=patient))
                 continue
         if generic == "zolpidem" and generic not in action_by_generic:
             hepatic_action = _zolpidem_regimen_action(patient, med)
@@ -482,19 +546,17 @@ def build_recommended_regimen(
                 ))
                 continue
         if generic == "spironolactone":
-            spiro_action = _spironolactone_regimen_action(
-                patient,
-                active_generics=active_generics,
+            spiro_action = _conflict_guard(
+                _spironolactone_regimen_action(
+                    patient,
+                    active_generics=active_generics,
+                ),
+                lab_keys=("potassium",),
+                lab_label="potassium",
+                patient=patient,
             )
             if spiro_action:
-                regimen_plan.append(_executable_row(
-                    med,
-                    spiro_action["action"],
-                    spiro_action["reason"],
-                    target_dose=spiro_action.get("target_dose"),
-                    patient=patient,
-                    data_limited=bool(spiro_action.get("data_limited")),
-                ))
+                regimen_plan.append(_row_from_action(med, spiro_action, patient=patient))
                 continue
         if generic == "aspirin":
             aspirin_action = _aspirin_regimen_action(active_generics)

@@ -21,6 +21,7 @@ from backend.services.data_availability.completeness import (
 )
 from backend.services.data_availability.consistency import (
     build_consistency_report,
+    conflicted_critical_labs,
 )
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "Availability",
     "breastfeeding_status",
     "build_consistency_report",
+    "conflicted_critical_labs",
     "build_data_completeness_report",
     "has_lab",
     "has_renal_function",

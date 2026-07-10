@@ -46,6 +46,10 @@ def _urgency_rank(urgency: str) -> int:
 
 
 def _urgency_for_row(row: dict, interaction_catalog: dict | None) -> str:
+    # Conflict-guarded reviews carry their own urgency: the action is only
+    # "Review" because the data is disputed, not because it can wait.
+    if row.get("urgency_override"):
+        return row["urgency_override"]
     med = _normalize_token(row.get("medication"))
     urgencies: list[str] = []
     for item in (interaction_catalog or {}).get("interactions") or []:

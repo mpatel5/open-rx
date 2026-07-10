@@ -25,6 +25,8 @@
   },
   "expect": {
     "conflict_count": 1,
-    "conflict_types": ["conflicting_lab"]
+    "conflict_types": ["conflicting_lab"],
+    "dispositions": {"metformin": "Review"},
+    "evidence": {"metformin": "OpenRx Clinical Assessment"}
   }
 }

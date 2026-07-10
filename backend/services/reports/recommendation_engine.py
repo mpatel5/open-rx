@@ -217,6 +217,10 @@ def _infer_priority(
     if action_l in {"reduce", "add", "switch"}:
         return "High"
     if action_l in {"review", "confirm indication", "confirm"}:
+        # A review forced by conflicting critical labs guards a potential
+        # stop/reduce — it must not sink to routine priority.
+        if "conflicting" in reason_l and "verify" in reason_l:
+            return "High"
         return "Medium"
     if action_l in {"monitor", "assess"}:
         return profile.get("priority") if profile else "Medium"

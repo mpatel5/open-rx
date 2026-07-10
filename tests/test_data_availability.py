@@ -195,6 +195,77 @@ def test_continue_med_carries_assessment_limitation_when_labs_missing():
     assert "potassium" in limitation.lower()
 
 
+# ── Conflicting critical labs must block definitive dose changes ──────────────
+
+def _conflicted_egfr_patient() -> dict:
+    return {
+        "sex": "female", "age": 71,
+        "labs": {"egfr": 28, "creatinine": 1.4},
+        "lab_observations": [
+            {"lab": "egfr", "label": "eGFR", "value": 28},
+            {"lab": "egfr", "label": "eGFR", "value": 72},
+        ],
+    }
+
+
+def test_conflicting_egfr_downgrades_metformin_stop_to_urgent_review():
+    regimen = build_recommended_regimen([_med("metformin")], patient=_conflicted_egfr_patient())
+    row = next(r for r in regimen["regimen_plan"] if "metformin" in r["medication"].lower())
+    assert row["action"] == "Review"
+    assert row.get("data_conflicted") is True
+    assert row.get("urgency_override") == "Immediate"
+    reason = row["reason"]
+    # States the conflict, the triggering value, and the verification requirement.
+    assert "conflicting eGFR values" in reason
+    assert "28 and 72" in reason
+    assert "eGFR 28 triggered this concern" in reason
+    assert "Verify current eGFR before changing therapy" in reason
+    assert row["evidence"] == "OpenRx Clinical Assessment"
+    assert row["confidence"] == "Low"
+
+
+def test_unconflicted_egfr_still_yields_definitive_stop():
+    patient = {"sex": "female", "age": 71, "labs": {"egfr": 28}}
+    regimen = build_recommended_regimen([_med("metformin")], patient=patient)
+    row = next(r for r in regimen["regimen_plan"] if "metformin" in r["medication"].lower())
+    assert row["action"] == "Stop"
+    assert not row.get("data_conflicted")
+
+
+def test_minor_lab_discrepancy_does_not_block_dose_change():
+    # Spread below the clinical-management threshold (15 for eGFR) is not a
+    # contradiction; the definitive action stands.
+    patient = {
+        "sex": "female", "age": 71,
+        "labs": {"egfr": 28},
+        "lab_observations": [
+            {"lab": "egfr", "label": "eGFR", "value": 28},
+            {"lab": "egfr", "label": "eGFR", "value": 33},
+        ],
+    }
+    regimen = build_recommended_regimen([_med("metformin")], patient=patient)
+    row = next(r for r in regimen["regimen_plan"] if "metformin" in r["medication"].lower())
+    assert row["action"] == "Stop"
+
+
+def test_conflicting_potassium_downgrades_spironolactone_hold():
+    patient = {
+        "sex": "female", "age": 68,
+        "labs": {"potassium": 5.4},
+        "lab_observations": [
+            {"lab": "potassium", "label": "Potassium", "value": 5.4},
+            {"lab": "potassium", "label": "Potassium", "value": 4.1},
+        ],
+    }
+    regimen = build_recommended_regimen(
+        [_med("spironolactone"), _med("lisinopril")],
+        patient=patient,
+    )
+    row = next(r for r in regimen["regimen_plan"] if "spironolactone" in r["medication"].lower())
+    assert row["action"] == "Review"
+    assert "conflicting potassium values" in row["reason"]
+
+
 # ── Preventive care states (Unknown / Not documented / Declined / Completed) ──
 
 def _influenza_card(patient: dict) -> dict:
