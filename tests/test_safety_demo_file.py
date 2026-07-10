@@ -7,7 +7,7 @@ from backend.pipeline.workflow import extract_patient_context, process_input
 from backend.services.safety.allergies import check_allergy_conflicts
 from backend.services.safety.contraindications import check_contraindications
 
-DEMO_PATH = Path(__file__).resolve().parents[1] / "Test" / "test_contraindication_demo.txt"
+DEMO_PATH = Path(__file__).resolve().parents[1] / "examples" / "demo_inputs" / "test_contraindication_demo.txt"
 
 
 def _demo_medications() -> list[dict]:

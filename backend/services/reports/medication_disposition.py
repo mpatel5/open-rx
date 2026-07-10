@@ -141,6 +141,7 @@ def build_medication_dispositions(
             "reason": polish_clinical_display(
                 row.get("reason") or (status_entry or {}).get("reason"),
             ),
+            "assessment_limitation": row.get("assessment_limitation"),
             "last_reviewed": (status_entry or {}).get("last_reviewed"),
             "optimization_review": review,
             "problems": [

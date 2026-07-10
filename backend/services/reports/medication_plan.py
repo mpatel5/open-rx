@@ -71,13 +71,15 @@ def _generic_key(med: dict | str) -> str:
 
 
 def _party_matches_med(party_text: str, med: dict) -> bool:
-    party_key = _normalize_token(party_text).split()[0]
+    party_norm = _normalize_token(party_text)
+    if not party_norm:
+        return False
+    party_key = party_norm.split()[0]
     med_key = _generic_key(med)
-    if not party_key or not med_key:
+    if not med_key:
         return False
     if party_key == med_key:
         return True
-    party_norm = _normalize_token(party_text)
     med_norm = _normalize_token(med.get("display_name") or med.get("medication") or "")
     return med_key in party_norm or party_key in med_norm
 

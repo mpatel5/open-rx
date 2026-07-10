@@ -123,10 +123,17 @@ def build_patient_context(
     conditions = [item for item in (patient.get("conditions") or []) if item]
     missing_labs = (lab_assessment or {}).get("missing_labs") or []
 
+    from backend.services.data_availability import (
+        breastfeeding_status,
+        pregnancy_status,
+    )
+
     return {
         "patient_line": _format_patient_line(patient),
         "pregnant": patient.get("pregnant"),
         "breastfeeding": patient.get("breastfeeding"),
+        "pregnancy_status": pregnancy_status(patient),
+        "breastfeeding_status": breastfeeding_status(patient),
         "pregnancy_trimester": patient.get("pregnancy_trimester"),
         "conditions": conditions,
         "labs": lab_parts,
@@ -325,7 +332,12 @@ def build_medication_safety_summary(pipeline_result: dict) -> dict:
     }
 
 
-def _format_executive_summary_block(summary: dict, *, include_priorities: bool = True) -> list[str]:
+def _format_executive_summary_block(
+    summary: dict,
+    *,
+    include_priorities: bool = True,
+    data_completeness: dict | None = None,
+) -> list[str]:
     exec_summary = summary.get("executive_summary") or {}
     lines = [
         "Executive Summary",
@@ -367,7 +379,33 @@ def _format_executive_summary_block(summary: dict, *, include_priorities: bool =
 
     overall_risk = exec_summary.get("overall_risk_label") or exec_summary.get("overall_risk")
     if overall_risk:
-        lines.append(f"Overall Risk: {overall_risk}")
+        completeness = data_completeness or {}
+        provisional = bool(completeness.get("missing"))
+        confidence = completeness.get("confidence_level")
+        blocked = completeness.get("blocked_analyses") or []
+        # When critical clinical data is missing, a reassuring risk label is unsafe —
+        # we cannot claim "LOW RISK" while unable to evaluate the very things that
+        # drive risk. Report the risk as indeterminate and say why. Confidence can
+        # be "low" from sparse demographics alone, so key off the explicit flag.
+        critical_missing = bool(completeness.get("critical_labs_missing"))
+        if critical_missing:
+            lines.append("Clinical Risk: Unable to fully determine")
+            reason_bits = "critical laboratory information is unavailable"
+            if blocked:
+                reason_bits += f" ({', '.join(str(b).lower() for b in blocked[:4])} not assessed)"
+            lines.append(f"Reason: {reason_bits[0].upper()}{reason_bits[1:]}")
+            lines.append("Assessment Confidence: Low")
+            lines.append(f"Estimated risk on available data: {overall_risk}")
+        elif provisional:
+            lines.append(f"Clinical Risk (provisional): {overall_risk}")
+            if confidence:
+                lines.append(f"Assessment Confidence: {str(confidence).title()}")
+            lines.append(
+                "Overall Assessment: Incomplete — risk cannot be fully determined until "
+                "missing data is obtained"
+            )
+        else:
+            lines.append(f"Overall Risk: {overall_risk}")
         lines.append("")
 
     top_priorities = exec_summary.get("top_priorities") or []
@@ -1046,14 +1084,26 @@ def format_prescriber_report(pipeline_result: dict, *, detail_level: str = "full
     context_lines: list[str] = []
     if patient_context.get("patient_line"):
         context_lines.append(f"Patient: {patient_context['patient_line']}")
-    if patient_context.get("pregnant") is True:
+    preg_status = patient_context.get("pregnancy_status")
+    if preg_status == "pregnant":
         context_lines.append("Pregnant: Yes")
-    elif patient_context.get("pregnant") is False:
+    elif preg_status == "not_pregnant":
         context_lines.append("Pregnant: No")
-    if patient_context.get("breastfeeding") is True:
+    elif preg_status == "unknown":
+        context_lines.append(
+            "Pregnancy status: Unknown — pregnancy-specific guidance not performed; "
+            "confirm before applying pregnancy-specific recommendations"
+        )
+    bf_status = patient_context.get("breastfeeding_status")
+    if bf_status == "breastfeeding":
         context_lines.append("Breastfeeding: Yes")
-    elif patient_context.get("breastfeeding") is False:
+    elif bf_status == "not_breastfeeding":
         context_lines.append("Breastfeeding: No")
+    elif bf_status == "unknown":
+        context_lines.append(
+            "Breastfeeding status: Unknown — lactation-specific guidance not performed; "
+            "confirm before applying lactation-specific recommendations"
+        )
     if patient_context.get("pregnancy_trimester"):
         context_lines.append(f"Pregnancy trimester: {patient_context['pregnancy_trimester']}")
     if patient_context.get("conditions"):
@@ -1072,11 +1122,31 @@ def format_prescriber_report(pipeline_result: dict, *, detail_level: str = "full
     plan = summary.get("medication_optimization_plan") or pipeline_result.get("medication_optimization_plan") or {}
 
     if LAYER_EXECUTIVE in visible_layers:
+        from backend.services.reports.data_completeness_section import (
+            format_data_completeness,
+        )
+
+        completeness = clinical_payload.get("data_completeness") or pipeline_result.get("data_completeness")
         lines.extend(_layer_header(LAYER_EXECUTIVE))
-        lines.extend(_format_executive_summary_block(summary, include_priorities=False))
+        lines.extend(_format_executive_summary_block(
+            summary,
+            include_priorities=False,
+            data_completeness=completeness,
+        ))
         mos_lines = format_mos_hero(clinical_payload.get("mos"))
         if mos_lines:
             lines.extend(mos_lines)
+        completeness_lines = format_data_completeness(completeness)
+        if completeness_lines:
+            lines.extend(completeness_lines)
+        from backend.services.reports.data_consistency_section import (
+            format_data_consistency,
+        )
+
+        consistency = clinical_payload.get("data_consistency") or pipeline_result.get("data_consistency")
+        consistency_lines = format_data_consistency(consistency)
+        if consistency_lines:
+            lines.extend(consistency_lines)
 
     if LAYER_MEDICATION_REVIEW in visible_layers:
         lines.extend(_layer_header(LAYER_MEDICATION_REVIEW))

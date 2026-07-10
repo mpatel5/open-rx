@@ -82,6 +82,7 @@ def enrich_mos_payload(
     patient: dict | None = None,
     visit_date: str | None = None,
     prior_history: list[dict] | None = None,
+    data_completeness: dict | None = None,
 ) -> dict:
     """Attach MOS™ product identity, display labels, and trend series."""
     payload = dict(mos or {})
@@ -109,6 +110,20 @@ def enrich_mos_payload(
         "trend": trend,
         "current_visit": next((item for item in reversed(trend) if item.get("current")), trend[-1] if trend else None),
     })
+
+    if data_completeness is not None:
+        completeness_pct = data_completeness.get("completeness_pct")
+        confidence = data_completeness.get("confidence_level") or "high"
+        payload["data_completeness_pct"] = completeness_pct
+        payload["confidence"] = confidence
+        payload["reliability"] = data_completeness.get("reliability")
+        payload["provisional"] = not data_completeness.get("complete", True)
+        if payload.get("provisional"):
+            payload["confidence_note"] = (
+                f"Provisional — based on {completeness_pct:g}% data completeness; "
+                "confirm missing labs/demographics before acting on MOS."
+            )
+
     return payload
 
 
@@ -123,10 +138,23 @@ def format_mos_hero(mos: dict | None) -> list[str]:
         "=" * len(MOS_BRAND),
         "",
         f"{MOS_FULL_NAME}  ·  {score:g} / 100",
+    ]
+
+    confidence = mos.get("confidence")
+    if confidence:
+        completeness = mos.get("data_completeness_pct")
+        detail = f" (data completeness {completeness:g}%)" if completeness is not None else ""
+        lines.append(f"Assessment Confidence: {str(confidence).title()}{detail}")
+    if mos.get("reliability"):
+        lines.append(f"Recommendation Reliability: {str(mos['reliability']).title()}")
+    if mos.get("confidence_note"):
+        lines.append(mos["confidence_note"])
+
+    lines.extend([
         "",
         "Components",
         "----------",
-    ]
+    ])
 
     components = mos.get("display_components") or mos.get("components") or {}
     peak = max(components.values()) if components else max(float(score), 1)

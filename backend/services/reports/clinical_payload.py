@@ -193,6 +193,14 @@ def build_clinical_payload(
     if renal.get("ckd_stage") and not any("ckd" in str(item).lower() for item in conditions):
         conditions.append(f"CKD stage {renal['ckd_stage']}")
 
+    from backend.services.data_availability import (
+        build_consistency_report,
+        build_data_completeness_report,
+    )
+
+    data_completeness = build_data_completeness_report(medications, patient, lab_assessment)
+    data_consistency = build_consistency_report(medications, patient, lab_assessment)
+
     mos = enrich_mos_payload(
         build_mos_chart_data(
             optimization_report,
@@ -205,6 +213,7 @@ def build_clinical_payload(
         patient=patient,
         visit_date=(recommendation_registry or {}).get("visit_date"),
         prior_history=(patient or {}).get("mos_history"),
+        data_completeness=data_completeness,
     )
 
     payload = {
@@ -222,6 +231,8 @@ def build_clinical_payload(
             recommendations=registry.get("recommendations"),
         ),
         "mos": mos,
+        "data_completeness": data_completeness,
+        "data_consistency": data_consistency,
         "task_management": (recommendation_registry or {}).get("task_management")
         or build_task_management(recommendation_registry),
     }

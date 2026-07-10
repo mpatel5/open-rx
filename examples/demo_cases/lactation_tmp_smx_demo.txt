@@ -21,7 +21,7 @@ Demo coverage:
 - MotherToBaby / LactMed lookup for trimethoprim or sulfamethoxazole when available
 
 Run:
-  PYTHONPATH=. python run.py Test/test_lactation_tmp_smx_demo.txt
+  PYTHONPATH=. python run.py examples/demo_cases/lactation_tmp_smx_demo.txt
 
 Expected:
   lactation_safety_count >= 1 when breastfeeding trigger active

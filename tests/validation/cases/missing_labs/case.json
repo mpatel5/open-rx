@@ -1,0 +1,36 @@
+{
+  "description": "Meds/dx/demographics present but NO labs — engine must say 'unable to assess', not fabricate safety.",
+  "patient": {
+    "sex": "female",
+    "age": 68,
+    "conditions": ["Type 2 diabetes", "Heart failure", "Atrial fibrillation"],
+    "allergies": ["Penicillin"],
+    "labs": {}
+  },
+  "medications": [
+    {"generic_name": "metformin", "raw_name": "Metformin 1000 mg", "status": "found"},
+    {"generic_name": "spironolactone", "raw_name": "Spironolactone 25 mg", "status": "found"},
+    {"generic_name": "lisinopril", "raw_name": "Lisinopril 20 mg", "status": "found"},
+    {"generic_name": "warfarin", "raw_name": "Warfarin 5 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [],
+    "computed_labs": [],
+    "missing_labs": [
+      {"lab": "inr", "label": "INR", "reason": "warfarin"},
+      {"lab": "potassium", "label": "Potassium", "reason": "ACE/spironolactone"},
+      {"lab": "creatinine", "label": "Creatinine or eGFR", "reason": "renal"}
+    ]
+  },
+  "expect": {
+    "completeness_pct": 50,
+    "confidence_level": "low",
+    "reliability": "low",
+    "risk_indeterminate": true,
+    "domains": {"Labs": 0.0, "Medications": 100.0, "Diagnoses": 100.0, "Demographics": 100.0, "Allergies": 100.0},
+    "dispositions": {"metformin": "Review", "spironolactone": "Review", "lisinopril": "Continue", "warfarin": "Continue"},
+    "evidence": {"metformin": "OpenRx Clinical Assessment", "spironolactone": "OpenRx Clinical Assessment"},
+    "assessment_limitation_contains": {"lisinopril": "renal"},
+    "blocked_analyses_include": ["Renal dosing", "Hyperkalemia risk", "Anticoagulation monitoring"]
+  }
+}

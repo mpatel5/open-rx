@@ -3,6 +3,8 @@
 from backend.models.finding import Evidence, Finding
 from backend.services.findings.ranking import rank_findings
 from backend.services.reports.medication_plan import (
+    _duplicate_applies_to_med,
+    _party_matches_med,
     build_action_plan,
     build_medication_optimization_plan,
 )
@@ -39,6 +41,18 @@ def test_metformin_egfr_34_shows_dose_adjustment_not_contraindicated():
     assert finding["severity"] == "moderate"
     assert "1000 mg" in finding["recommendation"]
     assert finding.get("evidence_summary")
+
+
+def test_party_match_handles_empty_or_symbol_only_names():
+    """Regression: party names that normalize to nothing must not crash matching."""
+    med = {"medication": "metformin", "display_name": "Metformin 500 mg tablet"}
+    assert _party_matches_med("", med) is False
+    assert _party_matches_med("  ", med) is False
+    assert _party_matches_med("+/-", med) is False
+    assert _party_matches_med("Metformin", med) is True
+    # Duplicate entries with missing/blank party keys must be a non-match, not an error.
+    assert _duplicate_applies_to_med(med, {"generic1": "", "drug2": "—"}) is False
+    assert _duplicate_applies_to_med(med, {"generic1": "metformin"}) is True
 
 
 def test_interaction_pair_uses_drug_names():

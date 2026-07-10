@@ -22,7 +22,7 @@ Demo coverage:
 - Curated lactation_rules.json (lithium_lactation)
 
 Run:
-  PYTHONPATH=. python run.py Test/test_lactation_lithium_demo.txt
+  PYTHONPATH=. python run.py examples/demo_cases/lactation_lithium_demo.txt
 
 Expected:
   lactation_safety_count >= 1

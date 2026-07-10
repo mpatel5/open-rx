@@ -1,0 +1,50 @@
+PATIENT MEDICATION LIST
+
+Patient: Angela Torres
+Age: 44
+Sex: female
+Pregnant: unknown
+Breastfeeding: unknown
+
+Medical History
+- Type 2 diabetes mellitus
+- Hypertension
+- Heart failure with reduced ejection fraction
+- Atrial fibrillation
+
+Labs (03/2026)
+eGFR: 28
+Creatinine: 2.1
+
+Labs (06/2026)
+eGFR: 72
+Creatinine: 0.9
+
+Clinical note: Hold metformin if eGFR 30 or below.
+Reference: potassium should stay in range 3.5-5.0.
+
+Current Medications
+
+1. Metformin 500 mg tablet
+   Take 1 tablet by mouth twice daily
+
+2. Metformin 1000 mg tablet
+   Take 1 tablet by mouth twice daily
+
+3. Warfarin 5 mg tablet
+   Take 1 tablet by mouth daily
+
+4. Lisinopril 20 mg tablet
+   Take 1 tablet by mouth daily
+
+5. Spironolactone 25 mg tablet
+   Take 1 tablet by mouth daily
+
+6. Allopurinol 300 mg tablet
+   Take 1 tablet by mouth daily
+
+Pharmacy
+Community Pharmacy
+
+Last Updated
+07/01/2026

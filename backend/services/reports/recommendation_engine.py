@@ -217,6 +217,10 @@ def _infer_priority(
     if action_l in {"reduce", "add", "switch"}:
         return "High"
     if action_l in {"review", "confirm indication", "confirm"}:
+        # A review forced by conflicting critical labs guards a potential
+        # stop/reduce — it must not sink to routine priority.
+        if "conflicting" in reason_l and "verify" in reason_l:
+            return "High"
         return "Medium"
     if action_l in {"monitor", "assess"}:
         return profile.get("priority") if profile else "Medium"
@@ -509,6 +513,7 @@ def build_recommendation_registry(
         med_rec_by_token[rec["medication_token"]] = rec["id"]
         rec_index += 1
 
+    inr_documented = ((patient or {}).get("labs") or {}).get("inr") is not None
     for template in _MONITORING_FOLLOWUPS:
         trigger = template.get("trigger_med")
         parent_id = med_rec_by_token.get(trigger or "")
@@ -519,6 +524,12 @@ def build_recommendation_registry(
             continue
         if not _trigger_matches_parent(parent, template):
             continue
+        if template.get("title") == "Repeat INR" and not inr_documented:
+            template = {
+                **template,
+                "title": "Obtain baseline INR",
+                "reason": "No prior INR on file — current anticoagulation control cannot be assessed",
+            }
         mon_rec = _build_monitoring_recommendation(
             template,
             rec_index=rec_index,

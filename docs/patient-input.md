@@ -41,8 +41,8 @@ These checks are **gated on explicit patient flags**. Without them, lactation an
 
 ### Demo files
 
-- Pregnancy: `Test/test_pregnancy_lisinopril_demo.txt`
-- Lactation: `Test/test_lactation_lithium_demo.txt`, `Test/test_lactation_tmp_smx_demo.txt`
+- Pregnancy: `examples/demo_cases/pregnancy_lisinopril_demo.txt`
+- Lactation: `examples/demo_cases/lactation_lithium_demo.txt`, `examples/demo_cases/lactation_tmp_smx_demo.txt`
 
 ---
 
@@ -79,7 +79,7 @@ Two layers:
 
 **Text phrases:** `Bilirubin: 2.5`, `Albumin: 3.0`, `INR: 1.8`, `Ascites: mild`, `Encephalopathy: none`
 
-**Demo:** `Test/test_hepatic_child_pugh_demo.txt`
+**Demo:** `examples/demo_cases/hepatic_child_pugh_demo.txt`
 
 ### Pediatric dosing (age ≤ 17)
 
@@ -90,7 +90,7 @@ Two layers:
 
 **Text phrases:** `Age: 4`, `Weight: 35 lbs` or `Weight: 16 kg`
 
-**Demo:** `Test/test_pediatric_dosing.txt`
+**Demo:** `examples/demo_inputs/test_pediatric_dosing.txt`
 
 ### Weight-based dosing
 

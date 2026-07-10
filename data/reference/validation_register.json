@@ -48,7 +48,7 @@
         }
       },
       "demo_verification": {
-        "fixture": "Test/test_contraindication_demo.txt",
+        "fixture": "examples/demo_inputs/test_contraindication_demo.txt",
         "expected": "Metformin contraindication at eGFR 28",
         "last_run": null,
         "passed": null

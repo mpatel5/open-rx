@@ -23,7 +23,7 @@ Demo coverage:
 - pregnancy_chronic_hypertension dose/alternative rules
 
 Run:
-  PYTHONPATH=. python run.py Test/test_pregnancy_lisinopril_demo.txt
+  PYTHONPATH=. python run.py examples/demo_cases/pregnancy_lisinopril_demo.txt
 
 Expected:
   pregnancy_safety_count >= 1
