@@ -1,0 +1,127 @@
+import AssistantBox from "../components/AssistantBox";
+
+function PatientReport({ report, onNewReview }) {
+  const summary = report.summary;
+  const patientReport = report.result?.patient_report || {};
+  const actions = summary.actions || [];
+  const dq = summary.data_quality || {};
+
+  const priorities = patientReport.top_priorities_today || [];
+  const keyMessages = patientReport.key_messages || [];
+  const questions = patientReport.questions_for_your_doctor || [];
+  const prices = patientReport.medication_prices || [];
+
+  return (
+    <div className="patient-report">
+      <div className="report-header">
+        <div>
+          <h2>Your medication check</h2>
+          <p className="muted">
+            {summary.medication_count} medicines reviewed
+            {summary.patient?.name && ` for ${summary.patient.name}`}
+          </p>
+        </div>
+        <button className="secondary-button" onClick={onNewReview}>
+          Start over
+        </button>
+      </div>
+
+      {patientReport.score_note && <p className="patient-score">{patientReport.score_note}</p>}
+
+      {(dq.missing?.length > 0 || dq.conflicts?.length > 0) && (
+        <div className="patient-callout">
+          <h3>Some information was missing or unclear</h3>
+          <p>
+            A few things couldn't be fully checked, so your care team may ask for
+            lab work or details before making changes.
+          </p>
+          {dq.conflicts?.length > 0 && (
+            <ul>
+              {dq.conflicts.map((conflict, index) => (
+                <li key={index}>{conflict.issue}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {keyMessages.length > 0 && (
+        <section className="patient-section">
+          <h3>The most important things</h3>
+          <ul className="patient-list">
+            {keyMessages.map((message, index) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {actions.length > 0 && (
+        <section className="patient-section">
+          <h3>What we found</h3>
+          {actions.map((action) => (
+            <div className="patient-finding" key={action.id}>
+              <p className="patient-finding-med">{action.medication || action.action}</p>
+              <p>{action.plain_language || action.reason}</p>
+            </div>
+          ))}
+          <p className="muted">
+            Don't stop or change any medicine on your own — talk with your care
+            team first.
+          </p>
+        </section>
+      )}
+
+      {priorities.length > 0 && (
+        <section className="patient-section">
+          <h3>What to do today</h3>
+          <ul className="patient-list">
+            {priorities.map((item, index) => (
+              <li key={index}>{typeof item === "string" ? item : item.text || item.label}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {questions.length > 0 && (
+        <section className="patient-section">
+          <h3>Questions to ask your doctor or pharmacist</h3>
+          <ul className="patient-list">
+            {questions.map((question, index) => (
+              <li key={index}>{typeof question === "string" ? question : question.text}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {prices.length > 0 && (
+        <section className="patient-section">
+          <h3>What your medicines cost (cash price)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Est. monthly cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prices.map((price, index) => (
+                <tr key={index}>
+                  <td>{price.medication}</td>
+                  <td>
+                    {price.has_price ? `$${price.estimated_monthly_cost?.toFixed(2)}` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {patientReport.cost_note && <p className="muted">{patientReport.cost_note}</p>}
+        </section>
+      )}
+
+      <AssistantBox report={report} audience="patient" />
+    </div>
+  );
+}
+
+export default PatientReport;

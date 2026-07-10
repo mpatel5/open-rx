@@ -1,51 +1,125 @@
 import { useState } from "react";
 import "./App.css";
-import UploadPanel from "./components/UploadPanel";
-import ReportViewer from "./components/ReportViewer";
+import Landing from "./screens/Landing";
+import StartReview from "./screens/StartReview";
+import Intake from "./screens/Intake";
+import ClinicianReport from "./screens/ClinicianReport";
+import PatientReport from "./screens/PatientReport";
+import NoteBuilder from "./screens/NoteBuilder";
+
+const RECENTS_KEY = "openrx.recent_reviews";
+
+function loadRecents() {
+  try {
+    return JSON.parse(localStorage.getItem(RECENTS_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecent(entry) {
+  try {
+    const recents = [entry, ...loadRecents().filter((r) => r.id !== entry.id)].slice(0, 5);
+    localStorage.setItem(RECENTS_KEY, JSON.stringify(recents));
+    return recents;
+  } catch {
+    // Quota exceeded (full reports are large) — drop stored reports, keep metadata.
+    try {
+      const slim = [{ ...entry, report: null }, ...loadRecents().map((r) => ({ ...r, report: null }))].slice(0, 5);
+      localStorage.setItem(RECENTS_KEY, JSON.stringify(slim));
+      return slim;
+    } catch {
+      return loadRecents();
+    }
+  }
+}
 
 function App() {
-  const [file, setFile] = useState(null);
+  const [role, setRole] = useState(null); // 'clinician' | 'patient'
+  const [screen, setScreen] = useState("landing");
   const [report, setReport] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [recents, setRecents] = useState(loadRecents);
 
-  async function handleGenerate() {
-    if (!file) {
-      alert("Please choose a file first.");
-      return;
-    }
+  function chooseRole(nextRole) {
+    setRole(nextRole);
+    setScreen("start");
+  }
 
-    setLoading(true);
+  function goHome() {
+    setRole(null);
     setReport(null);
+    setScreen("landing");
+  }
 
-    const formData = new FormData();
-    formData.append("file", file);
+  function handleAnalyzed(analysis) {
+    setReport(analysis);
+    const name = analysis?.summary?.patient?.name || "Unknown patient";
+    const entry = {
+      id: `${Date.now()}`,
+      when: new Date().toISOString(),
+      role,
+      name,
+      medCount: analysis?.summary?.medication_count,
+      risk: analysis?.summary?.risk?.display,
+      report: analysis,
+    };
+    setRecents(saveRecent(entry));
+    setScreen(role === "patient" ? "patient-report" : "report");
+  }
 
-    const response = await fetch("http://127.0.0.1:8000/api/analyze", {
-      method: "POST",
-      body: formData,
-    });
-
-    const json = await response.json();
-
-    console.log(json);
-    setReport(json);
-    setLoading(false);
+  function openRecent(entry) {
+    if (!entry.report) return;
+    setReport(entry.report);
+    setScreen(role === "patient" ? "patient-report" : "report");
   }
 
   return (
-    <div className="container">
-      <h1>OpenRx</h1>
+    <div className="shell">
+      <header className="topbar">
+        <button className="brand" onClick={goHome}>
+          OpenRx
+        </button>
+        <span className="tagline-mini">The complete patient picture, powered by clinical intelligence.</span>
+        {role && (
+          <span className={`role-chip role-chip--${role}`}>
+            {role === "clinician" ? "Healthcare professional" : "Patient"}
+          </span>
+        )}
+      </header>
 
-      <p>AI-powered Medication Optimization</p>
+      <main className="content">
+        {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
-      <UploadPanel
-        file={file}
-        setFile={setFile}
-        handleGenerate={handleGenerate}
-        loading={loading}
-      />
+        {screen === "start" && (
+          <StartReview
+            role={role}
+            recents={recents.filter((r) => r.role === role)}
+            onManualEntry={() => setScreen("intake")}
+            onAnalyzed={handleAnalyzed}
+            onOpenRecent={openRecent}
+          />
+        )}
 
-      <ReportViewer report={report} />
+        {screen === "intake" && (
+          <Intake role={role} onAnalyzed={handleAnalyzed} onBack={() => setScreen("start")} />
+        )}
+
+        {screen === "report" && report && (
+          <ClinicianReport
+            report={report}
+            onNewReview={() => setScreen("start")}
+            onDraftNote={() => setScreen("note")}
+          />
+        )}
+
+        {screen === "patient-report" && report && (
+          <PatientReport report={report} onNewReview={() => setScreen("start")} />
+        )}
+
+        {screen === "note" && report && (
+          <NoteBuilder report={report} onBack={() => setScreen("report")} />
+        )}
+      </main>
     </div>
   );
 }

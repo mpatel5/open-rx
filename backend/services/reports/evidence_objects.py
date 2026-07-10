@@ -108,6 +108,35 @@ def dedupe_evidence_source_names(sources: list[str] | None) -> list[str]:
     return canonical
 
 
+# Authoritative home for each evidence source, used when the row itself has no
+# document-specific URL, so every citation stays verifiable. Internal engine
+# assessments (e.g. "OpenRx Clinical Assessment") deliberately have no link.
+_SOURCE_FALLBACK_URLS: list[tuple[str, str]] = [
+    ("dailymed", "https://dailymed.nlm.nih.gov/dailymed/"),
+    ("openfda", "https://open.fda.gov/"),
+    ("fda", "https://dailymed.nlm.nih.gov/dailymed/"),
+    ("acc/aha", "https://www.acc.org/Guidelines"),
+    ("ada/kdigo", "https://diabetesjournals.org/care"),
+    ("kdigo", "https://kdigo.org/guidelines/"),
+    ("ada", "https://diabetesjournals.org/care"),
+    ("beers", "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372"),
+    ("lexicomp", "https://online.lexi.com/"),
+    ("clinicalkey", "https://www.clinicalkey.com/"),
+    ("lactmed", "https://www.ncbi.nlm.nih.gov/books/NBK501922/"),
+    ("mothertobaby", "https://mothertobaby.org/fact-sheets/"),
+    ("uspstf", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics"),
+    ("cha", "https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk"),
+]
+
+
+def _fallback_url(source: str) -> str | None:
+    lower = (source or "").lower()
+    for key, url in _SOURCE_FALLBACK_URLS:
+        if key in lower:
+            return url
+    return None
+
+
 def build_evidence_object(item: dict) -> dict:
     """Normalize a raw evidence row into a frontend-ready evidence object."""
     enriched = enrich_evidence_for_display([item])[0] if item else {}
@@ -118,7 +147,7 @@ def build_evidence_object(item: dict) -> dict:
         "type": _SOURCE_TYPE_LABELS.get(source_type, source_type.replace("_", " ").title()),
         "quality": _quality_stars(enriched),
         "year": _evidence_year(enriched),
-        "url": enriched.get("reference_url") or enriched.get("url"),
+        "url": enriched.get("reference_url") or enriched.get("url") or _fallback_url(source),
         "excerpt": (
             enriched.get("clinician_summary")
             or enriched.get("evidence_excerpt")

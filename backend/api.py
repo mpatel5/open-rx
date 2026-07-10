@@ -1,63 +1,286 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-import tempfile
-import shutil
+import logging
 import os
+import shutil
+import tempfile
+from pathlib import Path
 
-from backend.pipeline.orchestrator import (
-    execute_pipeline,
-    PipelineInputError,
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+load_dotenv(override=True)
+
+from backend.pipeline.orchestrator import (  # noqa: E402
     NoMedicationsFound,
+    PipelineInputError,
+    execute_pipeline,
+)
+from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
+from backend.services.documentation.note_context import build_note_context  # noqa: E402
+from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
+from backend.services.llm import (  # noqa: E402
+    answer_question,
+    generate_action_explanations,
+    llm_available,
+    polish_note,
 )
 
-app = FastAPI(title = "OpenRX API")
+logger = logging.getLogger("openrx.api")
+
+app = FastAPI(title="OpenRx API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:5173"],
-    allow_credentials = True,
-    allow_methods = ["*"],
-    allow_headers = ["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+DEMO_CASES = {
+    "polypharmacy": {
+        "id": "polypharmacy",
+        "label": "Mary Smith, 78",
+        "description": "Polypharmacy: 11 medications, anticoagulant + NSAID, duplicate statin.",
+        "file": _REPO_ROOT / "examples" / "demo_inputs" / "test_polypharmacy.txt",
+    },
+    "data_quality": {
+        "id": "data_quality",
+        "label": "Angela Torres, 44",
+        "description": "Data-quality stress: conflicting eGFR, duplicate metformin, missing labs.",
+        "file": _REPO_ROOT / "examples" / "demo_inputs" / "test_data_quality_stress.txt",
+    },
+}
 
 
 @app.get("/")
-
 def root():
-    return {"message": "OpenRx API is running"}
+    return {"message": "OpenRx API is running", "llm_available": llm_available()}
 
+
+def _run_analysis(*, file_path: str | None = None, input_result: dict | None = None) -> dict:
+    """Shared analyze wrapper: pipeline → summary → precomputed explanations."""
+    try:
+        result = execute_pipeline(file_path=file_path, input_result=input_result)
+    except PipelineInputError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except NoMedicationsFound:
+        raise HTTPException(status_code=422, detail="No medications found in the input.")
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Pipeline failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Analysis failed unexpectedly. Please try again or contact support.",
+        )
+
+    summary = build_frontend_summary(result)
+
+    # Precompute plain-language explanations alongside the deterministic run so
+    # both role views render instantly; fall back to engine reasons when the
+    # LLM is unavailable.
+    explanations = generate_action_explanations(summary["actions"])
+    for action in summary["actions"]:
+        action["plain_language"] = explanations.get(action.get("id"))
+
+    return {
+        "ok": True,
+        "llm_available": llm_available(),
+        "summary": summary,
+        "result": result,
+    }
+
+
+# Plain `def` (not async) so FastAPI runs the multi-second pipeline in its
+# threadpool instead of blocking the event loop.
 @app.post("/api/analyze")
-async def analyze_medication_file (file: UploadFile = File(...)):
+def analyze_medication_file(file: UploadFile = File(...)):
     suffix = os.path.splitext(file.filename or "")[-1]
-
+    tmp_path = None
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             shutil.copyfileobj(file.file, tmp)
             tmp_path = tmp.name
-
-        result = execute_pipeline(file_path=tmp_path)
-
-        return {
-            "ok": True,
-            "summary": build_frontend_summary(result),
-            "result": result,
-        }
-
-    except PipelineInputError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    except NoMedicationsFound:
-        raise HTTPException(status_code=422, detail="No medications found in the uploaded file.")
-
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
-    
+        return _run_analysis(file_path=tmp_path)
     finally:
-        try:
-            if "tmp_path" in locals():
+        if tmp_path:
+            try:
                 os.remove(tmp_path)
-        except Exception:
-            pass
+            except OSError:
+                pass
+
+
+class ManualIntake(BaseModel):
+    """Structured intake from the manual-entry form (either role)."""
+
+    medications: list[str] = Field(min_length=1)
+    name: str | None = None
+    age: float | None = None
+    sex: str | None = None
+    pregnant: bool | None = None
+    breastfeeding: bool | None = None
+    conditions: list[str] = []
+    allergies: list[str] = []
+    allergies_reviewed: bool = False
+    labs: dict[str, float] = {}
+    weight_kg: float | None = None
+
+
+@app.post("/api/analyze/manual")
+def analyze_manual_entry(intake: ManualIntake):
+    patient: dict = {
+        "name": (intake.name or "").strip() or None,
+        "age": intake.age,
+        "sex": (intake.sex or "").strip().lower() or None,
+        "conditions": [c.strip() for c in intake.conditions if c.strip()],
+        "labs": {k: v for k, v in intake.labs.items() if v is not None},
+    }
+    # Tri-state flags: only set what the form actually answered.
+    if intake.pregnant is not None:
+        patient["pregnant"] = intake.pregnant
+    if intake.breastfeeding is not None:
+        patient["breastfeeding"] = intake.breastfeeding
+    allergies = [a.strip() for a in intake.allergies if a.strip()]
+    if allergies or intake.allergies_reviewed:
+        patient["allergies"] = allergies
+        patient["allergies_reviewed"] = True
+    if intake.weight_kg is not None:
+        patient["vitals"] = {"weight_kg": intake.weight_kg}
+
+    input_result = {
+        "medications": _wrap_medication_entries([m for m in intake.medications if m.strip()]),
+        "patient": patient,
+        "extraction_method": "manual_entry",
+        "raw_text_length": 0,
+    }
+    return _run_analysis(input_result=input_result)
+
+
+@app.get("/api/demo-cases")
+def list_demo_cases():
+    return {
+        "cases": [
+            {"id": case["id"], "label": case["label"], "description": case["description"]}
+            for case in DEMO_CASES.values()
+        ],
+    }
+
+
+@app.post("/api/analyze/demo/{case_id}")
+def analyze_demo_case(case_id: str):
+    case = DEMO_CASES.get(case_id)
+    if case is None or not case["file"].exists():
+        raise HTTPException(status_code=404, detail=f"Unknown demo case {case_id!r}.")
+    return _run_analysis(file_path=str(case["file"]))
+
+
+class NoteRequest(BaseModel):
+    result: dict
+    note_type: str = "pharmacist-soap"
+    selected_medications: list[str] | None = None
+    polish: bool = False
+
+
+def _med_token(name: str | None) -> str:
+    return (name or "").strip().lower().split()[0] if name else ""
+
+
+@app.post("/api/note")
+def draft_note(request: NoteRequest):
+    renderer = NOTE_RENDERERS.get(request.note_type)
+    if renderer is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown note type {request.note_type!r}. Valid: {', '.join(sorted(NOTE_RENDERERS))}",
+        )
+
+    context = build_note_context(request.result)
+
+    # SOAP builder "select findings": narrow DTPs and plan changes to the chosen
+    # medications; data-quality and monitoring content always stays.
+    if request.selected_medications:
+        selected = {_med_token(m) for m in request.selected_medications}
+        context["drug_therapy_problems"] = [
+            dtp for dtp in context["drug_therapy_problems"]
+            if not dtp.get("medication") or _med_token(dtp.get("medication")) in selected
+        ]
+        plan = context["plan"]
+        plan["changes"] = [
+            change for change in plan.get("changes") or []
+            if any(token in change.lower() for token in selected)
+        ]
+
+    draft = renderer(context)
+    polished = polish_note(draft) if request.polish else None
+    return {
+        "note_type": request.note_type,
+        "draft": polished or draft,
+        "polished": bool(polished),
+        "llm_available": llm_available(),
+    }
+
+
+class AssistantRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    context: dict
+    audience: str = "clinician"
+
+
+@app.post("/api/assistant")
+def assistant(request: AssistantRequest):
+    if not llm_available():
+        return {
+            "answer": None,
+            "llm_available": False,
+            "message": "Assistant is unavailable — GROQ_API_KEY is not configured.",
+        }
+    answer = answer_question(
+        request.question,
+        request.context,
+        audience="patient" if request.audience == "patient" else "clinician",
+    )
+    return {
+        "answer": answer,
+        "llm_available": True,
+        "message": None if answer else "The assistant could not produce an answer. Try rephrasing.",
+    }
+
+
+def build_risk_block(executive: dict, completeness: dict) -> dict:
+    """Risk for display, honoring the data-availability policy.
+
+    Mirrors the text report: when critical labs are missing the risk is
+    indeterminate (the raw label is only an estimate on available data), and
+    any missing data makes the label provisional.
+    """
+    label = executive.get("overall_risk_label") or executive.get("overall_risk")
+    missing = completeness.get("missing") or []
+    blocked = completeness.get("blocked_analyses") or []
+
+    if completeness.get("critical_labs_missing"):
+        return {
+            "status": "indeterminate",
+            "display": "Unable to fully determine",
+            "estimated_from_available_data": label,
+            "reason": (
+                "Critical laboratory information is unavailable"
+                + (f" ({', '.join(str(b).lower() for b in blocked[:4])} not assessed)" if blocked else "")
+            ),
+        }
+    if missing:
+        return {
+            "status": "provisional",
+            "display": label,
+            "reason": "Risk cannot be fully determined until missing data is obtained",
+        }
+    return {"status": "final", "display": label, "reason": None}
 
 
 def build_frontend_summary(result: dict) -> dict:
@@ -65,8 +288,12 @@ def build_frontend_summary(result: dict) -> dict:
     meds = result.get("medications", [])
 
     executive = result.get("executive_summary", {})
-    action_dashboard = result.get("action_dashboard", {})
     recommendation_registry = result.get("recommendation_registry", {})
+    clinical_payload = result.get("clinical_payload", {})
+
+    completeness = clinical_payload.get("data_completeness") or result.get("data_completeness") or {}
+    consistency = clinical_payload.get("data_consistency") or result.get("data_consistency") or {}
+    mos_payload = clinical_payload.get("mos") or {}
 
     labs = patient.get("labs", {})
 
@@ -105,14 +332,38 @@ def build_frontend_summary(result: dict) -> dict:
             "current_display": executive.get("optimization_score_display"),
             "recommended": get_score_tier("recommended_regimen"),
             "projected": get_score_tier("projected_achievable"),
-            "risk_level": executive.get("overall_risk_label")
-            or executive.get("overall_risk"),
             "category": executive.get("score_category"),
+            "provisional": bool(mos_payload.get("provisional")),
+            "confidence": mos_payload.get("confidence"),
+            "reliability": mos_payload.get("reliability"),
+            "confidence_note": mos_payload.get("confidence_note"),
         },
-        "actions": extract_actions(recommendation_registry, action_dashboard),
+        "risk": build_risk_block(executive, completeness),
+        "data_quality": {
+            "completeness_pct": completeness.get("completeness_pct"),
+            "confidence_level": completeness.get("confidence_level"),
+            "reliability": completeness.get("reliability"),
+            "critical_labs_missing": bool(completeness.get("critical_labs_missing")),
+            "missing": [
+                {"label": m.get("label"), "domain": m.get("domain"), "recommendation": m.get("recommendation")}
+                for m in completeness.get("missing") or []
+            ],
+            "blocked_analyses": completeness.get("blocked_analyses") or [],
+            "conflicts": [
+                {
+                    "type": c.get("type"),
+                    "severity": c.get("severity"),
+                    "issue": c.get("issue"),
+                    "recommendation": c.get("recommendation"),
+                }
+                for c in consistency.get("conflicts") or []
+            ],
+        },
+        "actions": extract_actions(recommendation_registry),
     }
 
-def extract_actions(recommendation_registry: dict, action_dashboard: dict) -> list[dict]:
+
+def extract_actions(recommendation_registry: dict) -> list[dict]:
     actions = []
 
     recommendations = recommendation_registry.get("recommendations", [])
@@ -126,11 +377,17 @@ def extract_actions(recommendation_registry: dict, action_dashboard: dict) -> li
                 "id": item.get("id"),
                 "priority": item.get("priority"),
                 "urgency": item.get("urgency"),
+                "medication": item.get("medication"),
                 "action": action.get("display") or item.get("title"),
+                "verb": action.get("verb"),
                 "reason": item.get("reason"),
                 "expected_benefit": item.get("expected_benefit"),
                 "risk_if_ignored": item.get("risk_if_ignored"),
+                "monitoring": item.get("monitoring") or [],
+                "alternatives": item.get("alternatives") or [],
+                "evidence": item.get("evidence") or [],
                 "confidence": confidence.get("percent"),
+                "confidence_label": confidence.get("label"),
                 "status": item.get("status"),
                 "assigned": item.get("assigned_to") or item.get("assigned"),
                 "due": item.get("due_date") or item.get("due"),
