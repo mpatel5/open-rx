@@ -16,11 +16,24 @@
       "criterion": "beers",
       "source": "AGS Beers Criteria",
       "requires_age_gte": 65,
-      "ingredient_keywords": ["diazepam", "chlordiazepoxide", "flurazepam", "clonazepam", "clorazepate"],
+      "ingredient_keywords": [
+        "diazepam",
+        "chlordiazepoxide",
+        "flurazepam",
+        "clonazepam",
+        "clorazepate"
+      ],
       "severity": "high",
       "action": "deprescribe",
       "reason": "Long-acting benzodiazepines accumulate and increase fall, fracture, and delirium risk in older adults.",
-      "recommendation": "Taper and switch to shorter-acting agent or non-pharmacologic sleep/anxiety strategies when possible."
+      "recommendation": "Taper and switch to shorter-acting agent or non-pharmacologic sleep/anxiety strategies when possible.",
+      "ingredient_rxcuis": [
+        "3322",
+        "2356",
+        "4501",
+        "2598",
+        "2353"
+      ]
     },
     {
       "rule_id": "geriatric_stopp_fall_alpha_blocker",
@@ -28,11 +41,26 @@
       "source": "STOPP criteria",
       "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
       "requires_age_gte": 65,
-      "ingredient_keywords": ["tamsulosin", "doxazosin", "prazosin", "terazosin", "alfuzosin", "silodosin"],
+      "ingredient_keywords": [
+        "tamsulosin",
+        "doxazosin",
+        "prazosin",
+        "terazosin",
+        "alfuzosin",
+        "silodosin"
+      ],
       "severity": "moderate",
       "action": "review_continuation",
       "reason": "Alpha-1 blockers cause orthostatic hypotension and syncope, increasing fall risk.",
-      "recommendation": "Review indication and orthostatic vitals; consider alternative BPH or hypertension therapy."
+      "recommendation": "Review indication and orthostatic vitals; consider alternative BPH or hypertension therapy.",
+      "ingredient_rxcuis": [
+        "77492",
+        "49276",
+        "8629",
+        "37798",
+        "17300",
+        "720825"
+      ]
     },
     {
       "rule_id": "geriatric_sedative_burden",
@@ -61,7 +89,13 @@
       "criterion": "frailty",
       "source": "Geriatric medication optimization",
       "requires_age_gte": 65,
-      "requires_condition_keywords": ["frail", "frailty", "failure to thrive", "cachexia", "recurrent falls"],
+      "requires_condition_keywords": [
+        "frail",
+        "frailty",
+        "failure to thrive",
+        "cachexia",
+        "recurrent falls"
+      ],
       "severity": "moderate",
       "action": "review_continuation",
       "reason": "Frailty or recurrent falls documented — heightened sensitivity to sedating and anticholinergic medications.",

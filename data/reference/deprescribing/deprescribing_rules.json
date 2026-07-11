@@ -40,7 +40,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "77492",
+        "720825",
+        "1291301",
+        "49276",
+        "8629",
+        "358263",
+        "306674"
+      ]
     },
     {
       "rule_id": "atypical_antipsychotics__according_to_the_beers_criteria",
@@ -86,7 +95,21 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1673265",
+        "35636",
+        "2626",
+        "679314",
+        "784649",
+        "1040028",
+        "89013",
+        "8745",
+        "6915",
+        "1658314",
+        "1791685",
+        "2275602"
+      ]
     },
     {
       "rule_id": "beers_amitriptyline_elderly",
@@ -101,7 +124,13 @@
       "severity": "high",
       "action": "deprescribe",
       "reason": "Tricyclic antidepressants are highly anticholinergic and increase fall, sedation, and orthostatic hypotension risk.",
-      "recommendation": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated."
+      "recommendation": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated.",
+      "ingredient_rxcuis": [
+        "704",
+        "7531",
+        "3638",
+        "5691"
+      ]
     },
     {
       "rule_id": "beers_benzodiazepine_elderly",
@@ -130,7 +159,12 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "Skeletal muscle relaxants increase sedation and fall risk with limited long-term benefit.",
-      "recommendation": "Discontinue when possible; use physical therapy and non-opioid analgesia."
+      "recommendation": "Discontinue when possible; use physical therapy and non-opioid analgesia.",
+      "ingredient_rxcuis": [
+        "21949",
+        "6845",
+        "2101"
+      ]
     },
     {
       "rule_id": "beers_diphenhydramine_elderly",
@@ -144,7 +178,12 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "First-generation antihistamines are highly anticholinergic and worsen cognition, constipation, and urinary retention.",
-      "recommendation": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep."
+      "recommendation": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep.",
+      "ingredient_rxcuis": [
+        "3498",
+        "5553",
+        "8745"
+      ]
     },
     {
       "rule_id": "beers_glyburide_elderly",
@@ -157,7 +196,10 @@
       "severity": "high",
       "action": "switch_therapy",
       "reason": "Glyburide causes prolonged hypoglycemia in older adults with reduced renal clearance.",
-      "recommendation": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows)."
+      "recommendation": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows).",
+      "ingredient_rxcuis": [
+        "4815"
+      ]
     },
     {
       "rule_id": "beers_nsaids_elderly_chronic",
@@ -198,7 +240,12 @@
       "severity": "moderate",
       "action": "switch_therapy",
       "reason": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
-      "recommendation": "Add basal insulin and structured meal-time dosing rather than reactive correction alone."
+      "recommendation": "Add basal insulin and structured meal-time dosing rather than reactive correction alone.",
+      "ingredient_rxcuis": [
+        "253182",
+        "51428",
+        "86009"
+      ]
     },
     {
       "rule_id": "beers_zolpidem_elderly",
@@ -212,7 +259,12 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
-      "recommendation": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions."
+      "recommendation": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+      "ingredient_rxcuis": [
+        "39993",
+        "74667",
+        "461016"
+      ]
     },
     {
       "rule_id": "benzodiazepines__geriatric_adults",
@@ -248,7 +300,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2598",
+        "3322",
+        "6470",
+        "10767",
+        "21241",
+        "448"
+      ]
     },
     {
       "rule_id": "h2_blockers__geriatric",
@@ -286,7 +346,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2541",
+        "7417",
+        "7396",
+        "4278",
+        "42319"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__per_the_beers",
@@ -327,7 +394,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "oral_anticoagulants__geriatric_patients",
@@ -365,7 +443,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1546356",
+        "1114195",
+        "1364430",
+        "1599538",
+        "1716191"
+      ]
     },
     {
       "rule_id": "start_anticoag_af",
@@ -497,7 +582,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "475968",
+        "4815",
+        "4821",
+        "1551291",
+        "1440051",
+        "1991302",
+        "2601723"
+      ]
     }
   ],
   "generated_from_class_overviews": 7

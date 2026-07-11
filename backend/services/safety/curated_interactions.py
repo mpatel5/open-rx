@@ -85,6 +85,7 @@ def _entry_has_matchable_partner(entry: dict) -> bool:
         or entry.get("partner_ingredient_keywords")
         or entry.get("partner_rxclass_keywords")
         or entry.get("ingredient_b_rxcuis")
+        or entry.get("rxclass_b_member_rxcuis")
     )
 
 

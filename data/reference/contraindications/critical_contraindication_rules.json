@@ -126,7 +126,19 @@
       "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
       "citation": "ACE inhibitors can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
       "last_reviewed": "2026-06-27",
-      "evidence_level": "guideline"
+      "evidence_level": "guideline",
+      "ingredient_rxcuis": [
+        "29046",
+        "3827",
+        "35296",
+        "18867",
+        "1998",
+        "50166",
+        "35208",
+        "38454",
+        "54552",
+        "30131"
+      ]
     },
     {
       "rule_id": "aldosterone_receptor_antagonists__adrenal_insufficiency_addison_s_disease",
@@ -212,7 +224,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "77492",
+        "720825",
+        "1291301",
+        "49276",
+        "8629",
+        "358263",
+        "306674"
+      ]
     },
     {
       "rule_id": "alpha_blockers__renal_impairment",
@@ -241,7 +262,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "77492",
+        "720825",
+        "1291301",
+        "49276",
+        "8629",
+        "358263",
+        "306674"
+      ]
     },
     {
       "rule_id": "alpha_glucosidase_inhibitors__acarbose_use_is_contraindicated_in_individuals_with_hepatic_cirrhosis_in",
@@ -265,7 +295,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3407"
+      ]
     },
     {
       "rule_id": "amphetamine_stimulants_for_attention_deficit_hyperactivity_disorder_adhd__pregnant_patients",
@@ -295,7 +328,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "725",
+        "3288",
+        "6901",
+        "700810",
+        "6816"
+      ]
     },
     {
       "rule_id": "angiotensin_converting_enzyme_ace_inhibitors__hepatic_impairment",
@@ -547,7 +587,16 @@
       "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
       "citation": "ARBs can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
       "last_reviewed": "2026-06-27",
-      "evidence_level": "guideline"
+      "evidence_level": "guideline",
+      "ingredient_rxcuis": [
+        "52175",
+        "69749",
+        "83818",
+        "214354",
+        "321064",
+        "73494",
+        "1091643"
+      ]
     },
     {
       "rule_id": "aromatase_inhibitors__hepatic_impairment",
@@ -576,7 +625,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "4083",
+        "4103",
+        "72965",
+        "84857"
+      ]
     },
     {
       "rule_id": "aromatase_inhibitors__pregnancy",
@@ -605,7 +660,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "4083",
+        "4103",
+        "72965",
+        "84857"
+      ]
     },
     {
       "rule_id": "azole_antifungals_systemic__hepatic_impairment",
@@ -637,7 +698,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "28031",
+        "121243",
+        "4450",
+        "282446",
+        "1608322"
+      ]
     },
     {
       "rule_id": "azole_antifungals_systemic__renal_impairment",
@@ -669,7 +737,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "28031",
+        "121243",
+        "4450",
+        "282446",
+        "1608322"
+      ]
     },
     {
       "rule_id": "benzodiazepines__hepatic_impairment",
@@ -703,7 +778,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2598",
+        "3322",
+        "6470",
+        "10767",
+        "21241",
+        "448"
+      ]
     },
     {
       "rule_id": "benzodiazepines__pregnancy",
@@ -737,7 +820,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2598",
+        "3322",
+        "6470",
+        "10767",
+        "21241",
+        "448"
+      ]
     },
     {
       "rule_id": "beta_blockers_systemic__pregnancy",
@@ -783,7 +874,20 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "20352",
+        "6185",
+        "3407",
+        "3443",
+        "1202",
+        "7226",
+        "31555",
+        "233698",
+        "8787",
+        "11170",
+        "703"
+      ]
     },
     {
       "rule_id": "bisphosphonates__renal_impairment",
@@ -808,7 +912,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "77655",
+        "46041",
+        "73056"
+      ]
     },
     {
       "rule_id": "calcitonin_gene_related_peptide_antagonists__hepatic_disease",
@@ -837,7 +946,17 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2045613",
+        "2056691",
+        "2058846",
+        "2268216",
+        "2282660",
+        "2282307",
+        "2571813",
+        "2637955"
+      ]
     },
     {
       "rule_id": "calcitonin_gene_related_peptide_antagonists__renal_impairment",
@@ -866,7 +985,17 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2045613",
+        "2056691",
+        "2058846",
+        "2268216",
+        "2282660",
+        "2282307",
+        "2571813",
+        "2637955"
+      ]
     },
     {
       "rule_id": "calcium_channel_blockers__hepatic_impairment",
@@ -895,7 +1024,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3443",
+        "3008"
+      ]
     },
     {
       "rule_id": "calcium_channel_blockers__lipid_disorders_and_pancreatitis",
@@ -924,7 +1057,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3443",
+        "3008"
+      ]
     },
     {
       "rule_id": "calcium_channel_blockers__renal_impairment",
@@ -953,7 +1090,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3443",
+        "3008"
+      ]
     },
     {
       "rule_id": "colony_stimulating_factors_csfs__hepatic_renal_impairment",
@@ -1000,7 +1141,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "39385"
+      ]
     },
     {
       "rule_id": "corticosteroids_nasal__hypercorticism_and_adrenal_suppression_may_occur_when_incs_are_used_at_h",
@@ -1024,7 +1168,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "39385"
+      ]
     },
     {
       "rule_id": "corticosteroids_nasal__pregnancy",
@@ -1048,7 +1195,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "39385"
+      ]
     },
     {
       "rule_id": "corticosteroids_systemic__alterations_in_cardiovascular_renal_function",
@@ -1086,7 +1236,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "11131",
+        "39385",
+        "6902",
+        "19831",
+        "8640",
+        "22396",
+        "5492",
+        "2669799",
+        "1311190"
+      ]
     },
     {
       "rule_id": "corticosteroids_systemic__information_available_on_the_use_of_corticosteroids_during_pregnancy_gen",
@@ -1124,7 +1285,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "11131",
+        "39385",
+        "6902",
+        "19831",
+        "8640",
+        "22396",
+        "5492",
+        "2669799",
+        "1311190"
+      ]
     },
     {
       "rule_id": "corticosteroids_systemic__pregnancy_and_embryo_fetal_toxicity",
@@ -1162,7 +1334,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "11131",
+        "39385",
+        "6902",
+        "19831",
+        "8640",
+        "22396",
+        "5492",
+        "2669799",
+        "1311190"
+      ]
     },
     {
       "rule_id": "corticosteroids_topical__pregnancy",
@@ -1185,7 +1368,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "6923"
+      ]
     },
     {
       "rule_id": "dopamine_agonists__hypertension_or_hypotension",
@@ -1209,7 +1395,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "47579",
+        "746741",
+        "72302",
+        "1760",
+        "616739"
+      ]
     },
     {
       "rule_id": "echinocandins__hepatic_disease",
@@ -1236,7 +1429,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "971849",
+        "140108",
+        "341018",
+        "325887",
+        "2639155"
+      ]
     },
     {
       "rule_id": "echinocandins__hereditary_fructose_intolerance",
@@ -1263,7 +1463,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "971849",
+        "140108",
+        "341018",
+        "325887",
+        "2639155"
+      ]
     },
     {
       "rule_id": "endothelin_receptor_antagonists__hepatic_impairment",
@@ -1290,7 +1497,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "75207",
+        "358274",
+        "1442132"
+      ]
     },
     {
       "rule_id": "endothelin_receptor_antagonists__in_patients_who_have_previously_experienced_liver_function",
@@ -1317,7 +1529,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "75207",
+        "358274",
+        "1442132"
+      ]
     },
     {
       "rule_id": "endothelin_receptor_antagonists__pregnancy",
@@ -1344,7 +1561,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "75207",
+        "358274",
+        "1442132"
+      ]
     },
     {
       "rule_id": "erythropoiesis_stimulating_agents__benzyl_alcohol_preservative",
@@ -1371,7 +1593,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "105694",
+        "10432",
+        "342369"
+      ]
     },
     {
       "rule_id": "erythropoiesis_stimulating_agents__red_cell_aplasia",
@@ -1398,7 +1625,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "105694",
+        "10432",
+        "342369"
+      ]
     },
     {
       "rule_id": "fibric_acid_derivatives__hepatic_disease",
@@ -1514,7 +1746,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "475968",
+        "1991302",
+        "2601723",
+        "2739838",
+        "1551291",
+        "535",
+        "60548",
+        "1534763",
+        "1440051"
+      ]
     },
     {
       "rule_id": "glycopeptides__dosage_adjustments_are_necessary_for_telavancin_and_vancomycin_in_person",
@@ -1546,7 +1789,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "11124",
+        "473837",
+        "1539239",
+        "1547611"
+      ]
     },
     {
       "rule_id": "glycopeptides__pregnancy_reproductive_risk",
@@ -1578,7 +1827,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "11124",
+        "473837",
+        "1539239",
+        "1547611"
+      ]
     },
     {
       "rule_id": "glycoprotein_iib_iiia_inhibitors__renal_impairment",
@@ -1608,7 +1863,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2556",
+        "75635",
+        "73137"
+      ]
     },
     {
       "rule_id": "h2_blockers__cns_confusional_states_and_renal_impairment",
@@ -1644,7 +1904,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2541",
+        "7417",
+        "7396",
+        "4278",
+        "42319"
+      ]
     },
     {
       "rule_id": "h2_blockers__hepatic_impairment",
@@ -1680,7 +1947,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "2541",
+        "7417",
+        "7396",
+        "4278",
+        "42319"
+      ]
     },
     {
       "rule_id": "hiv_1_entry_inhibitors__pregnancy",
@@ -1713,7 +1987,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "139896",
+        "620216",
+        "2043283",
+        "2380373"
+      ]
     },
     {
       "rule_id": "hiv_1_entry_inhibitors__renal_impairment",
@@ -1746,7 +2026,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "139896",
+        "620216",
+        "2043283",
+        "2380373"
+      ]
     },
     {
       "rule_id": "hmg_coa_reductase_inhibitors_statins__advise_pregnant_patients",
@@ -1772,7 +2058,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "861634",
+        "42463"
+      ]
     },
     {
       "rule_id": "hmg_coa_reductase_inhibitors_statins__cholesterol_and_other_products_of_cholesterol_biosynthesis_are",
@@ -1798,7 +2088,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "861634",
+        "42463"
+      ]
     },
     {
       "rule_id": "hmg_coa_reductase_inhibitors_statins__pregnancy_breast_feeding",
@@ -1824,7 +2118,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "861634",
+        "42463"
+      ]
     },
     {
       "rule_id": "hormone_replacement_therapy__hepatic_disease",
@@ -1860,7 +2158,17 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "899434",
+        "10378",
+        "72965",
+        "258494",
+        "72143",
+        "6923",
+        "84857",
+        "10324"
+      ]
     },
     {
       "rule_id": "hormone_replacement_therapy__renal_impairment_and_adrenal_insufficiency",
@@ -1896,7 +2204,17 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "899434",
+        "10378",
+        "72965",
+        "258494",
+        "72143",
+        "6923",
+        "84857",
+        "10324"
+      ]
     },
     {
       "rule_id": "inotropes__renal_impairment",
@@ -1920,7 +2238,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1314330",
+        "190376"
+      ]
     },
     {
       "rule_id": "insulins__hypoglycemia",
@@ -1960,7 +2282,20 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "33738",
+        "20352",
+        "1202",
+        "475968",
+        "1368001",
+        "1551291",
+        "1440051",
+        "1991302",
+        "5764",
+        "2601723",
+        "2409"
+      ]
     },
     {
       "rule_id": "integrase_strand_transfer_inhibitors_instis__pregnancy",
@@ -2015,7 +2350,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10528",
+        "67109"
+      ]
     },
     {
       "rule_id": "low_molecular_weight_heparins_lmwhs__renal_impairment",
@@ -2040,7 +2379,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10528",
+        "67109"
+      ]
     },
     {
       "rule_id": "macrolides__available_data_over_several_decades_with_systemic_azithromycin",
@@ -2068,7 +2411,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1111103"
+      ]
     },
     {
       "rule_id": "macrolides__hepatic_impairment",
@@ -2096,7 +2442,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1111103"
+      ]
     },
     {
       "rule_id": "macrolides__pregnancy",
@@ -2124,7 +2473,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1111103"
+      ]
     },
     {
       "rule_id": "metformin_severe_renal",
@@ -2138,7 +2490,10 @@
       "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
       "citation": "Metformin is contraindicated in patients with an eGFR below 30 mL/min/1.73 m² due to lactic acidosis risk.",
       "last_reviewed": "2026-06-27",
-      "evidence_level": "label"
+      "evidence_level": "label",
+      "ingredient_rxcuis": [
+        "6809"
+      ]
     },
     {
       "rule_id": "monoamine_oxidase_mao_b_inhibitors__hepatic_impairment",
@@ -2161,7 +2516,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "134748",
+        "1922448"
+      ]
     },
     {
       "rule_id": "neuromuscular_blocking_agents__acute_rhabdomyolysis_hyperkalemia_cardiac_dysrhythmia_and_fatal_cardiac",
@@ -2191,7 +2550,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10154",
+        "30077",
+        "22396"
+      ]
     },
     {
       "rule_id": "neuromuscular_blocking_agents__burns",
@@ -2221,7 +2585,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10154",
+        "30077",
+        "22396"
+      ]
     },
     {
       "rule_id": "neuromuscular_blocking_agents__hepatic_impairment_may_enhance_or_prolong_neuromuscular_blockade_associa",
@@ -2251,7 +2620,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10154",
+        "30077",
+        "22396"
+      ]
     },
     {
       "rule_id": "neuromuscular_blocking_agents__renal_impairment",
@@ -2281,7 +2655,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "10154",
+        "30077",
+        "22396"
+      ]
     },
     {
       "rule_id": "non_nucleoside_reverse_transcriptase_inhibitors_nnrtis__yes_rems_or_medguide_is_available",
@@ -2307,7 +2686,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "7407"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__hepatic_disease",
@@ -2346,7 +2728,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__mild_hepatic_impairment_child_pugh_class_a",
@@ -2385,7 +2778,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__moderate_hepatic_impairment_child_pugh_class_b",
@@ -2424,7 +2828,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__pregnancy",
@@ -2463,7 +2878,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__severe_hepatic_impairment_child_pugh_class_c",
@@ -2502,7 +2928,18 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "74667",
+        "461016",
+        "596205",
+        "3638",
+        "3642",
+        "1490468",
+        "1547099",
+        "2272403",
+        "2591497"
+      ]
     },
     {
       "rule_id": "nonsteroidal_antiinflammatory_drugs_nsaids__dehydration_hypovolemia_and_renal_disease",
@@ -2541,7 +2978,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3407",
+        "3008",
+        "5640",
+        "140587",
+        "3355",
+        "6851"
+      ]
     },
     {
       "rule_id": "nonsteroidal_antiinflammatory_drugs_nsaids__hepatic_disease",
@@ -2580,7 +3025,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3407",
+        "3008",
+        "5640",
+        "140587",
+        "3355",
+        "6851"
+      ]
     },
     {
       "rule_id": "nonsteroidal_antiinflammatory_drugs_nsaids__pregnancy",
@@ -2619,7 +3072,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3407",
+        "3008",
+        "5640",
+        "140587",
+        "3355",
+        "6851"
+      ]
     },
     {
       "rule_id": "nucleoside_reverse_transcriptase_inhibitors_nrtis_hiv__hepatic_impairment",
@@ -2672,7 +3133,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "7804",
+        "5489",
+        "6754",
+        "2392230"
+      ]
     },
     {
       "rule_id": "opioid_agonists__hepatic_impairment",
@@ -2704,7 +3171,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "7804",
+        "5489",
+        "6754",
+        "2392230"
+      ]
     },
     {
       "rule_id": "opioid_agonists__pregnancy",
@@ -2736,7 +3209,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "7804",
+        "5489",
+        "6754",
+        "2392230"
+      ]
     },
     {
       "rule_id": "opioid_agonists__renal_impairment",
@@ -2768,7 +3247,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "7804",
+        "5489",
+        "6754",
+        "2392230"
+      ]
     },
     {
       "rule_id": "oral_anticoagulants__bleeding",
@@ -2804,7 +3289,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1546356",
+        "1114195",
+        "1364430",
+        "1599538",
+        "1716191"
+      ]
     },
     {
       "rule_id": "oral_anticoagulants__pregnancy",
@@ -2840,7 +3332,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1546356",
+        "1114195",
+        "1364430",
+        "1599538",
+        "1716191"
+      ]
     },
     {
       "rule_id": "oral_contraceptives_combinations__cancers_and_benign_tumors",
@@ -2872,7 +3371,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72143",
+        "6923",
+        "10324"
+      ]
     },
     {
       "rule_id": "oral_contraceptives_combinations__hepatic_impairment_porphyria_and_gallbladder_concerns",
@@ -2904,7 +3408,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72143",
+        "6923",
+        "10324"
+      ]
     },
     {
       "rule_id": "oral_contraceptives_combinations__pregnancy",
@@ -2936,7 +3445,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72143",
+        "6923",
+        "10324"
+      ]
     },
     {
       "rule_id": "oral_contraceptives_combinations__renal_or_adrenal_insufficiency",
@@ -2968,7 +3482,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72143",
+        "6923",
+        "10324"
+      ]
     },
     {
       "rule_id": "oral_nucleoside_analogs_for_herpes_simplex_virus__pregnancy",
@@ -2993,7 +3512,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "73645"
+      ]
     },
     {
       "rule_id": "oral_nucleoside_analogs_for_herpes_simplex_virus__renal_impairment_dehydration",
@@ -3018,7 +3540,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "73645"
+      ]
     },
     {
       "rule_id": "phosphate_absorption_inhibitors__if_aluminum_hydroxide_is_used_in_patients_with_renal",
@@ -3045,7 +3570,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "214824",
+        "214342",
+        "2199674"
+      ]
     },
     {
       "rule_id": "protease_inhibitors_hiv__hepatic_impairment",
@@ -3090,7 +3620,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3755",
+        "48937",
+        "6470"
+      ]
     },
     {
       "rule_id": "sedatives_for_icu_sedation__renal_impairment",
@@ -3114,7 +3649,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "3755",
+        "48937",
+        "6470"
+      ]
     },
     {
       "rule_id": "selective_serotonin_agonists_triptans__pregnancy",
@@ -3137,7 +3677,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "37418",
+        "88014",
+        "190376"
+      ]
     },
     {
       "rule_id": "selective_serotonin_reuptake_inhibitors_ssris__pregnancy",
@@ -3172,7 +3717,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "32937",
+        "2556",
+        "321988",
+        "36437",
+        "4493"
+      ]
     },
     {
       "rule_id": "serotonin_modulator_antidepressants__treatment_with_serotonin_modulator_antidepressants_during_pregnancy_shou",
@@ -3202,7 +3754,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1086769"
+      ]
     },
     {
       "rule_id": "serotonin_norepinephrine_reuptake_inhibitors_snris__hepatic_impairment",
@@ -3238,7 +3793,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72625",
+        "588250",
+        "39786",
+        "734064",
+        "1433212"
+      ]
     },
     {
       "rule_id": "serotonin_norepinephrine_reuptake_inhibitors_snris__pregnancy",
@@ -3274,7 +3836,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "72625",
+        "588250",
+        "39786",
+        "734064",
+        "1433212"
+      ]
     },
     {
       "rule_id": "serotonin_receptor_antagonists__hepatic_or_renal_impairment",
@@ -3306,7 +3875,12 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "26237",
+        "26225",
+        "70561"
+      ]
     },
     {
       "rule_id": "sodium_glucose_cotransporter_2_sglt2_inhibitors__renal_impairment",
@@ -3347,7 +3921,15 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1373458",
+        "1488564",
+        "1545653",
+        "1992672",
+        "2627044",
+        "2638675"
+      ]
     },
     {
       "rule_id": "sulfonylureas__hepatic_impairment",
@@ -3381,7 +3963,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "475968",
+        "4815",
+        "4821",
+        "1551291",
+        "1440051",
+        "1991302",
+        "2601723"
+      ]
     },
     {
       "rule_id": "sulfonylureas__pregnancy",
@@ -3415,7 +4006,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "475968",
+        "4815",
+        "4821",
+        "1551291",
+        "1440051",
+        "1991302",
+        "2601723"
+      ]
     },
     {
       "rule_id": "sulfonylureas__renal_impairment",
@@ -3449,7 +4049,16 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "475968",
+        "4815",
+        "4821",
+        "1551291",
+        "1440051",
+        "1991302",
+        "2601723"
+      ]
     },
     {
       "rule_id": "tetracyclines_and_tetracycline_analogs_systemic__pregnancy_breast_feeding_and_reproductive_risk",
@@ -3480,7 +4089,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "384455",
+        "3640",
+        "2059018",
+        "2059269",
+        "6980"
+      ]
     },
     {
       "rule_id": "thiazide_anuria",
@@ -3500,7 +4116,13 @@
       "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=hydrochlorothiazide",
       "citation": "Thiazide diuretics are contraindicated in anuria.",
       "last_reviewed": "2026-06-27",
-      "evidence_level": "label"
+      "evidence_level": "label",
+      "ingredient_rxcuis": [
+        "5487",
+        "2409",
+        "6916",
+        "5764"
+      ]
     },
     {
       "rule_id": "thiazolidinediones__pioglitazone_and_rosiglitazone_should_be_used_with_caution_in_hepatic_di",
@@ -3528,7 +4150,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "84108",
+        "33738"
+      ]
     },
     {
       "rule_id": "thrombolytics__severe_renal_or_hepatic_disease",
@@ -3551,7 +4177,10 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "259280"
+      ]
     },
     {
       "rule_id": "topical_head_lice_products__existing_data_suggest_pregnant_or_breast_feeding_individuals_should_be_t",
@@ -3577,7 +4206,11 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "299081",
+        "6606"
+      ]
     },
     {
       "rule_id": "vasodilators__hepatic_impairment",
@@ -3602,7 +4235,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1314330",
+        "6185",
+        "24853",
+        "233603",
+        "7396"
+      ]
     },
     {
       "rule_id": "vasodilators__lipid_disorders",
@@ -3627,7 +4267,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1314330",
+        "6185",
+        "24853",
+        "233603",
+        "7396"
+      ]
     },
     {
       "rule_id": "vasodilators__pregnancy",
@@ -3652,7 +4299,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1314330",
+        "6185",
+        "24853",
+        "233603",
+        "7396"
+      ]
     },
     {
       "rule_id": "vasodilators__renal_impairment",
@@ -3677,7 +4331,14 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1314330",
+        "6185",
+        "24853",
+        "233603",
+        "7396"
+      ]
     },
     {
       "rule_id": "vitamin_d_analogs_systemic__hepatic_impairment",
@@ -3706,7 +4367,13 @@
       "validation": {
         "status": "paraphrased_pending_lexicomp",
         "generated_at": "2026-06-30"
-      }
+      },
+      "ingredient_rxcuis": [
+        "1894",
+        "73710",
+        "11516",
+        "1889"
+      ]
     }
   ],
   "generated_from_class_overviews": 118

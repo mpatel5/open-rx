@@ -339,6 +339,13 @@ def build_frontend_summary(result: dict) -> dict:
             "confidence_note": mos_payload.get("confidence_note"),
         },
         "risk": build_risk_block(executive, completeness),
+        "arbitration": clinical_payload.get("arbitration") or {
+            "hard_stop_count": 0,
+            "warning_count": 0,
+            "blocks_action": False,
+            "hard_stops": [],
+            "warnings": [],
+        },
         "data_quality": {
             "completeness_pct": completeness.get("completeness_pct"),
             "confidence_level": completeness.get("confidence_level"),
