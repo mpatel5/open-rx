@@ -112,7 +112,7 @@ def _get_drug_classes(med: dict) -> set[str]:
     return {_normalize(item) for item in classes if item}
 
 
-def _extract_profile_terms_from_med(med: dict) -> tuple[set[str], set[str]]:
+def _extract_profile_terms_from_med(med: dict) -> tuple[set[str], set[str], set[str]]:
     ingredients: set[str] = set()
     classes: set[str] = set()
     generic = _normalize(med.get("generic_name"))
@@ -124,7 +124,8 @@ def _extract_profile_terms_from_med(med: dict) -> tuple[set[str], set[str]]:
     for item in med.get("related_concepts") or med.get("drug_classes") or []:
         if item:
             classes.add(_normalize(item))
-    return ingredients, classes
+    rxcuis = {str(item) for item in med.get("ingredient_rxcuis") or [] if item}
+    return ingredients, classes, rxcuis
 
 
 def _build_med_ingredient_index(medications: list[dict]) -> dict[str, dict]:
@@ -143,7 +144,7 @@ def _build_med_ingredient_index(medications: list[dict]) -> dict[str, dict]:
 def _resolve_allergy_from_medications(
     cleaned: str,
     med_index: dict[str, dict],
-) -> tuple[set[str], set[str]] | None:
+) -> tuple[set[str], set[str], set[str]] | None:
     if _is_sulfonamide_allergen_label(cleaned):
         return None
 
@@ -332,10 +333,10 @@ def _match_med_against_sulfonamide_profile(med: dict, profile: dict) -> dict | N
 def _expand_allergy_via_rxnorm(
     allergy: str,
     medications: list[dict] | None = None,
-) -> tuple[set[str], set[str]]:
+) -> tuple[set[str], set[str], set[str]]:
     cleaned = _clean_allergy_label(allergy)
     if not _is_plausible_allergen(cleaned):
-        return set(), set()
+        return set(), set(), set()
 
     if medications:
         from_meds = _resolve_allergy_from_medications(cleaned, _build_med_ingredient_index(medications))
@@ -344,6 +345,7 @@ def _expand_allergy_via_rxnorm(
 
     ingredients: set[str] = set()
     classes: set[str] = set()
+    rxcuis: set[str] = set()
 
     for query in {_normalize(cleaned), _normalize(cleaned.split()[0])}:
         if len(query) < MIN_SUBSTRING_ALLERGEN_LEN:
@@ -360,8 +362,11 @@ def _expand_allergy_via_rxnorm(
         for item in result.get("related_concepts", []):
             if item:
                 classes.add(_normalize(item))
+        for item in result.get("ingredient_rxcuis") or []:
+            if item:
+                rxcuis.add(str(item))
 
-    return ingredients, classes
+    return ingredients, classes, rxcuis
 
 
 def _build_allergy_profile(allergy: str, medications: list[dict] | None = None) -> dict:
@@ -370,13 +375,14 @@ def _build_allergy_profile(allergy: str, medications: list[dict] | None = None) 
     if sulfa_profile is not None:
         return sulfa_profile
 
-    rx_ings, rx_classes = _expand_allergy_via_rxnorm(allergy, medications)
+    rx_ings, rx_classes, rx_rxcuis = _expand_allergy_via_rxnorm(allergy, medications)
     cleaned_norm = _normalize(cleaned)
     return {
         "original": allergy,
         "label": cleaned_norm,
         "ingredients": rx_ings | ({cleaned_norm} if cleaned_norm else set()),
         "classes": rx_classes,
+        "ingredient_rxcuis": rx_rxcuis,
     }
 
 
@@ -677,17 +683,28 @@ def check_allergy_conflicts(
 
             # FDA label cross-check for direct allergy overlap
             matched_ingredient = None
-            for ingredient in _get_ingredients(med):
-                hit = _ingredient_match(profile, ingredient)
-                if hit:
-                    matched_ingredient = hit
-                    break
+            matched_rxcui = False
+            profile_rxcuis = {str(item) for item in profile.get("ingredient_rxcuis") or [] if item}
+            med_rxcuis = {str(item) for item in med.get("ingredient_rxcuis") or [] if item}
+            if profile_rxcuis and med_rxcuis and (profile_rxcuis & med_rxcuis):
+                matched_ingredient = sorted(profile_rxcuis & med_rxcuis)[0]
+                matched_rxcui = True
+            if not matched_ingredient:
+                for ingredient in _get_ingredients(med):
+                    hit = _ingredient_match(profile, ingredient)
+                    if hit:
+                        matched_ingredient = hit
+                        break
 
             matched_class = None if matched_ingredient else _class_match(profile, _get_drug_classes(med))
 
             if matched_ingredient or matched_class:
                 label_hit = _scan_label_sections(profile, label_sections, med)
-                match_type = "ingredient" if matched_ingredient else "drug_class"
+                match_type = (
+                    "ingredient_rxcui" if matched_rxcui
+                    else "ingredient" if matched_ingredient
+                    else "drug_class"
+                )
                 matched_value = matched_ingredient or matched_class
                 _append_conflict(conflicts, seen, {
                     "allergy": profile["original"],

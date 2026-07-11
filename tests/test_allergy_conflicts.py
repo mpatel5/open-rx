@@ -80,7 +80,7 @@ def test_direct_ingredient_match(mock_sections, mock_openfda):
     }]
     with patch(
         "backend.services.safety.allergies._expand_allergy_via_rxnorm",
-        return_value=({"amoxicillin"}, {"penicillin antibacterial"}),
+        return_value=({"amoxicillin"}, {"penicillin antibacterial"}, set()),
     ):
         result = check_allergy_conflicts(meds, ["Amoxicillin"])
     assert result["allergy_conflict_count"] >= 1

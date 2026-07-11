@@ -143,7 +143,13 @@ def _med_matches_ingredient_keywords(med: dict, keywords: list[str]) -> bool:
 
 
 def find_meds_for_rule(medications: list[dict], rule: dict) -> list[dict]:
-    """Resolve meds for a JSON rule via RxNorm drug classes and/or ingredient keywords."""
+    """Resolve meds for a JSON rule via RxNorm drug classes and/or ingredient keywords.
+
+    RxCUI-first: enriched rules carry ingredient_rxcuis (TTY=IN), matched by
+    intersection with the med's ingredient_rxcuis before any name matching.
+    """
+    from backend.services.normalization.rxcui_match import rxcui_intersects
+
     rxclass_keywords = rule.get("rxclass_keywords") or []
     ingredient_keywords = rule.get("ingredient_keywords") or []
     hits: list[dict] = []
@@ -157,7 +163,10 @@ def find_meds_for_rule(medications: list[dict], rule: dict) -> list[dict]:
             continue
 
         matched_rxclass = class_keyword_match(med_classes(med), rxclass_keywords) if rxclass_keywords else None
-        matched_ingredient = _med_matches_ingredient_keywords(med, ingredient_keywords)
+        matched_ingredient = (
+            rxcui_intersects(rule.get("ingredient_rxcuis"), med)
+            or _med_matches_ingredient_keywords(med, ingredient_keywords)
+        )
         if not matched_rxclass and rxclass_keywords and _keywords_imply_oral_anticoagulant(rxclass_keywords):
             if _med_is_oral_anticoagulant(med):
                 matched_rxclass = "oral anticoagulant (ingredient)"

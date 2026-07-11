@@ -9,6 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from backend.reference_db import load_curated_drug_interactions_catalog
+from backend.services.normalization.rxcui_match import rxcui_intersects
 from backend.services.safety.class_overview_interaction_loader import (
     is_boilerplate_text,
     load_class_overview_interaction_pairs,
@@ -30,18 +31,30 @@ def _classes_text(med_info: dict) -> str:
     return " ".join(str(item) for item in classes).lower()
 
 
+def _side_has_cyp3a4_class(side: dict) -> bool:
+    return any(
+        _CYP3A4_INHIBITOR_CLASS in (keyword or "").lower()
+        for keyword in side.get("rxclass_keywords") or []
+    )
+
+
 def _side_matches(side: dict, ingredient: str, med_info: dict) -> bool:
     # RxCUI-first: when both the catalog side and the medication carry
     # ingredient-level RxCUIs (TTY=IN), an intersection is a definitive match —
     # immune to brand names, salt forms, and spelling variants. Absence of
     # RxCUI data on either side falls through to name/class matching, so
     # partially-enriched catalogs never lose matches during the transition.
-    side_rxcuis = set(side.get("ingredient_rxcuis") or [])
-    med_rxcuis = {str(item) for item in med_info.get("ingredient_rxcuis") or [] if item}
-    if side_rxcuis and med_rxcuis and (side_rxcuis & med_rxcuis):
+    if rxcui_intersects(side.get("ingredient_rxcuis"), med_info):
         return True
 
+    # Class-membership RxCUIs (e.g. every SSRI ingredient) resolved at
+    # ingestion time. Mirrors the text-path statin exclusion: statins are
+    # CYP3A4 *victims*, so a statin must not satisfy the inhibitor side.
     ingredient_l = ingredient.lower()
+    if rxcui_intersects(side.get("class_member_rxcuis"), med_info):
+        if not (_side_has_cyp3a4_class(side) and ingredient_l in _STATIN_INGREDIENTS):
+            return True
+
     rxclass_matches = False
     for keyword in side.get("rxclass_keywords") or []:
         kw = keyword.lower()
@@ -80,11 +93,13 @@ def _normalize_entry_sides(entry: dict) -> tuple[dict, dict]:
         "ingredient_keywords": entry.get("ingredient_a_keywords") or entry.get("class_ingredient_keywords"),
         "rxclass_keywords": entry.get("rxclass_a_keywords") or entry.get("class_rxclass_keywords"),
         "ingredient_rxcuis": entry.get("ingredient_a_rxcuis"),
+        "class_member_rxcuis": entry.get("rxclass_a_member_rxcuis"),
     }
     side_b = {
         "ingredient_keywords": entry.get("ingredient_b_keywords") or entry.get("partner_ingredient_keywords"),
         "rxclass_keywords": entry.get("rxclass_b_keywords") or entry.get("partner_rxclass_keywords"),
         "ingredient_rxcuis": entry.get("ingredient_b_rxcuis"),
+        "class_member_rxcuis": entry.get("rxclass_b_member_rxcuis"),
     }
     return side_a, side_b
 

@@ -423,6 +423,12 @@ def _class_matches_keywords(med: dict, keywords: list[str]) -> str | None:
 
 
 def _med_matches_curated_rule(med: dict, rule: dict) -> str | None:
+    from backend.services.normalization.rxcui_match import rxcui_intersects
+
+    # RxCUI-first: definitive ingredient-identity match on enriched rules;
+    # falls through to keyword/class matching when RxCUI data is absent.
+    if rxcui_intersects(rule.get("ingredient_rxcuis"), med):
+        return _normalize(med.get("generic_name") or med.get("raw_name") or "") or "ingredient rxcui"
     ingredient_hit = _ingredient_matches_keywords(med, rule.get("ingredient_keywords") or [])
     if ingredient_hit:
         return ingredient_hit
