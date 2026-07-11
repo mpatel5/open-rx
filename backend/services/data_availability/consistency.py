@@ -104,6 +104,15 @@ def _detect_duplicate_doses(medications: list[dict]) -> list[dict]:
     return conflicts
 
 
+def _format_lab_observation(obs: dict) -> str:
+    try:
+        value = f"{float(obs['value']):g}"
+    except (TypeError, ValueError, KeyError):
+        value = str(obs.get("value"))
+    date = obs.get("date")
+    return f"{value} on {date}" if date else value
+
+
 def _detect_conflicting_labs(patient: dict) -> list[dict]:
     observations = patient.get("lab_observations") or []
     by_lab: dict[str, list[dict]] = {}
@@ -127,20 +136,48 @@ def _detect_conflicting_labs(patient: dict) -> list[dict]:
         spread = distinct[-1] - distinct[0]
         threshold = _LAB_CONFLICT_THRESHOLDS.get(lab)
         severity = "high" if threshold is not None and spread >= threshold else "moderate"
+        label = obs_list[0].get("label") or lab.upper()
+        # Prefer one display row per value(+date) so serial labs show when drawn.
+        display_rows: list[str] = []
+        seen: set[tuple] = set()
+        for obs in obs_list:
+            try:
+                value = float(obs["value"])
+            except (TypeError, ValueError):
+                continue
+            key = (value, obs.get("date"))
+            if key in seen:
+                continue
+            seen.add(key)
+            display_rows.append(_format_lab_observation(obs))
+        dated = any(obs.get("date") for obs in obs_list)
+        if dated:
+            issue = (
+                f"{label} has discordant values over time "
+                f"({', '.join(display_rows)})"
+            )
+            recommendation = (
+                f"Confirm which {label} is current before dosing; "
+                "do not mix readings from different dates."
+            )
+        else:
+            issue = (
+                f"{label} has conflicting values "
+                f"({', '.join(f'{v:g}' for v in distinct)}) in the record"
+            )
+            recommendation = (
+                f"Verify the correct {label} value before dosing; "
+                "do not assume either reading."
+            )
         conflicts.append({
             "type": "conflicting_lab",
             "lab": lab,
-            "label": obs_list[0].get("label") or lab.upper(),
+            "label": label,
             "values": distinct,
+            "dates": [obs.get("date") for obs in obs_list if obs.get("date")],
             "severity": severity,
-            "issue": (
-                f"{obs_list[0].get('label') or lab.upper()} has conflicting values "
-                f"({', '.join(f'{v:g}' for v in distinct)}) in the record"
-            ),
-            "recommendation": (
-                f"Verify the correct {obs_list[0].get('label') or lab.upper()} value "
-                "before dosing; do not assume either reading."
-            ),
+            "issue": issue,
+            "recommendation": recommendation,
         })
     return conflicts
 
