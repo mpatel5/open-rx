@@ -554,6 +554,69 @@ def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
     return concepts
 
 
+def resolve_to_ingredient(name: str) -> str | None:
+    """Resolve a medication name to its ingredient-level RxCUI (TTY = IN).
+
+    Constraint stores key on ingredient RxCUIs, but raw names resolve to
+    whatever concept matches — "Coumadin" hits a brand (BN), "warfarin 5 mg
+    tablet" a clinical drug (SCD). This always walks the resolved concept up
+    to its ingredient so patient med entries and label-derived constraints
+    key on the same RxCUI; otherwise findings silently never fire.
+
+    Returns None (never raises) on no-match, network failure, or malformed
+    response. Definitive no-matches are cached; transient failures are not.
+
+    For med-list entry and knowledge-base ingestion only — never call in bulk
+    at request time (each uncached name costs up to two network round-trips).
+    """
+    name = (name or "").strip()
+    if not name:
+        return None
+    try:
+        rxcui = _get_rxcui(name)
+        if not rxcui:
+            return None
+        return _get_ingredient_rxcui(rxcui)
+    except Exception:
+        return None
+
+
+def _get_ingredient_rxcui(rxcui: str) -> str | None:
+    """Return the ingredient (TTY=IN) RxCUI related to any RxNorm concept.
+
+    Unlike _get_related, this keeps the RxCUI instead of just concept names.
+    Successful responses (including 'no IN relation') are cached; network
+    failures are not, so they can be retried.
+    """
+    cache_key = f"rxnorm:ingredient_rxcui:{rxcui}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("rxcui")
+
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
+    try:
+        response = requests.get(url, params={"tty": "IN"}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException:
+        return None
+
+    ingredient: str | None = None
+    for group in data.get("relatedGroup", {}).get("conceptGroup", []) or []:
+        if group.get("tty") != "IN":
+            continue
+        for concept in group.get("conceptProperties", []) or []:
+            if concept.get("rxcui"):
+                ingredient = str(concept["rxcui"])
+                break
+        if ingredient:
+            break
+
+    set_cached(cache_key, "rxnorm", {"rxcui": ingredient})
+    wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+    return ingredient
+
+
 def get_ingredients_for_rxcui(rxcui: str) -> set[str]:
     """Return normalized active ingredients for any RxNorm concept."""
     cache_key = f"rxnorm:ingredients:{rxcui}"
