@@ -199,3 +199,49 @@ def test_concept_with_no_ingredient_relation_returns_none():
 
     with patch.object(rxnorm.requests, "get", side_effect=_get):
         assert rxnorm.resolve_to_ingredient("odd concept") is None
+
+
+def test_incomplete_found_cache_is_rejected():
+    """Poisoned {'status': 'found'} rows must not short-circuit a real lookup."""
+    poisoned = {"status": "found"}  # no rxcui / generic_name — the metformin bug
+    calls = {"n": 0}
+
+    def _cached(key, source=None, ttl_seconds=None):
+        # Only poison the name-lookup keys; rxcui/property subkeys stay misses.
+        if ":lookup:" in key:
+            return poisoned
+        return None
+
+    def _counting_get(url, params=None, timeout=None):
+        calls["n"] += 1
+        return _fake_get(url, params=params, timeout=timeout)
+
+    with patch.object(rxnorm, "get_rxnorm", return_value=poisoned), \
+         patch.object(rxnorm, "get_cached", side_effect=_cached), \
+         patch.object(rxnorm, "set_cached"), \
+         patch.object(rxnorm, "store_rxnorm"), \
+         patch.object(rxnorm, "wait_for_rxnorm_slot"), \
+         patch.object(rxnorm, "_get_drug_classes", return_value=[]), \
+         patch.object(rxnorm.requests, "get", side_effect=_counting_get):
+        result = rxnorm.lookup_drug_name("warfarin", full_metadata=True)
+
+    assert calls["n"] > 0
+    assert result["status"] == "found"
+    assert result["rxcui"] == WARFARIN_IN
+    assert result["generic_name"] == "warfarin"
+
+
+def test_scd_display_prefers_ingredient_name():
+    """Clinical-drug concepts should surface the ingredient, not the SCD string."""
+    with patch.object(rxnorm, "get_rxnorm", return_value=None), \
+         patch.object(rxnorm, "get_cached", return_value=None), \
+         patch.object(rxnorm, "set_cached"), \
+         patch.object(rxnorm, "store_rxnorm"), \
+         patch.object(rxnorm, "wait_for_rxnorm_slot"), \
+         patch.object(rxnorm, "_get_drug_classes", return_value=[]), \
+         patch.object(rxnorm.requests, "get", side_effect=_fake_get):
+        result = rxnorm.lookup_drug_name("warfarin 5 mg tablet", full_metadata=True)
+
+    assert result["rxcui"] == WARFARIN_SCD
+    assert result["generic_name"] == "warfarin"
+    assert result["term_type"] == "SCD"

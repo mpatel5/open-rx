@@ -192,6 +192,33 @@ def _med_token(name: str | None) -> str:
     return (name or "").strip().lower().split()[0] if name else ""
 
 
+def _medications_for_frontend(meds: list, dispositions: list) -> list[dict]:
+    """Join RxNorm resolve status with regimen disposition for the med table.
+
+    Resolve status alone ("found") is not the same as active-on-regimen —
+    a Stop disposition must surface so discontinued meds aren't shown as
+    merely "found" while follow-up text says they were stopped.
+    """
+    by_token: dict[str, dict] = {}
+    for item in dispositions or []:
+        token = item.get("medication_token") or _med_token(item.get("medication"))
+        if token:
+            by_token[token] = item
+
+    rows = []
+    for m in meds:
+        token = _med_token(m.get("generic_name")) or _med_token(m.get("raw_name"))
+        disp = by_token.get(token) or {}
+        rows.append({
+            "raw_name": m.get("raw_name"),
+            "generic_name": m.get("generic_name"),
+            "status": m.get("status"),
+            "disposition": disp.get("disposition"),
+            "disposition_display": disp.get("disposition_display"),
+        })
+    return rows
+
+
 @app.post("/api/note")
 def draft_note(request: NoteRequest):
     renderer = NOTE_RENDERERS.get(request.note_type)
@@ -319,14 +346,12 @@ def build_frontend_summary(result: dict) -> dict:
             },
         },
         "medication_count": len(meds),
-        "medications": [
-            {
-                "raw_name": m.get("raw_name"),
-                "generic_name": m.get("generic_name"),
-                "status": m.get("status"),
-            }
-            for m in meds
-        ],
+        "medications": _medications_for_frontend(
+            meds,
+            recommendation_registry.get("medication_dispositions")
+            or clinical_payload.get("medication_dispositions")
+            or [],
+        ),
         "mos": {
             "current": executive.get("optimization_score"),
             "current_display": executive.get("optimization_score_display"),

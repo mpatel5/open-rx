@@ -10,10 +10,18 @@ from backend.services.reports.evidence_provenance import enrich_evidence_for_dis
 _SOURCE_TYPE_LABELS = {
     "label": "Drug Label",
     "guideline": "Clinical Guideline",
+    "monitoring_standard": "Monitoring standard",
     "retrieved": "Literature",
     "monograph": "Drug Monograph",
     "database": "Clinical Database",
 }
+
+# Named public / society sources that may honestly carry a "Clinical Guideline"
+# type label. Bare "guideline" without one of these is too vague for diligence.
+_NAMED_GUIDELINE_MARKERS = (
+    "fda", "cdc", "uspstf", "nih", "dailymed", "openfda",
+    "acc", "aha", "ada", "kdigo", "ags", "beers", "nccn", "who",
+)
 
 _STARS_BY_TIER = {
     "FDA labeling": "★★★★★",
@@ -137,6 +145,21 @@ def _fallback_url(source: str) -> str | None:
     return None
 
 
+def _source_type_label(source: str, source_type: str) -> str:
+    """Prefer concrete provenance labels; avoid bare 'Clinical Guideline'."""
+    if source_type in _SOURCE_TYPE_LABELS and source_type != "guideline":
+        return _SOURCE_TYPE_LABELS[source_type]
+    if source_type == "guideline":
+        lower = (source or "").lower()
+        if any(marker in lower for marker in _NAMED_GUIDELINE_MARKERS):
+            return "Clinical Guideline"
+        # Unnamed / internal monitoring-style rows must not claim guideline status.
+        if "monitoring" in lower:
+            return "Monitoring standard"
+        return "Clinical reference"
+    return source_type.replace("_", " ").title()
+
+
 def build_evidence_object(item: dict) -> dict:
     """Normalize a raw evidence row into a frontend-ready evidence object."""
     enriched = enrich_evidence_for_display([item])[0] if item else {}
@@ -144,7 +167,7 @@ def build_evidence_object(item: dict) -> dict:
     source_type = enriched.get("source_type") or enriched.get("type") or "guideline"
     return {
         "source": source,
-        "type": _SOURCE_TYPE_LABELS.get(source_type, source_type.replace("_", " ").title()),
+        "type": _source_type_label(source, source_type),
         "quality": _quality_stars(enriched),
         "year": _evidence_year(enriched),
         "url": enriched.get("reference_url") or enriched.get("url") or _fallback_url(source),

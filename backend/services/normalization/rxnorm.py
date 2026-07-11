@@ -128,6 +128,39 @@ def _clean_lookup_name(line: str) -> str:
     return re.sub(r"[^a-zA-Z\s\-]", "", name).strip()
 
 
+def _is_usable_rxnorm_result(result: dict | None, *, full_metadata: bool) -> bool:
+    """Reject truncated/poisoned cache entries (e.g. {'status': 'found'} alone).
+
+    A 'found' hit must carry an RxCUI and a usable name. Incomplete rows would
+    otherwise surface as status=found with a blank generic in the UI — exactly
+    the metformin failure mode.
+    """
+    if not isinstance(result, dict):
+        return False
+    status = result.get("status")
+    if status == "not_found":
+        return True
+    if status != "found":
+        return False
+    if not result.get("rxcui"):
+        return False
+    if not (result.get("generic_name") or result.get("raw_name")):
+        return False
+    if full_metadata:
+        # Full lookups must carry ingredient identity for RxCUI-keyed matching.
+        # Legacy rows with empty related{} and no ingredient_rxcuis force a refetch.
+        if result.get("ingredient_rxcuis"):
+            return True
+        related_in = (result.get("related") or {}).get("IN") or []
+        if related_in:
+            return True
+        # Ingredient concepts are themselves the identity.
+        if result.get("term_type") == "IN":
+            return True
+        return False
+    return True
+
+
 def lookup_drug_name(
     name: str,
     log_label: str = "RxNorm",
@@ -142,16 +175,17 @@ def lookup_drug_name(
         return {"raw_name": name, "status": "not_found"}
 
     in_request = get_rxnorm(name, full_metadata=full_metadata)
-    if in_request is not None:
+    if in_request is not None and _is_usable_rxnorm_result(in_request, full_metadata=full_metadata):
         return in_request
 
     cache_key = f"rxnorm:lookup:{'full' if full_metadata else 'lite'}:{name.lower()}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is None and full_metadata:
         cached = get_cached(f"rxnorm:lookup:{name.lower()}", source="rxnorm")
-    if cached is not None:
+    if cached is not None and _is_usable_rxnorm_result(cached, full_metadata=full_metadata):
         store_rxnorm(name, cached, full_metadata=full_metadata)
         return cached
+    # Incomplete cache hit — fall through and refetch rather than trust it.
 
     print(f"  [{log_label}] Looking up: {name}")
     result = _lookup_single_drug(name, full_metadata=full_metadata)
@@ -252,18 +286,36 @@ def _lookup_single_drug(raw_name: str, *, full_metadata: bool = True) -> dict:
         drug_classes = []
         related_drugs = _get_related(rxcui, tty="IN")
 
+    ingredient_rxcuis = _get_ingredient_rxcuis(rxcui)
+    concept_name = properties.get("name")
+    # Prefer the ingredient name for display when RxNorm resolved a clinical
+    # drug / pack (SCD/SCDC/SBD) — clinicians expect "metformin", not the
+    # strength-qualified concept string. Fall back to concept name, then raw.
+    ingredient_names = related_drugs.get("IN") or []
+    tty = properties.get("tty")
+    if tty in {"SCD", "SCDC", "SBD", "BPCK", "GPCK"} and ingredient_names:
+        display_generic = ingredient_names[0]
+    else:
+        display_generic = concept_name or (ingredient_names[0] if ingredient_names else None)
+
+    # Ingredient concepts are their own identity when related.IN is empty.
+    if not ingredient_rxcuis and tty == "IN" and rxcui:
+        ingredient_rxcuis = [rxcui]
+    if tty == "IN" and not ingredient_names and display_generic:
+        related_drugs = {**related_drugs, "IN": [display_generic]}
+
     return {
         "raw_name": raw_name,
         "rxcui": rxcui,
         "status": "found",
-        "generic_name": properties.get("name"),
+        "generic_name": display_generic,
         "synonym": properties.get("synonym"),
-        "term_type": properties.get("tty"),       # e.g. "IN" = ingredient, "BN" = brand name
+        "term_type": tty,       # e.g. "IN" = ingredient, "BN" = brand name
         "related_concepts": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
         "related": related_drugs,                 # brand names, ingredients, clinical forms
         # Canonical ingredient identity (TTY=IN RxCUIs) — what constraint
         # stores should key on instead of normalized name strings.
-        "ingredient_rxcuis": _get_ingredient_rxcuis(rxcui),
+        "ingredient_rxcuis": ingredient_rxcuis,
     }
 
 

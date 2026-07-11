@@ -12,7 +12,8 @@ function MedicationTable({ medications }) {
           <tr>
             <th>Raw Name</th>
             <th>Generic Name</th>
-            <th>Status</th>
+            <th>Match</th>
+            <th>Plan</th>
           </tr>
         </thead>
 
@@ -22,6 +23,7 @@ function MedicationTable({ medications }) {
               <td>{med.raw_name || "-"}</td>
               <td>{med.generic_name || "-"}</td>
               <td>{med.status || "-"}</td>
+              <td>{med.disposition_display || med.disposition || "—"}</td>
             </tr>
           ))}
         </tbody>

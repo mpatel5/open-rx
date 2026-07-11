@@ -405,7 +405,7 @@ def _build_monitoring_recommendation(
         "confidence": {"percent": 85, "label": "High"},
         "evidence": build_evidence_objects([{
             "source": "Clinical monitoring standard",
-            "source_type": "guideline",
+            "source_type": "monitoring_standard",
         }]),
         "depends_on": [parent_id],
         "enables": [],

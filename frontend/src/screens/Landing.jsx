@@ -18,7 +18,7 @@ function Landing({ onChooseRole }) {
         OpenRx
       </h1>
       <p className="landing-tagline">
-        The complete patient picture, powered by clinical intelligence.
+        The complete patient picture — medications, labs, and safety signals in one review.
       </p>
 
       <div className="role-grid">
