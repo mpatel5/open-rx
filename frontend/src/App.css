@@ -912,7 +912,47 @@ tbody tr:hover {
 
 .note-med-select p { margin: 0; }
 
-.note-buttons { display: flex; gap: 10px; }
+.note-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.clinical-note {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.clinical-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.clinical-note-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.note-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.note-status-badge--deterministic {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.note-status-badge--polished {
+  background: #e8f0fe;
+  color: #1e3a8a;
+}
 
 .note-editor {
   width: 100%;

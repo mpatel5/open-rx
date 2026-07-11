@@ -23,11 +23,18 @@ function NoteBuilder({ report, onBack }) {
 
   const [noteType, setNoteType] = useState("pharmacist-soap");
   const [selected, setSelected] = useState(() => new Set(medsWithFindings));
-  const [note, setNote] = useState("");
+  const [deterministicDraft, setDeterministicDraft] = useState("");
+  const [polishedDraft, setPolishedDraft] = useState("");
+  const [view, setView] = useState("deterministic"); // deterministic | polished
   const [loading, setLoading] = useState(false);
   const [polishing, setPolishing] = useState(false);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  const hasNote = Boolean(deterministicDraft);
+  const hasPolished = Boolean(polishedDraft);
+  const displayNote = view === "polished" && hasPolished ? polishedDraft : deterministicDraft;
+  const statusLabel = view === "polished" && hasPolished ? "AI-Polished" : "Deterministic Draft";
 
   function toggleMed(med) {
     setSelected((prev) => {
@@ -38,43 +45,75 @@ function NoteBuilder({ report, onBack }) {
     });
   }
 
-  async function generate({ polish = false } = {}) {
+  async function generateClinicalNote() {
     setError(null);
-    if (polish) setPolishing(true);
-    else setLoading(true);
+    setLoading(true);
     try {
       const allSelected = selected.size === medsWithFindings.length;
       const response = await draftNote({
         result: report.result,
         noteType,
         selectedMedications: allSelected ? null : [...selected],
-        polish,
+        polish: false,
       });
-      setNote(response.draft);
-      if (polish && !response.polished) {
-        setError("AI polish unavailable — showing the deterministic draft.");
-      }
+      setDeterministicDraft(response.draft);
+      setPolishedDraft("");
+      setView("deterministic");
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function polishWithAi() {
+    if (!deterministicDraft || !report.llm_available) return;
+    setError(null);
+    setPolishing(true);
+    try {
+      const response = await draftNote({
+        result: report.result,
+        noteType,
+        polish: true,
+        draft: deterministicDraft,
+      });
+      if (!response.polished) {
+        setError("AI polish unavailable — deterministic draft unchanged.");
+        return;
+      }
+      setPolishedDraft(response.draft);
+      setView("polished");
+    } catch (err) {
+      setError(err.message);
+    } finally {
       setPolishing(false);
     }
   }
 
+  function onEdit(value) {
+    if (view === "polished" && hasPolished) {
+      setPolishedDraft(value);
+    } else {
+      setDeterministicDraft(value);
+      // Editing the source draft invalidates a prior polish.
+      if (hasPolished) setPolishedDraft("");
+    }
+  }
+
   function download() {
-    const blob = new Blob([note], { type: "text/plain" });
+    const blob = new Blob([displayNote], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `openrx-${noteType}-${new Date().toISOString().slice(0, 10)}.txt`;
+    const suffix = view === "polished" && hasPolished ? "ai-polished" : "deterministic";
+    link.download = `openrx-${noteType}-${suffix}-${new Date().toISOString().slice(0, 10)}.txt`;
     link.click();
     URL.revokeObjectURL(url);
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(note);
+      await navigator.clipboard.writeText(displayNote);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -87,8 +126,8 @@ function NoteBuilder({ report, onBack }) {
       <button className="link-button" onClick={onBack}>← Back to findings</button>
       <h2>Assessment &amp; note builder</h2>
       <p className="muted">
-        The draft is assembled from the deterministic review — every statement is
-        traceable to a finding. AI polish only rewords; it never adds content.
+        The clinical note is generated from this review&apos;s findings. AI polish is
+        optional and only improves readability — it does not add clinical content.
       </p>
 
       {error && <div className="error-banner">{error}</div>}
@@ -123,36 +162,82 @@ function NoteBuilder({ report, onBack }) {
         )}
 
         <div className="note-buttons">
-          <button className="primary-button" onClick={() => generate()} disabled={loading || polishing}>
-            {loading ? "Drafting…" : note ? "Regenerate draft" : "Generate draft"}
-          </button>
           <button
-            className="secondary-button"
-            onClick={() => generate({ polish: true })}
-            disabled={loading || polishing || !report.llm_available}
-            title={report.llm_available ? "" : "LLM not configured"}
+            className="primary-button"
+            onClick={generateClinicalNote}
+            disabled={loading || polishing}
           >
-            {polishing ? "Polishing…" : "Draft + AI polish"}
+            {loading
+              ? "Generating…"
+              : hasNote
+                ? "Regenerate Clinical Note"
+                : "Generate Clinical Note"}
           </button>
         </div>
       </div>
 
-      {note && (
-        <>
+      {hasNote && (
+        <div className="clinical-note">
+          <div className="clinical-note-header">
+            <h3>Clinical Note</h3>
+            <span
+              className={`note-status-badge ${
+                view === "polished" && hasPolished
+                  ? "note-status-badge--polished"
+                  : "note-status-badge--deterministic"
+              }`}
+            >
+              {statusLabel}
+            </span>
+          </div>
+
           <textarea
             className="note-editor"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
+            value={displayNote}
+            onChange={(e) => onEdit(e.target.value)}
             rows={24}
             spellCheck={false}
           />
+
           <div className="note-buttons">
+            {view === "deterministic" && (
+              <button
+                className="secondary-button"
+                onClick={polishWithAi}
+                disabled={polishing || loading || !report.llm_available}
+                title={
+                  report.llm_available
+                    ? "Improve readability only — no new clinical content"
+                    : "AI polish is not configured"
+                }
+              >
+                {polishing ? "Polishing…" : "Polish with AI"}
+              </button>
+            )}
+            {hasPolished && view === "polished" && (
+              <button
+                className="secondary-button"
+                onClick={() => setView("deterministic")}
+                disabled={polishing || loading}
+              >
+                View Deterministic Version
+              </button>
+            )}
+            {hasPolished && view === "deterministic" && (
+              <button
+                className="secondary-button"
+                onClick={() => setView("polished")}
+                disabled={polishing || loading}
+              >
+                View AI-Polished Version
+              </button>
+            )}
             <button className="primary-button" onClick={download}>Download .txt</button>
             <button className="secondary-button" onClick={copy}>
               {copied ? "Copied ✓" : "Copy to clipboard"}
             </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

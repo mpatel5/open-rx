@@ -186,6 +186,8 @@ class NoteRequest(BaseModel):
     note_type: str = "pharmacist-soap"
     selected_medications: list[str] | None = None
     polish: bool = False
+    # When set with polish=True, rephrase this text instead of rebuilding the note.
+    draft: str | None = None
 
 
 def _med_token(name: str | None) -> str:
@@ -221,6 +223,16 @@ def _medications_for_frontend(meds: list, dispositions: list) -> list[dict]:
 
 @app.post("/api/note")
 def draft_note(request: NoteRequest):
+    # Improve-wording path: rephrase an existing note without rebuilding it.
+    if request.polish and (request.draft or "").strip():
+        polished = polish_note(request.draft)
+        return {
+            "note_type": request.note_type,
+            "draft": polished or request.draft,
+            "polished": bool(polished),
+            "llm_available": llm_available(),
+        }
+
     renderer = NOTE_RENDERERS.get(request.note_type)
     if renderer is None:
         raise HTTPException(
@@ -245,11 +257,10 @@ def draft_note(request: NoteRequest):
         ]
 
     draft = renderer(context)
-    polished = polish_note(draft) if request.polish else None
     return {
         "note_type": request.note_type,
-        "draft": polished or draft,
-        "polished": bool(polished),
+        "draft": draft,
+        "polished": False,
         "llm_available": llm_available(),
     }
 

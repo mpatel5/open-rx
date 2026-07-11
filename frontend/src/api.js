@@ -51,12 +51,13 @@ export function analyzeDemo(caseId) {
   return request(`/api/analyze/demo/${caseId}`, { method: "POST" });
 }
 
-export function draftNote({ result, noteType, selectedMedications, polish }) {
+export function draftNote({ result, noteType, selectedMedications, polish, draft }) {
   return postJson("/api/note", {
     result,
     note_type: noteType,
     selected_medications: selectedMedications,
     polish: Boolean(polish),
+    draft: draft || null,
   });
 }
 
