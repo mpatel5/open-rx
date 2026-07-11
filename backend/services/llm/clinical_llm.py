@@ -42,7 +42,9 @@ def _chat(system: str, user: str, *, max_tokens: int = 700) -> str | None:
             max_tokens=max_tokens,
         )
         return (response.choices[0].message.content or "").strip() or None
-    except Exception:
+    except Exception as exc:
+        # Surface the failure in server logs; callers still degrade gracefully.
+        print(f"  [llm] Groq request failed: {type(exc).__name__}: {exc}")
         return None
 
 
