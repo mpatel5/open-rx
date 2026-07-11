@@ -43,3 +43,7 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Local reference material (not for GitHub)
+ISMP/
+Licenses/
