@@ -70,8 +70,9 @@ def test_pregnancy_status_tristate():
 
 def test_breastfeeding_status_tristate():
     assert breastfeeding_status({"sex": "female", "breastfeeding": True}) == "breastfeeding"
-    assert breastfeeding_status({"sex": "female", "breastfeeding": None}) == "unknown"
+    assert breastfeeding_status({"sex": "female", "age": 32, "breastfeeding": None}) == "unknown"
     assert breastfeeding_status({"sex": "male", "breastfeeding": None}) == "not_applicable"
+    assert breastfeeding_status({"sex": "female", "age": 68, "breastfeeding": None}) == "not_applicable"
 
 
 def test_has_renal_function():
@@ -122,9 +123,9 @@ def test_completeness_flags_missing_and_blocked_analyses():
     assert domains["Labs"] == 0
     labels = {m["label"] for m in report["missing"]}
     assert {"INR", "Potassium", "Creatinine or eGFR"} <= labels
-    # Age 68 → pregnancy not applicable, so it is NOT demanded; breastfeeding is.
+    # Age 68 → pregnancy and lactation not applicable, so neither is demanded.
     assert "Pregnancy status" not in labels
-    assert "Breastfeeding status" in labels
+    assert "Breastfeeding status" not in labels
     assert "Renal dosing" in report["blocked_analyses"]
     assert "Anticoagulation monitoring" in report["blocked_analyses"]
 

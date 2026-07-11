@@ -31,7 +31,7 @@ def has_renal_function(patient: dict | None) -> bool:
 
 
 def pregnancy_applicable(patient: dict | None) -> bool:
-    """Pregnancy is only a relevant question for non-male patients of plausible age."""
+    """Pregnancy/lactation questions apply only for non-male patients of plausible age."""
     patient = patient or {}
     if _sex(patient) == "male":
         return False
@@ -62,6 +62,8 @@ def breastfeeding_status(patient: dict | None) -> str:
         return "breastfeeding"
     if flag is False:
         return "not_breastfeeding"
-    if _sex(patient) == "male":
+    # Same demographic gate as pregnancy: do not treat unknown lactation status
+    # as a data gap for male patients or postmenopausal age.
+    if not pregnancy_applicable(patient):
         return "not_applicable"
     return "unknown"

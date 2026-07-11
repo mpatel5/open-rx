@@ -3,6 +3,7 @@ PATIENT MEDICATION LIST
 Patient: Mary Smith
 DOB: 03/12/1948
 Age: 78
+Sex: female
 
 Medical History
 - Atrial fibrillation

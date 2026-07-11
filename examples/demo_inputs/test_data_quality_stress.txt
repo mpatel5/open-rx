@@ -1,10 +1,8 @@
 PATIENT MEDICATION LIST
 
 Patient: Angela Torres
-Age: 44
+Age: 68
 Sex: female
-Pregnant: unknown
-Breastfeeding: unknown
 
 Medical History
 - Type 2 diabetes mellitus

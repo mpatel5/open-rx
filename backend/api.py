@@ -52,7 +52,7 @@ DEMO_CASES = {
     },
     "data_quality": {
         "id": "data_quality",
-        "label": "Angela Torres, 44",
+        "label": "Angela Torres, 68",
         "description": "Data-quality stress: conflicting eGFR, duplicate metformin, missing labs.",
         "file": _REPO_ROOT / "examples" / "demo_inputs" / "test_data_quality_stress.txt",
     },

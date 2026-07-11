@@ -40,7 +40,9 @@ function Intake({ role, onAnalyzed, onBack }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const showReproductive = sex !== "male";
+  const ageNum = age ? parseFloat(age) : null;
+  const showReproductive =
+    sex !== "male" && (ageNum == null || Number.isNaN(ageNum) || ageNum < 55);
 
   function triState(value) {
     if (value === "yes") return true;
