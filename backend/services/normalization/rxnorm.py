@@ -261,6 +261,9 @@ def _lookup_single_drug(raw_name: str, *, full_metadata: bool = True) -> dict:
         "term_type": properties.get("tty"),       # e.g. "IN" = ingredient, "BN" = brand name
         "related_concepts": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
         "related": related_drugs,                 # brand names, ingredients, clinical forms
+        # Canonical ingredient identity (TTY=IN RxCUIs) — what constraint
+        # stores should key on instead of normalized name strings.
+        "ingredient_rxcuis": _get_ingredient_rxcuis(rxcui),
     }
 
 
@@ -582,16 +585,24 @@ def resolve_to_ingredient(name: str) -> str | None:
 
 
 def _get_ingredient_rxcui(rxcui: str) -> str | None:
-    """Return the ingredient (TTY=IN) RxCUI related to any RxNorm concept.
+    """Return the first ingredient (TTY=IN) RxCUI related to a concept."""
+    rxcuis = _get_ingredient_rxcuis(rxcui)
+    return rxcuis[0] if rxcuis else None
 
-    Unlike _get_related, this keeps the RxCUI instead of just concept names.
-    Successful responses (including 'no IN relation') are cached; network
-    failures are not, so they can be retried.
+
+def _get_ingredient_rxcuis(rxcui: str) -> list[str]:
+    """Return ALL ingredient (TTY=IN) RxCUIs related to any RxNorm concept.
+
+    Combination products (e.g. lisinopril/HCTZ) relate to multiple
+    ingredients; single-ingredient drugs return one. Unlike _get_related,
+    this keeps the RxCUIs instead of just concept names. Successful
+    responses (including 'no IN relation') are cached; network failures
+    are not, so they can be retried.
     """
-    cache_key = f"rxnorm:ingredient_rxcui:{rxcui}"
+    cache_key = f"rxnorm:ingredient_rxcuis:{rxcui}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
-        return cached.get("rxcui")
+        return list(cached.get("rxcuis") or [])
 
     url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
     try:
@@ -599,22 +610,20 @@ def _get_ingredient_rxcui(rxcui: str) -> str | None:
         response.raise_for_status()
         data = response.json()
     except requests.RequestException:
-        return None
+        return []
 
-    ingredient: str | None = None
+    ingredients: list[str] = []
     for group in data.get("relatedGroup", {}).get("conceptGroup", []) or []:
         if group.get("tty") != "IN":
             continue
         for concept in group.get("conceptProperties", []) or []:
-            if concept.get("rxcui"):
-                ingredient = str(concept["rxcui"])
-                break
-        if ingredient:
-            break
+            value = concept.get("rxcui")
+            if value and str(value) not in ingredients:
+                ingredients.append(str(value))
 
-    set_cached(cache_key, "rxnorm", {"rxcui": ingredient})
+    set_cached(cache_key, "rxnorm", {"rxcuis": ingredients})
     wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
-    return ingredient
+    return ingredients
 
 
 def get_ingredients_for_rxcui(rxcui: str) -> set[str]:

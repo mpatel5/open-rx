@@ -772,6 +772,7 @@ def check_interactions(medications: list[dict]) -> dict:
                 alias = ingredient.replace("-", " ").title()
 
             drug_classes = med.get("related_concepts") or med.get("drug_classes") or []
+            ingredient_rxcuis = [str(x) for x in med.get("ingredient_rxcuis") or [] if x]
             if ingredient not in ingredient_map:
                 ingredient_map[ingredient] = {
                     "raw_name": alias,
@@ -779,6 +780,7 @@ def check_interactions(medications: list[dict]) -> dict:
                     "ingredients": {ingredient},
                     "aliases": [alias],
                     "drug_classes": list(drug_classes),
+                    "ingredient_rxcuis": ingredient_rxcuis,
                 }
             else:
                 if alias and alias not in ingredient_map[ingredient]["aliases"]:
@@ -786,6 +788,9 @@ def check_interactions(medications: list[dict]) -> dict:
                 for item in drug_classes:
                     if item not in ingredient_map[ingredient]["drug_classes"]:
                         ingredient_map[ingredient]["drug_classes"].append(item)
+                for item in ingredient_rxcuis:
+                    if item not in ingredient_map[ingredient]["ingredient_rxcuis"]:
+                        ingredient_map[ingredient]["ingredient_rxcuis"].append(item)
 
     med_infos = list(ingredient_map.values())
 

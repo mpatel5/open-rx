@@ -31,6 +31,16 @@ def _classes_text(med_info: dict) -> str:
 
 
 def _side_matches(side: dict, ingredient: str, med_info: dict) -> bool:
+    # RxCUI-first: when both the catalog side and the medication carry
+    # ingredient-level RxCUIs (TTY=IN), an intersection is a definitive match —
+    # immune to brand names, salt forms, and spelling variants. Absence of
+    # RxCUI data on either side falls through to name/class matching, so
+    # partially-enriched catalogs never lose matches during the transition.
+    side_rxcuis = set(side.get("ingredient_rxcuis") or [])
+    med_rxcuis = {str(item) for item in med_info.get("ingredient_rxcuis") or [] if item}
+    if side_rxcuis and med_rxcuis and (side_rxcuis & med_rxcuis):
+        return True
+
     ingredient_l = ingredient.lower()
     rxclass_matches = False
     for keyword in side.get("rxclass_keywords") or []:
@@ -61,6 +71,7 @@ def _entry_has_matchable_partner(entry: dict) -> bool:
         or entry.get("rxclass_b_keywords")
         or entry.get("partner_ingredient_keywords")
         or entry.get("partner_rxclass_keywords")
+        or entry.get("ingredient_b_rxcuis")
     )
 
 
@@ -68,10 +79,12 @@ def _normalize_entry_sides(entry: dict) -> tuple[dict, dict]:
     side_a = {
         "ingredient_keywords": entry.get("ingredient_a_keywords") or entry.get("class_ingredient_keywords"),
         "rxclass_keywords": entry.get("rxclass_a_keywords") or entry.get("class_rxclass_keywords"),
+        "ingredient_rxcuis": entry.get("ingredient_a_rxcuis"),
     }
     side_b = {
         "ingredient_keywords": entry.get("ingredient_b_keywords") or entry.get("partner_ingredient_keywords"),
         "rxclass_keywords": entry.get("rxclass_b_keywords") or entry.get("partner_rxclass_keywords"),
+        "ingredient_rxcuis": entry.get("ingredient_b_rxcuis"),
     }
     return side_a, side_b
 

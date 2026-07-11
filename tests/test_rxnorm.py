@@ -155,6 +155,29 @@ def test_definitive_no_match_is_cached():
     assert calls["n"] == first  # second lookup served entirely from cache
 
 
+def test_combination_product_returns_all_ingredient_rxcuis():
+    """lisinopril/HCTZ-style combos must expose every ingredient RxCUI."""
+    combo_related = {
+        "relatedGroup": {
+            "conceptGroup": [
+                {"tty": "IN", "conceptProperties": [
+                    {"rxcui": "29046", "name": "lisinopril", "tty": "IN"},
+                    {"rxcui": "5487", "name": "hydrochlorothiazide", "tty": "IN"},
+                ]},
+            ],
+        },
+    }
+
+    def _get(url, params=None, timeout=None):
+        assert "/related.json" in url
+        return _FakeResponse(combo_related)
+
+    with patch.object(rxnorm.requests, "get", side_effect=_get):
+        assert rxnorm._get_ingredient_rxcuis("308135") == ["29046", "5487"]
+        # first-ingredient convenience wrapper
+        assert rxnorm._get_ingredient_rxcui("308135") == "29046"
+
+
 def test_concept_with_no_ingredient_relation_returns_none():
     """A resolvable concept with no IN relation cannot key the store."""
     name_to_rxcuis = dict(_NAME_TO_RXCUIS)

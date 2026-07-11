@@ -56,7 +56,13 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "1191"
+      ]
     },
     {
       "pair_id": "warfarin_nsaid_bleeding",
@@ -98,7 +104,19 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "5640",
+        "7258",
+        "35827",
+        "5781",
+        "3355",
+        "41493",
+        "140587"
+      ]
     },
     {
       "pair_id": "warfarin_omeprazole_inr",
@@ -134,7 +152,18 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "7646",
+        "283742",
+        "17128",
+        "40790",
+        "114979",
+        "816346"
+      ]
     },
     {
       "pair_id": "warfarin_allopurinol_inr",
@@ -165,7 +194,13 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "519"
+      ]
     },
     {
       "pair_id": "warfarin_fluconazole_inr",
@@ -195,7 +230,15 @@
         "validated_at": "2026-06-29"
       },
       "priority": 2,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "4450",
+        "6932",
+        "121243"
+      ]
     },
     {
       "pair_id": "warfarin_tmp_smx_bleeding",
@@ -224,7 +267,14 @@
         "validated_at": "2026-06-29"
       },
       "priority": 1,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "11289"
+      ],
+      "ingredient_b_rxcuis": [
+        "10829",
+        "10180"
+      ]
     },
     {
       "pair_id": "ace_inhibitor_spironolactone_hyperkalemia",
@@ -271,7 +321,25 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "29046",
+        "3827",
+        "35296",
+        "18867",
+        "1998",
+        "50166",
+        "35208",
+        "38454",
+        "54552",
+        "30131"
+      ],
+      "ingredient_b_rxcuis": [
+        "9997",
+        "298869",
+        "644",
+        "10763"
+      ]
     },
     {
       "pair_id": "ace_inhibitor_nsaid_renal",
@@ -327,7 +395,29 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "29046",
+        "3827",
+        "35296",
+        "18867",
+        "1998",
+        "52175",
+        "69749",
+        "83818",
+        "214354",
+        "321064",
+        "73494"
+      ],
+      "ingredient_b_rxcuis": [
+        "5640",
+        "7258",
+        "35827",
+        "5781",
+        "3355",
+        "41493",
+        "140587"
+      ]
     },
     {
       "pair_id": "aspirin_nsaid_bleeding",
@@ -367,7 +457,17 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "1191"
+      ],
+      "ingredient_b_rxcuis": [
+        "5640",
+        "7258",
+        "35827",
+        "5781",
+        "3355"
+      ]
     },
     {
       "pair_id": "simvastatin_amlodipine_myopathy",
@@ -398,7 +498,13 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "36567"
+      ],
+      "ingredient_b_rxcuis": [
+        "17767"
+      ]
     },
     {
       "pair_id": "simvastatin_cyp3a4_inhibitor_myopathy",
@@ -441,7 +547,23 @@
         "validated_at": "2026-06-29"
       },
       "priority": 1,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "36567",
+        "6472"
+      ],
+      "ingredient_b_rxcuis": [
+        "21212",
+        "4053",
+        "28031",
+        "6135",
+        "282446",
+        "121243",
+        "31565",
+        "134527",
+        "85762",
+        "274786"
+      ]
     },
     {
       "pair_id": "atorvastatin_warfarin_inr",
@@ -474,7 +596,15 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "83367",
+        "41127",
+        "301542"
+      ],
+      "ingredient_b_rxcuis": [
+        "11289"
+      ]
     },
     {
       "pair_id": "lithium_ace_inhibitor_toxicity",
@@ -513,7 +643,20 @@
         "validated_at": "2026-06-29"
       },
       "priority": 2,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "6448"
+      ],
+      "ingredient_b_rxcuis": [
+        "29046",
+        "3827",
+        "35296",
+        "18867",
+        "1998",
+        "52175",
+        "69749",
+        "83818"
+      ]
     },
     {
       "pair_id": "methotrexate_trimethoprim_toxicity",
@@ -542,7 +685,14 @@
         "validated_at": "2026-06-29"
       },
       "priority": 1,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "6851"
+      ],
+      "ingredient_b_rxcuis": [
+        "10829",
+        "10180"
+      ]
     },
     {
       "pair_id": "ssri_maoi_serotonin_syndrome",
@@ -590,7 +740,25 @@
         "validated_at": "2026-06-29"
       },
       "priority": 1,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "4493",
+        "36437",
+        "32937",
+        "2556",
+        "321988",
+        "42355",
+        "1086769",
+        "1455099"
+      ],
+      "ingredient_b_rxcuis": [
+        "8123",
+        "10734",
+        "6011",
+        "9639",
+        "190376",
+        "6878"
+      ]
     },
     {
       "pair_id": "clopidogrel_omeprazole_antiplatelet",
@@ -619,7 +787,14 @@
         "validated_at": "2026-06-29"
       },
       "priority": 2,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "32968"
+      ],
+      "ingredient_b_rxcuis": [
+        "7646",
+        "283742"
+      ]
     },
     {
       "pair_id": "ace_inhibitor_arb_dual_blockade",
@@ -663,7 +838,22 @@
         "validated_at": "2026-06-29"
       },
       "priority": 2,
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "29046",
+        "3827",
+        "35296",
+        "18867",
+        "1998"
+      ],
+      "ingredient_b_rxcuis": [
+        "52175",
+        "69749",
+        "83818",
+        "214354",
+        "321064",
+        "73494"
+      ]
     },
     {
       "pair_id": "potassium_sparing_nsaid_hyperkalemia",
@@ -705,7 +895,20 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "9997",
+        "298869",
+        "644",
+        "10763"
+      ],
+      "ingredient_b_rxcuis": [
+        "5640",
+        "7258",
+        "35827",
+        "5781",
+        "3355"
+      ]
     },
     {
       "pair_id": "metformin_iodinated_contrast_lactic_acidosis",
@@ -732,7 +935,10 @@
       },
       "priority": 3,
       "notes": "Procedure-based trigger; wire separately when contrast procedures are modeled.",
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "6809"
+      ]
     },
     {
       "pair_id": "opioid_benzodiazepine_respiratory_depression",
@@ -783,7 +989,26 @@
       "demo_cases": [
         "OpenRx_StressTest_RobertChen"
       ],
-      "last_reviewed": "2026-06-29"
+      "last_reviewed": "2026-06-29",
+      "ingredient_a_rxcuis": [
+        "7052",
+        "7804",
+        "5489",
+        "4337",
+        "10689",
+        "2670",
+        "6813",
+        "1819"
+      ],
+      "ingredient_b_rxcuis": [
+        "596",
+        "6470",
+        "3322",
+        "2598",
+        "39993",
+        "74667",
+        "461016"
+      ]
     }
   ]
 }

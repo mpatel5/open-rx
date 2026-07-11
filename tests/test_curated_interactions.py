@@ -1,6 +1,7 @@
 """Tests for pharmacist-curated drug interaction catalog."""
 
 from backend.services.safety.curated_interactions import (
+    _pair_matches_entry,
     apply_curated_overlay,
     find_curated_pair,
     merge_severity,
@@ -50,6 +51,52 @@ def test_curated_overlay_replaces_management():
 def test_merge_severity_prefers_higher():
     assert merge_severity("moderate", "high") == "high"
     assert merge_severity("high", "moderate") == "high"
+
+
+# ── RxCUI-first matching (ingredient identity, not name strings) ─────────────
+
+_RXCUI_ENTRY = {
+    "pair_id": "test_rxcui_pair",
+    "ingredient_a_keywords": ["warfarin"],
+    "ingredient_b_keywords": ["aspirin"],
+    "ingredient_a_rxcuis": ["11289"],
+    "ingredient_b_rxcuis": ["1191"],
+    "severity": "high",
+}
+
+
+def test_rxcui_intersection_matches_despite_unrecognized_names():
+    """A misspelled/brand name still matches when ingredient RxCUIs agree."""
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
+    assert _pair_matches_entry("coumadin brand", "asa product", med_a, med_b, _RXCUI_ENTRY)
+
+
+def test_rxcui_matching_is_order_agnostic():
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
+    assert _pair_matches_entry("asa product", "coumadin brand", med_a, med_b, _RXCUI_ENTRY)
+
+
+def test_name_fallback_still_matches_unenriched_entries():
+    """Entries without RxCUIs keep matching by ingredient keywords."""
+    entry = {k: v for k, v in _RXCUI_ENTRY.items() if not k.endswith("_rxcuis")}
+    med_a = {"drug_classes": []}
+    med_b = {"drug_classes": []}
+    assert _pair_matches_entry("warfarin", "aspirin", med_a, med_b, entry)
+
+
+def test_rxcui_mismatch_falls_back_to_names_not_hard_fail():
+    """Different RxCUIs on both sides still allow a keyword match (transition safety)."""
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["999001"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["999002"]}
+    assert _pair_matches_entry("warfarin", "aspirin", med_a, med_b, _RXCUI_ENTRY)
+
+
+def test_no_match_when_neither_rxcuis_nor_names_align():
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["999001"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["999002"]}
+    assert not _pair_matches_entry("metformin", "lisinopril", med_a, med_b, _RXCUI_ENTRY)
 
 
 def test_robert_chen_curated_pairs_surface():
