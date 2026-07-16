@@ -15,6 +15,60 @@ _RXCLASS_KEYWORD_SYNONYMS: dict[str, list[str]] = {
         "vitamin k antagonist",
         "vitamin k epoxide reductase",
     ],
+    "ace inhibitor": [
+        "ace inhibitor",
+        "angiotensin converting enzyme",
+        "angiotensin-converting enzyme",
+    ],
+    "angiotensin converting enzyme": [
+        "angiotensin converting enzyme",
+        "angiotensin-converting enzyme",
+        "ace inhibitor",
+    ],
+    "angiotensin converting enzyme inhibitor": [
+        "angiotensin converting enzyme",
+        "angiotensin-converting enzyme",
+        "ace inhibitor",
+    ],
+    "angiotensin receptor antagonist": [
+        "angiotensin receptor",
+        "angiotensin ii receptor",
+        "arb",
+    ],
+    "angiotensin ii receptor": [
+        "angiotensin ii receptor",
+        "angiotensin receptor",
+    ],
+    "aldosterone antagonist": [
+        "aldosterone antagonist",
+        "mineralocorticoid receptor",
+    ],
+    "mineralocorticoid": [
+        "mineralocorticoid",
+        "aldosterone antagonist",
+    ],
+    "long-acting muscarinic": [
+        "long-acting muscarinic",
+        "long acting muscarinic",
+        "antimuscarinic",
+    ],
+    "long acting muscarinic": [
+        "long-acting muscarinic",
+        "long acting muscarinic",
+        "antimuscarinic",
+    ],
+    "long-acting beta adrenergic": [
+        "long-acting beta",
+        "long acting beta",
+        "beta 2 agonist",
+        "beta2 agonist",
+    ],
+    "long acting beta": [
+        "long-acting beta",
+        "long acting beta",
+        "beta 2 agonist",
+        "beta2 agonist",
+    ],
 }
 
 _ORAL_ANTICOAGULANT_INGREDIENTS = frozenset({
@@ -32,19 +86,107 @@ _ORAL_ANTICOAGULANT_CLASS_KEYWORDS = frozenset({
     "anticoagulant",
 })
 
+# Ingredient fallbacks when RxClass labels are missing or hyphenated differently.
+_CLASS_KEYWORD_INGREDIENTS: dict[str, frozenset[str]] = {
+    "ace inhibitor": frozenset({
+        "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
+        "fosinopril", "quinapril", "trandolapril", "perindopril", "moexipril",
+    }),
+    "angiotensin converting enzyme": frozenset({
+        "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
+        "fosinopril", "quinapril", "trandolapril", "perindopril", "moexipril",
+    }),
+    "angiotensin receptor antagonist": frozenset({
+        "losartan", "valsartan", "olmesartan", "irbesartan", "candesartan",
+        "telmisartan", "azilsartan",
+    }),
+    "angiotensin ii receptor": frozenset({
+        "losartan", "valsartan", "olmesartan", "irbesartan", "candesartan",
+        "telmisartan", "azilsartan",
+    }),
+    "aldosterone antagonist": frozenset({
+        "spironolactone", "eplerenone", "finerenone",
+    }),
+    "potassium-sparing diuretic": frozenset({
+        "spironolactone", "eplerenone", "amiloride", "triamterene", "finerenone",
+    }),
+    "mineralocorticoid": frozenset({
+        "spironolactone", "eplerenone", "finerenone",
+    }),
+    "long-acting muscarinic": frozenset({
+        "tiotropium", "umeclidinium", "glycopyrrolate", "aclidinium", "revefenacin",
+    }),
+    "long acting muscarinic": frozenset({
+        "tiotropium", "umeclidinium", "glycopyrrolate", "aclidinium", "revefenacin",
+    }),
+    "antimuscarinic": frozenset({
+        "tiotropium", "umeclidinium", "glycopyrrolate", "aclidinium", "revefenacin",
+    }),
+    "long-acting beta adrenergic": frozenset({
+        "salmeterol", "formoterol", "vilanterol", "indacaterol", "olodaterol",
+    }),
+    "long acting beta": frozenset({
+        "salmeterol", "formoterol", "vilanterol", "indacaterol", "olodaterol",
+    }),
+    "antiplatelet": frozenset({
+        "aspirin", "clopidogrel", "prasugrel", "ticagrelor", "dipyridamole",
+    }),
+    "platelet aggregation inhibitor": frozenset({
+        "aspirin", "clopidogrel", "prasugrel", "ticagrelor", "dipyridamole",
+    }),
+    "nonsteroidal anti-inflammatory": frozenset({
+        "ibuprofen", "naproxen", "diclofenac", "meloxicam", "celecoxib",
+        "indomethacin", "ketorolac",
+    }),
+}
+
+
+def _fold_match_text(value: str | None) -> str:
+    """Lowercase and collapse hyphens so ACE RxNorm labels match rule keywords."""
+    return _normalize(value).replace("-", " ")
+
 
 def _expand_rxclass_needles(keyword: str) -> list[str]:
     normalized = _normalize(keyword)
     if not normalized:
         return []
-    synonyms = _RXCLASS_KEYWORD_SYNONYMS.get(normalized)
+    synonyms = _RXCLASS_KEYWORD_SYNONYMS.get(normalized) or _RXCLASS_KEYWORD_SYNONYMS.get(
+        _fold_match_text(normalized)
+    )
     if synonyms:
-        return [_normalize(item) for item in synonyms if item]
-    return [normalized]
+        return [_fold_match_text(item) for item in synonyms if item]
+    return [_fold_match_text(normalized)]
 
 
 def _keywords_imply_oral_anticoagulant(keywords: list[str]) -> bool:
-    return any(_normalize(keyword) in _ORAL_ANTICOAGULANT_CLASS_KEYWORDS for keyword in keywords)
+    folded_keywords = {_fold_match_text(item) for item in _ORAL_ANTICOAGULANT_CLASS_KEYWORDS}
+    return any(_fold_match_text(keyword) in folded_keywords for keyword in keywords)
+
+
+def _ingredient_fallback_hits(keywords: list[str]) -> set[str]:
+    hits: set[str] = set()
+    for keyword in keywords:
+        folded = _fold_match_text(keyword)
+        for key, ingredients in _CLASS_KEYWORD_INGREDIENTS.items():
+            key_folded = _fold_match_text(key)
+            if folded == key_folded or folded in key_folded or key_folded in folded:
+                hits.update(ingredients)
+    return hits
+
+
+def _med_matches_class_ingredient_fallback(med: dict, keywords: list[str]) -> bool:
+    fallback = _ingredient_fallback_hits(keywords)
+    if not fallback:
+        return False
+    ingredients = {_fold_match_text(item) for item in _get_ingredients(med)}
+    generic = _fold_match_text(med.get("generic_name") or med.get("raw_name") or "")
+    for ingredient in fallback:
+        needle = _fold_match_text(ingredient)
+        if any(needle in item or item in needle for item in ingredients):
+            return True
+        if needle and needle in generic:
+            return True
+    return False
 
 
 def _med_is_oral_anticoagulant(med: dict) -> bool:
@@ -84,11 +226,12 @@ def regimen_classes(medications: list[dict]) -> set[str]:
 
 
 def class_keyword_match(classes: set[str], keywords: list[str]) -> str | None:
+    folded_classes = {cls: _fold_match_text(cls) for cls in classes}
     for keyword in keywords:
         for needle in _expand_rxclass_needles(keyword):
-            for med_class in classes:
-                if needle in med_class or med_class in needle:
-                    return med_class
+            for original, folded in folded_classes.items():
+                if needle in folded or folded in needle:
+                    return original
     return None
 
 
@@ -97,7 +240,10 @@ def regimen_has_rxclass(medications: list[dict], keywords: list[str]) -> bool:
         return True
     if _keywords_imply_oral_anticoagulant(keywords):
         return any(_med_is_oral_anticoagulant(med) for med in medications)
-    return False
+    return any(
+        med.get("status") == "found" and _med_matches_class_ingredient_fallback(med, keywords)
+        for med in medications
+    )
 
 
 def regimen_has_all_rxclass_groups(medications: list[dict], groups: list[list[str]]) -> bool:
@@ -108,6 +254,11 @@ def regimen_has_all_rxclass_groups(medications: list[dict], groups: list[list[st
             continue
         if _keywords_imply_oral_anticoagulant(group) and any(
             _med_is_oral_anticoagulant(med) for med in medications
+        ):
+            continue
+        if any(
+            med.get("status") == "found" and _med_matches_class_ingredient_fallback(med, group)
+            for med in medications
         ):
             continue
         return False
@@ -125,6 +276,8 @@ def find_meds_by_rxclass(medications: list[dict], keywords: list[str]) -> list[d
             hits.append({**med, "matched_rxclass": matched})
         elif check_ingredients and _med_is_oral_anticoagulant(med):
             hits.append({**med, "matched_rxclass": "oral anticoagulant (ingredient)"})
+        elif _med_matches_class_ingredient_fallback(med, keywords):
+            hits.append({**med, "matched_rxclass": "ingredient fallback"})
     return hits
 
 
@@ -170,6 +323,8 @@ def find_meds_for_rule(medications: list[dict], rule: dict) -> list[dict]:
         if not matched_rxclass and rxclass_keywords and _keywords_imply_oral_anticoagulant(rxclass_keywords):
             if _med_is_oral_anticoagulant(med):
                 matched_rxclass = "oral anticoagulant (ingredient)"
+        if not matched_rxclass and rxclass_keywords and _med_matches_class_ingredient_fallback(med, rxclass_keywords):
+            matched_rxclass = "ingredient fallback"
 
         if rxclass_keywords and ingredient_keywords:
             if not matched_rxclass and not matched_ingredient:
@@ -208,13 +363,13 @@ def discouraged_meds(medications: list[dict], class_keywords: list[str]) -> list
         if med.get("status") != "found":
             continue
         matched = class_keyword_match(med_classes(med), class_keywords)
-        if not matched:
+        if not matched and not _med_matches_class_ingredient_fallback(med, class_keywords):
             continue
         hits.append({
             "medication": med.get("generic_name") or med.get("raw_name"),
             "raw_name": med.get("raw_name"),
             "rxcui": med.get("rxcui"),
-            "matched_trigger": matched,
+            "matched_trigger": matched or "ingredient fallback",
         })
     return hits
 
