@@ -1,37 +1,39 @@
 #!/usr/bin/env python3
-"""Scrub invalid reference URLs from class-overview catalogs.
+"""Scrub invalid URLs and ClinicalKey/Elsevier chrome from class-overview catalogs.
 
 Removes truncated links, Penn proxy hosts, and pubmed/.../0 placeholders.
 Rewrites salvageable FDA proxy URLs to www.fda.gov.
+Strips View In Article / Cross Reference chrome and Elsevier boilerplate.
 """
 
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
-from backend.services.reports.shippable_sources import sanitize_reference_url
+from backend.services.reports.shippable_sources import (
+    sanitize_reference_url,
+    scrub_citation_text,
+)
 
 ROOT = Path(__file__).resolve().parents[1] / "data" / "reference" / "class_overviews"
-URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>\]]+")
+
+# Do not rewrite identifiers / structural fields — only prose and URLs.
+_SKIP_KEYS = frozenset({
+    "class_id",
+    "rule_id",
+    "pair_id",
+    "ref_id",
+    "source_pdf",
+    "status",
+    "validation",
+    "ingredient_rxcuis",
+    "rxclass_keywords",
+    "ingredient_keywords",
+})
 
 
-def scrub_citation_text(text: str | None) -> str | None:
-    if not text or not isinstance(text, str):
-        return text
-    out = text
-
-    def _replace(match: re.Match[str]) -> str:
-        sanitized = sanitize_reference_url(match.group(0))
-        return sanitized or ""
-
-    out = URL_IN_TEXT_RE.sub(_replace, out)
-    out = re.sub(r"\s{2,}", " ", out).strip()
-    return out
-
-
-def scrub_obj(obj, stats: dict) -> object:
+def scrub_obj(obj, stats: dict, *, parent_key: str | None = None) -> object:
     if isinstance(obj, dict):
         cleaned = {}
         for key, value in obj.items():
@@ -43,16 +45,19 @@ def scrub_obj(obj, stats: dict) -> object:
                     stats["urls_removed"] += 1
                     continue
                 cleaned[key] = sanitized
-            elif key == "citation" and isinstance(value, str):
+            elif key in _SKIP_KEYS:
+                cleaned[key] = scrub_obj(value, stats, parent_key=key)
+            elif isinstance(value, str):
                 scrubbed = scrub_citation_text(value)
                 if scrubbed != value:
                     stats["citations_scrubbed"] += 1
-                cleaned[key] = scrubbed
+                if scrubbed:
+                    cleaned[key] = scrubbed
             else:
-                cleaned[key] = scrub_obj(value, stats)
+                cleaned[key] = scrub_obj(value, stats, parent_key=key)
         return cleaned
     if isinstance(obj, list):
-        return [scrub_obj(item, stats) for item in obj]
+        return [scrub_obj(item, stats, parent_key=parent_key) for item in obj]
     return obj
 
 

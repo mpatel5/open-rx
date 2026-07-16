@@ -14,7 +14,7 @@
   ],
   "summary": "Catechol-O-methyltransferase (COMT) inhibitors prolong the motor response to levodopa treatment in idiopathic Parkinson disease, thereby assisting with the management of motor fluctuations that result from the carbidopa/levodopa end-of-dose failure (\"wearing off \") effect. COMT inhibitors are associated with increases in daily \"on\" time (good movement) and decreases in \"off \" time (return of Parkinson symptoms such as tremor, rigidity, or slowness); these improvements are reflected in improved activities of daily living and motor function scores. Tolcapone is typically reserved for patients in whom other adjunctive treatments are not working or are otherwise contraindicated; fatal hepatotoxicity has been reported during postmarketing use of tolcapone.",
   "pharmacology": {
-    "excerpt": "Entacapone, opicapone, and tolcapone are reversible, selective inhibitors of COMT which reduce the peripheral metabolism of levodopa (an exogenous dopamine precursor). Following inhibition, central bioavailability of levodopa is enhanced, ultimately resulting in greater dopamine concentrations in the central nervous system. Parkinson disease is characterized by dopaminergic cell death in the pars compacta region of the substantia nigra in the brain, leading to reduced dopamine release in the striatum. As Parkinson disease advances, endogenous dopamine concentrations and storage capacity within the central nervous system decrease. This DRUG CLASS OVERVIEW Catechol-O-methyltransferase (COMT) inhibitors Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: February 2, 2026 - Copyright Elsevier BV. All rights reserved. OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References pathophysiology, in addition to the short half-life of levodopa, makes the COMT inhibitor an appealing option for extending levodopa activity. In the absence of levodopa, COMT inhibitors have no effects on Parkinson disease symptoms."
+    "excerpt": "Entacapone, opicapone, and tolcapone are reversible, selective inhibitors of COMT which reduce the peripheral metabolism of levodopa (an exogenous dopamine precursor). Following inhibition, central bioavailability of levodopa is enhanced, ultimately resulting in greater dopamine concentrations in the central nervous system. Parkinson disease is characterized by dopaminergic cell death in the pars compacta region of the substantia nigra in the brain, leading to reduced dopamine release in the striatum. As Parkinson disease advances, endogenous dopamine concentrations and storage capacity within the central nervous system decrease. This OUTLINE ( Clinical References pathophysiology, in addition to the short half-life of levodopa, makes the COMT inhibitor an appealing option for extending levodopa activity. In the absence of levodopa, COMT inhibitors have no effects on Parkinson disease symptoms."
   },
   "therapeutic_use": {
     "legends": [
@@ -35,7 +35,6 @@
       }
     ],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Therapeutic Use Table Indications Entacapone Opicapone Tolcapone Hepatic Impairment Dosing Adjustment Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Parkinson disease Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended COMT inhibitors are indicated in patients with Parkinson disease who experience the levodopa end-of-dose (\"wearing off \") effect (i.e., end-of-dose motor fluctuations). During \"wearing off \", poor motor function (or \"off \" time) returns before the next dose of carbidopa/levodopa is due. COMT inhibitors effectively reduce \"off \" time and allow for levodopa dose reductions. Entacapone and opicapone are the preferred COMT inhibitors. Entacapone is typically given with each carbidopa/levodopa dose, up to 8 times daily. Opicapone is usually given once daily at bedtime. Experts often recommend against the use of tolcapone due to safety reasons. Fulminant hepatic failure and nonfatal hepatitis have occurred in conjunction with tolcapone administration; liver function monitoring is required."
   },
   "comparative_efficacy": {
@@ -241,64 +240,64 @@
     },
     {
       "ref_id": "28845",
-      "citation": "Tolcapone tablets package insert. Bridgewater, NJ: Oceanside Pharmaceuticals; 2020 Oct. View In Article | Cross Reference ("
+      "citation": "Tolcapone tablets package insert. Bridgewater, NJ: Oceanside Pharmaceuticals; 2020 Oct."
     },
     {
       "ref_id": "42112",
-      "citation": "Entacapone tablet package insert. East Windsor NJ: Aurobindo Pharma USA, Inc; 2023 May. View In Article | Cross Reference ("
+      "citation": "Entacapone tablet package insert. East Windsor NJ: Aurobindo Pharma USA, Inc; 2023 May."
     },
     {
       "ref_id": "50489",
-      "citation": "Olanow CW, Stern MB, Sethi K. The scientific and clinical basis for the treatment of Parkinson disease (2009). Neurology. 2009;72(21 Suppl 4):S1-136 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19470958",
+      "citation": "Olanow CW, Stern MB, Sethi K. The scientific and clinical basis for the treatment of Parkinson disease (2009). Neurology. 2009;72(21 Suppl 4):S1-136 https://pubmed.ncbi.nlm.nih.gov/19470958",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19470958"
     },
     {
       "ref_id": "50498",
-      "citation": "Deane KHO, Spieker S, Clarke CE. Catechol-O-methyltransferase inhibitors for levodopa-induced complications in Parkinson's disease. Cochrane Database Syst Rev. 2004 Oct 18;2004(4):CD004554. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15495119",
+      "citation": "Deane KHO, Spieker S, Clarke CE. Catechol-O-methyltransferase inhibitors for levodopa-induced complications in Parkinson's disease. Cochrane Database Syst Rev. 2004 Oct 18;2004(4):CD004554. https://pubmed.ncbi.nlm.nih.gov/15495119",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15495119"
     },
     {
       "ref_id": "50500",
-      "citation": "Olanow CW. Tolcapone and hepatotoxic effects Tasmar Advisory Panel. Arch Neurol. 2000;57(2):263-267. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10681087",
+      "citation": "Olanow CW. Tolcapone and hepatotoxic effects Tasmar Advisory Panel. Arch Neurol. 2000;57(2):263-267. https://pubmed.ncbi.nlm.nih.gov/10681087",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10681087"
     },
     {
       "ref_id": "50501",
-      "citation": "Olanow CW, Watkins PB. Tolcapone: an efficacy and safety review (2007). Clin Neuropharmacol. 2007;30(5):287-294. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17909307",
+      "citation": "Olanow CW, Watkins PB. Tolcapone: an efficacy and safety review (2007). Clin Neuropharmacol. 2007;30(5):287-294. https://pubmed.ncbi.nlm.nih.gov/17909307",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17909307"
     },
     {
       "ref_id": "65338",
-      "citation": "Ongentys (opicapone) package insert. Bridgewater, NJ: Amneal Specialty; 2025 Oct. View In Article | Cross Reference ("
+      "citation": "Ongentys (opicapone) package insert. Bridgewater, NJ: Amneal Specialty; 2025 Oct."
     },
     {
       "ref_id": "73143",
-      "citation": "Lees AJ, Ferreira J, Rascol O, et al. Opicapone as adjunct to levodopa therapy in patients with Parkinson disease and motor fluctuations: A randomized clinical trial. JAMA Neurol. 2017;74(2):197-206. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28027332 28845 42112 65338 28845 42112",
+      "citation": "Lees AJ, Ferreira J, Rascol O, et al. Opicapone as adjunct to levodopa therapy in patients with Parkinson disease and motor fluctuations: A randomized clinical trial. JAMA Neurol. 2017;74(2):197-206. https://pubmed.ncbi.nlm.nih.gov/2802733228845 42112 65338 28845 42112",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28027332"
     },
     {
       "ref_id": "73144",
-      "citation": "Ferreira JJ, Lees A, Rocha J-F, et al. Opicapone as an adjunct to levodopa in patients with Parkinson's disease and end-of-dose motor fluctuations: a randomised, double-blind, controlled trial. Lancet Neurol. 2016;15:154-165. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26725544",
+      "citation": "Ferreira JJ, Lees A, Rocha J-F, et al. Opicapone as an adjunct to levodopa in patients with Parkinson's disease and end-of-dose motor fluctuations: a randomised, double-blind, controlled trial. Lancet Neurol. 2016;15:154-165. https://pubmed.ncbi.nlm.nih.gov/26725544",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26725544"
     },
     {
       "ref_id": "73159",
-      "citation": "Song Z, Zhang J, Xue T, et al. Different catechol-o-methyltransferase inhibitors in Parkinson's disease: A Bayesian network meta-analysis. Front Neurol 2021;12:707723. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34630283",
+      "citation": "Song Z, Zhang J, Xue T, et al. Different catechol-o-methyltransferase inhibitors in Parkinson's disease: A Bayesian network meta-analysis. Front Neurol 2021;12:707723. https://pubmed.ncbi.nlm.nih.gov/34630283",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34630283"
     },
     {
       "ref_id": "73165",
-      "citation": "Wu W, Lu X, Zhang L, et al. Effectiveness and safety of different catechol-o-methyl transferase inhibitors for patients with parkinson’s disease: Systematic review and network meta-analysis. Clin Neurol Neurosurg. 2024;239:108189. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38437773",
+      "citation": "Wu W, Lu X, Zhang L, et al. Effectiveness and safety of different catechol-o-methyl transferase inhibitors for patients with parkinson’s disease: Systematic review and network meta-analysis. Clin Neurol Neurosurg. 2024;239:108189. https://pubmed.ncbi.nlm.nih.gov/38437773",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38437773"
     },
     {
       "ref_id": "73168",
-      "citation": "Armstrong MJ, Okun MS. Diagnosis and Treatment of Parkinson Disease: A Review. JAMA. 2020 Feb;323(6):548-560. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32044947",
+      "citation": "Armstrong MJ, Okun MS. Diagnosis and Treatment of Parkinson Disease: A Review. JAMA. 2020 Feb;323(6):548-560. https://pubmed.ncbi.nlm.nih.gov/32044947",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32044947"
     },
     {
       "ref_id": "73169",
-      "citation": "Fox SH, Katzenschlager R, Lim SY, et al; Movement Disorder Society Evidence-Based Medicine Committee. International Parkinson and movement disorder society evidence-based medicine review: Update on treatments for the motor symptoms of Parkinson's disease. Mov Disord. 2018;33:1248-1266. Epub 2018 Mar 23. Erratum in: Mov Disord. 2018;33:1992. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29570866",
+      "citation": "Fox SH, Katzenschlager R, Lim SY, et al; Movement Disorder Society Evidence-Based Medicine Committee. International Parkinson and movement disorder society evidence-based medicine review: Update on treatments for the motor symptoms of Parkinson's disease. Mov Disord. 2018;33:1248-1266. Epub 2018 Mar 23. Erratum in: Mov Disord. 2018;33:1992. https://pubmed.ncbi.nlm.nih.gov/29570866",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29570866"
     }
   ],

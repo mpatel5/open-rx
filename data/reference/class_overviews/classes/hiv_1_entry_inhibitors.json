@@ -31,11 +31,10 @@
     "legends": [],
     "dosing_adjustment_flags": [],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Adults Pediatric Patients HIV-1 vs HIV-2 Formulation Dosing Frequency Administration Instructions Dose Adjustment for Renal Dysfunction Dose Adjustment for Drug Interactions Fostemsavir X HIV-1: Indicated HIV-2: Intrinsically resistant Oral tablet Twice daily With or without food. Swallow whole; do not chew, crush, or split. Contraindicated with strong CY3A4 inducers Maraviroc X X (2 kg or more) HIV-1: Indicated HIV-2: Has not been evaluated Oral tablet and solution Twice daily With or without food X Required with strong CYP3A4 inhibitors and moderate/strong CYP3A4 inducers 65666 33473 32924 62901 c abd abd Enfuvirtide X X (11 kg or more) HIV-1: Indicated HIV-2: Intrinsically resistant Subcutaneous injection Twice daily Administer at a site different from the preceding injection Ibalizumab X HIV-1: Indicated HIV-2: Potent in vitro activity Intravenous infusion (diluted) or intravenous push (undiluted) Every 2 weeks Infusion given over 30 minutes (load) or 15 minutes (maintenance). Push given over 90 seconds (load) or 30 seconds (maintenance). a = treatment-naive, b = treatment-experienced, c = heavily treatment-experienced with multidrug- resistant infection, d = CCR5-tropic infection"
   },
   "comparative_efficacy": {
-    "excerpt": "HIV-1 Entry Inhibitors Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion b b c Fostemsavir BRIGHTE Lataillade M, et al. Lancet HIV. 2020;7:e740-751. Multicenter, 2-cohort, phase 3 study in heavily treatment- experienced adults with multidrug-resistant HIV Randomized cohort: Fostemsavir or Placebo + failing regimen for 8 days then Fostemsavir + OBT (n = 272) Non-Randomized cohort: Fostemsavir + OBT starting on Day 1 (n = 99) HIV-1 RNA <40 copies/mL at Week 96: Randomized cohort: 60% Non-randomized cohort: 37% Mean increase in CD4 from baseline at Week 96: Randomized cohort: 205 cells/mm Non-randomized cohort: 119 cells/mm Adverse events leading to discontinuation: Randomized cohort: 5% Non-randomized cohort: 12% Fostemsavir-based regimens produced virologic responses through 96 weeks in heavily treatment- experienced adults with multidrug resistant HIV-1. 66672 3 3 Fostemsavir BRIGHTE 240-week expanded safety and efficacy study Aberg JA, et al. Infect Dis Ther. 2023;12:2321-2335. Continuation of a 96-week multicenter, 2-cohort, phase 3 study in heavily treatment- experienced adults with multidrug-resistant HIV to evaluate safety and efficacy at Week 240 Randomized cohort: Fostemsavir + OBT continuation from Week 96 (n =267) Non-Randomized cohort: Fostemsavir + OBT continuation from Week 96 (n = 92) HIV-1 RNA <40 copies/mL at Week 240: Randomized cohort: 45% Non-randomized cohort: 22% Mean increase in CD4 from baseline at Week 240: Randomized cohort: 296 cells/mm Non-randomized cohort: 240 cells/mm Adverse events between Weeks 96 and 240: Discontinuation for ADR: n = 4 Serious drug-related ADR: n = 1 Deaths: n = 6 Fostemsavir + OBT produced virologic and immunologic responses through 240 weeks in heavily treatment- experienced adults with HIV-1. 72923 3 3 Ibalizumab Emu B, et al. N Engl J Med. 2018;379:645-654. Single-group, open-label, phase 3 study in 40 adults with multidrug-resistant HIV-1 and advanced disease Days 1 to Day 7: Continued "
+    "excerpt": "HIV-1 Entry Inhibitors Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion b b c Fostemsavir BRIGHTE Lataillade M, et al. Lancet HIV. 2020;7:e740-751. Multicenter, 2-cohort, phase 3 study in heavily treatment- experienced adults with multidrug-resistant HIV Randomized cohort: Fostemsavir or Placebo + failing regimen for 8 days then Fostemsavir + OBT (n = 272) Non-Randomized cohort: Fostemsavir + OBT starting on Day 1 (n = 99) HIV-1 RNA <40 copies/mL at Week 96: Randomized cohort: 60% Non-randomized cohort: 37% Mean increase in CD4 from baseline at Week 96: Randomized cohort: 205 cells/mm Non-randomized cohort: 119 cells/mm Adverse events leading to discontinuation: Randomized cohort: 5% Non-randomized cohort: 12% Fostemsavir-based regimens produced virologic responses through 96 weeks in heavily treatment- experienced adults with multidrug resistant HIV-1. 66672 3 3 Fostemsavir BRIGHTE 240-week expanded safety and efficacy study Aberg JA, et al. Infect Dis Ther. 2023;12:2321-2335. Continuation of a 96-week multicenter, 2-cohort, phase 3 study in heavily treatment- experienced adults with multidrug-resistant HIV to evaluate safety and efficacy at Week 240 Randomized cohort: Fostemsavir + OBT continuation from Week 96 (n =267) Non-Randomized cohort: Fostemsavir + OBT continuation from Week 96 (n = 92) HIV-1 RNA <40 copies/mL at Week 240: Randomized cohort: 45% Non-randomized cohort: 22% Mean increase in CD4 from baseline at Week 240: Randomized cohort: 296 cells/mm Non-randomized cohort: 240 cells/mm Adverse events between Weeks 96 and 240: Discontinuation for ADR: n = 4 Serious drug-related ADR: n = 1 Deaths: n = 6 Fostemsavir + OBT produced virologic and immunologic responses through 240 weeks in heavily treatment- experienced adults with HIV-1. 72923 3 3 Ibalizumab Emu B, et al. N Engl J Med. 2018;379:645-654. Single-group, open-label, phase 3 study in 40 adults with multidrug-resistant HIV-1 and advanced disease Days 1 to Day 7: Continued"
   },
   "adverse_reactions": {
     "topics": [
@@ -65,15 +64,15 @@
       },
       {
         "topic": "Hepatotoxicity",
-        "summary": "The maraviroc labeling includes a Black Box Warning describing cases of hepatotoxicity, with preceding signs of severe rash and allergic reaction (e.g., fever, eosinophilia, elevated IgE). These events occurred approximately 1 month after starting treatment. Monitor for elevated hepatic enzymes and bilirubin before and during treatment. The use of fostemsavir in patients with hepatitis B or C coinfection has resulted in elevated hepatic enzymes, with some of these increases being consistent with hepatitis B reactivation. It is advised to initiate or maintain effective hepatitis B therapy when ..."
+        "summary": "The maraviroc labeling includes a Black Box Warning describing cases of hepatotoxicity, with preceding signs of severe rash and allergic reaction (e.g., fever, eosinophilia, elevated IgE). These events occurred approximately 1 month after starting treatment. Monitor for elevated hepatic enzymes and bilirubin before and during treatment. The use of fostemsavir in patients with hepatitis B or C coinfection has resulted in elevated hepatic enzymes, with some of these increases being consistent with hepatitis B reactivation. It is advised to initiate or maintain effective hepatitis B therapy when..."
       },
       {
         "topic": "Embryo-Fetal toxicity",
-        "summary": "In cynomolgus monkeys, maternal ibalizumab given from gestation Days 20 to 22 until parturition caused reversible immunosuppression in exposed infants, characterized by CD4 T cell and B cell lymphocytopenia. Infant evaluations showed significant changes in immune cell counts: on postnatal Day 14, a 78% mean decrease in CD4 cells, a 46% mean decrease in B cells, and a 2.3-fold mean increase in CD8 cells; on postnatal Day 28, a 73% mean decrease in CD4 cells and a 2.2-fold mean increase in CD8 cells. These lymphocyte changes correlated with infant ibalizumab serum concentrations and appeared to ..."
+        "summary": "In cynomolgus monkeys, maternal ibalizumab given from gestation Days 20 to 22 until parturition caused reversible immunosuppression in exposed infants, characterized by CD4 T cell and B cell lymphocytopenia. Infant evaluations showed significant changes in immune cell counts: on postnatal Day 14, a 78% mean decrease in CD4 cells, a 46% mean decrease in B cells, and a 2.3-fold mean increase in CD8 cells; on postnatal Day 28, a 73% mean decrease in CD4 cells and a 2.2-fold mean increase in CD8 cells. These lymphocyte changes correlated with infant ibalizumab serum concentrations and appeared to..."
       },
       {
         "topic": "Dermatologic reactions",
-        "summary": "Severe skin reactions, including cases of Stevens-Johnson syndrome, toxic epidermal necrolysis, and drug reaction with eosinophilia and systemic symptoms (DRESS), have been noted during postmarketing use of maraviroc; however, because these reactions are reported voluntarily, it is not possible to estimate a frequency or establish a causal relationship to the drug. Rashes (i.e., generalized rash, erythematous rash, maculopapular rash, pruritic rash, allergic dermatitis) have also been reported in patients treated with fostemsavir and ibalizumab, including 1 patient who developed a severe rash ..."
+        "summary": "Severe skin reactions, including cases of Stevens-Johnson syndrome, toxic epidermal necrolysis, and drug reaction with eosinophilia and systemic symptoms (DRESS), have been noted during postmarketing use of maraviroc; however, because these reactions are reported voluntarily, it is not possible to estimate a frequency or establish a causal relationship to the drug. Rashes (i.e., generalized rash, erythematous rash, maculopapular rash, pruritic rash, allergic dermatitis) have also been reported in patients treated with fostemsavir and ibalizumab, including 1 patient who developed a severe rash..."
       },
       {
         "topic": "Infusion-related and hypersensitivity reactions",
@@ -234,78 +233,78 @@
     },
     {
       "ref_id": "23512",
-      "citation": "Panel on Treatment of HIV During Pregnancy and Prevention of Perinatal Transmission. Department of Health and Human Services. Recommendations for the use of antiretroviral drugs during pregnancy and interventions to reduce perinatal HIV transmission in the United States. Available at https://clinicalinfo.hiv.gov/guidelines/perinatal Accessed March 31, 2026. View In Article | Cross Reference (",
+      "citation": "Panel on Treatment of HIV During Pregnancy and Prevention of Perinatal Transmission. Department of Health and Human Services. Recommendations for the use of antiretroviral drugs during pregnancy and interventions to reduce perinatal HIV transmission in the United States. Available at https://clinicalinfo.hiv.gov/guidelines/perinatal Accessed March 31, 2026.",
       "reference_url": "https://clinicalinfo.hiv.gov/guidelines/perinatal"
     },
     {
       "ref_id": "32924",
-      "citation": "Fuzeon (enfuvirtide) package insert. South San Francisco, CA: Genentech, Inc.; 2019 Aug. View In Article | Cross Reference ("
+      "citation": "Fuzeon (enfuvirtide) package insert. South San Francisco, CA: Genentech, Inc.; 2019 Aug."
     },
     {
       "ref_id": "33473",
-      "citation": "Selzentry (maraviroc) package insert. Research Triangle Park, NC: ViiV Healthcare; 2020 Oct. View In Article | Cross Reference ("
+      "citation": "Selzentry (maraviroc) package insert. Research Triangle Park, NC: ViiV Healthcare; 2020 Oct."
     },
     {
       "ref_id": "43875",
-      "citation": "Cooper DA, Heera J, Goodrich J, et al. Maraviroc versus efavirenz, both in combination with zidovudine- lamivudine, for the treatment of antiretroviral-naive subjects with CCR5-tropic HIV-1 infection. J Infect Dis. 2010;201:803-13 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20151839",
+      "citation": "Cooper DA, Heera J, Goodrich J, et al. Maraviroc versus efavirenz, both in combination with zidovudine- lamivudine, for the treatment of antiretroviral-naive subjects with CCR5-tropic HIV-1 infection. J Infect Dis. 2010;201:803-13 https://pubmed.ncbi.nlm.nih.gov/20151839",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20151839"
     },
     {
       "ref_id": "62901",
-      "citation": "Trogarzo (ibalizumab) package insert. Quebec, Canada: Theratechnologies, Inc.; 2023 Dec. 33473 65666 32924 65666 View In Article | Cross Reference ("
+      "citation": "Trogarzo (ibalizumab) package insert. Quebec, Canada: Theratechnologies, Inc.; 2023 Dec. 33473 65666 32924 65666"
     },
     {
       "ref_id": "64246",
-      "citation": "Clotet B, Capetti A, Soto-Ramirez Le, et al. A randomized, controlled study evaluating an induction treatment strategy in which enfuvirtide was added to an oral, highly active antiretroviral therapy regimen in treatment- experienced patients: the INTENSE study. J Antimicrob Chemother 2008;62(6):1374-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18782780",
+      "citation": "Clotet B, Capetti A, Soto-Ramirez Le, et al. A randomized, controlled study evaluating an induction treatment strategy in which enfuvirtide was added to an oral, highly active antiretroviral therapy regimen in treatment- experienced patients: the INTENSE study. J Antimicrob Chemother 2008;62(6):1374-8. https://pubmed.ncbi.nlm.nih.gov/18782780",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18782780"
     },
     {
       "ref_id": "64247",
-      "citation": "Emu B, Fessel J, Schrader S et al. Phase 3 study of ibalizumab for multidrug-resistant HIV-1. N Engl J Med 2018; 379:645-654. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30110589",
+      "citation": "Emu B, Fessel J, Schrader S et al. Phase 3 study of ibalizumab for multidrug-resistant HIV-1. N Engl J Med 2018; 379:645-654. https://pubmed.ncbi.nlm.nih.gov/30110589",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30110589"
     },
     {
       "ref_id": "65666",
-      "citation": "Rukobia (fostemsavir) package insert. Durham, NC: ViiV Healthcare; 2024 Feb. View In Article | Cross Reference ("
+      "citation": "Rukobia (fostemsavir) package insert. Durham, NC: ViiV Healthcare; 2024 Feb."
     },
     {
       "ref_id": "66672",
-      "citation": "Lataillade M, Lalezari JP,Kozal M, et al. Safety and efficacy of the HIV-1 attachment inhibitor prodrug fostemsavir in heavily treatment-experienced individuals: week 96 results of the phase 3 BRIGHTE study. Lancet HIV. 2020;7:e740-751. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33128903",
+      "citation": "Lataillade M, Lalezari JP,Kozal M, et al. Safety and efficacy of the HIV-1 attachment inhibitor prodrug fostemsavir in heavily treatment-experienced individuals: week 96 results of the phase 3 BRIGHTE study. Lancet HIV. 2020;7:e740-751. https://pubmed.ncbi.nlm.nih.gov/33128903",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33128903"
     },
     {
       "ref_id": "66679",
-      "citation": "Nelson M, Arasteh K, Clotet B, et al. Durable efficacy of enfuvirtide over 48 weeks in heavily treatment- experienced HIV-1-infected patients in the T-20 versus optimized background regimen. J Acquir Immune Defic Syndr 2005;40(4):404-412. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16280694",
+      "citation": "Nelson M, Arasteh K, Clotet B, et al. Durable efficacy of enfuvirtide over 48 weeks in heavily treatment- experienced HIV-1-infected patients in the T-20 versus optimized background regimen. J Acquir Immune Defic Syndr 2005;40(4):404-412. https://pubmed.ncbi.nlm.nih.gov/16280694",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16280694"
     },
     {
       "ref_id": "66680",
-      "citation": "Trottier B, Walmsley S, Reynes J, et al. Safety of enfuvirtide in combination with an optimized background of antiretrovirals in treatment-experienced HIV-1-infected adults over 48 weeks. J Acquir Immune Defic Syndr 2005;40(4):413-421. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16280695",
+      "citation": "Trottier B, Walmsley S, Reynes J, et al. Safety of enfuvirtide in combination with an optimized background of antiretrovirals in treatment-experienced HIV-1-infected adults over 48 weeks. J Acquir Immune Defic Syndr 2005;40(4):413-421. https://pubmed.ncbi.nlm.nih.gov/16280695",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16280695"
     },
     {
       "ref_id": "66684",
-      "citation": "Hardy WD, Gulick RM, Mayer H, et al. Two-year safety and virologic efficacy of maraviroc in treatment- experienced patients with CCR5-tropic HIV-1 infection: 96-week combined analysis of MOTIVATE 1 and 2. J Acquir Immune Defic Syndr 2010;55(5):558-564. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20703158",
+      "citation": "Hardy WD, Gulick RM, Mayer H, et al. Two-year safety and virologic efficacy of maraviroc in treatment- experienced patients with CCR5-tropic HIV-1 infection: 96-week combined analysis of MOTIVATE 1 and 2. J Acquir Immune Defic Syndr 2010;55(5):558-564. https://pubmed.ncbi.nlm.nih.gov/20703158",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20703158"
     },
     {
       "ref_id": "66689",
-      "citation": "Pett SL, Amin J, Horban A, et al. Week 96 results of the randomized, multicentre maraviroc switch (MARCH) study. HIV Medicine 2018;19:65-71. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28703491",
+      "citation": "Pett SL, Amin J, Horban A, et al. Week 96 results of the randomized, multicentre maraviroc switch (MARCH) study. HIV Medicine 2018;19:65-71. https://pubmed.ncbi.nlm.nih.gov/28703491",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28703491"
     },
     {
       "ref_id": "72923",
-      "citation": "Aberg JA, Shepherd B, Wang M, et al. Week 240 efficacy and safety of fostemsavir plus optimized background therapy in heavily treatment-experienced adults with HIV-1. Infect Dis Ther 2023;12:2321-2335. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37751019",
+      "citation": "Aberg JA, Shepherd B, Wang M, et al. Week 240 efficacy and safety of fostemsavir plus optimized background therapy in heavily treatment-experienced adults with HIV-1. Infect Dis Ther 2023;12:2321-2335. https://pubmed.ncbi.nlm.nih.gov/37751019",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37751019"
     },
     {
       "ref_id": "72924",
-      "citation": "Cooper DA, Heera J, Ive P, et al. Efficacy and safety of maraviroc vs. efavirenz in treatment-naive patients with HIV-1: 5-year findings. AIDS 2014;28:717-725. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24983542",
+      "citation": "Cooper DA, Heera J, Ive P, et al. Efficacy and safety of maraviroc vs. efavirenz in treatment-naive patients with HIV-1: 5-year findings. AIDS 2014;28:717-725. https://pubmed.ncbi.nlm.nih.gov/24983542",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24983542"
     },
     {
       "ref_id": "72933",
-      "citation": "Emu B, Kumar PN, Mills A, et al. Ibalizumab plus an optimized background regimen in treatment-experienced patients infected with multidrug resistant HIV-1: a phase 3, multicenter, expanded access study. J Acquir Immune Defic Syndr 2025; DOI: 10.1097/QAI.0000000000003699. Epub ahead of print. PMID: 40465394. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/40465394",
+      "citation": "Emu B, Kumar PN, Mills A, et al. Ibalizumab plus an optimized background regimen in treatment-experienced patients infected with multidrug resistant HIV-1: a phase 3, multicenter, expanded access study. J Acquir Immune Defic Syndr 2025; DOI: 10.1097/QAI.0000000000003699. Epub ahead of print. PMID: 40465394. https://pubmed.ncbi.nlm.nih.gov/40465394",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/40465394"
     }
   ],
@@ -353,12 +352,12 @@
     {
       "rule_id": "hiv_1_entry_inhibitors__oatp1b1_3",
       "class_id": "hiv_1_entry_inhibitors",
-      "topic": "(OATP1B1/3)",
+      "topic": "OATP1B1/3)",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
       "clinical_effect": "Maraviroc is a substrate for the transporter organic anion-transporting polypeptide (OATP)1B1. Concurrent administration with inhibitors of OATP1B1 may affect the pharmacokinetics of maraviroc. Temsavir (the active moiety of fostemsavir) is an inhibitor of OATP1B1 and OATP1B3. The pharmacokinetics of OATP1B1/3 substrates are expected to be affected when administered concurrently with fostemsavir. Drugs that inhibit Multidrug resistance-associated protein (MRP2) Maraviroc is a substrate for the t...",
       "management": "Concurrent administration with inhibitors...",
-      "mechanism": "(OATP1B1/3)",
+      "mechanism": "OATP1B1/3)",
       "class_rxclass_keywords": [
         "hiv-1 entry inhibitors"
       ],
@@ -392,12 +391,12 @@
     {
       "rule_id": "hiv_1_entry_inhibitors__bcrp",
       "class_id": "hiv_1_entry_inhibitors",
-      "topic": "(BCRP)",
+      "topic": "BCRP)",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
       "clinical_effect": "Temsavir (the active moiety of fostemsavir) is a substrate and inhibitor of breast cancer resistance protein (BCRP). Drugs that inhibit or induce BCRP may affect the plasma concentrations of temsavir. Similarly, the pharmacokinetics of BCRP substrates are expected to be affected when administered concurrently with fostemsavir.",
       "management": "Similarly, the pharmacokinetics of BCRP substrates are expected to be affected when administered concurrently with fostemsavir.",
-      "mechanism": "(BCRP)",
+      "mechanism": "BCRP)",
       "class_rxclass_keywords": [
         "hiv-1 entry inhibitors"
       ],

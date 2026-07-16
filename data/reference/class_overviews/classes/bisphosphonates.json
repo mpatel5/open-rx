@@ -14,7 +14,7 @@
     "risedronate",
     "ahrq"
   ],
-  "summary": "Bisphosphonates are used for the treatment and prevention of bone fractures in individuals with or at risk of osteoporosis, the prevention of skeletal events in individuals with bone metastases and multiple myeloma, Paget disease, and for the treatment of hypercalcemia of malignancy. Bisphosphonates work by inhibiting osteoclast-mediated bone resorption without directly inhibiting bone formation; second- and third-generation nitrogen-containing bisphosphonates (e.g., alendronate, risedronate, ibandronate, pamidronate, and zoledronic acid) are more potent osteoclast inhibitors than first generation bisphosphonates (e.g., etidronate). Most second- and third-generation bisphosphonates are considered first-line therapy for the treatment of osteoporosis in postmenopausal women; many agents are ",
+  "summary": "Bisphosphonates are used for the treatment and prevention of bone fractures in individuals with or at risk of osteoporosis, the prevention of skeletal events in individuals with bone metastases and multiple myeloma, Paget disease, and for the treatment of hypercalcemia of malignancy. Bisphosphonates work by inhibiting osteoclast-mediated bone resorption without directly inhibiting bone formation; second- and third-generation nitrogen-containing bisphosphonates (e.g., alendronate, risedronate, ibandronate, pamidronate, and zoledronic acid) are more potent osteoclast inhibitors than first generation bisphosphonates (e.g., etidronate). Most second- and third-generation bisphosphonates are considered first-line therapy for the treatment of osteoporosis in postmenopausal women; many agents are",
   "pharmacology": {
     "excerpt": "Bisphosphonates bind to hydroxyapatite in the bone and prevent bone resorption by inhibiting osteoclastic activity and inducing osteoclast apoptosis and osteoblastic activity; bone formation is not directly affected. Antineoplastic activity has also been found in some studies due to inhibition of endothelial cell proliferation as well as neo-angiogenesis. Oral bisphosphonates are poorly absorbed (less than 1%) from the gastrointestinal tract, and only about 50% of absorbed drug is taken up in bone with the rest being excreted unchanged in the urine. However, because bisphosphonates can effectively chelate calcium ions, they not only penetrate the bone, but remain within the bone tissue structure for many years up until complete remodeling occurs, reaching a half-life of up to 12 years. The addition of nitrogen or amino group to the bisphosphonate agent increases the potency for osteoclast inhibition. The non-nitrogen containing agent etidronate is considered a first-generation bisphosphonate, but is no longer commercially marketed. Zoledronic acid has the highest potency for mineral matrix binding. Relative Potency Etidronate (off-market in U.S.) 1 63474 72403 72407 29558 28644 42080 43421 52249 72398 Pamidronate 100 Alendronate 500 Ibandronate 1,000 Risedronate 2,000 Zoledronic Acid 10,000"
   },
@@ -124,7 +124,7 @@
       },
       {
         "topic": "Hypocalcemia may occur with bisphosphonate use. Alendronate, ibandronate, zoledronic acid",
-        "summary": "(Reclast), and risedronate are contraindicated in individuals with hypocalcemia. Hypocalcemia must be corrected before initiating therapy. Ensuring adequate dietary intake of calcium and vitamin D during treatment is especially important in individuals who are taking bisphosphonates for Paget disease or for the treatment or prevention of osteoporosis.",
+        "summary": "Reclast), and risedronate are contraindicated in individuals with hypocalcemia. Hypocalcemia must be corrected before initiating therapy. Ensuring adequate dietary intake of calcium and vitamin D during treatment is especially important in individuals who are taking bisphosphonates for Paget disease or for the treatment or prevention of osteoporosis.",
         "paraphrased_summary": "Bisphosphonates: Hypocalcemia may occur with bisphosphonate use. Alendronate, ibandronate, zoledronic acid. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
       },
       {
@@ -418,145 +418,145 @@
     },
     {
       "ref_id": "28644",
-      "citation": "Fosamax (alendronate) tablets and oral solution package insert. Jersey City, NJ: Organon LLC; 2026 Feb. View In Article | Cross Reference ("
+      "citation": "Fosamax (alendronate) tablets and oral solution package insert. Jersey City, NJ: Organon LLC; 2026 Feb."
     },
     {
       "ref_id": "29352",
-      "citation": "Actonel (risedronate) tablets package insert. North Chicago, IL: AbbVie Inc.; 2026 Feb. View In Article | Cross Reference ("
+      "citation": "Actonel (risedronate) tablets package insert. North Chicago, IL: AbbVie Inc.; 2026 Feb."
     },
     {
       "ref_id": "29558",
-      "citation": "Ibandronate injection package insert. Weston, FL: Apotex Corp.; 2026 Jan. View In Article | Cross Reference ("
+      "citation": "Ibandronate injection package insert. Weston, FL: Apotex Corp.; 2026 Jan."
     },
     {
       "ref_id": "31027",
-      "citation": "Pamidronate disodium injection package insert. Morgantown, WV; Mylan Institutional LLC; 2022 Jul. View In Article | Cross Reference ("
+      "citation": "Pamidronate disodium injection package insert. Morgantown, WV; Mylan Institutional LLC; 2022 Jul."
     },
     {
       "ref_id": "31826",
-      "citation": "Ibandronate injection package insert. Weston, FL: Apotex Corp.; 2024 Sep. View In Article | Cross Reference ("
+      "citation": "Ibandronate injection package insert. Weston, FL: Apotex Corp.; 2024 Sep."
     },
     {
       "ref_id": "42080",
-      "citation": "Atelvia (risedronate sodium) delayed-release tablet package insert. North Chicago, IL: AbbVie Inc.; 2026 Jan. View In Article | Cross Reference ("
+      "citation": "Atelvia (risedronate sodium) delayed-release tablet package insert. North Chicago, IL: AbbVie Inc.; 2026 Jan."
     },
     {
       "ref_id": "42093",
-      "citation": "Shane E, Burr D, Ebeling PR, et al. Atypical subtrochanteric and diaphyseal femoral fractures: Report of a task force of the American Society for Bone and Mineral Research. J Bone Miner Res 2010. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20842676",
+      "citation": "Shane E, Burr D, Ebeling PR, et al. Atypical subtrochanteric and diaphyseal femoral fractures: Report of a task force of the American Society for Bone and Mineral Research. J Bone Miner Res 2010. https://pubmed.ncbi.nlm.nih.gov/20842676",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20842676"
     },
     {
       "ref_id": "43421",
-      "citation": "Reclast (zoledronic acid) injection package insert. Princeton, NJ: Sandoz Inc.; 2026 Feb. View In Article | Cross Reference ("
+      "citation": "Reclast (zoledronic acid) injection package insert. Princeton, NJ: Sandoz Inc.; 2026 Feb."
     },
     {
       "ref_id": "50515",
-      "citation": "Agency for Healthcare Research and Quality (AHRQ) comparative effectiveness review no. 53. Treatment to prevent fractures in men and women with low bone density or osteoporosis: update of a 2007 report. Rockville, MD: U.S. Department of Health and Human Services, March 2012; AHRQ publication no. 12- EHC023-EF. View In Article | Cross Reference ("
+      "citation": "Agency for Healthcare Research and Quality (AHRQ) comparative effectiveness review no. 53. Treatment to prevent fractures in men and women with low bone density or osteoporosis: update of a 2007 report. Rockville, MD: U.S. Department of Health and Human Services, March 2012; AHRQ publication no. 12- EHC023-EF."
     },
     {
       "ref_id": "50521",
-      "citation": "Jansen JP, Bergman GJ, Huels J, et al. The efficacy of bisphosphonates in the prevention of vertebral, hip, andnonvertebral-nonhip fractures in osteoporosis: a network meta-analysis. Semin Arthritis Rheum 2011;40(4):275-284. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20828791",
+      "citation": "Jansen JP, Bergman GJ, Huels J, et al. The efficacy of bisphosphonates in the prevention of vertebral, hip, andnonvertebral-nonhip fractures in osteoporosis: a network meta-analysis. Semin Arthritis Rheum 2011;40(4):275-284. https://pubmed.ncbi.nlm.nih.gov/20828791",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20828791"
     },
     {
       "ref_id": "50522",
-      "citation": "Major P, Lortholary A, Hon J, et al. Zoledronic acid is superior to pamidronate in the treatment of hypercalcemia of malignancy: a pooled analysis of two randomized, controlled clinical trials. J Clin Oncol 2001;19(2):558-567. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11208851",
+      "citation": "Major P, Lortholary A, Hon J, et al. Zoledronic acid is superior to pamidronate in the treatment of hypercalcemia of malignancy: a pooled analysis of two randomized, controlled clinical trials. J Clin Oncol 2001;19(2):558-567. https://pubmed.ncbi.nlm.nih.gov/11208851",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11208851"
     },
     {
       "ref_id": "50523",
-      "citation": "Machado M, Cruz LS, Tannus G, et al. Efficacy of clodronate, pamidronate, and zoledronate in reducing morbidity and mortality in cancer patients with bone metastasis: a meta-analysis of randomized clinical trials. Clin Ther 2009;31(5):962-979 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19539097",
+      "citation": "Machado M, Cruz LS, Tannus G, et al. Efficacy of clodronate, pamidronate, and zoledronate in reducing morbidity and mortality in cancer patients with bone metastasis: a meta-analysis of randomized clinical trials. Clin Ther 2009;31(5):962-979 https://pubmed.ncbi.nlm.nih.gov/19539097",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19539097"
     },
     {
       "ref_id": "50638",
-      "citation": "\"The 2022 Hormone Therapy Position Statement of The North American Menopause Society” Advisory Panel. The 2022 hormone therapy position statement of The North American Menopause Society. Menopause. 2022;29:767-794. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35797481",
+      "citation": "The 2022 Hormone Therapy Position Statement of The North American Menopause Society” Advisory Panel. The 2022 hormone therapy position statement of The North American Menopause Society. Menopause. 2022;29:767-794. https://pubmed.ncbi.nlm.nih.gov/35797481",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35797481"
     },
     {
       "ref_id": "52249",
-      "citation": "Binosto (alendronate sodium) effervescent tablets for oral solution package insert. Boston, MA: Radius Health, Inc.; 2026 Feb. View In Article | Cross Reference ("
+      "citation": "Binosto (alendronate sodium) effervescent tablets for oral solution package insert. Boston, MA: Radius Health, Inc.; 2026 Feb."
     },
     {
       "ref_id": "58724",
-      "citation": "Zoledronic acid injection package insert. Columbus, OH: BluePoint Laboratories; 2020 Jun. View In Article | Cross Reference ("
+      "citation": "Zoledronic acid injection package insert. Columbus, OH: BluePoint Laboratories; 2020 Jun."
     },
     {
       "ref_id": "63474",
-      "citation": "Singer FR, Bone HG 3rd, Hosking DJ, et al; Endocrine Society. Paget's disease of bone: an endocrine society clinical practice guideline. J Clin Endocrinol Metab. 2014;99:4408-4422. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25406796",
+      "citation": "Singer FR, Bone HG 3rd, Hosking DJ, et al; Endocrine Society. Paget's disease of bone: an endocrine society clinical practice guideline. J Clin Endocrinol Metab. 2014;99:4408-4422. https://pubmed.ncbi.nlm.nih.gov/25406796",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25406796"
     },
     {
       "ref_id": "66837",
-      "citation": "Camacho PM, Petak SM, Binkley N, et al. American Association of Clinical Endocrinologists/American College of Endocrinology clinical practice guidelines for the diagnosis and treatment of postmenopausal osteoporosis-2020 update. Endocr Pract 2020;26(Suppl 1):1-46. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32427503",
+      "citation": "Camacho PM, Petak SM, Binkley N, et al. American Association of Clinical Endocrinologists/American College of Endocrinology clinical practice guidelines for the diagnosis and treatment of postmenopausal osteoporosis-2020 update. Endocr Pract 2020;26(Suppl 1):1-46. https://pubmed.ncbi.nlm.nih.gov/32427503",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32427503"
     },
     {
       "ref_id": "67122",
-      "citation": "Management of osteoporosis in postmenopausal women: the 2021 position statement of The North American Menopause Society. Menopause. 2021;28:973-997. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34448749",
+      "citation": "Management of osteoporosis in postmenopausal women: the 2021 position statement of The North American Menopause Society. Menopause. 2021;28:973-997. https://pubmed.ncbi.nlm.nih.gov/34448749",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34448749"
     },
     {
       "ref_id": "67125",
-      "citation": "Eastell R, Rosen CJ, Black DM, et al. Pharmacological management of osteoporosis in postmenopausal women: an Endocrine Society clinical practice guideline. J Clin Endocrinol Metab 2019;104:1595-1622. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30907953",
+      "citation": "Eastell R, Rosen CJ, Black DM, et al. Pharmacological management of osteoporosis in postmenopausal women: an Endocrine Society clinical practice guideline. J Clin Endocrinol Metab 2019;104:1595-1622. https://pubmed.ncbi.nlm.nih.gov/30907953",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30907953"
     },
     {
       "ref_id": "72395",
-      "citation": "Casula M, Olmastroni E, Galimberti F, Tragni E, Corrao G, Scotti L, Catapano AL. Association between the cumulative exposure to bisphosphonates and hospitalization for atherosclerotic cardiovascular events: A population-based study. Atherosclerosis. 2020 May;301:1-7 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32289617",
+      "citation": "Casula M, Olmastroni E, Galimberti F, Tragni E, Corrao G, Scotti L, Catapano AL. Association between the cumulative exposure to bisphosphonates and hospitalization for atherosclerotic cardiovascular events: A population-based study. Atherosclerosis. 2020 May;301:1-7 https://pubmed.ncbi.nlm.nih.gov/32289617",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32289617"
     },
     {
       "ref_id": "72397",
-      "citation": "Atieh K, Miles B, Mackey J, et al. The potential impact of bisphosphonates on major adverse cardiovascular events: a study of 1,097,406 patients. European Heart Journal. 2024 Oct;45 (Issue Supplement 1). View In Article | Cross Reference ("
+      "citation": "Atieh K, Miles B, Mackey J, et al. The potential impact of bisphosphonates on major adverse cardiovascular events: a study of 1,097,406 patients. European Heart Journal. 2024 Oct;45 (Issue Supplement 1)."
     },
     {
       "ref_id": "72398",
-      "citation": "Ruggiero A, Triarico S, Romano A, et al. Bisphosphonates: From Pharmacology to Treatment. Biomed Pharmacol J 2023;16(1). View In Article | Cross Reference ("
+      "citation": "Ruggiero A, Triarico S, Romano A, et al. Bisphosphonates: From Pharmacology to Treatment. Biomed Pharmacol J 2023;16(1)."
     },
     {
       "ref_id": "72399",
-      "citation": "Qaseem A, Hicks L, Etxeandia-Ikobaltzeta I, et al. Pharmacologic Treatment of Primary Osteoporosis or Low Bone Mass to Prevent Fractures in Adults: A Living Clinical Guideline From the American College of Physicians. Ann Intern Med.2023;176:224-238. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36592456",
+      "citation": "Qaseem A, Hicks L, Etxeandia-Ikobaltzeta I, et al. Pharmacologic Treatment of Primary Osteoporosis or Low Bone Mass to Prevent Fractures in Adults: A Living Clinical Guideline From the American College of Physicians. Ann Intern Med.2023;176:224-238. https://pubmed.ncbi.nlm.nih.gov/36592456",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36592456"
     },
     {
       "ref_id": "72400",
-      "citation": "Deardorff WJ, Cenzer I, Nguyen B, Lee SJ. Time to Benefit of Bisphosphonate Therapy for the Prevention of Fractures Among Postmenopausal Women With Osteoporosis: A Meta-analysis of Randomized Clinical Trials. JAMA Intern Med. 2022;182(1):33–41 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34807231",
+      "citation": "Deardorff WJ, Cenzer I, Nguyen B, Lee SJ. Time to Benefit of Bisphosphonate Therapy for the Prevention of Fractures Among Postmenopausal Women With Osteoporosis: A Meta-analysis of Randomized Clinical Trials. JAMA Intern Med. 2022;182(1):33–41 https://pubmed.ncbi.nlm.nih.gov/34807231",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34807231"
     },
     {
       "ref_id": "72401",
-      "citation": "Chelsea Ayers, Devan Kansagara, Brittany Lazur, et al. Effectiveness and Safety of Treatments to Prevent Fractures in People With Low Bone Mass or Primary Osteoporosis: A Living Systematic Review and Network Meta-analysis for the American College of Physicians. Ann Intern Med.2023;176:182-195 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37186924",
+      "citation": "Chelsea Ayers, Devan Kansagara, Brittany Lazur, et al. Effectiveness and Safety of Treatments to Prevent Fractures in People With Low Bone Mass or Primary Osteoporosis: A Living Systematic Review and Network Meta-analysis for the American College of Physicians. Ann Intern Med.2023;176:182-195 https://pubmed.ncbi.nlm.nih.gov/37186924",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/37186924"
     },
     {
       "ref_id": "72403",
-      "citation": "SH Ralston. Bisphosphonates in the management of Paget's disease. Bone 2020; 138. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32512166",
+      "citation": "SH Ralston. Bisphosphonates in the management of Paget's disease. Bone 2020; 138. https://pubmed.ncbi.nlm.nih.gov/32512166",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32512166"
     },
     {
       "ref_id": "72407",
-      "citation": "El-Hajj Fuleihan G, Clines GA, Hu MI, et al. Treatment of Hypercalcemia of Malignancy in Adults: An Endocrine Society Clinical Practice Guideline. The Journal of Clinical Endocrinology & Metabolism. 2023 Mar;108(3):507–528. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/36545746",
+      "citation": "El-Hajj Fuleihan G, Clines GA, Hu MI, et al. Treatment of Hypercalcemia of Malignancy in Adults: An Endocrine Society Clinical Practice Guideline. The Journal of Clinical Endocrinology & Metabolism. 2023 Mar;108(3):507–528. https://pubmed.ncbi.nlm.nih.gov/36545746",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/36545746"
     },
     {
       "ref_id": "72408",
-      "citation": "Anderson K, Ismaila N, Flynn PJ, et al. Role of Bone-Modifying Agents in Multiple Myeloma: American Society of Clinical Oncology Clinical Practice Guideline Update. Journal of Clinical Oncology. 2018; 36(8):812-818. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29341831",
+      "citation": "Anderson K, Ismaila N, Flynn PJ, et al. Role of Bone-Modifying Agents in Multiple Myeloma: American Society of Clinical Oncology Clinical Practice Guideline Update. Journal of Clinical Oncology. 2018; 36(8):812-818. https://pubmed.ncbi.nlm.nih.gov/29341831",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29341831"
     },
     {
       "ref_id": "72409",
-      "citation": "Van Poznak C, Somerfield MR, Barlow WE, et al. Role of bone-modifying agents in metastatic breast cancer: An American Society of Clinical Oncology–Cancer Care Ontario focused guideline update. J Clin Oncol. 2017; 35:3978- 3986. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29035643",
+      "citation": "Van Poznak C, Somerfield MR, Barlow WE, et al. Role of bone-modifying agents in metastatic breast cancer: An American Society of Clinical Oncology–Cancer Care Ontario focused guideline update. J Clin Oncol. 2017; 35:3978- 3986. https://pubmed.ncbi.nlm.nih.gov/29035643",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29035643"
     },
     {
       "ref_id": "72410",
-      "citation": "Geng CJ, Liang Q, Zhong JH, Zhu M, Meng FY, Wu N, Liang R, Yuan BY. Ibandronate to treat skeletal- related events and bone pain in metastatic bone disease or multiple myeloma: a meta-analysis of randomised clinical trials. BMJ Open. 2015 Jun 2;5(6):e007258 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26038356",
+      "citation": "Geng CJ, Liang Q, Zhong JH, Zhu M, Meng FY, Wu N, Liang R, Yuan BY. Ibandronate to treat skeletal- related events and bone pain in metastatic bone disease or multiple myeloma: a meta-analysis of randomised clinical trials. BMJ Open. 2015 Jun 2;5(6):e007258 https://pubmed.ncbi.nlm.nih.gov/26038356",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26038356"
     },
     {
       "ref_id": "73284",
-      "citation": "Qaseem A, Cooney TG, Shamliyan TA, and the Clinical Guidelines Committee of the American College of Physicians, et al. Pharmacologic Treatment of Primary Osteoporosis or Low Bone Mass to Prevent Fractures in Adults: A Living Clinical Guideline From the American College of Physicians (Version 1: Update Alert 1: Surveillance Note 1). Ann Intern Med. 2025;178(3):e2403547. Epub 2025 Feb 4. Available at: www.acpjournals.org/doi/10.7326/ANNALS-24-03547 View In Article | Cross Reference (",
+      "citation": "Qaseem A, Cooney TG, Shamliyan TA, and the Clinical Guidelines Committee of the American College of Physicians, et al. Pharmacologic Treatment of Primary Osteoporosis or Low Bone Mass to Prevent Fractures in Adults: A Living Clinical Guideline From the American College of Physicians (Version 1: Update Alert 1: Surveillance Note 1). Ann Intern Med. 2025;178(3):e2403547. Epub 2025 Feb 4. Available at: www.acpjournals.org/doi/10.7326/ANNALS-24-03547",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/39899855"
     }
   ],

@@ -15,7 +15,7 @@
   ],
   "summary": "Sedatives are used in critically ill individuals to reduce discomfort, increase tolerance of mechanical ventilation, prevent agitation-related harm, and reduce metabolic demands during cardiovascular and respiratory instability. Long-term sedation may have serious adverse effects including prolonged mechanical ventilation, delirium, impaired cognitive function, prolonged hospitalization, increased costs, and mortality. In general, nonbenzodiazepine sedatives are preferred; however, the choice of sedative should be driven by the specific indication, sedation goal, and clinical pharmacology of the sedative (e.g., onset and duration, adverse effects).",
   "pharmacology": {
-    "excerpt": "Benzodiazepines act through gamma-aminobutyric acid type A (GABA ) receptors in the brain to produce anxiolytic, amnestic, sedative, hypnotic, and anticonvulsant effects. Propofol binds to multiple receptors in the central nervous system including GABA , glycine, nicotinic, and M muscarinic receptors to produce anxiolytic, amnestic, sedative, hypnotic, antiemetic, and anticonvulsant effects. Dexmedetomidine is a selective alpha -receptor agonist with sedative, analgesic/opioid-sparing, and sympatholytic properties. DRUG CLASS OVERVIEW Sedatives for ICU Sedation Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: June 19, 2026 - Copyright Elsevier BV. All rights reserved. A A 1 2 57161 65633 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References"
+    "excerpt": "Benzodiazepines act through gamma-aminobutyric acid type A (GABA ) receptors in the brain to produce anxiolytic, amnestic, sedative, hypnotic, and anticonvulsant effects. Propofol binds to multiple receptors in the central nervous system including GABA, glycine, nicotinic, and M muscarinic receptors to produce anxiolytic, amnestic, sedative, hypnotic, antiemetic, and anticonvulsant effects. Dexmedetomidine is a selective alpha -receptor agonist with sedative, analgesic/opioid-sparing, and sympatholytic properties. A A 1 2 57161 65633 OUTLINE ( Clinical References"
   },
   "therapeutic_use": {
     "legends": [
@@ -36,7 +36,6 @@
       }
     ],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Therapeutic Use Table Indications Dexmedetomidine Hydrochloride Lorazepam Midazolam Hydrochloride Propofol Hepatic Impairment Dosing Adjustment Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes sedation maintenance Yes Yes ✝ Yes Yes sedation induction Yes Yes Yes ✝ Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Sedatives are used in critically ill individuals to reduce discomfort, increase tolerance of mechanical ventilation, prevent agitation-related harm, and reduce metabolic demands during cardiovascular and respiratory instability. Nonbenzodiazepine sedatives are recommended over benzodiazepines in non-cardiac surgery, mechanically ventilated individuals. Propofol is recommended over benzodiazepines for mechanically ventilated adults after cardiac surgery. Dexmedetomidine is recommended as the primary sedative for critically ill pediatric individuals after cardiac surgery with expected early extubation and suggested to decrease the risk of tachyarrhythmias in this same population. Short-term (less than 48 hours) continuous propofol sedation at lower doses may be a safe sedation alternative to minimize the risk of propofol-related infusion syndrome in pediatric individuals. Short-term continuous propofol sedation may also be a useful adjunct periextubation to facilitate weaning of other analgosedative medications prior to extubation in pediatric individuals. Dexmedetomidine is recommended over benzodiazepines when sedation is required during delirium unless the delirium is related to alcohol or benzodiazepine withdrawal. Dexmedetomidine is suggested over propofol for sedation in mechanically ventilated adults 65297 65629 72981 57161 65297 65297 73011 73011 57161 admitted to the intensive care unit (ICU) where light sedation and/or a reduction in delirium are high priorities. Dexmedetomidine has a relatively short half-life, limited effects on respiratory drive, and opioid-sparing effects, making it an attractive option in various clinical scenarios; it does not have amnestic properties and is associated with dose-related hypotension and bradycardia. Benzodiazepines are important for ICU sedation, especially when treating seizures, and alcohol or benzodiazepine withdrawal, or when deep sedation, amnesia, or when more than 1 sedative is required. There is insufficient evidence on the use of benzodiazepines to treat anxiety in adults admitted to the ICU. Midazolam has a quicker onset of action compared to lorazepam; h"
   },
   "comparative_efficacy": {
@@ -74,7 +73,7 @@
       },
       {
         "topic": "Dexmedetomidine is associated with dose-related hypotension and bradycardia. Transient",
-        "summary": "hypertension may also occur due to stimulation of alpha -receptors on arterial and venous smooth muscle. Propofol causes hypotension and bradycardia due to systemic vasodilation and negative inotropy; it has no vagolytic activity. Hemodynamic instability is more likely with bolus dosing; for this reason, loading doses of dexmedetomidine are often bypassed in individuals with critical illness.[29112] (_WPS/RefShow.aspx?rid=29112) [55062] (_WPS/RefShow.aspx?rid=55062) [57161] (_WPS/RefShow.aspx?rid=57161) [65633] (_WPS/RefShow.aspx?rid=65633) [65635] (_WPS/RefShow.aspx?rid=65635) If hypotension ..."
+        "summary": "hypertension may also occur due to stimulation of alpha -receptors on arterial and venous smooth muscle. Propofol causes hypotension and bradycardia due to systemic vasodilation and negative inotropy; it has no vagolytic activity. Hemodynamic instability is more likely with bolus dosing; for this reason, loading doses of dexmedetomidine are often bypassed in individuals with critical illness.[29112] (_WPS/RefShow.aspx?rid=29112) [55062] (_WPS/RefShow.aspx?rid=55062) [57161] (_WPS/RefShow.aspx?rid=57161) [65633] (_WPS/RefShow.aspx?rid=65633) [65635] (_WPS/RefShow.aspx?rid=65635) If hypotension..."
       },
       {
         "topic": "Excipient toxicity",
@@ -218,120 +217,120 @@
     },
     {
       "ref_id": "29112",
-      "citation": "Precedex (dexmedetomidine) injection package insert. Lake Forest, IL: Hospira; 2026 May. View In Article | Cross Reference ("
+      "citation": "Precedex (dexmedetomidine) injection package insert. Lake Forest, IL: Hospira; 2026 May."
     },
     {
       "ref_id": "31036",
-      "citation": "Diprivan (propofol injection, emulsion) package insert. Lake Zurich, IL: Fresenius Kabi USA, LLC; 2022 Aug. View In Article | Cross Reference ("
+      "citation": "Diprivan (propofol injection, emulsion) package insert. Lake Zurich, IL: Fresenius Kabi USA, LLC; 2022 Aug."
     },
     {
       "ref_id": "41537",
-      "citation": "Ativan (lorazepam) injection package insert. Berkeley Heights, NJ: Hikma Pharmaceuticals USA, Inc.; 2023 Jan. View In Article | Cross Reference ("
+      "citation": "Ativan (lorazepam) injection package insert. Berkeley Heights, NJ: Hikma Pharmaceuticals USA, Inc.; 2023 Jan."
     },
     {
       "ref_id": "44859",
-      "citation": "Midazolam injection package insert. Lake Forest, IL: Hospira, Inc.; 2024 Feb. View In Article | Cross Reference ("
+      "citation": "Midazolam injection package insert. Lake Forest, IL: Hospira, Inc.; 2024 Feb."
     },
     {
       "ref_id": "52904",
-      "citation": "Lorazepam oral concentrate package insert. Amityville, NY: Hi-Tech Pharmacal Co., Inc. 2020 Sept. View In Article | Cross Reference ("
+      "citation": "Lorazepam oral concentrate package insert. Amityville, NY: Hi-Tech Pharmacal Co., Inc. 2020 Sept."
     },
     {
       "ref_id": "52949",
-      "citation": "American Academy of Pediatrics Committee on Drugs. \"Inactive\" ingredients in pharmaceutical products: update (subject review). Pediatrics 1997;99:268-278. View In Article | Cross Reference ("
+      "citation": "American Academy of Pediatrics Committee on Drugs. \"Inactive\" ingredients in pharmaceutical products: update (subject review). Pediatrics 1997;99:268-278."
     },
     {
       "ref_id": "55035",
-      "citation": "Cannon ML, Glazier SS, Bauman LA. Metabolic acidosis, rhabdomyolysis, and cardiovascular collapse after prolonged propofol infusion. J Neurosurg 2001;95:1053-1056. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11765823",
+      "citation": "Cannon ML, Glazier SS, Bauman LA. Metabolic acidosis, rhabdomyolysis, and cardiovascular collapse after prolonged propofol infusion. J Neurosurg 2001;95:1053-1056. https://pubmed.ncbi.nlm.nih.gov/11765823",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11765823"
     },
     {
       "ref_id": "55036",
-      "citation": "Timpe EM, Eichner SF, Phelps SJ. Propofol-related infusion syndrome in critically ill pediatric patients: coincidence, association, or causation? J Pediatr Pharmacol Ther 2006;11:17-42. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23118644",
+      "citation": "Timpe EM, Eichner SF, Phelps SJ. Propofol-related infusion syndrome in critically ill pediatric patients: coincidence, association, or causation? J Pediatr Pharmacol Ther 2006;11:17-42. https://pubmed.ncbi.nlm.nih.gov/23118644",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23118644"
     },
     {
       "ref_id": "55042",
-      "citation": "Devlin JW, Lau AK, Tanios MA. Propofol-associated hypertriglyceridemia and pancreatitis in the intensive care unit: an analysis of frequency and risk factors. Pharmacotherapy 2005;25:1348-1352. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16185179",
+      "citation": "Devlin JW, Lau AK, Tanios MA. Propofol-associated hypertriglyceridemia and pancreatitis in the intensive care unit: an analysis of frequency and risk factors. Pharmacotherapy 2005;25:1348-1352. https://pubmed.ncbi.nlm.nih.gov/16185179",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16185179"
     },
     {
       "ref_id": "55062",
-      "citation": "Tobias JD. Sedation and analgesia in paediatric intensive care units: a guide to drug selection and use. Paediatr Drugs 1999;1:109-126. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10937446",
+      "citation": "Tobias JD. Sedation and analgesia in paediatric intensive care units: a guide to drug selection and use. Paediatr Drugs 1999;1:109-126. https://pubmed.ncbi.nlm.nih.gov/10937446",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10937446"
     },
     {
       "ref_id": "55076",
-      "citation": "Pate MF, Steelman R. Questions unanswered: propofol use in the pediatric intensive care unit. AACN 2007;18:248-252. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18019515",
+      "citation": "Pate MF, Steelman R. Questions unanswered: propofol use in the pediatric intensive care unit. AACN 2007;18:248-252. https://pubmed.ncbi.nlm.nih.gov/18019515",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18019515"
     },
     {
       "ref_id": "57161",
-      "citation": "Barr J, Fraser GL, Puntillo K, et al. Clinical practice guidelines for the management of pain, agitation, and delirium in adult patients in the intensive care unit. Crit Care Med 2013;41:263-306. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23269131",
+      "citation": "Barr J, Fraser GL, Puntillo K, et al. Clinical practice guidelines for the management of pain, agitation, and delirium in adult patients in the intensive care unit. Crit Care Med 2013;41:263-306. https://pubmed.ncbi.nlm.nih.gov/23269131",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23269131"
     },
     {
       "ref_id": "65297",
-      "citation": "Devlin JW, Skrobik Y, Gelinas C, et al. Clinical practice guidelines for the prevention and management of pain, agitation/sedation, delirium, immobility, and sleep disruption in adult patients in the ICU. Crit Care Med 2018;46:e825-e873. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30113379",
+      "citation": "Devlin JW, Skrobik Y, Gelinas C, et al. Clinical practice guidelines for the prevention and management of pain, agitation/sedation, delirium, immobility, and sleep disruption in adult patients in the ICU. Crit Care Med 2018;46:e825-e873. https://pubmed.ncbi.nlm.nih.gov/30113379",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30113379"
     },
     {
       "ref_id": "65468",
-      "citation": "Propofol 1% injection package insert. Lake Forest, IL: Hospira, Inc.; 2025 Oct. View In Article | Cross Reference ("
+      "citation": "Propofol 1% injection package insert. Lake Forest, IL: Hospira, Inc.; 2025 Oct."
     },
     {
       "ref_id": "65626",
-      "citation": "Carson SS, Kress JP, Rodger JE, et al. A randomized trial of intermittent lorazepam versus propofol with daily interruption in mechanically ventilated patients. Crit Care Med 2006;34:1326-1332. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16540958",
+      "citation": "Carson SS, Kress JP, Rodger JE, et al. A randomized trial of intermittent lorazepam versus propofol with daily interruption in mechanically ventilated patients. Crit Care Med 2006;34:1326-1332. https://pubmed.ncbi.nlm.nih.gov/16540958",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16540958"
     },
     {
       "ref_id": "65627",
-      "citation": "Pandharipande PP, Pun BT, Herr DL, et al. Effect of sedation with dexmedetomidine vs lorazepam on acute brain dysfunction in mechanically ventilated patients: the MENDS randomized controlled trial. JAMA 2007;298;2644-2653. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18073360",
+      "citation": "Pandharipande PP, Pun BT, Herr DL, et al. Effect of sedation with dexmedetomidine vs lorazepam on acute brain dysfunction in mechanically ventilated patients: the MENDS randomized controlled trial. JAMA 2007;298;2644-2653. https://pubmed.ncbi.nlm.nih.gov/18073360",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18073360"
     },
     {
       "ref_id": "65628",
-      "citation": "Shehabi Y, Howe BD, Bellomo YM, et al. Early sedation with dexmedetomidine in critically ill patients. N Engl J Med 2019;380:2506-2517. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31112380",
+      "citation": "Shehabi Y, Howe BD, Bellomo YM, et al. Early sedation with dexmedetomidine in critically ill patients. N Engl J Med 2019;380:2506-2517. https://pubmed.ncbi.nlm.nih.gov/31112380",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31112380"
     },
     {
       "ref_id": "65629",
-      "citation": "Jakob SM, Ruokonen E, Grounds RM, et al. Dexmedetomidine vs midazolam or propofol for sedation during prolonged mechanical ventilation: two randomized controlled trials. JAMA 2012;307:1151-1160. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22436955",
+      "citation": "Jakob SM, Ruokonen E, Grounds RM, et al. Dexmedetomidine vs midazolam or propofol for sedation during prolonged mechanical ventilation: two randomized controlled trials. JAMA 2012;307:1151-1160. https://pubmed.ncbi.nlm.nih.gov/22436955",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22436955"
     },
     {
       "ref_id": "65630",
-      "citation": "Riker RR, Shehabi Y, Bokesch PM, et al. Dexmedetomidine vs midazolam for sedation of critically ill patients: a randomized trial. JAMA 2009;301:489-499. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19188334",
+      "citation": "Riker RR, Shehabi Y, Bokesch PM, et al. Dexmedetomidine vs midazolam for sedation of critically ill patients: a randomized trial. JAMA 2009;301:489-499. https://pubmed.ncbi.nlm.nih.gov/19188334",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19188334"
     },
     {
       "ref_id": "65632",
-      "citation": "Engelman DT, Ali WB, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: enhanced recovery after surgery society recommendations. JAMA Surg 2019;154:755-766. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31054241",
+      "citation": "Engelman DT, Ali WB, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: enhanced recovery after surgery society recommendations. JAMA Surg 2019;154:755-766. https://pubmed.ncbi.nlm.nih.gov/31054241",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31054241"
     },
     {
       "ref_id": "65633",
-      "citation": "Reade MC, Finfer S. Sedation and delirium in the intensive care unit. N Engl J Med 2014;370:444-454. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24476433",
+      "citation": "Reade MC, Finfer S. Sedation and delirium in the intensive care unit. N Engl J Med 2014;370:444-454. https://pubmed.ncbi.nlm.nih.gov/24476433",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24476433"
     },
     {
       "ref_id": "65635",
-      "citation": "Hughes CG, Stuart M, Pandharipande PP. Sedation in the intensive care unit. Clin Pharmacol 2012;4:53-63. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23204873",
+      "citation": "Hughes CG, Stuart M, Pandharipande PP. Sedation in the intensive care unit. Clin Pharmacol 2012;4:53-63. https://pubmed.ncbi.nlm.nih.gov/23204873",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23204873"
     },
     {
       "ref_id": "72981",
-      "citation": "Lewis K, Balas MC, McNett M, et al. A Focused Update to the Clinical Practice Guidelines for the Prevention and Management of Pain, Anxiety, Agitation/Sedation, Delirium, Immobility, and Sleep Disruption in Adult Patients in the ICU. Crit Care Med. 2025; 53(3):e711-e727. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39982143",
+      "citation": "Lewis K, Balas MC, McNett M, et al. A Focused Update to the Clinical Practice Guidelines for the Prevention and Management of Pain, Anxiety, Agitation/Sedation, Delirium, Immobility, and Sleep Disruption in Adult Patients in the ICU. Crit Care Med. 2025; 53(3):e711-e727. https://pubmed.ncbi.nlm.nih.gov/39982143",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/39982143"
     },
     {
       "ref_id": "72994",
-      "citation": "Page V, McKenzie C. Sedation in the Intensive Care Unit. Curr Anesthesiol Rep 2021; 11(2):92-100. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33935593",
+      "citation": "Page V, McKenzie C. Sedation in the Intensive Care Unit. Curr Anesthesiol Rep 2021; 11(2):92-100. https://pubmed.ncbi.nlm.nih.gov/33935593",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33935593"
     },
     {
       "ref_id": "73011",
-      "citation": "Smith HA, Besunder JB, Betters KA, et al. 2022 Society of Critical Care Medicine clinical practice guidelines on prevention and management of pain, agitation, neuromuscular blockade, and delirium in critically ill pediatric patients with consideration of the ICU environment and early mobility. Pediatr Crit Care Med. 2022 Feb;1:e74-e110. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35119438",
+      "citation": "Smith HA, Besunder JB, Betters KA, et al. 2022 Society of Critical Care Medicine clinical practice guidelines on prevention and management of pain, agitation, neuromuscular blockade, and delirium in critically ill pediatric patients with consideration of the ICU environment and early mobility. Pediatr Crit Care Med. 2022 Feb;1:e74-e110. https://pubmed.ncbi.nlm.nih.gov/35119438",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35119438"
     }
   ],

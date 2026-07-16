@@ -32,7 +32,7 @@
     "bexagliflozin",
     "sotagliflozin"
   ],
-  "summary": "Sodium-glucose co-transporter 2 (SGLT2) inhibitors bind and inhibit SGLT2 which is responsible for reabsorbing glucose and sodium in the kidneys. SGLT2 inhibitors, with or without metformin based on glycemic needs, are appropriate initial therapy for patients with type 2 diabetes mellitus (T2DM) with or at high risk for atherosclerotic cardiovascular disease (ASCVD)/indicators of high-risk, heart failure (HF), or chronic kidney disease (CKD). In adults with T2DM and HF and/or CKD (with confirmed eGFR of 20 to 60 mL/minute per 1.73 m and/or albuminuria), an SGLT2 inhibitor should be initiated as first-line therapy in order to minimize the progression of CKD, reduce cardiovascular (CV) events, and reduce hospitalizations for HF; however, the glycemic benefits of SGLT2 inhibitors are reduced ",
+  "summary": "Sodium-glucose co-transporter 2 (SGLT2) inhibitors bind and inhibit SGLT2 which is responsible for reabsorbing glucose and sodium in the kidneys. SGLT2 inhibitors, with or without metformin based on glycemic needs, are appropriate initial therapy for patients with type 2 diabetes mellitus (T2DM) with or at high risk for atherosclerotic cardiovascular disease (ASCVD)/indicators of high-risk, heart failure (HF), or chronic kidney disease (CKD). In adults with T2DM and HF and/or CKD (with confirmed eGFR of 20 to 60 mL/minute per 1.73 m and/or albuminuria), an SGLT2 inhibitor should be initiated as first-line therapy in order to minimize the progression of CKD, reduce cardiovascular (CV) events, and reduce hospitalizations for HF; however, the glycemic benefits of SGLT2 inhibitors are reduced",
   "pharmacology": {
     "excerpt": "Sodium-glucose co-transporter 2 (SGLT2) inhibitors bind and inhibit SGLT2, the transporter responsible for reabsorbing the majority of glucose filtered by the tubular lumen in the kidney. SGLT2 is expressed in the proximal renal tubules. Inhibiting SGLT2 causes a decrease in filtered glucose reabsorption and lowers the renal threshold for glucose (RTG), thereby increasing urinary glucose excretion and improving blood glucose control. These glucose-lowering effects are insulin-independent. SGLT2 inhibitor-induced glycosuria results in a daily caloric deficit of approximately 250 to 450 kcal resulting in a reported 2 to 3 kg weight loss over 12 weeks of therapy. This weight loss has been shown to plateau around 6 months; however, a loss of approximately 3 kg was maintained during long-term therapy. Through inhibition of glucose and sodium reabsorption, SGLT2 inhibitors exert osmotic diuretic and natriuretic effects reducing both systolic and diastolic blood pressure. Though the exact mechanism for the beneficial cardiorenal effects seen in clinical studies of SGLT2 inhibitor therapy is not fully known, it is believed to be related to glycosuria and natriuresis; these effects lead to uricosuria and reduction in plasma uric acid, and a reduction in plasma volume, lowering of cardiac preload, and reduced arterial pressure and stiffness possibly resulting in afterload reduction."
   },
@@ -118,10 +118,10 @@
       }
     ],
     "narrative": "therapy independent of A1C goal or other antihyperglycemic treatments, including metformin. they have a high efficacy for glucose lowering and an intermediate efficacy for weight loss. death, and albuminuria, as well as, stabilization of or delayed reductions in eGFR. indicated to reduce the risk of CV death in individuals with T2DM and established CV disease. for HF in adults with T2DM and established CV disease or multiple CV risk factors. glucuronosyl transferase (UGT) inducer (e.g., rifampin, phenytoin, phenobarbital, ritonavir).",
-    "table_excerpt": "Therapeutic Use Table Indications Bexagliflozin Canagliflozin Dapagliflozin Empagliflozin Ertugliflozin Sotagliflozin Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes type 2 diabetes mellitus Yes Yes Yes Yes Yes reduction of heart failure hospitalizations Yes Yes Yes Yes reduction of cardiovascular mortality Yes Yes Yes Yes heart failure Yes Yes Yes diabetic nephropathy Yes chronic kidney disease Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Type 2 Diabetes Mellitus In adults with type 2 diabetes mellitus (T2DM) and established atherosclerotic cardiovascular disease (ASCVD) or indicators of high ASCVD risk, an SGLT2 inhibitor with proven cardiovascular (CV) benefit (e.g., canagliflozin, empagliflozin), should be initiated as a first-line 63835 63838 63849 63850 therapy independent of A1C goal or other antihyperglycemic treatments, including metformin. In adults with T2DM and heart failure (HF), an SGLT2 inhibitor with proven benefit (e.g., canagliflozin, dapagliflozin, empagliflozin, and ertugliflozin) should be initiated as first-line therapy to reduce hospitalizations for HF. In adults with T2DM and chronic kidney disease (CKD) an SGLT2 inhibitor with primary evidence (e.g., canagliflozin, dapagliflozin, empagliflozin) of reducing CKD progression should be initiated as first-line therapy; however, the glycemic benefits of SGLT2 inhibitors are reduced at eGFR less than 45 mL/minute per 1.73 m . In individuals with T2DM who do not have ASCVD/indicators of high-risk, HF, or CKD and who need to minimize hypoglycemia and/or promote weight loss, SGLT2 inhibitors are generally recommended as a second or third-line option as add-on to metformin therapy as they have a high efficacy for glucose lowering and an intermediate efficacy for weight loss. These drugs are effective in lowering fasting plasma glucose and A1C. SGLT2 inhibitors have been found to reduce systolic and diastolic blood pressure by 4 to 6 mmHg and 1 to 2 mmHg, respectively. SGLT2 inhibitor-induced glycosuria results in a daily caloric deficit of approximately 250 to 450 kcal resulting in a reported 2 to 3 kg weight loss over 12 weeks of therapy. This weight loss has been shown to plateau around 6 months; however, a loss of approximately 3 kg was maintained during long-term therapy. SGLT2 inhibitor therapy has been found to have cardiorenal protective effects, such as reductions in CV death, nonfatal myocardi"
+    "table_excerpt": "Therapeutic Use Table Indications Bexagliflozin Canagliflozin Dapagliflozin Empagliflozin Ertugliflozin Sotagliflozin Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes Yes type 2 diabetes mellitus Yes Yes Yes Yes Yes reduction of heart failure hospitalizations Yes Yes Yes Yes reduction of cardiovascular mortality Yes Yes Yes Yes heart failure Yes Yes Yes diabetic nephropathy Yes chronic kidney disease Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Type 2 Diabetes Mellitus In adults with type 2 diabetes mellitus (T2DM) and established atherosclerotic cardiovascular disease (ASCVD) or indicators of high ASCVD risk, an SGLT2 inhibitor with proven cardiovascular (CV) benefit (e.g., canagliflozin, empagliflozin), should be initiated as a first-line 63835 63838 63849 63850 therapy independent of A1C goal or other antihyperglycemic treatments, including metformin. In adults with T2DM and heart failure (HF), an SGLT2 inhibitor with proven benefit (e.g., canagliflozin, dapagliflozin, empagliflozin, and ertugliflozin) should be initiated as first-line therapy to reduce hospitalizations for HF. In adults with T2DM and chronic kidney disease (CKD) an SGLT2 inhibitor with primary evidence (e.g., canagliflozin, dapagliflozin, empagliflozin) of reducing CKD progression should be initiated as first-line therapy; however, the glycemic benefits of SGLT2 inhibitors are reduced at eGFR less than 45 mL/minute per 1.73 m. In individuals with T2DM who do not have ASCVD/indicators of high-risk, HF, or CKD and who need to minimize hypoglycemia and/or promote weight loss, SGLT2 inhibitors are generally recommended as a second or third-line option as add-on to metformin therapy as they have a high efficacy for glucose lowering and an intermediate efficacy for weight loss. These drugs are effective in lowering fasting plasma glucose and A1C. SGLT2 inhibitors have been found to reduce systolic and diastolic blood pressure by 4 to 6 mmHg and 1 to 2 mmHg, respectively. SGLT2 inhibitor-induced glycosuria results in a daily caloric deficit of approximately 250 to 450 kcal resulting in a reported 2 to 3 kg weight loss over 12 weeks of therapy. This weight loss has been shown to plateau around 6 months; however, a loss of approximately 3 kg was maintained during long-term therapy. SGLT2 inhibitor therapy has been found to have cardiorenal protective effects, such as reductions in CV death, nonfatal myocardi"
   },
   "comparative_efficacy": {
-    "excerpt": "Sodium-glucose co-transport 2 (SGLT2) inhibitors are reported to provide a mean A1C reduction of 0.7% (range: 0.4% to 1.16%) from baseline over study durations ranging from 12 to 78 weeks. c d e 2 f g h i j k 2 l 2 2 63835 63838 63853 Monotherapy with canagliflozin 300 mg was associated with greater reductions in A1C compared to dapagliflozin and empagliflozin; however, differences between SGLT2 inhibitors were smaller with metformin combination therapy. In clinical studies involving adult patients with type 2 diabetes mellitus (T2DM) and history or high risk of cardiovascular events, canagliflozin and empagliflozin have been reported to significantly reduce the risk of the composite outcome of cardiovascular (CV) death, nonfatal myocardial infarction (MI), or nonfatal stroke. Empagliflozin was also found to reduce the risk of death from any cause and hospitalization for heart failure. Canagliflozin reduced the progression to albuminuria and composite outcome of sustained 40% reduction in eGFR, need for renal-replacement therapy or death from renal causes. Dapagliflozin has been shown to reduce the incidence of hospitalization for heart failure. Canagliflozin 100 mg significantly reduced the risk of the primary composite endpoint of time to first occurrence of end stage kidney disease (ESKD) (defined as an eGFR less than 15 mL/minute/1.73 m , initiation of chronic dialysis or renal transplant), doubling of serum creatinine, and renal or CV death. SGLT2 Inhibitor Comparative Efficacy Trials Citation Design/Regimen Results Conclusion Comparative Efficacy 63851 63852 51525 61538 64324 2 53972 64322 Zaccardi F. Diabetes Obes Metab. 2016;18:783-94. Systematic review and network meta-analysis of 38 trials to compare the efficacy and safety of SGLT2 inhibitors in the treatment of adults patients with T2DM. Compared to other SGLT2 inhibitors at any dose, canagliflozin 300 mg had greater mean 1. Reduction in A1C 2. Reduction in FPG 3. Decrease in SBP 4. Increase in LDL chole"
+    "excerpt": "Sodium-glucose co-transport 2 (SGLT2) inhibitors are reported to provide a mean A1C reduction of 0.7% (range: 0.4% to 1.16%) from baseline over study durations ranging from 12 to 78 weeks. c d e 2 f g h i j k 2 l 2 2 63835 63838 63853 Monotherapy with canagliflozin 300 mg was associated with greater reductions in A1C compared to dapagliflozin and empagliflozin; however, differences between SGLT2 inhibitors were smaller with metformin combination therapy. In clinical studies involving adult patients with type 2 diabetes mellitus (T2DM) and history or high risk of cardiovascular events, canagliflozin and empagliflozin have been reported to significantly reduce the risk of the composite outcome of cardiovascular (CV) death, nonfatal myocardial infarction (MI), or nonfatal stroke. Empagliflozin was also found to reduce the risk of death from any cause and hospitalization for heart failure. Canagliflozin reduced the progression to albuminuria and composite outcome of sustained 40% reduction in eGFR, need for renal-replacement therapy or death from renal causes. Dapagliflozin has been shown to reduce the incidence of hospitalization for heart failure. Canagliflozin 100 mg significantly reduced the risk of the primary composite endpoint of time to first occurrence of end stage kidney disease (ESKD) (defined as an eGFR less than 15 mL/minute/1.73 m, initiation of chronic dialysis or renal transplant), doubling of serum creatinine, and renal or CV death. SGLT2 Inhibitor Comparative Efficacy Trials Citation Design/Regimen Results Conclusion Comparative Efficacy 63851 63852 51525 61538 64324 2 53972 64322 Zaccardi F. Diabetes Obes Metab. 2016;18:783-94. Systematic review and network meta-analysis of 38 trials to compare the efficacy and safety of SGLT2 inhibitors in the treatment of adults patients with T2DM. Compared to other SGLT2 inhibitors at any dose, canagliflozin 300 mg had greater mean 1. Reduction in A1C 2. Reduction in FPG 3. Decrease in SBP 4. Increase in LDL chole"
   },
   "adverse_reactions": {
     "topics": [
@@ -275,7 +275,7 @@
       },
       {
         "topic": "Lower Limb Amputation and Bone Fractures",
-        "summary": "An increased incidence of lower limb amputation has been observed in some clinical trials with Sodium-glucose co-transporter 2 (SGLT2) inhibitors; however, controversy exists regarding whether there are class or drug-specific amputation risks based on varying study results. 2 Canagliflozin was associated with a 2-fold increase in lower limb (toe, foot, and leg) amputations in the CANVAS and CANVAS-R studies involving patients with established or at high risk for cardiovascular disease. Safety information from large, more recent clinical trials suggests that the risk of amputation, while still ..."
+        "summary": "An increased incidence of lower limb amputation has been observed in some clinical trials with Sodium-glucose co-transporter 2 (SGLT2) inhibitors; however, controversy exists regarding whether there are class or drug-specific amputation risks based on varying study results. 2 Canagliflozin was associated with a 2-fold increase in lower limb (toe, foot, and leg) amputations in the CANVAS and CANVAS-R studies involving patients with established or at high risk for cardiovascular disease. Safety information from large, more recent clinical trials suggests that the risk of amputation, while still..."
       },
       {
         "topic": "In a study evaluating the association",
@@ -291,7 +291,7 @@
       },
       {
         "topic": "Necrotizing Fasciitis",
-        "summary": "SGLT2 inhibitor therapy has been associated with a serious, rare, life-threatening infection called necrotizing fasciitis (tissue necrosis) of the perineum, also referred to as Fournier's gangrene, in both male and female patients (38 to 78 years of age). Among the identified and reported cases, all patients required both hospitalization and surgical debridement and some experienced diabetic ketoacidosis, acute kidney injury and septic shock; there was one death. The average time to onset was 9.2 months (range 5 days to 25 months). Signs and symptoms of Fournier's gangrene include tenderness, ..."
+        "summary": "SGLT2 inhibitor therapy has been associated with a serious, rare, life-threatening infection called necrotizing fasciitis (tissue necrosis) of the perineum, also referred to as Fournier's gangrene, in both male and female patients (38 to 78 years of age). Among the identified and reported cases, all patients required both hospitalization and surgical debridement and some experienced diabetic ketoacidosis, acute kidney injury and septic shock; there was one death. The average time to onset was 9.2 months (range 5 days to 25 months). Signs and symptoms of Fournier's gangrene include tenderness,..."
       }
     ],
     "table_excerpt": "Incidence of genital infections was higher with ertagliflozin compared to placebo. Empagliflozin significantly reduced risk of the composite outcome of death from cardiovascular causes, nonfatal myocardial infarction, or nonfatal stroke compared to placebo when added to standard care in adult patients with type 2 diabetes at high cardiovascular risk. Empagliflozin also significantly reduced death from any cause and hospitalization for heart failure. Genital infections occurred at a higher rate with empagliflozin compared to placebo. 61538 Neal B, et al. N Engl J Med. 2017:377;644- 57. Integrated analysis of two randomized, double-blind, placebo- controlled trials (CANVAS and CANVAS-R trials, n = 10,142) to compare the effect of canagliflozin (n = 5,795) on cardiovascular, renal, safety outcomes outcomes versus placebo (n = 4,347) in adult patients with T2DM with a history or high risk of CV events. Death from CV causes, nonfatal MI, or nonfatal stroke Canagliflozin vs. placebo: HR 0.86 (95% CI 0.75 to 0.97, p less than 0.001 for noninferiority and p = 0.02 for superiority) Death from any cause Canagliflozin vs. placebo: HR 0.68 (95% CI 0.74 to 1.01, NS) Death from CV causes Canagliflozin vs. placebo: HR 0.87 (95% CI 0.72 to 1.06, NS) Progression of albuminuria Canagliflozin vs. placebo: HR 0.73 (95% CI 0.67 to 0.79) Regression of albuminuria Canagliflozin vs. placebo: HR 1.7 (95% CI 1.51 to 1.91, NS) Sustained 40% reduction in eGFR, need for renal- replacement therapy or death from renal causes Canagliflozin vs. placebo: HR 0.6 (95% CI 0.47 to 0.77) Adverse Reactions Higher rate of amputation of toes, feet, or legs with canagliflozin vs. placebo; 6.3 vs. 3.4 per 1,000 patient years, p less than 0.001. [HR 1.97 (95% CI 1.41 to 2.75)] Patients in the canagliflozin group had a significantly lower risk of the primary composite outcome of death from CV causes, nonfatal MI, or nonfatal stroke. This study shows a potential benefit of canagliflozin slowing the progression t"
@@ -790,34 +790,34 @@
     },
     {
       "ref_id": "50321",
-      "citation": "Davies MJ, Aroda VR, Collins BS, et al. Management of hyperglycemia in Type 2 Diabetes, 2022. A Consensus Report by the American Diabetes Association (ADA) and the European Association for the Study of Diabetes (EASD). Diabetes Care 2022;11:2753-2786. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22517736",
+      "citation": "Davies MJ, Aroda VR, Collins BS, et al. Management of hyperglycemia in Type 2 Diabetes, 2022. A Consensus Report by the American Diabetes Association (ADA) and the European Association for the Study of Diabetes (EASD). Diabetes Care 2022;11:2753-2786. https://pubmed.ncbi.nlm.nih.gov/22517736",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22517736"
     },
     {
       "ref_id": "51525",
-      "citation": "Neal B, Perkovic V, Mahaffey KW, et al. Canagliflozin and cardiovascular and renal events in type 2 diabetes. N Engl J Med 2017;377:644–57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29382975",
+      "citation": "Neal B, Perkovic V, Mahaffey KW, et al. Canagliflozin and cardiovascular and renal events in type 2 diabetes. N Engl J Med 2017;377:644–57. https://pubmed.ncbi.nlm.nih.gov/29382975",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29382975"
     },
     {
       "ref_id": "53972",
-      "citation": "Invokana (canagliflozin) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2026 June. View In Article | Cross Reference ("
+      "citation": "Invokana (canagliflozin) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2026 June."
     },
     {
       "ref_id": "53974",
-      "citation": "Hussey GD, Klein M. A randomized, controlled trial of vitamin A in children with severe measles. N Engl J Med 1990;323:160-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2194128",
+      "citation": "Hussey GD, Klein M. A randomized, controlled trial of vitamin A in children with severe measles. N Engl J Med 1990;323:160-4. https://pubmed.ncbi.nlm.nih.gov/2194128",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2194128"
     },
     {
       "ref_id": "56603",
-      "citation": "Farxiga (dapagliflozin) package insert. Wilmington, DE: AstraZeneca Pharmaceuticals LP; 2026 June. 57718 57718 51525 53972 57718 51525 53972 51525 53972 53972 56603 57718 62718 68485 69050 View In Article | Cross Reference ("
+      "citation": "Farxiga (dapagliflozin) package insert. Wilmington, DE: AstraZeneca Pharmaceuticals LP; 2026 June. 57718 57718 51525 53972 57718 51525 53972 51525 53972 53972 56603 57718 62718 68485 69050"
     },
     {
       "ref_id": "57718",
-      "citation": "Jardiance (empagliflozin) package insert. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2025 Oct. View In Article | Cross Reference ("
+      "citation": "Jardiance (empagliflozin) package insert. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2025 Oct."
     },
     {
       "ref_id": "59629",
-      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns that SGLT2 inhibitors for diabetes may result in a serious condition of too much acid in the blood. Retrieved May 15, 2015. Available on the World Wide Web at: View In Article | Cross Reference ("
+      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns that SGLT2 inhibitors for diabetes may result in a serious condition of too much acid in the blood. Retrieved May 15, 2015. Available on the World Wide Web at:"
     },
     {
       "ref_id": "60400",
@@ -826,50 +826,50 @@
     },
     {
       "ref_id": "2015",
-      "citation": "Available on the World Wide Web at: source=govdelivery&utm_medium=email&utm_source=govdelivery View In Article | Cross Reference ("
+      "citation": "Available on the World Wide Web at: source=govdelivery&utm_medium=email&utm_source=govdelivery"
     },
     {
       "ref_id": "60608",
-      "citation": "Samson SL, Vellanki P, Blonde L, et al. Consensus Statement by The American Association of Clinical Endocrinologists and American College of Endocrinology on the Comprehensive Type 2 Diabetes Management Algorithm 2023 Update. Endocrine Pract 2023;29:305-340. View In Article | Cross Reference ("
+      "citation": "Samson SL, Vellanki P, Blonde L, et al. Consensus Statement by The American Association of Clinical Endocrinologists and American College of Endocrinology on the Comprehensive Type 2 Diabetes Management Algorithm 2023 Update. Endocrine Pract 2023;29:305-340."
     },
     {
       "ref_id": "60785",
-      "citation": "U.S. Food and Drug Administration (FDA). Invokana, Invokamet, Invokamet XR (canagliflozin): MedWatch Safety Alert - Boxed Warning about Risk of Leg and Foot Amputations Removed. Retrieved August 26, 2020. Available at: www.fda.gov/safety/medical-product-safety-information/invokana- invokamet-invokamet-xr-canagliflozin-medwatch-safety-alert-boxed-warning-about-risk-leg-and View In Article | Cross Reference ("
+      "citation": "U.S. Food and Drug Administration (FDA). Invokana, Invokamet, Invokamet XR (canagliflozin): MedWatch Safety Alert - Boxed Warning about Risk of Leg and Foot Amputations Removed. Retrieved August 26, 2020. Available at: www.fda.gov/safety/medical-product-safety-information/invokana- invokamet-invokamet-xr-canagliflozin-medwatch-safety-alert-boxed-warning-about-risk-leg-and"
     },
     {
       "ref_id": "60874",
-      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication. FDA strengthens kidney warnings for diabetes medicines canagliflozin (Invokana, Invokamet) and dapagliflozin (Farxiga, Xigduo XR) Retrieved June 14, 2016. Available on the World Wide Web at: View In Article | Cross Reference ("
+      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication. FDA strengthens kidney warnings for diabetes medicines canagliflozin (Invokana, Invokamet) and dapagliflozin (Farxiga, Xigduo XR) Retrieved June 14, 2016. Available on the World Wide Web at:"
     },
     {
       "ref_id": "61538",
-      "citation": "Zinman B, Wanner C, Lachin JM, et al; EMPA-REG OUTCOME Investigators. Empagliflozin, Cardiovascular Outcomes, and Mortality in Type 2 Diabetes. N Engl J Med. 2015;373:2117-2128. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26378978",
+      "citation": "Zinman B, Wanner C, Lachin JM, et al; EMPA-REG OUTCOME Investigators. Empagliflozin, Cardiovascular Outcomes, and Mortality in Type 2 Diabetes. N Engl J Med. 2015;373:2117-2128. https://pubmed.ncbi.nlm.nih.gov/26378978",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26378978"
     },
     {
       "ref_id": "61951",
-      "citation": "U.S. Food and Drug Administration (FDA). FDA Drug Safety Communication. FDA confirms increased risk of leg and foot amputations with the diabetes medicine canagliflozin (Invokana, Invokamet, Invokamet XR). Retrieved May 16, 2017. Available at: www.fda.gov/drugs/drug-safety-and- availability/fda-drug-safety-communication-fda-confirms-increased-risk-leg-and-foot-amputations- diabetes-medicine View In Article | Cross Reference ("
+      "citation": "U.S. Food and Drug Administration (FDA). FDA Drug Safety Communication. FDA confirms increased risk of leg and foot amputations with the diabetes medicine canagliflozin (Invokana, Invokamet, Invokamet XR). Retrieved May 16, 2017. Available at: www.fda.gov/drugs/drug-safety-and- availability/fda-drug-safety-communication-fda-confirms-increased-risk-leg-and-foot-amputations- diabetes-medicine"
     },
     {
       "ref_id": "62718",
-      "citation": "Steglatro (Ertugliflozin) tablets package insert. Rahway, NJ: Merck & Co., Inc.; 2026 Jun. View In Article | Cross Reference ("
+      "citation": "Steglatro (Ertugliflozin) tablets package insert. Rahway, NJ: Merck & Co., Inc.; 2026 Jun."
     },
     {
       "ref_id": "63258",
-      "citation": "Monami M, Nardini C, Mannucci E. Efficacy and safety of sodium glucose co-transport-2 inhibitors in type 2 diabetes: a meta-analysis of randomized clinical trials. Diabetes Obes Metab. 2014; 16:457-66. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24320621",
+      "citation": "Monami M, Nardini C, Mannucci E. Efficacy and safety of sodium glucose co-transport-2 inhibitors in type 2 diabetes: a meta-analysis of randomized clinical trials. Diabetes Obes Metab. 2014; 16:457-66. https://pubmed.ncbi.nlm.nih.gov/24320621",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24320621"
     },
     {
       "ref_id": "63482",
-      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns about rare occurrences of a serious infection of the genital area with SGLT2 inhibitors for diabetes. Retrieved Aug 29, 2018. Available on the World Wide Web at: gov.proxy.library.upenn.edu/Safety/MedWatch/SafetyInformation/SafetyAlertsforHumanMedicalProduc ts/ucm618908.htm?utm_campaign=FDA%20MedWatch%20-%20SGLT2%20%28sodium- glucose%20cotransporter-2%29&utm_medium=email&utm_source=Eloqua View In Art"
+      "citation": "US Food and Drug Administration (FDA). FDA Drug Safety Communication: FDA warns about rare occurrences of a serious infection of the genital area with SGLT2 inhibitors for diabetes. Retrieved Aug 29, 2018. Available on the World Wide Web at: ts/ucm618908.htm?utm_campaign=FDA%20MedWatch%20-%20SGLT2%20%28sodium- glucose%20cotransporter-2%29&utm_medium=email&utm_source=Eloqua View In Art"
     },
     {
       "ref_id": "63835",
-      "citation": "Heerspink HJL, Perkins BA, Fitchett DH, et al. Sodium glucose cotransporter 2 inhibitors in the treatment of diabetes mellitus: cardiovascular and kidney effects, potential mechanisms, and clinical applications. Circulation 2016;34:752-772. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27470878",
+      "citation": "Heerspink HJL, Perkins BA, Fitchett DH, et al. Sodium glucose cotransporter 2 inhibitors in the treatment of diabetes mellitus: cardiovascular and kidney effects, potential mechanisms, and clinical applications. Circulation 2016;34:752-772. https://pubmed.ncbi.nlm.nih.gov/27470878",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27470878"
     },
     {
       "ref_id": "63838",
-      "citation": "Kramer CK, Zinman B. Sodium-glucose cotransporter-2 (SGLT-2) inhibitors and the treatment of type 2 diabetes. Annu Rev Med 2018. Epub ahead of print. doi: 10.1146/annurev-med-042017-094221. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30256723",
+      "citation": "Kramer CK, Zinman B. Sodium-glucose cotransporter-2 (SGLT-2) inhibitors and the treatment of type 2 diabetes. Annu Rev Med 2018. Epub ahead of print. doi: 10.1146/annurev-med-042017-094221. https://pubmed.ncbi.nlm.nih.gov/30256723",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30256723"
     },
     {
@@ -879,56 +879,56 @@
     },
     {
       "ref_id": "10",
-      "citation": "1016/j.diabet.2018.10.003. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30477733",
+      "citation": "1016/j.diabet.2018.10.003. https://pubmed.ncbi.nlm.nih.gov/30477733",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30477733"
     },
     {
       "ref_id": "63850",
-      "citation": "Zelniker TA, Braunwald E. Cardiac and renal effects of sodium-glucose co-transporter 2 inhibitors in diabetes: JACC state-of-the-art review. J Am Coll Cardiol 2018;72:1845-55. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30075873",
+      "citation": "Zelniker TA, Braunwald E. Cardiac and renal effects of sodium-glucose co-transporter 2 inhibitors in diabetes: JACC state-of-the-art review. J Am Coll Cardiol 2018;72:1845-55. https://pubmed.ncbi.nlm.nih.gov/30075873",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30075873"
     },
     {
       "ref_id": "63851",
-      "citation": "Zaccardi F, Webb DR, Htike ZZ, et al. Efficacy and safety of sodium-glucose co-transporter-2 inhibitors in type 2 diabetes mellitus: systematic review and network meta-analysis. Diabetes Obes Metab 2016;18:783-94. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27059700",
+      "citation": "Zaccardi F, Webb DR, Htike ZZ, et al. Efficacy and safety of sodium-glucose co-transporter-2 inhibitors in type 2 diabetes mellitus: systematic review and network meta-analysis. Diabetes Obes Metab 2016;18:783-94. https://pubmed.ncbi.nlm.nih.gov/27059700",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27059700"
     },
     {
       "ref_id": "63852",
-      "citation": "Shyangdan DS, Ulthman OA, Waugh N. SGLT-2 receptor inhibitors for treating patients with type 2 diabetes mellitus: a systematic review and network meta-analysis. BMJ Open. 2016;6:e009417. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26911584",
+      "citation": "Shyangdan DS, Ulthman OA, Waugh N. SGLT-2 receptor inhibitors for treating patients with type 2 diabetes mellitus: a systematic review and network meta-analysis. BMJ Open. 2016;6:e009417. https://pubmed.ncbi.nlm.nih.gov/26911584",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26911584"
     },
     {
       "ref_id": "63853",
-      "citation": "Terra SG, Focht K, Davies M, et al. Phase III, efficacy and safety of ertugliflozin monotherapy in people with type 2 diabetes mellitus inadequately controlled with diet and exercise alone. Diabetes Obes Metab 2017;19:721-28. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28116776",
+      "citation": "Terra SG, Focht K, Davies M, et al. Phase III, efficacy and safety of ertugliflozin monotherapy in people with type 2 diabetes mellitus inadequately controlled with diet and exercise alone. Diabetes Obes Metab 2017;19:721-28. https://pubmed.ncbi.nlm.nih.gov/28116776",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28116776"
     },
     {
       "ref_id": "63858",
-      "citation": "van Baar MJB, van Ruiten CC, Muskiet MHA, et al. SGLT2 inhibitors in combination therapy: from mechanisms to clinical considerations in type 2 diabetes management. Diabetes Care. 2018; 41:1543-56. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30030256",
+      "citation": "van Baar MJB, van Ruiten CC, Muskiet MHA, et al. SGLT2 inhibitors in combination therapy: from mechanisms to clinical considerations in type 2 diabetes management. Diabetes Care. 2018; 41:1543-56. https://pubmed.ncbi.nlm.nih.gov/30030256",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30030256"
     },
     {
       "ref_id": "64322",
-      "citation": "Perkovic V, Jardine MJ, Neal B, et al. Canagliflozin and Renal Outcomes in Type 2 Diabetes and Nephropathy. N Engl J Med 2019;380:2295-2306. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30990260",
+      "citation": "Perkovic V, Jardine MJ, Neal B, et al. Canagliflozin and Renal Outcomes in Type 2 Diabetes and Nephropathy. N Engl J Med 2019;380:2295-2306. https://pubmed.ncbi.nlm.nih.gov/30990260",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30990260"
     },
     {
       "ref_id": "64324",
-      "citation": "Wiviott SD, Raz I, Bonaca MP, et al. Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes. N Engl J Med 2019;380:347-357. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30415602",
+      "citation": "Wiviott SD, Raz I, Bonaca MP, et al. Dapagliflozin and Cardiovascular Outcomes in Type 2 Diabetes. N Engl J Med 2019;380:347-357. https://pubmed.ncbi.nlm.nih.gov/30415602",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30415602"
     },
     {
       "ref_id": "64926",
-      "citation": "American Diabetes Association. Standards of Medical Care in Diabetes - 2026. Diabetes Care. 2026; 49(Suppl 1):S1-S355. Available at: org.proxy.library.upenn.edu/care/issue/49/Supplement_1 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39651982"
+      "citation": "American Diabetes Association. Standards of Medical Care in Diabetes - 2026. Diabetes Care. 2026; 49(Suppl 1):S1-S355. Available at: https://pubmed.ncbi.nlm.nih.gov/39651982"
     },
     {
       "ref_id": "66643",
-      "citation": "Heerspink HJL, Stefansson BV, Correa-Rotter R, et al. Dapagliflozin in patients with chronic kidney disease. N Engl J Med 2020;383:1436-1446. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32970396",
+      "citation": "Heerspink HJL, Stefansson BV, Correa-Rotter R, et al. Dapagliflozin in patients with chronic kidney disease. N Engl J Med 2020;383:1436-1446. https://pubmed.ncbi.nlm.nih.gov/32970396",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32970396"
     },
     {
       "ref_id": "66645",
-      "citation": "Kidney Disease: Improving Global Outcomes (KDIGO) Diabetes Work Group. KDIGO 2022 clinical practice guideline for diabetes management in chronic kidney Disease. Kidney Int 2022;102:S1-S127. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32998798",
+      "citation": "Kidney Disease: Improving Global Outcomes (KDIGO) Diabetes Work Group. KDIGO 2022 clinical practice guideline for diabetes management in chronic kidney Disease. Kidney Int 2022;102:S1-S127. https://pubmed.ncbi.nlm.nih.gov/32998798",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32998798"
     }
   ],
@@ -980,7 +980,7 @@
       "topic": "Canagliflozin dose adjustment should be considered when coadministered with potent UGT",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "enzyme inducers, such as rifampin, phenytoin, phenobarbital, and ritonavir. In patients taking a UGT enzyme inducer who have an eGFR greater than 60 mL/minute/1.73 m , and are currently tolerating a canagliflozin dose of 100 mg once daily, increase the dose of canagliflozin to 200 mg (taken as two 100 mg tablets) once daily. In patients who require additional glycemic control after this increase, the dose may be increased to 300 mg once daily if tolerating canagliflozin 200 mg/day and the eGFR i...",
+      "clinical_effect": "enzyme inducers, such as rifampin, phenytoin, phenobarbital, and ritonavir. In patients taking a UGT enzyme inducer who have an eGFR greater than 60 mL/minute/1.73 m, and are currently tolerating a canagliflozin dose of 100 mg once daily, increase the dose of canagliflozin to 200 mg (taken as two 100 mg tablets) once daily. In patients who require additional glycemic control after this increase, the dose may be increased to 300 mg once daily if tolerating canagliflozin 200 mg/day and the eGFR i...",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "Canagliflozin dose adjustment should be considered when coadministered with potent UGT",
       "class_rxclass_keywords": [

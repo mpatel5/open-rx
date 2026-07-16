@@ -33,7 +33,6 @@
       }
     ],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Therapeutic Use Table Indications Abacavir Sulfate Emtricitabine Lamivudine Tenofovir Disoproxil Fumarate Zidovudine Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes Yes human immunodeficiency virus (HIV) prophylaxis Yes ✝ Yes ✝ Yes ✝ Yes ✝ human immunodeficiency virus (HIV) infection Yes Yes Yes Yes Yes hepatitis B infection Yes ✝ Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended For the treatment of HIV, NRTIs must be administered in combination with other antiretroviral agents; in special circumstances, triple-NRTI regimens may be used. Due to development of resistance and inferior virologic activity, avoid NRTI monotherapy. Drug regimen selection should be based on the following: HIV guideline recommendations 24020 virologic efficacy toxicity pill burden dosing frequency, potential drug-drug interactions resistance comorbid conditions lamivudine OR emtricitabine with tenofovir are used in patients co-infected with hepatitis B and HIV Use of NRTIs by Population and Indication HIV Treatment HIV Prophylaxis Adults Adolescents Children Infants Neonates Post- exposure prophylaxis Perinatal transmission prophylaxis Pre- exposure prophylaxis Zidovudine X X X X OL X (Mother /neonate) Didanosine X X X X X Stavudine X X X X X Lamivudine X X X X (>= 3 mos) OL OL (neonate /Infant) Emtricitabine X X X X X OL OL Abacavir X X X X (>=3 mos) OL OL (neonate / Infant) Tenofovir X X X (>= 2 yrs) OL OL X= FDA approved; OL = off-label use a b b b b administer on an empty stomach (30 minutes before or 2 hours after food); FDA-approved when used as the combination product Truvada (emtricitabine; tenofovir disoproxil fumarate) or Descovy (emtricitabine; tenofovir alafenamide) and when used in conjunction with safe sex practices In general, guidelines suggest which regimen is preferred for use; however, the following drug combinations should be avoided: stavudine with didanosine - increased toxicity stavudine with zidovudine - antiretroviral antagonism emtricitabine with lamivudine - similar resistance patterns and no added clinical benefit didanosine with tenofovir - increased toxicity and virologic failure of this combination"
   },
   "comparative_efficacy": {
@@ -132,22 +131,22 @@
     },
     {
       "ref_id": "24020",
-      "citation": "Temsegen Z, Wright AJ. Antiretrovirals. Mayo Clin Proc 1999;74:1284-1301. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10593358",
+      "citation": "Temsegen Z, Wright AJ. Antiretrovirals. Mayo Clin Proc 1999;74:1284-1301. https://pubmed.ncbi.nlm.nih.gov/10593358",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10593358"
     },
     {
       "ref_id": "50104",
-      "citation": "Sax PE, Tierney C, Collier AC, et al. Abacavir–lamivudine versus tenofovir–emtricitabine for initial HIV- 1 therapy. N Engl J Med. 2009;361(23):2230-2240. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19952143",
+      "citation": "Sax PE, Tierney C, Collier AC, et al. Abacavir–lamivudine versus tenofovir–emtricitabine for initial HIV- 1 therapy. N Engl J Med. 2009;361(23):2230-2240. https://pubmed.ncbi.nlm.nih.gov/19952143",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19952143"
     },
     {
       "ref_id": "50105",
-      "citation": "Eron JJ, Jr., Murphy RL, Peterson D, et al. A comparison of stavudine, didanosine and indinavir with zidovudine, lamivudine and indinavir for the initial treatment of HIV-1 infected individuals: selection of thymidine analog regimen therapy (START II). AIDS. 2000;14(11):1601-1610. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10983647",
+      "citation": "Eron JJ, Jr., Murphy RL, Peterson D, et al. A comparison of stavudine, didanosine and indinavir with zidovudine, lamivudine and indinavir for the initial treatment of HIV-1 infected individuals: selection of thymidine analog regimen therapy (START II). AIDS. 2000;14(11):1601-1610. https://pubmed.ncbi.nlm.nih.gov/10983647",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10983647"
     },
     {
       "ref_id": "50106",
-      "citation": "Staszewski S, Keiser P, Montaner J, et al. Abacavir-lamivudine-zidovudine vs indinavir-lamivudine- zidovudine in antiretroviral-naive HIV-infected adults: a randomized equivalence trial. JAMA. 2001;285(9):1155-1163. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11231744",
+      "citation": "Staszewski S, Keiser P, Montaner J, et al. Abacavir-lamivudine-zidovudine vs indinavir-lamivudine- zidovudine in antiretroviral-naive HIV-infected adults: a randomized equivalence trial. JAMA. 2001;285(9):1155-1163. https://pubmed.ncbi.nlm.nih.gov/11231744",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11231744"
     },
     {
@@ -157,7 +156,7 @@
     },
     {
       "ref_id": "1046",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15472858",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/15472858",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15472858"
     },
     {
@@ -167,7 +166,7 @@
     },
     {
       "ref_id": "1092",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18781872",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/18781872",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18781872"
     },
     {
@@ -177,37 +176,37 @@
     },
     {
       "ref_id": "201",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15249568",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/15249568",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15249568"
     },
     {
       "ref_id": "50110",
-      "citation": "Pozniak AL, Gallant JE, DeJesus E, et al. Tenofovir disoproxil fumarate, emtricitabine, and efavirenz versus fixed-dose zidovudine/lamivudine and efavirenz in antiretroviral-naive patients: virologic, immunologic, and morphologic changes--a 96-week analysis. J Acquir Immune Defic Syndr. 2006;43(5):535-540. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17057609",
+      "citation": "Pozniak AL, Gallant JE, DeJesus E, et al. Tenofovir disoproxil fumarate, emtricitabine, and efavirenz versus fixed-dose zidovudine/lamivudine and efavirenz in antiretroviral-naive patients: virologic, immunologic, and morphologic changes--a 96-week analysis. J Acquir Immune Defic Syndr. 2006;43(5):535-540. https://pubmed.ncbi.nlm.nih.gov/17057609",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17057609"
     },
     {
       "ref_id": "50111",
-      "citation": "Fortgang IS, Belitsos PC, Chaisson RE, Moore RD. Hepatomegaly and steatosis in HIV-infected patients receiving nucleoside analog antiretroviral therapy. Am J Gastroenterol. 1995;90(9):1433-1436. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7661164",
+      "citation": "Fortgang IS, Belitsos PC, Chaisson RE, Moore RD. Hepatomegaly and steatosis in HIV-infected patients receiving nucleoside analog antiretroviral therapy. Am J Gastroenterol. 1995;90(9):1433-1436. https://pubmed.ncbi.nlm.nih.gov/7661164",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7661164"
     },
     {
       "ref_id": "50112",
-      "citation": "Antoniou T, Weisdorf T, Gough K. Symptomatic hyperlactatemia in an HIV-positive patient: a case report and discussion. CMAJ. 2003;168(2):195-198. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12538549",
+      "citation": "Antoniou T, Weisdorf T, Gough K. Symptomatic hyperlactatemia in an HIV-positive patient: a case report and discussion. CMAJ. 2003;168(2):195-198. https://pubmed.ncbi.nlm.nih.gov/12538549",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12538549"
     },
     {
       "ref_id": "50114",
-      "citation": "Boelaert JR, Dom GM, Huitema AD, Beijnen JH, Lange JM. The boosting of didanosine by allopurinol permits a halving of the didanosine dosage. AIDS. 2002;16(16):2221-2223. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12409745",
+      "citation": "Boelaert JR, Dom GM, Huitema AD, Beijnen JH, Lange JM. The boosting of didanosine by allopurinol permits a halving of the didanosine dosage. AIDS. 2002;16(16):2221-2223. https://pubmed.ncbi.nlm.nih.gov/12409745",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12409745"
     },
     {
       "ref_id": "50115",
-      "citation": "McDowell JA, Chittick GE, Stevens CP, Edwards KD, Stein DS. Pharmacokinetic interaction of abacavir (1592U89) and ethanol in human immunodeficiency virus-infected adults. Antimicrob Agents Chemother. 2000;44(6):1686-1690. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10817729",
+      "citation": "McDowell JA, Chittick GE, Stevens CP, Edwards KD, Stein DS. Pharmacokinetic interaction of abacavir (1592U89) and ethanol in human immunodeficiency virus-infected adults. Antimicrob Agents Chemother. 2000;44(6):1686-1690. https://pubmed.ncbi.nlm.nih.gov/10817729",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10817729"
     },
     {
       "ref_id": "50117",
-      "citation": "Soriano V, Puoti M, Sulkowski M, et al. Care of patients coinfected with HIV and hepatitis C virus: 2007 updated recommendations from the HCV-HIV International Panel. AIDS. 2007;21(9):1073-1089. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17502718",
+      "citation": "Soriano V, Puoti M, Sulkowski M, et al. Care of patients coinfected with HIV and hepatitis C virus: 2007 updated recommendations from the HCV-HIV International Panel. AIDS. 2007;21(9):1073-1089. https://pubmed.ncbi.nlm.nih.gov/17502718",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17502718"
     }
   ],

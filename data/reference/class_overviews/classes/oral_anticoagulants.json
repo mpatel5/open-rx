@@ -28,7 +28,7 @@
   ],
   "summary": "Direct-acting oral anticoagulants (DOACs) include direct thrombin inhibitors (e.g., dabigatran) and factor Xa inhibitors (e.g., apixaban, edoxaban, and rivaroxaban). Warfarin has a slower onset of action and longer half-life compared to the DOACs. Routine laboratory monitoring is required with warfarin therapy, but not generally needed with DOACs. Warfarin therapy is complicated by unpredictable pharmacokinetics, large interpatient variability, and large number of drug-drug and drug-food interactions. A lower incidence of major, adverse bleeding events has been found in clinical trials of the DOACs as compared to warfarin. Anticoagulation reversal agents are available for apixaban, dabigatran, rivaroxaban, and warfarin, but not for edoxaban.",
   "pharmacology": {
-    "excerpt": "Direct Thrombin Inhibitors Dabigatran etexilate meslyate is absorbed as dabigatran etexilate ester, which then undergoes hydrolysis to form the active moiety, dabigatran. DRUG CLASS OVERVIEW Oral Anticoagulants Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: August 29, 2023 - Copyright Elsevier BV. All rights reserved. OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Dabigatran competitively and reversibly inhibits both free and clot-bound thrombin (factor IIa), which blocks the conversion of soluble fibrinogen to insoluble fibrin and prevents the activation of factors V, VIII, XI and XIII that are involved in thrombin production and clot stabilization. Dabigatran has dose-proportional pharmacokinetics. It is not a substrate, inhibitor, or inducer of the cytochrome P450 (CYP450) system, but is a substrate of the efflux transporter P-glycoprotein (P-gp). Primary route of elimination is renal; thus, dose adjustments are needed in renal impairment. Factor Xa Inhibitors Apixaban, edoxaban, and rivaroxaban are direct, selective inhibitors of free, clot-bound and prothrombinase complex-bound factor Xa. Factor Xa catalyzes the conversion of prothrombin to thrombin. Thrombin activates the conversion of fibrinogen to fibrin, which aids in clot formation and stabilization. Thus, factor Xa inhibitors indirectly decrease plate"
+    "excerpt": "Direct Thrombin Inhibitors Dabigatran etexilate meslyate is absorbed as dabigatran etexilate ester, which then undergoes hydrolysis to form the active moiety, dabigatran. OUTLINE ( Clinical References Dabigatran competitively and reversibly inhibits both free and clot-bound thrombin (factor IIa), which blocks the conversion of soluble fibrinogen to insoluble fibrin and prevents the activation of factors V, VIII, XI and XIII that are involved in thrombin production and clot stabilization. Dabigatran has dose-proportional pharmacokinetics. It is not a substrate, inhibitor, or inducer of the cytochrome P450 (CYP450) system, but is a substrate of the efflux transporter P-glycoprotein (P-gp). Primary route of elimination is renal; thus, dose adjustments are needed in renal impairment. Factor Xa Inhibitors Apixaban, edoxaban, and rivaroxaban are direct, selective inhibitors of free, clot-bound and prothrombinase complex-bound factor Xa. Factor Xa catalyzes the conversion of prothrombin to thrombin. Thrombin activates the conversion of fibrinogen to fibrin, which aids in clot formation and stabilization. Thus, factor Xa inhibitors indirectly decrease plate"
   },
   "therapeutic_use": {
     "legends": [
@@ -124,7 +124,7 @@
       },
       {
         "topic": "Avoid the abrupt discontinuation of apixaban, dabigatran, edoxaban, and rivaroxaban in the",
-        "summary": "absence of adequate anticoagulation. Premature discontinuation of these oral anticoagulants may increase the risk of ischemic events, such as stroke. If therapy must be discontinued for reasons other than pathological bleeding or treatment completion, consider therapy with an alternative anticoagulant.[42121][44854][52739][58685] DOACs have short half-lives; hence, alternative anticoagulation during temporary interruption is not needed in the majority of situations. For warfarin, stop therapy approximately 5 days prior to a procedure and initiate heparin or low molecular weight heparin (LMWH) ...",
+        "summary": "absence of adequate anticoagulation. Premature discontinuation of these oral anticoagulants may increase the risk of ischemic events, such as stroke. If therapy must be discontinued for reasons other than pathological bleeding or treatment completion, consider therapy with an alternative anticoagulant.[42121][44854][52739][58685] DOACs have short half-lives; hence, alternative anticoagulation during temporary interruption is not needed in the majority of situations. For warfarin, stop therapy approximately 5 days prior to a procedure and initiate heparin or low molecular weight heparin (LMWH)...",
         "paraphrased_summary": "Oral Anticoagulants: Avoid the abrupt discontinuation of apixaban, dabigatran, edoxaban, and rivaroxaban in the. Concurrent use with warfarin, anticoagulant may increase the risk of bleeding complications. Reassess risk-benefit if combination therapy is continued."
       },
       {
@@ -308,274 +308,274 @@
     },
     {
       "ref_id": "22934",
-      "citation": "AquaMephyton (phytonadione, vitamin K1) package insert. Buena, NJ: Teligent Pharma, Inc. 2018 Mar. View In Article | Cross Reference ("
+      "citation": "AquaMephyton (phytonadione, vitamin K1) package insert. Buena, NJ: Teligent Pharma, Inc. 2018 Mar."
     },
     {
       "ref_id": "28549",
-      "citation": "Warfarin tablets package insert. Parsippany, NJ: Teva Pharmaceuticals; 2025 Jun. View In Article | Cross Reference ("
+      "citation": "Warfarin tablets package insert. Parsippany, NJ: Teva Pharmaceuticals; 2025 Jun."
     },
     {
       "ref_id": "42121",
-      "citation": "Pradaxa (dabigatran) oral capsules package insert. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2025 Jun. View In Article | Cross Reference ("
+      "citation": "Pradaxa (dabigatran) oral capsules package insert. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2025 Jun."
     },
     {
       "ref_id": "42171",
-      "citation": "Connolly SJ, Ezekowitz MB, Yusuf S, et al. Dabigatran versus warfarin in patients with atrial fibrillation. N Engl J Med 2009;361:1139-51. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19717844",
+      "citation": "Connolly SJ, Ezekowitz MB, Yusuf S, et al. Dabigatran versus warfarin in patients with atrial fibrillation. N Engl J Med 2009;361:1139-51. https://pubmed.ncbi.nlm.nih.gov/19717844",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19717844"
     },
     {
       "ref_id": "44854",
-      "citation": "Xarelto (rivaroxaban) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2026 March. View In Article | Cross Reference ("
+      "citation": "Xarelto (rivaroxaban) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2026 March."
     },
     {
       "ref_id": "46409",
-      "citation": "Patel MR, Mahaffey KW, Garg J, et al. Rivaroxaban versus warfarin in nonvalvular atrial fibrillation. N Engl J Med 2011;365:883-91. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21830957",
+      "citation": "Patel MR, Mahaffey KW, Garg J, et al. Rivaroxaban versus warfarin in nonvalvular atrial fibrillation. N Engl J Med 2011;365:883-91. https://pubmed.ncbi.nlm.nih.gov/21830957",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21830957"
     },
     {
       "ref_id": "51249",
-      "citation": "Holbrook A, Schulman S, Witt DM, et al. Evidence-Based Management of Anticoagulant Therapy: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: American College of Chest Physicians Evidence-Based Clinical Practice Guidelines. Chest 2012;141(2 Suppl):e152S-e184S. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22315259",
+      "citation": "Holbrook A, Schulman S, Witt DM, et al. Evidence-Based Management of Anticoagulant Therapy: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: American College of Chest Physicians Evidence-Based Clinical Practice Guidelines. Chest 2012;141(2 Suppl):e152S-e184S. https://pubmed.ncbi.nlm.nih.gov/22315259",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22315259"
     },
     {
       "ref_id": "51251",
-      "citation": "Ageno W, Gallus AS, Wittkowsky A, et al. Oral Anticoagulant Therapy Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: American College of Chest Physicians Evidence-Based Clinical Practice Guidelines. CHEST 2012;141:44S-88S. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22315269",
+      "citation": "Ageno W, Gallus AS, Wittkowsky A, et al. Oral Anticoagulant Therapy Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: American College of Chest Physicians Evidence-Based Clinical Practice Guidelines. CHEST 2012;141:44S-88S. https://pubmed.ncbi.nlm.nih.gov/22315269",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22315269"
     },
     {
       "ref_id": "51785",
-      "citation": "Douketis JD, Spyropoulos AC, Spencer FA, et al. Perioperative management of antithrombotic therapy: American College of Physicians evidence-based clinical practice guidelines (9th Edition). CHEST 2012;141:e326S-350S. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22315266",
+      "citation": "Douketis JD, Spyropoulos AC, Spencer FA, et al. Perioperative management of antithrombotic therapy: American College of Physicians evidence-based clinical practice guidelines (9th Edition). CHEST 2012;141:e326S-350S. https://pubmed.ncbi.nlm.nih.gov/22315266",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22315266"
     },
     {
       "ref_id": "52739",
-      "citation": "Eliquis (apixaban) package insert. Bristol-Myers Squibb Company; Princeton, NJ. 2025 Apr. View In Article | Cross Reference ("
+      "citation": "Eliquis (apixaban) package insert. Bristol-Myers Squibb Company; Princeton, NJ. 2025 Apr."
     },
     {
       "ref_id": "52815",
-      "citation": "Scaglione F. New Oral Anticoagulants: Comparative Pharmacology with Vitamin K Antagonists. Clin Pharmacokinet 2013. Epub ahead of print, doi: 10.1007//s40262-012-0030-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23292752",
+      "citation": "Scaglione F. New Oral Anticoagulants: Comparative Pharmacology with Vitamin K Antagonists. Clin Pharmacokinet 2013. Epub ahead of print, doi: 10.1007//s40262-012-0030-9. https://pubmed.ncbi.nlm.nih.gov/23292752",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23292752"
     },
     {
       "ref_id": "57177",
-      "citation": "Food and Drug Administration Drug Information Update. Pradaxa (dabigatran etexilate mesylate): FDA study of Medicare patients finds risks lower for stroke and death but higher for gastrointestinal bleeding with Pradaxa (dabigatran) compared to warfarin. Retrieved May 13, 2014. Available on the World Wide Web source=govdelivery&utm_medium=email&utm_source=govdelivery View In Article | Cross Reference (https://pubmed.ncbi.n"
+      "citation": "Food and Drug Administration Drug Information Update. Pradaxa (dabigatran etexilate mesylate): FDA study of Medicare patients finds risks lower for stroke and death but higher for gastrointestinal bleeding with Pradaxa (dabigatran) compared to warfarin. Retrieved May 13, 2014. Available on the World Wide Web source=govdelivery&utm_medium=email&utm_source=govdelivery https://pubmed.ncbi.n"
     },
     {
       "ref_id": "58685",
-      "citation": "Savaysa (edoxaban) package insert. Basking Ridge, NJ: Daiichi Sankyo, Inc.; 2023 Oct. View In Article | Cross Reference ("
+      "citation": "Savaysa (edoxaban) package insert. Basking Ridge, NJ: Daiichi Sankyo, Inc.; 2023 Oct."
     },
     {
       "ref_id": "60212",
-      "citation": "Praxbind (idarucizumab) injection. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2021 Oct. View In Article | Cross Reference ("
+      "citation": "Praxbind (idarucizumab) injection. Ridgefield, CT: Boehringer Ingelheim Pharmaceuticals, Inc.; 2021 Oct."
     },
     {
       "ref_id": "60374",
-      "citation": "Gonzalez-Quesada CJ, Giugliano RP. Comparison of the phase III clinical trial designs of novel oral anticoagulants versus warfarin for the treatment of nonvalvular atrial fibrillation: implications for clinical practice. Am J Cardiovasc Drugs 2014;14:111-127. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24504768",
+      "citation": "Gonzalez-Quesada CJ, Giugliano RP. Comparison of the phase III clinical trial designs of novel oral anticoagulants versus warfarin for the treatment of nonvalvular atrial fibrillation: implications for clinical practice. Am J Cardiovasc Drugs 2014;14:111-127. https://pubmed.ncbi.nlm.nih.gov/24504768",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24504768"
     },
     {
       "ref_id": "60375",
-      "citation": "Aikens GB, Osmundson JR, Rivey MP. New oral pharmacotherapeutic agents for venous thromboprophylaxis after total hip arthroplasty. World J Orthop 2014;5:188-203. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25035821",
+      "citation": "Aikens GB, Osmundson JR, Rivey MP. New oral pharmacotherapeutic agents for venous thromboprophylaxis after total hip arthroplasty. World J Orthop 2014;5:188-203. https://pubmed.ncbi.nlm.nih.gov/25035821",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25035821"
     },
     {
       "ref_id": "60376",
-      "citation": "Fontana P, Goldhaber SZ, Bounameaux H. Direct oral anticoagulants in the treatment and long-term prevention of venous thrombo-embolism. Eur Heart J 2014;35:1836-1843. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24510637",
+      "citation": "Fontana P, Goldhaber SZ, Bounameaux H. Direct oral anticoagulants in the treatment and long-term prevention of venous thrombo-embolism. Eur Heart J 2014;35:1836-1843. https://pubmed.ncbi.nlm.nih.gov/24510637",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24510637"
     },
     {
       "ref_id": "60377",
-      "citation": "Skeik N, Murphy CJ, Porten BR. The role of novel anticoagulants in the management of venous thromboembolism. Vasc Med 2014;19:205-214. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24879716",
+      "citation": "Skeik N, Murphy CJ, Porten BR. The role of novel anticoagulants in the management of venous thromboembolism. Vasc Med 2014;19:205-214. https://pubmed.ncbi.nlm.nih.gov/24879716",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24879716"
     },
     {
       "ref_id": "60378",
-      "citation": "Hull RD, Gersh M. The current landscape of treatment options for venous thromboembolism: a focus on novel oral anticoagulants. Curr Med Res Opin 2015;31:197-210. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25299352",
+      "citation": "Hull RD, Gersh M. The current landscape of treatment options for venous thromboembolism: a focus on novel oral anticoagulants. Curr Med Res Opin 2015;31:197-210. https://pubmed.ncbi.nlm.nih.gov/25299352",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25299352"
     },
     {
       "ref_id": "60379",
-      "citation": "Tun NM, Oo TH. Prevention and treatment of venous thromboembolism with new oral anticoagulants: a practical update for clinicians. Thrombosis 2013;2013:183616. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23533745",
+      "citation": "Tun NM, Oo TH. Prevention and treatment of venous thromboembolism with new oral anticoagulants: a practical update for clinicians. Thrombosis 2013;2013:183616. https://pubmed.ncbi.nlm.nih.gov/23533745",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23533745"
     },
     {
       "ref_id": "60380",
-      "citation": "Madan S, Shah S, Partovi S, et al. Use of novel oral anticoagulant agents in atrial fibrillation: current evidence and future perspective. Cardiovasc Diagn Ther 2014;4:314-323. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25276617",
+      "citation": "Madan S, Shah S, Partovi S, et al. Use of novel oral anticoagulant agents in atrial fibrillation: current evidence and future perspective. Cardiovasc Diagn Ther 2014;4:314-323. https://pubmed.ncbi.nlm.nih.gov/25276617",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25276617"
     },
     {
       "ref_id": "60381",
-      "citation": "Stambler BS. A new era of stroke prevention in atrial fibrillation: comparing a new generation of oral anticoagulants with warfarin. Int Arch Med 2013;6:46. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24171796",
+      "citation": "Stambler BS. A new era of stroke prevention in atrial fibrillation: comparing a new generation of oral anticoagulants with warfarin. Int Arch Med 2013;6:46. https://pubmed.ncbi.nlm.nih.gov/24171796",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24171796"
     },
     {
       "ref_id": "60382",
-      "citation": "Shameem R, Ansell J. Disadvantages of VKA and requirements for novel anticoagulants. Best Pract Res Clin Haematol 2013;26:103-114. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23953899",
+      "citation": "Shameem R, Ansell J. Disadvantages of VKA and requirements for novel anticoagulants. Best Pract Res Clin Haematol 2013;26:103-114. https://pubmed.ncbi.nlm.nih.gov/23953899",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23953899"
     },
     {
       "ref_id": "60383",
-      "citation": "Gomez-Outes A, Suarez-Gea ML, Lecumberri R, et al. Direct oral anticoagulants in the treatment if venous thromboembolism, with a focus on patients with pulmonary embolism: an evidence-based review. Vasc Health Risk Manag 2014;10:627-639. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25404858",
+      "citation": "Gomez-Outes A, Suarez-Gea ML, Lecumberri R, et al. Direct oral anticoagulants in the treatment if venous thromboembolism, with a focus on patients with pulmonary embolism: an evidence-based review. Vasc Health Risk Manag 2014;10:627-639. https://pubmed.ncbi.nlm.nih.gov/25404858",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25404858"
     },
     {
       "ref_id": "60384",
-      "citation": "Kakkos SK, Kirkilesis GI, Tsolakis IA. Editor's choice - efficacy and safety of the new oral anticoagulants dabigatran, rivaroxaban, apixaban, and edoxaban in the treatment and secondary prevention of venous thromboembolism: a systematic review and meta-analysis of phase III trials. Eur J Vasc Endovasc Surg 2014;48:565-575. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24951377",
+      "citation": "Kakkos SK, Kirkilesis GI, Tsolakis IA. Editor's choice - efficacy and safety of the new oral anticoagulants dabigatran, rivaroxaban, apixaban, and edoxaban in the treatment and secondary prevention of venous thromboembolism: a systematic review and meta-analysis of phase III trials. Eur J Vasc Endovasc Surg 2014;48:565-575. https://pubmed.ncbi.nlm.nih.gov/24951377",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24951377"
     },
     {
       "ref_id": "60385",
-      "citation": "Hirschi M, Kundi M. New oral anticoagulants in the treatment of acute venous thromboembolism – a systematic review with indirect comparisons. Vasa 2014;43:353-364. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25147012",
+      "citation": "Hirschi M, Kundi M. New oral anticoagulants in the treatment of acute venous thromboembolism – a systematic review with indirect comparisons. Vasa 2014;43:353-364. https://pubmed.ncbi.nlm.nih.gov/25147012",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25147012"
     },
     {
       "ref_id": "60386",
-      "citation": "Verdecchia P, Angeli F, Bartolini C, et al. Safety and efficacy of nonvitamin K oral anticoagulants in nonvalvular atrial fibrillation: a Bayesian meta-analysis approach. Expert Opin Drug Saf 2015;14:7-20. View In Article | Cross Reference ("
+      "citation": "Verdecchia P, Angeli F, Bartolini C, et al. Safety and efficacy of nonvitamin K oral anticoagulants in nonvalvular atrial fibrillation: a Bayesian meta-analysis approach. Expert Opin Drug Saf 2015;14:7-20."
     },
     {
       "ref_id": "60387",
-      "citation": "Assiri A, Al-Majzoub O, Kanaan AO, et al. Mixed treatment comparison meta-analysis of aspirin, warfarin, and new anticoagulants for stroke prevention in patients with nonvalvular atrial fibrillation. Clin Ther 2013;35:967-984. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23870607",
+      "citation": "Assiri A, Al-Majzoub O, Kanaan AO, et al. Mixed treatment comparison meta-analysis of aspirin, warfarin, and new anticoagulants for stroke prevention in patients with nonvalvular atrial fibrillation. Clin Ther 2013;35:967-984. https://pubmed.ncbi.nlm.nih.gov/23870607",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23870607"
     },
     {
       "ref_id": "60388",
-      "citation": "Renda G, di Nicola M, De Caterina R. Net clinical benefit of non-vitamin K antagonist oral anticoagulants versus warfarin in phase III atrial fibrillation trials. Am J Med 2015;128:1007-1014. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25910790",
+      "citation": "Renda G, di Nicola M, De Caterina R. Net clinical benefit of non-vitamin K antagonist oral anticoagulants versus warfarin in phase III atrial fibrillation trials. Am J Med 2015;128:1007-1014. https://pubmed.ncbi.nlm.nih.gov/25910790",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25910790"
     },
     {
       "ref_id": "60389",
-      "citation": "Granger CB, Alexander JH, McMurray JJV, et al. Apixaban versus warfarin in patients with atrial fibrillation. N Engl J Med 2011;365:981-992. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21870978",
+      "citation": "Granger CB, Alexander JH, McMurray JJV, et al. Apixaban versus warfarin in patients with atrial fibrillation. N Engl J Med 2011;365:981-992. https://pubmed.ncbi.nlm.nih.gov/21870978",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21870978"
     },
     {
       "ref_id": "60390",
-      "citation": "Giugliano RP, Ruff CT, Braunwald E, et al. Edoxaban versus warfarin in patients with atrial fibrillation. N Engl J Med 2013;369:2093-2104. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24251359",
+      "citation": "Giugliano RP, Ruff CT, Braunwald E, et al. Edoxaban versus warfarin in patients with atrial fibrillation. N Engl J Med 2013;369:2093-2104. https://pubmed.ncbi.nlm.nih.gov/24251359",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24251359"
     },
     {
       "ref_id": "60391",
-      "citation": "Gomez-Outes A, Terleira-Fernandez AI, Suarez-Gea L, et al. Dabigatran, rivaroxaban, or apixaban versus enoxaparin for thromboprophylaxis after total hip or knee replacement: systematic review, meta- analysis, and indirect treatment comparisons. BMJ 2012;344:e3675. View In Article | Cross Reference ("
+      "citation": "Gomez-Outes A, Terleira-Fernandez AI, Suarez-Gea L, et al. Dabigatran, rivaroxaban, or apixaban versus enoxaparin for thromboprophylaxis after total hip or knee replacement: systematic review, meta- analysis, and indirect treatment comparisons. BMJ 2012;344:e3675."
     },
     {
       "ref_id": "60397",
-      "citation": "Eikelboom JW, Connolly SJ, Brueckmann M, et al. Dabigatran versus warfarin in patients with mechanical heart valves. N Engl J Med 2013;369:1206-1214. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23991661",
+      "citation": "Eikelboom JW, Connolly SJ, Brueckmann M, et al. Dabigatran versus warfarin in patients with mechanical heart valves. N Engl J Med 2013;369:1206-1214. https://pubmed.ncbi.nlm.nih.gov/23991661",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23991661"
     },
     {
       "ref_id": "60398",
-      "citation": "Douxfils J, Buckinx F, Mullier F, et al. Dabigatran etexilate and risk of myocardial infarction, other cardiovascular events, major bleeding, and all-cause mortality: a systematic review and meta-analysis of randomized controlled trials. J Am Heart Assoc 2014;3:e000515. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24906369",
+      "citation": "Douxfils J, Buckinx F, Mullier F, et al. Dabigatran etexilate and risk of myocardial infarction, other cardiovascular events, major bleeding, and all-cause mortality: a systematic review and meta-analysis of randomized controlled trials. J Am Heart Assoc 2014;3:e000515. https://pubmed.ncbi.nlm.nih.gov/24906369",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24906369"
     },
     {
       "ref_id": "60399",
-      "citation": "Schulman S, Kakkar AK, Goldhaber SZ, et al. Treatment of acute venous thromboembolism with dabigatran or warfarin and pooled analysis. Circulation 2014;129:764-772. View In Article | Cross Reference ("
+      "citation": "Schulman S, Kakkar AK, Goldhaber SZ, et al. Treatment of acute venous thromboembolism with dabigatran or warfarin and pooled analysis. Circulation 2014;129:764-772."
     },
     {
       "ref_id": "60403",
-      "citation": "Ruff CT, Giugliano RP, Braunwald E, et al. Comparison of the efficacy and safety of new oral anticoagulants with warfarin in patients with atrial fibrillation: a meta-analysis of randomized trials. Lancet 2014:383:955-962. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24315724",
+      "citation": "Ruff CT, Giugliano RP, Braunwald E, et al. Comparison of the efficacy and safety of new oral anticoagulants with warfarin in patients with atrial fibrillation: a meta-analysis of randomized trials. Lancet 2014:383:955-962. https://pubmed.ncbi.nlm.nih.gov/24315724",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24315724"
     },
     {
       "ref_id": "60404",
-      "citation": "Senoo K, Lip GYH. Comparative efficacy and safety of non-vitamin K antagonist oral anticoagulants for patients with nonvalvular atrial fibrillation. Semin Thromb Hemost 2015:41:146-153. View In Article | Cross Reference ("
+      "citation": "Senoo K, Lip GYH. Comparative efficacy and safety of non-vitamin K antagonist oral anticoagulants for patients with nonvalvular atrial fibrillation. Semin Thromb Hemost 2015:41:146-153."
     },
     {
       "ref_id": "60405",
-      "citation": "Kang N, Sobieraj DM. Indirect treatment comparison of new oral anticoagulants for the treatment of acute venous thromboembolism. Thromb Res 2014;133:1145-1151. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24713109",
+      "citation": "Kang N, Sobieraj DM. Indirect treatment comparison of new oral anticoagulants for the treatment of acute venous thromboembolism. Thromb Res 2014;133:1145-1151. https://pubmed.ncbi.nlm.nih.gov/24713109",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24713109"
     },
     {
       "ref_id": "60406",
-      "citation": "Castellucci LA, Cameron C, Le Gail G, et al. Clinical and safety outcomes associated with treatment of acute venous thromboembolism: a systematic review and meta-analysis. JAMA 2014;312:1122-1135. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25226478",
+      "citation": "Castellucci LA, Cameron C, Le Gail G, et al. Clinical and safety outcomes associated with treatment of acute venous thromboembolism: a systematic review and meta-analysis. JAMA 2014;312:1122-1135. https://pubmed.ncbi.nlm.nih.gov/25226478",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25226478"
     },
     {
       "ref_id": "60407",
-      "citation": "Nieto JA, Espada NG, Merino RG, et al. Dabigatran, rivaroxaban and apixaban versus enoxaparin for thromboprophylaxis after total knee or hip arthroplasty: pool-analysis of phase III randomized clinical trials. Thromb Res 2012;130:183-191. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22425218",
+      "citation": "Nieto JA, Espada NG, Merino RG, et al. Dabigatran, rivaroxaban and apixaban versus enoxaparin for thromboprophylaxis after total knee or hip arthroplasty: pool-analysis of phase III randomized clinical trials. Thromb Res 2012;130:183-191. https://pubmed.ncbi.nlm.nih.gov/22425218",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22425218"
     },
     {
       "ref_id": "60408",
-      "citation": "Loffredo L, Perri L, Violi F. Impact of new oral anticoagulants on gastrointestinal bleeding in atrial fibrillation: a meta-analysis of interventional trials. Dig Liver Dis 2015;47:429-431. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25732432",
+      "citation": "Loffredo L, Perri L, Violi F. Impact of new oral anticoagulants on gastrointestinal bleeding in atrial fibrillation: a meta-analysis of interventional trials. Dig Liver Dis 2015;47:429-431. https://pubmed.ncbi.nlm.nih.gov/25732432",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25732432"
     },
     {
       "ref_id": "60515",
-      "citation": "The American Geriatrics Society 2015 Beers Criteria Update Expert Panel. American Geriatrics Society updated Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc 2015;63:2227-46. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26446832",
+      "citation": "The American Geriatrics Society 2015 Beers Criteria Update Expert Panel. American Geriatrics Society updated Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc 2015;63:2227-46. https://pubmed.ncbi.nlm.nih.gov/26446832",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26446832"
     },
     {
       "ref_id": "63132",
-      "citation": "Andexxa (coagulation factor Xa [recombinant], inactivated-zhzo) injection package insert. Wilmington, DE: AstraZeneca Pharmaceuticals, LP.; 2024 Mar. View In Article | Cross Reference ("
+      "citation": "Andexxa (coagulation factor Xa [recombinant], inactivated-zhzo) injection package insert. Wilmington, DE: AstraZeneca Pharmaceuticals, LP.; 2024 Mar."
     },
     {
       "ref_id": "63236",
-      "citation": "Doherty JU, Gluckman TH, Hucker WJ, et al. 2017 ACC expert consensus decision pathway for periprocedural management of anticoagulation in patients with nonvalvular atrial fibrillation: a report of the American College of Cardiology Clinical Expert Consensus Document Task Force. J Am Coll Cardiol 2017;871-898. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28081965",
+      "citation": "Doherty JU, Gluckman TH, Hucker WJ, et al. 2017 ACC expert consensus decision pathway for periprocedural management of anticoagulation in patients with nonvalvular atrial fibrillation: a report of the American College of Cardiology Clinical Expert Consensus Document Task Force. J Am Coll Cardiol 2017;871-898. https://pubmed.ncbi.nlm.nih.gov/28081965",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28081965"
     },
     {
       "ref_id": "63240",
-      "citation": "Habert JS. Minimizing bleeding risk in patients receiving direct oral anticoagulants for stroke prevention. Int J Gen Med. 2016; 9:337-47. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27785089",
+      "citation": "Habert JS. Minimizing bleeding risk in patients receiving direct oral anticoagulants for stroke prevention. Int J Gen Med. 2016; 9:337-47. https://pubmed.ncbi.nlm.nih.gov/27785089",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27785089"
     },
     {
       "ref_id": "63244",
-      "citation": "Tomaselli GF, Mahaffey KW et al. 2017 ACC expert consensus decision pathway on management of bleeding in patients on oral anticoagulants: a report of the American College of Cardiology task force on expert consensus decision pathways. J Am Coll Cardiol. 2017; 70(24):3042-67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29203195",
+      "citation": "Tomaselli GF, Mahaffey KW et al. 2017 ACC expert consensus decision pathway on management of bleeding in patients on oral anticoagulants: a report of the American College of Cardiology task force on expert consensus decision pathways. J Am Coll Cardiol. 2017; 70(24):3042-67. https://pubmed.ncbi.nlm.nih.gov/29203195",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29203195"
     },
     {
       "ref_id": "64416",
-      "citation": "Cohen H, Hunt BJ, Efthymiou M, et al. Rivaroxaban versus warfarin to treat patients with thrombotic antiphospholipid syndrome, with or without systemic lupus erythematosus (RAPS): a randomised, controlled, open-label, phase 2/3, non-inferiority trial. Lancet Haematol 2016;3:e426-e436. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27570089",
+      "citation": "Cohen H, Hunt BJ, Efthymiou M, et al. Rivaroxaban versus warfarin to treat patients with thrombotic antiphospholipid syndrome, with or without systemic lupus erythematosus (RAPS): a randomised, controlled, open-label, phase 2/3, non-inferiority trial. Lancet Haematol 2016;3:e426-e436. https://pubmed.ncbi.nlm.nih.gov/27570089",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27570089"
     },
     {
       "ref_id": "64417",
-      "citation": "Pengo V, Denas G, Zoppellaro G, et al. Rivaroxaban vs warfarin in high-risk patients with antiphospholipid syndrome. Blood 2018;132:1365-1371. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30002145",
+      "citation": "Pengo V, Denas G, Zoppellaro G, et al. Rivaroxaban vs warfarin in high-risk patients with antiphospholipid syndrome. Blood 2018;132:1365-1371. https://pubmed.ncbi.nlm.nih.gov/30002145",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30002145"
     },
     {
       "ref_id": "64418",
-      "citation": "Dufrost V, Risse J, Reshetnyak T, et al. Increased risk of thrombosis in antiphospholipid syndrome in patients treated with direct oral anticoagulants. Results from an international patient-level data meta- analysis. Autoimmun Rev 2018;17:1011-1021. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30103045",
+      "citation": "Dufrost V, Risse J, Reshetnyak T, et al. Increased risk of thrombosis in antiphospholipid syndrome in patients treated with direct oral anticoagulants. Results from an international patient-level data meta- analysis. Autoimmun Rev 2018;17:1011-1021. https://pubmed.ncbi.nlm.nih.gov/30103045",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30103045"
     },
     {
       "ref_id": "64419",
-      "citation": "Cohen H, Efthymiou M, Isenberg DA. Use of direct oral anticoagulants in antiphospholipid syndrome. J Thromb Haemost 2018;16:1028-1039. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29624847",
+      "citation": "Cohen H, Efthymiou M, Isenberg DA. Use of direct oral anticoagulants in antiphospholipid syndrome. J Thromb Haemost 2018;16:1028-1039. https://pubmed.ncbi.nlm.nih.gov/29624847",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29624847"
     },
     {
       "ref_id": "65847",
-      "citation": "Lip GY, Banerjee A, Boriani G, et al. Antithrombotic therapy for atrial fibrillation: CHEST guideline and expert panel report. CHEST 2018;154:1121-1201. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30144419",
+      "citation": "Lip GY, Banerjee A, Boriani G, et al. Antithrombotic therapy for atrial fibrillation: CHEST guideline and expert panel report. CHEST 2018;154:1121-1201. https://pubmed.ncbi.nlm.nih.gov/30144419",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30144419"
     },
     {
       "ref_id": "65848",
-      "citation": "January CT, Wann SL, Calkins H, et al. 2019 AHA/ACC/HRS focused update of the 2014 AHA/ACC/HRS guideline for the management of patients with atrial fibrillation. Circulation 2019;140:e125-e151. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30686041",
+      "citation": "January CT, Wann SL, Calkins H, et al. 2019 AHA/ACC/HRS focused update of the 2014 AHA/ACC/HRS guideline for the management of patients with atrial fibrillation. Circulation 2019;140:e125-e151. https://pubmed.ncbi.nlm.nih.gov/30686041",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30686041"
     },
     {
       "ref_id": "66343",
-      "citation": "Horner MA, Duane TM, Ehlers EH, et al. American College of Surgeons' guideline for the perioperative management of antithrombotic medication. J Am Coll Surg 2018;227:521-536. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30145286",
+      "citation": "Horner MA, Duane TM, Ehlers EH, et al. American College of Surgeons' guideline for the perioperative management of antithrombotic medication. J Am Coll Surg 2018;227:521-536. https://pubmed.ncbi.nlm.nih.gov/30145286",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30145286"
     },
     {
       "ref_id": "66740",
-      "citation": "Hindricks G, Potpara T, Dagres N, et al. 2020 ESC Guidelines for the diagnosis and management of atrial fibrillation developed collaboration with the European association of cardio-thoracic surgery (EACTS). Eur Heart J 2021;42(5):373-498. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32860505",
+      "citation": "Hindricks G, Potpara T, Dagres N, et al. 2020 ESC Guidelines for the diagnosis and management of atrial fibrillation developed collaboration with the European association of cardio-thoracic surgery (EACTS). Eur Heart J 2021;42(5):373-498. https://pubmed.ncbi.nlm.nih.gov/32860505",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32860505"
     },
     {
       "ref_id": "66796",
-      "citation": "Coleman CI, Kreutz R, Sood NA, et al. Rivaroxaban versus warfarin in patients with nonvalvular atrial fibrillation and severe kidney disease or undergoing hemodialysis. Am J Med 2019;132:1078-1083. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31054829",
+      "citation": "Coleman CI, Kreutz R, Sood NA, et al. Rivaroxaban versus warfarin in patients with nonvalvular atrial fibrillation and severe kidney disease or undergoing hemodialysis. Am J Med 2019;132:1078-1083. https://pubmed.ncbi.nlm.nih.gov/31054829",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31054829"
     },
     {
       "ref_id": "66797",
-      "citation": "Weir MR, Ashton V, Moore KT, et al. Rivaroxaban versus warfarin in patients with nonvalvular atrial fibrillation and stage IV-V chronic kidney disease. Am Heart J 2020;223:3-11. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32112872",
+      "citation": "Weir MR, Ashton V, Moore KT, et al. Rivaroxaban versus warfarin in patients with nonvalvular atrial fibrillation and stage IV-V chronic kidney disease. Am Heart J 2020;223:3-11. https://pubmed.ncbi.nlm.nih.gov/32112872",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32112872"
     },
     {
       "ref_id": "66798",
-      "citation": "Chen C, Cao Y, Zheng Y, et al. Effect of rivaroxaban or apixaban in atrial fibrillation patients with stage 4-5 chronic kidney disease or on dialysis. Cardiovasc Drugs Ther 2021;35:273-281. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33538928",
+      "citation": "Chen C, Cao Y, Zheng Y, et al. Effect of rivaroxaban or apixaban in atrial fibrillation patients with stage 4-5 chronic kidney disease or on dialysis. Cardiovasc Drugs Ther 2021;35:273-281. https://pubmed.ncbi.nlm.nih.gov/33538928",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33538928"
     }
   ],
@@ -2378,8 +2378,8 @@
       "topic": "HR 0.79",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.66 to 0.95) 150 mg: RR 0.66 (CI 0.53 to 0.82) 110 mg: RR 0.91 (CI 0.74 to 1.11) 60 mg: HR 0.87 (CI 0.73 to 1.04) 30 mg: HR 1.13 (CI 0.96 to 1.34)",
-      "management": "(CI 0.66 to 0.95) 150 mg: RR 0.66 (CI 0.53 to 0.82) 110 mg: RR 0.91 (CI 0.74 to 1.11) 60 mg: HR 0.87 (CI 0.73 to 1.04) 30 mg: HR 1.13 (CI 0.96 to 1.34)",
+      "clinical_effect": "CI 0.66 to 0.95) 150 mg: RR 0.66 (CI 0.53 to 0.82) 110 mg: RR 0.91 (CI 0.74 to 1.11) 60 mg: HR 0.87 (CI 0.73 to 1.04) 30 mg: HR 1.13 (CI 0.96 to 1.34)",
+      "management": "CI 0.66 to 0.95) 150 mg: RR 0.66 (CI 0.53 to 0.82) 110 mg: RR 0.91 (CI 0.74 to 1.11) 60 mg: HR 0.87 (CI 0.73 to 1.04) 30 mg: HR 1.13 (CI 0.96 to 1.34)",
       "mechanism": "HR 0.79",
       "class_rxclass_keywords": [
         "anticoagulant",
@@ -2418,8 +2418,8 @@
       "topic": "HR 0.92",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.74 to 1.13) 150 mg: RR 0.76 (CI 0.60 to 0.98) 110 mg: RR 1.11 (CI 0.89 to 1.4) 60 mg: HR 1 (CI 0.83 to 1.19) 30 mg: HR 1.41 (CI 1.19 to 1.67)",
-      "management": "(CI 0.74 to 1.13) 150 mg: RR 0.76 (CI 0.60 to 0.98) 110 mg: RR 1.11 (CI 0.89 to 1.4) 60 mg: HR 1 (CI 0.83 to 1.19) 30 mg: HR 1.41 (CI 1.19 to 1.67)",
+      "clinical_effect": "CI 0.74 to 1.13) 150 mg: RR 0.76 (CI 0.60 to 0.98) 110 mg: RR 1.11 (CI 0.89 to 1.4) 60 mg: HR 1 (CI 0.83 to 1.19) 30 mg: HR 1.41 (CI 1.19 to 1.67)",
+      "management": "CI 0.74 to 1.13) 150 mg: RR 0.76 (CI 0.60 to 0.98) 110 mg: RR 1.11 (CI 0.89 to 1.4) 60 mg: HR 1 (CI 0.83 to 1.19) 30 mg: HR 1.41 (CI 1.19 to 1.67)",
       "mechanism": "HR 0.92",
       "class_rxclass_keywords": [
         "anticoagulant",
@@ -2458,8 +2458,8 @@
       "topic": "HR 0.51",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.35 to 0.75) 150 mg: RR 0.26 (CI 0.14 to 0.49) 110 mg: RR 0.31 (CI 0.17 to 0.56) 60 mg: HR 0.54 (CI 0.38 to 0.77) 30 mg: HR 0.33 (CI 0.22 to 0.5)",
-      "management": "(CI 0.35 to 0.75) 150 mg: RR 0.26 (CI 0.14 to 0.49) 110 mg: RR 0.31 (CI 0.17 to 0.56) 60 mg: HR 0.54 (CI 0.38 to 0.77) 30 mg: HR 0.33 (CI 0.22 to 0.5)",
+      "clinical_effect": "CI 0.35 to 0.75) 150 mg: RR 0.26 (CI 0.14 to 0.49) 110 mg: RR 0.31 (CI 0.17 to 0.56) 60 mg: HR 0.54 (CI 0.38 to 0.77) 30 mg: HR 0.33 (CI 0.22 to 0.5)",
+      "management": "CI 0.35 to 0.75) 150 mg: RR 0.26 (CI 0.14 to 0.49) 110 mg: RR 0.31 (CI 0.17 to 0.56) 60 mg: HR 0.54 (CI 0.38 to 0.77) 30 mg: HR 0.33 (CI 0.22 to 0.5)",
       "mechanism": "HR 0.51",
       "class_rxclass_keywords": [
         "anticoagulant",
@@ -2498,7 +2498,7 @@
       "topic": "HR 0.89",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.80 to 0.99) 150 mg: RR 0.88 (CI 0.77 to 1) 110 mg: RR 0.91 (CI 0.8 to 1.03) 60 mg: HR 0.92 (CI 0.83 to 1.01) 30 mg: HR 0.87 (CI 0.79 to 0.96)",
+      "clinical_effect": "CI 0.80 to 0.99) 150 mg: RR 0.88 (CI 0.77 to 1) 110 mg: RR 0.91 (CI 0.8 to 1.03) 60 mg: HR 0.92 (CI 0.83 to 1.01) 30 mg: HR 0.87 (CI 0.79 to 0.96)",
       "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
       "mechanism": "HR 0.89",
       "class_rxclass_keywords": [
@@ -2538,7 +2538,7 @@
       "topic": "HR 0.69",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.6 to 0.8) 150 mg: RR 0.93 (CI 0.81 to 1.07) 110 mg: RR 0.8 (CI 0.69 to 0.93) 60 mg: HR 0.80 (CI 0.71 to 0.91) 30 mg: HR 0.47 (CI 0.41 to 0.55)",
+      "clinical_effect": "CI 0.6 to 0.8) 150 mg: RR 0.93 (CI 0.81 to 1.07) 110 mg: RR 0.8 (CI 0.69 to 0.93) 60 mg: HR 0.80 (CI 0.71 to 0.91) 30 mg: HR 0.47 (CI 0.41 to 0.55)",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "HR 0.69",
       "class_rxclass_keywords": [
@@ -2578,7 +2578,7 @@
       "topic": "HR 0.42",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.3 to 0.58) 150 mg: RR 0.4 (CI 0.27 to 0.6) 110 mg: RR 0.31 (CI 0.2 to 0.47) 60 mg: HR 0.47 (CI 0.34 to 0.63) 30 mg: HR 0.3 (CI 0.21 to 0.43)",
+      "clinical_effect": "CI 0.3 to 0.58) 150 mg: RR 0.4 (CI 0.27 to 0.6) 110 mg: RR 0.31 (CI 0.2 to 0.47) 60 mg: HR 0.47 (CI 0.34 to 0.63) 30 mg: HR 0.3 (CI 0.21 to 0.43)",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "HR 0.42",
       "class_rxclass_keywords": [
@@ -2618,7 +2618,7 @@
       "topic": "HR 0.89",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "(CI 0.7 to 1.15) 150 mg: RR 1.5 (CI 1.19 to 1.89) 110 mg: RR 1.1 (CI 0.86 to 1.41) 60 mg: HR 1.23 (CI 1.02 to 1.5) 30 mg: HR 0.67 (CI 0.53 to 0.83) Rivaroxaban: 3.2%",
+      "clinical_effect": "CI 0.7 to 1.15) 150 mg: RR 1.5 (CI 1.19 to 1.89) 110 mg: RR 1.1 (CI 0.86 to 1.41) 60 mg: HR 1.23 (CI 1.02 to 1.5) 30 mg: HR 0.67 (CI 0.53 to 0.83) Rivaroxaban: 3.2%",
       "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
       "mechanism": "HR 0.89",
       "class_rxclass_keywords": [
@@ -3449,12 +3449,12 @@
     {
       "rule_id": "oral_anticoagulants__composite_bleeding",
       "class_id": "oral_anticoagulants",
-      "topic": "Composite Bleeding :",
+      "topic": "Composite Bleeding:",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
       "clinical_effect": "D: 0.63 (CI 0.51 to 0.77) A: 0.44(CI 0.36 to 0.55) E: 0.81 (CI 0.71 to 0.93) R: 0.94 (CI 0.82 to 1.07)",
       "management": "D: 0.63 (CI 0.51 to 0.77) A: 0.44(CI 0.36 to 0.55) E: 0.81 (CI 0.71 to 0.93) R: 0.94 (CI 0.82 to 1.07)",
-      "mechanism": "Composite Bleeding :",
+      "mechanism": "Composite Bleeding:",
       "class_rxclass_keywords": [
         "anticoagulant",
         "vitamin k antagonist"

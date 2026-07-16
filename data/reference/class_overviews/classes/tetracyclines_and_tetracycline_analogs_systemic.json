@@ -22,7 +22,7 @@
   ],
   "summary": "Tetracyclines and tetracycline analogs inhibit a wide variety of bacteria, including mycoplasmas, rickettsiae, and spirochetes, as well as some protozoa. Primary use includes acne, Lyme disease, pneumonia, Rickettsial infections, and sexually transmitted infections. Class-related adverse effects include benign increased intracranial pressure, photosensitivity reactions after sunlight (UV) exposure, and serious effects on the bones and teeth in young children. Oral tetracyclines interact with antacids and other cation-containing medications and foods. Caution is warranted when administering during pregnancy or breast-feeding.",
   "pharmacology": {
-    "excerpt": "Tetracyclines and tetracycline analogs disrupt bacterial protein synthesis by binding to the 30S ribosomal subunit and preventing the incorporation of amino acid residues into elongating peptide chains. This prevents binding of tRNA to the mRNA-ribosome complex. Tetracyclines and tetracycline analogs exhibit concentration-independent or time-dependent killing. The major pharmacodynamic parameter that best predicts the activity is the ratio of area under the plasma concentration-time curve to the minimum inhibitory concentration (AUC to MIC ratio), also known as area-under-the-inhibitory curve (AUIC). Post-antibiotic effect (PAE) has also been noted with these agents. The PAE can be bacteria-specific, as well as drug-specific. Tetracycline resistance occurs via efflux, alterations in binding to the ribosome via ribosomal protection proteins, and decreased permeability. Tetracycline resistance in community-acquired MRSA (CA-MRSA) isolates is primarily associated with the tetK gene. The tetM resistance gene confers resistance to the entire class; however, the tetK gene confers resistance to tetracycline and an inducible resistance to doxycycline, but has no impact on minocycline susceptibility. Omadacycline, eravacycline, and tigecycline have shown increased activity against certain tetracycline-specific resistance mechanisms. DRUG CLASS OVERVIEW Tetracyclines and Tetracycline Analogs (Systemic) Information Provided by Elsevier Drug Information (see details (https://www-elsevier"
+    "excerpt": "Tetracyclines and tetracycline analogs disrupt bacterial protein synthesis by binding to the 30S ribosomal subunit and preventing the incorporation of amino acid residues into elongating peptide chains. This prevents binding of tRNA to the mRNA-ribosome complex. Tetracyclines and tetracycline analogs exhibit concentration-independent or time-dependent killing. The major pharmacodynamic parameter that best predicts the activity is the ratio of area under the plasma concentration-time curve to the minimum inhibitory concentration (AUC to MIC ratio), also known as area-under-the-inhibitory curve (AUIC). Post-antibiotic effect (PAE) has also been noted with these agents. The PAE can be bacteria-specific, as well as drug-specific. Tetracycline resistance occurs via efflux, alterations in binding to the ribosome via ribosomal protection proteins, and decreased permeability. Tetracycline resistance in community-acquired MRSA (CA-MRSA) isolates is primarily associated with the tetK gene. The tetM resistance gene confers resistance to the entire class; however, the tetK gene confers resistance to tetracycline and an inducible resistance to doxycycline, but has no impact on minocycline susceptibility. Omadacycline, eravacycline, and tigecycline have shown increased activity against certain tetracycline-specific resistance mechanisms."
   },
   "therapeutic_use": {
     "legends": [
@@ -142,9 +142,7 @@
     "narrative": "should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. as well as some protozoa. They are generally bacteriostatic, but may have bactericidal activity against certain bacteria. narrow spectrum of activity that is limited to C. acnes and gram-positive skin pathogens with minimal gram-negative activity. Eravacycline, omadacycline, and tigecycline may have increased activity against pathogens resistant to other tetracyclines. years and older. However, for Rickettsial infections, doxycycline is recommended for use in children as young as infants. Eravacycline, omadacycline, and tigecycline are only FDA-approved for use in adults.",
     "table_excerpt": "Therapeutic Use Table Indications Demeclocycline Hydrochloride Doxycycline Calcium Doxycycline Hyclate Doxycycline Monohydrate Eravacycline Minocycline Hydrochloride Omadacycline Sarecycline Tetracycline Hydrochlor Hepatic Impairment Dosing Adjustment Yes Yes Yes Yes Yes Yes Renal Impairment Dosing Adjustment Yes Yes Yes skin and skin structure infections Yes Yes Yes Yes Yes Yes Yes rosacea Yes Yes Yes Yes Yes ✝ Rocky Mountain spotted fever Yes Yes Yes Yes Yes Yes pneumonia Yes Yes Yes Yes Lyme disease Yes Yes Yes intraabdominal infections Yes chlamydia infection Yes Yes Yes Yes Yes Yes acne vulgaris Yes Yes Yes Yes Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended NOTE: Initial drug choice of any antibiotic should be based on published data, antibacterial spectrum of activity, and local resistance patterns. Additional patient factors such as allergies, site of infection, renal/hepatic function, and compliance history should also be considered. Therapy may be altered once specific microorganisms are isolated and susceptibilities are known. Tetracyclines and tetracycline analogs inhibit a wide variety of bacteria, including mycoplasmas, rickettsiae, and spirochetes, as well as some protozoa. They are generally bacteriostatic, but may have bactericidal activity against certain bacteria. Sarecycline is only indicated for treatment of inflammatory lesions of non-nodular moderate to severe acne vulgaris. It has a narrow spectrum of activity that is limited to C. acnes and gram-positive skin pathogens with minimal gram-negative activity. Eravacycline, omadacycline, and tigecycline may have increased activity against pathogens resistant to other tetracyclines. Eravacycline, minocycline, and tigecycline may be used for the treatment of some infections due to multi-drug resistant (MDR) gram-negative organisms. 26456 28392 29817 31299 63471 63605 63617 69133 63605 69132 31299 63471 63617 69134 69135 69135 69136 69137 69138 69139 69140 69092 Tetracyclines and analogs should be used with caution in children due to adverse effects on the bones and teeth. Generally, demeclocycline and doxycycline can be used in children as young as 8 years. Minocycline, sarecycline, and tetracycline are approved for use in children 9 years and older, although some minocycline formulations are only approved in children 12 years and older. However, for Rickettsial infections, doxycycline is recommended for use in children as young as infants. Eravacy"
   },
-  "comparative_efficacy": {
-    "excerpt": ""
-  },
+  "comparative_efficacy": {},
   "adverse_reactions": {
     "topics": [
       {
@@ -242,269 +240,269 @@
     },
     {
       "ref_id": "26456",
-      "citation": "Smilack JD. The tetracyclines. Mayo Clin Proc 1999;74:727-729. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10405705",
+      "citation": "Smilack JD. The tetracyclines. Mayo Clin Proc 1999;74:727-729. https://pubmed.ncbi.nlm.nih.gov/10405705",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10405705"
     },
     {
       "ref_id": "27974",
-      "citation": "Neuvonen PJ. Interactions with the absorption of tetracyclines. Drugs 1976;11:45-54. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/946598",
+      "citation": "Neuvonen PJ. Interactions with the absorption of tetracyclines. Drugs 1976;11:45-54. https://pubmed.ncbi.nlm.nih.gov/946598",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/946598"
     },
     {
       "ref_id": "27981",
-      "citation": "Gugler R, Allgayer H. Effects of antacids on the clinical pharmacokinetics of drugs. An update. Clin Pharmacokinet 1990;18:210-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1969784",
+      "citation": "Gugler R, Allgayer H. Effects of antacids on the clinical pharmacokinetics of drugs. An update. Clin Pharmacokinet 1990;18:210-9. https://pubmed.ncbi.nlm.nih.gov/1969784",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1969784"
     },
     {
       "ref_id": "28392",
-      "citation": "Tetracycline hydrochloride capsules package insert. East Brunswick, NJ: Avet Pharmaceuticals Inc.; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Tetracycline hydrochloride capsules package insert. East Brunswick, NJ: Avet Pharmaceuticals Inc.; 2025 Mar."
     },
     {
       "ref_id": "29817",
-      "citation": "Vibramycin and Vibra-Tabs (doxycycline suspension, syrup, capsules, tablets) package insert. New York, NY: Pfizer Labs; 2025 Aug. View In Article | Cross Reference ("
+      "citation": "Vibramycin and Vibra-Tabs (doxycycline suspension, syrup, capsules, tablets) package insert. New York, NY: Pfizer Labs; 2025 Aug."
     },
     {
       "ref_id": "29958",
-      "citation": "Demeclocycline package insert. Bridgewater, NJ: Amneal Pharmaceuticals LLC; 2017 Mar. View In Article | Cross Reference ("
+      "citation": "Demeclocycline package insert. Bridgewater, NJ: Amneal Pharmaceuticals LLC; 2017 Mar."
     },
     {
       "ref_id": "30251",
-      "citation": "Griffin JP. A review of the literature on benign intracranial hypertension associated with medication. Adverse Drug React Toxicol Rev 1992;11:41-57. Review. View In Article | Cross Reference ("
+      "citation": "Griffin JP. A review of the literature on benign intracranial hypertension associated with medication. Adverse Drug React Toxicol Rev 1992;11:41-57. Review."
     },
     {
       "ref_id": "30252",
-      "citation": "Lee AG. Pseudotumor cerebri after treatment with tetracycline and isotretinoin for acne. Cutis 1995;55:165-8. Review. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7634848",
+      "citation": "Lee AG. Pseudotumor cerebri after treatment with tetracycline and isotretinoin for acne. Cutis 1995;55:165-8. Review. https://pubmed.ncbi.nlm.nih.gov/7634848",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7634848"
     },
     {
       "ref_id": "30713",
-      "citation": "Moore DE. Drug-induced cutaneous photosensitivity: incidence, mechanism, prevention and management. Drug Saf 2002;25:345-72. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12020173",
+      "citation": "Moore DE. Drug-induced cutaneous photosensitivity: incidence, mechanism, prevention and management. Drug Saf 2002;25:345-72. https://pubmed.ncbi.nlm.nih.gov/12020173",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12020173"
     },
     {
       "ref_id": "31299",
-      "citation": "Tygacil (tigecycline) package insert. Philadelphia, PA: Wyeth Pharmaceuticals Inc.; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Tygacil (tigecycline) package insert. Philadelphia, PA: Wyeth Pharmaceuticals Inc.; 2025 Mar."
     },
     {
       "ref_id": "31328",
-      "citation": "Zhanel GG, Homenuik K, Nichol K, et al. The glycylcyclines: a comparative review with the tetracyclines. Drugs 2004;64(1):63-88. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14723559",
+      "citation": "Zhanel GG, Homenuik K, Nichol K, et al. The glycylcyclines: a comparative review with the tetracyclines. Drugs 2004;64(1):63-88. https://pubmed.ncbi.nlm.nih.gov/14723559",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14723559"
     },
     {
       "ref_id": "31329",
-      "citation": "Rubinstein E, Vaughan D. Tigecycline: a novel glycylcycline. Drugs 2005;65:1317-1336. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15977966",
+      "citation": "Rubinstein E, Vaughan D. Tigecycline: a novel glycylcycline. Drugs 2005;65:1317-1336. https://pubmed.ncbi.nlm.nih.gov/15977966",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15977966"
     },
     {
       "ref_id": "32240",
-      "citation": "Oracea (doxycycline capsules) package insert. Fort Worth, TX: Galderma Laboratories, L.P.; 2021 Dec. View In Article | Cross Reference ("
+      "citation": "Oracea (doxycycline capsules) package insert. Fort Worth, TX: Galderma Laboratories, L.P.; 2021 Dec."
     },
     {
       "ref_id": "34143",
-      "citation": "Ambrose PG, Bhavnani SM, Rubino CM, et al. Pharmacokinetics-pharmacodynamics of antimicrobial therapy: it's not just for mice anymore. Clin Infect Dis 2007;44(1):79-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17143821",
+      "citation": "Ambrose PG, Bhavnani SM, Rubino CM, et al. Pharmacokinetics-pharmacodynamics of antimicrobial therapy: it's not just for mice anymore. Clin Infect Dis 2007;44(1):79-86. https://pubmed.ncbi.nlm.nih.gov/17143821",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17143821"
     },
     {
       "ref_id": "34362",
-      "citation": "Panel on Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Accessed May 28, 2026. Available at https://clinicalinfo.hiv.gov/en/guidelines/adult-and-adolescent-opportunistic-infection View In Article | Cross Reference (",
+      "citation": "Panel on Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents With HIV. Accessed May 28, 2026. Available at https://clinicalinfo.hiv.gov/en/guidelines/adult-and-adolescent-opportunistic-infection",
       "reference_url": "https://clinicalinfo.hiv.gov/en/guidelines/adult-and-adolescent-opportunistic-infection"
     },
     {
       "ref_id": "35784",
-      "citation": "Meagher AK, Ambrose PG, Grasela TH, et al. The pharmacokinetic and pharmacodynamic profile of tigecycline. Clin Infect Dis 2005;41:S333-40. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16080071",
+      "citation": "Meagher AK, Ambrose PG, Grasela TH, et al. The pharmacokinetic and pharmacodynamic profile of tigecycline. Clin Infect Dis 2005;41:S333-40. https://pubmed.ncbi.nlm.nih.gov/16080071",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16080071"
     },
     {
       "ref_id": "35785",
-      "citation": "Stein GE, Craig WA. Tigecycline: a critical analysis. Clin Infect Dis 2006;43:518-24. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16838243",
+      "citation": "Stein GE, Craig WA. Tigecycline: a critical analysis. Clin Infect Dis 2006;43:518-24. https://pubmed.ncbi.nlm.nih.gov/16838243",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16838243"
     },
     {
       "ref_id": "35786",
-      "citation": "Shakil S, Akram M, Khan AU. Tigecycline: a critical update. J Chemother 2008;20:411-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18676218",
+      "citation": "Shakil S, Akram M, Khan AU. Tigecycline: a critical update. J Chemother 2008;20:411-9. https://pubmed.ncbi.nlm.nih.gov/18676218",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18676218"
     },
     {
       "ref_id": "36112",
-      "citation": "Solodyn (minocycline extended-release tablet) package insert. Bridgewater, NJ: Bausch Health US, LLC; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Solodyn (minocycline extended-release tablet) package insert. Bridgewater, NJ: Bausch Health US, LLC; 2025 Mar."
     },
     {
       "ref_id": "41812",
-      "citation": "Minocin (minocycline pellet-filled capsules) package insert. Bridgewater, NJ: Bausch Health US, LLC; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Minocin (minocycline pellet-filled capsules) package insert. Bridgewater, NJ: Bausch Health US, LLC; 2025 Mar."
     },
     {
       "ref_id": "46693",
-      "citation": "Liu C, Bayer A, Cosgrove SE, et al. Clinical practice guidelines by the Infectious Diseases Society of America for the treatment of methicillin-resistant Staphylococcus aureus infections in adults and children. Clin Infect Dis. 2011;52:1-38 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21208910",
+      "citation": "Liu C, Bayer A, Cosgrove SE, et al. Clinical practice guidelines by the Infectious Diseases Society of America for the treatment of methicillin-resistant Staphylococcus aureus infections in adults and children. Clin Infect Dis. 2011;52:1-38 https://pubmed.ncbi.nlm.nih.gov/21208910",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21208910"
     },
     {
       "ref_id": "46963",
-      "citation": "Bradley JS, Byington CL, Shah SS, et al. The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guideline by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America. Clin Infect Dis 2011;53:e25-76. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21880587",
+      "citation": "Bradley JS, Byington CL, Shah SS, et al. The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guideline by the Pediatric Infectious Diseases Society and the Infectious Diseases Society of America. Clin Infect Dis 2011;53:e25-76. https://pubmed.ncbi.nlm.nih.gov/21880587",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21880587"
     },
     {
       "ref_id": "48166",
-      "citation": "Tretinoin capsules package insert. Sellersville, PA: Teva Pharmaceuticals; 2009 Jun. View In Article | Cross Reference ("
+      "citation": "Tretinoin capsules package insert. Sellersville, PA: Teva Pharmaceuticals; 2009 Jun."
     },
     {
       "ref_id": "51234",
-      "citation": "Ximino (minocycline extended-release capsule) package insert. New Brunswick, NJ: Ohm Laboratories, Inc.; 2026 Jan. View In Article | Cross Reference ("
+      "citation": "Ximino (minocycline extended-release capsule) package insert. New Brunswick, NJ: Ohm Laboratories, Inc.; 2026 Jan."
     },
     {
       "ref_id": "57342",
-      "citation": "Deppermann KM, Lode H, Hoffken G, et al. Influence of ranitidine, pirenzepine, and aluminum magnesium hydroxide on the bioavailability of various antibiotics, including amoxicillin, cephalexin, doxycycline, and amoxicillin-clavulanic acid. Antimicrob Agents Chemother 1989;33:1901-1907. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2610502",
+      "citation": "Deppermann KM, Lode H, Hoffken G, et al. Influence of ranitidine, pirenzepine, and aluminum magnesium hydroxide on the bioavailability of various antibiotics, including amoxicillin, cephalexin, doxycycline, and amoxicillin-clavulanic acid. Antimicrob Agents Chemother 1989;33:1901-1907. https://pubmed.ncbi.nlm.nih.gov/2610502",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2610502"
     },
     {
       "ref_id": "57360",
-      "citation": "Shetty AK. Tetracyclines in pediatrics revisited. Clin Pediatr (Phila) 2002;41:203-209. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12041715",
+      "citation": "Shetty AK. Tetracyclines in pediatrics revisited. Clin Pediatr (Phila) 2002;41:203-209. https://pubmed.ncbi.nlm.nih.gov/12041715",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12041715"
     },
     {
       "ref_id": "57362",
-      "citation": "Drucker AM, Rosen CF. Drug-induced photosensitivity: culprit drugs, management, and prevention. Drug Saf 2011;34:821-837. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21879777",
+      "citation": "Drucker AM, Rosen CF. Drug-induced photosensitivity: culprit drugs, management, and prevention. Drug Saf 2011;34:821-837. https://pubmed.ncbi.nlm.nih.gov/21879777",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21879777"
     },
     {
       "ref_id": "57369",
-      "citation": "Sloan B, Scheinfeld N. The use and safety of doxycycline hyclate and other second-generation tetracyclines. Expert Opin Drug Saf 2008;7:571-577. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18759709",
+      "citation": "Sloan B, Scheinfeld N. The use and safety of doxycycline hyclate and other second-generation tetracyclines. Expert Opin Drug Saf 2008;7:571-577. https://pubmed.ncbi.nlm.nih.gov/18759709",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18759709"
     },
     {
       "ref_id": "57437",
-      "citation": "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis 2014;59:e10-52. Erratum in: Clin Infect Dis. 2015 May 1;60(9):1448. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24973422",
+      "citation": "Stevens DL, Bisno AL, Chambers HF, et al. Practice guidelines for the diagnosis and management of skin and soft tissue infections: 2014 update by the Infectious Diseases Society of America. Clin Infect Dis 2014;59:e10-52. Erratum in: Clin Infect Dis. 2015 May 1;60(9):1448. https://pubmed.ncbi.nlm.nih.gov/24973422",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24973422"
     },
     {
       "ref_id": "59628",
-      "citation": "Thaker M, Spanogiannopoulos P, Wright GD. The tetracycline resistome. Cell Mol Life Sci 2010;67:419-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19862477",
+      "citation": "Thaker M, Spanogiannopoulos P, Wright GD. The tetracycline resistome. Cell Mol Life Sci 2010;67:419-31. https://pubmed.ncbi.nlm.nih.gov/19862477",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19862477"
     },
     {
       "ref_id": "60812",
-      "citation": "Doryx (doxycycline) delayed-release tablets package insert. Greenville, NC: Mayne Pharma; 2022 July. View In Article | Cross Reference ("
+      "citation": "Doryx (doxycycline) delayed-release tablets package insert. Greenville, NC: Mayne Pharma; 2022 July."
     },
     {
       "ref_id": "60817",
-      "citation": "Biggs HM, Barton C, Bradley KK, et al. Diagnosis and management of tickborne rickettsial diseases: Rocky Mountain spotted fever and other spotted fever group rickettsioses, ehrlichioses, and anaplasmosis - United States: a practical guide for health care and public health professionals. MMWR Recomm Report 2016;65:1-44. View In Article | Cross Reference ("
+      "citation": "Biggs HM, Barton C, Bradley KK, et al. Diagnosis and management of tickborne rickettsial diseases: Rocky Mountain spotted fever and other spotted fever group rickettsioses, ehrlichioses, and anaplasmosis - United States: a practical guide for health care and public health professionals. MMWR Recomm Report 2016;65:1-44."
     },
     {
       "ref_id": "61939",
-      "citation": "Minolira (minocycline extended-release tablets) package insert. Charleston, SC: EPI Health, LLC; 2018 Jun View In Article | Cross Reference ("
+      "citation": "Minolira (minocycline extended-release tablets) package insert. Charleston, SC: EPI Health, LLC; 2018 Jun"
     },
     {
       "ref_id": "63471",
-      "citation": "Xerava (eravacycline injection) package insert. Waltham, MA: Tetraphase Pharmaceuticals, Inc.; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Xerava (eravacycline injection) package insert. Waltham, MA: Tetraphase Pharmaceuticals, Inc.; 2025 Mar."
     },
     {
       "ref_id": "63605",
-      "citation": "Seysara (sarecycline) tablets package insert. Exton, PA: Allimirall, LLC; 2023 Mar. View In Article | Cross Reference ("
+      "citation": "Seysara (sarecycline) tablets package insert. Exton, PA: Allimirall, LLC; 2023 Mar."
     },
     {
       "ref_id": "63617",
-      "citation": "Nuzyra (omadacycline) package insert. King of Prussia, PA: Paratek Pharmaceuticals, Inc.; 2026 May. View In Article | Cross Reference ("
+      "citation": "Nuzyra (omadacycline) package insert. King of Prussia, PA: Paratek Pharmaceuticals, Inc.; 2026 May."
     },
     {
       "ref_id": "63623",
-      "citation": "Barber KE, Bell AM, Wingler MJB, et al. Omadacycline enters the ring: a new antimicrobial contender. Pharmacotherapy 2018. Epub ahead of print, doi:10.1002/phar.2185. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30290000",
+      "citation": "Barber KE, Bell AM, Wingler MJB, et al. Omadacycline enters the ring: a new antimicrobial contender. Pharmacotherapy 2018. Epub ahead of print, doi:10.1002/phar.2185. https://pubmed.ncbi.nlm.nih.gov/30290000",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30290000"
     },
     {
       "ref_id": "64669",
-      "citation": "Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia: An official clinical practice guideline of the American Thoracic Society and Infectious Diseases Society of America. Am J Respir Crit Care Med 2019;200:e45- e67. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31573350",
+      "citation": "Metlay JP, Waterer GW, Long AC, et al. Diagnosis and treatment of adults with community-acquired pneumonia: An official clinical practice guideline of the American Thoracic Society and Infectious Diseases Society of America. Am J Respir Crit Care Med 2019;200:e45- e67. https://pubmed.ncbi.nlm.nih.gov/31573350",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31573350"
     },
     {
       "ref_id": "65496",
-      "citation": "Zilxi (minocycline) topical foam package insert. Bridgewater, NJ: Foamix Pharmaceuticals Ltd.; 2020 May. View In Article | Cross Reference ("
+      "citation": "Zilxi (minocycline) topical foam package insert. Bridgewater, NJ: Foamix Pharmaceuticals Ltd.; 2020 May."
     },
     {
       "ref_id": "65974",
-      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Impetigo: antimicrobial prescribing. NICE guidelines [NG1531]. Published: Feb 26, 2020. Available on the World Wide Web at https://www.nice.org.uk/guidance/ng153 View In Article | Cross Reference (",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Impetigo: antimicrobial prescribing. NICE guidelines [NG1531]. Published: Feb 26, 2020. Available on the World Wide Web at https://www.nice.org.uk/guidance/ng153",
       "reference_url": "https://www.nice.org.uk/guidance/ng153"
     },
     {
       "ref_id": "66070",
-      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Leg ulcer infection: antimicrobial prescribing. NICE guidelines [NG1152]. Published: Feb 11, 2020. Available on the World Wide Web at https://www.nice.org.uk/guidance/ng152 View In Article | Cross Reference (",
+      "citation": "National Institute for Health and Care Excellence (NICE), United Kingdom. Leg ulcer infection: antimicrobial prescribing. NICE guidelines [NG1152]. Published: Feb 11, 2020. Available on the World Wide Web at https://www.nice.org.uk/guidance/ng152",
       "reference_url": "https://www.nice.org.uk/guidance/ng152"
     },
     {
       "ref_id": "66152",
-      "citation": "Lantos PM, Rumbaugh J, Bockenstedt LK, et al. Clinical practice guidelines by the Infectious Diseases Society of America (IDSA), American Academy of Neurology (AAN), and American College of Rheumatology (ACR): 2020 guidelines for the prevention, diagnosis, and treatment of Lyme disease. Clin Infect Dis 2020;72:e1-48. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33252652",
+      "citation": "Lantos PM, Rumbaugh J, Bockenstedt LK, et al. Clinical practice guidelines by the Infectious Diseases Society of America (IDSA), American Academy of Neurology (AAN), and American College of Rheumatology (ACR): 2020 guidelines for the prevention, diagnosis, and treatment of Lyme disease. Clin Infect Dis 2020;72:e1-48. https://pubmed.ncbi.nlm.nih.gov/33252652",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33252652"
     },
     {
       "ref_id": "66154",
-      "citation": "Centers for Disease Control and Prevention (CDC). Guidance for clinicians: recommendations for patients after a tick bite. Retrieved December 4, 2020. Available on the World Wide Web at: https://www.cdc.gov/lyme/healthcare/index.html View In Article | Cross Reference (",
+      "citation": "Centers for Disease Control and Prevention (CDC). Guidance for clinicians: recommendations for patients after a tick bite. Retrieved December 4, 2020. Available on the World Wide Web at: https://www.cdc.gov/lyme/healthcare/index.html",
       "reference_url": "https://www.cdc.gov/lyme/healthcare/index.html"
     },
     {
       "ref_id": "66177",
-      "citation": "Centers for Disease Control and Prevention (CDC). Typhus fevers: information for health professionals. Retrieved December 16, 2020. Available on the World Wide Web at: https://www.cdc.gov/typhus/healthcare-providers/index.html View In Article | Cross Reference (",
+      "citation": "Centers for Disease Control and Prevention (CDC). Typhus fevers: information for health professionals. Retrieved December 16, 2020. Available on the World Wide Web at: https://www.cdc.gov/typhus/healthcare-providers/index.html",
       "reference_url": "https://www.cdc.gov/typhus/healthcare-providers/index.html"
     },
     {
       "ref_id": "66637",
-      "citation": "Lipsky BA, Senneville E, Abbas ZG, et al. Guidelines on the diagnosis and treatment of foot infection in persons with diabetes (IWGDF 2019 update). Diabetes Metab Res Rev 2020;36(S1):e3290. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32176444",
+      "citation": "Lipsky BA, Senneville E, Abbas ZG, et al. Guidelines on the diagnosis and treatment of foot infection in persons with diabetes (IWGDF 2019 update). Diabetes Metab Res Rev 2020;36(S1):e3290. https://pubmed.ncbi.nlm.nih.gov/32176444",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32176444"
     },
     {
       "ref_id": "66901",
-      "citation": "Mathur S, Fuchs A, Bielicki J, et al. Antibiotic use for community-acquired pneumonia in neonates and children: WHO evidence review. Paediatr Int Child Health 2017;38:S66-S75. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29790844",
+      "citation": "Mathur S, Fuchs A, Bielicki J, et al. Antibiotic use for community-acquired pneumonia in neonates and children: WHO evidence review. Paediatr Int Child Health 2017;38:S66-S75. https://pubmed.ncbi.nlm.nih.gov/29790844",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29790844"
     },
     {
       "ref_id": "66938",
-      "citation": "Workowski KA, Bachmann LH, Chan PA, et al. Sexually Transmitted Infections Treatment Guidelines, 2021. MMWR Recomm Rep 2021;70:1-187. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34292926",
+      "citation": "Workowski KA, Bachmann LH, Chan PA, et al. Sexually Transmitted Infections Treatment Guidelines, 2021. MMWR Recomm Rep 2021;70:1-187. https://pubmed.ncbi.nlm.nih.gov/34292926",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34292926"
     },
     {
       "ref_id": "69092",
-      "citation": "Tamma PD, Aitken SL, Bonomo RA, Mathers AJ, van Duin D, Clancy CJ. Infectious Diseases Society of America antimicrobial-resistant treatment guidance: gram-negative bacterial infections. Infectious Diseases Society of America 2023; Version 3.0. Accessed June 16, 2023. Available at https://www.idsociety.org/practice-guideline/amr-guidance/ View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/37463564",
+      "citation": "Tamma PD, Aitken SL, Bonomo RA, Mathers AJ, van Duin D, Clancy CJ. Infectious Diseases Society of America antimicrobial-resistant treatment guidance: gram-negative bacterial infections. Infectious Diseases Society of America 2023; Version 3.0. Accessed June 16, 2023. Available at https://www.idsociety.org/practice-guideline/amr-guidance/ https://pubmed.ncbi.nlm.nih.gov/37463564",
       "reference_url": "https://www.idsociety.org/practice-guideline/amr-guidance/"
     },
     {
       "ref_id": "69132",
-      "citation": "Zhanel G, Critchley I, Lin LY, et al. Microbiological profile of sarecycline, a novel targeted spectrum tetracycline for the treatment of acne vulgaris. Antimicrob Agents Chemother 2019;63:e01297-18. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30397052",
+      "citation": "Zhanel G, Critchley I, Lin LY, et al. Microbiological profile of sarecycline, a novel targeted spectrum tetracycline for the treatment of acne vulgaris. Antimicrob Agents Chemother 2019;63:e01297-18. https://pubmed.ncbi.nlm.nih.gov/30397052",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30397052"
     },
     {
       "ref_id": "69133",
-      "citation": "Moffa M, Brook I. Tetracyclines, glycylcyclines, and chloramphenicol. In: Mandell GL, Bennett JE, Dolin R, eds. Principles and Practice of Infectious Diseases, 9th ed. New York: Churchhill Livingstone;2020:318-36. View In Article | Cross Reference ("
+      "citation": "Moffa M, Brook I. Tetracyclines, glycylcyclines, and chloramphenicol. In: Mandell GL, Bennett JE, Dolin R, eds. Principles and Practice of Infectious Diseases, 9th ed. New York: Churchhill Livingstone;2020:318-36."
     },
     {
       "ref_id": "69134",
-      "citation": "LaPlante KL, Chand A, Wright K, et al. Re-establishing the utility of tetracycline-class antibiotics for current challenges with antibiotic resistance. Ann Med 2022;54:1686-1700. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35723082",
+      "citation": "LaPlante KL, Chand A, Wright K, et al. Re-establishing the utility of tetracycline-class antibiotics for current challenges with antibiotic resistance. Ann Med 2022;54:1686-1700. https://pubmed.ncbi.nlm.nih.gov/35723082",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35723082"
     },
     {
       "ref_id": "69135",
-      "citation": "Zhanel GG, Cheung D, Adam H, et al. Review of eravacycline, a novel fluorocycline antibacterial agent. Drugs 2016;76:567-88. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26863149",
+      "citation": "Zhanel GG, Cheung D, Adam H, et al. Review of eravacycline, a novel fluorocycline antibacterial agent. Drugs 2016;76:567-88. https://pubmed.ncbi.nlm.nih.gov/26863149",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26863149"
     },
     {
       "ref_id": "69136",
-      "citation": "Alosaimy S, Abdul-Mutakabbir JC, Kebriaei R, et al. Evaluation of eravacycline: a novel fluorocycline. Pharmacotherapy 2020;40:221-38. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31944332",
+      "citation": "Alosaimy S, Abdul-Mutakabbir JC, Kebriaei R, et al. Evaluation of eravacycline: a novel fluorocycline. Pharmacotherapy 2020;40:221-38. https://pubmed.ncbi.nlm.nih.gov/31944332",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31944332"
     },
     {
       "ref_id": "69137",
-      "citation": "Zhanel GG, Karlowsky JA, Rubinstein E, et al. Tigecycline: a novel glycylcycline antibiotic. Expert Rev Anti Infect Ther 2006;4:9-25. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16441206",
+      "citation": "Zhanel GG, Karlowsky JA, Rubinstein E, et al. Tigecycline: a novel glycylcycline antibiotic. Expert Rev Anti Infect Ther 2006;4:9-25. https://pubmed.ncbi.nlm.nih.gov/16441206",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16441206"
     },
     {
       "ref_id": "69138",
-      "citation": "Rose WE, Rybak MJ. Tigecycline: a first of a new class of antimicrobial agents. Pharmacotherapy 2006;26:1099-1110. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16863487",
+      "citation": "Rose WE, Rybak MJ. Tigecycline: a first of a new class of antimicrobial agents. Pharmacotherapy 2006;26:1099-1110. https://pubmed.ncbi.nlm.nih.gov/16863487",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16863487"
     },
     {
       "ref_id": "69139",
-      "citation": "Zhanel GG, Esquivel J, Zelenitsky S, et al. Omadacycline: a novel oral and intravenous aminomethylcycline antibiotic agent. Drugs 2020;80:285-313. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31970713",
+      "citation": "Zhanel GG, Esquivel J, Zelenitsky S, et al. Omadacycline: a novel oral and intravenous aminomethylcycline antibiotic agent. Drugs 2020;80:285-313. https://pubmed.ncbi.nlm.nih.gov/31970713",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31970713"
     },
     {
       "ref_id": "69140",
-      "citation": "Karlowsky JA, Steenbergen J, Zhanel GG. Microbiology and preclinical review of omadacycline. Clin Infect Dis 2019;69:S6-15. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31367743",
+      "citation": "Karlowsky JA, Steenbergen J, Zhanel GG. Microbiology and preclinical review of omadacycline. Clin Infect Dis 2019;69:S6-15. https://pubmed.ncbi.nlm.nih.gov/31367743",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31367743"
     }
   ],

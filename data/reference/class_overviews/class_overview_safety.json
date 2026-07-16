@@ -101,7 +101,7 @@
         },
         {
           "topic": "Hepatic impairment",
-          "summary": "All alpha-blockers should be used cautiously in patients with hepatic impairment. Alfuzosin is contraindicated in people with moderate or severe hepatic impairment (Child-Pugh class B and C) or hepatic failure. Silodosin is contraindicated in patients with severe hepatic impairment (Child-Pugh class C) or hepatic failure. Caution is advised when using tamsulosin in people with severe hepatic impairment or failure, and use of doxazosin in these populations is not recommended. Finally, since prazosin and terazosin are extensively metabolized via the liver, it may be prudent to start with lowest ..."
+          "summary": "All alpha-blockers should be used cautiously in patients with hepatic impairment. Alfuzosin is contraindicated in people with moderate or severe hepatic impairment (Child-Pugh class B and C) or hepatic failure. Silodosin is contraindicated in patients with severe hepatic impairment (Child-Pugh class C) or hepatic failure. Caution is advised when using tamsulosin in people with severe hepatic impairment or failure, and use of doxazosin in these populations is not recommended. Finally, since prazosin and terazosin are extensively metabolized via the liver, it may be prudent to start with lowest..."
         },
         {
           "topic": "Renal impairment",
@@ -621,11 +621,11 @@
         },
         {
           "topic": "Diabetes mellitus",
-          "summary": "Beta-blockers may inhibit catecholamine-induced glycogenolysis, gluconeogenesis, and lipolysis, predisposing to hypoglycemia. Additionally, beta-blockers may mask certain signs of hypoglycemia (e.g., tachycardia) and increase the risk for severe or prolonged hypoglycemia at any time during treatment, especially in individuals with diabetes mellitus, neonates, infants, children, adolescents, and individuals who are fasting (i.e., surgery, not eating regularly) or vomiting. Instruct individuals and their caregivers to seek immediate medical treatment if severe hypoglycemia occurs. Beta-blockers ..."
+          "summary": "Beta-blockers may inhibit catecholamine-induced glycogenolysis, gluconeogenesis, and lipolysis, predisposing to hypoglycemia. Additionally, beta-blockers may mask certain signs of hypoglycemia (e.g., tachycardia) and increase the risk for severe or prolonged hypoglycemia at any time during treatment, especially in individuals with diabetes mellitus, neonates, infants, children, adolescents, and individuals who are fasting (i.e., surgery, not eating regularly) or vomiting. Instruct individuals and their caregivers to seek immediate medical treatment if severe hypoglycemia occurs. Beta-blockers..."
         },
         {
           "topic": "Bradycardia / AV block / Acute heart failure / Cardiogenic shock",
-          "summary": "Beta-blockers depress conduction through the atrioventricular (AV) node and are therefore contraindicated in severe bradycardia, second- or third-degree AV block, acute heart failure, and cardiogenic shock. Carvedilol, esmolol, and propranolol are also contraindicated in sick sinus syndrome. Sympathetic stimulation may be essential for support of the circulation in individuals with diminished myocardial contractility, and its inhibition by beta-adrenergic receptor blockade may precipitate more severe failure. Although beta-blockers should be avoided in acute heart failure, in some individuals ..."
+          "summary": "Beta-blockers depress conduction through the atrioventricular (AV) node and are therefore contraindicated in severe bradycardia, second- or third-degree AV block, acute heart failure, and cardiogenic shock. Carvedilol, esmolol, and propranolol are also contraindicated in sick sinus syndrome. Sympathetic stimulation may be essential for support of the circulation in individuals with diminished myocardial contractility, and its inhibition by beta-adrenergic receptor blockade may precipitate more severe failure. Although beta-blockers should be avoided in acute heart failure, in some individuals..."
         },
         {
           "topic": "Abrupt discontinuation",
@@ -668,7 +668,7 @@
         },
         {
           "topic": "Hypocalcemia may occur with bisphosphonate use. Alendronate, ibandronate, zoledronic acid",
-          "summary": "(Reclast), and risedronate are contraindicated in individuals with hypocalcemia. Hypocalcemia must be corrected before initiating therapy. Ensuring adequate dietary intake of calcium and vitamin D during treatment is especially important in individuals who are taking bisphosphonates for Paget disease or for the treatment or prevention of osteoporosis."
+          "summary": "Reclast), and risedronate are contraindicated in individuals with hypocalcemia. Hypocalcemia must be corrected before initiating therapy. Ensuring adequate dietary intake of calcium and vitamin D during treatment is especially important in individuals who are taking bisphosphonates for Paget disease or for the treatment or prevention of osteoporosis."
         },
         {
           "topic": "Renal impairment",
@@ -751,7 +751,7 @@
         },
         {
           "topic": "Sublingual nifedipine",
-          "summary": "Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood ..."
+          "summary": "Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood..."
         },
         {
           "topic": "Heart failure",
@@ -767,7 +767,7 @@
         },
         {
           "topic": "Lipid disorders and pancreatitis",
-          "summary": "Disorders of lipid metabolism can be aggravated by the emulsion vehicle in which clevidipine is delivered. Clevidipine is an emulsion that provides 0.2 gram of lipid (approximately 2 kcal) per ml. If fat is inadequately cleared from the body, clevidipine dosage adjustment may be needed. As such, clevidipine is contraindicated in patients with defective lipid metabolism such as pathologic hyperlipidemia, acute pancreatitis accompanied by hyperlipidemia, and lipoid nephrosis. Lipid restrictions to compensate for the amount of lipid infused as part of the clevidipine formulation may be necessary ..."
+          "summary": "Disorders of lipid metabolism can be aggravated by the emulsion vehicle in which clevidipine is delivered. Clevidipine is an emulsion that provides 0.2 gram of lipid (approximately 2 kcal) per ml. If fat is inadequately cleared from the body, clevidipine dosage adjustment may be needed. As such, clevidipine is contraindicated in patients with defective lipid metabolism such as pathologic hyperlipidemia, acute pancreatitis accompanied by hyperlipidemia, and lipoid nephrosis. Lipid restrictions to compensate for the amount of lipid infused as part of the clevidipine formulation may be necessary..."
         },
         {
           "topic": "Gastroesophageal reflux disease",
@@ -975,7 +975,7 @@
         },
         {
           "topic": "Neonates",
-          "summary": "Ceftriaxone is contraindicated in neonates with hyperbilirubinemia or those that receive (or are expected to receive) treatment with calcium-containing IV solutions. In vitro data suggest that ceftriaxone can displace bilirubin from its binding site on albumin, which may cause bilirubin encephalopathy. Administration of ceftriaxone with calcium-containing IV solutions, including continuous calcium-containing infusions such as parenteral nutrition, may cause precipitate formation. A small number of fatalities have occurred in children receiving concomitant ceftriaxone and calcium-containing IV ..."
+          "summary": "Ceftriaxone is contraindicated in neonates with hyperbilirubinemia or those that receive (or are expected to receive) treatment with calcium-containing IV solutions. In vitro data suggest that ceftriaxone can displace bilirubin from its binding site on albumin, which may cause bilirubin encephalopathy. Administration of ceftriaxone with calcium-containing IV solutions, including continuous calcium-containing infusions such as parenteral nutrition, may cause precipitate formation. A small number of fatalities have occurred in children receiving concomitant ceftriaxone and calcium-containing IV..."
         }
       ]
     },
@@ -1203,7 +1203,7 @@
         },
         {
           "topic": "Alterations in Cardiovascular/Renal Function",
-          "summary": "Corticosteroids can cause elevation of blood pressure, salt, and water retention, and increased excretion of potassium and calcium. These effects are particularly likely with hydrocortisone and cortisone due to their mineralocorticoid activity. Dietary salt restriction and potassium supplementation may be necessary. Use with caution in patients with congestive heart failure, hypertension, or renal insufficiency. Literature reports suggest an apparent association between use of corticosteroids and left ventricular free wall rupture after a recent myocardial infarction (MI); use corticosteroids ..."
+          "summary": "Corticosteroids can cause elevation of blood pressure, salt, and water retention, and increased excretion of potassium and calcium. These effects are particularly likely with hydrocortisone and cortisone due to their mineralocorticoid activity. Dietary salt restriction and potassium supplementation may be necessary. Use with caution in patients with congestive heart failure, hypertension, or renal insufficiency. Literature reports suggest an apparent association between use of corticosteroids and left ventricular free wall rupture after a recent myocardial infarction (MI); use corticosteroids..."
         },
         {
           "topic": "Behavioral and Mood Disturbances",
@@ -1378,7 +1378,7 @@
         },
         {
           "topic": "Cardiovascular disease",
-          "summary": "Cabergoline is contraindicated in people with valvular heart disease. Cardiac valvulopathy has been associated with cabergoline use, and it is more likely to occur with long-term use of doses of 2 mg/day or more. Cardiac valve fibrosis has been reported in patients taking bromocriptine; however, clinical studies have not demonstrated a definite association between it and valve fibrosis. All cabergoline recipients should undergo a cardiovascular evaluation, including an echocardiogram, to assess for valvular disease before cabergoline initiation. Clinical and diagnostic monitoring (e.g., chest ..."
+          "summary": "Cabergoline is contraindicated in people with valvular heart disease. Cardiac valvulopathy has been associated with cabergoline use, and it is more likely to occur with long-term use of doses of 2 mg/day or more. Cardiac valve fibrosis has been reported in patients taking bromocriptine; however, clinical studies have not demonstrated a definite association between it and valve fibrosis. All cabergoline recipients should undergo a cardiovascular evaluation, including an echocardiogram, to assess for valvular disease before cabergoline initiation. Clinical and diagnostic monitoring (e.g., chest..."
         },
         {
           "topic": "Hypertension or hypotension",
@@ -1398,7 +1398,7 @@
         },
         {
           "topic": "Psychiatric disorders",
-          "summary": "Psychiatric effects have been reported with the use of dopamine agonists, particularly in people with a history of psychosis or a psychotic disorder. In general, individuals with a major psychotic disorder should not be treated with dopamine agonists due to the risk of exacerbating psychosis or psychotic-like behavior. In addition, antipsychotic medications may exacerbate the symptoms of Parkinson disease and may decrease the effectiveness of dopamine agonists. Postmarketing reports indicate that patients may experience new or worsening mental status and behavioral changes at dopamine agonist ..."
+          "summary": "Psychiatric effects have been reported with the use of dopamine agonists, particularly in people with a history of psychosis or a psychotic disorder. In general, individuals with a major psychotic disorder should not be treated with dopamine agonists due to the risk of exacerbating psychosis or psychotic-like behavior. In addition, antipsychotic medications may exacerbate the symptoms of Parkinson disease and may decrease the effectiveness of dopamine agonists. Postmarketing reports indicate that patients may experience new or worsening mental status and behavioral changes at dopamine agonist..."
         },
         {
           "topic": "Transdermal system considerations",
@@ -1653,7 +1653,7 @@
         },
         {
           "topic": "Pancreatitis",
-          "summary": "Acute pancreatitis has occurred in individuals prescribed GLP-1 receptor agonists and GIP/ GLP- 1 dual agonists. The FDA and EMA has previously stated that after reviewing a number of clinical trials and animal studies, the current data does not support an increased risk of pancreatitis or pancreatic cancer in individuals receiving incretin mimetics. The totality of the data that have been reviewed provides reassurance. However, clinicians should continue to consider precautions related to pancreatic risk until more data are available. Individuals with a history of pancreatitis or who develop ..."
+          "summary": "Acute pancreatitis has occurred in individuals prescribed GLP-1 receptor agonists and GIP/ GLP- 1 dual agonists. The FDA and EMA has previously stated that after reviewing a number of clinical trials and animal studies, the current data does not support an increased risk of pancreatitis or pancreatic cancer in individuals receiving incretin mimetics. The totality of the data that have been reviewed provides reassurance. However, clinicians should continue to consider precautions related to pancreatic risk until more data are available. Individuals with a history of pancreatitis or who develop..."
         },
         {
           "topic": "Thyroid Cancer",
@@ -1661,7 +1661,7 @@
         },
         {
           "topic": "Gastrointestinal Safety",
-          "summary": "The GLP-1 receptor agonists and GIP/ GLP-1 dual agonists may delay gastric emptying. These medications are commonly associated with GI adverse effects, including nausea, vomiting, and diarrhea. They are not recommended in individuals with severe GI disease, such as severe gastroparesis. Also, use these medications with caution in those with known gallbladder disease or a history of cholelithiasis. Acute gallbladder disease events, such as cholecystitis or cholelithiasis, have been reported in clinical studies with these classes of medications. If cholelithiasis or cholecystitis are suspected, ..."
+          "summary": "The GLP-1 receptor agonists and GIP/ GLP-1 dual agonists may delay gastric emptying. These medications are commonly associated with GI adverse effects, including nausea, vomiting, and diarrhea. They are not recommended in individuals with severe GI disease, such as severe gastroparesis. Also, use these medications with caution in those with known gallbladder disease or a history of cholelithiasis. Acute gallbladder disease events, such as cholecystitis or cholelithiasis, have been reported in clinical studies with these classes of medications. If cholelithiasis or cholecystitis are suspected,..."
         },
         {
           "topic": "Perioperative pulmonary aspiration",
@@ -1669,7 +1669,7 @@
         },
         {
           "topic": "Pregnancy",
-          "summary": "Counsel people who may become pregnant about the reproductive risk associated with GLP-1 receptor agonists and GIP/ GLP-1 dual agonists. Based on animal reproduction studies, there may be risks to the fetus from exposure during pregnancy. For those who may become pregnant, contraception is recommended during treatment. Some GLP-1 receptor agonists and GIP/ GLP-1 dual agonists may reduce the effectiveness of oral hormonal contraceptives by delaying gastric emptying and affecting oral absorption, especially after treatment initiation and dose escalations. For tirzepatide, it is recommended that ..."
+          "summary": "Counsel people who may become pregnant about the reproductive risk associated with GLP-1 receptor agonists and GIP/ GLP-1 dual agonists. Based on animal reproduction studies, there may be risks to the fetus from exposure during pregnancy. For those who may become pregnant, contraception is recommended during treatment. Some GLP-1 receptor agonists and GIP/ GLP-1 dual agonists may reduce the effectiveness of oral hormonal contraceptives by delaying gastric emptying and affecting oral absorption, especially after treatment initiation and dose escalations. For tirzepatide, it is recommended that..."
         }
       ]
     },
@@ -1764,7 +1764,7 @@
         },
         {
           "topic": "Tirofiban is contraindicated in individuals with a history of thrombocytopenia after prior",
-          "summary": "exposure to tirofiban. Previous exposure to a glycoprotein (GP) IIb/IIIa inhibitor may increase the risk of developing thrombocytopenia. There has been no clinical experience with eptifibatide initiated in individuals with a baseline platelet count less than 100,000/mm . If an individual with low platelet counts is receiving eptifibatide, close monitoring of platelet count is necessary."
+          "summary": "exposure to tirofiban. Previous exposure to a glycoprotein (GP) IIb/IIIa inhibitor may increase the risk of developing thrombocytopenia. There has been no clinical experience with eptifibatide initiated in individuals with a baseline platelet count less than 100,000/mm. If an individual with low platelet counts is receiving eptifibatide, close monitoring of platelet count is necessary."
         }
       ]
     },
@@ -1982,7 +1982,7 @@
         },
         {
           "topic": "Cancer",
-          "summary": "Estrogens are contraindicated in patients with known, suspected or history of breast cancer, endometrial cancer, endometrial hyperplasia, ovarian cancer, uterine cancer, vaginal cancer, other estrogen-responsive tumors and undiagnosed, abnormal vaginal bleeding. Numerous epidemiologic studies have examined the effects of estrogen and estrogen-progestin hormone replacement therapy (HRT) on the development of new primary malignancy (e.g., breast cancer, endometrial cancer, ovarian cancer) in postmenopausal women. The risk for endometrial cancer is increased in women who take unopposed estrogen. ..."
+          "summary": "Estrogens are contraindicated in patients with known, suspected or history of breast cancer, endometrial cancer, endometrial hyperplasia, ovarian cancer, uterine cancer, vaginal cancer, other estrogen-responsive tumors and undiagnosed, abnormal vaginal bleeding. Numerous epidemiologic studies have examined the effects of estrogen and estrogen-progestin hormone replacement therapy (HRT) on the development of new primary malignancy (e.g., breast cancer, endometrial cancer, ovarian cancer) in postmenopausal women. The risk for endometrial cancer is increased in women who take unopposed estrogen...."
         },
         {
           "topic": "Hypertension",
@@ -1998,7 +1998,7 @@
         },
         {
           "topic": "Hepatic disease",
-          "summary": "Hormone replacement therapy (HRT) is contraindicated in the presence of hepatocellular cancer, hepatic adenoma, jaundice, hepatic insufficiency or hepatic disease. Estrogens may be poorly metabolized in women with impaired liver function. Estrogens may induce cholestatic jaundice. Rare adverse reactions include hepatitis (and elevated hepatic enzymes), enlargement of hepatic hemangiomas, ischemic colitis, or pancreatitis. Patients with familial hyperlipoproteinemia may be at greater risk of pancreatitis while on estrogen therapy, which may greatly increase their serum triglycerides. Estrogens ..."
+          "summary": "Hormone replacement therapy (HRT) is contraindicated in the presence of hepatocellular cancer, hepatic adenoma, jaundice, hepatic insufficiency or hepatic disease. Estrogens may be poorly metabolized in women with impaired liver function. Estrogens may induce cholestatic jaundice. Rare adverse reactions include hepatitis (and elevated hepatic enzymes), enlargement of hepatic hemangiomas, ischemic colitis, or pancreatitis. Patients with familial hyperlipoproteinemia may be at greater risk of pancreatitis while on estrogen therapy, which may greatly increase their serum triglycerides. Estrogens..."
         },
         {
           "topic": "Gallbladder disease",
@@ -2834,7 +2834,7 @@
         },
         {
           "topic": "QT prolongation",
-          "summary": "Methadone is associated with an increased risk for QT prolongation and torsade de pointes. Although the risk of QT prolongation appears to be dose-related, with greatest incidence occurring in patients receiving large doses for pain management (i.e., more than 200 mg/day in adults), smaller doses have also been implicated. Dose-dependent QT prolongation was observed during dedicated QT/QTc studies with oliceridine; the underlying mechanism and clinical significance of the transient QT changes seen in healthy volunteers are unknown. Do not exceed a cumulative total daily dose of oliceridine 27 ..."
+          "summary": "Methadone is associated with an increased risk for QT prolongation and torsade de pointes. Although the risk of QT prolongation appears to be dose-related, with greatest incidence occurring in patients receiving large doses for pain management (i.e., more than 200 mg/day in adults), smaller doses have also been implicated. Dose-dependent QT prolongation was observed during dedicated QT/QTc studies with oliceridine; the underlying mechanism and clinical significance of the transient QT changes seen in healthy volunteers are unknown. Do not exceed a cumulative total daily dose of oliceridine 27..."
         },
         {
           "topic": "Hypotension",
@@ -2933,7 +2933,7 @@
         },
         {
           "topic": "Avoid the abrupt discontinuation of apixaban, dabigatran, edoxaban, and rivaroxaban in the",
-          "summary": "absence of adequate anticoagulation. Premature discontinuation of these oral anticoagulants may increase the risk of ischemic events, such as stroke. If therapy must be discontinued for reasons other than pathological bleeding or treatment completion, consider therapy with an alternative anticoagulant.[42121][44854][52739][58685] DOACs have short half-lives; hence, alternative anticoagulation during temporary interruption is not needed in the majority of situations. For warfarin, stop therapy approximately 5 days prior to a procedure and initiate heparin or low molecular weight heparin (LMWH) ..."
+          "summary": "absence of adequate anticoagulation. Premature discontinuation of these oral anticoagulants may increase the risk of ischemic events, such as stroke. If therapy must be discontinued for reasons other than pathological bleeding or treatment completion, consider therapy with an alternative anticoagulant.[42121][44854][52739][58685] DOACs have short half-lives; hence, alternative anticoagulation during temporary interruption is not needed in the majority of situations. For warfarin, stop therapy approximately 5 days prior to a procedure and initiate heparin or low molecular weight heparin (LMWH)..."
         },
         {
           "topic": "Pregnancy",
@@ -3035,7 +3035,7 @@
         },
         {
           "topic": "No dosage",
-          "summary": "adjustments for other CHCs are needed iif renal impairment is present. However, depending on the cause and degree of the renal impairment/chronic kidney disease (CKD), other contraceptive methods may be preferred over CHCs, particularly in people with nephrotic syndrome or those with CKD who are receiving hemodialysis or peritoneal dialysis. Some causes of renal dysfunction also increase risks for thromboembolism, such as systemic lupus erythematosis. If the person with CKD is a candidate for CHC use, monitor for blood pressure increase, changes in proteinuria, and thromboembolism risk during ..."
+          "summary": "adjustments for other CHCs are needed iif renal impairment is present. However, depending on the cause and degree of the renal impairment/chronic kidney disease (CKD), other contraceptive methods may be preferred over CHCs, particularly in people with nephrotic syndrome or those with CKD who are receiving hemodialysis or peritoneal dialysis. Some causes of renal dysfunction also increase risks for thromboembolism, such as systemic lupus erythematosis. If the person with CKD is a candidate for CHC use, monitor for blood pressure increase, changes in proteinuria, and thromboembolism risk during..."
         },
         {
           "topic": "Pregnancy",
@@ -3494,7 +3494,7 @@
       "topics": [
         {
           "topic": "Increased risk of suicide",
-          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality ..."
+          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality..."
         },
         {
           "topic": "QT interval prolongation",
@@ -3510,7 +3510,7 @@
         },
         {
           "topic": "Breast-feeding",
-          "summary": "Small concentrations of SSRIs have been measured in breast milk; there are no data on the effects of SSRIs on milk production. Benefits of breast-feeding need to be weighed against potential risk of infant drug exposure. There are reports of agitation, irritability, poor feeding, and poor weight gain in infants exposed to fluoxetine through breast milk; this agent has a longer half-life than the other SSRIs and a breastfed child should be monitored for these potential side effects. A pooled analysis found that maternal use of sertraline and paroxetine usually produced undetectable or low drug ..."
+          "summary": "Small concentrations of SSRIs have been measured in breast milk; there are no data on the effects of SSRIs on milk production. Benefits of breast-feeding need to be weighed against potential risk of infant drug exposure. There are reports of agitation, irritability, poor feeding, and poor weight gain in infants exposed to fluoxetine through breast milk; this agent has a longer half-life than the other SSRIs and a breastfed child should be monitored for these potential side effects. A pooled analysis found that maternal use of sertraline and paroxetine usually produced undetectable or low drug..."
         },
         {
           "topic": "Abrupt discontinuation",
@@ -3546,7 +3546,7 @@
       "topics": [
         {
           "topic": "Increased risk of suicide",
-          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality ..."
+          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality..."
         },
         {
           "topic": "Bipolar disorder",
@@ -3608,7 +3608,7 @@
         },
         {
           "topic": "Increased risk of suicide",
-          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality ..."
+          "summary": "The approved labeling for all antidepressants carries a boxed warning of an increased risk of suicidal thoughts and behavior in children and young adults, particularly during the first few months of therapy. Experts state that the apparent increase in suicidality reflected by a greater number of spontaneously reported events is mitigated by the lack of any completed suicides, the decline in overall suicidality on rating scales, and the greater number of patients who benefit from antidepressants than who experience these serious adverse effects. Careful assessment and monitoring of suicidality..."
         },
         {
           "topic": "Bipolar disorder",
@@ -3779,7 +3779,7 @@
       "topics": [
         {
           "topic": "Renal impairment",
-          "summary": "Use sulfonylureas with caution in people with renal impairment or renal failure. Initial dosing, dosage titrations, and the maintenance dosage should be conservative in these patients to avoid hypoglycemic reactions. Experts often recommend avoidance of glyburide in people with renal failure or chronic kidney disease receiving dialysis. Of the sulfonylurea class, glipizide tends to be preferred in patients with renal dysfunction due to predominant hepatic metabolism and its shorter duration of action. No specific glipizide dosage adjustments are recommended based on eGFR. Use glimepiride with ..."
+          "summary": "Use sulfonylureas with caution in people with renal impairment or renal failure. Initial dosing, dosage titrations, and the maintenance dosage should be conservative in these patients to avoid hypoglycemic reactions. Experts often recommend avoidance of glyburide in people with renal failure or chronic kidney disease receiving dialysis. Of the sulfonylurea class, glipizide tends to be preferred in patients with renal dysfunction due to predominant hepatic metabolism and its shorter duration of action. No specific glipizide dosage adjustments are recommended based on eGFR. Use glimepiride with..."
         },
         {
           "topic": "Hepatic impairment",

@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from backend.services.reports.shippable_sources import sanitize_reference_url
+from backend.services.reports.shippable_sources import sanitize_reference_url, scrub_citation_text
 
 PARTNER_CLASS_HINTS: dict[str, list[str]] = {
     "nsaid": ["nonsteroidal anti-inflammatory", "nsaid", "cyclooxygenase inhibitor"],
@@ -472,7 +472,7 @@ def _parse_references(text: str) -> list[dict]:
         raw_url = url_match.group(0) if url_match else None
         refs.append({
             "ref_id": match.group(1),
-            "citation": body[:500],
+            "citation": (scrub_citation_text(body) or body)[:500],
             "reference_url": sanitize_reference_url(raw_url),
         })
     return refs[:120]

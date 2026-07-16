@@ -15,7 +15,7 @@
   ],
   "summary": "Vasopressors are used for the treatment of hypotension and hemodynamic instability associated with shock. Vasopressor selection primarily depends on the etiology of hemodynamic instability. Norepinephrine is considered the initial vasopressor of choice for most adult patients in distributive/vasodilatory shock; epinephrine is considered first-line for anaphylactic shock.",
   "pharmacology": {
-    "excerpt": "Adrenergic vasopressors activate 3 types of receptors: 1) alpha-adrenergic, 2) beta-adrenergic, and 3) dopaminergic. Dopamine is the metabolic precursor of norepinephrine and displays dose- related receptor activity. At infusion rates of less than 5 mcg/kg/minute, dopamine targets dopaminergic receptors. At infusion rates of 5 to 10 mcg/kg/minute, it continues to stimulate dopaminergic receptors but also activates beta-receptors. At high doses, dopamine maintains beta activity while preferentially targeting alpha-receptors. Norepinephrine, the precursor of epinephrine, is much more selective in its targeting of alpha- and beta-receptors than dopamine and has no activity at dopaminergic receptors. Epinephrine is a potent nonselective alpha- and beta-agonist. Its beta effects predominate at lower doses, while alpha -mediated vasoconstriction predominates at high doses. Phenylephrine is a pure alpha -agonist, which increases blood pressure via peripheral vasoconstriction. DRUG CLASS OVERVIEW Vasopressors Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: October 27, 2021 - Copyright Elsevier BV. All rights reserved. 1 1 54335 65549 65550 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Non-adrenergic vasopressors include vasopressin and angiotensin II. Vasopressin causes potent peripheral vasoconstriction via vasopressin"
+    "excerpt": "Adrenergic vasopressors activate 3 types of receptors: 1) alpha-adrenergic, 2) beta-adrenergic, and 3) dopaminergic. Dopamine is the metabolic precursor of norepinephrine and displays dose- related receptor activity. At infusion rates of less than 5 mcg/kg/minute, dopamine targets dopaminergic receptors. At infusion rates of 5 to 10 mcg/kg/minute, it continues to stimulate dopaminergic receptors but also activates beta-receptors. At high doses, dopamine maintains beta activity while preferentially targeting alpha-receptors. Norepinephrine, the precursor of epinephrine, is much more selective in its targeting of alpha- and beta-receptors than dopamine and has no activity at dopaminergic receptors. Epinephrine is a potent nonselective alpha- and beta-agonist. Its beta effects predominate at lower doses, while alpha -mediated vasoconstriction predominates at high doses. Phenylephrine is a pure alpha -agonist, which increases blood pressure via peripheral vasoconstriction. 1 1 54335 65549 65550 OUTLINE ( Clinical References Non-adrenergic vasopressors include vasopressin and angiotensin II. Vasopressin causes potent peripheral vasoconstriction via vasopressin"
   },
   "therapeutic_use": {
     "legends": [
@@ -89,7 +89,6 @@
         ]
       }
     ],
-    "narrative": "",
     "table_excerpt": "Therapeutic Use Table Indications Angiotensin II Dopamine Hydrochloride Epinephrine Hydrochloride Norepinephrine Bitartrate Phenylephrine Hydrochloride Vasopressin Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment Yes septic shock Yes Yes Yes Yes Yes ✝ Yes hypotension Yes Yes Yes Yes Yes Yes cardiac arrest Yes ✝ Yes Yes ✝ anaphylaxis Yes 1 1 2 1 1 anaphylactic shock Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Norepinephrine is the initial vasopressor of choice for most adult patients in distributive/vasodilatory shock and is an attractive option when attempting to increase systemic vascular resistance (SVR) and mean arterial pressure (MAP) with little change in heart rate. It is recommended as the initial vasopressor of choice in septic shock. Dopamine is considered an alternative to norepinephrine in patients with septic shock in settings where norepinephrine is unavailable. It increases MAP and cardiac output, primarily due to an increase in stroke volume and heart rate. Phenylephrine is a reasonable option in tachycardic patients in distributive/vasodilatory shock due to its lack of beta activity. Epinephrine is the vasopressor of choice in anaphylactic shock, as it provides beta stimulation; it may also be added in cases of refractory hypotension. Epinephrine is the standard vasoactive drug used during cardiopulmonary resuscitation (CPR) for cardiac arrest. Vasopressin use is typically limited to adjunctive therapy in refractory shock. Vasopressin offers no advantage as a substitute for epinephrine during cardiac arrest, and it is no longer recommended as a sole vasoactive drug during CPR. The mechanism of angiotensin II makes it a plausible treatment option to increase blood pressure and decrease catecholamine requirements in patients with refractory shock; however, comparative data is lacking."
   },
   "comparative_efficacy": {
@@ -195,71 +194,71 @@
     },
     {
       "ref_id": "27957",
-      "citation": "Phenelzine sulfate film-coated tablet package insert. Morgantown, WV: Greenstone LLC, labeled by Mylan Pharmaceuticals; 2025 Feb. View In Article | Cross Reference ("
+      "citation": "Phenelzine sulfate film-coated tablet package insert. Morgantown, WV: Greenstone LLC, labeled by Mylan Pharmaceuticals; 2025 Feb."
     },
     {
       "ref_id": "28272",
-      "citation": "Lanoxin (digoxin) tablets package insert. St. Michael, Barbados: Concordia Pharmaceuticals Inc.; 2020 Apr.. View In Article | Cross Reference ("
+      "citation": "Lanoxin (digoxin) tablets package insert. St. Michael, Barbados: Concordia Pharmaceuticals Inc.; 2020 Apr.."
     },
     {
       "ref_id": "28599",
-      "citation": "Zyvox (linezolid) package insert. New York, NY: Pharmacia and Upjohn Company; 2026 Jun. View In Article | Cross Reference ("
+      "citation": "Zyvox (linezolid) package insert. New York, NY: Pharmacia and Upjohn Company; 2026 Jun."
     },
     {
       "ref_id": "28997",
-      "citation": "Thorazine (chlorpromazine) package insert. Research Triangle Park, NC: GlaxoSmithKline; 2017 Mar. View In Article | Cross Reference ("
+      "citation": "Thorazine (chlorpromazine) package insert. Research Triangle Park, NC: GlaxoSmithKline; 2017 Mar."
     },
     {
       "ref_id": "32400",
-      "citation": "Dopamine hydrochloride and 5% dextrose injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2017 Jul. View In Article | Cross Reference ("
+      "citation": "Dopamine hydrochloride and 5% dextrose injection package insert. Deerfield, IL: Baxter Healthcare Corporation; 2017 Jul."
     },
     {
       "ref_id": "43697",
-      "citation": "Levophed (norepinephrine bitartrate) injection package insert. Lake Forest, IL: Hospira, Inc.;2020 Oct. View In Article | Cross Reference ("
+      "citation": "Levophed (norepinephrine bitartrate) injection package insert. Lake Forest, IL: Hospira, Inc.;2020 Oct."
     },
     {
       "ref_id": "43699",
-      "citation": "Hollenberg SM, Ahrens TS, Annane D, et al. Practice parameters for hemodynamic support of sepsis in adult patients: 2004 update. Crit Care Med 2004;32:1928-1948. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15343024",
+      "citation": "Hollenberg SM, Ahrens TS, Annane D, et al. Practice parameters for hemodynamic support of sepsis in adult patients: 2004 update. Crit Care Med 2004;32:1928-1948. https://pubmed.ncbi.nlm.nih.gov/15343024",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15343024"
     },
     {
       "ref_id": "43703",
-      "citation": "De Backer D, Biston P, Devriendt J, et al. Comparison of dopamine and norepinephrine in the treatment of shock. N Engl J Med 2010;362:779-89. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20200382",
+      "citation": "De Backer D, Biston P, Devriendt J, et al. Comparison of dopamine and norepinephrine in the treatment of shock. N Engl J Med 2010;362:779-89. https://pubmed.ncbi.nlm.nih.gov/20200382",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20200382"
     },
     {
       "ref_id": "54335",
-      "citation": "Overgaard CB, Dzavik V. Inotropes and vasopressors: review of physiology and clinical use in cardiovascular disease. Circulation 2008;118:1047-1056. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18765387",
+      "citation": "Overgaard CB, Dzavik V. Inotropes and vasopressors: review of physiology and clinical use in cardiovascular disease. Circulation 2008;118:1047-1056. https://pubmed.ncbi.nlm.nih.gov/18765387",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18765387"
     },
     {
       "ref_id": "57578",
-      "citation": "Vazculep (phenylephrine) injection package insert. Chesterfield, Mo: Avadel Legacy Pharmaceuticals, LLC; 2019 Oct. View In Article | Cross Reference ("
+      "citation": "Vazculep (phenylephrine) injection package insert. Chesterfield, Mo: Avadel Legacy Pharmaceuticals, LLC; 2019 Oct."
     },
     {
       "ref_id": "60589",
-      "citation": "Epinephrine 1 mg/mL injection package insert. Hyderabad, India: Gland Pharma Limited; 2023 May. View In Article | Cross Reference ("
+      "citation": "Epinephrine 1 mg/mL injection package insert. Hyderabad, India: Gland Pharma Limited; 2023 May."
     },
     {
       "ref_id": "61854",
-      "citation": "Conray (iothalamate meglumine) injection package insert. Raleigh, NC: Guerbet; 2023 Feb. View In Article | Cross Reference ("
+      "citation": "Conray (iothalamate meglumine) injection package insert. Raleigh, NC: Guerbet; 2023 Feb."
     },
     {
       "ref_id": "62722",
-      "citation": "Giapreza (angiotensin II) injection package insert. San Diego, CA: La Jolla Pharmaceutical Company; 2017 Dec. View In Article | Cross Reference ("
+      "citation": "Giapreza (angiotensin II) injection package insert. San Diego, CA: La Jolla Pharmaceutical Company; 2017 Dec."
     },
     {
       "ref_id": "62724",
-      "citation": "Khanna A, English SW, Wang XS, et al. Angiotensin II for the treatment of vasodilatory shock. N Engl J Med 2017;377:419-430. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28528561",
+      "citation": "Khanna A, English SW, Wang XS, et al. Angiotensin II for the treatment of vasodilatory shock. N Engl J Med 2017;377:419-430. https://pubmed.ncbi.nlm.nih.gov/28528561",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28528561"
     },
     {
       "ref_id": "64705",
-      "citation": "Biorphen (phenylephrine hydrochloride) injection package insert. Deer Park, IL; Eton Pharmaceuticals, Inc.: 2021 Mar. View In Article | Cross Reference ("
+      "citation": "Biorphen (phenylephrine hydrochloride) injection package insert. Deer Park, IL; Eton Pharmaceuticals, Inc.: 2021 Mar."
     },
     {
       "ref_id": "65549",
-      "citation": "Bockenstedt TL, Baker SN, Weant KA, et al. Review of vasopressor therapy in the setting of vasodilatory shock. Adv Emerg Nurs J 2012;34:16-23. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22313897",
+      "citation": "Bockenstedt TL, Baker SN, Weant KA, et al. Review of vasopressor therapy in the setting of vasodilatory shock. Adv Emerg Nurs J 2012;34:16-23. https://pubmed.ncbi.nlm.nih.gov/22313897",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22313897"
     },
     {
@@ -269,27 +268,27 @@
     },
     {
       "ref_id": "91",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27908339",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/27908339",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27908339"
     },
     {
       "ref_id": "65552",
-      "citation": "Allen JM. Understanding vasoactive medications: focus on pharmacology and effective titration. J Infus Nurs 2014;37:82-86. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24583937",
+      "citation": "Allen JM. Understanding vasoactive medications: focus on pharmacology and effective titration. J Infus Nurs 2014;37:82-86. https://pubmed.ncbi.nlm.nih.gov/24583937",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24583937"
     },
     {
       "ref_id": "65553",
-      "citation": "Cooper BE. Review and update on inotropes and vasopressors. AACN Adv Crit Care 2008;19:5-13. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18418098",
+      "citation": "Cooper BE. Review and update on inotropes and vasopressors. AACN Adv Crit Care 2008;19:5-13. https://pubmed.ncbi.nlm.nih.gov/18418098",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18418098"
     },
     {
       "ref_id": "65554",
-      "citation": "Hollenberg SM. Inotrope and vasopressor therapy of septic shock. Crit Care Clin 2009;25:781-802. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19892253",
+      "citation": "Hollenberg SM. Inotrope and vasopressor therapy of septic shock. Crit Care Clin 2009;25:781-802. https://pubmed.ncbi.nlm.nih.gov/19892253",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19892253"
     },
     {
       "ref_id": "65555",
-      "citation": "Russell JA, Walley KR, Singer J, et al. vasopressin versus norepinephrine infusion in patients with septic shock. N Engl J Med 2008;358:877-887. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18305265",
+      "citation": "Russell JA, Walley KR, Singer J, et al. vasopressin versus norepinephrine infusion in patients with septic shock. N Engl J Med 2008;358:877-887. https://pubmed.ncbi.nlm.nih.gov/18305265",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18305265"
     },
     {
@@ -299,36 +298,36 @@
     },
     {
       "ref_id": "518",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27483065",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/27483065",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27483065"
     },
     {
       "ref_id": "65557",
-      "citation": "Myburgh JA, Higgins A, Jovanovska A. A comparison of epinephrine and norepinephrine in critically ill patients. Intensive Care Med 2008;34:2226-2234. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18654759",
+      "citation": "Myburgh JA, Higgins A, Jovanovska A. A comparison of epinephrine and norepinephrine in critically ill patients. Intensive Care Med 2008;34:2226-2234. https://pubmed.ncbi.nlm.nih.gov/18654759",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18654759"
     },
     {
       "ref_id": "65559",
-      "citation": "Smith N, Lopez RA, Silberman M. Distributive shock. [Updated 2020 Apr 24]. In: StatPearls [Internet]. Treasure Island, FL: StatPearls Publishing; 2020 Jan. View In Article | Cross Reference ("
+      "citation": "Smith N, Lopez RA, Silberman M. Distributive shock. [Updated 2020 Apr 24]. In: StatPearls [Internet]. Treasure Island, FL: StatPearls Publishing; 2020 Jan."
     },
     {
       "ref_id": "65563",
-      "citation": "Bangash MN, Kong ML, Pearse RM. Use of inotropes and vasopressor agents in critically ill patients. Br J Pharmacol 2012;165:2015-2033. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21740415",
+      "citation": "Bangash MN, Kong ML, Pearse RM. Use of inotropes and vasopressor agents in critically ill patients. Br J Pharmacol 2012;165:2015-2033. https://pubmed.ncbi.nlm.nih.gov/21740415",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21740415"
     },
     {
       "ref_id": "65564",
-      "citation": "Jentzer JC, Coons JC, Link CB, et al. Pharmacotherapy update on the use of vasopressors and inotropes in the intensive care unit. J Cardiovasc Pharmacol Ther 2015;20:249-260. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25432872",
+      "citation": "Jentzer JC, Coons JC, Link CB, et al. Pharmacotherapy update on the use of vasopressors and inotropes in the intensive care unit. J Cardiovasc Pharmacol Ther 2015;20:249-260. https://pubmed.ncbi.nlm.nih.gov/25432872",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25432872"
     },
     {
       "ref_id": "65581",
-      "citation": "Mukoyama T, Kinoshita K, Nagao K, et al. Reduced effectiveness of vasopressin in repeated doses for patients undergoing prolonged cardiopulmonary resuscitation. Resuscitation 2009;80;755-761. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19446387",
+      "citation": "Mukoyama T, Kinoshita K, Nagao K, et al. Reduced effectiveness of vasopressin in repeated doses for patients undergoing prolonged cardiopulmonary resuscitation. Resuscitation 2009;80;755-761. https://pubmed.ncbi.nlm.nih.gov/19446387",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19446387"
     },
     {
       "ref_id": "66054",
-      "citation": "Panchal AR, Bartos JA, Cabanas JG, et al. Part 3: Adult Basic and Advanced Cardiovascular Life Support: 2020 American Heart Association Guidelines Update for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation. 2020;142:S366-S468. View In Article | Cross Reference ("
+      "citation": "Panchal AR, Bartos JA, Cabanas JG, et al. Part 3: Adult Basic and Advanced Cardiovascular Life Support: 2020 American Heart Association Guidelines Update for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation. 2020;142:S366-S468."
     },
     {
       "ref_id": "67037",
@@ -337,7 +336,7 @@
     },
     {
       "ref_id": "10",
-      "citation": "1097/CCM.0000000000005337. Epub ahead of print. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34605781",
+      "citation": "1097/CCM.0000000000005337. Epub ahead of print. https://pubmed.ncbi.nlm.nih.gov/34605781",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34605781"
     }
   ],

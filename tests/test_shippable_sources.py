@@ -11,6 +11,7 @@ from backend.services.reports.shippable_sources import (
     guideline_type_label,
     is_public_url,
     sanitize_reference_url,
+    scrub_citation_text,
 )
 
 
@@ -30,6 +31,54 @@ def test_sanitize_rewrites_penn_fda_proxy():
     assert sanitize_reference_url(
         "https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions-"
     ) is None
+
+
+def test_scrub_citation_removes_clinicalkey_chrome_and_proxy_fragments():
+    raw = (
+        "Pitt B, et al. N Engl J Med. 1999;341:709-17 View In Article | "
+        "Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10471456). "
+        "Available at: diabetesjournals-org.proxy.library.upenn.edu/care/issue/49."
+    )
+    cleaned = scrub_citation_text(raw)
+    assert cleaned is not None
+    assert "View In Article" not in cleaned
+    assert "Cross Reference" not in cleaned
+    assert "proxy.library" not in cleaned
+    assert "https://pubmed.ncbi.nlm.nih.gov/10471456" in cleaned
+    assert "Pitt B" in cleaned
+
+    # Truncated ClinicalKey export often closes the Cross Reference with a quote.
+    truncated = (
+        'N Engl J Med. 1999;341:709-17 Cross Reference '
+        '(https://pubmed.ncbi.nlm.nih.gov/10471456"'
+    )
+    cleaned2 = scrub_citation_text(truncated)
+    assert cleaned2 is not None
+    assert "Cross Reference" not in cleaned2
+    assert "https://pubmed.ncbi.nlm.nih.gov/10471456" in cleaned2
+
+
+def test_scrub_citation_strips_elsevier_boilerplate():
+    excerpt = (
+        "Statins deplete the lipid content of plaques. DRUG CLASS OVERVIEW "
+        "HMG-CoA Reductase Inhibitors (Statins) Information Provided by Elsevier "
+        "Drug Information (see details ("
+    )
+    cleaned = scrub_citation_text(excerpt)
+    assert cleaned is not None
+    assert "DRUG CLASS OVERVIEW" not in cleaned
+    assert "Elsevier" not in cleaned
+    assert "Statins deplete" in cleaned
+
+    indication = (
+        "DRUG CLASS OVERVIEW Nonsteroidal Antiinflammatory Drugs (NSAIDs) "
+        "Information Provided by Elsevier Drug Information (see details ( ( "
+        "rheumatoid arthritis"
+    )
+    cleaned_ind = scrub_citation_text(indication)
+    assert cleaned_ind is not None
+    assert "DRUG CLASS OVERVIEW" not in cleaned_ind
+    assert "rheumatoid arthritis" in cleaned_ind
 
 
 def test_public_url_detection():

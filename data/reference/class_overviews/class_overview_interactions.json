@@ -1,6 +1,6 @@
 {
   "catalog_version": 2,
-  "documentation": "Interaction rules derived from local ClinicalKey Drug Class Overview PDFs. Text paraphrased for OpenRx; validate severity and management in Lexicomp/UpToDate.",
+  "documentation": "Interaction rules derived from local ClinicalKey",
   "title": "Class overview interaction rules (ClinicalKey ingest)",
   "source_type": "static",
   "evidence_defaults": {
@@ -1752,7 +1752,7 @@
       ],
       "severity_lexicomp": "moderate",
       "severity": "moderate",
-      "clinical_effect": "Because of the increased risk of myopathy, including rhabdomyolysis, there are daily dose limits for some calcium channel blockers when taken with simvastatin, and vice versa. In patients taking verapamil, do not exceed a simvastatin dose of 10 mg/day. In patients taking diltiazem, do not exceed a diltiazem dose of 240 mg/day and/or a simvastatin dose of 10 mg/day. The maximum daily dose of simvastatin is 20 mg/day in patients taking amlodipine. For patients maintained on simvastatin 80 mg/day, ...",
+      "clinical_effect": "Because of the increased risk of myopathy, including rhabdomyolysis, there are daily dose limits for some calcium channel blockers when taken with simvastatin, and vice versa. In patients taking verapamil, do not exceed a simvastatin dose of 10 mg/day. In patients taking diltiazem, do not exceed a diltiazem dose of 240 mg/day and/or a simvastatin dose of 10 mg/day. The maximum daily dose of simvastatin is 20 mg/day in patients taking amlodipine. For patients maintained on simvastatin 80 mg/day,...",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "Simvastatin",
       "validation": {
@@ -4734,7 +4734,7 @@
       "rxclass_b_keywords": [],
       "severity_lexicomp": "moderate",
       "severity": "moderate",
-      "clinical_effect": "(CI 0.7 to 1.15) 150 mg: RR 1.5 (CI 1.19 to 1.89) 110 mg: RR 1.1 (CI 0.86 to 1.41) 60 mg: HR 1.23 (CI 1.02 to 1.5) 30 mg: HR 0.67 (CI 0.53 to 0.83) Rivaroxaban: 3.2%",
+      "clinical_effect": "CI 0.7 to 1.15) 150 mg: RR 1.5 (CI 1.19 to 1.89) 110 mg: RR 1.1 (CI 0.86 to 1.41) 60 mg: HR 1.23 (CI 1.02 to 1.5) 30 mg: HR 0.67 (CI 0.53 to 0.83) Rivaroxaban: 3.2%",
       "management": "Monitor clinically relevant labs, vitals, and symptoms if combination therapy continues.",
       "mechanism": "HR 0.89",
       "validation": {
@@ -6647,7 +6647,7 @@
       ],
       "severity_lexicomp": "moderate",
       "severity": "moderate",
-      "clinical_effect": "enzyme inducers, such as rifampin, phenytoin, phenobarbital, and ritonavir. In patients taking a UGT enzyme inducer who have an eGFR greater than 60 mL/minute/1.73 m , and are currently tolerating a canagliflozin dose of 100 mg once daily, increase the dose of canagliflozin to 200 mg (taken as two 100 mg tablets) once daily. In patients who require additional glycemic control after this increase, the dose may be increased to 300 mg once daily if tolerating canagliflozin 200 mg/day and the eGFR i...",
+      "clinical_effect": "enzyme inducers, such as rifampin, phenytoin, phenobarbital, and ritonavir. In patients taking a UGT enzyme inducer who have an eGFR greater than 60 mL/minute/1.73 m, and are currently tolerating a canagliflozin dose of 100 mg once daily, increase the dose of canagliflozin to 200 mg (taken as two 100 mg tablets) once daily. In patients who require additional glycemic control after this increase, the dose may be increased to 300 mg once daily if tolerating canagliflozin 200 mg/day and the eGFR i...",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "Canagliflozin dose adjustment should be considered when coadministered with potent UGT",
       "validation": {
@@ -7014,7 +7014,7 @@
       ],
       "severity_lexicomp": "contraindicated",
       "severity": "high",
-      "clinical_effect": "Patients receiving diuretics and especially those in whom diuretic therapy was recently started may experience an excessive reduction of blood pressure after initiation of a vasodilator. These effects can be minimized with intravenous volume expansion, diuretic discontinuation, or an increase in salt intake.[33903] Phosphodiesterase type 5 inhibitors Concomitant use of nitroglycerin and phosphodiesterase type 5 (PDE5) inhibitors is contraindicated as it can cause severe hypotension, syncope, or ...",
+      "clinical_effect": "Patients receiving diuretics and especially those in whom diuretic therapy was recently started may experience an excessive reduction of blood pressure after initiation of a vasodilator. These effects can be minimized with intravenous volume expansion, diuretic discontinuation, or an increase in salt intake.[33903] Phosphodiesterase type 5 inhibitors Concomitant use of nitroglycerin and phosphodiesterase type 5 (PDE5) inhibitors is contraindicated as it can cause severe hypotension, syncope, or...",
       "management": "Avoid the combination when possible; if both agents are required, monitor closely and adjust therapy based on clinical response and labs.",
       "mechanism": "Diuretics",
       "validation": {

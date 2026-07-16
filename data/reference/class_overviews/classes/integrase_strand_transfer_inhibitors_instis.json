@@ -21,7 +21,7 @@
     "gs-us-380-1489",
     "gs-us-380-1490"
   ],
-  "summary": "Integrase strand transfer inhibitors (INSTIs) in combination with other antiretroviral medications are recommended as initial treatment regimens for most patients infected with HIV; INSTIs are highly effective and have relatively few adverse events or drug interactions. Bictegravir and dolutegravir have a higher barrier to resistance than elvitegravir or raltegravir; bictegravir and dolutegravir-containing regimens may be considered in patients who plan to start treatment before resistance testing is available. Bictegravir and elvitegravir are only available in oral fixed-dose combinations; dolutegravir is available orally as a single agent and in fixed-dose combinations; raltegravir is available in multiple non-bioequivalent oral formulations (i.e., film-coated tablets, chewable tablets, ",
+  "summary": "Integrase strand transfer inhibitors (INSTIs) in combination with other antiretroviral medications are recommended as initial treatment regimens for most patients infected with HIV; INSTIs are highly effective and have relatively few adverse events or drug interactions. Bictegravir and dolutegravir have a higher barrier to resistance than elvitegravir or raltegravir; bictegravir and dolutegravir-containing regimens may be considered in patients who plan to start treatment before resistance testing is available. Bictegravir and elvitegravir are only available in oral fixed-dose combinations; dolutegravir is available orally as a single agent and in fixed-dose combinations; raltegravir is available in multiple non-bioequivalent oral formulations (i.e., film-coated tablets, chewable tablets,",
   "pharmacology": {
     "excerpt": "Integrase strand transfer inhibitors (INSTIs) block the activity of HIV integrase, which is an HIV encoded enzyme required for viral replication. The inhibition of integrase prevents the integration of linear HIV DNA into host genomic DNA, stopping the formation of the HIV provirus and propagation of the virus."
   },
@@ -29,11 +29,10 @@
     "legends": [],
     "dosing_adjustment_flags": [],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Selection of an integrase strand transfer inhibitor (INSTI) drug regimen should be based on the following: guideline recommendations virologic efficacy toxicity pill burden dosing frequency potential drug-drug interactions resistance comorbid conditions Use of INSTIs by Population and Indication INSTI Specific product HIV Treatment (treatment-naive) HIV Treatment (treatment- experienced) HIV Prophylaxis 54689 Adult Pediatric Adult Pediatric Post- exposure Pre- exposure Perinatal Bictegravir Bictegravir; emtricitabine; tenofovir alafenamide X X (>= 14 kg) X X (>= 14 kg) Cabotegravir Cabotegravir tablet X X (>= 12 years and >= 35 kg) X Cabotegravir; rilpivirine extended- release injection X X (>= 12 years and >= 35 kg) Cabotegravir extended-release injection X Dolutegravir Dolutegravir tablet X X (>= 4 weeks and >= 14 kg) X X (>= 4 weeks and >= 14 kg) OL Dolutegravir PD tablet for oral suspension X (>= 4 weeks and >= 3 kg) X (>= 4 weeks and >= 3 kg) Abacavir; dolutegravir; lamivudine tablet X X (>= 25 kg) X X (>= 25 kg) Abacavir; dolutegravir; lamivudine PD tablet for oral suspension X (10 to 24 kg) X (10 to 24 kg) Dolutegravir; lamivudine X Dolutegravir; rilpivirine X Elvitegravir Elvitegravir; cobicistat; emtricitabine; tenofovir alafenamide X X (>= 25 kg) X X (>= 25 kg) a a a a a a b c c d d d d d d a a a Elvitegravir; cobicistat; emtricitabine; tenofovir disoproxil fumarate X X (>= 12 years and >= 35 kg) X X (>= 12 years and >= 35 kg) OL Raltegravir Raltegravir film- coated tablet X X (>= 25 kg) X X (>= 25 kg) OL Raltegravir HD film- coated tablet X X (>= 40 kg) Raltegravir chewable tablet X (>= 4 weeks and >= 11 kg) X (>= 4 weeks and >= 11 kg) OL Raltegravir oral suspension X (>= 2 kg) X (>= 2 kg) OL X = FDA approved; OL = off-label use Replace a stable regimen in virologically suppressed patients (HIV RNA less than 50 copies/mL) with no history of failure and no known resistance substitutions to individual components; INSTI-experienced with certain INSTI-associated resistance substitutions or clinically suspected INSTI resistance; treatment-experienced but naive to INSTI treatment; not recommended in patients with INSTI-associated resistance substitutions or clinically suspected INSTI resistance INSTIs Administration Information INSTI Specific product Dosing frequency Renal adjustment Hepatic adjustment Food requirement Bictegravir Bictegravir; emtricitabine; tenofovir alafenamide daily 15 to 29 mL/min (not recommended) < 15 mL/min and not on chronic d"
   },
   "comparative_efficacy": {
-    "excerpt": "Integrase Strand Transfer Inhibitors (INSTIs) Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion Gallant J, et al. Lancet. 2017;390:2063- 2072. Wohl DA, et al. Lancet HIV. 2019;6:e355-e363. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive adults (GS- US-380-1489) Bictegravir; emtricitabine; tenofovir AF (n = 314) vs dolutegravir; abacavir; lamivudine (n = 315) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 92.4% for bictegravir vs 93% for dolutegravir (difference -0.6%; 95% CI: -4.8 to 3.6; p = 0.78) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 88% for bictegravir vs 90% for dolutegravir (difference -1.9%; 95% CI: -6.9 to 3.1) Virologic failures: No emergent resistance developed to any component in either group Discontinuation due to adverse events: No discontinuations in bictegravir group vs 1.5% (n = 5/315) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to the dolutegravir-based regimen in treatment-naive adults 65565 65566 Sax PE, et al. Lancet. 2017;390:2073- 2082. Stellbrink HJ, et al. Lancet HIV. 2019;6:e364-e372. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive patients (GS- US-380-1490) Bictegravir (n = 320) vs dolutegravir (n = 325); both with emtricitabine and tenofovir AF Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 89% for bictegravir vs 93% for dolutegravir (difference -3.5; 95% CI: -7.9 to 1; p = 0.12) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 84% for bictegravir vs 86% for dolutegravir (difference -2.3; 95% CI: -7.9 to 3.2) Virologic failures: No treatment-emergent resistance developed in either group Discontinuation due to adverse events: 1.8% (n = 6/320) in bictegravir group vs 1.5% (n = 5/325) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to "
+    "excerpt": "Integrase Strand Transfer Inhibitors (INSTIs) Comparative Efficacy Trials Citation/Study Design/Regimen Results Conclusion Gallant J, et al. Lancet. 2017;390:2063- 2072. Wohl DA, et al. Lancet HIV. 2019;6:e355-e363. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive adults (GS- US-380-1489) Bictegravir; emtricitabine; tenofovir AF (n = 314) vs dolutegravir; abacavir; lamivudine (n = 315) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 92.4% for bictegravir vs 93% for dolutegravir (difference -0.6%; 95% CI: -4.8 to 3.6; p = 0.78) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 88% for bictegravir vs 90% for dolutegravir (difference -1.9%; 95% CI: -6.9 to 3.1) Virologic failures: No emergent resistance developed to any component in either group Discontinuation due to adverse events: No discontinuations in bictegravir group vs 1.5% (n = 5/315) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to the dolutegravir-based regimen in treatment-naive adults 65565 65566 Sax PE, et al. Lancet. 2017;390:2073- 2082. Stellbrink HJ, et al. Lancet HIV. 2019;6:e364-e372. Randomized, double-blind, multicenter, active-controlled, non-inferiority trial in treatment-naive patients (GS- US-380-1490) Bictegravir (n = 320) vs dolutegravir (n = 325); both with emtricitabine and tenofovir AF Percentage of participants with HIV-1 RNA < 50 copies/mL at week 48: 89% for bictegravir vs 93% for dolutegravir (difference -3.5; 95% CI: -7.9 to 1; p = 0.12) Percentage of participants with HIV-1 RNA < 50 copies/mL at week 96: 84% for bictegravir vs 86% for dolutegravir (difference -2.3; 95% CI: -7.9 to 3.2) Virologic failures: No treatment-emergent resistance developed in either group Discontinuation due to adverse events: 1.8% (n = 6/320) in bictegravir group vs 1.5% (n = 5/325) for dolutegravir Antiretroviral response to the bictegravir-based regimen was non-inferior to"
   },
   "adverse_reactions": {
     "topics": [
@@ -220,67 +219,67 @@
     },
     {
       "ref_id": "54689",
-      "citation": "Nair V, Chi G. HIV integrase inhibitors as therapeutic agents in AIDS. Rev Med Virol 2007;17:277-95. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17503547",
+      "citation": "Nair V, Chi G. HIV integrase inhibitors as therapeutic agents in AIDS. Rev Med Virol 2007;17:277-95. https://pubmed.ncbi.nlm.nih.gov/17503547",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17503547"
     },
     {
       "ref_id": "64195",
-      "citation": "Cahn P, Pozniak AL, Mingrone H, et al. Dolutegravir versus raltegravir in antiretroviral-experienced, integrase-inhibitor-naive adults with HIV: week 48 results from the randomized, double-blind, non- inferiority SAILING study. Lancet 2013;382(9893):700-708. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23830355",
+      "citation": "Cahn P, Pozniak AL, Mingrone H, et al. Dolutegravir versus raltegravir in antiretroviral-experienced, integrase-inhibitor-naive adults with HIV: week 48 results from the randomized, double-blind, non- inferiority SAILING study. Lancet 2013;382(9893):700-708. https://pubmed.ncbi.nlm.nih.gov/23830355",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23830355"
     },
     {
       "ref_id": "64196",
-      "citation": "Stellbrink HJ, Arribas JR, Stephens JL, et al. Co-formulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide for initial treatment of HIV-1 infection: week 96 results from a randomised, double-blind, multicentre, phase 3, non- inferiority trial. Lancet HIV 2019;6(6):e364-e372. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31068272",
+      "citation": "Stellbrink HJ, Arribas JR, Stephens JL, et al. Co-formulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide for initial treatment of HIV-1 infection: week 96 results from a randomised, double-blind, multicentre, phase 3, non- inferiority trial. Lancet HIV 2019;6(6):e364-e372. https://pubmed.ncbi.nlm.nih.gov/31068272",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31068272"
     },
     {
       "ref_id": "65565",
-      "citation": "Gallant J, Lazzarin A, Mills A, et al. Bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection (GS-US-380-1489): a double-blind, multicentre, phase 3, randomised controlled non-inferiority trial. Lancet 2017;390(10107):2063-2072. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28867497",
+      "citation": "Gallant J, Lazzarin A, Mills A, et al. Bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection (GS-US-380-1489): a double-blind, multicentre, phase 3, randomised controlled non-inferiority trial. Lancet 2017;390(10107):2063-2072. https://pubmed.ncbi.nlm.nih.gov/28867497",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28867497"
     },
     {
       "ref_id": "65566",
-      "citation": "Wohl DA, Yazdanpanah Y, Baumgarten A, et al. Bictegravir combined with emtricitabine and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection: week 96 results from a randomized, double-blind, multicentre, phase 3, non-inferiority trial. Lancet HIV 2019;6(6):e355-e363. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31068270",
+      "citation": "Wohl DA, Yazdanpanah Y, Baumgarten A, et al. Bictegravir combined with emtricitabine and tenofovir alafenamide versus dolutegravir, abacavir, and lamivudine for initial treatment of HIV-1 infection: week 96 results from a randomized, double-blind, multicentre, phase 3, non-inferiority trial. Lancet HIV 2019;6(6):e355-e363. https://pubmed.ncbi.nlm.nih.gov/31068270",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31068270"
     },
     {
       "ref_id": "65567",
-      "citation": "Sax PE, Pozniak A, Montes ML, et al. Coformulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide, for initial treatment of HIV-1 infection (GS-US-380-1490): a randomised, double-blind, multicentre, phase 3, non-inferiority trial. Lancet 2017;390:2073-2082. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28867499",
+      "citation": "Sax PE, Pozniak A, Montes ML, et al. Coformulated bictegravir, emtricitabine, and tenofovir alafenamide versus dolutegravir with emtricitabine and tenofovir alafenamide, for initial treatment of HIV-1 infection (GS-US-380-1490): a randomised, double-blind, multicentre, phase 3, non-inferiority trial. Lancet 2017;390:2073-2082. https://pubmed.ncbi.nlm.nih.gov/28867499",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28867499"
     },
     {
       "ref_id": "65568",
-      "citation": "Molina JM, Ward D, Brar I, et al. Switching to fixed-dose bictegravir, emtricitabine, and tenofovir alafenamide from dolutegravir plus abacavir and lamivudine in virologically suppressed adults with HIV-1: 48 week results of a randomised, double-blind, multicentre, active-controlled, phase 3, non- inferiority trial. Lancet HIV 2018;5(7):e357-e365. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29925489",
+      "citation": "Molina JM, Ward D, Brar I, et al. Switching to fixed-dose bictegravir, emtricitabine, and tenofovir alafenamide from dolutegravir plus abacavir and lamivudine in virologically suppressed adults with HIV-1: 48 week results of a randomised, double-blind, multicentre, active-controlled, phase 3, non- inferiority trial. Lancet HIV 2018;5(7):e357-e365. https://pubmed.ncbi.nlm.nih.gov/29925489",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29925489"
     },
     {
       "ref_id": "65569",
-      "citation": "Raffi F, Jaeger H, Quiros-Roldan E, et al. Once-daily dolutegravir versus twice-daily raltegravir in antiretroviral-naive adults with HIV-1 infection (SPRING-2 study): 96 week results from a randomised, double-blind, non-inferiority trial. Lancet Infect Dis 2013;13:927-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24074642",
+      "citation": "Raffi F, Jaeger H, Quiros-Roldan E, et al. Once-daily dolutegravir versus twice-daily raltegravir in antiretroviral-naive adults with HIV-1 infection (SPRING-2 study): 96 week results from a randomised, double-blind, non-inferiority trial. Lancet Infect Dis 2013;13:927-35. https://pubmed.ncbi.nlm.nih.gov/24074642",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24074642"
     },
     {
       "ref_id": "65570",
-      "citation": "Cahn P, Sax PE, Squires K, et al. Raltegravir 1200 mg once daily vs 400 mg twice daily, with emtrictabine and tenofovir disoproxil fumarate, for previously untreated HIV-1 infection: week 96 results from ONCEMRK, a randomized, double-blind, non-inferiority trial. J Acquir Immune Defic Syndr 2018;78(5):589-598. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29771789",
+      "citation": "Cahn P, Sax PE, Squires K, et al. Raltegravir 1200 mg once daily vs 400 mg twice daily, with emtrictabine and tenofovir disoproxil fumarate, for previously untreated HIV-1 infection: week 96 results from ONCEMRK, a randomized, double-blind, non-inferiority trial. J Acquir Immune Defic Syndr 2018;78(5):589-598. https://pubmed.ncbi.nlm.nih.gov/29771789",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29771789"
     },
     {
       "ref_id": "65571",
-      "citation": "Cahn P, Madero JS, Arribas JR, et al. Dolutegravir plus lamivudine versus dolutegravir plus tenofovir disoproxil fumarate and emtricitabine in antiretroviral-naive adults with HIV-1 infection (GEMINI-1 and GEMINI-2): week 48 results from two multicentre, double-blind, randomised, non-inferiority, phase 3 trials. Lancet 2019;393:143-55. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/30420123",
+      "citation": "Cahn P, Madero JS, Arribas JR, et al. Dolutegravir plus lamivudine versus dolutegravir plus tenofovir disoproxil fumarate and emtricitabine in antiretroviral-naive adults with HIV-1 infection (GEMINI-1 and GEMINI-2): week 48 results from two multicentre, double-blind, randomised, non-inferiority, phase 3 trials. Lancet 2019;393:143-55. https://pubmed.ncbi.nlm.nih.gov/30420123",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/30420123"
     },
     {
       "ref_id": "65572",
-      "citation": "Eron JJ, Clotet B, Durant J, et al. Safety and efficacy of dolutegravir in treatment-experienced subjects with raltegravir-resistant HIV type 1 infection: 24-week results of the VIKING Study. J Infect Dis 2013;207:740-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23225901",
+      "citation": "Eron JJ, Clotet B, Durant J, et al. Safety and efficacy of dolutegravir in treatment-experienced subjects with raltegravir-resistant HIV type 1 infection: 24-week results of the VIKING Study. J Infect Dis 2013;207:740-8. https://pubmed.ncbi.nlm.nih.gov/23225901",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23225901"
     },
     {
       "ref_id": "66348",
-      "citation": "Orkin C, Arasteh K, Gorgolas M, et al. Long-acting cabotegravir and rilpivirine after oral induction for HIV-1 infection. N Engl J Med 2020;382:1124-1135. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32130806",
+      "citation": "Orkin C, Arasteh K, Gorgolas M, et al. Long-acting cabotegravir and rilpivirine after oral induction for HIV-1 infection. N Engl J Med 2020;382:1124-1135. https://pubmed.ncbi.nlm.nih.gov/32130806",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32130806"
     },
     {
       "ref_id": "66349",
-      "citation": "Swindells S, Andrade-Villanueva JF, Richmond GJ, et al. Long-acting cabotegravir and rilpivirine for maintenance of HIV-1 suppression. N Engl J Med 2020;382:1112-1123. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32130809",
+      "citation": "Swindells S, Andrade-Villanueva JF, Richmond GJ, et al. Long-acting cabotegravir and rilpivirine for maintenance of HIV-1 suppression. N Engl J Med 2020;382:1112-1123. https://pubmed.ncbi.nlm.nih.gov/32130809",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32130809"
     }
   ],

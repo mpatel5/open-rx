@@ -20,7 +20,7 @@
   ],
   "summary": "Thiazolidinediones (TZDs) are insulin sensitizing agents indicated for the treatment of type 2 diabetes mellitus. TZDs produce similar glycemic control; however, pioglitazone is associated with fewer negative changes in cholesterol profiles compared to rosiglitazone. TZDs may cause congestive heart failure and pulmonary edema; they are contraindicated for use in patients with New York Heart Association (NYHA) Class III or IV heart failure. In the RECORD trial, rosiglitazone did not show an increased risk of myocardial infarction compared to metformin and sulfonylurea. Pioglitazone has not been associated with an increased risk of adverse cardiovascular outcomes, and may have a lower incidence of adverse cardiovascular outcomes compared to placebo.",
   "pharmacology": {
-    "excerpt": "TZDs enhance insulin sensitivity in adipose tissue, skeletal muscle, and the liver. Clinically, they decrease plasma glucose concentrations, insulin concentrations, and glycosylated hemoglobin. TZDs mediate their anti-glycemic activity through the activation and transcriptional regulation of peroxisome proliferator activator receptor (PPAR)-gamma. Pioglitazone, however, activates PPAR-alpha in addition to PPAR-gamma. In a PPAR-alpha–dependent manner, pioglitazone DRUG CLASS OVERVIEW Thiazolidinediones Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: April 11, 2024 - Copyright Elsevier BV. All rights reserved. OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References inhibits the transcription of tumor necrosis factor-alpha–induced vascular cell adhesion molecule (VCAM)-1, one of the major adhesion molecules involved in atherogenesis, whereas rosiglitazone has no effect. Dual PPAR-alpha/-gamma agonistic effects enable the high-density lipoprotein (HDL)-raising/triglyceride-lowering effects via PPAR-alpha, with improved insulin sensitivity through PPAR-gamma. Notably, a study using clinical and preclinical data demonstrated that pioglitazone-induced PPAR-alpha activation is involved in anti-inflammatory actions and that dual PPAR-alpha/-gamma activation offers better clinical benefits in improving lipid profiles and insulin se"
+    "excerpt": "TZDs enhance insulin sensitivity in adipose tissue, skeletal muscle, and the liver. Clinically, they decrease plasma glucose concentrations, insulin concentrations, and glycosylated hemoglobin. TZDs mediate their anti-glycemic activity through the activation and transcriptional regulation of peroxisome proliferator activator receptor (PPAR)-gamma. Pioglitazone, however, activates PPAR-alpha in addition to PPAR-gamma. In a PPAR-alpha–dependent manner, pioglitazone OUTLINE ( Clinical References inhibits the transcription of tumor necrosis factor-alpha–induced vascular cell adhesion molecule (VCAM)-1, one of the major adhesion molecules involved in atherogenesis, whereas rosiglitazone has no effect. Dual PPAR-alpha/-gamma agonistic effects enable the high-density lipoprotein (HDL)-raising/triglyceride-lowering effects via PPAR-alpha, with improved insulin sensitivity through PPAR-gamma. Notably, a study using clinical and preclinical data demonstrated that pioglitazone-induced PPAR-alpha activation is involved in anti-inflammatory actions and that dual PPAR-alpha/-gamma activation offers better clinical benefits in improving lipid profiles and insulin se"
   },
   "therapeutic_use": {
     "legends": [
@@ -41,7 +41,6 @@
       }
     ],
     "off_label_entries": [],
-    "narrative": "",
     "table_excerpt": "Therapeutic Use Table Indications Pioglitazone Hydrochloride Rosiglitazone Maleate Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment type 2 diabetes mellitus Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended When used as monotherapy, thiazolidinediones (TZDs) have demonstrated a 0.5 to 1.4% point decrease in A1C, which has been associated with a lower risk from microvascular complications such as retinopathy or neuropathy. First-line DM therapy depends on comorbidities, patient-centered treatment factors, and management needs. Therapy with a sodium-glucose co-transporter 2 (SGLT2) inhibitor or GLP-1 receptor agonist (GLP-1 RA), with or without metformin based on glycemic needs, is appropriate initial therapy for patients with type 2 DM with or at high risk for atherosclerotic cardiovascular disease (ASCVD)/indicators of high-risk, heart failure (HF), or chronic kidney disease (CKD). In patients without indicators of high-risk or established cardiovascular (CV) disease, HF, or CKD, the TZDs are a therapeutic option associated with strong evidence for glycemic durability; however, the benefits must be balanced with the risk of drug-related side effects such as heart failure, edema, decreased bone mineral density, and weight gain. 51032 51033 11770 50229 51060 50321 64926 60608 28063 28172 64926 The onset of glycemic lowering with TZDs is delayed. Maximum lowering effects may not be seen for 3 to 4 months. TZDs have differing effects on lipids, with pioglitazone associated with lower triglyceride and LDL cholesterol increases compared to rosiglitazone. Results of several meta-analyses suggested that rosiglitazone may increase the risk of myocardial infarction (MI). The RECORD trial, a prospective trial that examined CV disease risk with rosiglitazone, found that rosiglitazone did NOT show an increased risk of MI compared to metformin and sulfonylurea. No trials of pioglitazone have demonstrated an increased risk of MI, and the PROactive trial demonstrated a potential lowering in CV disease risk with pioglitazone. In patients with prediabetes, TZDs prevent future development of diabetes in 60% to 75% of subjects. Dosage Comparison and Equivalence of Thiazolidinediones Initial dose Dose range Approximate Equivalent Dose Pioglitazone 15 or 30 mg once daily 15 to 45 mg once daily 15 mg Rosiglitazone 4 mg/day (once or divided twice daily) 4 to 8 mg/day (once or divided twice daily) 4 mg"
   },
   "comparative_efficacy": {
@@ -128,7 +127,7 @@
     },
     {
       "ref_id": "2135",
-      "citation": "[RECORD] Multicenter, open-label , non-inferiority RCT of rosiglitazone add-on to metformin or sulfonylurea (n = 2,220) vs combination of metformin and sulfonylurea (active control) (n = 2,227) Mean follow-up 5.5 years Rosiglitazone vs active control group: Cardiovascular hospitalization or cardiovascular death: HR",
+      "citation": "[RECORD] Multicenter, open-label, non-inferiority RCT of rosiglitazone add-on to metformin or sulfonylurea (n = 2,220) vs combination of metformin and sulfonylurea (active control) (n = 2,227) Mean follow-up 5.5 years Rosiglitazone vs active control group: Cardiovascular hospitalization or cardiovascular death: HR",
       "reference_url": null
     },
     {
@@ -293,92 +292,92 @@
     },
     {
       "ref_id": "11770",
-      "citation": "UK Prospective Diabetes Study (UKPDS) Group. Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients with type 2 diabetes (UKPDS 33). Lancet 1998;352:837-53 [Erratum in: Lancet 1999;354:602] View In Article | Cross Reference ("
+      "citation": "UK Prospective Diabetes Study (UKPDS) Group. Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients with type 2 diabetes (UKPDS 33). Lancet 1998;352:837-53 [Erratum in: Lancet 1999;354:602]"
     },
     {
       "ref_id": "19211",
-      "citation": "Nissen SE, Wolski K. Effect of rosiglitazone on the risk of myocardial infarction and death from cardiovascular causes. N Engl J Med. 2007;356:2457-71 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17517853",
+      "citation": "Nissen SE, Wolski K. Effect of rosiglitazone on the risk of myocardial infarction and death from cardiovascular causes. N Engl J Med. 2007;356:2457-71 https://pubmed.ncbi.nlm.nih.gov/17517853",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17517853"
     },
     {
       "ref_id": "28063",
-      "citation": "Nesto RW, Bell D, Bonow RO, et al. Thiazolidinedione use, fluid retention, and congestive heart failure. A consensus statement from the American Heart Association (AHA) and the American Diabetes Association (ADA). Circulation 2003;108:2941-2948. View In Article | Cross Reference ("
+      "citation": "Nesto RW, Bell D, Bonow RO, et al. Thiazolidinedione use, fluid retention, and congestive heart failure. A consensus statement from the American Heart Association (AHA) and the American Diabetes Association (ADA). Circulation 2003;108:2941-2948."
     },
     {
       "ref_id": "28172",
-      "citation": "Avandia (rosiglitazone) package insert. Research Triangle Park, NC: GlaxoSmithKline; 2020 Nov. View In Article | Cross Reference ("
+      "citation": "Avandia (rosiglitazone) package insert. Research Triangle Park, NC: GlaxoSmithKline; 2020 Nov."
     },
     {
       "ref_id": "31671",
-      "citation": "Dormandy JA, Charbonnel B, Eckland DJA, et al. Secondary prevention of macrovascular events in patients with type 2 diabetes in the PROactive Study (PROsepctive pioglitAzone Clinical Trial In MacroVascular Events): a randomised controlled trial. Lancet 2005;366:1279-89. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16214598",
+      "citation": "Dormandy JA, Charbonnel B, Eckland DJA, et al. Secondary prevention of macrovascular events in patients with type 2 diabetes in the PROactive Study (PROsepctive pioglitAzone Clinical Trial In MacroVascular Events): a randomised controlled trial. Lancet 2005;366:1279-89. https://pubmed.ncbi.nlm.nih.gov/16214598",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16214598"
     },
     {
       "ref_id": "33479",
-      "citation": "Goldberg RB, Kendall DM, Deeg MA, et al. A comparison of lipid and glycemic effects of pioglitazone and rosiglitazone in patients with type 2 diabetes and dyslipidemia. Diabetes Care 2005;28(7):1547-54. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15983299",
+      "citation": "Goldberg RB, Kendall DM, Deeg MA, et al. A comparison of lipid and glycemic effects of pioglitazone and rosiglitazone in patients with type 2 diabetes and dyslipidemia. Diabetes Care 2005;28(7):1547-54. https://pubmed.ncbi.nlm.nih.gov/15983299",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15983299"
     },
     {
       "ref_id": "33481",
-      "citation": "Singh S, Loke YI, Furberg CD. Long-term risk of cardiovascular events with rosiglitazone: a meta- analysis. N Engl J Med 2007;298:1189-95. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17848653",
+      "citation": "Singh S, Loke YI, Furberg CD. Long-term risk of cardiovascular events with rosiglitazone: a meta- analysis. N Engl J Med 2007;298:1189-95. https://pubmed.ncbi.nlm.nih.gov/17848653",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17848653"
     },
     {
       "ref_id": "35621",
-      "citation": "Home PD, Pocock SJ, Beck-Nielsen H, et al. Rosiglitazone evaluated for cardiovascular outcomes in oral agent combination therapy for type 2 diabetes (RECORD): a multicentre, randomised, open-label trial. Lancet. 2009;373:2125-35 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19501900",
+      "citation": "Home PD, Pocock SJ, Beck-Nielsen H, et al. Rosiglitazone evaluated for cardiovascular outcomes in oral agent combination therapy for type 2 diabetes (RECORD): a multicentre, randomised, open-label trial. Lancet. 2009;373:2125-35 https://pubmed.ncbi.nlm.nih.gov/19501900",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19501900"
     },
     {
       "ref_id": "41723",
-      "citation": "Food and Drug Administration (US FDA) MedWatch. Actos (pioglitazone): Ongoing Safety Review - Potential Increased Risk of Bladder Cancer. Retrieved September 17, 2010. Available on the World Wide Web at MedicalProducts/ucm226257.htm. View In Article | Cross Reference ("
+      "citation": "Food and Drug Administration (US FDA) MedWatch. Actos (pioglitazone): Ongoing Safety Review - Potential Increased Risk of Bladder Cancer. Retrieved September 17, 2010. Available on the World Wide Web at MedicalProducts/ucm226257.htm."
     },
     {
       "ref_id": "50229",
-      "citation": "Nathan DM, Buse JB, Davidson MB, et al; American Diabetes Association; European Association for Study of Diabetes. Medical management of hyperglycemia in type 2 diabetes: a consensus algorithm for the initiation and adjustment of therapy. Diabetes Care 2009;32:193-203. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18945920",
+      "citation": "Nathan DM, Buse JB, Davidson MB, et al; American Diabetes Association; European Association for Study of Diabetes. Medical management of hyperglycemia in type 2 diabetes: a consensus algorithm for the initiation and adjustment of therapy. Diabetes Care 2009;32:193-203. https://pubmed.ncbi.nlm.nih.gov/18945920",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18945920"
     },
     {
       "ref_id": "50321",
-      "citation": "Davies MJ, Aroda VR, Collins BS, et al. Management of hyperglycemia in Type 2 Diabetes, 2022. A Consensus Report by the American Diabetes Association (ADA) and the European Association for the Study of Diabetes (EASD). Diabetes Care 2022;11:2753-2786. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22517736",
+      "citation": "Davies MJ, Aroda VR, Collins BS, et al. Management of hyperglycemia in Type 2 Diabetes, 2022. A Consensus Report by the American Diabetes Association (ADA) and the European Association for the Study of Diabetes (EASD). Diabetes Care 2022;11:2753-2786. https://pubmed.ncbi.nlm.nih.gov/22517736",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22517736"
     },
     {
       "ref_id": "50984",
-      "citation": "Rodbard HW, Jellinger PS, Davidson JA, et al. Statement by an American Association of Clinical Endocrinologists/American College of Endocrinology Consensus Panel on type 2 diabetes mellitus: an algorithm for glycemic control. Endocrine Pract 2009;15:540-59. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19858063",
+      "citation": "Rodbard HW, Jellinger PS, Davidson JA, et al. Statement by an American Association of Clinical Endocrinologists/American College of Endocrinology Consensus Panel on type 2 diabetes mellitus: an algorithm for glycemic control. Endocrine Pract 2009;15:540-59. https://pubmed.ncbi.nlm.nih.gov/19858063",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19858063"
     },
     {
       "ref_id": "51032",
-      "citation": "Kintscher U. Pharmacological differences of glitazones: does peroxisome proliferator-activated receptor-alpha activation make the difference? J Am Coll Cardiol 2008;52:882-884 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18755354",
+      "citation": "Kintscher U. Pharmacological differences of glitazones: does peroxisome proliferator-activated receptor-alpha activation make the difference? J Am Coll Cardiol 2008;52:882-884 https://pubmed.ncbi.nlm.nih.gov/18755354",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18755354"
     },
     {
       "ref_id": "51033",
-      "citation": "Orasanu G, ZIouzenkova O, Devchand PR, et al. The peroxisome proliferator-activated receptor-gamma agonist pioglitazone represses inflammation in a peroxisome proliferator-activated receptor-alpha- dependent manner in vitro and in vivo in mice. J Am Coll Cardiol 2008;52:869-881 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18755353",
+      "citation": "Orasanu G, ZIouzenkova O, Devchand PR, et al. The peroxisome proliferator-activated receptor-gamma agonist pioglitazone represses inflammation in a peroxisome proliferator-activated receptor-alpha- dependent manner in vitro and in vivo in mice. J Am Coll Cardiol 2008;52:869-881 https://pubmed.ncbi.nlm.nih.gov/18755353",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18755353"
     },
     {
       "ref_id": "51060",
-      "citation": "Stratton IM, Adler AI, Neil HA. Association of glycaemia with macrovascular and microvascular complications of type 2 diabetes (UKPDS 35): Prospective observational study. BMJ 2000;321:412-419. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10938048",
+      "citation": "Stratton IM, Adler AI, Neil HA. Association of glycaemia with macrovascular and microvascular complications of type 2 diabetes (UKPDS 35): Prospective observational study. BMJ 2000;321:412-419. https://pubmed.ncbi.nlm.nih.gov/10938048",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10938048"
     },
     {
       "ref_id": "51061",
-      "citation": "Loke YK, Kwok CS, Singh S. Comparative cardiovascular effects of thiazolidinediones: systematic review and meta-analysis of observational studies. BMJ 2011;342:d1309. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21415101",
+      "citation": "Loke YK, Kwok CS, Singh S. Comparative cardiovascular effects of thiazolidinediones: systematic review and meta-analysis of observational studies. BMJ 2011;342:d1309. https://pubmed.ncbi.nlm.nih.gov/21415101",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21415101"
     },
     {
       "ref_id": "56503",
-      "citation": "Mahaffey KW, Hafley G, Dickerson S, et al. Results of a reevaluation of cardiovascular outcomes in the RECORD trial. Am Heart J. 2013;166:240-249. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23895806",
+      "citation": "Mahaffey KW, Hafley G, Dickerson S, et al. Results of a reevaluation of cardiovascular outcomes in the RECORD trial. Am Heart J. 2013;166:240-249. https://pubmed.ncbi.nlm.nih.gov/23895806",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23895806"
     },
     {
       "ref_id": "60608",
-      "citation": "Samson SL, Vellanki P, Blonde L, et al. Consensus Statement by The American Association of Clinical Endocrinologists and American College of Endocrinology on the Comprehensive Type 2 Diabetes Management Algorithm 2023 Update. Endocrine Pract 2023;29:305-340. View In Article | Cross Reference ("
+      "citation": "Samson SL, Vellanki P, Blonde L, et al. Consensus Statement by The American Association of Clinical Endocrinologists and American College of Endocrinology on the Comprehensive Type 2 Diabetes Management Algorithm 2023 Update. Endocrine Pract 2023;29:305-340."
     },
     {
       "ref_id": "64926",
-      "citation": "American Diabetes Association. Standards of Medical Care in Diabetes - 2025. Diabetes Care. 2025; 48(Suppl 1):S1-S352. Available at: org.proxy.library.upenn.edu/care/issue/48/Supplement_1 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/39651982"
+      "citation": "American Diabetes Association. Standards of Medical Care in Diabetes - 2025. Diabetes Care. 2025; 48(Suppl 1):S1-S352. Available at: https://pubmed.ncbi.nlm.nih.gov/39651982"
     }
   ],
   "interaction_count": 2,

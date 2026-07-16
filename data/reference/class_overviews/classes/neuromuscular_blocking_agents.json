@@ -21,7 +21,7 @@
   ],
   "summary": "Neuromuscular blocking agents (NMBAs) are used to facilitate endotracheal intubation and provide skeletal muscle relaxation during surgery or mechanical ventilation. NMBAs cause respiratory paralysis; persons must be intubated when receiving an NMBA. NMBAs do not provide sedation, analgesia, or amnesia; administer only after unconsciousness has been induced and maintain adequate amnesia and analgesia throughout paralysis. NMBA selection depends on clinical application and individual factors; consider the onset and duration of action, adverse effects, and metabolism/excretion of each agent.",
   "pharmacology": {
-    "excerpt": "Neuromuscular blocking agents (NMBAs) cause skeletal muscle relaxation by blocking acetylcholine, and therefore, the transmission of nerve impulses at the neuromuscular junction. Depolarizing NMBAs bind to and activate cholinergic receptor sites, making the muscle fiber refractory to the action of acetylcholine. Nondepolarizing NMBAs competitively antagonize cholinergic receptors. Nondepolarizing NMBAs are divided into 2 broad structural classes: aminosteroidal and benzylisoquinolinium agents. Differences in chemical structure reflect little but variance in drug elimination pathways. DRUG CLASS OVERVIEW Neuromuscular Blocking Agents Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: July 13, 2023 - Copyright Elsevier BV. All rights reserved. 52452 52486 65358 65369 65389 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References Neuromuscular Blocking Agent General Pharmacology Drug Mechanism Class Metabolism/ Elimination Atracurium Nondepolarizing Benzylisoquinolinium plasma esterase/ Hofmann elimination Cisatracurium Nondepolarizing Benzylisoquinolinium plasma esterase/ Hofmann elimination* Mivacurium Nondepolarizing Benzylisoquinolinium plasma cholinesterase Pancuronium Nondepolarizing Aminosteroidal renal > hepatic Rocuronium Nondepolarizing Aminosteroidal renal < hepatic Succinylcholine Depolarizing Acetylcholine-like plas"
+    "excerpt": "Neuromuscular blocking agents (NMBAs) cause skeletal muscle relaxation by blocking acetylcholine, and therefore, the transmission of nerve impulses at the neuromuscular junction. Depolarizing NMBAs bind to and activate cholinergic receptor sites, making the muscle fiber refractory to the action of acetylcholine. Nondepolarizing NMBAs competitively antagonize cholinergic receptors. Nondepolarizing NMBAs are divided into 2 broad structural classes: aminosteroidal and benzylisoquinolinium agents. Differences in chemical structure reflect little but variance in drug elimination pathways. 52452 52486 65358 65369 65389 OUTLINE ( Clinical References Neuromuscular Blocking Agent General Pharmacology Drug Mechanism Class Metabolism/ Elimination Atracurium Nondepolarizing Benzylisoquinolinium plasma esterase/ Hofmann elimination Cisatracurium Nondepolarizing Benzylisoquinolinium plasma esterase/ Hofmann elimination* Mivacurium Nondepolarizing Benzylisoquinolinium plasma cholinesterase Pancuronium Nondepolarizing Aminosteroidal renal > hepatic Rocuronium Nondepolarizing Aminosteroidal renal < hepatic Succinylcholine Depolarizing Acetylcholine-like plas"
   },
   "therapeutic_use": {
     "legends": [
@@ -76,7 +76,7 @@
       },
       {
         "topic": "Seizures",
-        "summary": "Seizures have been reported in intensive care unit patients after long-term infusion of atracurium to support mechanical ventilation. These patients usually had predisposing causes, such as head trauma, cerebral edema, hypoxic encephalopathy, viral encephalitis, or uremia. Laudanosine, a major biologically active metabolite of atracurium and cisatracurium without neuromuscular blocking activity, produces cerebral excitatory effects (i.e., generalized muscle twitching and seizures) at higher doses when administered to several species of animals; however, the relationship between CNS excitation ..."
+        "summary": "Seizures have been reported in intensive care unit patients after long-term infusion of atracurium to support mechanical ventilation. These patients usually had predisposing causes, such as head trauma, cerebral edema, hypoxic encephalopathy, viral encephalitis, or uremia. Laudanosine, a major biologically active metabolite of atracurium and cisatracurium without neuromuscular blocking activity, produces cerebral excitatory effects (i.e., generalized muscle twitching and seizures) at higher doses when administered to several species of animals; however, the relationship between CNS excitation..."
       },
       {
         "topic": "Tachyphylaxis",
@@ -207,7 +207,7 @@
         "paraphrased_summary": "Neuromuscular Blocking Agents: Renal impairment. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Reassess risk-benefit if combination therapy is continued."
       }
     ],
-    "table_excerpt": "Safety Issues Table Safety Issues Atracurium Besylate Cisatracurium Besylate Rocuronium Bromide Succinylcholine Chloride Vecuronium Bromide MedGuide REMS ventricular arrhythmias BBW 42031 42039 42614 42031 42039 42614 48672 42039 42613 requires an experienced clinician BBW premature neonates X neonates X BBW myopathy X mortality BBW infants BBW hyperkalemic rhabdomyolysis BBW children BBW cardiac arrest BBW adolescents BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Requires specialized care setting Neuromuscular blocking agent administration requires an experienced clinician who is familiar with its actions and the possible complications that may occur after its use as well as requires a specialized care setting where facilities for intubation, artificial respiration, oxygen therapy, and reversal agents are immediately available. Awareness Neuromuscular blocking agents (NMBAs) do not provide sedation or analgesia and, in general, should be administered only after unconsciousness has been induced. Maintain adequate amnesia and analgesia throughout paralysis to avoid patient distress. Use of a peripheral nerve stimulator will permit the most advantageous use of NMBAs, minimize the possibility of overdosage or underdosage, and assist in the evaluation of recovery. Monitor visual and tactile stimulation on muscle movement as well as heart rate, blood pressure, and mechanical ventilator status during administration. 42031 42614 48672 52441 Burns Succinylcholine is contraindicated in patients after the acute phase of major burn injury due to the risk of hyperkalemia. In addition, patients with burns have a decreased sensitivity to nondepolarizing agents' ability to produce neuromuscular blockade. Resistance to blockade usually develops in patients with burns more than 10% total body surface area approximately 1 week after thermal injury. Increased doses may be required "
+    "table_excerpt": "Safety Issues Table Safety Issues Atracurium Besylate Cisatracurium Besylate Rocuronium Bromide Succinylcholine Chloride Vecuronium Bromide MedGuide REMS ventricular arrhythmias BBW 42031 42039 42614 42031 42039 42614 48672 42039 42613 requires an experienced clinician BBW premature neonates X neonates X BBW myopathy X mortality BBW infants BBW hyperkalemic rhabdomyolysis BBW children BBW cardiac arrest BBW adolescents BBW X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Requires specialized care setting Neuromuscular blocking agent administration requires an experienced clinician who is familiar with its actions and the possible complications that may occur after its use as well as requires a specialized care setting where facilities for intubation, artificial respiration, oxygen therapy, and reversal agents are immediately available. Awareness Neuromuscular blocking agents (NMBAs) do not provide sedation or analgesia and, in general, should be administered only after unconsciousness has been induced. Maintain adequate amnesia and analgesia throughout paralysis to avoid patient distress. Use of a peripheral nerve stimulator will permit the most advantageous use of NMBAs, minimize the possibility of overdosage or underdosage, and assist in the evaluation of recovery. Monitor visual and tactile stimulation on muscle movement as well as heart rate, blood pressure, and mechanical ventilator status during administration. 42031 42614 48672 52441 Burns Succinylcholine is contraindicated in patients after the acute phase of major burn injury due to the risk of hyperkalemia. In addition, patients with burns have a decreased sensitivity to nondepolarizing agents' ability to produce neuromuscular blockade. Resistance to blockade usually develops in patients with burns more than 10% total body surface area approximately 1 week after thermal injury. Increased doses may be required"
   },
   "references": [
     {
@@ -327,103 +327,103 @@
     },
     {
       "ref_id": "41961",
-      "citation": "Pancuronium injection package insert. Lake Forest, IL: Hospira, Inc; 2019 Jan. View In Article | Cross Reference ("
+      "citation": "Pancuronium injection package insert. Lake Forest, IL: Hospira, Inc; 2019 Jan."
     },
     {
       "ref_id": "42031",
-      "citation": "Rocuronium bromide package insert. Lake Zurich, IL: Fresenius Kabi; 2025 Jun. View In Article | Cross Reference ("
+      "citation": "Rocuronium bromide package insert. Lake Zurich, IL: Fresenius Kabi; 2025 Jun."
     },
     {
       "ref_id": "42039",
-      "citation": "Quelicin (succinylcholine) injection package insert. Lake Forest, IL: Hospira, Inc.; 2022 Nov. View In Article | Cross Reference ("
+      "citation": "Quelicin (succinylcholine) injection package insert. Lake Forest, IL: Hospira, Inc.; 2022 Nov."
     },
     {
       "ref_id": "42613",
-      "citation": "Mivacron (mivacurium) injection package insert. North Chicago, IL: AbbVie, Inc.; 2018 Jul. View In Article | Cross Reference ("
+      "citation": "Mivacron (mivacurium) injection package insert. North Chicago, IL: AbbVie, Inc.; 2018 Jul."
     },
     {
       "ref_id": "42614",
-      "citation": "Cisatracurium injection package insert. Lake Zurich, IL: Fresenius Kabi USA, LLC; 2025 Feb. View In Article | Cross Reference ("
+      "citation": "Cisatracurium injection package insert. Lake Zurich, IL: Fresenius Kabi USA, LLC; 2025 Feb."
     },
     {
       "ref_id": "44868",
-      "citation": "Hampton JP. Rapid-sequence intubation and the role of the emergency department pharmacist. Am J Health-Syst Pharm 2011;68:1320-30. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21719592",
+      "citation": "Hampton JP. Rapid-sequence intubation and the role of the emergency department pharmacist. Am J Health-Syst Pharm 2011;68:1320-30. https://pubmed.ncbi.nlm.nih.gov/21719592",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21719592"
     },
     {
       "ref_id": "48671",
-      "citation": "Atracurium injection package insert. Lake Forest, IL: Hospira, Inc.; 2021 Jul. View In Article | Cross Reference ("
+      "citation": "Atracurium injection package insert. Lake Forest, IL: Hospira, Inc.; 2021 Jul."
     },
     {
       "ref_id": "48672",
-      "citation": "Vecuronium injection package insert. E. Windsor, NJ: Eugia US LLC; 2023 Jun View In Article | Cross Reference ( 42614 42031 48672 65345 42614"
+      "citation": "Vecuronium injection package insert. E. Windsor, NJ: Eugia US LLC; 2023 Jun 42614 42031 48672 65345 42614"
     },
     {
       "ref_id": "52441",
-      "citation": "Johnson PN, Miller J, Gormley AK. Continuous-infusion neuromuscular blocking agents in critically ill neonates and children. Pharmacotherapy 2011;31:609-620. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21923445",
+      "citation": "Johnson PN, Miller J, Gormley AK. Continuous-infusion neuromuscular blocking agents in critically ill neonates and children. Pharmacotherapy 2011;31:609-620. https://pubmed.ncbi.nlm.nih.gov/21923445",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21923445"
     },
     {
       "ref_id": "52443",
-      "citation": "Playfor S, Jenkins I, Boyles C. Consensus guidelines for sustained neuromuscular blockade in critically ill children. Paediatr Anaesth 2007;17:881-887. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17683408",
+      "citation": "Playfor S, Jenkins I, Boyles C. Consensus guidelines for sustained neuromuscular blockade in critically ill children. Paediatr Anaesth 2007;17:881-887. https://pubmed.ncbi.nlm.nih.gov/17683408",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17683408"
     },
     {
       "ref_id": "52452",
-      "citation": "Martin LD, Bratton SL, O'Rourke PP. Clinical uses and controversies of neuromuscular blocking agents in infants and children. Crit Care Med 1999;27:1358-1368. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10446832",
+      "citation": "Martin LD, Bratton SL, O'Rourke PP. Clinical uses and controversies of neuromuscular blocking agents in infants and children. Crit Care Med 1999;27:1358-1368. https://pubmed.ncbi.nlm.nih.gov/10446832",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10446832"
     },
     {
       "ref_id": "52478",
-      "citation": "Uyar M, Hepaguslar H, Ugur G. Resistance to vecuronium in burned children. Paediatr Anaesth 1999;9:115-118. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10189650",
+      "citation": "Uyar M, Hepaguslar H, Ugur G. Resistance to vecuronium in burned children. Paediatr Anaesth 1999;9:115-118. https://pubmed.ncbi.nlm.nih.gov/10189650",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10189650"
     },
     {
       "ref_id": "52482",
-      "citation": "Buck ML, Reed MD. Use of nondepolarizing neuromuscular blocking agents in mechanically ventilated patients. Clin Pharm 1991;10:32-48. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1825627",
+      "citation": "Buck ML, Reed MD. Use of nondepolarizing neuromuscular blocking agents in mechanically ventilated patients. Clin Pharm 1991;10:32-48. https://pubmed.ncbi.nlm.nih.gov/1825627",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1825627"
     },
     {
       "ref_id": "52486",
-      "citation": "Tobias JD. Neuromuscular Blocking Agents. In: Fuhrman BP, Zimmerman JJ, eds. Pediatric Critical Care. 4th ed. Philadelphia: Mosby;2011:1638-1653. View In Article | Cross Reference ("
+      "citation": "Tobias JD. Neuromuscular Blocking Agents. In: Fuhrman BP, Zimmerman JJ, eds. Pediatric Critical Care. 4th ed. Philadelphia: Mosby;2011:1638-1653."
     },
     {
       "ref_id": "52501",
-      "citation": "Fisher DM, Miller RD. Neuromuscular effects of vecuronium (ORG NC 45) in infants and children during N20, halothane anesthesia. Anesthesiology 1983;58:519-523. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/6134483",
+      "citation": "Fisher DM, Miller RD. Neuromuscular effects of vecuronium (ORG NC 45) in infants and children during N20, halothane anesthesia. Anesthesiology 1983;58:519-523. https://pubmed.ncbi.nlm.nih.gov/6134483",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/6134483"
     },
     {
       "ref_id": "52503",
-      "citation": "Task Force of the American College of Critical Care Medicine (ACCM) of the Society of Critical Care Medicine (SCCM), American Society of Health-System Pharmacists, American College of Chest Physicians. Clinical practice guidelines for sustained neuromuscular blockade in the adult critically ill patient. Am J Health-Syst Pharm 2002;59:179-195. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11826571",
+      "citation": "Task Force of the American College of Critical Care Medicine (ACCM) of the Society of Critical Care Medicine (SCCM), American Society of Health-System Pharmacists, American College of Chest Physicians. Clinical practice guidelines for sustained neuromuscular blockade in the adult critically ill patient. Am J Health-Syst Pharm 2002;59:179-195. https://pubmed.ncbi.nlm.nih.gov/11826571",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11826571"
     },
     {
       "ref_id": "52846",
-      "citation": "Kotb MA. Ursodeoxycholic acid in neonatal hepatitis and infantile paucity of intrahepatic bile ducts: review of a historical cohort. Dig Dis Sci. 2009; 54: 2231-2241. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19082720",
+      "citation": "Kotb MA. Ursodeoxycholic acid in neonatal hepatitis and infantile paucity of intrahepatic bile ducts: review of a historical cohort. Dig Dis Sci. 2009; 54: 2231-2241. https://pubmed.ncbi.nlm.nih.gov/19082720",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19082720"
     },
     {
       "ref_id": "53645",
-      "citation": "Myasthenia Gravis Foundation of America. Cautionary Drugs for MG Patients (Derived from the International Consensus Guidance for the Management of Myasthenia Gravis). Retrieved Feb 1, 2023. Available at: https://myasthenia.org/Newly-Diagnosed/Cautionary-Drugs-for-MG-Patients View In Article | Cross Reference (",
+      "citation": "Myasthenia Gravis Foundation of America. Cautionary Drugs for MG Patients (Derived from the International Consensus Guidance for the Management of Myasthenia Gravis). Retrieved Feb 1, 2023. Available at: https://myasthenia.org/Newly-Diagnosed/Cautionary-Drugs-for-MG-Patients",
       "reference_url": "https://myasthenia.org/Newly-Diagnosed/Cautionary-Drugs-for-MG-Patients"
     },
     {
       "ref_id": "54278",
-      "citation": "Solu-Cortef (hydrocortisone sodium succinate) injection package insert. New York, NY: Pharmacia and Upjohn Co.; 2024 July. View In Article | Cross Reference ("
+      "citation": "Solu-Cortef (hydrocortisone sodium succinate) injection package insert. New York, NY: Pharmacia and Upjohn Co.; 2024 July."
     },
     {
       "ref_id": "54397",
-      "citation": "Levitan R. Safety of succinylcholine in myasthenia gravis. Ann Emerg Med 2005;45:225-226. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15671987",
+      "citation": "Levitan R. Safety of succinylcholine in myasthenia gravis. Ann Emerg Med 2005;45:225-226. https://pubmed.ncbi.nlm.nih.gov/15671987",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15671987"
     },
     {
       "ref_id": "54407",
-      "citation": "Shorten GD, Bissonnette B, Hartley E. It is not necessary to administer more than 10 ug/kg of atropine to older children before succinylcholine. Can J Anaesth 1995;42:8-11. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7534217",
+      "citation": "Shorten GD, Bissonnette B, Hartley E. It is not necessary to administer more than 10 ug/kg of atropine to older children before succinylcholine. Can J Anaesth 1995;42:8-11. https://pubmed.ncbi.nlm.nih.gov/7534217",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7534217"
     },
     {
       "ref_id": "54418",
-      "citation": "Bandschapp O, Girard T. Malignant hyperthermia. Swiss Med Wkly 2012;142:w13652. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22851008",
+      "citation": "Bandschapp O, Girard T. Malignant hyperthermia. Swiss Med Wkly 2012;142:w13652. https://pubmed.ncbi.nlm.nih.gov/22851008",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22851008"
     },
     {
@@ -433,41 +433,41 @@
     },
     {
       "ref_id": "10",
-      "citation": "1002/mus.23817. [Epub ahead of print] View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23424048",
+      "citation": "1002/mus.23817. [Epub ahead of print] https://pubmed.ncbi.nlm.nih.gov/23424048",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23424048"
     },
     {
       "ref_id": "54427",
-      "citation": "Bottor LT. Rapid sequence intubation in the neonate. Adv Neonatal Care 2009;9:111-117. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19542772",
+      "citation": "Bottor LT. Rapid sequence intubation in the neonate. Adv Neonatal Care 2009;9:111-117. https://pubmed.ncbi.nlm.nih.gov/19542772",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19542772"
     },
     {
       "ref_id": "61750",
-      "citation": "Emflaza (deflazacort) tablets and oral suspension. Warren, NJ: PTC Therapeutics, Inc.; 2024 June. View In Article | Cross Reference ("
+      "citation": "Emflaza (deflazacort) tablets and oral suspension. Warren, NJ: PTC Therapeutics, Inc.; 2024 June."
     },
     {
       "ref_id": "61770",
-      "citation": "Rhodes A, Evans LE, Alhazzani W, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock: 2016. Crit Care Med 2017;45:486-552. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28098591",
+      "citation": "Rhodes A, Evans LE, Alhazzani W, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock: 2016. Crit Care Med 2017;45:486-552. https://pubmed.ncbi.nlm.nih.gov/28098591",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28098591"
     },
     {
       "ref_id": "62859",
-      "citation": "Murray MJ, Deblock H, Erstad B, et al. Clinical practice guidelines for sustained neuromuscular blockade in the adult critically ill patient. Crit Care Med 2016;44:2079-2103. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27755068",
+      "citation": "Murray MJ, Deblock H, Erstad B, et al. Clinical practice guidelines for sustained neuromuscular blockade in the adult critically ill patient. Crit Care Med 2016;44:2079-2103. https://pubmed.ncbi.nlm.nih.gov/27755068",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27755068"
     },
     {
       "ref_id": "65330",
-      "citation": "Stollings JL, Diedrich DA, Oyen LJ, et al. Rapid-sequence intubation: a review of the process and considerations when choosing medications. Ann Pharmacother 2014;48:62-76. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24259635",
+      "citation": "Stollings JL, Diedrich DA, Oyen LJ, et al. Rapid-sequence intubation: a review of the process and considerations when choosing medications. Ann Pharmacother 2014;48:62-76. https://pubmed.ncbi.nlm.nih.gov/24259635",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24259635"
     },
     {
       "ref_id": "65345",
-      "citation": "Greenberg SB, Vender J. The use of neuromuscular blocking agents in the ICU: where are we now? Crit Care Med 2013;41:1332-1344. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23591211",
+      "citation": "Greenberg SB, Vender J. The use of neuromuscular blocking agents in the ICU: where are we now? Crit Care Med 2013;41:1332-1344. https://pubmed.ncbi.nlm.nih.gov/23591211",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23591211"
     },
     {
       "ref_id": "65358",
-      "citation": "deBacker J, Hart N, Fan E. Neuromuscular blockade in the 21st century management of the critically ill patient. Chest 2017;151:697-706. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27818334",
+      "citation": "deBacker J, Hart N, Fan E. Neuromuscular blockade in the 21st century management of the critically ill patient. Chest 2017;151:697-706. https://pubmed.ncbi.nlm.nih.gov/27818334",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27818334"
     },
     {
@@ -476,27 +476,26 @@
       "reference_url": null
     },
     {
-      "ref_id": "266",
-      "citation": "View In Article | Cross Reference ("
+      "ref_id": "266"
     },
     {
       "ref_id": "65389",
-      "citation": "Mothi M, Sampson S. Pimozide for schizophrenia or related psychoses (review). Cochrane Database Syst Review 2013;(11):CD001949. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24194433",
+      "citation": "Mothi M, Sampson S. Pimozide for schizophrenia or related psychoses (review). Cochrane Database Syst Review 2013;(11):CD001949. https://pubmed.ncbi.nlm.nih.gov/24194433",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24194433"
     },
     {
       "ref_id": "65441",
-      "citation": "Marsch ST, Steiner L, Bucher E, et al. Succinylcholine versus rocuronium for rapid sequence intubation in intensive care: a prospective, randomized controlled trial. Critical Care 2011;15:R199. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21846380",
+      "citation": "Marsch ST, Steiner L, Bucher E, et al. Succinylcholine versus rocuronium for rapid sequence intubation in intensive care: a prospective, randomized controlled trial. Critical Care 2011;15:R199. https://pubmed.ncbi.nlm.nih.gov/21846380",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21846380"
     },
     {
       "ref_id": "65442",
-      "citation": "Magorian T, Flannery KB, Miller RD. Comparison of rocuronium, succinylcholine, and vecuronium for rapid-sequence induction of anesthesia in adult patients. Anesthesiology 1993;79:913-918. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7902034",
+      "citation": "Magorian T, Flannery KB, Miller RD. Comparison of rocuronium, succinylcholine, and vecuronium for rapid-sequence induction of anesthesia in adult patients. Anesthesiology 1993;79:913-918. https://pubmed.ncbi.nlm.nih.gov/7902034",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7902034"
     },
     {
       "ref_id": "65443",
-      "citation": "April MD, Arana A, Pallin DJ, et al. emergency department intubation success with succinylcholine versus rocuronium: a national emergency airway registry study. Ann Emerg Med 2018;72:645-653. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29747958",
+      "citation": "April MD, Arana A, Pallin DJ, et al. emergency department intubation success with succinylcholine versus rocuronium: a national emergency airway registry study. Ann Emerg Med 2018;72:645-653. https://pubmed.ncbi.nlm.nih.gov/29747958",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29747958"
     }
   ],
@@ -508,7 +507,7 @@
       "topic": "Systemic administration of certain antibiotics, such as aminoglycosides, clindamycin,",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "vancomycin, tetracyclines, bacitracin, polymyxins, colistin, and sodium colistimethate, may enhance or prolong the neuromuscular blocking action of neuromuscular blocking agents (NMBAs). If these or other newly introduced antibiotics are used in conjunction with NMBAs, consider unexpected prolongation of neuromuscular block a possibility. The use of peripheral nerve stimulator is strongly recommended to evaluate the level of neuromuscular blockade, to assess the need for additional doses of the ...",
+      "clinical_effect": "vancomycin, tetracyclines, bacitracin, polymyxins, colistin, and sodium colistimethate, may enhance or prolong the neuromuscular blocking action of neuromuscular blocking agents (NMBAs). If these or other newly introduced antibiotics are used in conjunction with NMBAs, consider unexpected prolongation of neuromuscular block a possibility. The use of peripheral nerve stimulator is strongly recommended to evaluate the level of neuromuscular blockade, to assess the need for additional doses of the...",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "Systemic administration of certain antibiotics, such as aminoglycosides, clindamycin,",
       "class_rxclass_keywords": [

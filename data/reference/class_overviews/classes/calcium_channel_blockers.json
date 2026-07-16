@@ -22,7 +22,7 @@
   ],
   "summary": "In general, calcium channel blockers (CCBs) are used most often for the management of hypertension and angina. There are 2 classes of CCBs: the dihydropyridines (DHPs), which have greater selectivity for vascular smooth muscle cells than for cardiac myocytes, and the non-DHPs, which have greater selectivity for cardiac myocytes and are used for cardiac arrhythmias. The DHPs cause peripheral edema, headaches, and postural hypotension most commonly, all of which are due to the peripheral vasodilatory effects of the drugs in this class of CCBs. The non-DHPs are negative inotropes and chronotropes; they can cause bradycardia and depress AV node conduction, increasing the risk of heart failure exacerbation, bradycardia, and AV block. Clevidipine is a DHP calcium channel blocker administered via",
   "pharmacology": {
-    "excerpt": "CCBs selectively inhibit the voltage-gated L-type calcium channels on cardiac myocytes, vascular smooth muscle cells, and cells within the sinoatrial (SA) and atrioventricular (AV) nodes, preventing influx of extracellular calcium. CCBs act by either deforming the channels, inhibiting ion-control gating mechanisms, and/or interfering with the release of calcium from the major cellular calcium store, the endoplasmic reticulum. Calcium influx via these channels serves for excitation-contraction coupling and electrical discharge in the heart and vasculature. A decrease in intracellular calcium will result in inhibition of the contractile process of the myocardial smooth muscle cells, resulting in dilation of the coronary and peripheral arterial vasculature. As a consequence, peripheral resistance is decreased leading to a decrease in systemic BP, improved oxygen delivery to the myocardial tissue, reduction of heart rate, and slowing of AV conduction. DRUG CLASS OVERVIEW Calcium Channel Blockers Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug-information/editorial-policy)) Published: November 10, 2023 - Copyright Elsevier BV. All rights reserved. 50075 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References There are 2 general subclasses of CCBs, grouped according to their chemical structure: the dihydropyridines (DHPs - amlodipine, clevidipine, felodipine, isradipine"
+    "excerpt": "CCBs selectively inhibit the voltage-gated L-type calcium channels on cardiac myocytes, vascular smooth muscle cells, and cells within the sinoatrial (SA) and atrioventricular (AV) nodes, preventing influx of extracellular calcium. CCBs act by either deforming the channels, inhibiting ion-control gating mechanisms, and/or interfering with the release of calcium from the major cellular calcium store, the endoplasmic reticulum. Calcium influx via these channels serves for excitation-contraction coupling and electrical discharge in the heart and vasculature. A decrease in intracellular calcium will result in inhibition of the contractile process of the myocardial smooth muscle cells, resulting in dilation of the coronary and peripheral arterial vasculature. As a consequence, peripheral resistance is decreased leading to a decrease in systemic BP, improved oxygen delivery to the myocardial tissue, reduction of heart rate, and slowing of AV conduction. 50075 OUTLINE ( Clinical References There are 2 general subclasses of CCBs, grouped according to their chemical structure: the dihydropyridines (DHPs - amlodipine, clevidipine, felodipine, isradipine"
   },
   "therapeutic_use": {
     "legends": [
@@ -231,7 +231,7 @@
       },
       {
         "topic": "Sublingual nifedipine",
-        "summary": "Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood ...",
+        "summary": "Although immediate-release nifedipine (including sublingual or 'bite and swallow' administration) was frequently used for the treatment of hypertensive urgencies prior to 1995, serious adverse effects have been reported with its use, primarily due to the unpredictable rate and degree of blood pressure lowering. Profound hypotension, myocardial infarction, and death have been reported when immediate-release nifedipine was used to lower blood pressure acutely. Therefore, according to recommendations of the Joint National Committee on Prevention, Detection Evaluation, and Treatment of High Blood...",
         "paraphrased_summary": "Calcium Channel Blockers: Sublingual nifedipine. Concurrent use with concomitant interacting drugs may increase the risk of cardiovascular adverse effects. Reassess risk-benefit if combination therapy is continued."
       },
       {
@@ -251,7 +251,7 @@
       },
       {
         "topic": "Lipid disorders and pancreatitis",
-        "summary": "Disorders of lipid metabolism can be aggravated by the emulsion vehicle in which clevidipine is delivered. Clevidipine is an emulsion that provides 0.2 gram of lipid (approximately 2 kcal) per ml. If fat is inadequately cleared from the body, clevidipine dosage adjustment may be needed. As such, clevidipine is contraindicated in patients with defective lipid metabolism such as pathologic hyperlipidemia, acute pancreatitis accompanied by hyperlipidemia, and lipoid nephrosis. Lipid restrictions to compensate for the amount of lipid infused as part of the clevidipine formulation may be necessary ...",
+        "summary": "Disorders of lipid metabolism can be aggravated by the emulsion vehicle in which clevidipine is delivered. Clevidipine is an emulsion that provides 0.2 gram of lipid (approximately 2 kcal) per ml. If fat is inadequately cleared from the body, clevidipine dosage adjustment may be needed. As such, clevidipine is contraindicated in patients with defective lipid metabolism such as pathologic hyperlipidemia, acute pancreatitis accompanied by hyperlipidemia, and lipoid nephrosis. Lipid restrictions to compensate for the amount of lipid infused as part of the clevidipine formulation may be necessary...",
         "paraphrased_summary": "Calcium Channel Blockers: Lipid disorders and pancreatitis. Concurrent use with concomitant interacting drugs may increase the risk of renal adverse effects. Avoid or limit use when risk outweighs benefit; select safer alternatives when possible."
       },
       {
@@ -490,153 +490,153 @@
     },
     {
       "ref_id": "24121",
-      "citation": "Gifford RW. Management of hypertensive crises. JAMA 1991;266:829-35. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1865522",
+      "citation": "Gifford RW. Management of hypertensive crises. JAMA 1991;266:829-35. https://pubmed.ncbi.nlm.nih.gov/1865522",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1865522"
     },
     {
       "ref_id": "24732",
-      "citation": "Grossman E, Messerli FH, Grodzicki T, et al. Should a moratorium be placed on sublingual nifedipine capsules given for hypertensive emergencies and pseudoemergencies? JAMA 1996;276:1328-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8861992",
+      "citation": "Grossman E, Messerli FH, Grodzicki T, et al. Should a moratorium be placed on sublingual nifedipine capsules given for hypertensive emergencies and pseudoemergencies? JAMA 1996;276:1328-31. https://pubmed.ncbi.nlm.nih.gov/8861992",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8861992"
     },
     {
       "ref_id": "25454",
-      "citation": "Kantola T, Kivisto KT, Neuvonen PJ. Erythromycin and verapamil considerably increase serum simvastatin and simvastatin acid concentrations. Clin Pharmacol Ther 1998;64:177-82. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9728898",
+      "citation": "Kantola T, Kivisto KT, Neuvonen PJ. Erythromycin and verapamil considerably increase serum simvastatin and simvastatin acid concentrations. Clin Pharmacol Ther 1998;64:177-82. https://pubmed.ncbi.nlm.nih.gov/9728898",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9728898"
     },
     {
       "ref_id": "27736",
-      "citation": "Beylot C, Doutre M, Beylot-Barry M. Acute generalized exanthematous pustulosis. Semin Cutan Med Surg 1996;15(4):244-249. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9069592",
+      "citation": "Beylot C, Doutre M, Beylot-Barry M. Acute generalized exanthematous pustulosis. Semin Cutan Med Surg 1996;15(4):244-249. https://pubmed.ncbi.nlm.nih.gov/9069592",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9069592"
     },
     {
       "ref_id": "28277",
-      "citation": "Cardizem CD (diltiazem) package insert. Bridgewater, NJ: Bausch Health US, LLC.; 2024 Apr. View In Article | Cross Reference ("
+      "citation": "Cardizem CD (diltiazem) package insert. Bridgewater, NJ: Bausch Health US, LLC.; 2024 Apr."
     },
     {
       "ref_id": "29198",
-      "citation": "Sandimmune (cyclosporine) package insert. East Hanover, NJ: Novartis Pharmaceuticals Corporation; 2026 Mar. View In Article | Cross Reference ("
+      "citation": "Sandimmune (cyclosporine) package insert. East Hanover, NJ: Novartis Pharmaceuticals Corporation; 2026 Mar."
     },
     {
       "ref_id": "31978",
-      "citation": "Jerling M, Huan B, Leung K, et al. Studies to investigate the pharmacokinetic interactions between ranolazine and ketoconazole, diltiazem, or simvastatin during combined administration in healthy subjects. J Clin Pharmacol 2005;45:422-33. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15778423",
+      "citation": "Jerling M, Huan B, Leung K, et al. Studies to investigate the pharmacokinetic interactions between ranolazine and ketoconazole, diltiazem, or simvastatin during combined administration in healthy subjects. J Clin Pharmacol 2005;45:422-33. https://pubmed.ncbi.nlm.nih.gov/15778423",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15778423"
     },
     {
       "ref_id": "45649",
-      "citation": "Neumar RW, Otto CW, Link MS, et al. Part 8: Adult Advanced Cardiovascular Life Support: 2010 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2010;122:S729-S767. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20956224",
+      "citation": "Neumar RW, Otto CW, Link MS, et al. Part 8: Adult Advanced Cardiovascular Life Support: 2010 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2010;122:S729-S767. https://pubmed.ncbi.nlm.nih.gov/20956224",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20956224"
     },
     {
       "ref_id": "50075",
-      "citation": "McDonagh MS, Eden KB, Peterson K. Drug Class Review on Calcium Channel Blockers. Portland, Oregon: OHSU; March, 2005. Oregon Health & Science University. View In Article | Cross Reference ("
+      "citation": "McDonagh MS, Eden KB, Peterson K. Drug Class Review on Calcium Channel Blockers. Portland, Oregon: OHSU; March, 2005. Oregon Health & Science University."
     },
     {
       "ref_id": "50076",
-      "citation": "Elliott WJ, Ram CV. Calcium channel blockers. J Clin Hypertens (Greenwich ). 2011;13(9):687-689 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21896151",
+      "citation": "Elliott WJ, Ram CV. Calcium channel blockers. J Clin Hypertens (Greenwich ). 2011;13(9):687-689 https://pubmed.ncbi.nlm.nih.gov/21896151",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21896151"
     },
     {
       "ref_id": "50078",
-      "citation": "Jones DW, Hall JE. Seventh report of the Joint National Committee on Prevention, Detection, Evaluation, and Treatment of High Blood Pressure and evidence from new hypertension trials. Hypertension. 2004;43(1):1-3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14676222",
+      "citation": "Jones DW, Hall JE. Seventh report of the Joint National Committee on Prevention, Detection, Evaluation, and Treatment of High Blood Pressure and evidence from new hypertension trials. Hypertension. 2004;43(1):1-3. https://pubmed.ncbi.nlm.nih.gov/14676222",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14676222"
     },
     {
       "ref_id": "50079",
-      "citation": "Mancia G, Laurent S, Agabiti-Rosei E, et al. Reappraisal of European guidelines on hypertension management: a European Society of Hypertension Task Force document. Blood Press. 2009;18(6):308-347. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20001654",
+      "citation": "Mancia G, Laurent S, Agabiti-Rosei E, et al. Reappraisal of European guidelines on hypertension management: a European Society of Hypertension Task Force document. Blood Press. 2009;18(6):308-347. https://pubmed.ncbi.nlm.nih.gov/20001654",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20001654"
     },
     {
       "ref_id": "50080",
-      "citation": "Tomassoni D, Lanari A, Silvestrelli G, Traini E, Amenta F. Nimodipine and its use in cerebrovascular disease: evidence from recent preclinical and controlled clinical studies. Clin Exp Hypertens. 2008;30(8):744-766. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19021025",
+      "citation": "Tomassoni D, Lanari A, Silvestrelli G, Traini E, Amenta F. Nimodipine and its use in cerebrovascular disease: evidence from recent preclinical and controlled clinical studies. Clin Exp Hypertens. 2008;30(8):744-766. https://pubmed.ncbi.nlm.nih.gov/19021025",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19021025"
     },
     {
       "ref_id": "50081",
-      "citation": "Costanzo P, Perrone-Filardi P, Petretta M, et al. Calcium channel blockers and cardiovascular outcomes: a meta-analysis of 175,634 patients. J Hypertens. 2009;27(6):1136-1151. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19451836",
+      "citation": "Costanzo P, Perrone-Filardi P, Petretta M, et al. Calcium channel blockers and cardiovascular outcomes: a meta-analysis of 175,634 patients. J Hypertens. 2009;27(6):1136-1151. https://pubmed.ncbi.nlm.nih.gov/19451836",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19451836"
     },
     {
       "ref_id": "50083",
-      "citation": "The ALLHAT Officers and Coordinators for the ALLHAT Collaborative Research Group. Major outcomes in high-risk hypertensive patients randomized to angiotensin-converting enzyme inhibitor or calcium channel blocker vs diuretic: The Antihypertensive and Lipid-Lowering Treatment to Prevent Heart Attack Trial (ALLHAT). JAMA 2002;288:2981-2997. View In Article | Cross Reference ("
+      "citation": "The ALLHAT Officers and Coordinators for the ALLHAT Collaborative Research Group. Major outcomes in high-risk hypertensive patients randomized to angiotensin-converting enzyme inhibitor or calcium channel blocker vs diuretic: The Antihypertensive and Lipid-Lowering Treatment to Prevent Heart Attack Trial (ALLHAT). JAMA 2002;288:2981-2997."
     },
     {
       "ref_id": "50085",
-      "citation": "Webb AJ, Fischer U, Mehta Z, Rothwell PM. Effects of antihypertensive-drug class on interindividual variation in blood pressure and risk of stroke: a systematic review and meta-analysis. Lancet. 2010;375(9718):906-915. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20226989",
+      "citation": "Webb AJ, Fischer U, Mehta Z, Rothwell PM. Effects of antihypertensive-drug class on interindividual variation in blood pressure and risk of stroke: a systematic review and meta-analysis. Lancet. 2010;375(9718):906-915. https://pubmed.ncbi.nlm.nih.gov/20226989",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20226989"
     },
     {
       "ref_id": "50086",
-      "citation": "Chen N, Zhou M, Yang M, et al. Calcium channel blockers versus other classes of drugs for hypertension. Cochrane Database Syst Rev. 2010(8):CD003654. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20687074",
+      "citation": "Chen N, Zhou M, Yang M, et al. Calcium channel blockers versus other classes of drugs for hypertension. Cochrane Database Syst Rev. 2010(8):CD003654. https://pubmed.ncbi.nlm.nih.gov/20687074",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20687074"
     },
     {
       "ref_id": "50087",
-      "citation": "Sciarretta S, Palano F, Tocci G, Baldini R, Volpe M. Antihypertensive treatment and development of heart failure in hypertension: a Bayesian network meta-analysis of studies in patients with hypertension and high cardiovascular risk. Arch Intern Med. 2011;171(5):384-394. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21059964",
+      "citation": "Sciarretta S, Palano F, Tocci G, Baldini R, Volpe M. Antihypertensive treatment and development of heart failure in hypertension: a Bayesian network meta-analysis of studies in patients with hypertension and high cardiovascular risk. Arch Intern Med. 2011;171(5):384-394. https://pubmed.ncbi.nlm.nih.gov/21059964",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21059964"
     },
     {
       "ref_id": "50088",
-      "citation": "Makani H, Bangalore S, Romero J, et al. Peripheral edema associated with calcium channel blockers: incidence and withdrawal rate--a meta-analysis of randomized trials. J Hypertens. 2011;29(7):1270-1280. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21558959",
+      "citation": "Makani H, Bangalore S, Romero J, et al. Peripheral edema associated with calcium channel blockers: incidence and withdrawal rate--a meta-analysis of randomized trials. J Hypertens. 2011;29(7):1270-1280. https://pubmed.ncbi.nlm.nih.gov/21558959",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21558959"
     },
     {
       "ref_id": "50090",
-      "citation": "Lenert LA, Linde-Zwirble W, Newbold R, III, Korenblat BM, Doherty J, Smith ME. Using administrative data to compare the relative effectiveness of amlodipine vs nifedipine CC. Am J Manag Care. 1999;5(12):1535-1540 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11066620",
+      "citation": "Lenert LA, Linde-Zwirble W, Newbold R, III, Korenblat BM, Doherty J, Smith ME. Using administrative data to compare the relative effectiveness of amlodipine vs nifedipine CC. Am J Manag Care. 1999;5(12):1535-1540 https://pubmed.ncbi.nlm.nih.gov/11066620",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11066620"
     },
     {
       "ref_id": "50091",
-      "citation": "White WB, Saunders E, Noveck RJ, Ferdinand K. Comparative efficacy and safety of nisoldipine extended-release (ER) and amlodipine (CESNA-III study) in African American patients with hypertension. Am J Hypertens. 2003;16(9 Pt 1):739-745. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12944032",
+      "citation": "White WB, Saunders E, Noveck RJ, Ferdinand K. Comparative efficacy and safety of nisoldipine extended-release (ER) and amlodipine (CESNA-III study) in African American patients with hypertension. Am J Hypertens. 2003;16(9 Pt 1):739-745. https://pubmed.ncbi.nlm.nih.gov/12944032",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12944032"
     },
     {
       "ref_id": "50092",
-      "citation": "Manzo BA, Matalka MS, Ravnan SL. Evaluation of a therapeutic conversion from amlodipine to felodipine. Pharmacotherapy. 2003;23(11):1508-1512. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14620396",
+      "citation": "Manzo BA, Matalka MS, Ravnan SL. Evaluation of a therapeutic conversion from amlodipine to felodipine. Pharmacotherapy. 2003;23(11):1508-1512. https://pubmed.ncbi.nlm.nih.gov/14620396",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14620396"
     },
     {
       "ref_id": "50094",
-      "citation": "Menzin J, Lang K, Elliott WJ, et al. Adherence to calcium channel blocker therapy in older adults: a comparison of amlodipine and felodipine. J Int Med Res. 2004;32(3):233-239. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15174215",
+      "citation": "Menzin J, Lang K, Elliott WJ, et al. Adherence to calcium channel blocker therapy in older adults: a comparison of amlodipine and felodipine. J Int Med Res. 2004;32(3):233-239. https://pubmed.ncbi.nlm.nih.gov/15174215",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15174215"
     },
     {
       "ref_id": "50095",
-      "citation": "Hamada A, Ishii J, Doi K, et al. Increased risk of exacerbating gastrointestinal disease among elderly patients following treatment with calcium channel blockers. J Clin Pharm Ther. 2008;33(6):619-624. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19138239",
+      "citation": "Hamada A, Ishii J, Doi K, et al. Increased risk of exacerbating gastrointestinal disease among elderly patients following treatment with calcium channel blockers. J Clin Pharm Ther. 2008;33(6):619-624. https://pubmed.ncbi.nlm.nih.gov/19138239",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19138239"
     },
     {
       "ref_id": "50096",
-      "citation": "Mahgoub AA, El-Medany AH, Abdulatif AS. A comparison between the effects of diltiazem and isosorbide dinitrate on digoxin pharmacodynamics and kinetics in the treatment of patients with chronic ischemic heart failure. Saudi Med J. 2002;23(6):725- 731 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12070557",
+      "citation": "Mahgoub AA, El-Medany AH, Abdulatif AS. A comparison between the effects of diltiazem and isosorbide dinitrate on digoxin pharmacodynamics and kinetics in the treatment of patients with chronic ischemic heart failure. Saudi Med J. 2002;23(6):725- 731 https://pubmed.ncbi.nlm.nih.gov/12070557",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12070557"
     },
     {
       "ref_id": "50097",
-      "citation": "Rodin SM, Johnson BF, Wilson J, Ritchie P, Johnson J. Comparative effects of verapamil and isradipine on steady-state digoxin kinetics. Clin Pharmacol Ther. 1988;43(6):668-672. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2967742",
+      "citation": "Rodin SM, Johnson BF, Wilson J, Ritchie P, Johnson J. Comparative effects of verapamil and isradipine on steady-state digoxin kinetics. Clin Pharmacol Ther. 1988;43(6):668-672. https://pubmed.ncbi.nlm.nih.gov/2967742",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2967742"
     },
     {
       "ref_id": "50865",
-      "citation": "Aronow WS, Fleg JL, Pepine CJ, et al. ACCF/AHA 2011 expert consensus document on hypertension in the elderly: a report of the American College of Cardiology Foundation Task Force on Clinical Expert Consensus Documents. J Am Soc Hypertens. 2011;5:259-352. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21771565",
+      "citation": "Aronow WS, Fleg JL, Pepine CJ, et al. ACCF/AHA 2011 expert consensus document on hypertension in the elderly: a report of the American College of Cardiology Foundation Task Force on Clinical Expert Consensus Documents. J Am Soc Hypertens. 2011;5:259-352. https://pubmed.ncbi.nlm.nih.gov/21771565",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21771565"
     },
     {
       "ref_id": "60469",
-      "citation": "DeSchryver N, Wittebole X, VandenBergh P, et al. Severe rhabdomyolysis associated with simvastatin and role of ciprofloxacin and amlodipine coadministration. Case Rep Nephrol 2015. Epub ahead of print, doi: 10.1155/2015/761393. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25883814",
+      "citation": "DeSchryver N, Wittebole X, VandenBergh P, et al. Severe rhabdomyolysis associated with simvastatin and role of ciprofloxacin and amlodipine coadministration. Case Rep Nephrol 2015. Epub ahead of print, doi: 10.1155/2015/761393. https://pubmed.ncbi.nlm.nih.gov/25883814",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25883814"
     },
     {
       "ref_id": "62854",
-      "citation": "Whelton PK, Carey RM, et al. 2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults: A Report of the American College of Cardiology/American Heart Association Task Force on Clinical Practice Guidelines. J Am Coll Cardiol 2017;S0735-1097:41519-1. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29146535",
+      "citation": "Whelton PK, Carey RM, et al. 2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults: A Report of the American College of Cardiology/American Heart Association Task Force on Clinical Practice Guidelines. J Am Coll Cardiol 2017;S0735-1097:41519-1. https://pubmed.ncbi.nlm.nih.gov/29146535",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29146535"
     },
     {
       "ref_id": "66459",
-      "citation": "Laurent S. Antihypertension drugs. Pharmacol Res. 2017;124:116-125. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/28780421",
+      "citation": "Laurent S. Antihypertension drugs. Pharmacol Res. 2017;124:116-125. https://pubmed.ncbi.nlm.nih.gov/28780421",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/28780421"
     },
     {
       "ref_id": "66466",
-      "citation": "Anon. Drugs for hypertension. Med Lett Drugs Ther. 2020;62:73-80. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32555118",
+      "citation": "Anon. Drugs for hypertension. Med Lett Drugs Ther. 2020;62:73-80. https://pubmed.ncbi.nlm.nih.gov/32555118",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32555118"
     }
   ],
@@ -766,7 +766,7 @@
       "topic": "Simvastatin",
       "severity": "moderate",
       "severity_lexicomp": "moderate",
-      "clinical_effect": "Because of the increased risk of myopathy, including rhabdomyolysis, there are daily dose limits for some calcium channel blockers when taken with simvastatin, and vice versa. In patients taking verapamil, do not exceed a simvastatin dose of 10 mg/day. In patients taking diltiazem, do not exceed a diltiazem dose of 240 mg/day and/or a simvastatin dose of 10 mg/day. The maximum daily dose of simvastatin is 20 mg/day in patients taking amlodipine. For patients maintained on simvastatin 80 mg/day, ...",
+      "clinical_effect": "Because of the increased risk of myopathy, including rhabdomyolysis, there are daily dose limits for some calcium channel blockers when taken with simvastatin, and vice versa. In patients taking verapamil, do not exceed a simvastatin dose of 10 mg/day. In patients taking diltiazem, do not exceed a diltiazem dose of 240 mg/day and/or a simvastatin dose of 10 mg/day. The maximum daily dose of simvastatin is 20 mg/day in patients taking amlodipine. For patients maintained on simvastatin 80 mg/day,...",
       "management": "Consider dose reduction and enhanced monitoring when initiating or changing either agent.",
       "mechanism": "Simvastatin",
       "class_rxclass_keywords": [

@@ -22,7 +22,7 @@
     "isavuconazonium",
     "secure"
   ],
-  "summary": "The azoles represent a class of antifungal agents that exhibit activity against a wide range of yeasts and molds; compared with other azole antifungals, voriconazole, posaconazole, and isavuconazoninum possess increased activity against resistant fungi. The IV formulation of voriconazole and posaconazole should not be used in patients with a CrCl < 50 ml/min; the solvent used in these IV formulations (SBECD) may accumulate in patients with renal dysfunction. Compared with other azoles, fluconazole possesses the greatest penetration into the cerebrospinal fluid (CSF), vitreous fluid, and urine. Interactions due to cytochrome P450 (CYP450) enzymes occurs with all azole antifungals; posaconazole and itraconazole may also interact with medications affecting P-glycoprotein efflux. Fluconazole, ",
+  "summary": "The azoles represent a class of antifungal agents that exhibit activity against a wide range of yeasts and molds; compared with other azole antifungals, voriconazole, posaconazole, and isavuconazoninum possess increased activity against resistant fungi. The IV formulation of voriconazole and posaconazole should not be used in patients with a CrCl < 50 ml/min; the solvent used in these IV formulations (SBECD) may accumulate in patients with renal dysfunction. Compared with other azoles, fluconazole possesses the greatest penetration into the cerebrospinal fluid (CSF), vitreous fluid, and urine. Interactions due to cytochrome P450 (CYP450) enzymes occurs with all azole antifungals; posaconazole and itraconazole may also interact with medications affecting P-glycoprotein efflux. Fluconazole,",
   "pharmacology": {
     "excerpt": "Azoles block ergosterol biosynthesis by inhibiting lanosterol demethylase (14-alpha demethylase), a CYP450- dependent enzyme required for the conversion of lanosterol to ergosterol. Ergosterol is an essential component of fungal cell membranes; preventing its production results in cell growth inhibition and eventual cell death. Of the available azoles, fluconazole has the highest distribution into the cerebrospinal fluid (CSF), vitreal fluid, and urine. Distribution of Azoles Ketoconazole Itraconazole Fluconazole Voriconazole Posaconazole Isavuconazole CSF % negligible < 10% 80% 60% Vitreal % 10% 28-75% 38% 26% Urine % 2-4% 1-10% 90% < 2% <2% < 1%"
   },
@@ -95,7 +95,7 @@
       },
       {
         "topic": "Hepatotoxicity / Pancreatitis",
-        "summary": "Hepatic reactions have been reported in patients receiving azole therapy, including those without identifiable risk factors. Elevations in liver function tests were generally reversible on discontinuation of therapy. Isolated cases of more severe hepatic reactions including jaundice, cholestasis, and hepatic failure with deaths have also been reported; these reactions usually occurred in patients with serious underlying medical conditions (e.g., hematologic malignancy). Pancreatitis has been reported in voriconazole-treated patients during postmarketing; monitor patients who have risk factors ..."
+        "summary": "Hepatic reactions have been reported in patients receiving azole therapy, including those without identifiable risk factors. Elevations in liver function tests were generally reversible on discontinuation of therapy. Isolated cases of more severe hepatic reactions including jaundice, cholestasis, and hepatic failure with deaths have also been reported; these reactions usually occurred in patients with serious underlying medical conditions (e.g., hematologic malignancy). Pancreatitis has been reported in voriconazole-treated patients during postmarketing; monitor patients who have risk factors..."
       },
       {
         "topic": "Sensory changes",
@@ -210,57 +210,57 @@
     },
     {
       "ref_id": "26839",
-      "citation": "Ally R, Schurmann D, Kreisel W, et al. A randomized, double-blind, double-dummy, multicenter trial of voriconazole and fluconazole in the treatment of esophageal candidiasis in immunocompromised patients. Clin Infect Dis 2001;33:1447-1454. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11577374",
+      "citation": "Ally R, Schurmann D, Kreisel W, et al. A randomized, double-blind, double-dummy, multicenter trial of voriconazole and fluconazole in the treatment of esophageal candidiasis in immunocompromised patients. Clin Infect Dis 2001;33:1447-1454. https://pubmed.ncbi.nlm.nih.gov/11577374",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11577374"
     },
     {
       "ref_id": "27096",
-      "citation": "Herbrecht R, Denning D, Patterson T, et al. Voriconazole versus amphotericin B for primary therapy of invasive aspergillosis. N Engl J Med 2002;347:408-415. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12167683",
+      "citation": "Herbrecht R, Denning D, Patterson T, et al. Voriconazole versus amphotericin B for primary therapy of invasive aspergillosis. N Engl J Med 2002;347:408-415. https://pubmed.ncbi.nlm.nih.gov/12167683",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12167683"
     },
     {
       "ref_id": "27982",
-      "citation": "Ketoconazole tablets package insert. Mason, OH: Burel Pharmaceuticals, LLC.; 2023 Aug. View In Article | Cross Reference ("
+      "citation": "Ketoconazole tablets package insert. Mason, OH: Burel Pharmaceuticals, LLC.; 2023 Aug."
     },
     {
       "ref_id": "27983",
-      "citation": "Sporanox (itraconazole) capsules package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2024 Dec. View In Article | Cross Reference ("
+      "citation": "Sporanox (itraconazole) capsules package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2024 Dec."
     },
     {
       "ref_id": "28158",
-      "citation": "VFEND (voriconazole) tablets, suspension, and injection package insert. New York, NY: Pfizer Inc; 2026 Feb. View In Article | Cross Reference ("
+      "citation": "VFEND (voriconazole) tablets, suspension, and injection package insert. New York, NY: Pfizer Inc; 2026 Feb."
     },
     {
       "ref_id": "28674",
-      "citation": "Diflucan oral tablet and suspension (fluconazole) package insert. New York, NY: Pfizer; 2024 Feb. View In Article | Cross Reference ("
+      "citation": "Diflucan oral tablet and suspension (fluconazole) package insert. New York, NY: Pfizer; 2024 Feb."
     },
     {
       "ref_id": "32723",
-      "citation": "Noxafil (posaconazole) package insert. Rahway, NJ: Merck & Co. Inc.: 2026 Jan. View In Article | Cross Reference ("
+      "citation": "Noxafil (posaconazole) package insert. Rahway, NJ: Merck & Co. Inc.: 2026 Jan."
     },
     {
       "ref_id": "34215",
-      "citation": "Chapman SW, Dismukes WE, Proia LA, et al. Clinical practice guidelines for the management of blastomycosis: 2008 update by the Infectious Diseases Society of America. Clin Infect Dis 2008;46:1801-12. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18462107",
+      "citation": "Chapman SW, Dismukes WE, Proia LA, et al. Clinical practice guidelines for the management of blastomycosis: 2008 update by the Infectious Diseases Society of America. Clin Infect Dis 2008;46:1801-12. https://pubmed.ncbi.nlm.nih.gov/18462107",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18462107"
     },
     {
       "ref_id": "34216",
-      "citation": "Pappas PG, Kauffman CA, Andes D, et al. Clinical Practice guidelines for the management of candidiasis: 2009 update by the Infectious Disease Society of America. Clin Infect Dis 2009;48:503-535. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19191635",
+      "citation": "Pappas PG, Kauffman CA, Andes D, et al. Clinical Practice guidelines for the management of candidiasis: 2009 update by the Infectious Disease Society of America. Clin Infect Dis 2009;48:503-535. https://pubmed.ncbi.nlm.nih.gov/19191635",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19191635"
     },
     {
       "ref_id": "41598",
-      "citation": "Vazquez JA, Skiest DJ, Nieto L, et al. A multicenter randomized trial evaluating posaconazole versus fluconazole for the treatment of oropharyngeal candidiasis in subjects with HIV/AIDS. Clin Infect Dis. 2006;42:1179-86 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16575739",
+      "citation": "Vazquez JA, Skiest DJ, Nieto L, et al. A multicenter randomized trial evaluating posaconazole versus fluconazole for the treatment of oropharyngeal candidiasis in subjects with HIV/AIDS. Clin Infect Dis. 2006;42:1179-86 https://pubmed.ncbi.nlm.nih.gov/16575739",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16575739"
     },
     {
       "ref_id": "44326",
-      "citation": "Wheat LJ, Freifeld AG, Kleiman MB, et al. Clinical practice guidelines for the management of patients with histoplasmosis: 2007 update by the Infectious Diseases Society of America. Clin Infect Dis. 2007;45:807-25 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17806045",
+      "citation": "Wheat LJ, Freifeld AG, Kleiman MB, et al. Clinical practice guidelines for the management of patients with histoplasmosis: 2007 update by the Infectious Diseases Society of America. Clin Infect Dis. 2007;45:807-25 https://pubmed.ncbi.nlm.nih.gov/17806045",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17806045"
     },
     {
       "ref_id": "50584",
-      "citation": "Dodds Ashley ES, Lewis R, Lewis JS, et al. Pharmacology of systemic antifungal agents. Clin Infect Dis. 2006;43(Suppl 1):S28-S39. View In Article | Cross Reference ("
+      "citation": "Dodds Ashley ES, Lewis R, Lewis JS, et al. Pharmacology of systemic antifungal agents. Clin Infect Dis. 2006;43(Suppl 1):S28-S39."
     },
     {
       "ref_id": "50781",
@@ -269,76 +269,76 @@
     },
     {
       "ref_id": "1295",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19678798",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/19678798",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19678798"
     },
     {
       "ref_id": "50782",
-      "citation": "Galgiani JN, Ampel NM, Blair JE, et al. Coccidioidomycosis. Clin Infect Dis. 2005;41:1217-1223. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16206093",
+      "citation": "Galgiani JN, Ampel NM, Blair JE, et al. Coccidioidomycosis. Clin Infect Dis. 2005;41:1217-1223. https://pubmed.ncbi.nlm.nih.gov/16206093",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16206093"
     },
     {
       "ref_id": "50784",
-      "citation": "Kauffman CA, Bustamante B, Chapman SW, et al. Clinical practice guidelines for the management of sporotrichosis: 2007 update by the Infectious Diseases Society of America. Clin Infect Dis. 2009;45:1255-1265. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17968818",
+      "citation": "Kauffman CA, Bustamante B, Chapman SW, et al. Clinical practice guidelines for the management of sporotrichosis: 2007 update by the Infectious Diseases Society of America. Clin Infect Dis. 2009;45:1255-1265. https://pubmed.ncbi.nlm.nih.gov/17968818",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17968818"
     },
     {
       "ref_id": "50785",
-      "citation": "Pitsouni E, Iavazzo C, Falagas ME. Itraconazole vs fluconazole for the treatment of uncomplicated acute vaginal and vulvovaginal candidiasis in nonpregnant women: a metaanalysis of randomized controlled trials. Am J Obstet Gynecol. 2008;198(2):153-160. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18068146",
+      "citation": "Pitsouni E, Iavazzo C, Falagas ME. Itraconazole vs fluconazole for the treatment of uncomplicated acute vaginal and vulvovaginal candidiasis in nonpregnant women: a metaanalysis of randomized controlled trials. Am J Obstet Gynecol. 2008;198(2):153-160. https://pubmed.ncbi.nlm.nih.gov/18068146",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18068146"
     },
     {
       "ref_id": "50786",
-      "citation": "Cornely OA, Maertens J, Winston DJ, et al. Posaconazole vs fluconazole or itraconazole prophylaxis in patients with neutropenia. N Engl J Med 2007;356:348-359. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17251531",
+      "citation": "Cornely OA, Maertens J, Winston DJ, et al. Posaconazole vs fluconazole or itraconazole prophylaxis in patients with neutropenia. N Engl J Med 2007;356:348-359. https://pubmed.ncbi.nlm.nih.gov/17251531",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17251531"
     },
     {
       "ref_id": "50787",
-      "citation": "Vardakas KZ, Michalopoulos A, Falagas ME. Fluconazole versus itraconazole for antifungal prophylaxis in neutropenic patients with haematological malignancies: a meta-analysis of randomised-controlled trials. Br J Haematol. 2005;131(1):22-28. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16173959",
+      "citation": "Vardakas KZ, Michalopoulos A, Falagas ME. Fluconazole versus itraconazole for antifungal prophylaxis in neutropenic patients with haematological malignancies: a meta-analysis of randomised-controlled trials. Br J Haematol. 2005;131(1):22-28. https://pubmed.ncbi.nlm.nih.gov/16173959",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16173959"
     },
     {
       "ref_id": "57441",
-      "citation": "Iribarren C, Round AD, Peng JA, et al. Validation of a population-based method to assess drug-induced alterations in QT interval: a self-controlled crossover study. Pharmacoepidemiol Drug Saf 2013;22;1222-32. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23857878",
+      "citation": "Iribarren C, Round AD, Peng JA, et al. Validation of a population-based method to assess drug-induced alterations in QT interval: a self-controlled crossover study. Pharmacoepidemiol Drug Saf 2013;22;1222-32. https://pubmed.ncbi.nlm.nih.gov/23857878",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23857878"
     },
     {
       "ref_id": "57486",
-      "citation": "Bruggemann RJM, Afllenaar JWC, Blijlevens NMA, et al. Clinical relevance of the pharmacokinetic interactions of azole antifungal drugs with other coadministered agents. Clin Infect Dis 2009;48:1441-58. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19361301",
+      "citation": "Bruggemann RJM, Afllenaar JWC, Blijlevens NMA, et al. Clinical relevance of the pharmacokinetic interactions of azole antifungal drugs with other coadministered agents. Clin Infect Dis 2009;48:1441-58. https://pubmed.ncbi.nlm.nih.gov/19361301",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19361301"
     },
     {
       "ref_id": "57487",
-      "citation": "Zhang S, Pillai VC, Mada SR, et al. Effect of voriconazole and other azole antifungal agents on CYP3A activity and metabolism of tacrolimus in human liver microsomes. Xenobiotica 2012;42:409-16. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22106961",
+      "citation": "Zhang S, Pillai VC, Mada SR, et al. Effect of voriconazole and other azole antifungal agents on CYP3A activity and metabolism of tacrolimus in human liver microsomes. Xenobiotica 2012;42:409-16. https://pubmed.ncbi.nlm.nih.gov/22106961",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22106961"
     },
     {
       "ref_id": "59042",
-      "citation": "Cresemba (isavuconazonium) package insert. Northbrook, IL: Astellas Pharma US, Inc; 2025 Mar. View In Article | Cross Reference ("
+      "citation": "Cresemba (isavuconazonium) package insert. Northbrook, IL: Astellas Pharma US, Inc; 2025 Mar."
     },
     {
       "ref_id": "59108",
-      "citation": "Thompson GR, Wiederhold NP. Isavuconazole: A comprehensive review of spectrum of activity of a new triazole. Mycopathologia 2010;170:291-313. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20524153",
+      "citation": "Thompson GR, Wiederhold NP. Isavuconazole: A comprehensive review of spectrum of activity of a new triazole. Mycopathologia 2010;170:291-313. https://pubmed.ncbi.nlm.nih.gov/20524153",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20524153"
     },
     {
       "ref_id": "60006",
-      "citation": "Viljoen J, Azie N, Schmitt-Hoffmann AH, et al. A phase 2, randomized, double blind, multicenter trial to evaluate the safety and efficacy of three dosing regimens of isavuconazole compared with fluconazole in patients with uncomplicated esophageal candidiasis. Antimicrob Agents Chemother 2015;59:1671-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/25561337",
+      "citation": "Viljoen J, Azie N, Schmitt-Hoffmann AH, et al. A phase 2, randomized, double blind, multicenter trial to evaluate the safety and efficacy of three dosing regimens of isavuconazole compared with fluconazole in patients with uncomplicated esophageal candidiasis. Antimicrob Agents Chemother 2015;59:1671-9. https://pubmed.ncbi.nlm.nih.gov/25561337",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/25561337"
     },
     {
       "ref_id": "61292",
-      "citation": "Maertens JA, Raad II, Marr KA, et al. Isavuconazole versus voriconazole for primary treatment of invasive mould disease caused by Aspergillus and other filamentous fungi (SECURE): a phase 3, randomized-controlled, non- inferiority trial. Lancet 2016;387:760-769. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26684607",
+      "citation": "Maertens JA, Raad II, Marr KA, et al. Isavuconazole versus voriconazole for primary treatment of invasive mould disease caused by Aspergillus and other filamentous fungi (SECURE): a phase 3, randomized-controlled, non- inferiority trial. Lancet 2016;387:760-769. https://pubmed.ncbi.nlm.nih.gov/26684607",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26684607"
     },
     {
       "ref_id": "61353",
-      "citation": "Patterson TF, Thompson GR, Denning DW, et al. Practice guidelines for the diagnosis and management of Aspergillosis: 2016 update by the Infectious Diseases Society of America. Clin Infect Dis 2016;63(4):e1-e60. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/27365388",
+      "citation": "Patterson TF, Thompson GR, Denning DW, et al. Practice guidelines for the diagnosis and management of Aspergillosis: 2016 update by the Infectious Diseases Society of America. Clin Infect Dis 2016;63(4):e1-e60. https://pubmed.ncbi.nlm.nih.gov/27365388",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/27365388"
     },
     {
       "ref_id": "73175",
-      "citation": "Chang CC, Harrison TS, Bicanic TA, et al. Global guideline for the diagnosis and management of cryptococcosis: an initiative of the ECMM and ISHAM in cooperation with the ASM. Lancet Infect Dis 2024;24(8):e495-e512. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38346436",
+      "citation": "Chang CC, Harrison TS, Bicanic TA, et al. Global guideline for the diagnosis and management of cryptococcosis: an initiative of the ECMM and ISHAM in cooperation with the ASM. Lancet Infect Dis 2024;24(8):e495-e512. https://pubmed.ncbi.nlm.nih.gov/38346436",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38346436"
     }
   ],

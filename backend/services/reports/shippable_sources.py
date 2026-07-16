@@ -131,6 +131,65 @@ def sanitize_reference_url(url: str | None) -> str | None:
     return cleaned
 
 
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>\]]+")
+_CROSS_REF_URL_RE = re.compile(
+    r"\s*(?:View In Article\s*\|\s*)?Cross Reference\s*\(\s*(https?://[^)\s\"]+)\s*[)\"]?",
+    re.I,
+)
+_CROSS_REF_EMPTY_RE = re.compile(
+    r"\s*(?:View In Article\s*\|\s*)?Cross Reference\s*\(\s*\)?",
+    re.I,
+)
+_VIEW_IN_ARTICLE_RE = re.compile(r"\s*View In Article(?:\s*\|\s*)?", re.I)
+_PROXY_FRAGMENT_RE = re.compile(
+    r"(?:https?://)?[A-Za-z0-9._-]*proxy\.library\.upenn\.edu[^\s\"'<>\]]*",
+    re.I,
+)
+_AVAILABLE_AT_EMPTY_RE = re.compile(r"\s*Available at:\s*(?=(?:View In Article|$|\.|\"))", re.I)
+_ELSEVIER_BOILERPLATE_RE = re.compile(
+    r"\s*DRUG CLASS OVERVIEW\b.*?(?:Clinical References|All rights reserved\.)",
+    re.I | re.S,
+)
+# Truncated exports often cut mid-boilerplate; drop chrome but keep trailing prose.
+_ELSEVIER_TRUNCATED_RE = re.compile(
+    r"\s*DRUG CLASS OVERVIEW\b.*?Information Provided by Elsevier Drug Information"
+    r"(?:\s*\(see details(?:\s*\()*)?",
+    re.I | re.S,
+)
+_ELSEVIER_HEADER_TAIL_RE = re.compile(r"\s*DRUG CLASS OVERVIEW\b.*$", re.I | re.S)
+_EMPTY_PARENS_RE = re.compile(r"\s*\(\s*\)")
+_LEADING_JUNK_RE = re.compile(r"^[\s(\"|']+")
+
+
+
+def scrub_citation_text(text: str | None) -> str | None:
+    """Remove ClinicalKey/Elsevier UI chrome and invalid/proxy URL fragments."""
+    if not text or not isinstance(text, str):
+        return text
+    out = text
+
+    # Keep the linked URL; drop ClinicalKey "Cross Reference (...)" chrome.
+    out = _CROSS_REF_URL_RE.sub(r" \1", out)
+    out = _CROSS_REF_EMPTY_RE.sub(" ", out)
+    out = _VIEW_IN_ARTICLE_RE.sub(" ", out)
+    out = _ELSEVIER_BOILERPLATE_RE.sub(" ", out)
+    out = _ELSEVIER_TRUNCATED_RE.sub(" ", out)
+    out = _ELSEVIER_HEADER_TAIL_RE.sub(" ", out)
+
+    def _replace_url(match: re.Match[str]) -> str:
+        return sanitize_reference_url(match.group(0)) or ""
+
+    out = _URL_IN_TEXT_RE.sub(_replace_url, out)
+    out = _PROXY_FRAGMENT_RE.sub("", out)
+    out = _AVAILABLE_AT_EMPTY_RE.sub(" ", out)
+    out = _EMPTY_PARENS_RE.sub("", out)
+    out = re.sub(r"\s*\|\s*", " ", out)
+    out = re.sub(r"\s{2,}", " ", out)
+    out = re.sub(r"\s+([.,;:])", r"\1", out)
+    out = _LEADING_JUNK_RE.sub("", out)
+    return out.strip(" |\"'") or None
+
+
 def is_public_url(url: str | None) -> bool:
     url = sanitize_reference_url(url)
     if not url:

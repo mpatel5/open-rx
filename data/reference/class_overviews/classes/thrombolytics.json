@@ -14,7 +14,7 @@
   ],
   "summary": "Primary uses of thrombolytics are in ST elevation myocardial infarction due to coronary artery thrombosis, arterial and venous thromboembolism (including pulmonary embolism and deep venous thrombosis), ischemic stroke, and IV catheter occlusions. The primary differences between the drugs in the class are the indications for use and the complexity of the dosage regimen. Bleeding is the most common and serious class-related adverse effect. Factors that increase bleeding risk should be assessed before administration.",
   "pharmacology": {
-    "excerpt": "Thrombolytics enhance the conversion of plasminogen to plasmin, which subsequently degrades fibrin, a major structural component of the thrombus. Different degrees of fibrin specificity are associated with each drug, with tenecteplase having the highest specificity, followed by alteplase and reteplase. Urokinase is not fibrin-specific and has systemic lysis activity. Fibrin-specific agents have demonstrated more efficient dissolution of emboli; also, less systemic bleeding may occur with fibrin-specific agents than with nonspecific agent use. DRUG CLASS OVERVIEW Thrombolytics Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: December 4, 2019 - Copyright Elsevier BV. All rights reserved. 23738 26141 49403 49405 OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References"
+    "excerpt": "Thrombolytics enhance the conversion of plasminogen to plasmin, which subsequently degrades fibrin, a major structural component of the thrombus. Different degrees of fibrin specificity are associated with each drug, with tenecteplase having the highest specificity, followed by alteplase and reteplase. Urokinase is not fibrin-specific and has systemic lysis activity. Fibrin-specific agents have demonstrated more efficient dissolution of emboli; also, less systemic bleeding may occur with fibrin-specific agents than with nonspecific agent use. 23738 26141 49403 49405 OUTLINE ( Clinical References"
   },
   "therapeutic_use": {
     "legends": [
@@ -39,7 +39,7 @@
     "table_excerpt": "Therapeutic Use Table Indications Alteplase Reteplase Tenecteplase Hepatic Impairment Dosing Adjustment Yes Renal Impairment Dosing Adjustment pulmonary embolism Yes Yes ✝ occluded IV catheter Yes Yes ✝ Yes ✝ occluded arteriovenous (AV) cannula Yes ✝ Yes ✝ ischemic stroke Yes Yes intravascular catheter occlusion prophylaxis Yes ✝ deep venous thrombosis (DVT) Yes ✝ arterial thromboembolism Yes ✝ Yes ✝ acute myocardial infarction, STEMI Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Overall, thrombolytics have similar efficacy for several indications. Fibrin-specific agents are generally preferred over nonspecific agents for select indications, including ischemic stroke and myocardial infarction. Alteplase, reteplase, and tenecteplase have demonstrated similar clinical outcomes during trials for myocardial infarction. Alteplase is the only agent that is FDA-approved for the treatment of ischemic stroke; however, guidelines recommend tenecteplase as reasonable over alteplase in patients without contraindications for IV fibrinolysis who are also eligible to undergo mechanical thrombectomy and as an alternative to alteplase in patients with minor neurological impairment and no major intracranial occlusion. A meta-analysis demonstrated noninferiority of tenecteplase to alteplase, particularly in patients with milder (e.g., NIHSS 1 to 14) deficits compared to those with more severe deficits. Consider dosing and administration techniques for each agent as they greatly vary among agents. Differences include the use of weight-based dosing and a wide range of recommended 23738 24781 26284 49535 64716 64755 dosage regimens that employ both bolus and continuous infusions. Dosing variations among thrombolytics for the treatment of acute myocardial infarction (AMI) are described below. Dosage and Administration Differences Among Thrombolytics for AMI Treatment Regimen Treatment Length Alteplase (tPA) Accelerated infusion: Adults weighing 67 kg or more: 15 mg IV bolus, followed by 50 mg IV over 30 minutes, then 35 mg IV over 60 minutes. Adults weighing less than 67 kg: 15 mg IV bolus, followed by 0.75 mg/kg IV (Max: 50 mg) over 30 minutes, then 0.5 mg/kg IV (Max: 35 mg) over 60 minutes. 90-minute infusion 3-hour infusion: Adults weighing 65 kg or more: 60 mg IV over 1 hour (6 to 10 mg IV bolus over 1 to 2 minutes, then remaining 50 to 54 mg), then 20 mg/hour for 2 hours. Adults weighing less than 65 kg: 1.25 mg/kg IV over 3 hours. Dur"
   },
   "comparative_efficacy": {
-    "excerpt": "Thrombolytic Comparative Efficacy Trials Citation Design/Regimen Results Conclusion Catheter occlusion Haire, et al. Thromb Haemost 1994;72:543 —547. Double-blind RCT comparing urokinase and tPA for central venous catheter function restoration in adults > 19 years. Dose injected into catheter: Urokinase: 10,000 units (n = 22) tPA: 2 mg (n = 28) Second dose allowed if function not restored within 2 hours. Full function restoration: Urokinase: 12/22 (59%) tPA: 25/28 (89%) p = 0.013 Resolution after first dose: Urokinase: 4/22 (18%) tPA: 13/28 (46%) p = 0.036 Complete resolution of thrombus (confirmed by radiographic imaging): Urokinase: 7/22 (32%) tPA: 17/28 (61%) p = 0.042 tPA 2 mg is an effective dose for catheter thrombolysis and dissolved thrombi faster than urokinase . Deep venous thrombosis (DVT) 26141 Grunwald, et al. J Vasc Interv Radiol 2004;15:347—352. Retrospective analysis comparing efficacy among urokinase, tPA, and rPA for catheter-directed DVT thrombolysis. Urokinase + therapeutic heparin: (n = 38 limbs) tPA + subtherapeutic heparin dosing: (n = 32 limbs) rPA + subtherapeutic heparin dosing: (n = 12 limbs) Median hourly infused dose: Urokinase: 113,000 units tPA: 0.57 mg rPA:0.74 units Median total dose: Urokinase: 4,361,000 units tPA: 21.6 mg rPA: 21.4 units Median infusion time: Urokinase: 40.6 hours tPA: 30.8 hours rPA: 24.3 hours Thrombolytic success (partial + complete thrombolysis): Urokinase: 94.7% tPA: 96.9% rPA: 100% p = 0.83 No significant difference in the effectiveness of catheter directed DVT thrombolysis was found when comparing urokinase, tPA, or rPA. Ischemic stroke 49405 Maiser SJ, et al. Int J Stroke 2001;6:25—32. Meta-analysis of 4 RCTs assessing the efficacy of IV tPA administered in patients > 18 years presenting 3—6 hours after symptom onset vs. placebo. Required tPA dose for inclusion: 0.9 mg/kg Favorable neurological outcome (modified Rankin Scale score 0 —1) at 3 month follow-up: OR 1.24 (95% CI 1.04 —1.47) p = 0.02 Mortality at"
+    "excerpt": "Thrombolytic Comparative Efficacy Trials Citation Design/Regimen Results Conclusion Catheter occlusion Haire, et al. Thromb Haemost 1994;72:543 —547. Double-blind RCT comparing urokinase and tPA for central venous catheter function restoration in adults > 19 years. Dose injected into catheter: Urokinase: 10,000 units (n = 22) tPA: 2 mg (n = 28) Second dose allowed if function not restored within 2 hours. Full function restoration: Urokinase: 12/22 (59%) tPA: 25/28 (89%) p = 0.013 Resolution after first dose: Urokinase: 4/22 (18%) tPA: 13/28 (46%) p = 0.036 Complete resolution of thrombus (confirmed by radiographic imaging): Urokinase: 7/22 (32%) tPA: 17/28 (61%) p = 0.042 tPA 2 mg is an effective dose for catheter thrombolysis and dissolved thrombi faster than urokinase. Deep venous thrombosis (DVT) 26141 Grunwald, et al. J Vasc Interv Radiol 2004;15:347—352. Retrospective analysis comparing efficacy among urokinase, tPA, and rPA for catheter-directed DVT thrombolysis. Urokinase + therapeutic heparin: (n = 38 limbs) tPA + subtherapeutic heparin dosing: (n = 32 limbs) rPA + subtherapeutic heparin dosing: (n = 12 limbs) Median hourly infused dose: Urokinase: 113,000 units tPA: 0.57 mg rPA:0.74 units Median total dose: Urokinase: 4,361,000 units tPA: 21.6 mg rPA: 21.4 units Median infusion time: Urokinase: 40.6 hours tPA: 30.8 hours rPA: 24.3 hours Thrombolytic success (partial + complete thrombolysis): Urokinase: 94.7% tPA: 96.9% rPA: 100% p = 0.83 No significant difference in the effectiveness of catheter directed DVT thrombolysis was found when comparing urokinase, tPA, or rPA. Ischemic stroke 49405 Maiser SJ, et al. Int J Stroke 2001;6:25—32. Meta-analysis of 4 RCTs assessing the efficacy of IV tPA administered in patients > 18 years presenting 3—6 hours after symptom onset vs. placebo. Required tPA dose for inclusion: 0.9 mg/kg Favorable neurological outcome (modified Rankin Scale score 0 —1) at 3 month follow-up: OR 1.24 (95% CI 1.04 —1.47) p = 0.02 Mortality at"
   },
   "adverse_reactions": {
     "topics": [
@@ -245,84 +245,84 @@
     },
     {
       "ref_id": "23738",
-      "citation": "The GUSTO Investigators. An international randomized trial comparing four thrombolytic strategies for acute myocardial infarction. N Engl J Med 1993;329:673. View In Article | Cross Reference ("
+      "citation": "The GUSTO Investigators. An international randomized trial comparing four thrombolytic strategies for acute myocardial infarction. N Engl J Med 1993;329:673."
     },
     {
       "ref_id": "24781",
-      "citation": "GUSTO III Investigators. A comparison of reteplase with alteplase for acute myocardial infarction. N Engl J Med 1997;337:1118-23. View In Article | Cross Reference ("
+      "citation": "GUSTO III Investigators. A comparison of reteplase with alteplase for acute myocardial infarction. N Engl J Med 1997;337:1118-23."
     },
     {
       "ref_id": "24783",
-      "citation": "The INJECT Study Group. Randomised, double-blind comparison of reteplase double-bolus administration with streptokinase in acute myocardial infarction (INJECT). Lancet 1995;346:329-36. View In Article | Cross Reference ("
+      "citation": "The INJECT Study Group. Randomised, double-blind comparison of reteplase double-bolus administration with streptokinase in acute myocardial infarction (INJECT). Lancet 1995;346:329-36."
     },
     {
       "ref_id": "26141",
-      "citation": "Haire WD, Atkinson JB, Stephens LC, et al. Urokinase versus recombinant tissue plasminogen activator in thrombosed central venous catheters: a double-blind, randomized trial. Thromb Haemost 1994;72:534-547. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7878629",
+      "citation": "Haire WD, Atkinson JB, Stephens LC, et al. Urokinase versus recombinant tissue plasminogen activator in thrombosed central venous catheters: a double-blind, randomized trial. Thromb Haemost 1994;72:534-547. https://pubmed.ncbi.nlm.nih.gov/7878629",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7878629"
     },
     {
       "ref_id": "26284",
-      "citation": "ASSENT 2 Investigators. Single-bolus tenecteplase compared with front-loaded alteplase in acute myocardial infarction: the ASSENT 2 double-blind randomised trial. Lancet 1999;354:716-722. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10475182",
+      "citation": "ASSENT 2 Investigators. Single-bolus tenecteplase compared with front-loaded alteplase in acute myocardial infarction: the ASSENT 2 double-blind randomised trial. Lancet 1999;354:716-722. https://pubmed.ncbi.nlm.nih.gov/10475182",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10475182"
     },
     {
       "ref_id": "30139",
-      "citation": "Romeo F, Rosano GM, Martuscelli E, et al. Concurrent nitroglycerin administration reduces the efficacy of recombinant tissue-type plasminogen activator in patients with acute anterior wall myocardial infarction. Am Heart J 1995;130:692-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7572574",
+      "citation": "Romeo F, Rosano GM, Martuscelli E, et al. Concurrent nitroglycerin administration reduces the efficacy of recombinant tissue-type plasminogen activator in patients with acute anterior wall myocardial infarction. Am Heart J 1995;130:692-7. https://pubmed.ncbi.nlm.nih.gov/7572574",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7572574"
     },
     {
       "ref_id": "49403",
-      "citation": "Ohman EG, Harrington RA, Cannon CP, et al. Intravenous thrombolysis in acute myocardial infarction. Chest 2001;119:253S-277S. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11157653",
+      "citation": "Ohman EG, Harrington RA, Cannon CP, et al. Intravenous thrombolysis in acute myocardial infarction. Chest 2001;119:253S-277S. https://pubmed.ncbi.nlm.nih.gov/11157653",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11157653"
     },
     {
       "ref_id": "49405",
-      "citation": "Grunwald MR, Hofmann LV. Comparison of urokinase, alteplase, and reteplase for catheter-directed thrombolysis of deep venous thrombosis. J Vasc Interv Radiol 2004;15:347-352. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15064337",
+      "citation": "Grunwald MR, Hofmann LV. Comparison of urokinase, alteplase, and reteplase for catheter-directed thrombolysis of deep venous thrombosis. J Vasc Interv Radiol 2004;15:347-352. https://pubmed.ncbi.nlm.nih.gov/15064337",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15064337"
     },
     {
       "ref_id": "49408",
-      "citation": "Maiser SJ, Georgiadis AL, Suri MF, et al. Intravenous recombinant tissue plasminogen activator administered after 3 h following onset of ischaemic stroke: a metaanalysis. Int J Stroke 2011;6:25-32. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21205237",
+      "citation": "Maiser SJ, Georgiadis AL, Suri MF, et al. Intravenous recombinant tissue plasminogen activator administered after 3 h following onset of ischaemic stroke: a metaanalysis. Int J Stroke 2011;6:25-32. https://pubmed.ncbi.nlm.nih.gov/21205237",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21205237"
     },
     {
       "ref_id": "49409",
-      "citation": "Robertson I, Kessel DO, Berridge DC. Fibrinolytic agents for peripheral arterial occlusion. Cochrane Database of Systematic Reviews 2010, Issue 3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20238313",
+      "citation": "Robertson I, Kessel DO, Berridge DC. Fibrinolytic agents for peripheral arterial occlusion. Cochrane Database of Systematic Reviews 2010, Issue 3. https://pubmed.ncbi.nlm.nih.gov/20238313",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20238313"
     },
     {
       "ref_id": "49410",
-      "citation": "Meyer G, Sors H, Charbonnier B, et al. Effects of intravenous urokinase versus alteplase on total pulmonary resistance in acute massive pulmonary embolism: a European multicenter double-blind trial. J Am Coll Cardiol 1992;19:239-245. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/1732347",
+      "citation": "Meyer G, Sors H, Charbonnier B, et al. Effects of intravenous urokinase versus alteplase on total pulmonary resistance in acute massive pulmonary embolism: a European multicenter double-blind trial. J Am Coll Cardiol 1992;19:239-245. https://pubmed.ncbi.nlm.nih.gov/1732347",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1732347"
     },
     {
       "ref_id": "49413",
-      "citation": "Mahler F, Schneider E, Hess H, et al. Recombinant tissue plasminogen activator versus urokinase for local thrombolysis of femoropopliteal occlusions: a prospective, randomized, multicenter trial. J Endovasc Ther 2001;8:638-47. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11797982",
+      "citation": "Mahler F, Schneider E, Hess H, et al. Recombinant tissue plasminogen activator versus urokinase for local thrombolysis of femoropopliteal occlusions: a prospective, randomized, multicenter trial. J Endovasc Ther 2001;8:638-47. https://pubmed.ncbi.nlm.nih.gov/11797982",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11797982"
     },
     {
       "ref_id": "49414",
-      "citation": "Meyerovitz MF, Golhaber SZ, Reagan K, et al. Recombinant tissue-type plasminogen activator versus urokinase in peripheral arterial and graft occlusions: a randomized trial. Radiology 1990;175:75-80. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/2107563",
+      "citation": "Meyerovitz MF, Golhaber SZ, Reagan K, et al. Recombinant tissue-type plasminogen activator versus urokinase in peripheral arterial and graft occlusions: a randomized trial. Radiology 1990;175:75-80. https://pubmed.ncbi.nlm.nih.gov/2107563",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/2107563"
     },
     {
       "ref_id": "49415",
-      "citation": "Schweizer J, Altmann E, Stosslein F, et al. Comparison of tissue plasminogen activator and urokinase in the local infiltration thrombolysis of peripheral arterial occlusions. Eur J Radiol 1996;22:129-132. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8793432",
+      "citation": "Schweizer J, Altmann E, Stosslein F, et al. Comparison of tissue plasminogen activator and urokinase in the local infiltration thrombolysis of peripheral arterial occlusions. Eur J Radiol 1996;22:129-132. https://pubmed.ncbi.nlm.nih.gov/8793432",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8793432"
     },
     {
       "ref_id": "49535",
-      "citation": "Parsons M, Spratt N, Bivard A, et al. A randomized trial of tenecteplase versus alteplase for acute ischemic stroke. New Engl J Med 2012;366:1099-1107. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22435369",
+      "citation": "Parsons M, Spratt N, Bivard A, et al. A randomized trial of tenecteplase versus alteplase for acute ischemic stroke. New Engl J Med 2012;366:1099-1107. https://pubmed.ncbi.nlm.nih.gov/22435369",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22435369"
     },
     {
       "ref_id": "64716",
-      "citation": "Powers WJ, Rabinstein AA, Ackerson T, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update to the 2018 guidelines for the early management of acute ischemic stroke: a guideline for healthcare professionals from the American Heart Association/American Stroke Association. Stroke;2019: doi: 10.1161/STR.0000000000000211. [Epub ahead of print] View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31662037",
+      "citation": "Powers WJ, Rabinstein AA, Ackerson T, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update to the 2018 guidelines for the early management of acute ischemic stroke: a guideline for healthcare professionals from the American Heart Association/American Stroke Association. Stroke;2019: doi: 10.1161/STR.0000000000000211. [Epub ahead of print] https://pubmed.ncbi.nlm.nih.gov/31662037",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31662037"
     },
     {
       "ref_id": "64755",
-      "citation": "Burgos AM, Saver JL. Evidence that tenecteplase is noninferior to alteplase for acute ischemic stroke. Stroke 2019;50:2156-2162. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/31318627",
+      "citation": "Burgos AM, Saver JL. Evidence that tenecteplase is noninferior to alteplase for acute ischemic stroke. Stroke 2019;50:2156-2162. https://pubmed.ncbi.nlm.nih.gov/31318627",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/31318627"
     }
   ],

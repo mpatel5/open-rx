@@ -20,7 +20,7 @@
   ],
   "summary": "Aromatase inhibitors work by binding to different active sites on the aromatase enzyme, preventing the conversion of androgens to estrogens. Letrozole is the most potent aromatase inhibitor with regard to suppression of plasma estrogen levels; however, a meta-analysis found no difference in anti-tumor efficacy. Monotherapy with an aromatase inhibitor or sequential therapy with tamoxifen followed by an aromatase inhibitor are both acceptable treatment options. Side effect profiles of nonsteroidal aromatase inhibitors (i.e., letrozole and anastrozole) differ from steroidal aromatase inhibitors (i.e., exemestane). Effects on menopausal symptoms, bone health, myalgias, and arthralgias are likely a class effect.",
   "pharmacology": {
-    "excerpt": "In postmenopausal women, estrogens are mainly derived from the action of the aromatase enzyme, which converts androgens (androstenedione and testosterone) to estrogens (estrone and estradiol). Since the late 1970’s three generations of aromatase inhibitors have been developed, with each generation having better tolerability profiles and becoming more selective for the aromatase enzyme. Of the third generation aromatase inhibitors, anastrozole and letrozole are DRUG CLASS OVERVIEW Aromatase Inhibitors Information Provided by Elsevier Drug Information (see details (https://www-elsevier-com.proxy.library.upenn.edu/solutions/drug- information/editorial-policy)) Published: December 11, 2013 - Copyright Elsevier BV. All rights reserved. OUTLINE (https://www-clinicalkey-com.proxy.library.upenn.edu/student) Clinical References nonsteroidal inhibitors that bind reversibly to the heme component of aromatase. Exemestane, a steroidal third generation aromatase inhibitor, is processed to an intermediate that binds irreversibly to the androstenedione binding site. Exemestane has the shortest half-life, although anastrozole and exemestane both reach steady state concentrations within 7 days; letrozole reaches steady state after 2—6 weeks. Anastrozole and letrozole may be administered without regard to meals while exemestane should be taken after a meal; after a high fat meal, exemestane plasma levels are increased by approximately 40%. In separate studies, plasma estrogens (e.g. estradiol, "
+    "excerpt": "In postmenopausal women, estrogens are mainly derived from the action of the aromatase enzyme, which converts androgens (androstenedione and testosterone) to estrogens (estrone and estradiol). Since the late 1970’s three generations of aromatase inhibitors have been developed, with each generation having better tolerability profiles and becoming more selective for the aromatase enzyme. Of the third generation aromatase inhibitors, anastrozole and letrozole are OUTLINE ( Clinical References nonsteroidal inhibitors that bind reversibly to the heme component of aromatase. Exemestane, a steroidal third generation aromatase inhibitor, is processed to an intermediate that binds irreversibly to the androstenedione binding site. Exemestane has the shortest half-life, although anastrozole and exemestane both reach steady state concentrations within 7 days; letrozole reaches steady state after 2—6 weeks. Anastrozole and letrozole may be administered without regard to meals while exemestane should be taken after a meal; after a high fat meal, exemestane plasma levels are increased by approximately 40%. In separate studies, plasma estrogens (e.g. estradiol,"
   },
   "therapeutic_use": {
     "legends": [
@@ -42,7 +42,7 @@
     ],
     "off_label_entries": [],
     "narrative": "hormone receptor-positive early breast cancer receive adjuvant aromatase inhibitor therapy. complete a total of 5 years does not improve DFS and increases the incidence of early relapse. patients after 18 and 32 months of follow-up, despite significant patient crossover. pregnancy rates comparable to clomiphene; patients with PCOS have also experienced benefit.",
-    "table_excerpt": "Therapeutic Use Table Indications Anastrozole Exemestane Letrozole Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment uterine leiomyoma Yes ✝ Yes ✝ infertility Yes ✝ delayed puberty Yes ✝ breast cancer Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Aromatase inhibitors are considered to be a standard of care and drug class of choice for the treatment of early breast cancer in postmenopausal women with hormone receptor-positive disease. Letrozole has consistently demonstrated the most complete estrogen suppression, 55947 although anastrozole and exemestane also maximally inhibit total body aromatization > 97%. The clinical relevance of the differences in potency is unclear. Anastrozole Letrozole Exemestane Maximum inhibition of total body aromatization 96.7—97.3% 98.9—99.1% 97.9% Suppression of plasma E2 (estradiol) compared to baseline 84.9—92.8% 87.8—97.6% 65.4—92.2% Suppression of plasma E1 (estrone) compared to baseline 81—96.3% 84.3—98.8% 50—94.5% Suppression of plasma E1S (estrone sulfate) compared to baseline 93.5—95.4% 90.1—98.9% 68.7—93.2% Breast cancer Neoadjuvant In the neoadjuvant setting, patients treated with letrozole experienced statistically significant improvements in objective response rate (ORR) as well as breast conserving surgery (BCS) when compared to tamoxifen. Patients treated with anastrozole had similar to slightly better outcomes compared to tamoxifen. Early stage (Adjuvant) The American Society of Clinical Oncology recommends that all postmenopausal women with hormone receptor-positive early breast cancer receive adjuvant aromatase inhibitor therapy. Five years of monotherapy with letrozole or anastrozole significantly improved disease-free survival (DFS) compared to tamoxifen in the adjuvant setting. Additionally, letrozole significantly improved overall survival and the early risk of distant recurrence, which is predictive of breast cancer survival. Compared to tamoxifen alone, switching to exemestane or anastrozole after 2—3 years of tamoxifen therapy to complete a total of 5 years improves DFS and OS. 55951 55950 55951 55952 55952 55953 55949 55951 55954 55954 55949 55951 55953 55955 55954 55951 55954 55951 55953 55955 55949 55954 55951 55954 55949 55951 55953 55955 55965 55966 55967 31819 55957 11044 40578 56333 55958 33740 44651 44652 Compared to letrozole alone, switching to letrozole after 2—3 years of tamoxifen therapy to complete a total of 5 years "
+    "table_excerpt": "Therapeutic Use Table Indications Anastrozole Exemestane Letrozole Hepatic Impairment Dosing Adjustment Yes Yes Renal Impairment Dosing Adjustment uterine leiomyoma Yes ✝ Yes ✝ infertility Yes ✝ delayed puberty Yes ✝ breast cancer Yes Yes Yes Yes – Labeled Yes † – Off-label, Recommended NR – Off-label, Not Recommended Aromatase inhibitors are considered to be a standard of care and drug class of choice for the treatment of early breast cancer in postmenopausal women with hormone receptor-positive disease. Letrozole has consistently demonstrated the most complete estrogen suppression, 55947 although anastrozole and exemestane also maximally inhibit total body aromatization > 97%. The clinical relevance of the differences in potency is unclear. Anastrozole Letrozole Exemestane Maximum inhibition of total body aromatization 96.7—97.3% 98.9—99.1% 97.9% Suppression of plasma E2 (estradiol) compared to baseline 84.9—92.8% 87.8—97.6% 65.4—92.2% Suppression of plasma E1 (estrone) compared to baseline 81—96.3% 84.3—98.8% 50—94.5% Suppression of plasma E1S (estrone sulfate) compared to baseline 93.5—95.4% 90.1—98.9% 68.7—93.2% Breast cancer Neoadjuvant In the neoadjuvant setting, patients treated with letrozole experienced statistically significant improvements in objective response rate (ORR) as well as breast conserving surgery (BCS) when compared to tamoxifen. Patients treated with anastrozole had similar to slightly better outcomes compared to tamoxifen. Early stage (Adjuvant) The American Society of Clinical Oncology recommends that all postmenopausal women with hormone receptor-positive early breast cancer receive adjuvant aromatase inhibitor therapy. Five years of monotherapy with letrozole or anastrozole significantly improved disease-free survival (DFS) compared to tamoxifen in the adjuvant setting. Additionally, letrozole significantly improved overall survival and the early risk of distant recurrence, which is predictive of breast cancer survival. Compared to tamoxifen alone, switching to exemestane or anastrozole after 2—3 years of tamoxifen therapy to complete a total of 5 years improves DFS and OS. 55951 55950 55951 55952 55952 55953 55949 55951 55954 55954 55949 55951 55953 55955 55954 55951 55954 55951 55953 55955 55949 55954 55951 55954 55949 55951 55953 55955 55965 55966 55967 31819 55957 11044 40578 56333 55958 33740 44651 44652 Compared to letrozole alone, switching to letrozole after 2—3 years of tamoxifen therapy to complete a total of 5 years"
   },
   "comparative_efficacy": {
     "excerpt": "AROMATASE INHIBITOR Comparative Efficacy Trials Data regarding the efficacy of aromatase inhibitors in comparison to tamoxifen is also provided after the head-to-head trials below. Neoadjuvant, head to head Citation Design Results Conclusion 33752 33753 Ellis et al. J Clin Oncol. 2011;29:2342— 2349. Randomized, phase II screening trial in postmenopausal women with stage T2-T4c, N0-3, M0, hormone receptor-positive breast cancer (n = 374) Exemestane 25mg daily vs letrozole 2.5 mg daily vs anastrozole 1 mg daily x 16-18 weeks Exemestane vs letrozole vs anastrozole Clinical response at week 16 (CR + PR): 62% vs 74.8% vs 69.1% 95% CI, % difference in response rates: Letrozole vs exemestane, 0.5— 23.3% Anastrozole vs exemestane, -5.6— 18% Letrozole vs anastrozole, -5.4— 16.8% Letrozole had the highest rate of clinical response prior to surgery, however the difference in response was only significant when compared to exemestane. Letrozole and anastrozole were selected for further study in phase III neoadjuvant trials. Further conclusions cannot be drawn. Neoadjuvant, vs tamoxifen Citation Duration of therapy Treatment Number of patients Objective response before surgery Breast conserving surgery 55968 Cataliotti L et al. Cancer. 2006;106:2095—2103. 3 months Anastrozole 1 mg Tamoxifen 20 mg 314 By ultrasound: 36.2% vs 26.5% OR 1.57 (p = 0.07) By caliper: 49.7% vs 26.5% OR 1.5 (p = 0.08) 43% vs 30.8%; OR 1.69 (p = 0.04) Smith IE et al. J Clin Oncol. 2005;23:5108—5116. 3 months Anastrozole 1 mg Tamoxifen 20 mg 221 By ultrasound: 24% vs 20% OR 1.23 (p = 0.87) By caliper: 37% vs 36% OR 1.05 (p = 0.53) 44% vs 31%; OR 1.75 (p = 0.23) Eiermann W et al. Ann Oncol. 2001;12:1527—1532. 4 months Letrozole 2.5 mg Tamoxifen 20 mg 324 By ultrasound: 35% vs 25% (p = 0.042) By palpation: 55% vs 36%; OR 2.23 (p = 0.0005) 45% vs 35% (p = 0.022) Ellis MJ et al. J Clin Oncol. 2001;19:3808—3816. 4 months Letrozole 2.5 mg Tamoxifen 20 mg 250 By ultrasound: 39% vs 29% (p = 0.118) By palpation: 60%"
@@ -119,7 +119,7 @@
         "paraphrased_summary": "Aromatase Inhibitors: Children. Concurrent use with concomitant interacting drugs may increase the risk of clinically significant adverse effects. Reassess risk-benefit if combination therapy is continued."
       }
     ],
-    "table_excerpt": "Safety Issues Table Safety Issues Anastrozole Exemestane Letrozole MedGuide REMS pregnancy X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hepatic impairment Hepatic cirrhosis due to alcohol abuse reduces apparent oral clearance of anastrozole by about 30%. Additionally, approximately 3% of patients in one clinical study had liver enzyme abnormalities which may have been related to letrozole therapy. No studies have been conducted with anastrozole, letrozole, or exemestane in patients with severe hepatic impairment. Osteoporosis Consideration should be given to monitoring patients for signs and symptoms of osteoporosis, including decreased bone mineral density (BMD), especially in patients with pre-existing osteoporosis, osteopenia, or risk factors for the development of osteoporosis. Patients treated with aromatase inhibitors have experienced reductions in bone mineral density over time, as well as increased risk of fractures. Consider the concomitant use of bisphosphonates, calcium, or vitamin D. Cardiac disease Women with pre-existing ischemic heart disease have an increased risk of ischemic cardiovascular events during treatment with anastrozole. Letrozole and exemestane have a lower risk of cardiac complications. Pregnancy Letrozole has been prescribed as a fertility treatment with similar rates of miscarriage and ectopic pregnancy as women treated with other drugs for ovarian stimulation. However, birth defects have been reported in the children of women who were receiving letrozole during pregnancy. Letrozole, anastrozole, and exemestane are contraindicated for use in women who are or may become pregnant (FDA pregnancy category X). Breast-feeding According to the manufacturer, it is not known whether letrozole, anastrozole, or exemestane are excreted in human milk. Because of the potential for serious adverse reactions in nursing infants, a decision should be "
+    "table_excerpt": "Safety Issues Table Safety Issues Anastrozole Exemestane Letrozole MedGuide REMS pregnancy X X – Contraindicated X-BBW – Contraindicated and Black Box Warning BBW – Black Box Warning, Not Contraindicated Yes – REMS or MedGuide is available Hepatic impairment Hepatic cirrhosis due to alcohol abuse reduces apparent oral clearance of anastrozole by about 30%. Additionally, approximately 3% of patients in one clinical study had liver enzyme abnormalities which may have been related to letrozole therapy. No studies have been conducted with anastrozole, letrozole, or exemestane in patients with severe hepatic impairment. Osteoporosis Consideration should be given to monitoring patients for signs and symptoms of osteoporosis, including decreased bone mineral density (BMD), especially in patients with pre-existing osteoporosis, osteopenia, or risk factors for the development of osteoporosis. Patients treated with aromatase inhibitors have experienced reductions in bone mineral density over time, as well as increased risk of fractures. Consider the concomitant use of bisphosphonates, calcium, or vitamin D. Cardiac disease Women with pre-existing ischemic heart disease have an increased risk of ischemic cardiovascular events during treatment with anastrozole. Letrozole and exemestane have a lower risk of cardiac complications. Pregnancy Letrozole has been prescribed as a fertility treatment with similar rates of miscarriage and ectopic pregnancy as women treated with other drugs for ovarian stimulation. However, birth defects have been reported in the children of women who were receiving letrozole during pregnancy. Letrozole, anastrozole, and exemestane are contraindicated for use in women who are or may become pregnant (FDA pregnancy category X). Breast-feeding According to the manufacturer, it is not known whether letrozole, anastrozole, or exemestane are excreted in human milk. Because of the potential for serious adverse reactions in nursing infants, a decision should be"
   },
   "references": [
     {
@@ -364,181 +364,181 @@
     },
     {
       "ref_id": "11039",
-      "citation": "Bonneterre J, Thurlimann B, Robertson JFR, et al. Anastrozole versus tamoxifen as first-line therapy for advanced breast cancer in 668 postmenopausal women: results of the Tamoxifen or Arimidex Randomized Group Efficacy and Tolerability study. J Clin Oncol 2000;18:3748-57 View In Article | Cross Reference ("
+      "citation": "Bonneterre J, Thurlimann B, Robertson JFR, et al. Anastrozole versus tamoxifen as first-line therapy for advanced breast cancer in 668 postmenopausal women: results of the Tamoxifen or Arimidex Randomized Group Efficacy and Tolerability study. J Clin Oncol 2000;18:3748-57"
     },
     {
       "ref_id": "11042",
-      "citation": "Mouridsen H, Sun Y, Gershanovich M, et al. Final survival analysis of the double-blind, randomized, multinational phase III trial of letrozole (Femara) compared to tamoxifen as first-line hormonal therapy for advanced breast cancer. Program of the 24th Annual San Antonio Breast Cancer Symposium, San Antonio, December 10-13, 2001 View In Article | Cross Reference ("
+      "citation": "Mouridsen H, Sun Y, Gershanovich M, et al. Final survival analysis of the double-blind, randomized, multinational phase III trial of letrozole (Femara) compared to tamoxifen as first-line hormonal therapy for advanced breast cancer. Program of the 24th Annual San Antonio Breast Cancer Symposium, San Antonio, December 10-13, 2001"
     },
     {
       "ref_id": "11044",
-      "citation": "Howell A, Cuzick J, Baum M, et al. ATAC Trialists' Group. Results of the ATAC (Arimidex, Tamoxifen, Alone or in Combination) trial after completion of 5 years adjuvant treatment for breast cancer. Lancet 2005;365:60-2 View In Article | Cross Reference ("
+      "citation": "Howell A, Cuzick J, Baum M, et al. ATAC Trialists' Group. Results of the ATAC (Arimidex, Tamoxifen, Alone or in Combination) trial after completion of 5 years adjuvant treatment for breast cancer. Lancet 2005;365:60-2"
     },
     {
       "ref_id": "11065",
-      "citation": "Mouridsen H, Gershanovich M, Sun Y, et al. Phase III study of letrozole versus tamoxifen as first-line therapy of advanced breast cancer in postmenopausal women: analysis of survival and update of efficacy from the International Letrozole Breast Cancer Group. J Clin Oncol 2003;21:2101-09 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12775735",
+      "citation": "Mouridsen H, Gershanovich M, Sun Y, et al. Phase III study of letrozole versus tamoxifen as first-line therapy of advanced breast cancer in postmenopausal women: analysis of survival and update of efficacy from the International Letrozole Breast Cancer Group. J Clin Oncol 2003;21:2101-09 https://pubmed.ncbi.nlm.nih.gov/12775735",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12775735"
     },
     {
       "ref_id": "18813",
-      "citation": "Nabholtz JM, Buzdar A, Pollak M, et al. Anastrozole is superior to tamoxifen as first-line therapy for advanced breast cancer in postmenopausal women: results of a North American multicentre randomised trial. Arimidex Study Group. J Clin Oncol. 2000;18:3758-3767 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11078488",
+      "citation": "Nabholtz JM, Buzdar A, Pollak M, et al. Anastrozole is superior to tamoxifen as first-line therapy for advanced breast cancer in postmenopausal women: results of a North American multicentre randomised trial. Arimidex Study Group. J Clin Oncol. 2000;18:3758-3767 https://pubmed.ncbi.nlm.nih.gov/11078488",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11078488"
     },
     {
       "ref_id": "18817",
-      "citation": "Howell A, Cuzick J, Baum M, et al. ATAC Trialists' Group. Results of the ATAC (Arimidex, Tamoxifen, Alone or in Combination) trial after completion of 5 years adjuvant treatment for breast cancer. Lancet 2005;365:60-2 View In Article | Cross Reference ("
+      "citation": "Howell A, Cuzick J, Baum M, et al. ATAC Trialists' Group. Results of the ATAC (Arimidex, Tamoxifen, Alone or in Combination) trial after completion of 5 years adjuvant treatment for breast cancer. Lancet 2005;365:60-2"
     },
     {
       "ref_id": "30316",
-      "citation": "Goss PE, Ingle JN, Martino S, et al. A randomized study of letrozole in postmenopausal women after five years of tamoxifen therapy for early-stage breast cancer. N Engl J Med 2003;349:1793-802. View In Article | Cross Reference ("
+      "citation": "Goss PE, Ingle JN, Martino S, et al. A randomized study of letrozole in postmenopausal women after five years of tamoxifen therapy for early-stage breast cancer. N Engl J Med 2003;349:1793-802."
     },
     {
       "ref_id": "31819",
-      "citation": "The Breast International Group (BIG) 1-98 Collaborative Group. A comparison of letrozole and tamoxifen in postmenopausal women with early breast cancer. N Engl J Med 2005;353:2747-57. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16382061",
+      "citation": "The Breast International Group (BIG) 1-98 Collaborative Group. A comparison of letrozole and tamoxifen in postmenopausal women with early breast cancer. N Engl J Med 2005;353:2747-57. https://pubmed.ncbi.nlm.nih.gov/16382061",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16382061"
     },
     {
       "ref_id": "32937",
-      "citation": "Holzer H, Casper R, Tulandi, T. A new era in ovulation induction. Fertil Steril 2006;85:277-84. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16595197",
+      "citation": "Holzer H, Casper R, Tulandi, T. A new era in ovulation induction. Fertil Steril 2006;85:277-84. https://pubmed.ncbi.nlm.nih.gov/16595197",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16595197"
     },
     {
       "ref_id": "32938",
-      "citation": "Jee BC, Ku SY, Suh CS, et al. Use of letrozole versus clomiphene citrate combined with gonadotropins in intrauterine insemination cycles: a pilot study. Fertil Steril 2006;85:1774-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16677640",
+      "citation": "Jee BC, Ku SY, Suh CS, et al. Use of letrozole versus clomiphene citrate combined with gonadotropins in intrauterine insemination cycles: a pilot study. Fertil Steril 2006;85:1774-7. https://pubmed.ncbi.nlm.nih.gov/16677640",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16677640"
     },
     {
       "ref_id": "32939",
-      "citation": "Mitwally MFM, Casper RF. Single-dose administration of an aromatase inhibitor for ovarian stimulation. Fertil Steril 2005;83:229-31. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15652918",
+      "citation": "Mitwally MFM, Casper RF. Single-dose administration of an aromatase inhibitor for ovarian stimulation. Fertil Steril 2005;83:229-31. https://pubmed.ncbi.nlm.nih.gov/15652918",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15652918"
     },
     {
       "ref_id": "32940",
-      "citation": "Al-Fadhli R, Sylvestre C, Buckett W, et al. A randomized trial of superovulation with two different doses of letrozole. Fertil Steril 2006; 85:161-4. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16412748",
+      "citation": "Al-Fadhli R, Sylvestre C, Buckett W, et al. A randomized trial of superovulation with two different doses of letrozole. Fertil Steril 2006; 85:161-4. https://pubmed.ncbi.nlm.nih.gov/16412748",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16412748"
     },
     {
       "ref_id": "32941",
-      "citation": "Bayar U, Tanriverdi HA, Barut A, et al. Letrozole vs clomiphene citrate in patients with ovulatory infertility. Fertil Steril 2006;85:1045-8. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16580393",
+      "citation": "Bayar U, Tanriverdi HA, Barut A, et al. Letrozole vs clomiphene citrate in patients with ovulatory infertility. Fertil Steril 2006;85:1045-8. https://pubmed.ncbi.nlm.nih.gov/16580393",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16580393"
     },
     {
       "ref_id": "32942",
-      "citation": "Bayar U, Basaran M, Kiran S, et al. Use of an aromatase inhibitor in patients with polycystic ovary syndrome: a prospective randomized trial. Fertil Steril 2006;86:1447-51. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17070196",
+      "citation": "Bayar U, Basaran M, Kiran S, et al. Use of an aromatase inhibitor in patients with polycystic ovary syndrome: a prospective randomized trial. Fertil Steril 2006;86:1447-51. https://pubmed.ncbi.nlm.nih.gov/17070196",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17070196"
     },
     {
       "ref_id": "32943",
-      "citation": "Begum MR, Quadir E, Begum A, et al. Role of aromatase inhibitor in ovulation induction in patients with poor response to clomiphene citrate. J Obstet Gynaecol Res 2006;32:502-6. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16984518",
+      "citation": "Begum MR, Quadir E, Begum A, et al. Role of aromatase inhibitor in ovulation induction in patients with poor response to clomiphene citrate. J Obstet Gynaecol Res 2006;32:502-6. https://pubmed.ncbi.nlm.nih.gov/16984518",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16984518"
     },
     {
       "ref_id": "33739",
-      "citation": "Varelas FK, Papanicolaou AN, Vavasti-Christaki N, et al. The effect of anastrazole on symptomatic uterine leiomyomata. Obstet Gynecol 2007;110:643-9. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17766612",
+      "citation": "Varelas FK, Papanicolaou AN, Vavasti-Christaki N, et al. The effect of anastrazole on symptomatic uterine leiomyomata. Obstet Gynecol 2007;110:643-9. https://pubmed.ncbi.nlm.nih.gov/17766612",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17766612"
     },
     {
       "ref_id": "33740",
-      "citation": "Boccardo F, Rubagotti A, Puntoni M, et al. Switching anastrozole versus continued tamoxifen treatment of early breast cancer: preliminary results of the Italian tamoxifen anastrozole trial. J Clin Oncol 2005;23:5138-47. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16009955",
+      "citation": "Boccardo F, Rubagotti A, Puntoni M, et al. Switching anastrozole versus continued tamoxifen treatment of early breast cancer: preliminary results of the Italian tamoxifen anastrozole trial. J Clin Oncol 2005;23:5138-47. https://pubmed.ncbi.nlm.nih.gov/16009955",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16009955"
     },
     {
       "ref_id": "33752",
-      "citation": "Hero M, Norjavaara E, Dunkel L. Inhibition of estrogen biosynthesis with a potent aromatase inhibitor increases predicted adult height in boys with idiopathic short stature: a randomized controlled trial. J Clin Endocrinol Metab 2005;90:6396-402. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16189252",
+      "citation": "Hero M, Norjavaara E, Dunkel L. Inhibition of estrogen biosynthesis with a potent aromatase inhibitor increases predicted adult height in boys with idiopathic short stature: a randomized controlled trial. J Clin Endocrinol Metab 2005;90:6396-402. https://pubmed.ncbi.nlm.nih.gov/16189252",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16189252"
     },
     {
       "ref_id": "33753",
-      "citation": "Hero M, Wickman S, Dunkel L. Treatment with the aromatase inhibitor letrozole during adolescence increases near-final height in boys with constitutional delay of puberty. Clin Endocrinol 2006;64:510-3. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16649968",
+      "citation": "Hero M, Wickman S, Dunkel L. Treatment with the aromatase inhibitor letrozole during adolescence increases near-final height in boys with constitutional delay of puberty. Clin Endocrinol 2006;64:510-3. https://pubmed.ncbi.nlm.nih.gov/16649968",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16649968"
     },
     {
       "ref_id": "34098",
-      "citation": "Boccardo F, Rubagotti A, Battaglia M, et al. Evaluation of tamoxifen and anastrozole in the prevention of gynecomastia and breast pain induced by bicalutamide monotherapy of prostate cancer. J Clin Oncol 2005;23:808-15. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15681525",
+      "citation": "Boccardo F, Rubagotti A, Battaglia M, et al. Evaluation of tamoxifen and anastrozole in the prevention of gynecomastia and breast pain induced by bicalutamide monotherapy of prostate cancer. J Clin Oncol 2005;23:808-15. https://pubmed.ncbi.nlm.nih.gov/15681525",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15681525"
     },
     {
       "ref_id": "40567",
-      "citation": "BIG 1-98 Collaborative Group, Mouridsen H, Giobbie-Hurder A, Goldhirsch A, et al. Letrozole therapy alone or in sequence with tamoxifen in women with breast cancer. N Engl J Med. 2009;361:766-776 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19692688",
+      "citation": "BIG 1-98 Collaborative Group, Mouridsen H, Giobbie-Hurder A, Goldhirsch A, et al. Letrozole therapy alone or in sequence with tamoxifen in women with breast cancer. N Engl J Med. 2009;361:766-776 https://pubmed.ncbi.nlm.nih.gov/19692688",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19692688"
     },
     {
       "ref_id": "40578",
-      "citation": "ATAC Trialists' Group, Forbes JF, Cuzick J, Buzdar A, et al. Effect of anastrozole and tamoxifen as adjuvant treatment for early-stage breast cancer: 100-month analysis of the ATAC trial. Lancet Oncol. 2008;9:45-53 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18083636",
+      "citation": "ATAC Trialists' Group, Forbes JF, Cuzick J, Buzdar A, et al. Effect of anastrozole and tamoxifen as adjuvant treatment for early-stage breast cancer: 100-month analysis of the ATAC trial. Lancet Oncol. 2008;9:45-53 https://pubmed.ncbi.nlm.nih.gov/18083636",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18083636"
     },
     {
       "ref_id": "44651",
-      "citation": "Boccardo F, Rubagotti A, Guglielmini P, et al. Switching to anastrozole versus continued tamoxifen treatment of early breast cancer. Updated results of the Italian tamoxifen anastrozole (ITA) trial. Ann Oncol 2006;17(suppl 7):vii10-vii14. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16760270",
+      "citation": "Boccardo F, Rubagotti A, Guglielmini P, et al. Switching to anastrozole versus continued tamoxifen treatment of early breast cancer. Updated results of the Italian tamoxifen anastrozole (ITA) trial. Ann Oncol 2006;17(suppl 7):vii10-vii14. https://pubmed.ncbi.nlm.nih.gov/16760270",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16760270"
     },
     {
       "ref_id": "44652",
-      "citation": "Kaufmann M, Jonat W, Hilfrich J, et al. Improved overall survival in postmenopausal women with early breast cancer after anastrozole initiated after treatment with tamoxifen compared with continued tamoxifen: the ARNO 95 study. J Clin Oncol 2007;25:2664-2670. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17563395",
+      "citation": "Kaufmann M, Jonat W, Hilfrich J, et al. Improved overall survival in postmenopausal women with early breast cancer after anastrozole initiated after treatment with tamoxifen compared with continued tamoxifen: the ARNO 95 study. J Clin Oncol 2007;25:2664-2670. https://pubmed.ncbi.nlm.nih.gov/17563395",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17563395"
     },
     {
       "ref_id": "44653",
-      "citation": "Jakesz R, Jonat W, Gnant M, et al. Switching of postmenopausal women with endocrine-responsive early breast cancer to anastrozole after 2 years adjuvant tamoxifen: combined results of ABCSG 8 trial and ARNO 95 trial. Lancet 2005;366:455-462 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16084253",
+      "citation": "Jakesz R, Jonat W, Gnant M, et al. Switching of postmenopausal women with endocrine-responsive early breast cancer to anastrozole after 2 years adjuvant tamoxifen: combined results of ABCSG 8 trial and ARNO 95 trial. Lancet 2005;366:455-462 https://pubmed.ncbi.nlm.nih.gov/16084253",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16084253"
     },
     {
       "ref_id": "45338",
-      "citation": "Kaufmann M, Jonat W, Hilfrich J, et al. Improved overall survival in postmenopausal women with early breast cancer after anastrozole initiated after treatment with tamoxifen compared with continued tamoxifen: the ARNO 95 study. J Clin Oncol 2007;25:2664-2670 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17563395",
+      "citation": "Kaufmann M, Jonat W, Hilfrich J, et al. Improved overall survival in postmenopausal women with early breast cancer after anastrozole initiated after treatment with tamoxifen compared with continued tamoxifen: the ARNO 95 study. J Clin Oncol 2007;25:2664-2670 https://pubmed.ncbi.nlm.nih.gov/17563395",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17563395"
     },
     {
       "ref_id": "54612",
-      "citation": "Arimidex (anastrozole) package insert. Wilmington DE: AstraZeneca Pharmaceuticals LP; 2013 May. View In Article | Cross Reference ("
+      "citation": "Arimidex (anastrozole) package insert. Wilmington DE: AstraZeneca Pharmaceuticals LP; 2013 May."
     },
     {
       "ref_id": "55947",
-      "citation": "Clemett D and HM Lamb. Exemestane: a review of its use in postmenopausal women with advanced breast cancer. Drugs. 2000:59(6);1279-1296. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/10882163",
+      "citation": "Clemett D and HM Lamb. Exemestane: a review of its use in postmenopausal women with advanced breast cancer. Drugs. 2000:59(6);1279-1296. https://pubmed.ncbi.nlm.nih.gov/10882163",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/10882163"
     },
     {
       "ref_id": "55949",
-      "citation": "Dixon MJ, Renshaw L, Young O, et al. Letrozole suppresses plasma estradiol and estrone sulphate more completely than anastrozole in postmenopausal women with breast cancer. J Clin Oncol. 2008:26(10);1671-1676. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18375896",
+      "citation": "Dixon MJ, Renshaw L, Young O, et al. Letrozole suppresses plasma estradiol and estrone sulphate more completely than anastrozole in postmenopausal women with breast cancer. J Clin Oncol. 2008:26(10);1671-1676. https://pubmed.ncbi.nlm.nih.gov/18375896",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18375896"
     },
     {
       "ref_id": "55950",
-      "citation": "Geisler J, King N, Dowsett M, et al. Influence of anastrozole (Arimidex), a selective, non-steroidal aromatase inhibitor, on in vivo aromatisation and plasma oestrogen levels in postmenopausal women with breast cancer. British Journal of Cancer. 1996:74; 1286-1291. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/8883419",
+      "citation": "Geisler J, King N, Dowsett M, et al. Influence of anastrozole (Arimidex), a selective, non-steroidal aromatase inhibitor, on in vivo aromatisation and plasma oestrogen levels in postmenopausal women with breast cancer. British Journal of Cancer. 1996:74; 1286-1291. https://pubmed.ncbi.nlm.nih.gov/8883419",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/8883419"
     },
     {
       "ref_id": "55951",
-      "citation": "Geisler J, Haynes B, Anker G, et al. Influence of letrozole and anastrozole on total body aromatization and plasma estrogen levels in postmenopausal breast cancer patients evaluated in a randomized, cross- over study. J Clin Oncol. 2002:20(3);751-757. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11821457",
+      "citation": "Geisler J, Haynes B, Anker G, et al. Influence of letrozole and anastrozole on total body aromatization and plasma estrogen levels in postmenopausal breast cancer patients evaluated in a randomized, cross- over study. J Clin Oncol. 2002:20(3);751-757. https://pubmed.ncbi.nlm.nih.gov/11821457",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11821457"
     },
     {
       "ref_id": "55952",
-      "citation": "Dowsett M, Jones A, Johnston SR, et al. In vivo measurement of aromatase inhibition by letrozole (CGS 20267) in postmenopausal patients with breast cancer. Clin Cancer Res. 1995:1;1511-1515. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9815951",
+      "citation": "Dowsett M, Jones A, Johnston SR, et al. In vivo measurement of aromatase inhibition by letrozole (CGS 20267) in postmenopausal patients with breast cancer. Clin Cancer Res. 1995:1;1511-1515. https://pubmed.ncbi.nlm.nih.gov/9815951",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9815951"
     },
     {
       "ref_id": "55953",
-      "citation": "Geisler J, King N, Anker G, et al. In vivo inhibition of aromatization by exemestane, a novel irreversible aromatase inhibitor, in postmenopausal breast cancer patients. Clin Cancer Res. 1998:4;2089-2093. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/9748124",
+      "citation": "Geisler J, King N, Anker G, et al. In vivo inhibition of aromatization by exemestane, a novel irreversible aromatase inhibitor, in postmenopausal breast cancer patients. Clin Cancer Res. 1998:4;2089-2093. https://pubmed.ncbi.nlm.nih.gov/9748124",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/9748124"
     },
     {
       "ref_id": "55954",
-      "citation": "Geisler J, Helle H, Ekse D, et al. Letrozole is superior to anastrozole in suppressing breast cancer tissue and plasma estrogen levels. Clin Cancer Res. 2008:14(19);6330-6335. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18829517",
+      "citation": "Geisler J, Helle H, Ekse D, et al. Letrozole is superior to anastrozole in suppressing breast cancer tissue and plasma estrogen levels. Clin Cancer Res. 2008:14(19);6330-6335. https://pubmed.ncbi.nlm.nih.gov/18829517",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18829517"
     },
     {
       "ref_id": "55955",
-      "citation": "Zilembo N, Noberasco C, Bajetta E. Endocrinological and clinical evaluation of exemestane, a new steroidal aromatase inhibitor. Br J Cancer. 1995:72;1007-1012. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/7547212",
+      "citation": "Zilembo N, Noberasco C, Bajetta E. Endocrinological and clinical evaluation of exemestane, a new steroidal aromatase inhibitor. Br J Cancer. 1995:72;1007-1012. https://pubmed.ncbi.nlm.nih.gov/7547212",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/7547212"
     },
     {
       "ref_id": "55957",
-      "citation": "Regan MM, Neven P, Giobbie-Hurder A, et al. Assessment of letrozole and tamoxifen alone and in sequence for postmenopausal women with steroid hormone receptor-positive breast cancer: the BIG 1- 98 randomised clinical trial at 8.1 years median follow-up. Lancet Oncology. 2011:12;1101-1108. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22018631",
+      "citation": "Regan MM, Neven P, Giobbie-Hurder A, et al. Assessment of letrozole and tamoxifen alone and in sequence for postmenopausal women with steroid hormone receptor-positive breast cancer: the BIG 1- 98 randomised clinical trial at 8.1 years median follow-up. Lancet Oncology. 2011:12;1101-1108. https://pubmed.ncbi.nlm.nih.gov/22018631",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22018631"
     },
     {
       "ref_id": "55958",
-      "citation": "Bliss JM, Kilburn LS, Coleman RE, et al. Disease-related outcomes with long-term follow-up: an updated analysis of the intergroup exemestane study. J Clin Oncol. 2012:30(7);7009-7017. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22042946",
+      "citation": "Bliss JM, Kilburn LS, Coleman RE, et al. Disease-related outcomes with long-term follow-up: an updated analysis of the intergroup exemestane study. J Clin Oncol. 2012:30(7);7009-7017. https://pubmed.ncbi.nlm.nih.gov/22042946",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22042946"
     },
     {
@@ -548,7 +548,7 @@
     },
     {
       "ref_id": "882",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18332043",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/18332043",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18332043"
     },
     {
@@ -558,87 +558,87 @@
     },
     {
       "ref_id": "721",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22042967",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/22042967",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22042967"
     },
     {
       "ref_id": "55961",
-      "citation": "Mamounas EP, Jeong JH, Wickerham DL, et al. Benefit from exemestane as extended adjuvant therapy after 5 years of adjuvant tamoxifen: intention-to-treat analysis of the national surgical adjuvant breast and bowel project B-33 trial. J Clin Oncol. 2008:26(12);1965-1971. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18332472",
+      "citation": "Mamounas EP, Jeong JH, Wickerham DL, et al. Benefit from exemestane as extended adjuvant therapy after 5 years of adjuvant tamoxifen: intention-to-treat analysis of the national surgical adjuvant breast and bowel project B-33 trial. J Clin Oncol. 2008:26(12);1965-1971. https://pubmed.ncbi.nlm.nih.gov/18332472",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18332472"
     },
     {
       "ref_id": "55962",
-      "citation": "Jakesz R, Greil R, Gnant M, et al. Extended adjuvant therapy with anastrozole among postmenopausal breast cancer patients: results from the randomized Austrian Breast and Colorectal Cancer Study Group trial 6a. J Natl Cancer Inst. 2007:99;1845–1853. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18073378",
+      "citation": "Jakesz R, Greil R, Gnant M, et al. Extended adjuvant therapy with anastrozole among postmenopausal breast cancer patients: results from the randomized Austrian Breast and Colorectal Cancer Study Group trial 6a. J Natl Cancer Inst. 2007:99;1845–1853. https://pubmed.ncbi.nlm.nih.gov/18073378",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18073378"
     },
     {
       "ref_id": "55965",
-      "citation": "Eiermann W, Paepke S, Appfelstaedt J, et al. Preoperative treatment of postmenopausal breast cancer patients with letrozole: A randomized double-blind multicenter study. Annals of Oncology. 2001:12;1527-1532. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11822750",
+      "citation": "Eiermann W, Paepke S, Appfelstaedt J, et al. Preoperative treatment of postmenopausal breast cancer patients with letrozole: A randomized double-blind multicenter study. Annals of Oncology. 2001:12;1527-1532. https://pubmed.ncbi.nlm.nih.gov/11822750",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11822750"
     },
     {
       "ref_id": "55966",
-      "citation": "Smith IE, Dowsett M, Ebbs SR, et al. Neoadjuvant treatment of Postmenopausal breast cancer with anastrozole, tamoxifen, or both in combination: the immediate preoperative anastrozole, tamoxifen, or combined with tamoxifen (IMPACT) multicenter double-blind randomized trial. J Clin Oncol. 2005:23(22);5108-5116. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15998903",
+      "citation": "Smith IE, Dowsett M, Ebbs SR, et al. Neoadjuvant treatment of Postmenopausal breast cancer with anastrozole, tamoxifen, or both in combination: the immediate preoperative anastrozole, tamoxifen, or combined with tamoxifen (IMPACT) multicenter double-blind randomized trial. J Clin Oncol. 2005:23(22);5108-5116. https://pubmed.ncbi.nlm.nih.gov/15998903",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15998903"
     },
     {
       "ref_id": "55967",
-      "citation": "Cataliotti L, Buzdar AU, Noguchi S, et al. Comparison of anastrozole versus tamoxifen as preoperative therapy in postmenopausal women with hormone receptor-positive breast cancer: The Pre-Operative “Arimidex” Compared to Tamoxifen (PROACT) trial. Cancer. 2006:106;2095–2103. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16598749",
+      "citation": "Cataliotti L, Buzdar AU, Noguchi S, et al. Comparison of anastrozole versus tamoxifen as preoperative therapy in postmenopausal women with hormone receptor-positive breast cancer: The Pre-Operative “Arimidex” Compared to Tamoxifen (PROACT) trial. Cancer. 2006:106;2095–2103. https://pubmed.ncbi.nlm.nih.gov/16598749",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16598749"
     },
     {
       "ref_id": "55968",
-      "citation": "Ellis MJ, Suman VJ, Hoog J, et al. Randomized phase II neoadjuvant comparison between letrozole, anastrozole, and exemestane for postmenopausal women with estrogen receptor–rich stage 2 to 3 breast cancer: clinical and biomarker outcomes and predictive value of the baseline PAM50-based intrinsic subtype—ACOSOG Z103. J Clin Oncol. 2011:29:2342-2349. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21555689",
+      "citation": "Ellis MJ, Suman VJ, Hoog J, et al. Randomized phase II neoadjuvant comparison between letrozole, anastrozole, and exemestane for postmenopausal women with estrogen receptor–rich stage 2 to 3 breast cancer: clinical and biomarker outcomes and predictive value of the baseline PAM50-based intrinsic subtype—ACOSOG Z103. J Clin Oncol. 2011:29:2342-2349. https://pubmed.ncbi.nlm.nih.gov/21555689",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21555689"
     },
     {
       "ref_id": "56004",
-      "citation": "Boccardo F, Guglielmini P, Bordonaro R, et al. Switching to anastrozole versus continued tamoxifen treatment of early breast cancer: Long term results of the Italian Tamoxifen Anastrozole trial. European Journal of Cancer. 2013:49;1546– 1554. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23415888",
+      "citation": "Boccardo F, Guglielmini P, Bordonaro R, et al. Switching to anastrozole versus continued tamoxifen treatment of early breast cancer: Long term results of the Italian Tamoxifen Anastrozole trial. European Journal of Cancer. 2013:49;1546– 1554. https://pubmed.ncbi.nlm.nih.gov/23415888",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23415888"
     },
     {
       "ref_id": "56083",
-      "citation": "van de Velde CJH, Rea D, Seynaeve C, et al. Adjuvant tamoxifen and exemestane in early breast cancer (TEAM): a randomised phase 3 trial. Lancet. 2011:377;321-331. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21247627",
+      "citation": "van de Velde CJH, Rea D, Seynaeve C, et al. Adjuvant tamoxifen and exemestane in early breast cancer (TEAM): a randomised phase 3 trial. Lancet. 2011:377;321-331. https://pubmed.ncbi.nlm.nih.gov/21247627",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21247627"
     },
     {
       "ref_id": "56086",
-      "citation": "Paridaens RJ, Dirix LY, Beex LV, et al. Phase III study comparing exemestane with tamoxifen as first-line hormonal treatment of metastatic breast cancer in postmenopausal women: the european organisation for research and treatment of cancer breast cancer cooperative group. J Clin Oncol. 2008:26:4883-4890. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18794551",
+      "citation": "Paridaens RJ, Dirix LY, Beex LV, et al. Phase III study comparing exemestane with tamoxifen as first-line hormonal treatment of metastatic breast cancer in postmenopausal women: the european organisation for research and treatment of cancer breast cancer cooperative group. J Clin Oncol. 2008:26:4883-4890. https://pubmed.ncbi.nlm.nih.gov/18794551",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18794551"
     },
     {
       "ref_id": "56209",
-      "citation": "Eiermann W, Paepke S, Appfelstaedt J, et al. Preoperative treatment of postmenopausal breast cancer patients with letrozole: A randomized double-blind multicenter study. Annals of Oncology. 2001:12;1527-1532. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11822750",
+      "citation": "Eiermann W, Paepke S, Appfelstaedt J, et al. Preoperative treatment of postmenopausal breast cancer patients with letrozole: A randomized double-blind multicenter study. Annals of Oncology. 2001:12;1527-1532. https://pubmed.ncbi.nlm.nih.gov/11822750",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11822750"
     },
     {
       "ref_id": "56228",
-      "citation": "Ellis MJ, Coop A, Singh B, et al. Letrozole is more effective neoadjuvant endocrine therapy than tamoxifen for ErbB-1– and/or ErbB-2–positive, estrogen receptor–positive primary breast cancer: evidence from a phase III randomized trial. J Clin Oncol. 2001;19:3808-3816. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11559718",
+      "citation": "Ellis MJ, Coop A, Singh B, et al. Letrozole is more effective neoadjuvant endocrine therapy than tamoxifen for ErbB-1– and/or ErbB-2–positive, estrogen receptor–positive primary breast cancer: evidence from a phase III randomized trial. J Clin Oncol. 2001;19:3808-3816. https://pubmed.ncbi.nlm.nih.gov/11559718",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11559718"
     },
     {
       "ref_id": "56250",
-      "citation": "Goss PE, Ingle JN, Pritchard, KI, et al. Exemestane versus anastrozole in postmenopausal women with early breast cancer: NCIC CTG MA.27 - a randomized controlled phase III trial. J Clin Oncol. 2013;31(11):1398-1404. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/23358971",
+      "citation": "Goss PE, Ingle JN, Pritchard, KI, et al. Exemestane versus anastrozole in postmenopausal women with early breast cancer: NCIC CTG MA.27 - a randomized controlled phase III trial. J Clin Oncol. 2013;31(11):1398-1404. https://pubmed.ncbi.nlm.nih.gov/23358971",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/23358971"
     },
     {
       "ref_id": "56255",
-      "citation": "Campos SM, Guastalla JP, Subar M, et al. A comparative study of exemestane versus anastrozole in patients with postmenopausal breast cancer with visceral metastases. Clinical Breast Cancer. 2009;9(1):39-44. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19299239",
+      "citation": "Campos SM, Guastalla JP, Subar M, et al. A comparative study of exemestane versus anastrozole in patients with postmenopausal breast cancer with visceral metastases. Clinical Breast Cancer. 2009;9(1):39-44. https://pubmed.ncbi.nlm.nih.gov/19299239",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19299239"
     },
     {
       "ref_id": "56258",
-      "citation": "Llombart-Cussac L, Ruiz A, Anton A, et al. Exemestane versus anastrozole as front-line endocrine therapy in postmenopausal patients with hormone receptor-positive, advanced breast cancer. Cancer. 2012;118(1):241-247. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21717449",
+      "citation": "Llombart-Cussac L, Ruiz A, Anton A, et al. Exemestane versus anastrozole as front-line endocrine therapy in postmenopausal patients with hormone receptor-positive, advanced breast cancer. Cancer. 2012;118(1):241-247. https://pubmed.ncbi.nlm.nih.gov/21717449",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21717449"
     },
     {
       "ref_id": "56259",
-      "citation": "Rose C, Vtoraya O, Pluzanska A, et al. An open randomised trial of second-line endocrine therapy in advanced breast cancer: comparison of the aromatase inhibitors letrozole and anastrozole. European Journal of Cancer. 2003;39:2318-2327. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/14556923",
+      "citation": "Rose C, Vtoraya O, Pluzanska A, et al. An open randomised trial of second-line endocrine therapy in advanced breast cancer: comparison of the aromatase inhibitors letrozole and anastrozole. European Journal of Cancer. 2003;39:2318-2327. https://pubmed.ncbi.nlm.nih.gov/14556923",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/14556923"
     },
     {
       "ref_id": "56295",
-      "citation": "Coates AS, Keshaviah A, Thurlimann B, et al. Five years of letrozole compared with tamoxifen as initial adjuvant therapy for postmenopausal women with endocrine-responsive early breast cancer: update of study BIG 1-98. J Clin Oncol. 2007;25:486–492. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17200148",
+      "citation": "Coates AS, Keshaviah A, Thurlimann B, et al. Five years of letrozole compared with tamoxifen as initial adjuvant therapy for postmenopausal women with endocrine-responsive early breast cancer: update of study BIG 1-98. J Clin Oncol. 2007;25:486–492. https://pubmed.ncbi.nlm.nih.gov/17200148",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17200148"
     },
     {
@@ -648,60 +648,60 @@
     },
     {
       "ref_id": "127",
-      "citation": "View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17267326",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/17267326",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17267326"
     },
     {
       "ref_id": "56297",
-      "citation": "Goss PE, Hadji P, Subar M, et al. Effects of steroidal and nonsteroidal aromatase inhibitors on markers of bone turnover in healthy postmenopausal women. Breast Cancer Research. 2007;9:R52. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17692126",
+      "citation": "Goss PE, Hadji P, Subar M, et al. Effects of steroidal and nonsteroidal aromatase inhibitors on markers of bone turnover in healthy postmenopausal women. Breast Cancer Research. 2007;9:R52. https://pubmed.ncbi.nlm.nih.gov/17692126",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17692126"
     },
     {
       "ref_id": "56298",
-      "citation": "McCloskey EV, Hannona RA, Laknerb G, et al. Effects of third generation aromatase inhibitors on bone health and other safety parameters: Results of an open, randomised, multi-centre study of letrozole, exemestane and anastrozole in healthy postmenopausal women. European Journal of Cancer. 2007;43:2523-2531. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18029171",
+      "citation": "McCloskey EV, Hannona RA, Laknerb G, et al. Effects of third generation aromatase inhibitors on bone health and other safety parameters: Results of an open, randomised, multi-centre study of letrozole, exemestane and anastrozole in healthy postmenopausal women. European Journal of Cancer. 2007;43:2523-2531. https://pubmed.ncbi.nlm.nih.gov/18029171",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18029171"
     },
     {
       "ref_id": "56299",
-      "citation": "Hershman DL, Cheung AM, Chapman JW, et al. Effects of adjuvant exemestane versus anastrozole on bone mineral density: two-year results of the NCIC CTG MA.27 bone companion study. Journal of Clinical Oncology. 2011;29(15_suppl):abstract518. View In Article | Cross Reference ("
+      "citation": "Hershman DL, Cheung AM, Chapman JW, et al. Effects of adjuvant exemestane versus anastrozole on bone mineral density: two-year results of the NCIC CTG MA.27 bone companion study. Journal of Clinical Oncology. 2011;29(15_suppl):abstract518."
     },
     {
       "ref_id": "56309",
-      "citation": "Markopoulos C, Polychronis A, Dafni U, et al. Lipid changes in breast cancer patients on exemestane treatment: final results of the TEAM Greek substudy. Annals of Oncology. 2009;20:49–55. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18678766",
+      "citation": "Markopoulos C, Polychronis A, Dafni U, et al. Lipid changes in breast cancer patients on exemestane treatment: final results of the TEAM Greek substudy. Annals of Oncology. 2009;20:49–55. https://pubmed.ncbi.nlm.nih.gov/18678766",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18678766"
     },
     {
       "ref_id": "56310",
-      "citation": "Lonning PE, Geisler J, Krag LE, et al. Effects of exemestane administered for 2 years versus placebo on bone mineral density, bone biomarkers, and plasma lipids in patients With surgically resected early breast cancer. J Clin Oncol. 2005;23:5126-5137. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/15983390",
+      "citation": "Lonning PE, Geisler J, Krag LE, et al. Effects of exemestane administered for 2 years versus placebo on bone mineral density, bone biomarkers, and plasma lipids in patients With surgically resected early breast cancer. J Clin Oncol. 2005;23:5126-5137. https://pubmed.ncbi.nlm.nih.gov/15983390",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/15983390"
     },
     {
       "ref_id": "56312",
-      "citation": "Bell LN, Nguyen ATP, Li L, et al. Comparison of changes in the lipid profile of postmenopausal women with early stage breast cancer treated with exemestane or letrozole. Journal of Clinical Pharmacology. 2012;52:1852-1860. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22174434",
+      "citation": "Bell LN, Nguyen ATP, Li L, et al. Comparison of changes in the lipid profile of postmenopausal women with early stage breast cancer treated with exemestane or letrozole. Journal of Clinical Pharmacology. 2012;52:1852-1860. https://pubmed.ncbi.nlm.nih.gov/22174434",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22174434"
     },
     {
       "ref_id": "56313",
-      "citation": "Hozumi Y, Suemasu K, Takei H, et al. The effect of exemestane, anastrozole, and tamoxifen on lipid profiles in Japanese postmenopausal early breast cancer patients: final results of National Surgical Adjuvant Study BC 04, the TEAM Japan sub-study. Annals of Oncology. 2011;22:1777–1782. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/21285133",
+      "citation": "Hozumi Y, Suemasu K, Takei H, et al. The effect of exemestane, anastrozole, and tamoxifen on lipid profiles in Japanese postmenopausal early breast cancer patients: final results of National Surgical Adjuvant Study BC 04, the TEAM Japan sub-study. Annals of Oncology. 2011;22:1777–1782. https://pubmed.ncbi.nlm.nih.gov/21285133",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/21285133"
     },
     {
       "ref_id": "56315",
-      "citation": "Van Poznak C, Makris A, Clack G, et al. Lipid profiles within the SABRE trial of anastrozole with and without risedronate. Breast Cancer Res Treat. 2012;134:1141–1147. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22763465",
+      "citation": "Van Poznak C, Makris A, Clack G, et al. Lipid profiles within the SABRE trial of anastrozole with and without risedronate. Breast Cancer Res Treat. 2012;134:1141–1147. https://pubmed.ncbi.nlm.nih.gov/22763465",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22763465"
     },
     {
       "ref_id": "56316",
-      "citation": "Elisafa MS, Bairaktarib ET, Nicolaidesc C, et al. Effect of letrozole on the lipid profile in postmenopausal women with breast cancer. European Journal of Cancer. 2001;37:1510–1513. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/11506958",
+      "citation": "Elisafa MS, Bairaktarib ET, Nicolaidesc C, et al. Effect of letrozole on the lipid profile in postmenopausal women with breast cancer. European Journal of Cancer. 2001;37:1510–1513. https://pubmed.ncbi.nlm.nih.gov/11506958",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/11506958"
     },
     {
       "ref_id": "56317",
-      "citation": "Dubsky PC, Jakesz R, Mlineritsch B, et al. Tamoxifen and anastrozole as a sequencing strategy: a randomized controlled trial in postmenopausal patients with endocrine-responsive early breast cancer from the austrian breast and colorectal cancer study group. J Clin Oncol. 2012;30:722-728. View In Article | Cross Reference ("
+      "citation": "Dubsky PC, Jakesz R, Mlineritsch B, et al. Tamoxifen and anastrozole as a sequencing strategy: a randomized controlled trial in postmenopausal patients with endocrine-responsive early breast cancer from the austrian breast and colorectal cancer study group. J Clin Oncol. 2012;30:722-728."
     },
     {
       "ref_id": "56333",
-      "citation": "Baum M, Buzdar AU, Cuzick J, et al. Anastrozole alone or in combination with tamoxifen versus tamoxifen alone for adjuvant treatment of postmenopausal women with early breast cancer: first results of the ATAC randomised trial. Lancet. 2002;359:2131–2139. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/12090977",
+      "citation": "Baum M, Buzdar AU, Cuzick J, et al. Anastrozole alone or in combination with tamoxifen versus tamoxifen alone for adjuvant treatment of postmenopausal women with early breast cancer: first results of the ATAC randomised trial. Lancet. 2002;359:2131–2139. https://pubmed.ncbi.nlm.nih.gov/12090977",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/12090977"
     }
   ],

@@ -13,7 +13,7 @@
   ],
   "summary": "Overactive bladder (OAB) is a condition characterized by sudden, frequent, and intense urges to urinate and nocturia; may also include leakage of urine and/or incontinence. Symptoms are attributed to overactivity and involuntary contractions of the detrusor muscles of the bladder, leading to a sense of urgency and increased urinary frequency with or without incontinence. First-line treatment for OAB and urge incontinence is behavioral modification, which includes bladder training, bladder control strategies, pelvic floor muscle training, and fluid management; as part of second-line treatments, the selective antimuscarinic medications may be used in combination with behavioral modification or as monotherapy. Antimuscarinics used to treat OAB and urge incontinence target the M3 receptor in t",
   "pharmacology": {
-    "excerpt": "Darifenacin Fesoterodine Oxybutynin Solifenacin Tolterodine Trospium Receptor Specificity* M ,M ,M ,M ,M M ,M ,M ,M ,M Non- specific (highest affinity for M1, M3) M ,M ,M ,M ,M Non- specific Non- specific (highest affinity for M2 and M3) Lipophilicity Lipophilic Lipophilic Very Lipophilic Lipophilic Lipophilic Hydrophilic Crosses BBB No No Yes No No No Active Metabolites No Yes Yes Yes Yes No"
+    "excerpt": "Darifenacin Fesoterodine Oxybutynin Solifenacin Tolterodine Trospium Receptor Specificity* M,M,M,M,M M,M,M,M,M Non- specific (highest affinity for M1, M3) M,M,M,M,M Non- specific Non- specific (highest affinity for M2 and M3) Lipophilicity Lipophilic Lipophilic Very Lipophilic Lipophilic Lipophilic Hydrophilic Crosses BBB No No Yes No No No Active Metabolites No Yes Yes Yes Yes No"
   },
   "therapeutic_use": {
     "legends": [
@@ -413,65 +413,65 @@
     },
     {
       "ref_id": "23184",
-      "citation": "Novara G, Galfano A, Secco S, et al. A systematic review and meta-analysis of randomized controlled trials with antimuscarinic drugs for overactive bladder. Eur Urol. 2008;54:740-64 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/18632201",
+      "citation": "Novara G, Galfano A, Secco S, et al. A systematic review and meta-analysis of randomized controlled trials with antimuscarinic drugs for overactive bladder. Eur Urol. 2008;54:740-64 https://pubmed.ncbi.nlm.nih.gov/18632201",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/18632201"
     },
     {
       "ref_id": "29236",
-      "citation": "Sanctura (trospium tablets) package insert. Lansing, MI: Biomes; 2017 Oct. View In Article | Cross Reference ("
+      "citation": "Sanctura (trospium tablets) package insert. Lansing, MI: Biomes; 2017 Oct."
     },
     {
       "ref_id": "29796",
-      "citation": "Ditropan XL (oxybutynin chloride) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2021 Mar. View In Article | Cross Reference ("
+      "citation": "Ditropan XL (oxybutynin chloride) package insert. Titusville, NJ: Janssen Pharmaceuticals, Inc.; 2021 Mar."
     },
     {
       "ref_id": "30711",
-      "citation": "Enablex (darifenacin extended-release tablets) package insert. Madison, NJ: Allergan USA, Inc.; 2021 Jul. View In Article | Cross Reference ("
+      "citation": "Enablex (darifenacin extended-release tablets) package insert. Madison, NJ: Allergan USA, Inc.; 2021 Jul."
     },
     {
       "ref_id": "31112",
-      "citation": "Detrol (tolterodine tartrate) package insert. New York, NY: Pharmacia and Upjohn Co., division of Pfizer; 2016 Nov. View In Article | Cross Reference ("
+      "citation": "Detrol (tolterodine tartrate) package insert. New York, NY: Pharmacia and Upjohn Co., division of Pfizer; 2016 Nov."
     },
     {
       "ref_id": "33443",
-      "citation": "Sanctura XR (trospium extended-release capsules) package insert. Irvine, CA: Allergan, Inc.; 2012 July. View In Article | Cross Reference ("
+      "citation": "Sanctura XR (trospium extended-release capsules) package insert. Irvine, CA: Allergan, Inc.; 2012 July."
     },
     {
       "ref_id": "34539",
-      "citation": "Toviaz (fesoterodine fumarate) ER tablets package insert. New York, NY: Pfizer, Inc.; 2024 Feb. View In Article | Cross Reference ("
+      "citation": "Toviaz (fesoterodine fumarate) ER tablets package insert. New York, NY: Pfizer, Inc.; 2024 Feb."
     },
     {
       "ref_id": "43295",
-      "citation": "Detrol LA (tolterodine extended-release capsules) package insert. New York, NY: Pharmacia and Upjohn Co., division of Pfizer; 2018 July. View In Article | Cross Reference ("
+      "citation": "Detrol LA (tolterodine extended-release capsules) package insert. New York, NY: Pharmacia and Upjohn Co., division of Pfizer; 2018 July."
     },
     {
       "ref_id": "43330",
-      "citation": "Gelnique (oxybutynin chloride) 10% gel package insert. Corona, CA: Watson Pharmaceuticals, Inc.,; Oct 2017 View In Article | Cross Reference ("
+      "citation": "Gelnique (oxybutynin chloride) 10% gel package insert. Corona, CA: Watson Pharmaceuticals, Inc.,; Oct 2017"
     },
     {
       "ref_id": "44899",
-      "citation": "Madhuvrata P, Cody JD, Ellis G, et al. Which anticholinergic drug for overactive bladder symptoms in adults. Cochrane Database Syst Rev. 2012;1:CD005429. View In Article | Cross Reference ("
+      "citation": "Madhuvrata P, Cody JD, Ellis G, et al. Which anticholinergic drug for overactive bladder symptoms in adults. Cochrane Database Syst Rev. 2012;1:CD005429."
     },
     {
       "ref_id": "44991",
-      "citation": "Oxybutynin chloride immediate-release tablet package insert. Novitium Pharma LLC; 2020 Feb. View In Article | Cross Reference ("
+      "citation": "Oxybutynin chloride immediate-release tablet package insert. Novitium Pharma LLC; 2020 Feb."
     },
     {
       "ref_id": "54021",
-      "citation": "Vesicare (solifenacin) package insert. Norman, OK: Astellas Pharma Technologies, Inc.; 2020 May. View In Article | Cross Reference ("
+      "citation": "Vesicare (solifenacin) package insert. Norman, OK: Astellas Pharma Technologies, Inc.; 2020 May."
     },
     {
       "ref_id": "60623",
-      "citation": "Oxytrol for Women (oxybutynin) Transdermal System consumer product label. Madison, NJ; Allergan, USA, Inc: 2016 March. View In Article | Cross Reference ("
+      "citation": "Oxytrol for Women (oxybutynin) Transdermal System consumer product label. Madison, NJ; Allergan, USA, Inc: 2016 March."
     },
     {
       "ref_id": "64134",
-      "citation": "Cetinel B, Onal B. Rationale for using anticholinergic agents in overactive bladder with regard to central nervous sytem and cardiovascular system side effects. Korean J Urol 2013;54:806-815. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24363860",
+      "citation": "Cetinel B, Onal B. Rationale for using anticholinergic agents in overactive bladder with regard to central nervous sytem and cardiovascular system side effects. Korean J Urol 2013;54:806-815. https://pubmed.ncbi.nlm.nih.gov/24363860",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24363860"
     },
     {
       "ref_id": "64135",
-      "citation": "Hesch K. Agents for treatment of overactive bladder: a therapeutic class review. Proc (Bayl Univ Med Cent). 2007;20(3):307–314. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/17637888",
+      "citation": "Hesch K. Agents for treatment of overactive bladder: a therapeutic class review. Proc (Bayl Univ Med Cent). 2007;20(3):307–314. https://pubmed.ncbi.nlm.nih.gov/17637888",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/17637888"
     },
     {
@@ -481,7 +481,7 @@
     },
     {
       "ref_id": "9",
-      "citation": "Published 2009 Dec 17. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24198608",
+      "citation": "Published 2009 Dec 17. https://pubmed.ncbi.nlm.nih.gov/24198608",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24198608"
     },
     {
@@ -491,84 +491,84 @@
     },
     {
       "ref_id": "1440",
-      "citation": "Epub 2010 Sep 21. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20860717",
+      "citation": "Epub 2010 Sep 21. https://pubmed.ncbi.nlm.nih.gov/20860717",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20860717"
     },
     {
       "ref_id": "64152",
-      "citation": "Staskin DR, Rosenberg MT, Sand PK, et al. Trospium chloride once-daily extended release is effective and well tolerated for the treatment of overactive bladder syndrome: an integrated analysis of two randomised, phase III trials. Int J Clin Pract. 2009;63:1715-1723. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/19930332",
+      "citation": "Staskin DR, Rosenberg MT, Sand PK, et al. Trospium chloride once-daily extended release is effective and well tolerated for the treatment of overactive bladder syndrome: an integrated analysis of two randomised, phase III trials. Int J Clin Pract. 2009;63:1715-1723. https://pubmed.ncbi.nlm.nih.gov/19930332",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/19930332"
     },
     {
       "ref_id": "64153",
-      "citation": "Haab F, Stewart L, Dwyer P. Darifenacin, an M3 selective receptor antagonist, is an effective and well- tolerated once-daily treatment for overactive bladder. J Urol. 2004;45:420-429. View In Article | Cross Reference ("
+      "citation": "Haab F, Stewart L, Dwyer P. Darifenacin, an M3 selective receptor antagonist, is an effective and well- tolerated once-daily treatment for overactive bladder. J Urol. 2004;45:420-429."
     },
     {
       "ref_id": "64157",
-      "citation": "Chu F, Smith N, Uchida T. Efficacy and safety of solifenacin succinate 10 mg once Daily: A multicenter, phase III, randomized, double-blind, placebo-controlled, parallel-group trial in patients with overactive bladder. Current Therapeutic Research. 2 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/24692834",
+      "citation": "Chu F, Smith N, Uchida T. Efficacy and safety of solifenacin succinate 10 mg once Daily: A multicenter, phase III, randomized, double-blind, placebo-controlled, parallel-group trial in patients with overactive bladder. Current Therapeutic Research. 2 https://pubmed.ncbi.nlm.nih.gov/24692834",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/24692834"
     },
     {
       "ref_id": "64163",
-      "citation": "Corcos J, Casey R, Patrick A, et al. A double-blind randomized dose-response study comparing daily doses of 5, 10, and 15 mg controlled-release oxybutynin: balancing efficacy with severity of dry mouth. BJU Int 2006;97:520-7. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/16469019",
+      "citation": "Corcos J, Casey R, Patrick A, et al. A double-blind randomized dose-response study comparing daily doses of 5, 10, and 15 mg controlled-release oxybutynin: balancing efficacy with severity of dry mouth. BJU Int 2006;97:520-7. https://pubmed.ncbi.nlm.nih.gov/16469019",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/16469019"
     },
     {
       "ref_id": "64199",
-      "citation": "Herschorn S, Swift S, Guan Z, et al. Comparison of fesoterodine and tolterodine extended release for the treatment of overactive bladder: a head-to-head placebo-controlled trial. BJU Int. 2010;105:58-66. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/20132103",
+      "citation": "Herschorn S, Swift S, Guan Z, et al. Comparison of fesoterodine and tolterodine extended release for the treatment of overactive bladder: a head-to-head placebo-controlled trial. BJU Int. 2010;105:58-66. https://pubmed.ncbi.nlm.nih.gov/20132103",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/20132103"
     },
     {
       "ref_id": "64208",
-      "citation": "Lim DK, Koh VT, Aquino MC, et al. Angle-Closure Glaucoma. In: Yanoff M, Duker J. Ophthalmology. 5th ed. Edinburgh: Mosby Elsevier;2019:1064-1073. View In Article | Cross Reference ("
+      "citation": "Lim DK, Koh VT, Aquino MC, et al. Angle-Closure Glaucoma. In: Yanoff M, Duker J. Ophthalmology. 5th ed. Edinburgh: Mosby Elsevier;2019:1064-1073."
     },
     {
       "ref_id": "65485",
-      "citation": "Vesicare LS (solifenacin) oral suspension package insert. Northbrook, IL: Astella Pharma US, Inc.; 2022 Oct. View In Article | Cross Reference ("
+      "citation": "Vesicare LS (solifenacin) oral suspension package insert. Northbrook, IL: Astella Pharma US, Inc.; 2022 Oct."
     },
     {
       "ref_id": "65589",
-      "citation": "Nazir J, Kelleher C, Aballea S, Maman K, Hakimi Z, Mankowski C, Odeyemi I. Comparative efficacy and tolerability of solefenacin 5 mg/day versus other oral antimuscarinic agents in overactive bladder: a systematic literature review and network meta-analysis. Neurourol Urodyn. 2018; 37(3):986-996 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/29140559",
+      "citation": "Nazir J, Kelleher C, Aballea S, Maman K, Hakimi Z, Mankowski C, Odeyemi I. Comparative efficacy and tolerability of solefenacin 5 mg/day versus other oral antimuscarinic agents in overactive bladder: a systematic literature review and network meta-analysis. Neurourol Urodyn. 2018; 37(3):986-996 https://pubmed.ncbi.nlm.nih.gov/29140559",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/29140559"
     },
     {
       "ref_id": "69232",
-      "citation": "White N, Iglesia CB. Overactive bladder. Obstet Gynecol Clin North Am. 2016;43:59-68. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/26880508",
+      "citation": "White N, Iglesia CB. Overactive bladder. Obstet Gynecol Clin North Am. 2016;43:59-68. https://pubmed.ncbi.nlm.nih.gov/26880508",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/26880508"
     },
     {
       "ref_id": "69234",
-      "citation": "Raju R, Linder BJ. Evaluation and treatment of overactive bladder in women. Mayo Clin Proc. 2020;95(2):370-377. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/32029089",
+      "citation": "Raju R, Linder BJ. Evaluation and treatment of overactive bladder in women. Mayo Clin Proc. 2020;95(2):370-377. https://pubmed.ncbi.nlm.nih.gov/32029089",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/32029089"
     },
     {
       "ref_id": "69598",
-      "citation": "Loloi J, Clearwater W, Schulz A, et al. Medical treatment of overactive bladder. Urol Clin North Am. 2022;49(2):249-261. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/35428431",
+      "citation": "Loloi J, Clearwater W, Schulz A, et al. Medical treatment of overactive bladder. Urol Clin North Am. 2022;49(2):249-261. https://pubmed.ncbi.nlm.nih.gov/35428431",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/35428431"
     },
     {
       "ref_id": "69800",
-      "citation": "Chancellor M and Boone T. Anticholinergics for overactive bladder therapy: central nervous system effects. CNS Neurosci Ther. 2012;18(2):167-174 View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22070184",
+      "citation": "Chancellor M and Boone T. Anticholinergics for overactive bladder therapy: central nervous system effects. CNS Neurosci Ther. 2012;18(2):167-174 https://pubmed.ncbi.nlm.nih.gov/22070184",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22070184"
     },
     {
       "ref_id": "69816",
-      "citation": "Mostafaei H, Salehi-Pourmehr H, Jilch S, et al. Choosing the most efficacious and safe oral treatment for idiopathic overactive bladder: a systematic review and network meta-analysis. Eur Urol Focus. 2022;8(4):1072-1089. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/34563481",
+      "citation": "Mostafaei H, Salehi-Pourmehr H, Jilch S, et al. Choosing the most efficacious and safe oral treatment for idiopathic overactive bladder: a systematic review and network meta-analysis. Eur Urol Focus. 2022;8(4):1072-1089. https://pubmed.ncbi.nlm.nih.gov/34563481",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/34563481"
     },
     {
       "ref_id": "69832",
-      "citation": "Escobar CM, Falk KN, Mehta S, et al. Rethinking second-line therapy for overactive bladder to improve patient access to treatment options. Obstet Gynecol. 2021;137:454-460. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/33543891",
+      "citation": "Escobar CM, Falk KN, Mehta S, et al. Rethinking second-line therapy for overactive bladder to improve patient access to treatment options. Obstet Gynecol. 2021;137:454-460. https://pubmed.ncbi.nlm.nih.gov/33543891",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/33543891"
     },
     {
       "ref_id": "69862",
-      "citation": "Shamliyan T, Wyman J, Kane RL. Nonsurgical treatments for urinary incontinence in adult women: diagnosis and comparative effectiveness. Agency for Healthcare Research and Quality (US). 2012;11(12):EHC074-EF. Available at: www.effectivehealthcare.ahrq.gov/reports/final.cfm View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/22624162",
+      "citation": "Shamliyan T, Wyman J, Kane RL. Nonsurgical treatments for urinary incontinence in adult women: diagnosis and comparative effectiveness. Agency for Healthcare Research and Quality (US). 2012;11(12):EHC074-EF. Available at: www.effectivehealthcare.ahrq.gov/reports/final.cfm https://pubmed.ncbi.nlm.nih.gov/22624162",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/22624162"
     },
     {
       "ref_id": "71250",
-      "citation": "Cameron AP, Chung DE, Dielubanza EJ, et al. The AUA/SUFU Guideline on the Diagnosis and Treatment of Idiopathic Overactive Bladder. J Urol. 2024;212(1):11-20. View In Article | Cross Reference (https://pubmed.ncbi.nlm.nih.gov/38651651",
+      "citation": "Cameron AP, Chung DE, Dielubanza EJ, et al. The AUA/SUFU Guideline on the Diagnosis and Treatment of Idiopathic Overactive Bladder. J Urol. 2024;212(1):11-20. https://pubmed.ncbi.nlm.nih.gov/38651651",
       "reference_url": "https://pubmed.ncbi.nlm.nih.gov/38651651"
     }
   ],
