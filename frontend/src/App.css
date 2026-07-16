@@ -1295,6 +1295,38 @@ pre {
 
 .npi-match-card h3 { margin: 0; }
 
+.patient-shell {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 70vh;
+}
+
+.patient-shell h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+
+.patient-findings .inline-finding-title {
+  font-size: 15px;
+}
+
+.patient-cta {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 900px) {
   .start-grid { grid-template-columns: 1fr; }

@@ -8,6 +8,7 @@ import PatientReport from "./screens/PatientReport";
 import NoteBuilder from "./screens/NoteBuilder";
 import ProviderHome from "./screens/ProviderHome";
 import NpiGate from "./screens/NpiGate";
+import PatientHome from "./screens/PatientHome";
 
 const RECENTS_KEY = "openrx.recent_reviews";
 const PROVIDER_KEY = "openrx.provider_session";
@@ -56,7 +57,7 @@ function App() {
       setScreen(provider?.verified ? "provider-home" : "npi-gate");
       return;
     }
-    setScreen("start");
+    setScreen("patient-home");
   }
 
   function handleProviderVerified(session) {
@@ -132,6 +133,13 @@ function App() {
             onOpenFullAnalysis={openFullAnalysis}
             onAnalyzed={handleAnalyzed}
             onBack={goHome}
+          />
+        )}
+
+        {screen === "patient-home" && role === "patient" && (
+          <PatientHome
+            onBack={goHome}
+            onAnalyzed={handleAnalyzed}
           />
         )}
 
