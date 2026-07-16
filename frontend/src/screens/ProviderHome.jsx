@@ -35,6 +35,7 @@ function ProviderHome({
   recents,
   onOpenRecent,
   onOpenFullAnalysis,
+  onDraftNote,
   onAnalyzed,
   onBack,
 }) {
@@ -253,6 +254,7 @@ function ProviderHome({
                 <FindingCards
                   analysis={message.analysis}
                   onOpenFull={onOpenFullAnalysis}
+                  onDraftNote={onDraftNote}
                 />
               )}
             </div>

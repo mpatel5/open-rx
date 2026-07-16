@@ -50,6 +50,7 @@ function App() {
   const [report, setReport] = useState(null);
   const [recents, setRecents] = useState(loadRecents);
   const [provider, setProvider] = useState(loadProvider);
+  const [noteReturn, setNoteReturn] = useState("provider-home");
 
   function chooseRole(nextRole) {
     setRole(nextRole);
@@ -131,6 +132,11 @@ function App() {
             recents={recents.filter((r) => r.role === "clinician")}
             onOpenRecent={openRecent}
             onOpenFullAnalysis={openFullAnalysis}
+            onDraftNote={(analysis) => {
+              setReport(analysis);
+              setNoteReturn("provider-home");
+              setScreen("note");
+            }}
             onAnalyzed={handleAnalyzed}
             onBack={goHome}
           />
@@ -167,7 +173,10 @@ function App() {
           <ClinicianReport
             report={report}
             onNewReview={() => setScreen("provider-home")}
-            onDraftNote={() => setScreen("note")}
+            onDraftNote={() => {
+              setNoteReturn("report");
+              setScreen("note");
+            }}
           />
         )}
 
@@ -175,8 +184,11 @@ function App() {
           <PatientReport report={report} onNewReview={() => setScreen("start")} />
         )}
 
-        {screen === "note" && report && (
-          <NoteBuilder report={report} onBack={() => setScreen("report")} />
+        {screen === "note" && report && role === "clinician" && provider?.verified && (
+          <NoteBuilder
+            report={report}
+            onBack={() => setScreen(noteReturn || "provider-home")}
+          />
         )}
       </main>
     </div>

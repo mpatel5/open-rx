@@ -141,6 +141,30 @@ def polish_note(draft: str) -> str | None:
     return _chat(_NOTE_SYSTEM, draft[:12000], max_tokens=1200)
 
 
+def iter_polish_note(draft: str):
+    """Yield text deltas while polishing a deterministic draft (SSE-friendly)."""
+    if not llm_available() or not (draft or "").strip():
+        return
+    try:
+        stream = _get_client().chat.completions.create(
+            model=_MODEL,
+            messages=[
+                {"role": "system", "content": _NOTE_SYSTEM},
+                {"role": "user", "content": draft[:12000]},
+            ],
+            temperature=0.2,
+            max_tokens=1200,
+            stream=True,
+        )
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content if chunk.choices else None
+            if delta:
+                yield delta
+    except Exception as exc:
+        print(f"  [llm] Groq stream failed: {type(exc).__name__}: {exc}")
+        return
+
+
 _EXTRACT_SYSTEM = (
     "Extract a structured medication-review case from the clinician's free-text note. "
     "Return ONLY valid JSON with these keys: "

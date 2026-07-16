@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { draftNote } from "../api";
+import { draftNote, streamPolishNote } from "../api";
 
 const NOTE_TYPES = [
   { id: "pharmacist-soap", label: "Pharmacist SOAP" },
@@ -70,21 +70,21 @@ function NoteBuilder({ report, onBack }) {
     if (!deterministicDraft || !report.llm_available) return;
     setError(null);
     setPolishing(true);
+    setPolishedDraft("");
+    setView("polished");
     try {
-      const response = await draftNote({
-        result: report.result,
-        noteType,
-        polish: true,
-        draft: deterministicDraft,
+      const full = await streamPolishNote(deterministicDraft, {
+        onDelta: (_delta, soFar) => setPolishedDraft(soFar),
       });
-      if (!response.polished) {
+      if (!full.trim()) {
         setError("AI polish unavailable — deterministic draft unchanged.");
-        return;
+        setView("deterministic");
+        setPolishedDraft("");
       }
-      setPolishedDraft(response.draft);
-      setView("polished");
     } catch (err) {
       setError(err.message);
+      setView("deterministic");
+      setPolishedDraft("");
     } finally {
       setPolishing(false);
     }

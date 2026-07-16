@@ -10,6 +10,7 @@ from backend.services.llm.clinical_llm import (
     answer_question,
     extract_case_from_text,
     generate_action_explanations,
+    iter_polish_note,
     llm_available,
     polish_note,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "answer_question",
     "extract_case_from_text",
     "generate_action_explanations",
+    "iter_polish_note",
     "llm_available",
     "polish_note",
 ]

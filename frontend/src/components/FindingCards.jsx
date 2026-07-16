@@ -6,7 +6,7 @@ function sortActions(actions) {
   );
 }
 
-function FindingCards({ analysis, onOpenFull }) {
+function FindingCards({ analysis, onOpenFull, onDraftNote }) {
   const summary = analysis?.summary;
   const actions = sortActions(summary?.actions).slice(0, 8);
   const risk = summary?.risk;
@@ -27,11 +27,18 @@ function FindingCards({ analysis, onOpenFull }) {
             {dq?.completeness_pct != null ? ` · Data ${dq.completeness_pct}%` : ""}
           </p>
         </div>
-        {onOpenFull && (
-          <button className="secondary-button" onClick={() => onOpenFull(analysis)}>
-            Full analysis →
-          </button>
-        )}
+        <div className="note-buttons">
+          {onOpenFull && (
+            <button className="secondary-button" onClick={() => onOpenFull(analysis)}>
+              Full analysis →
+            </button>
+          )}
+          {onDraftNote && (
+            <button className="primary-button" onClick={() => onDraftNote(analysis)}>
+              Draft clinical note
+            </button>
+          )}
+        </div>
       </div>
 
       {actions.length === 0 ? (

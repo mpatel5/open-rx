@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import shutil
@@ -7,6 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 load_dotenv(override=True)
@@ -24,6 +26,7 @@ from backend.services.llm import (  # noqa: E402
     answer_question,
     extract_case_from_text,
     generate_action_explanations,
+    iter_polish_note,
     llm_available,
     polish_note,
 )
@@ -289,6 +292,28 @@ def draft_note(request: NoteRequest):
         "polished": False,
         "llm_available": llm_available(),
     }
+
+
+class NotePolishStreamRequest(BaseModel):
+    draft: str = Field(min_length=1)
+
+
+@app.post("/api/note/polish/stream")
+def polish_note_stream(request: NotePolishStreamRequest):
+    """SSE stream of AI polish tokens over a deterministic draft."""
+    if not llm_available():
+        raise HTTPException(status_code=503, detail="LLM polish is not configured.")
+
+    def events():
+        produced = False
+        for delta in iter_polish_note(request.draft):
+            produced = True
+            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Polish stream produced no text.'})}\n\n"
+        yield "data: {\"done\": true}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
 
 
 class AssistantRequest(BaseModel):
