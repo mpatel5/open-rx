@@ -69,32 +69,8 @@ export function draftNote({ result, noteType, selectedMedications, polish, draft
   });
 }
 
-/** Stream AI polish deltas over a deterministic draft (SSE). */
-export async function streamPolishNote(draft, { onDelta, signal } = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_URL}/api/note/polish/stream`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ draft }),
-      signal,
-    });
-  } catch {
-    throw new Error(
-      "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
-    );
-  }
-  if (!response.ok) {
-    let detail = `Request failed with status ${response.status}`;
-    try {
-      const json = await response.json();
-      detail = json?.detail || detail;
-    } catch {
-      // ignore
-    }
-    throw new Error(detail);
-  }
-
+/** Shared SSE reader for polish / assistant streams. */
+async function readSseStream(response, { onDelta } = {}) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -119,6 +95,47 @@ export async function streamPolishNote(draft, { onDelta, signal } = {}) {
   return full;
 }
 
+async function postSse(path, body, { onDelta, signal } = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch {
+    throw new Error(
+      "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
+    );
+  }
+  if (!response.ok) {
+    let detail = `Request failed with status ${response.status}`;
+    try {
+      const json = await response.json();
+      detail = json?.detail || detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return readSseStream(response, { onDelta });
+}
+
+/** Stream AI polish deltas over a deterministic draft (SSE). */
+export async function streamPolishNote(draft, { onDelta, signal } = {}) {
+  return postSse("/api/note/polish/stream", { draft }, { onDelta, signal });
+}
+
 export function askAssistant({ question, context, audience }) {
   return postJson("/api/assistant", { question, context, audience });
+}
+
+/** Stream assistant answer grounded only in review context. */
+export async function streamAssistant({ question, context, audience }, { onDelta, signal } = {}) {
+  return postSse(
+    "/api/assistant/stream",
+    { question, context, audience },
+    { onDelta, signal }
+  );
 }

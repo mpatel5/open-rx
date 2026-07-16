@@ -126,6 +126,46 @@ def answer_question(question: str, context: dict, *, audience: str = "clinician"
     return _chat(system, user, max_tokens=400)
 
 
+def iter_answer_question(question: str, context: dict, *, audience: str = "clinician"):
+    """Yield answer tokens for live review Q&A (SSE-friendly)."""
+    if not llm_available():
+        return
+    from backend.services.llm.brand_map import terminology_notes
+
+    system = _ASSISTANT_SYSTEM.format(
+        audience="a healthcare professional" if audience == "clinician" else "a patient (plain language, no jargon)"
+    )
+    notes = terminology_notes(question, context)
+    notes_block = (
+        "Terminology notes:\n" + "\n".join(f"- {note}" for note in notes) + "\n\n"
+        if notes
+        else ""
+    )
+    user = (
+        f"Review context (JSON):\n{json.dumps(context)[:12000]}\n\n"
+        f"{notes_block}"
+        f"Question: {question.strip()[:500]}"
+    )
+    try:
+        stream = _get_client().chat.completions.create(
+            model=_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            temperature=0.2,
+            max_tokens=400,
+            stream=True,
+        )
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content if chunk.choices else None
+            if delta:
+                yield delta
+    except Exception as exc:
+        print(f"  [llm] Groq assistant stream failed: {type(exc).__name__}: {exc}")
+        return
+
+
 _NOTE_SYSTEM = (
     "You are a clinical documentation assistant. Improve the flow and concision "
     "of the draft note below WITHOUT changing any clinical content: keep every "

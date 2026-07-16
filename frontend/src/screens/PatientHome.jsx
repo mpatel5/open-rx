@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { analyzeDemo, analyzeManual, extractCase, fetchDemoCases } from "../api";
+import {
+  analyzeDemo,
+  analyzeFile,
+  analyzeManual,
+  extractCase,
+  fetchDemoCases,
+  streamAssistant,
+} from "../api";
 import ConfirmChips from "../components/ConfirmChips";
 import PatientFindingCards from "../components/PatientFindingCards";
+import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 
 function PatientHome({ onBack, onAnalyzed }) {
   const [messages, setMessages] = useState([
@@ -16,10 +24,13 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [input, setInput] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [running, setRunning] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [pendingExtract, setPendingExtract] = useState(null);
+  const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
   const [demoReady, setDemoReady] = useState(false);
   const bottomRef = useRef(null);
+  const fileRef = useRef(null);
 
   useEffect(() => {
     fetchDemoCases()
@@ -29,15 +40,19 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, pendingExtract, error, running]);
+  }, [messages, pendingExtract, error, running, asking]);
 
-  async function submitText(text) {
-    const trimmed = (text || "").trim();
-    if (!trimmed || extracting || running) return;
-    setError(null);
+  function pushAnalysis(analysis, lead) {
+    setLatestAnalysis(analysis);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-analysis`, role: "system", text: lead, analysis },
+    ]);
+    onAnalyzed?.(analysis);
+  }
+
+  async function extractFromText(trimmed) {
     setPendingExtract(null);
-    setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
-    setInput("");
     setExtracting(true);
     try {
       const response = await extractCase(trimmed);
@@ -63,34 +78,74 @@ function PatientHome({ onBack, onAnalyzed }) {
     setPendingExtract(null);
     setError(null);
     try {
-      const analysis = await analyzeManual({
-        medications: extracted.medications,
-        name: extracted.name || null,
-        age: extracted.age ?? null,
-        sex: extracted.sex || null,
-        pregnant: extracted.pregnant ?? null,
-        breastfeeding: extracted.breastfeeding ?? null,
-        conditions: extracted.conditions || [],
-        allergies: extracted.allergies || [],
-        allergies_reviewed: Boolean((extracted.allergies || []).length),
-        labs: extracted.labs || {},
-        weight_kg: extracted.weight_kg ?? null,
-      });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-analysis`,
-          role: "system",
-          text: "Here’s what stood out. Talk through these with your doctor or pharmacist.",
-          analysis,
-        },
-      ]);
-      onAnalyzed?.(analysis);
+      const analysis = await analyzeManual(intakeFromExtracted(extracted));
+      pushAnalysis(
+        analysis,
+        "Here’s what stood out. Ask a question about these notes, or update your medicine list to re-check. Talk with your doctor before changing anything."
+      );
     } catch (err) {
       setError(err.message);
     } finally {
       setRunning(false);
     }
+  }
+
+  async function askAboutReview(question) {
+    if (!latestAnalysis?.summary) return;
+    setAsking(true);
+    const answerId = `${Date.now()}-answer`;
+    setMessages((prev) => [...prev, { id: answerId, role: "system", text: "", streaming: true }]);
+    try {
+      const full = await streamAssistant(
+        {
+          question,
+          context: latestAnalysis.summary,
+          audience: "patient",
+        },
+        {
+          onDelta: (_delta, soFar) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === answerId ? { ...m, text: soFar } : m))
+            );
+          },
+        }
+      );
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId
+            ? {
+                ...m,
+                text:
+                  full
+                  || "I can only talk about what’s in this review. Ask your doctor or pharmacist for anything else.",
+                streaming: false,
+              }
+            : m
+        )
+      );
+    } catch (err) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+        )
+      );
+    } finally {
+      setAsking(false);
+    }
+  }
+
+  async function submitText(text) {
+    const trimmed = (text || "").trim();
+    if (!trimmed || extracting || running || asking) return;
+    setError(null);
+    setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
+    setInput("");
+
+    if (!latestAnalysis || looksLikeCaseUpdate(trimmed)) {
+      await extractFromText(trimmed);
+      return;
+    }
+    await askAboutReview(trimmed);
   }
 
   async function runDemo() {
@@ -101,20 +156,42 @@ function PatientHome({ onBack, onAnalyzed }) {
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: "Show me the demo patient example." },
-        {
-          id: `${Date.now()}-analysis`,
-          role: "system",
-          text: "Demo example — for learning only. Talk with your own clinician about your medicines.",
-          analysis,
-        },
       ]);
-      onAnalyzed?.(analysis);
+      pushAnalysis(
+        analysis,
+        "Demo example — for learning only. Talk with your own clinician about your medicines."
+      );
     } catch (err) {
       setError(err.message);
     } finally {
       setExtracting(false);
     }
   }
+
+  async function handlePhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setError(null);
+    setExtracting(true);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: `Shared a photo/file: ${file.name}` },
+    ]);
+    try {
+      const analysis = await analyzeFile(file);
+      pushAnalysis(
+        analysis,
+        "We checked what we could read from your file. Review the notes with your doctor or pharmacist — don’t change doses on your own."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  const busy = extracting || running || asking;
 
   return (
     <div className="patient-shell">
@@ -129,20 +206,32 @@ function PatientHome({ onBack, onAnalyzed }) {
         <button
           type="button"
           className="quick-pill"
-          disabled={!demoReady || extracting || running}
+          disabled={!demoReady || busy}
           onClick={runDemo}
         >
           Try a demo example
         </button>
-        <button type="button" className="quick-pill quick-pill--locked" disabled title="Coming soon">
-          Photo of bottles <span className="lock-mark">Locked</span>
+        <button
+          type="button"
+          className="quick-pill"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          Photo / file of medicines
         </button>
       </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+        hidden
+        onChange={handlePhoto}
+      />
 
       <div className="conversation-thread">
         {messages.map((message) => (
           <div key={message.id} className={`thread-message thread-message--${message.role}`}>
-            <p>{message.text}</p>
+            {message.text && <p>{message.text}{message.streaming ? "▍" : ""}</p>}
             {message.analysis && <PatientFindingCards analysis={message.analysis} />}
           </div>
         ))}
@@ -151,7 +240,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           <ConfirmChips
             extracted={pendingExtract}
             confirming={running}
-            disabled={extracting || running}
+            disabled={busy}
             onEdit={() => setPendingExtract(null)}
             onConfirm={() => runConfirmed(pendingExtract)}
           />
@@ -172,11 +261,15 @@ function PatientHome({ onBack, onAnalyzed }) {
           rows={3}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Example: I’m Maria, 68. I take metformin 1000 mg twice a day and lisinopril 20 mg daily…"
-          disabled={extracting || running}
+          placeholder={
+            latestAnalysis
+              ? "Ask about these notes, or update your medicine list to re-check…"
+              : "Example: I’m Maria, 68. I take metformin 1000 mg twice a day and lisinopril 20 mg daily…"
+          }
+          disabled={busy}
         />
-        <button className="primary-button" type="submit" disabled={extracting || running || !input.trim()}>
-          {extracting ? "Reading…" : "Continue"}
+        <button className="primary-button" type="submit" disabled={busy || !input.trim()}>
+          {extracting ? "Reading…" : running ? "Checking…" : asking ? "Answering…" : "Continue"}
         </button>
       </form>
     </div>

@@ -26,6 +26,7 @@ from backend.services.llm import (  # noqa: E402
     answer_question,
     extract_case_from_text,
     generate_action_explanations,
+    iter_answer_question,
     iter_polish_note,
     llm_available,
     polish_note,
@@ -340,6 +341,33 @@ def assistant(request: AssistantRequest):
         "llm_available": True,
         "message": None if answer else "The assistant could not produce an answer. Try rephrasing.",
     }
+
+
+@app.post("/api/assistant/stream")
+def assistant_stream(request: AssistantRequest):
+    """SSE stream of live Q&A tokens grounded in engine review context."""
+    if not llm_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
+        )
+
+    audience = "patient" if request.audience == "patient" else "clinician"
+
+    def events():
+        produced = False
+        for delta in iter_answer_question(
+            request.question,
+            request.context,
+            audience=audience,
+        ):
+            produced = True
+            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
+        yield "data: {\"done\": true}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
 
 
 def build_risk_block(executive: dict, completeness: dict) -> dict:

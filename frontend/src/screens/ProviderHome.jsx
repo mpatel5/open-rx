@@ -1,33 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { extractCase, fetchDemoCases, analyzeDemo, analyzeManual } from "../api";
+import {
+  analyzeDemo,
+  analyzeFile,
+  analyzeManual,
+  extractCase,
+  fetchDemoCases,
+  streamAssistant,
+} from "../api";
 import ConfirmChips from "../components/ConfirmChips";
 import FindingCards from "../components/FindingCards";
+import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 
 const QUICK_PROMPTS = [
-  {
-    id: "polypharmacy",
-    label: "Demo: polypharmacy",
-    kind: "demo",
-    demoId: "polypharmacy",
-  },
-  {
-    id: "data_quality",
-    label: "Demo: data quality",
-    kind: "demo",
-    demoId: "data_quality",
-  },
-  {
-    id: "manual",
-    label: "Manual entry",
-    kind: "locked",
-    title: "Coming soon — use chat or a demo case for now",
-  },
-  {
-    id: "upload",
-    label: "Upload chart",
-    kind: "locked",
-    title: "Coming soon — use chat or a demo case for now",
-  },
+  { id: "polypharmacy", label: "Demo: polypharmacy", kind: "demo", demoId: "polypharmacy" },
+  { id: "data_quality", label: "Demo: data quality", kind: "demo", demoId: "data_quality" },
+  { id: "manual", label: "Manual entry", kind: "manual" },
+  { id: "upload", label: "Upload chart", kind: "upload" },
 ];
 
 function ProviderHome({
@@ -36,6 +24,7 @@ function ProviderHome({
   onOpenRecent,
   onOpenFullAnalysis,
   onDraftNote,
+  onManualEntry,
   onAnalyzed,
   onBack,
 }) {
@@ -43,10 +32,13 @@ function ProviderHome({
   const [input, setInput] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [running, setRunning] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [pendingExtract, setPendingExtract] = useState(null);
+  const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
   const [demoCases, setDemoCases] = useState([]);
   const bottomRef = useRef(null);
+  const fileRef = useRef(null);
 
   useEffect(() => {
     fetchDemoCases()
@@ -56,9 +48,10 @@ function ProviderHome({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, pendingExtract, error, running]);
+  }, [messages, pendingExtract, error, running, asking]);
 
   function pushAnalysis(analysis, lead) {
+    setLatestAnalysis(analysis);
     setMessages((prev) => [
       ...prev,
       {
@@ -77,22 +70,10 @@ function ProviderHome({
     setRunning(true);
     setPendingExtract(null);
     try {
-      const analysis = await analyzeManual({
-        medications: extracted.medications,
-        name: extracted.name || null,
-        age: extracted.age ?? null,
-        sex: extracted.sex || null,
-        pregnant: extracted.pregnant ?? null,
-        breastfeeding: extracted.breastfeeding ?? null,
-        conditions: extracted.conditions || [],
-        allergies: extracted.allergies || [],
-        allergies_reviewed: Boolean((extracted.allergies || []).length),
-        labs: extracted.labs || {},
-        weight_kg: extracted.weight_kg ?? null,
-      });
+      const analysis = await analyzeManual(intakeFromExtracted(extracted));
       pushAnalysis(
         analysis,
-        "Clinical engine complete. Findings below are engine-verified — not LLM guesses."
+        "Clinical engine complete. Findings below are engine-verified — not LLM guesses. Follow-ups that change the case re-run the engine; questions stay grounded in these findings."
       );
     } catch (err) {
       setError(err.message);
@@ -101,19 +82,9 @@ function ProviderHome({
     }
   }
 
-  async function submitCaseText(text) {
-    const trimmed = (text || "").trim();
-    if (!trimmed || extracting) return;
-
-    setError(null);
+  async function extractFromText(trimmed) {
     setPendingExtract(null);
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: trimmed },
-    ]);
-    setInput("");
     setExtracting(true);
-
     try {
       const response = await extractCase(trimmed);
       const extracted = response.extracted;
@@ -136,37 +107,123 @@ function ProviderHome({
     }
   }
 
-  function handleSubmit(event) {
+  async function askAboutReview(question) {
+    if (!latestAnalysis?.summary) return;
+    setAsking(true);
+    const answerId = `${Date.now()}-answer`;
+    setMessages((prev) => [
+      ...prev,
+      { id: answerId, role: "system", text: "", streaming: true },
+    ]);
+    try {
+      const full = await streamAssistant(
+        {
+          question,
+          context: latestAnalysis.summary,
+          audience: "clinician",
+        },
+        {
+          onDelta: (_delta, soFar) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === answerId ? { ...m, text: soFar } : m))
+            );
+          },
+        }
+      );
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId
+            ? {
+                ...m,
+                text: full || "No answer available from this review’s findings.",
+                streaming: false,
+              }
+            : m
+        )
+      );
+    } catch (err) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId
+            ? { ...m, text: err.message, streaming: false }
+            : m
+        )
+      );
+    } finally {
+      setAsking(false);
+    }
+  }
+
+  async function handleComposerSubmit(event) {
     event.preventDefault();
-    submitCaseText(input);
+    const trimmed = input.trim();
+    if (!trimmed || extracting || running || asking) return;
+    setError(null);
+    setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
+    setInput("");
+
+    // No review yet, or follow-up that changes the case → extract → confirm → engine.
+    if (!latestAnalysis || looksLikeCaseUpdate(trimmed)) {
+      await extractFromText(trimmed);
+      return;
+    }
+    // Otherwise answer from the current engine review only (never invent findings).
+    await askAboutReview(trimmed);
   }
 
   async function handleQuick(pill) {
-    if (pill.kind === "locked") return;
-    if (pill.kind === "demo") {
-      setError(null);
-      setExtracting(true);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-user`,
-          role: "user",
-          text: `Run demo case: ${pill.label}`,
-        },
-      ]);
-      try {
-        const analysis = await analyzeDemo(pill.demoId);
-        pushAnalysis(
-          analysis,
-          "Demo analysis complete. Findings below are engine-verified — open full analysis for detail."
-        );
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setExtracting(false);
-      }
+    if (pill.kind === "manual") {
+      onManualEntry?.();
+      return;
+    }
+    if (pill.kind === "upload") {
+      fileRef.current?.click();
+      return;
+    }
+    if (pill.kind !== "demo") return;
+    setError(null);
+    setExtracting(true);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: `Run demo case: ${pill.label}` },
+    ]);
+    try {
+      const analysis = await analyzeDemo(pill.demoId);
+      pushAnalysis(
+        analysis,
+        "Demo analysis complete. Findings below are engine-verified — ask follow-ups about this review, or amend the case to re-run the engine."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setExtracting(false);
     }
   }
+
+  async function handleUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setError(null);
+    setExtracting(true);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: `Uploaded chart: ${file.name}` },
+    ]);
+    try {
+      const analysis = await analyzeFile(file);
+      pushAnalysis(
+        analysis,
+        "Chart upload analyzed by the clinical engine. Confirm follow-up questions stay within these findings, or paste an updated case to re-run."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  const busy = extracting || running || asking;
 
   return (
     <div className="provider-shell">
@@ -177,16 +234,12 @@ function ProviderHome({
           <p className="provider-identity-name">
             {provider?.name || "Verified clinician"}
           </p>
-          {provider?.npi && (
-            <p className="muted">NPI {provider.npi}</p>
-          )}
+          {provider?.npi && <p className="muted">NPI {provider.npi}</p>}
         </div>
 
         <h3 className="sidebar-heading">History</h3>
         <div className="sidebar-history">
-          {recents.length === 0 && (
-            <p className="muted">No recent reviews yet.</p>
-          )}
+          {recents.length === 0 && <p className="muted">No recent reviews yet.</p>}
           {recents.map((entry) => (
             <button
               key={entry.id}
@@ -207,8 +260,8 @@ function ProviderHome({
         <div className="provider-hero">
           <h2>What case are you reviewing?</h2>
           <p className="muted">
-            Describe the patient in plain language. We&apos;ll extract structured
-            fields for you to confirm — then the deterministic engine runs.
+            Describe the patient in plain language. Confirm extracted fields, then the
+            deterministic engine runs. After that, ask about findings — or amend the case to re-run.
           </p>
         </div>
 
@@ -217,20 +270,25 @@ function ProviderHome({
             <button
               key={pill.id}
               type="button"
-              className={`quick-pill ${pill.kind === "locked" ? "quick-pill--locked" : ""}`}
-              title={pill.title || ""}
-              disabled={pill.kind === "locked" || extracting}
+              className="quick-pill"
+              disabled={busy}
               onClick={() => handleQuick(pill)}
             >
               {pill.label}
-              {pill.kind === "locked" && <span className="lock-mark">Locked</span>}
             </button>
           ))}
         </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+          hidden
+          onChange={handleUpload}
+        />
 
         {demoCases.length > 0 && (
           <p className="muted demo-hint">
-            Demo cases unlocked for SPARC review. Manual entry and upload stay locked until later.
+            Demo cases, chat intake, manual entry, and chart upload are available for SPARC review.
           </p>
         )}
 
@@ -249,7 +307,7 @@ function ProviderHome({
               key={message.id}
               className={`thread-message thread-message--${message.role}`}
             >
-              <p>{message.text}</p>
+              {message.text && <p>{message.text}{message.streaming ? "▍" : ""}</p>}
               {message.analysis && (
                 <FindingCards
                   analysis={message.analysis}
@@ -264,7 +322,7 @@ function ProviderHome({
             <ConfirmChips
               extracted={pendingExtract}
               confirming={running}
-              disabled={extracting || running}
+              disabled={busy}
               onEdit={() => setPendingExtract(null)}
               onConfirm={() => runConfirmedExtract(pendingExtract)}
             />
@@ -274,20 +332,28 @@ function ProviderHome({
           <div ref={bottomRef} />
         </div>
 
-        <form className="composer" onSubmit={handleSubmit}>
+        <form className="composer" onSubmit={handleComposerSubmit}>
           <textarea
             rows={3}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe the patient, medications, labs, and conditions…"
-            disabled={extracting}
+            placeholder={
+              latestAnalysis
+                ? "Ask about these findings, or describe case changes to re-run the engine…"
+                : "Describe the patient, medications, labs, and conditions…"
+            }
+            disabled={busy}
           />
-          <button
-            className="primary-button"
-            type="submit"
-            disabled={extracting || !input.trim()}
-          >
-            {extracting ? "Extracting…" : "Extract for confirmation"}
+          <button className="primary-button" type="submit" disabled={busy || !input.trim()}>
+            {extracting
+              ? "Extracting…"
+              : running
+                ? "Running engine…"
+                : asking
+                  ? "Answering…"
+                  : latestAnalysis
+                    ? "Send"
+                    : "Extract for confirmation"}
           </button>
         </form>
       </section>

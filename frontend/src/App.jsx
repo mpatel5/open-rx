@@ -137,6 +137,7 @@ function App() {
               setNoteReturn("provider-home");
               setScreen("note");
             }}
+            onManualEntry={() => setScreen("intake")}
             onAnalyzed={handleAnalyzed}
             onBack={goHome}
           />
@@ -163,10 +164,15 @@ function App() {
         )}
 
         {screen === "intake" && (
-          <Intake role={role} onAnalyzed={(analysis) => {
-            handleAnalyzed(analysis);
-            setScreen(role === "patient" ? "patient-report" : "report");
-          }} onBack={() => setScreen("start")} />
+          <Intake
+            role={role || "clinician"}
+            onAnalyzed={(analysis) => {
+              handleAnalyzed(analysis);
+              setReport(analysis);
+              setScreen(role === "patient" ? "patient-report" : "report");
+            }}
+            onBack={() => setScreen(role === "clinician" ? "provider-home" : "patient-home")}
+          />
         )}
 
         {screen === "report" && report && (
