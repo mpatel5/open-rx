@@ -5,7 +5,7 @@
   "source_type": "static",
   "evidence_defaults": {
     "source": "American Geriatrics Society Beers Criteria",
-    "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+    "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
     "citation": "AGS Beers Criteria for potentially inappropriate medication use in older adults.",
     "last_reviewed": "2026-06-27",
     "evidence_level": "guideline"
@@ -455,7 +455,7 @@
     {
       "rule_id": "start_anticoag_af",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_condition_keywords": [
         "atrial fibrillation",
         "afib",
@@ -477,7 +477,7 @@
     {
       "rule_id": "start_statin_ascvd",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 40,
       "requires_condition_keywords": [
         "coronary artery disease",
@@ -498,7 +498,7 @@
     {
       "rule_id": "start_vitamin_d_falls",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_condition_keywords": [
         "osteoporosis",
@@ -519,7 +519,7 @@
     {
       "rule_id": "stopp_anticholinergic_burden",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_anticholinergic_burden_gte": 2,
       "severity": "moderate",
@@ -530,7 +530,7 @@
     {
       "rule_id": "stopp_duplicate_opioid",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_multiple_opioids": true,
       "severity": "high",
       "action": "deprescribe",
@@ -540,7 +540,7 @@
     {
       "rule_id": "stopp_duplicate_sedating_prn",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_duplicate_sedating_prn": true,
       "severity": "high",

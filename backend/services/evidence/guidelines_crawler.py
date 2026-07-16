@@ -56,13 +56,13 @@ SOURCES = [
         "guideline_id": "idsa_uti",
     },
     {
-        "url": "https://goldcopd.org/2024-gold-report-executive-summary/",
+        "url": "https://goldcopd.org/2025-gold-report/",
         "title": "GOLD COPD Executive Summary",
         "category": "Pulmonology",
         "guideline_id": "gold_copd",
     },
     {
-        "url": "https://ginasthma.org/2024-gina-strategy-report/",
+        "url": "https://ginasthma.org/gina-reports/",
         "title": "GINA Asthma Strategy Overview",
         "category": "Pulmonology",
         "guideline_id": "gina_asthma",

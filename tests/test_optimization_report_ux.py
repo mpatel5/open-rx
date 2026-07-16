@@ -24,11 +24,11 @@ def _deprescribing_finding() -> dict:
         "reason": "Nonbenzodiazepine hypnotics increase falls in older adults.",
         "recommendation": "Taper and discontinue when possible.",
         "matched_medications": ["zolpidem"],
-        "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+        "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
         "evidence_metadata": {
             "source": "AGS Beers Criteria",
             "source_type": "guideline",
-            "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+            "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
             "citation": "Nonbenzodiazepine hypnotics increase falls in older adults.",
             "confidence": "moderate",
             "evidence_level": "guideline",

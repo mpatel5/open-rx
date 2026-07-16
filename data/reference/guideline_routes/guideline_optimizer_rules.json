@@ -194,7 +194,7 @@
       ],
       "reason": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
       "recommendation": "Review COPD maintenance regimen and step up to LAMA and/or LABA based on symptoms and exacerbation history.",
-      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+      "reference_url": "https://goldcopd.org/2025-gold-report/"
     },
     {
       "rule_id": "hf_missing_beta_blocker",
@@ -287,7 +287,7 @@
       ],
       "reason": "COPD on LAMA monotherapy without a LABA; dual long-acting bronchodilation (LABA/LAMA) is preferred for many symptomatic patients.",
       "recommendation": "If dyspnea or exacerbations persist on LAMA alone, escalate to LABA/LAMA combination per GOLD; add ICS only when eosinophil/exacerbation criteria are met.",
-      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+      "reference_url": "https://goldcopd.org/2025-gold-report/"
     },
     {
       "rule_id": "lipid_ascvd_statin_gap",

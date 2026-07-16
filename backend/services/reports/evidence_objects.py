@@ -123,7 +123,7 @@ _SOURCE_FALLBACK_URLS: list[tuple[str, str]] = [
     ("ada/kdigo", "https://diabetesjournals.org/care"),
     ("kdigo", "https://kdigo.org/guidelines/"),
     ("ada", "https://diabetesjournals.org/care"),
-    ("beers", "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372"),
+    ("beers", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/"),
     ("lactmed", "https://www.ncbi.nlm.nih.gov/books/NBK501922/"),
     ("mothertobaby", "https://mothertobaby.org/fact-sheets/"),
     ("pubmed", "https://pubmed.ncbi.nlm.nih.gov/"),

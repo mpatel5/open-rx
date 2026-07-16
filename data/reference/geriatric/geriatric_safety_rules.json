@@ -5,7 +5,7 @@
   "source_type": "static",
   "evidence_defaults": {
     "source": "AGS Beers Criteria / STOPP-START",
-    "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+    "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
     "citation": "Curated geriatric prescribing rules cite AGS Beers Criteria and STOPP/START; verify against current society guidance.",
     "last_reviewed": "2026-06-27",
     "evidence_level": "guideline"
@@ -39,7 +39,7 @@
       "rule_id": "geriatric_stopp_fall_alpha_blocker",
       "criterion": "fall_risk",
       "source": "STOPP criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "ingredient_keywords": [
         "tamsulosin",
