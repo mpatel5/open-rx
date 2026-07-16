@@ -139,3 +139,149 @@ def polish_note(draft: str) -> str | None:
     if not (draft or "").strip():
         return None
     return _chat(_NOTE_SYSTEM, draft[:12000], max_tokens=1200)
+
+
+_EXTRACT_SYSTEM = (
+    "Extract a structured medication-review case from the clinician's free-text note. "
+    "Return ONLY valid JSON with these keys: "
+    "name (string|null), age (number|null), sex (male|female|null), "
+    "medications (string array — one drug per entry with strength/sig when stated), "
+    "conditions (string array), allergies (string array), "
+    "pregnant (true|false|null), breastfeeding (true|false|null), "
+    "labs (object of numeric labs: egfr, creatinine, potassium, inr, sodium when stated), "
+    "weight_kg (number|null), "
+    "summary (one short sentence restating what you extracted). "
+    "Do not invent medications, labs, or diagnoses that are not implied by the text. "
+    "If a field is unknown, use null or []."
+)
+
+
+def _heuristic_case_extract(text: str) -> dict:
+    """Offline fallback when Groq is unavailable — best-effort structure only."""
+    import re
+
+    cleaned = (text or "").strip()
+    age = None
+    age_match = re.search(r"\b(\d{1,3})\s*(?:yo|y/o|year(?:s)?\s*old)\b", cleaned, re.I)
+    if age_match:
+        age = int(age_match.group(1))
+    elif (age_match := re.search(r"\bage\s*[:\-]?\s*(\d{1,3})\b", cleaned, re.I)):
+        age = int(age_match.group(1))
+
+    sex = None
+    if re.search(r"\b(female|woman|she/her)\b", cleaned, re.I):
+        sex = "female"
+    elif re.search(r"\b(male|man|he/him)\b", cleaned, re.I):
+        sex = "male"
+
+    name = None
+    name_match = re.search(
+        r"(?:patient(?:\s*name)?|name)\s*[:\-]\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)",
+        cleaned,
+    )
+    if name_match:
+        name = name_match.group(1).strip()
+
+    medications: list[str] = []
+    for line in cleaned.splitlines():
+        line = line.strip()
+        med_match = re.match(r"^(?:\d+[\.\)]\s*|[-*]\s*)(.+)$", line)
+        if med_match and re.search(
+            r"\b(mg|mcg|tablet|capsule|units?|daily|bid|tid)\b",
+            med_match.group(1),
+            re.I,
+        ):
+            medications.append(med_match.group(1).strip())
+    if not medications:
+        # "on warfarin, metformin, and lisinopril"
+        on_match = re.search(
+            r"\b(?:on|taking|medications?:)\s+([^.!\n]{8,200})",
+            cleaned,
+            re.I,
+        )
+        if on_match:
+            chunk = on_match.group(1)
+            parts = re.split(r",|\band\b", chunk)
+            medications = [p.strip(" .;") for p in parts if len(p.strip()) > 2][:12]
+
+    labs: dict[str, float] = {}
+    for key, pattern in (
+        ("egfr", r"\begfr\s*[:\-]?\s*(\d+(?:\.\d+)?)"),
+        ("creatinine", r"\bcreatinine\s*[:\-]?\s*(\d+(?:\.\d+)?)"),
+        ("potassium", r"\b(?:potassium|k\+)\s*[:\-]?\s*(\d+(?:\.\d+)?)"),
+        ("inr", r"\binr\s*[:\-]?\s*(\d+(?:\.\d+)?)"),
+    ):
+        m = re.search(pattern, cleaned, re.I)
+        if m:
+            labs[key] = float(m.group(1))
+
+    conditions: list[str] = []
+    for token, label in (
+        (r"\batrial fibrillation\b|\bafib\b", "Atrial fibrillation"),
+        (r"\bdiabetes\b|\bt2dm\b", "Type 2 diabetes mellitus"),
+        (r"\bhypertension\b|\bhtn\b", "Hypertension"),
+        (r"\bckd\b|\bchronic kidney\b", "Chronic kidney disease"),
+        (r"\bheart failure\b|\bhfr[ef]\b", "Heart failure"),
+    ):
+        if re.search(token, cleaned, re.I):
+            conditions.append(label)
+
+    return {
+        "name": name,
+        "age": age,
+        "sex": sex,
+        "medications": medications,
+        "conditions": conditions,
+        "allergies": [],
+        "pregnant": None,
+        "breastfeeding": None,
+        "labs": labs,
+        "weight_kg": None,
+        "summary": "Extracted from free text (heuristic — confirm before running).",
+        "extraction_method": "heuristic",
+    }
+
+
+def extract_case_from_text(text: str) -> dict:
+    """LLM (or heuristic) extraction for conversational intake confirmation chips."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return {
+            "name": None,
+            "age": None,
+            "sex": None,
+            "medications": [],
+            "conditions": [],
+            "allergies": [],
+            "pregnant": None,
+            "breastfeeding": None,
+            "labs": {},
+            "weight_kg": None,
+            "summary": "No case text provided.",
+            "extraction_method": "empty",
+            "llm_available": llm_available(),
+        }
+
+    if llm_available():
+        raw = _chat(_EXTRACT_SYSTEM, cleaned[:8000], max_tokens=900)
+        if raw:
+            try:
+                start = raw.find("{")
+                end = raw.rfind("}")
+                if start >= 0 and end > start:
+                    data = json.loads(raw[start : end + 1])
+                    if isinstance(data, dict):
+                        data["extraction_method"] = "llm"
+                        data["llm_available"] = True
+                        data.setdefault("medications", [])
+                        data.setdefault("conditions", [])
+                        data.setdefault("allergies", [])
+                        data.setdefault("labs", {})
+                        return data
+            except (json.JSONDecodeError, TypeError, ValueError):
+                pass
+
+    result = _heuristic_case_extract(cleaned)
+    result["llm_available"] = llm_available()
+    return result
+

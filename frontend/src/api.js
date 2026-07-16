@@ -43,6 +43,10 @@ export function analyzeManual(intake) {
   return postJson("/api/analyze/manual", intake);
 }
 
+export function extractCase(text) {
+  return postJson("/api/extract/case", { text });
+}
+
 export function fetchDemoCases() {
   return request("/api/demo-cases");
 }

@@ -6,8 +6,10 @@ import Intake from "./screens/Intake";
 import ClinicianReport from "./screens/ClinicianReport";
 import PatientReport from "./screens/PatientReport";
 import NoteBuilder from "./screens/NoteBuilder";
+import ProviderHome from "./screens/ProviderHome";
 
 const RECENTS_KEY = "openrx.recent_reviews";
+const PROVIDER_KEY = "openrx.provider_session";
 
 function loadRecents() {
   try {
@@ -17,17 +19,23 @@ function loadRecents() {
   }
 }
 
+function loadProvider() {
+  try {
+    return JSON.parse(localStorage.getItem(PROVIDER_KEY)) || null;
+  } catch {
+    return null;
+  }
+}
+
 function saveRecent(entry) {
   try {
     const recents = [entry, ...loadRecents().filter((r) => r.id !== entry.id)].slice(0, 5);
     localStorage.setItem(RECENTS_KEY, JSON.stringify(recents));
     return recents;
   } catch {
-    // Quota exceeded (full reports are large) — drop stored reports, keep metadata.
     try {
       const slim = [{ ...entry, report: null }, ...loadRecents().map((r) => ({ ...r, report: null }))].slice(0, 5);
       localStorage.setItem(RECENTS_KEY, JSON.stringify(slim));
-      return slim;
     } catch {
       return loadRecents();
     }
@@ -39,9 +47,19 @@ function App() {
   const [screen, setScreen] = useState("landing");
   const [report, setReport] = useState(null);
   const [recents, setRecents] = useState(loadRecents);
+  const [provider, setProvider] = useState(loadProvider);
 
   function chooseRole(nextRole) {
     setRole(nextRole);
+    if (nextRole === "clinician") {
+      // Slice 3 adds NPI gate; until then open provider home with a provisional session.
+      if (!provider) {
+        const provisional = { name: "Provider (unverified)", npi: null, verified: false };
+        setProvider(provisional);
+      }
+      setScreen("provider-home");
+      return;
+    }
     setScreen("start");
   }
 
@@ -64,7 +82,6 @@ function App() {
       report: analysis,
     };
     setRecents(saveRecent(entry));
-    setScreen(role === "patient" ? "patient-report" : "report");
   }
 
   function openRecent(entry) {
@@ -73,13 +90,20 @@ function App() {
     setScreen(role === "patient" ? "patient-report" : "report");
   }
 
+  function openFullAnalysis(analysis) {
+    setReport(analysis);
+    setScreen("report");
+  }
+
   return (
     <div className="shell">
       <header className="topbar">
         <button className="brand" onClick={goHome}>
           OpenRx
         </button>
-        <span className="tagline-mini">The complete patient picture — medications, labs, and safety signals in one review.</span>
+        <span className="tagline-mini">
+          The complete patient picture — medications, labs, and safety signals in one review.
+        </span>
         {role && (
           <span className={`role-chip role-chip--${role}`}>
             {role === "clinician" ? "Healthcare professional" : "Patient"}
@@ -87,27 +111,44 @@ function App() {
         )}
       </header>
 
-      <main className="content">
+      <main className={`content ${screen === "provider-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
+
+        {screen === "provider-home" && role === "clinician" && (
+          <ProviderHome
+            provider={provider}
+            recents={recents.filter((r) => r.role === "clinician")}
+            onOpenRecent={openRecent}
+            onOpenFullAnalysis={openFullAnalysis}
+            onAnalyzed={handleAnalyzed}
+            onBack={goHome}
+          />
+        )}
 
         {screen === "start" && (
           <StartReview
             role={role}
             recents={recents.filter((r) => r.role === role)}
             onManualEntry={() => setScreen("intake")}
-            onAnalyzed={handleAnalyzed}
+            onAnalyzed={(analysis) => {
+              handleAnalyzed(analysis);
+              setScreen(role === "patient" ? "patient-report" : "report");
+            }}
             onOpenRecent={openRecent}
           />
         )}
 
         {screen === "intake" && (
-          <Intake role={role} onAnalyzed={handleAnalyzed} onBack={() => setScreen("start")} />
+          <Intake role={role} onAnalyzed={(analysis) => {
+            handleAnalyzed(analysis);
+            setScreen(role === "patient" ? "patient-report" : "report");
+          }} onBack={() => setScreen("start")} />
         )}
 
         {screen === "report" && report && (
           <ClinicianReport
             report={report}
-            onNewReview={() => setScreen("start")}
+            onNewReview={() => setScreen("provider-home")}
             onDraftNote={() => setScreen("note")}
           />
         )}

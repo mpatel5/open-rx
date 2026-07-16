@@ -21,6 +21,7 @@ from backend.services.documentation.note_context import build_note_context  # no
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
+    extract_case_from_text,
     generate_action_explanations,
     llm_available,
     polish_note,
@@ -131,6 +132,17 @@ class ManualIntake(BaseModel):
     allergies_reviewed: bool = False
     labs: dict[str, float] = {}
     weight_kg: float | None = None
+
+
+class CaseExtractRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+
+
+@app.post("/api/extract/case")
+def extract_case(request: CaseExtractRequest):
+    """NL → structured intake for confirmation chips (does not run the engine)."""
+    extracted = extract_case_from_text(request.text)
+    return {"extracted": extracted, "llm_available": llm_available()}
 
 
 @app.post("/api/analyze/manual")

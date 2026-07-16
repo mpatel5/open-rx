@@ -8,6 +8,7 @@ call fails, so the product works fully offline.
 
 from backend.services.llm.clinical_llm import (
     answer_question,
+    extract_case_from_text,
     generate_action_explanations,
     llm_available,
     polish_note,
@@ -15,6 +16,7 @@ from backend.services.llm.clinical_llm import (
 
 __all__ = [
     "answer_question",
+    "extract_case_from_text",
     "generate_action_explanations",
     "llm_available",
     "polish_note",
