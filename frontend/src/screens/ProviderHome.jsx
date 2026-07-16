@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { extractCase, fetchDemoCases, analyzeDemo } from "../api";
+import { extractCase, fetchDemoCases, analyzeDemo, analyzeManual } from "../api";
 import ConfirmChips from "../components/ConfirmChips";
+import FindingCards from "../components/FindingCards";
 
 const QUICK_PROMPTS = [
   {
@@ -40,6 +41,7 @@ function ProviderHome({
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [extracting, setExtracting] = useState(false);
+  const [running, setRunning] = useState(false);
   const [pendingExtract, setPendingExtract] = useState(null);
   const [error, setError] = useState(null);
   const [demoCases, setDemoCases] = useState([]);
@@ -53,7 +55,50 @@ function ProviderHome({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, pendingExtract, error]);
+  }, [messages, pendingExtract, error, running]);
+
+  function pushAnalysis(analysis, lead) {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-analysis`,
+        role: "system",
+        text: lead,
+        analysis,
+      },
+    ]);
+    onAnalyzed?.(analysis);
+  }
+
+  async function runConfirmedExtract(extracted) {
+    if (!extracted?.medications?.length || running) return;
+    setError(null);
+    setRunning(true);
+    setPendingExtract(null);
+    try {
+      const analysis = await analyzeManual({
+        medications: extracted.medications,
+        name: extracted.name || null,
+        age: extracted.age ?? null,
+        sex: extracted.sex || null,
+        pregnant: extracted.pregnant ?? null,
+        breastfeeding: extracted.breastfeeding ?? null,
+        conditions: extracted.conditions || [],
+        allergies: extracted.allergies || [],
+        allergies_reviewed: Boolean((extracted.allergies || []).length),
+        labs: extracted.labs || {},
+        weight_kg: extracted.weight_kg ?? null,
+      });
+      pushAnalysis(
+        analysis,
+        "Clinical engine complete. Findings below are engine-verified — not LLM guesses."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRunning(false);
+    }
+  }
 
   async function submitCaseText(text) {
     const trimmed = (text || "").trim();
@@ -110,16 +155,10 @@ function ProviderHome({
       ]);
       try {
         const analysis = await analyzeDemo(pill.demoId);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-system`,
-            role: "system",
-            text: "Demo analysis complete. Open the findings dashboard for the full review.",
-            analysis,
-          },
-        ]);
-        onAnalyzed?.(analysis);
+        pushAnalysis(
+          analysis,
+          "Demo analysis complete. Findings below are engine-verified — open full analysis for detail."
+        );
       } catch (err) {
         setError(err.message);
       } finally {
@@ -211,12 +250,10 @@ function ProviderHome({
             >
               <p>{message.text}</p>
               {message.analysis && (
-                <button
-                  className="secondary-button"
-                  onClick={() => onOpenFullAnalysis(message.analysis)}
-                >
-                  Open findings dashboard →
-                </button>
+                <FindingCards
+                  analysis={message.analysis}
+                  onOpenFull={onOpenFullAnalysis}
+                />
               )}
             </div>
           ))}
@@ -224,22 +261,10 @@ function ProviderHome({
           {pendingExtract && (
             <ConfirmChips
               extracted={pendingExtract}
-              confirming={false}
-              disabled={extracting}
+              confirming={running}
+              disabled={extracting || running}
               onEdit={() => setPendingExtract(null)}
-              onConfirm={() => {
-                // Slice 2 wires engine run; for now keep chips confirmable as a gate.
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    id: `${Date.now()}-system`,
-                    role: "system",
-                    text: "Confirmed. Engine run lands in the next slice — use a demo pill to analyze today.",
-                    extracted: pendingExtract,
-                  },
-                ]);
-                setPendingExtract(null);
-              }}
+              onConfirm={() => runConfirmedExtract(pendingExtract)}
             />
           )}
 
