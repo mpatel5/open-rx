@@ -326,8 +326,22 @@ def format_immediate_action(display_name: str, finding: dict) -> str:
         return f"Consider {action} for {med}"
 
     if finding_type in {"guideline_gap", "guideline_optimization"}:
+        headline_text = (finding.get("headline") or "").strip()
+        rule_id = (finding.get("rule_id") or "").lower()
+        meds = finding.get("matched_medications") or []
+        med_label = ", ".join(str(m) for m in meds[:3] if m) or med
+        if headline_text and headline_text.lower() not in {"guideline optimization finding", "guideline — optimization"}:
+            if med_label and med_label.lower() not in headline_text.lower():
+                return f"{headline_text}: {med_label}"
+            return headline_text
+        if rule_id == "hyperkalemia_raas_triple":
+            return f"Address hyperkalemia triple threat ({med_label})"
+        if rule_id == "af_anticoagulant_antiplatelet_nsaid_triple":
+            return f"De-escalate triple antithrombotic bleeding risk ({med_label})"
+        if rule_id == "copd_bronchodilator_monotherapy_gap":
+            return f"Review COPD LABA/LAMA gap ({med_label})"
         guideline = finding.get("guideline") or "Guideline"
-        return f"Review {med} per {guideline}"
+        return f"Review {med_label} per {guideline}"
 
     if reason:
         return f"{headline}: {med} ({reason})"

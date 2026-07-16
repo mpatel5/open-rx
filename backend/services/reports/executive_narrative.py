@@ -102,7 +102,19 @@ def _top_themes(
             str(item.get("recommendation") or ""),
             str(item.get("rule_id") or ""),
             str(item.get("guideline") or ""),
+            str(item.get("headline") or ""),
+            str(item.get("reason") or ""),
         ]).lower()
+        rule_id = str(item.get("rule_id") or "").lower()
+        if rule_id == "hyperkalemia_raas_triple" or "hyperkalemia triple" in text:
+            themes.append("hyperkalemia triple threat with ACE/ARB and MRA therapy")
+            continue
+        if rule_id == "af_anticoagulant_antiplatelet_nsaid_triple" or "triple antithrombotic" in text:
+            themes.append("stacked anticoagulant, antiplatelet, and NSAID bleeding risk")
+            continue
+        if rule_id == "copd_bronchodilator_monotherapy_gap" or "laba/lama" in text:
+            themes.append("COPD on LAMA monotherapy without LABA coverage")
+            continue
         if "sglt2" in text:
             themes.append("missing guideline-directed SGLT2 inhibitor therapy for diabetic kidney disease")
             break
@@ -160,6 +172,8 @@ def build_clinical_narrative(
     for theme in themes:
         if "hyperkalemia" in theme or "bleeding" in theme or "duplicate" in theme:
             # These themes already name the actual agents/classes involved.
+            urgent.append(theme)
+        elif "COPD" in theme or "LAMA" in theme:
             urgent.append(theme)
         elif "renal or hepatic" in theme:
             urgent.append("several medications requiring renal or hepatic dose adjustment")

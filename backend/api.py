@@ -481,11 +481,88 @@ def build_frontend_summary(result: dict) -> dict:
                 for c in consistency.get("conflicts") or []
             ],
         },
-        "actions": extract_actions(recommendation_registry),
+        "actions": extract_actions(
+            recommendation_registry,
+            guideline_report=result.get("guideline_report"),
+            findings_catalog=result.get("findings_catalog"),
+        ),
     }
 
 
-def extract_actions(recommendation_registry: dict) -> list[dict]:
+def _priority_from_severity(severity: str | None) -> str:
+    severity = (severity or "").lower()
+    if severity in {"critical", "major"}:
+        return "Critical"
+    if severity == "high":
+        return "High"
+    if severity == "moderate":
+        return "Medium"
+    return "Low"
+
+
+def _actions_from_guideline_findings(
+    guideline_report: dict | None,
+    findings_catalog: dict | None = None,
+) -> list[dict]:
+    """Surface high-value guideline optimizer findings in conversational FindingCards."""
+    from backend.services.reports.executive_summary import format_immediate_action
+
+    actions: list[dict] = []
+    seen_ids: set[str] = set()
+
+    for finding in (guideline_report or {}).get("findings") or []:
+        severity = (finding.get("severity") or "moderate").lower()
+        if severity not in {"high", "moderate", "critical", "major"}:
+            continue
+        rule_id = finding.get("rule_id") or finding.get("id")
+        if not rule_id or rule_id in seen_ids:
+            continue
+        seen_ids.add(rule_id)
+        catalog_entry = None
+        for entry in (findings_catalog or {}).values():
+            if entry.get("rule_id") == rule_id:
+                catalog_entry = entry
+                break
+        payload = {**(catalog_entry or {}), **finding}
+        meds = payload.get("matched_medications") or []
+        med_label = ", ".join(str(m) for m in meds[:3] if m) or payload.get("medication") or "Regimen"
+        title = format_immediate_action(med_label, {
+            **payload,
+            "finding_type": payload.get("finding_type")
+            or payload.get("rule_type")
+            or "guideline_optimization",
+        })
+        actions.append({
+            "id": f"GUIDELINE-{rule_id}",
+            "priority": _priority_from_severity(severity),
+            "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
+            "medication": med_label,
+            "action": title,
+            "verb": "review",
+            "reason": payload.get("reason") or payload.get("rationale") or payload.get("recommendation"),
+            "expected_benefit": None,
+            "risk_if_ignored": None,
+            "monitoring": [],
+            "alternatives": payload.get("therapeutic_alternatives") or [],
+            "evidence": payload.get("evidence") or [],
+            "confidence": None,
+            "confidence_label": None,
+            "status": "open",
+            "assigned": None,
+            "due": None,
+            "source": "guideline_optimizer",
+            "rule_id": rule_id,
+            "headline": payload.get("headline"),
+        })
+    return actions
+
+
+def extract_actions(
+    recommendation_registry: dict,
+    *,
+    guideline_report: dict | None = None,
+    findings_catalog: dict | None = None,
+) -> list[dict]:
     actions = []
 
     recommendations = recommendation_registry.get("recommendations", [])
@@ -515,4 +592,14 @@ def extract_actions(recommendation_registry: dict) -> list[dict]:
                 "due": item.get("due_date") or item.get("due"),
             })
 
+    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
+    existing_titles = {(a.get("action") or "").lower() for a in actions}
+    for item in guideline_actions:
+        title = (item.get("action") or "").lower()
+        if title and title in existing_titles:
+            continue
+        actions.append(item)
+
+    priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+    actions.sort(key=lambda item: (priority_rank.get(item.get("priority") or "Low", 9), item.get("id") or ""))
     return actions
