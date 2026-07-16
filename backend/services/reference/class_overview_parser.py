@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from backend.services.reports.shippable_sources import sanitize_reference_url
+
 PARTNER_CLASS_HINTS: dict[str, list[str]] = {
     "nsaid": ["nonsteroidal anti-inflammatory", "nsaid", "cyclooxygenase inhibitor"],
     "nonsteroidal": ["nonsteroidal anti-inflammatory", "nsaid"],
@@ -467,10 +469,11 @@ def _parse_references(text: str) -> list[dict]:
             continue
         body = re.sub(r"\s+", " ", match.group(2)).strip()
         url_match = re.search(r"https://[^\s\)]+", body)
+        raw_url = url_match.group(0) if url_match else None
         refs.append({
             "ref_id": match.group(1),
             "citation": body[:500],
-            "reference_url": url_match.group(0) if url_match else None,
+            "reference_url": sanitize_reference_url(raw_url),
         })
     return refs[:120]
 

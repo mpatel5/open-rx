@@ -11,6 +11,7 @@ a named public body is not diligence-safe.
 from __future__ import annotations
 
 from urllib.parse import urlparse
+import re
 
 # Licensed / academic aggregators — useful for authoring, not for shipped attribution.
 _BLOCKED_DISPLAY_MARKERS = (
@@ -86,7 +87,52 @@ def _url(item: dict) -> str:
     return str(item.get("reference_url") or item.get("url") or "").strip()
 
 
+def sanitize_reference_url(url: str | None) -> str | None:
+    """Return a diligence-safe URL, or None when truncated/proxy/placeholder.
+
+    Also rewrites Penn library proxy hosts to the public FDA host when possible.
+    """
+    if not url or not isinstance(url, str):
+        return None
+    cleaned = url.strip().rstrip(".,);]")
+    if not cleaned.startswith("http"):
+        return None
+    if " " in cleaned:
+        return None
+    if cleaned.endswith("-"):
+        return None
+    if re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/0(?:\D|$)", cleaned, re.I):
+        return None
+
+    # Penn proxy → public FDA host (authoring PDFs sometimes embed proxy links).
+    proxy_match = re.match(
+        r"https?://www-fda-gov\.proxy\.library\.upenn\.edu(/.*)?$",
+        cleaned,
+        re.I,
+    )
+    if proxy_match:
+        path = proxy_match.group(1) or ""
+        if path.endswith("-") or not path:
+            return None
+        cleaned = f"https://www.fda.gov{path}"
+
+    if "proxy.library" in cleaned.lower() or ".proxy." in cleaned.lower():
+        return None
+
+    try:
+        parsed = urlparse(cleaned)
+    except ValueError:
+        return None
+    host = (parsed.hostname or "").lower()
+    if not host or "." not in host or host.endswith("-"):
+        return None
+    if not parsed.scheme.startswith("http"):
+        return None
+    return cleaned
+
+
 def is_public_url(url: str | None) -> bool:
+    url = sanitize_reference_url(url)
     if not url:
         return False
     try:
@@ -171,6 +217,15 @@ def apply_shippable_source_guard(item: dict | None) -> dict | None:
         return None
 
     out = dict(item)
+    # Drop truncated / proxy / placeholder URLs before classification.
+    for key in ("reference_url", "url"):
+        if key in out:
+            sanitized = sanitize_reference_url(out.get(key))
+            if sanitized:
+                out[key] = sanitized
+            else:
+                out.pop(key, None)
+
     source = str(out.get("source") or "").strip() or "Clinical reference"
     url = _url(out)
     kind = classify_evidence_source(out)

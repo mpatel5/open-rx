@@ -10,7 +10,26 @@ from backend.services.reports.shippable_sources import (
     classify_evidence_source,
     guideline_type_label,
     is_public_url,
+    sanitize_reference_url,
 )
+
+
+def test_sanitize_drops_pubmed_zero_and_truncated():
+    assert sanitize_reference_url("https://pubmed.ncbi.nlm.nih.gov/0") is None
+    assert sanitize_reference_url("https://doi-") is None
+    assert sanitize_reference_url("https://goldcopd.org/wp-") is None
+
+
+def test_sanitize_rewrites_penn_fda_proxy():
+    assert (
+        sanitize_reference_url(
+            "https://www-fda-gov.proxy.library.upenn.edu/media/167058/download"
+        )
+        == "https://www.fda.gov/media/167058/download"
+    )
+    assert sanitize_reference_url(
+        "https://www-fda-gov.proxy.library.upenn.edu/drugs/drug-interactions-"
+    ) is None
 
 
 def test_public_url_detection():
@@ -18,6 +37,10 @@ def test_public_url_detection():
     assert is_public_url("https://www.cdc.gov/something")
     assert not is_public_url("https://www.clinicalkey.com/#!/content/drug_class_overview/1")
     assert not is_public_url("https://online.lexi.com/")
+    assert not is_public_url("https://pubmed.ncbi.nlm.nih.gov/0")
+    # Salvageable FDA Penn-proxy links are rewritten to public fda.gov.
+    assert is_public_url("https://www-fda-gov.proxy.library.upenn.edu/media/1")
+    assert not is_public_url("https://other.proxy.library.upenn.edu/media/1")
 
 
 def test_blocked_clinicalkey_rewritten_without_aggregator_name():
@@ -43,6 +66,16 @@ def test_blocked_with_public_url_keeps_link():
     assert "lexicomp" not in row["source"].lower()
     assert "dailymed" in (row.get("reference_url") or "")
     assert row["shippable_rewrite"] == "blocked_to_public_url"
+
+
+def test_guard_strips_proxy_url_even_on_public_source():
+    row = apply_shippable_source_guard({
+        "source": "FDA DailyMed",
+        "source_type": "label",
+        "reference_url": "https://www-fda-gov.proxy.library.upenn.edu/media/167058/download",
+    })
+    assert row is not None
+    assert row.get("reference_url") == "https://www.fda.gov/media/167058/download"
 
 
 def test_fda_source_stays_drug_label():
