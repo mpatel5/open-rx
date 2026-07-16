@@ -88,6 +88,19 @@ def _vitals_match(rule: dict, patient: dict | None) -> bool:
     return True
 
 
+def _labs_match(rule: dict, patient: dict | None) -> bool:
+    requirements = rule.get("requires_labs") or {}
+    if not requirements:
+        return True
+    labs = (patient or {}).get("labs") or {}
+    potassium_gte = requirements.get("potassium_gte")
+    if potassium_gte is not None:
+        potassium = labs.get("potassium")
+        if potassium is None or float(potassium) < float(potassium_gte):
+            return False
+    return True
+
+
 def _condition_keywords_match(rule: dict, conditions: list[str]) -> bool:
     keywords = rule.get("requires_condition_keywords") or []
     if not keywords:
@@ -191,6 +204,8 @@ def _rule_matches(
         return False
     if not _vitals_match(rule, patient):
         return False
+    if not _labs_match(rule, patient):
+        return False
     if not _condition_keywords_match(rule, conditions):
         return False
 
@@ -270,6 +285,14 @@ def evaluate_guideline_optimizer_rules(
 
         recommendation_ref = _recommendation_for_rule(guideline_recommendations, rule)
         med_names = _matched_medication_names(medications, rule)
+        reason = rule.get("reason") or ""
+        recommendation = rule.get("recommendation") or ""
+        labs = (patient or {}).get("labs") or {}
+        potassium = labs.get("potassium")
+        if potassium is not None and "{potassium}" in reason:
+            reason = reason.replace("{potassium}", f"{float(potassium):g}")
+        if potassium is not None and "{potassium}" in recommendation:
+            recommendation = recommendation.replace("{potassium}", f"{float(potassium):g}")
         rag_evidence = evidence_from_rag(
             recommendation_ref.get("evidence") if recommendation_ref else None,
             source_label=(recommendation_ref or {}).get("guideline", {}).get("society"),
@@ -295,8 +318,8 @@ def evaluate_guideline_optimizer_rules(
             catalog=catalog,
             engine="guidelines",
             match_type="guideline_optimizer_rule",
-            recommendation=rule.get("recommendation") or "",
-            rationale=rule.get("reason") or "",
+            recommendation=recommendation,
+            rationale=reason,
             medications=med_names,
             retrieved_evidence=rag_evidence or None,
             retrieval_audit=retrieval_audit,
@@ -308,6 +331,8 @@ def evaluate_guideline_optimizer_rules(
                 "document_id": rule.get("document_id"),
                 "source": rule.get("guideline") or rule.get("source") or "Guideline optimizer catalog",
                 "recommendation_ref": recommendation_ref.get("recommendation_id") if recommendation_ref else None,
+                "headline": rule.get("headline"),
+                **({"patient_labs": {"potassium": potassium}} if potassium is not None else {}),
             },
             extra={
                 "guideline": rule.get("guideline"),
@@ -315,6 +340,7 @@ def evaluate_guideline_optimizer_rules(
                 "document_id": rule.get("document_id"),
                 "route_id": rule.get("route_id"),
                 "recommendation_ref": recommendation_ref.get("recommendation_id") if recommendation_ref else None,
+                "headline": rule.get("headline"),
             },
         )
         findings.append(finding)

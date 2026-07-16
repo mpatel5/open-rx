@@ -39,6 +39,15 @@ def _headline_for_deprescribing(finding: dict) -> str:
 
 
 def _headline_for_guideline(finding: dict) -> str:
+    if finding.get("headline"):
+        return str(finding["headline"])
+    rule_id = (finding.get("rule_id") or "").lower()
+    if rule_id == "hyperkalemia_raas_triple":
+        return "Hyperkalemia triple threat"
+    if rule_id == "af_anticoagulant_antiplatelet_nsaid_triple":
+        return "Triple antithrombotic bleeding risk"
+    if rule_id == "copd_bronchodilator_monotherapy_gap":
+        return "COPD LABA/LAMA gap"
     guideline = finding.get("guideline")
     rule_type = finding.get("rule_type") or "guideline_optimization"
     if guideline:
