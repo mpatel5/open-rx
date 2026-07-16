@@ -44,19 +44,20 @@ _EVIDENCE_KIND_META: dict[str, dict[str, Any]] = {
         "implementation": None,
         "clinician_visible": True,
     },
-    "lexicomp_validated": {
-        "display_name": "Lexicomp/ClinicalKey-validated clinical rule",
-        "tier": "Reference-validated rule",
-        "stars": 4,
-        "implementation": "OpenRx structured clinical rule",
-        "clinician_visible": True,
-    },
     "clinicalkey_class_overview": {
         "display_name": "ClinicalKey class overview",
         "tier": "Clinical reference",
         "stars": 4,
         "implementation": "OpenRx structured clinical rule",
-        "clinician_visible": True,
+        # Authoring provenance only — shippable UI must not cite ClinicalKey.
+        "clinician_visible": False,
+    },
+    "lexicomp_validated": {
+        "display_name": "Lexicomp/ClinicalKey-validated clinical rule",
+        "tier": "Reference-validated rule",
+        "stars": 4,
+        "implementation": "OpenRx structured clinical rule",
+        "clinician_visible": False,
     },
     "beers_deprescribing": {
         "display_name": "Beers/STOPP-inspired geriatric catalog",
@@ -1017,8 +1018,12 @@ def _excerpt_source_prefix(item: dict) -> str:
     kind = item.get("kind") or ""
     if "fda" in source or "dailymed" in source or kind == "fda_dailymed":
         return "FDA labeling: "
-    if "lexicomp" in source or "clinicalkey" in source:
-        return "Lexicomp/ClinicalKey: "
+    if "lexicomp" in source or "clinicalkey" in source or kind in {
+        "lexicomp_validated",
+        "clinicalkey_class_overview",
+    }:
+        # Authoring provenance only — never ship aggregator names in UI text.
+        return "Clinical reference: "
     if item.get("source_type") == "guideline" or "guideline" in source:
         return "Guideline: "
     return ""

@@ -1,0 +1,228 @@
+"""Shippable-source guard for clinician/patient-facing evidence citations.
+
+OpenRx may *author* rules with academic/licensed references (ClinicalKey,
+Lexicomp, etc.), but shipped UI citations must not present those aggregators
+as the evidence source. Prefer public-domain / publicly linkable provenance
+(FDA DailyMed, openFDA, CDC, USPSTF, NIH/LactMed, MotherToBaby, PubMed) and
+named society guidelines with a public URL. Bare \"Clinical Guideline\" without
+a named public body is not diligence-safe.
+"""
+
+from __future__ import annotations
+
+from urllib.parse import urlparse
+
+# Licensed / academic aggregators — useful for authoring, not for shipped attribution.
+_BLOCKED_DISPLAY_MARKERS = (
+    "clinicalkey",
+    "lexicomp",
+    "uptodate",
+    "micromedex",
+    "elsevier",
+    "drug class overview",
+    "class overview",
+)
+
+# Public-domain or freely linkable government / NIH sources.
+_PUBLIC_MARKERS = (
+    "fda",
+    "dailymed",
+    "openfda",
+    "cdc",
+    "uspstf",
+    "nih",
+    "nlm",
+    "lactmed",
+    "mothertobaby",
+    "pubmed",
+    "pmc",
+    "clinicaltrials.gov",
+)
+
+# Named societies — may keep a guideline label when the source names them.
+_SOCIETY_MARKERS = (
+    "acc/aha",
+    "acc ",
+    "aha ",
+    "ada",
+    "kdigo",
+    "ags",
+    "beers",
+    "nccn",
+    "who",
+    "idsa",
+    "chest",
+    "heart failure society",
+)
+
+_PUBLIC_HOST_SUFFIXES = (
+    "fda.gov",
+    "dailymed.nlm.nih.gov",
+    "open.fda.gov",
+    "cdc.gov",
+    "uspreventiveservicestaskforce.org",
+    "nih.gov",
+    "nlm.nih.gov",
+    "ncbi.nlm.nih.gov",
+    "mothertobaby.org",
+    "clinicaltrials.gov",
+    "gov",
+)
+
+
+def _blob(item: dict) -> str:
+    parts = [
+        item.get("source"),
+        item.get("source_type"),
+        item.get("type"),
+        item.get("citation"),
+        item.get("match_type"),
+        item.get("evidence_tier"),
+    ]
+    return " ".join(str(p) for p in parts if p).lower()
+
+
+def _url(item: dict) -> str:
+    return str(item.get("reference_url") or item.get("url") or "").strip()
+
+
+def is_public_url(url: str | None) -> bool:
+    if not url:
+        return False
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    if not host:
+        return False
+    return any(host == suffix or host.endswith("." + suffix) or host.endswith(suffix) for suffix in _PUBLIC_HOST_SUFFIXES)
+
+
+def is_blocked_display_source(text: str | None) -> bool:
+    lower = (text or "").lower()
+    return any(marker in lower for marker in _BLOCKED_DISPLAY_MARKERS)
+
+
+def is_public_source_text(text: str | None) -> bool:
+    lower = (text or "").lower()
+    return any(marker in lower for marker in _PUBLIC_MARKERS)
+
+
+def is_named_society_source(text: str | None) -> bool:
+    lower = f" {(text or '').lower()} "
+    return any(marker in lower for marker in _SOCIETY_MARKERS)
+
+
+def classify_evidence_source(item: dict | None) -> str:
+    """Return 'public' | 'society' | 'blocked' | 'internal'."""
+    item = item or {}
+    blob = _blob(item)
+    url = _url(item)
+
+    if is_blocked_display_source(blob) or is_blocked_display_source(url):
+        # A blocked name with a public URL is still blocked as *attribution*,
+        # but the URL may be kept when we rewrite the display source.
+        return "blocked"
+    if is_public_source_text(blob) or is_public_url(url):
+        return "public"
+    if is_named_society_source(blob):
+        return "society"
+    if any(
+        token in blob
+        for token in (
+            "openrx",
+            "monitoring standard",
+            "clinical monitoring",
+            "derived clinical",
+            "structured clinical rule",
+            "curated",
+        )
+    ):
+        return "internal"
+    return "internal"
+
+
+def guideline_type_label(source: str, source_type: str) -> str:
+    """Diligence-safe type label — never bare 'Clinical Guideline'."""
+    if source_type and source_type not in {"guideline", "Clinical Guideline"}:
+        if source_type == "label":
+            return "Drug Label"
+        if source_type == "monitoring_standard":
+            return "Monitoring standard"
+        return source_type.replace("_", " ").title()
+
+    lower = (source or "").lower()
+    if is_public_source_text(lower) and any(t in lower for t in ("fda", "dailymed", "openfda")):
+        return "Drug Label"
+    if is_named_society_source(source) or any(t in lower for t in ("cdc", "uspstf")):
+        return "Clinical Guideline"
+    if "monitoring" in lower:
+        return "Monitoring standard"
+    return "Clinical reference"
+
+
+def apply_shippable_source_guard(item: dict | None) -> dict | None:
+    """Rewrite or drop an evidence row so shipped UI never cites licensed aggregators.
+
+    Returns a display-ready dict (does not mutate the input), or None when the
+    row has no honest shippable attribution left.
+    """
+    if not item:
+        return None
+
+    out = dict(item)
+    source = str(out.get("source") or "").strip() or "Clinical reference"
+    url = _url(out)
+    kind = classify_evidence_source(out)
+
+    if kind == "blocked":
+        # Never ship ClinicalKey / Lexicomp / UpToDate as the visible source.
+        if is_public_url(url):
+            out["source"] = "Curated clinical rule (public reference)"
+            out["source_type"] = "retrieved"
+            out["reference_url"] = url
+            out["url"] = url
+            out["shippable"] = True
+            out["shippable_rewrite"] = "blocked_to_public_url"
+        else:
+            # Keep the clinical finding; strip non-shippable provenance.
+            out["source"] = "OpenRx curated clinical rule"
+            out["source_type"] = "monitoring_standard"
+            out.pop("reference_url", None)
+            out.pop("url", None)
+            out["shippable"] = True
+            out["shippable_rewrite"] = "blocked_stripped"
+        out["type"] = guideline_type_label(out["source"], out.get("source_type") or "")
+        return out
+
+    if kind == "public":
+        out["source"] = source
+        out["shippable"] = True
+        out["type"] = guideline_type_label(source, out.get("source_type") or out.get("type") or "")
+        return out
+
+    if kind == "society":
+        out["source"] = source
+        out["shippable"] = True
+        # Society guidelines may use a public society homepage fallback.
+        out["type"] = "Clinical Guideline"
+        return out
+
+    # Internal / vague
+    out["source"] = source if source.lower() != "clinical guideline" else "Clinical reference"
+    out["shippable"] = True
+    out["type"] = guideline_type_label(out["source"], out.get("source_type") or "monitoring_standard")
+    if is_blocked_display_source(url):
+        out.pop("reference_url", None)
+        out.pop("url", None)
+    return out
+
+
+def filter_shippable_evidence(items: list[dict] | None) -> list[dict]:
+    """Apply the guard to a list; drop empty rows."""
+    guarded: list[dict] = []
+    for item in items or []:
+        row = apply_shippable_source_guard(item)
+        if row and (row.get("source") or row.get("excerpt") or row.get("citation")):
+            guarded.append(row)
+    return guarded

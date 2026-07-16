@@ -6,21 +6,9 @@ from datetime import datetime
 
 from backend.services.reports.evidence_metadata import evidence_hierarchy_label
 from backend.services.reports.evidence_provenance import enrich_evidence_for_display
-
-_SOURCE_TYPE_LABELS = {
-    "label": "Drug Label",
-    "guideline": "Clinical Guideline",
-    "monitoring_standard": "Monitoring standard",
-    "retrieved": "Literature",
-    "monograph": "Drug Monograph",
-    "database": "Clinical Database",
-}
-
-# Named public / society sources that may honestly carry a "Clinical Guideline"
-# type label. Bare "guideline" without one of these is too vague for diligence.
-_NAMED_GUIDELINE_MARKERS = (
-    "fda", "cdc", "uspstf", "nih", "dailymed", "openfda",
-    "acc", "aha", "ada", "kdigo", "ags", "beers", "nccn", "who",
+from backend.services.reports.shippable_sources import (
+    apply_shippable_source_guard,
+    guideline_type_label,
 )
 
 _STARS_BY_TIER = {
@@ -65,8 +53,11 @@ _CANONICAL_EVIDENCE_KEYS: list[tuple[str, str | None]] = [
     ("fda labeling", "FDA DailyMed"),
     ("openfda", "FDA DailyMed"),
     ("fda", "FDA DailyMed"),
-    ("clinicalkey", "ClinicalKey"),
-    ("lexicomp", "Lexicomp"),
+    # Licensed aggregators — never surface as shippable citation labels.
+    ("clinicalkey", None),
+    ("lexicomp", None),
+    ("uptodate", None),
+    ("micromedex", None),
     ("ada standards", "ADA"),
     ("ada/kdigo", "ADA/KDIGO"),
     ("ada", "ADA"),
@@ -74,6 +65,10 @@ _CANONICAL_EVIDENCE_KEYS: list[tuple[str, str | None]] = [
     ("acc/aha", "ACC/AHA"),
     ("beers", "AGS Beers"),
     ("ags beers", "AGS Beers"),
+    ("uspstf", "USPSTF"),
+    ("cdc", "CDC"),
+    ("lactmed", "LactMed"),
+    ("mothertobaby", "MotherToBaby"),
     ("critical contraindication catalog", None),
     ("derived clinical logic", None),
     ("clinical reference validation", None),
@@ -116,23 +111,22 @@ def dedupe_evidence_source_names(sources: list[str] | None) -> list[str]:
     return canonical
 
 
-# Authoritative home for each evidence source, used when the row itself has no
-# document-specific URL, so every citation stays verifiable. Internal engine
-# assessments (e.g. "OpenRx Clinical Assessment") deliberately have no link.
+# Authoritative home for each *shippable* evidence source. Paywalled aggregator
+# URLs are intentionally omitted — the shippable-source guard strips those names.
 _SOURCE_FALLBACK_URLS: list[tuple[str, str]] = [
     ("dailymed", "https://dailymed.nlm.nih.gov/dailymed/"),
     ("openfda", "https://open.fda.gov/"),
     ("fda", "https://dailymed.nlm.nih.gov/dailymed/"),
+    ("uspstf", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics"),
+    ("cdc", "https://www.cdc.gov/"),
     ("acc/aha", "https://www.acc.org/Guidelines"),
     ("ada/kdigo", "https://diabetesjournals.org/care"),
     ("kdigo", "https://kdigo.org/guidelines/"),
     ("ada", "https://diabetesjournals.org/care"),
     ("beers", "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372"),
-    ("lexicomp", "https://online.lexi.com/"),
-    ("clinicalkey", "https://www.clinicalkey.com/"),
     ("lactmed", "https://www.ncbi.nlm.nih.gov/books/NBK501922/"),
     ("mothertobaby", "https://mothertobaby.org/fact-sheets/"),
-    ("uspstf", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics"),
+    ("pubmed", "https://pubmed.ncbi.nlm.nih.gov/"),
     ("cha", "https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk"),
 ]
 
@@ -145,43 +139,44 @@ def _fallback_url(source: str) -> str | None:
     return None
 
 
-def _source_type_label(source: str, source_type: str) -> str:
-    """Prefer concrete provenance labels; avoid bare 'Clinical Guideline'."""
-    if source_type in _SOURCE_TYPE_LABELS and source_type != "guideline":
-        return _SOURCE_TYPE_LABELS[source_type]
-    if source_type == "guideline":
-        lower = (source or "").lower()
-        if any(marker in lower for marker in _NAMED_GUIDELINE_MARKERS):
-            return "Clinical Guideline"
-        # Unnamed / internal monitoring-style rows must not claim guideline status.
-        if "monitoring" in lower:
-            return "Monitoring standard"
-        return "Clinical reference"
-    return source_type.replace("_", " ").title()
+def build_evidence_object(item: dict) -> dict | None:
+    """Normalize a raw evidence row into a frontend-ready evidence object.
 
-
-def build_evidence_object(item: dict) -> dict:
-    """Normalize a raw evidence row into a frontend-ready evidence object."""
+    Applies the shippable-source guard so licensed aggregator names never ship
+    as the visible citation.
+    """
     enriched = enrich_evidence_for_display([item])[0] if item else {}
-    source = enriched.get("source") or "Clinical reference"
-    source_type = enriched.get("source_type") or enriched.get("type") or "guideline"
+    guarded = apply_shippable_source_guard(enriched)
+    if not guarded:
+        return None
+    source = guarded.get("source") or "Clinical reference"
+    source_type = guarded.get("source_type") or guarded.get("type") or "guideline"
+    type_label = guarded.get("type") or guideline_type_label(source, str(source_type))
     return {
         "source": source,
-        "type": _source_type_label(source, source_type),
-        "quality": _quality_stars(enriched),
-        "year": _evidence_year(enriched),
-        "url": enriched.get("reference_url") or enriched.get("url") or _fallback_url(source),
+        "type": type_label,
+        "quality": _quality_stars(guarded),
+        "year": _evidence_year(guarded),
+        "url": guarded.get("reference_url") or guarded.get("url") or _fallback_url(source),
         "excerpt": (
-            enriched.get("clinician_summary")
-            or enriched.get("evidence_excerpt")
-            or enriched.get("citation")
-            or enriched.get("summary")
+            guarded.get("clinician_summary")
+            or guarded.get("evidence_excerpt")
+            or guarded.get("citation")
+            or guarded.get("summary")
         ),
-        "section": enriched.get("section"),
-        "recommendation_ref": enriched.get("recommendation_ref"),
-        "evidence_grade": enriched.get("evidence_grade"),
+        "section": guarded.get("section"),
+        "recommendation_ref": guarded.get("recommendation_ref"),
+        "evidence_grade": guarded.get("evidence_grade"),
+        "shippable": True,
     }
 
 
 def build_evidence_objects(items: list[dict] | None) -> list[dict]:
-    return [build_evidence_object(item) for item in (items or []) if item]
+    objects: list[dict] = []
+    for item in items or []:
+        if not item:
+            continue
+        obj = build_evidence_object(item)
+        if obj:
+            objects.append(obj)
+    return objects

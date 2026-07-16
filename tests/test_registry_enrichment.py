@@ -57,8 +57,9 @@ def test_dedupe_evidence_sources():
     ])
     assert "FDA DailyMed" in names
     assert names.count("FDA DailyMed") == 1
-    assert "ClinicalKey" in names
-    assert "Lexicomp" in names
+    # Licensed aggregators must not ship as citation labels.
+    assert "ClinicalKey" not in names
+    assert "Lexicomp" not in names
     assert "ACC/AHA" in names
     assert not any("Critical contraindication" in item for item in names)
 
