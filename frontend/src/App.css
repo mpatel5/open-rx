@@ -1267,6 +1267,34 @@ pre {
   font-style: italic;
 }
 
+.npi-gate {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 34px 36px;
+  box-shadow: var(--shadow-sm);
+  max-width: 640px;
+}
+
+.npi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.npi-match-card {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--paper-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.npi-match-card h3 { margin: 0; }
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 900px) {
   .start-grid { grid-template-columns: 1fr; }

@@ -47,6 +47,10 @@ export function extractCase(text) {
   return postJson("/api/extract/case", { text });
 }
 
+export function verifyNpi(npi) {
+  return postJson("/api/npi/verify", { npi });
+}
+
 export function fetchDemoCases() {
   return request("/api/demo-cases");
 }

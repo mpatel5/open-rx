@@ -19,6 +19,7 @@ from backend.pipeline.orchestrator import (  # noqa: E402
 from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
 from backend.services.documentation.note_context import build_note_context  # noqa: E402
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
+from backend.services.identity.nppes import lookup_npi  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
     extract_case_from_text,
@@ -143,6 +144,19 @@ def extract_case(request: CaseExtractRequest):
     """NL → structured intake for confirmation chips (does not run the engine)."""
     extracted = extract_case_from_text(request.text)
     return {"extracted": extracted, "llm_available": llm_available()}
+
+
+class NpiLookupRequest(BaseModel):
+    npi: str = Field(min_length=10, max_length=20)
+
+
+@app.post("/api/npi/verify")
+def verify_npi(request: NpiLookupRequest):
+    """Public NPPES registry lookup — gates the provider session."""
+    result = lookup_npi(request.npi)
+    if not result.get("verified"):
+        raise HTTPException(status_code=404, detail=result.get("error") or "NPI not found.")
+    return result
 
 
 @app.post("/api/analyze/manual")

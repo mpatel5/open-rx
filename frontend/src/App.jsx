@@ -7,6 +7,7 @@ import ClinicianReport from "./screens/ClinicianReport";
 import PatientReport from "./screens/PatientReport";
 import NoteBuilder from "./screens/NoteBuilder";
 import ProviderHome from "./screens/ProviderHome";
+import NpiGate from "./screens/NpiGate";
 
 const RECENTS_KEY = "openrx.recent_reviews";
 const PROVIDER_KEY = "openrx.provider_session";
@@ -52,15 +53,20 @@ function App() {
   function chooseRole(nextRole) {
     setRole(nextRole);
     if (nextRole === "clinician") {
-      // Slice 3 adds NPI gate; until then open provider home with a provisional session.
-      if (!provider) {
-        const provisional = { name: "Provider (unverified)", npi: null, verified: false };
-        setProvider(provisional);
-      }
-      setScreen("provider-home");
+      setScreen(provider?.verified ? "provider-home" : "npi-gate");
       return;
     }
     setScreen("start");
+  }
+
+  function handleProviderVerified(session) {
+    setProvider(session);
+    try {
+      localStorage.setItem(PROVIDER_KEY, JSON.stringify(session));
+    } catch {
+      // ignore quota
+    }
+    setScreen("provider-home");
   }
 
   function goHome() {
@@ -114,7 +120,11 @@ function App() {
       <main className={`content ${screen === "provider-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
-        {screen === "provider-home" && role === "clinician" && (
+        {screen === "npi-gate" && (
+          <NpiGate onVerified={handleProviderVerified} onBack={goHome} />
+        )}
+
+        {screen === "provider-home" && role === "clinician" && provider?.verified && (
           <ProviderHome
             provider={provider}
             recents={recents.filter((r) => r.role === "clinician")}
