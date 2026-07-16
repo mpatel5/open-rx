@@ -216,6 +216,8 @@ def finding_to_legacy_dict(
         payload["audit"] = finding.audit
     if finding.engine:
         payload["engine"] = finding.engine
+    if finding.headline:
+        payload["headline"] = finding.headline
     if finding.extra.get("action"):
         payload["action"] = finding.extra["action"]
     if finding.extra.get("rule_type"):
@@ -350,6 +352,9 @@ def emit_catalog_rule_finding(
                 if key not in explainability or not explainability.get(key)
             },
         }
+    merged_extra = dict(extra or {})
+    if rule.get("headline") and "headline" not in merged_extra:
+        merged_extra["headline"] = rule.get("headline")
     finding = emit_finding(
         category=category,
         severity=severity or rule.get("severity", "moderate"),
@@ -364,6 +369,7 @@ def emit_catalog_rule_finding(
         match_type=match_type,
         reference_url=resolved.get("reference_url"),
         display_name=display_name,
+        headline=(legacy_fields or {}).get("headline") or rule.get("headline"),
         legacy_finding_type=legacy_finding_type,
         therapeutic_alternatives=explainability.get("therapeutic_alternatives"),
         potential_consequence=explainability.get("potential_consequence"),
@@ -372,7 +378,7 @@ def emit_catalog_rule_finding(
         patient_context=patient_context,
         catalog=catalog,
         legacy_fields=legacy_fields,
-        extra=extra or {},
+        extra=merged_extra,
         retrieval=retrieval_audit,
     )
     return finding_to_legacy_dict(finding, legacy_fields=legacy_fields)

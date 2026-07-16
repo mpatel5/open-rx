@@ -151,22 +151,34 @@ def _count_antihypertensive_agents(medications: list[dict]) -> int:
     return len(names)
 
 
+def _as_keyword_list(value) -> list[str]:
+    if not value:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return [str(item) for item in value if item]
+
+
 def _matched_medication_names(medications: list[dict], rule: dict) -> list[str]:
-    names = set()
-    for keywords in rule.get("requires_all_rxclass_groups") or []:
+    """Names of meds that *satisfy* the rule's positive class requirements.
+
+    Never uses absent_* keywords (those are gaps) and never falls back to the
+    entire regimen — that produced misleading FindingCard medication labels.
+    """
+    names: set[str] = set()
+    for group in rule.get("requires_all_rxclass_groups") or []:
+        keywords = _as_keyword_list(group)
         for med in find_meds_by_rxclass(medications, keywords):
             name = med.get("generic_name") or med.get("raw_name")
             if name:
                 names.add(name)
-    for keywords in (rule.get("absent_rxclass_keywords") or []):
+    for keywords in (
+        _as_keyword_list(rule.get("requires_rxclass_keywords")),
+        _as_keyword_list(rule.get("rxclass_keywords")),
+    ):
+        if not keywords:
+            continue
         for med in find_meds_by_rxclass(medications, keywords):
-            name = med.get("generic_name") or med.get("raw_name")
-            if name:
-                names.add(name)
-    if not names:
-        for med in medications:
-            if med.get("status") != "found":
-                continue
             name = med.get("generic_name") or med.get("raw_name")
             if name:
                 names.add(name)

@@ -1,7 +1,11 @@
 """Frontend summary actions include high-value guideline findings."""
 
 from backend.api import extract_actions, build_frontend_summary
+from backend.services.evidence.condition_router import resolve_active_routes
+from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 from backend.services.reports.executive_summary import format_immediate_action
+from backend.services.reports.optimization_safety import catalog_entries_from_guideline_report
+from backend.services.reports.public_view import public_guideline_report
 
 
 def test_format_immediate_action_uses_hyperkalemia_headline():
@@ -17,6 +21,20 @@ def test_format_immediate_action_uses_hyperkalemia_headline():
     )
     assert "Hyperkalemia triple threat" in text
     assert "lisinopril" in text.lower()
+
+
+def test_format_immediate_action_skips_generic_guideline_headline():
+    text = format_immediate_action(
+        "Regimen",
+        {
+            "finding_type": "guideline_optimization",
+            "headline": "Guideline optimization",
+            "rule_id": "hyperkalemia_raas_triple",
+            "matched_medications": ["lisinopril", "spironolactone"],
+        },
+    )
+    assert "Hyperkalemia" in text or "hyperkalemia" in text
+    assert text != "Guideline optimization: Regimen"
 
 
 def test_extract_actions_merges_guideline_findings():
@@ -98,3 +116,71 @@ def test_build_frontend_summary_includes_guideline_actions():
         item.get("rule_id") == "af_anticoagulant_antiplatelet_nsaid_triple"
         for item in summary["actions"]
     )
+
+
+def test_robert_chen_style_findings_reach_frontend_actions():
+    """Robert Chen regimen: hyperkalemia + AF triple + COPD LABA/LAMA gap → FindingCards."""
+    conditions = [
+        "Type 2 diabetes mellitus with CKD",
+        "Atrial fibrillation",
+        "Hypertension",
+        "Chronic obstructive pulmonary disease (COPD)",
+    ]
+    patient = {
+        "age": 71,
+        "sex": "male",
+        "conditions": conditions,
+        "labs": {"potassium": 5.2, "egfr": 34},
+    }
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        {"status": "found", "generic_name": "warfarin", "related": {"IN": ["warfarin"]},
+         "related_concepts": ["Vitamin K Antagonists"]},
+        {"status": "found", "generic_name": "aspirin", "related": {"IN": ["aspirin"]},
+         "related_concepts": ["Platelet Aggregation Inhibitors"]},
+        {"status": "found", "generic_name": "ibuprofen", "related": {"IN": ["ibuprofen"]},
+         "related_concepts": ["Nonsteroidal Anti-inflammatory Agents"]},
+        {"status": "found", "generic_name": "lisinopril", "related": {"IN": ["lisinopril"]},
+         "related_concepts": ["Angiotensin-Converting Enzyme Inhibitors"]},
+        {"status": "found", "generic_name": "spironolactone", "related": {"IN": ["spironolactone"]},
+         "related_concepts": ["Aldosterone Antagonists"]},
+        {"status": "found", "generic_name": "tiotropium", "related": {"IN": ["tiotropium"]},
+         "related_concepts": ["Antimuscarinics"]},
+        {"status": "found", "generic_name": "allopurinol", "related": {"IN": ["allopurinol"]}},
+    ]
+    raw_findings = evaluate_guideline_optimizer_rules(
+        meds, patient, conditions=conditions, active_route_ids=route_ids,
+    )
+    raw_report = {"findings": raw_findings, "guideline_finding_count": len(raw_findings)}
+    public = public_guideline_report(raw_report)
+    catalog = catalog_entries_from_guideline_report(raw_report)
+
+    target = {
+        "hyperkalemia_raas_triple",
+        "af_anticoagulant_antiplatelet_nsaid_triple",
+        "copd_bronchodilator_monotherapy_gap",
+    }
+    by_id = {item["rule_id"]: item for item in public["findings"]}
+    assert target <= set(by_id)
+    assert by_id["hyperkalemia_raas_triple"]["headline"] == "Hyperkalemia triple threat"
+    assert by_id["af_anticoagulant_antiplatelet_nsaid_triple"]["headline"] == (
+        "Triple antithrombotic bleeding risk"
+    )
+    assert by_id["copd_bronchodilator_monotherapy_gap"]["headline"] == "COPD LABA/LAMA gap"
+    assert by_id["copd_bronchodilator_monotherapy_gap"]["matched_medications"] == ["tiotropium"]
+    assert "allopurinol" not in by_id["copd_bronchodilator_monotherapy_gap"]["matched_medications"]
+
+    actions = extract_actions(
+        {"recommendations": []},
+        guideline_report=public,
+        findings_catalog=catalog,
+    )
+    action_by_rule = {item.get("rule_id"): item for item in actions if item.get("rule_id")}
+    assert target <= set(action_by_rule)
+    assert "Hyperkalemia" in action_by_rule["hyperkalemia_raas_triple"]["action"]
+    assert "Triple antithrombotic" in action_by_rule["af_anticoagulant_antiplatelet_nsaid_triple"]["action"]
+    assert "COPD" in action_by_rule["copd_bronchodilator_monotherapy_gap"]["action"]
+    assert "tiotropium" in action_by_rule["copd_bronchodilator_monotherapy_gap"]["medication"].lower()
+    assert "allopurinol" not in (
+        action_by_rule["copd_bronchodilator_monotherapy_gap"]["medication"] or ""
+    ).lower()

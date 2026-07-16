@@ -330,7 +330,14 @@ def format_immediate_action(display_name: str, finding: dict) -> str:
         rule_id = (finding.get("rule_id") or "").lower()
         meds = finding.get("matched_medications") or []
         med_label = ", ".join(str(m) for m in meds[:3] if m) or med
-        if headline_text and headline_text.lower() not in {"guideline optimization finding", "guideline — optimization"}:
+        generic_headlines = {
+            "guideline optimization",
+            "guideline optimization finding",
+            "guideline — optimization",
+            "guideline therapy gap",
+            "safety concern",
+        }
+        if headline_text and headline_text.lower() not in generic_headlines:
             if med_label and med_label.lower() not in headline_text.lower():
                 return f"{headline_text}: {med_label}"
             return headline_text
@@ -341,7 +348,9 @@ def format_immediate_action(display_name: str, finding: dict) -> str:
         if rule_id == "copd_bronchodilator_monotherapy_gap":
             return f"Review COPD LABA/LAMA gap ({med_label})"
         guideline = finding.get("guideline") or "Guideline"
-        return f"Review {med_label} per {guideline}"
+        if med_label and med_label != "Regimen":
+            return f"Review {med_label} per {guideline}"
+        return f"Review regimen per {guideline}"
 
     if reason:
         return f"{headline}: {med} ({reason})"

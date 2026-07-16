@@ -523,7 +523,12 @@ def _actions_from_guideline_findings(
             if entry.get("rule_id") == rule_id:
                 catalog_entry = entry
                 break
-        payload = {**(catalog_entry or {}), **finding}
+        # Prefer non-null catalog fields (e.g. curated headlines) over stripped
+        # public-report values that may be missing or explicitly null.
+        payload = dict(finding or {})
+        for key, value in (catalog_entry or {}).items():
+            if value is not None and (payload.get(key) is None or key in {"headline", "finding_type"}):
+                payload[key] = value
         meds = payload.get("matched_medications") or []
         med_label = ", ".join(str(m) for m in meds[:3] if m) or payload.get("medication") or "Regimen"
         title = format_immediate_action(med_label, {

@@ -74,6 +74,7 @@ def test_copd_lama_gap_fires_with_ingredient_only_tiotropium():
     route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
     meds = [
         {"status": "found", "generic_name": "tiotropium", "related": {"IN": ["tiotropium"]}},
+        {"status": "found", "generic_name": "allopurinol", "related": {"IN": ["allopurinol"]}},
     ]
     findings = evaluate_guideline_optimizer_rules(
         meds,
@@ -81,4 +82,6 @@ def test_copd_lama_gap_fires_with_ingredient_only_tiotropium():
         conditions=conditions,
         active_route_ids=route_ids,
     )
-    assert "copd_bronchodilator_monotherapy_gap" in {item["rule_id"] for item in findings}
+    copd = next(item for item in findings if item["rule_id"] == "copd_bronchodilator_monotherapy_gap")
+    assert copd["headline"] == "COPD LABA/LAMA gap"
+    assert copd["matched_medications"] == ["tiotropium"]
