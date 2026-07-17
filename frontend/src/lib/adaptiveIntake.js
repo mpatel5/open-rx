@@ -251,7 +251,7 @@ const MED_FOLLOWUP_RULES = [
       },
       {
         id: "start_date",
-        prompt: "When did you start taking it?",
+        prompt: "When did you start taking it?\n\n(Pick a date from the calendar)",
         type: "date",
       },
       {
@@ -277,7 +277,7 @@ const MED_FOLLOWUP_RULES = [
       },
       {
         id: "start_date",
-        prompt: "When did you start taking it?",
+        prompt: "When did you start taking it?\n\n(Pick a date from the calendar)",
         type: "date",
       },
       {

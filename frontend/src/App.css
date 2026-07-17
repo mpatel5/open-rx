@@ -1417,12 +1417,8 @@ pre {
   font-size: 14px;
 }
 
-.lab-enter-field input {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font: inherit;
-  background: var(--paper);
+.lab-enter-field input[type="date"] {
+  min-height: 42px;
 }
 
 .confirm-lead {

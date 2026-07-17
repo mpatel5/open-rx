@@ -1436,6 +1436,40 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
+        {showMedFollowUp && currentFollowUpQuestion?.type === "date" && (
+          <div className="lab-enter-form" role="group" aria-label="Start date">
+            <label className="lab-enter-field">
+              <span>Pick a start date</span>
+              <input
+                type="date"
+                max={new Date().toISOString().slice(0, 10)}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={busy}
+              />
+            </label>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={busy || !input.trim()}
+              onClick={() => {
+                const iso = input.trim();
+                const parsed = new Date(`${iso}T00:00:00`);
+                const label = Number.isNaN(parsed.getTime())
+                  ? iso
+                  : parsed.toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  });
+                answerFollowUp(label);
+              }}
+            >
+              Continue
+            </button>
+          </div>
+        )}
+
         {showConfirm && (
           <PatientConfirmSummary
             profile={profileDraft}
@@ -1497,10 +1531,6 @@ function PatientHome({ onBack, onAnalyzed }) {
               if (medSuggestions[activeSuggestion]) {
                 addAllergyFromSuggestion(medSuggestions[activeSuggestion]);
               }
-              return;
-            }
-            if (gatherStep === "med_followup" && currentFollowUpQuestion?.type === "date" && input.trim()) {
-              answerFollowUp(input.trim());
               return;
             }
             setMedSuggestions([]);
@@ -1594,17 +1624,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                   return;
                 }
               }
-              if (
-                gatherStep === "med_followup"
-                && currentFollowUpQuestion?.type === "date"
-                && e.key === "Enter"
-                && !e.shiftKey
-                && input.trim()
-              ) {
-                e.preventDefault();
-                answerFollowUp(input.trim());
-                return;
-              }
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 if (gatherStep === "intent" || gatherStep === "allergy_other") return;
@@ -1619,8 +1638,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                   ? "Search medications or medication classes…"
                   : gatherStep === "allergy_reaction_other"
                     ? "Describe your reaction…"
-                  : gatherStep === "med_followup" && currentFollowUpQuestion?.type === "date"
-                    ? "YYYY-MM-DD or e.g. March 12"
                   : choiceStep || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
                     : gatherStep === "intent"
@@ -1635,7 +1652,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               busy
               || gatherStep === "lab_enter"
               || gatherStep === "reviewing"
-              || (choiceStep && gatherStep !== "med_followup")
+              || choiceStep
             }
           />
           <button
@@ -1645,14 +1662,12 @@ function PatientHome({ onBack, onAnalyzed }) {
               busy
               || gatherStep === "lab_enter"
               || gatherStep === "reviewing"
-              || (choiceStep && !(gatherStep === "med_followup" && currentFollowUpQuestion?.type === "date"))
+              || choiceStep
               || (gatherStep === "intent" || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null
                   : gatherStep === "allergy_reaction_other"
-                    ? !input.trim()
-                  : gatherStep === "med_followup" && currentFollowUpQuestion?.type === "date"
                     ? !input.trim()
                     : !input.trim())
             }
