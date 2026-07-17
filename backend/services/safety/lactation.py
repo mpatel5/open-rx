@@ -90,6 +90,8 @@ def _append_dailymed_evidence(
         evidence_excerpt=citation,
     )
 
+LACTATION_SECTIONS = ("lactation", "warnings", "specific_populations")
+
 LACTATION_RISK_MARKERS = (
     "contraindicated during breastfeeding",
     "contraindicated in nursing",
