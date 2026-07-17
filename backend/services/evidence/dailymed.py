@@ -310,6 +310,157 @@ def dailymed_drug_info_url(setid: str | None) -> str | None:
     return f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={cleaned}"
 
 
+# LOINC / SPL section codes used by DailyMed printer-friendly anchors (#section-{code}).
+DAILYMED_SECTION_CODES: dict[str, tuple[str, str]] = {
+    "boxed_warning": ("34066-1", "Boxed Warning"),
+    "indications": ("34067-9", "Indications and Usage"),
+    "dosage_and_administration": ("34068-7", "Dosage and Administration"),
+    "how_supplied": ("34069-5", "How Supplied / Storage and Handling"),
+    "contraindications": ("34070-3", "Contraindications"),
+    "warnings": ("34071-1", "Warnings"),
+    "warnings_and_precautions": ("43685-7", "Warnings and Precautions"),
+    "drug_interactions": ("34073-7", "Drug Interactions"),
+    "adverse_reactions": ("34084-4", "Adverse Reactions"),
+    "overdosage": ("34088-5", "Overdosage"),
+    "pregnancy": ("42228-7", "Pregnancy"),
+    "lactation": ("34080-2", "Nursing Mothers"),
+    "use_in_specific_populations": ("43684-0", "Use in Specific Populations"),
+    "laboratory_tests": ("34075-2", "Laboratory Tests"),
+}
+
+
+def dailymed_section_url(setid: str | None, section_key: str | None = None) -> str | None:
+    """
+    Link to a specific SPL label, optionally scrolled to a section.
+
+    Uses the printer-friendly DailyMed view, which supports #section-{LOINC} anchors.
+    Falls back to the drugInfo page when no section is known.
+    """
+    cleaned = str(setid or "").strip()
+    if not cleaned or cleaned.lower() in {"none", "null"}:
+        return None
+    if cleaned.startswith("fixture") or "/fixture/" in cleaned:
+        return None
+
+    meta = DAILYMED_SECTION_CODES.get(str(section_key or "").strip())
+    if meta:
+        code, _label = meta
+        return (
+            "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm"
+            f"?setid={cleaned}&type=display#section-{code}"
+        )
+    return dailymed_drug_info_url(cleaned)
+
+
+def dailymed_section_label(section_key: str | None) -> str | None:
+    meta = DAILYMED_SECTION_CODES.get(str(section_key or "").strip())
+    return meta[1] if meta else None
+
+
+def extract_setid_from_url(url: str | None) -> str | None:
+    match = re.search(r"setid=([0-9a-fA-F-]{36})", str(url or ""), re.IGNORECASE)
+    return match.group(1) if match else None
+
+
+_LOINC_TO_SECTION_KEY = {code: key for key, (code, _label) in DAILYMED_SECTION_CODES.items()}
+
+
+def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[str, str]:
+    """
+    Extract SPL sections used for patient medication Q&A (not allergy-only subset).
+
+    Returns keys aligned with medication_question label_excerpts
+    (e.g. dosage_and_administration, pregnancy).
+    """
+    cleaned = str(setid or "").strip()
+    if not cleaned:
+        return {}
+
+    cache_key = f"dailymed:mq_sections:v1:{cleaned}"
+    cached = get_cached(cache_key, source="DailyMed")
+    if cached is not None:
+        return cached if isinstance(cached, dict) else {}
+
+    url = f"{BASE_URL}/spls/{cleaned}.xml"
+    try:
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+    except (requests.RequestException, ET.ParseError):
+        set_cached(cache_key, "DailyMed", {})
+        return {}
+
+    sections: dict[str, str] = {}
+    for section in root.findall(".//hl7:section", HL7_NS):
+        code_el = section.find("hl7:code", HL7_NS)
+        title_el = section.find("hl7:title", HL7_NS)
+        code = code_el.attrib.get("code") if code_el is not None else ""
+        display = (code_el.attrib.get("displayName") if code_el is not None else "") or ""
+        title = _element_text(title_el) if title_el is not None else display
+        text = _element_text(section)
+        if not text:
+            continue
+
+        section_key = _LOINC_TO_SECTION_KEY.get(code)
+        title_lower = title.lower()
+        if not section_key:
+            if "indication" in title_lower:
+                section_key = "indications"
+            elif "dosage" in title_lower or "administration" in title_lower:
+                section_key = "dosage_and_administration"
+            elif "drug interaction" in title_lower:
+                section_key = "drug_interactions"
+            elif "adverse reaction" in title_lower:
+                section_key = "adverse_reactions"
+            elif "pregnancy" in title_lower:
+                section_key = "pregnancy"
+            elif "nursing" in title_lower or "lactation" in title_lower:
+                section_key = "lactation"
+            elif "contraindication" in title_lower:
+                section_key = "contraindications"
+            elif "boxed warning" in title_lower:
+                section_key = "boxed_warning"
+            elif "warning" in title_lower or "precaution" in title_lower:
+                section_key = "warnings"
+
+        if not section_key:
+            continue
+
+        chunk = text[:max_chars]
+        if section_key in sections:
+            combined = f"{sections[section_key]}\n\n{chunk}"
+            sections[section_key] = combined[:max_chars]
+        else:
+            sections[section_key] = chunk
+
+    set_cached(cache_key, "DailyMed", sections)
+    return sections
+
+
+def fetch_spl_document_title(setid: str) -> str | None:
+    cleaned = str(setid or "").strip()
+    if not cleaned:
+        return None
+    cache_key = f"dailymed:spl_title:v1:{cleaned}"
+    cached = get_cached(cache_key, source="DailyMed")
+    if cached is not None:
+        return cached or None
+
+    url = f"{BASE_URL}/spls/{cleaned}.xml"
+    try:
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+    except (requests.RequestException, ET.ParseError):
+        set_cached(cache_key, "DailyMed", "")
+        return None
+
+    title_el = root.find("hl7:title", HL7_NS)
+    title = _element_text(title_el) if title_el is not None else ""
+    set_cached(cache_key, "DailyMed", title)
+    return title or None
+
+
 def dailymed_search_url(ingredient: str) -> str:
     query = (ingredient or "").strip().replace(" ", "+")
     return f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={query}"

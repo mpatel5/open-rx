@@ -401,6 +401,7 @@ class MedicationQuestionRequest(BaseModel):
 
     medication: str = Field(min_length=1, max_length=200)
     question: str = Field(min_length=1, max_length=500)
+    question_id: str | None = None
     facts: dict = {}
 
 
@@ -465,23 +466,32 @@ def medication_question_stream(request: MedicationQuestionRequest):
             detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
         )
 
-    from backend.services.medication_question import build_medication_question_context
+    from backend.services.medication_question import (
+        build_medication_question_context,
+        try_deterministic_medication_answer,
+    )
 
     context = build_medication_question_context(
         medication=request.medication.strip(),
         question=request.question.strip(),
         facts=request.facts or {},
+        question_id=request.question_id,
     )
+    deterministic = try_deterministic_medication_answer(context)
 
     def events():
         produced = False
-        for delta in iter_answer_question(
-            request.question.strip(),
-            context,
-            audience="patient",
-        ):
+        if deterministic:
+            yield f"data: {json.dumps({'delta': deterministic})}\n\n"
             produced = True
-            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        else:
+            for delta in iter_answer_question(
+                request.question.strip(),
+                context,
+                audience="patient",
+            ):
+                produced = True
+                yield f"data: {json.dumps({'delta': delta})}\n\n"
         if not produced:
             yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
         yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"

@@ -26,4 +26,21 @@ describe("evidenceLinksForAction", () => {
     });
     assert.equal(links.length, 2);
   });
+
+  it("includes DailyMed section and label title in the display label", () => {
+    const links = evidenceLinksForAction({
+      evidence: [{
+        source: "FDA DailyMed",
+        section: "Pregnancy",
+        document_title: "ABSORICA (isotretinoin) capsules",
+        reference_url:
+          "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=abc&type=display#section-42228-7",
+      }],
+    });
+    assert.equal(links.length, 1);
+    assert.match(links[0].label, /FDA DailyMed/);
+    assert.match(links[0].label, /ABSORICA/);
+    assert.match(links[0].label, /Pregnancy/);
+    assert.match(links[0].url, /#section-42228-7/);
+  });
 });

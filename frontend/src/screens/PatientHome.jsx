@@ -917,7 +917,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     let evidence = [];
     try {
       const full = await streamMedicationQuestion(
-        { medication, question: questionText, facts },
+        { medication, question: questionText, facts, questionId: mqQuestionId },
         {
           onDelta: (_delta, soFar) => {
             setMessages((prev) =>
@@ -1609,19 +1609,22 @@ function PatientHome({ onBack, onAnalyzed }) {
               <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
             )}
             {Array.isArray(message.evidence) && message.evidence.length > 0 && (
-              <div className="finding-evidence" aria-label="Evidence sources">
-                <span className="finding-evidence-label">Source</span>
-                {message.evidence.map((link) => (
-                  <a
-                    key={link.url}
-                    className="finding-evidence-link"
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {link.label} ↗
-                  </a>
-                ))}
+              <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
+                <span className="finding-evidence-label">Evidence</span>
+                <ul className="mq-evidence-list">
+                  {message.evidence.map((link) => (
+                    <li key={link.url} className="mq-evidence-item">
+                      <a
+                        className="finding-evidence-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             {message.analysis && (

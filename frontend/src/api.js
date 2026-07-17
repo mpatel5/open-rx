@@ -162,12 +162,17 @@ export async function streamAssistant({ question, context, audience }, { onDelta
 
 /** Stream a question-driven single-medication answer (not a full review). */
 export async function streamMedicationQuestion(
-  { medication, question, facts },
+  { medication, question, facts, questionId },
   { onDelta, onDone, signal } = {}
 ) {
   return postSse(
     "/api/medication/question/stream",
-    { medication, question, facts: facts || {} },
+    {
+      medication,
+      question,
+      facts: facts || {},
+      question_id: questionId || null,
+    },
     { onDelta, onDone, signal }
   );
 }

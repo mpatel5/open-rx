@@ -9,14 +9,29 @@ from backend.services.adaptive.knowledge import load_medication_knowledge
 from backend.services.adaptive.signals import extract_label_signals
 from backend.services.evidence.dailymed import (
     dailymed_drug_info_url,
-    normalize_dailymed_reference_url,
+    dailymed_section_label,
+    dailymed_section_url,
+    extract_setid_from_url,
+    fetch_medication_qa_sections,
+    fetch_spl_document_title,
 )
 from backend.services.safety.allergies import _normalize
 
 _REPRODUCTIVE_QUESTION_RE = re.compile(
-    r"pregnan|pregnant|trimester|breastfeed|nursing|lactat|birth defect",
+    r"pregnan|pregnant|trimester|breastfeed|nursing|lactat|birth defect|fertil",
     re.IGNORECASE,
 )
+
+# Question → preferred DailyMed SPL section keys (in priority order).
+_QUESTION_SECTION_PREFERENCES: list[tuple[re.Pattern[str], list[str]]] = [
+    (re.compile(r"pregnan|pregnant|trimester|fertil|birth defect", re.I), ["pregnancy", "use_in_specific_populations", "boxed_warning", "warnings"]),
+    (re.compile(r"breastfeed|nursing|lactat", re.I), ["lactation", "use_in_specific_populations", "warnings"]),
+    (re.compile(r"with food|without food|empty stomach|missed dose|crush|split|capsule|storage|travel|morning|night|how (do|should) i take|best time", re.I), ["dosage_and_administration", "how_supplied"]),
+    (re.compile(r"what('?s| is) it for|prescribed|treat|indication|how does .+ work|starts working|how long", re.I), ["indications", "dosage_and_administration"]),
+    (re.compile(r"ibuprofen|tylenol|acetaminophen|aspirin|alcohol|cbd|marijuana|caffeine|vitamin|supplement|herbal|vaccine|interaction|together|combine|with", re.I), ["drug_interactions", "warnings", "contraindications"]),
+    (re.compile(r"side effect|adverse|warning sign|rash|nausea|dizzy|emergency|call my doctor|addictive", re.I), ["adverse_reactions", "warnings", "boxed_warning", "contraindications"]),
+    (re.compile(r"blood work|lab(s)?|monitor|liver|kidney|creatinine|ast|alt", re.I), ["warnings", "laboratory_tests", "dosage_and_administration"]),
+]
 
 
 def _dose_excerpt(ingredient: str) -> dict[str, Any]:
@@ -32,6 +47,50 @@ def _question_needs_reproductive_sources(question: str) -> bool:
     return bool(_REPRODUCTIVE_QUESTION_RE.search(str(question or "")))
 
 
+def _preferred_sections_for_question(question: str) -> list[str]:
+    q = str(question or "")
+    for pattern, sections in _QUESTION_SECTION_PREFERENCES:
+        if pattern.search(q):
+            return list(sections)
+    return ["warnings", "indications", "dosage_and_administration"]
+
+
+def _resolve_setid(packet: dict[str, Any], doc: dict[str, Any]) -> str | None:
+    for candidate in (
+        packet.get("setid"),
+        doc.get("setid"),
+        extract_setid_from_url(packet.get("reference_url")),
+        extract_setid_from_url(doc.get("reference_url")),
+    ):
+        cleaned = str(candidate or "").strip()
+        if cleaned and not cleaned.startswith("fixture"):
+            return cleaned
+    return None
+
+
+def _label_title(
+    packet: dict[str, Any],
+    doc: dict[str, Any],
+    medication: str,
+    setid: str | None = None,
+) -> str:
+    for candidate in (
+        doc.get("title"),
+        packet.get("title"),
+        packet.get("label_title"),
+        packet.get("product_name"),
+    ):
+        text = str(candidate or "").strip()
+        if text and text.lower() != str(medication or "").strip().lower():
+            return text
+    if setid:
+        spl_title = fetch_spl_document_title(setid)
+        if spl_title:
+            return spl_title
+    ingredient = packet.get("ingredient") or medication
+    return str(ingredient or medication).strip()
+
+
 def _collect_evidence_links(
     *,
     medication: str,
@@ -39,31 +98,75 @@ def _collect_evidence_links(
     question: str,
     packet: dict[str, Any],
     doc: dict[str, Any],
-) -> list[dict[str, str]]:
-    """Patient-facing Source links for the answer (DailyMed + MotherToBaby when relevant)."""
-    links: list[dict[str, str]] = []
+    label_excerpts: dict[str, str],
+) -> list[dict[str, Any]]:
+    """
+    Patient-facing Source links for the answer.
+
+    DailyMed links identify the exact SPL label (setid + title) and the section
+    used — not a generic drug search across multiple labels.
+    """
+    links: list[dict[str, Any]] = []
     seen: set[str] = set()
 
-    def add(source: str, url: str | None) -> None:
-        cleaned = str(url or "").strip()
+    def add(item: dict[str, Any]) -> None:
+        cleaned = str(item.get("reference_url") or item.get("url") or "").strip()
         if not cleaned or not cleaned.lower().startswith("http"):
             return
         key = cleaned.lower()
         if key in seen:
             return
         seen.add(key)
-        links.append({"source": source, "reference_url": cleaned})
+        payload = {**item, "reference_url": cleaned}
+        links.append(payload)
 
-    setid = packet.get("setid") or doc.get("setid")
-    dailymed_url = (
-        dailymed_drug_info_url(setid)
-        or normalize_dailymed_reference_url(
-            setid=setid,
-            reference_url=packet.get("reference_url") or doc.get("reference_url"),
-            ingredient=ingredient or medication,
-        )
-    )
-    add("FDA DailyMed", dailymed_url)
+    setid = _resolve_setid(packet, doc)
+    title = _label_title(packet, doc, medication, setid)
+    preferred = _preferred_sections_for_question(question)
+
+    # Only link sections whose excerpts actually grounded the answer.
+    section_keys: list[str] = []
+    for key in preferred:
+        if str(label_excerpts.get(key) or "").strip() and key not in section_keys:
+            section_keys.append(key)
+
+    specific_setid = str(setid or "").strip()
+    if specific_setid and not specific_setid.startswith("fixture") and section_keys:
+        for section_key in section_keys[:2]:
+            section_name = dailymed_section_label(section_key) or section_key.replace("_", " ").title()
+            url = dailymed_section_url(specific_setid, section_key)
+            if not url:
+                continue
+            add({
+                "source": "FDA DailyMed",
+                "section": section_name,
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "high",
+                "reference_url": url,
+            })
+
+        label_url = dailymed_drug_info_url(specific_setid)
+        if label_url:
+            add({
+                "source": "FDA DailyMed",
+                "section": "Full label",
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "medium",
+                "reference_url": label_url,
+            })
+    elif specific_setid and not specific_setid.startswith("fixture"):
+        label_url = dailymed_drug_info_url(specific_setid)
+        if label_url:
+            add({
+                "source": "FDA DailyMed",
+                "section": "Full label",
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "medium",
+                "reference_url": label_url,
+            })
 
     if _question_needs_reproductive_sources(question):
         try:
@@ -71,14 +174,279 @@ def _collect_evidence_links(
 
             record = fetch_mothertobaby_record(ingredient or medication)
             if record:
-                add(
-                    "MotherToBaby",
-                    record.get("reference_url") or record.get("database_url"),
-                )
+                add({
+                    "source": "MotherToBaby",
+                    "section": "Pregnancy / breastfeeding fact sheet",
+                    "document_title": record.get("generic_name") or ingredient or medication,
+                    "priority": "high",
+                    "reference_url": record.get("reference_url") or record.get("database_url"),
+                })
         except Exception:
             pass
 
     return links
+
+
+# When the FDA label is silent on a patient question topic, answer with:
+#   1) honest label-gap statement
+#   2) optional "Generally, ..." counseling (only when safe/standard)
+#   3) consult doctor/pharmacist
+#
+# If `general_guidance` is None, we only state the gap + consult — no invented clinical advice.
+_LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
+    "missed_dose": {
+        "topic": "missed doses",
+        "question_ids": {"missed_dose", "forgot_today"},
+        "question_patterns": (
+            re.compile(r"missed dose", re.I),
+            re.compile(r"forgot.*dose", re.I),
+            re.compile(r"skip.*dose", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\bmiss(ed|ing)?\b", re.I),
+            re.compile(r"\bforgot", re.I),
+            re.compile(r"\bskip(ped)?\b", re.I),
+            re.compile(r"make\s*up", re.I),
+            re.compile(r"extra\s+dose", re.I),
+            re.compile(r"\bdoubl(e|ing)\b", re.I),
+        ),
+        "sections": ("dosage_and_administration", "overdosage", "warnings"),
+        "general_guidance": (
+            "if you miss a dose of {med}, take it as soon as you remember. "
+            "However, if it's almost time for your next dose, skip the missed dose and "
+            "continue with your regular dosing schedule. Do not take extra doses to make "
+            "up for the missed one."
+        ),
+        "consult": "Consult your doctor or pharmacist for personalized advice on managing missed doses.",
+    },
+    "overdosage": {
+        "topic": "taking too much / overdose",
+        "question_ids": {"took_too_much"},
+        "question_patterns": (
+            re.compile(r"took too much", re.I),
+            re.compile(r"overdose", re.I),
+            re.compile(r"too many (dose|pill|tablet)", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\boverdos", re.I),
+            re.compile(r"too much", re.I),
+            re.compile(r"toxic dose", re.I),
+        ),
+        "sections": ("overdosage", "dosage_and_administration", "warnings"),
+        "general_guidance": None,
+        "consult": (
+            "If you think you took too much, contact Poison Control (1-800-222-1222 in the U.S.) "
+            "or seek emergency care right away. Your doctor or pharmacist can also advise you."
+        ),
+    },
+    "with_food": {
+        "topic": "taking this medicine with or without food",
+        "question_ids": {"with_food"},
+        "question_patterns": (
+            re.compile(r"with (or without )?food", re.I),
+            re.compile(r"empty stomach", re.I),
+            re.compile(r"before meals|after meals|with meals", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\bfood\b", re.I),
+            re.compile(r"\bmeal", re.I),
+            re.compile(r"empty stomach", re.I),
+            re.compile(r"with food|without food", re.I),
+        ),
+        "sections": ("dosage_and_administration", "warnings"),
+        "general_guidance": (
+            "if the label does not say otherwise, many medicines can be taken with or without food. "
+            "Taking a dose with a small snack can help if the medicine upsets your stomach."
+        ),
+        "consult": "Ask your pharmacist whether food changes how well {med} works for you.",
+    },
+    "crush_split": {
+        "topic": "crushing or splitting tablets",
+        "question_ids": {"crush_split"},
+        "question_patterns": (
+            re.compile(r"crush", re.I),
+            re.compile(r"split", re.I),
+            re.compile(r"cut (the )?tablet", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\bcrush", re.I),
+            re.compile(r"\bsplit", re.I),
+            re.compile(r"(?<!un)scored\b", re.I),
+            re.compile(r"do not crush|do not chew|do not break", re.I),
+            re.compile(r"extended.?release|sustained.?release|enteric", re.I),
+        ),
+        "sections": ("dosage_and_administration", "how_supplied", "warnings"),
+        "general_guidance": (
+            "do not crush, chew, or split tablets unless the label or your pharmacist says it is okay. "
+            "Extended-release, enteric-coated, and some capsules can release too much medicine at once if altered."
+        ),
+        "consult": "Ask your pharmacist before crushing or splitting {med}.",
+    },
+    "open_capsule": {
+        "topic": "opening capsules",
+        "question_ids": {"open_capsule"},
+        "question_patterns": (
+            re.compile(r"open(ing)? the capsule", re.I),
+            re.compile(r"open.*capsule", re.I),
+            re.compile(r"sprinkle", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"open(ing)? (the )?capsule", re.I),
+            re.compile(r"\bsprinkle\b", re.I),
+            re.compile(r"do not open", re.I),
+            re.compile(r"contents of the capsule", re.I),
+        ),
+        "sections": ("dosage_and_administration", "how_supplied", "warnings"),
+        "general_guidance": (
+            "do not open capsules unless the label specifically allows it. "
+            "Opening the wrong capsule can change how the medicine is absorbed or make it less safe."
+        ),
+        "consult": "Ask your pharmacist whether {med} capsules can be opened.",
+    },
+    "storage": {
+        "topic": "storage",
+        "question_ids": {"storage"},
+        "question_patterns": (
+            re.compile(r"\bstor(e|age)\b", re.I),
+            re.compile(r"keep (it )?in", re.I),
+            re.compile(r"room temperature|refrigerat", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\bstor(e|age)\b", re.I),
+            re.compile(r"room temperature", re.I),
+            re.compile(r"refrigerat", re.I),
+            re.compile(r"protect from (light|moisture)", re.I),
+            re.compile(r"controlled room", re.I),
+        ),
+        "sections": ("how_supplied", "dosage_and_administration"),
+        "general_guidance": (
+            "store most tablets and capsules at room temperature, away from excess heat, moisture, "
+            "and direct light, and keep them out of reach of children. Do not store medicine in a bathroom "
+            "cabinet if it gets hot or humid."
+        ),
+        "consult": "Confirm storage instructions for {med} with your pharmacist, especially if it needs refrigeration.",
+    },
+    "travel": {
+        "topic": "traveling with this medication",
+        "question_ids": {"travel"},
+        "question_patterns": (
+            re.compile(r"\btravel", re.I),
+            re.compile(r"airport|flying|flight", re.I),
+            re.compile(r"vacation|trip\b", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\btravel", re.I),
+            re.compile(r"airport", re.I),
+        ),
+        "sections": ("how_supplied", "dosage_and_administration", "warnings"),
+        "general_guidance": (
+            "keep your medicine in the original labeled container in your carry-on bag, "
+            "bring enough for the whole trip plus a few extra days, and keep dosing times "
+            "as close as possible to your usual schedule when time zones change."
+        ),
+        "consult": "Ask your pharmacist for travel tips specific to {med} if you need help planning doses across time zones.",
+    },
+    "timing": {
+        "topic": "the best time of day to take this medication",
+        "question_ids": {"best_time", "morning_night"},
+        "question_patterns": (
+            re.compile(r"best time", re.I),
+            re.compile(r"morning or night", re.I),
+            re.compile(r"time of day", re.I),
+            re.compile(r"\bmorning\b.*\bnight\b|\bnight\b.*\bmorning\b", re.I),
+        ),
+        "label_patterns": (
+            re.compile(r"\bmorning\b", re.I),
+            re.compile(r"\bnight(time)?\b|bedtime|at bedtime", re.I),
+            re.compile(r"same time (each|every) day", re.I),
+            re.compile(r"with breakfast|with dinner|with lunch|at bedtime", re.I),
+        ),
+        "sections": ("dosage_and_administration",),
+        "general_guidance": (
+            "take {med} at the same times each day when possible. "
+            "If the label lists how often to take it (for example once daily or four times daily) "
+            "but not morning vs night, choose times that fit your schedule and help you remember."
+        ),
+        "consult": "Ask your pharmacist for the best schedule for {med} based on your other medicines and routine.",
+    },
+}
+
+
+def _label_text_for_sections(label_excerpts: dict[str, str], section_keys: tuple[str, ...]) -> str:
+    parts = [str(label_excerpts.get(key) or "").strip() for key in section_keys]
+    return " ".join(part for part in parts if part)
+
+
+def detect_label_gap(
+    question: str,
+    label_excerpts: dict[str, str],
+    *,
+    question_id: str | None = None,
+) -> str | None:
+    """Return a gap topic id when the question asks for label detail that isn't present."""
+    qid = str(question_id or "").strip()
+    q = str(question or "")
+
+    for gap_id, spec in _LABEL_GAP_SPECS.items():
+        id_match = qid in spec["question_ids"]
+        pattern_match = any(p.search(q) for p in spec["question_patterns"])
+        if not (id_match or pattern_match):
+            continue
+        label_text = _label_text_for_sections(label_excerpts, spec["sections"])
+        if not label_text:
+            return gap_id
+        if not any(p.search(label_text) for p in spec["label_patterns"]):
+            return gap_id
+    return None
+
+
+def format_label_gap_answer(
+    *,
+    gap_id: str,
+    medication: str,
+    label_title: str,
+) -> str | None:
+    """Build the standard gap + Generally + consult reply for a known label gap."""
+    spec = _LABEL_GAP_SPECS.get(gap_id)
+    if not spec:
+        return None
+
+    med = str(medication or "this medication").strip() or "this medication"
+    title = str(label_title or med).strip() or med
+    topic = str(spec.get("topic") or gap_id.replace("_", " "))
+    guidance = spec.get("general_guidance")
+    consult = str(spec.get("consult") or (
+        "Consult your doctor or pharmacist for personalized advice."
+    )).format(med=med)
+
+    lines = [
+        f"The FDA label for {title} does not include specific instructions for {topic}.",
+    ]
+    if guidance:
+        lines.append("")
+        lines.append(f"Generally, {str(guidance).format(med=med)}")
+    lines.append("")
+    lines.append(consult)
+    return "\n".join(lines)
+
+
+def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
+    """
+    Honest label-bound reply when the FDA label does not address the question.
+
+    Pattern for every gap:
+      - State that the FDA label does not include that specific information
+      - Optionally add standard "Generally, ..." counseling
+      - Point the patient to a doctor or pharmacist
+    """
+    gap = context.get("label_gap")
+    if not gap:
+        return None
+    return format_label_gap_answer(
+        gap_id=str(gap),
+        medication=str(context.get("medication") or "this medication"),
+        label_title=str(context.get("label_title") or context.get("medication") or "this medication"),
+    )
 
 
 def build_medication_question_context(
@@ -86,6 +454,7 @@ def build_medication_question_context(
     medication: str,
     question: str,
     facts: dict[str, Any] | None = None,
+    question_id: str | None = None,
 ) -> dict[str, Any]:
     """
     Build a slim LLM context for one medication question.
@@ -98,9 +467,13 @@ def build_medication_question_context(
     packet = packets[0] if packets else {}
     ingredient = packet.get("ingredient") or _normalize(name)
     doc = _dose_excerpt(ingredient or name)
+    setid = _resolve_setid(packet, doc)
 
     sections: dict[str, Any] = {}
-    # Prefer sections already gathered on the knowledge packet path.
+    if setid:
+        sections.update(fetch_medication_qa_sections(setid))
+
+    # Allergy-oriented fetch may add contraindications/warnings when SPL parse missed them.
     try:
         from backend.services.safety.allergies import _get_label_sections_for_med
 
@@ -109,12 +482,17 @@ def build_medication_question_context(
             "generic_name": ingredient or name.lower(),
             "status": "found",
         }
-        sections = _get_label_sections_for_med(
+        allergy_sections = _get_label_sections_for_med(
             med,
             dose_documents={(ingredient or name.lower()): doc},
         ) or {}
+        for key, value in allergy_sections.items():
+            if key.startswith("_"):
+                continue
+            if key not in sections or not sections.get(key):
+                sections[key] = value
     except Exception:
-        sections = {}
+        pass
 
     dosing = doc.get("dosing_excerpt") or sections.get("dosing_excerpt") or ""
     signals = packet.get("signals") or extract_label_signals(sections, extra_text=dosing)
@@ -130,6 +508,8 @@ def build_medication_question_context(
         "lactation",
         "drug_interactions",
         "adverse_reactions",
+        "how_supplied",
+        "overdosage",
     ):
         value = sections.get(key)
         if isinstance(value, list):
@@ -142,39 +522,50 @@ def build_medication_question_context(
     if dosing and "dosage_and_administration" not in label_bits:
         label_bits["dosage_and_administration"] = str(dosing)[:900]
 
+    label_title = _label_title(packet, doc, name, setid)
     evidence = _collect_evidence_links(
         medication=name,
         ingredient=ingredient or name,
         question=question,
-        packet=packet,
-        doc=doc,
+        packet={**packet, "setid": setid, "title": label_title},
+        doc={**doc, "setid": setid, "title": label_title},
+        label_excerpts=label_bits,
     )
     primary_url = (
         (evidence[0].get("reference_url") if evidence else None)
+        or (dailymed_drug_info_url(setid) if setid else None)
         or packet.get("reference_url")
         or doc.get("reference_url")
     )
+
+    label_gap = detect_label_gap(question, label_bits, question_id=question_id)
 
     return {
         "mode": "medication_question",
         "principle": "minimum_information",
         "medication": name,
         "ingredient": ingredient,
+        "label_title": label_title,
         "question": str(question or "").strip(),
+        "question_id": question_id,
+        "label_gap": label_gap,
         "patient_facts": {
             key: value
             for key, value in (facts or {}).items()
             if value is not None and value != ""
         },
         "reference_url": primary_url,
-        "setid": packet.get("setid") or doc.get("setid"),
+        "setid": setid,
         "evidence": evidence,
         "label_signals": {k: v for k, v in (signals or {}).items() if v},
         "label_excerpts": label_bits,
         "coverage_note": (
-            "Answer only the patient's question using these label excerpts and facts. "
-            "Do not invent a full medication review. If a needed fact is missing, say what "
-            "would change the answer. Suggest discussing with a doctor or pharmacist for "
-            "personal medical advice."
+            "Answer only the patient's question using these label_excerpts and patient_facts. "
+            "Never invent details that are not explicitly stated in label_excerpts. "
+            "If label_gap is set, the FDA label does not address that topic — a deterministic "
+            "gap reply (label missing + optional Generally counseling) should be used instead "
+            "of free-form guessing. "
+            "Cite the specific DailyMed label title and section when relevant. "
+            "Suggest discussing with a doctor or pharmacist for personal medical advice."
         ),
     }

@@ -1156,6 +1156,25 @@ pre {
   margin-bottom: 4px;
 }
 
+.mq-evidence {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.mq-evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mq-evidence-item {
+  margin: 0;
+}
+
 .thread-message--user {
   align-self: flex-end;
   max-width: 85%;

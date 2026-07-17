@@ -106,14 +106,37 @@ _ASSISTANT_SYSTEM = (
     "Keep answers under 120 words. Never invent findings, drugs, lab values, or prices."
 )
 
+_MEDICATION_QUESTION_SYSTEM = (
+    "You are OpenRx answering ONE patient medication question. Use ONLY "
+    "label_excerpts, patient_facts, and evidence in the JSON context — nothing else. "
+    "Audience: {audience}. Keep answers under 120 words.\n\n"
+    "Rules:\n"
+    "- Never invent missed-dose instructions, overdose advice, food timing, interactions, "
+    "or safety details unless they appear verbatim or clearly in label_excerpts.\n"
+    "- Do NOT use generic missed-dose boilerplate (e.g. 'take it as soon as you remember', "
+    "'skip the missed dose if it's almost time for the next one') unless label_excerpts "
+    "explicitly contain that guidance.\n"
+    "- If label_gap is set, the FDA label does not address that topic. Say so clearly and "
+    "recommend asking a doctor or pharmacist. You may briefly note what the label DOES "
+    "cover in label_excerpts without pretending it answers the gap topic.\n"
+    "- If the label excerpts do not answer the question, say what is missing — do not guess."
+)
+
+
+def _assistant_system_for_context(context: dict, *, audience: str) -> str:
+    audience_label = (
+        "a healthcare professional" if audience == "clinician" else "a patient (plain language, no jargon)"
+    )
+    if context.get("mode") == "medication_question":
+        return _MEDICATION_QUESTION_SYSTEM.format(audience=audience_label)
+    return _ASSISTANT_SYSTEM.format(audience=audience_label)
+
 
 def answer_question(question: str, context: dict, *, audience: str = "clinician") -> str | None:
     """Live Q&A over a completed review. Returns None when LLM is unavailable."""
     from backend.services.llm.brand_map import terminology_notes
 
-    system = _ASSISTANT_SYSTEM.format(
-        audience="a healthcare professional" if audience == "clinician" else "a patient (plain language, no jargon)"
-    )
+    system = _assistant_system_for_context(context, audience=audience)
     notes = terminology_notes(question, context)
     notes_block = (
         "Terminology notes:\n" + "\n".join(f"- {note}" for note in notes) + "\n\n"
@@ -134,9 +157,7 @@ def iter_answer_question(question: str, context: dict, *, audience: str = "clini
         return
     from backend.services.llm.brand_map import terminology_notes
 
-    system = _ASSISTANT_SYSTEM.format(
-        audience="a healthcare professional" if audience == "clinician" else "a patient (plain language, no jargon)"
-    )
+    system = _assistant_system_for_context(context, audience=audience)
     notes = terminology_notes(question, context)
     notes_block = (
         "Terminology notes:\n" + "\n".join(f"- {note}" for note in notes) + "\n\n"

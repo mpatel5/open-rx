@@ -28,19 +28,45 @@ function evidenceUrl(item) {
   return String(url);
 }
 
-function evidenceLabel(item) {
-  return friendlyLabel(
-    item.source
-    || item.document_title
-    || item.source_type
-    || item.type
+function shortDocumentTitle(title) {
+  const text = String(title || "").trim();
+  if (!text) return "";
+  // Prefer the product name before long parenthetical / dosage trails.
+  const clipped = text.split(/\s+[–—-]\s+/)[0].trim();
+  if (clipped.length <= 48) return clipped;
+  return `${clipped.slice(0, 45).trim()}…`;
+}
+
+/**
+ * Build a patient-facing label that names the source and, for DailyMed,
+ * the specific section (and label title when available).
+ */
+export function evidenceDisplayLabel(item) {
+  const source = friendlyLabel(
+    item?.source
+    || item?.document_title
+    || item?.source_type
+    || item?.type
     || "View source"
   );
+  const section = String(item?.section || item?.section_name || "").trim();
+  const docTitle = shortDocumentTitle(item?.document_title || item?.label_title || "");
+  const isDailyMed = /dailymed|fda label/i.test(source) || /dailymed/i.test(String(item?.reference_url || item?.url || ""));
+
+  if (isDailyMed && section && docTitle) {
+    return `${source} · ${docTitle} · ${section}`;
+  }
+  if (section && docTitle) {
+    return `${source} · ${docTitle} · ${section}`;
+  }
+  if (section) return `${source} · ${section}`;
+  if (isDailyMed && docTitle) return `${source} · ${docTitle}`;
+  return source;
 }
 
 /**
  * @param {object} action
- * @returns {{ label: string, url: string }[]}
+ * @returns {{ label: string, url: string, section?: string, documentTitle?: string }[]}
  */
 export function evidenceLinksForAction(action) {
   const links = [];
@@ -52,7 +78,12 @@ export function evidenceLinksForAction(action) {
     const key = url.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    links.push({ label: evidenceLabel(item), url });
+    links.push({
+      label: evidenceDisplayLabel(item),
+      url,
+      section: item.section || item.section_name || undefined,
+      documentTitle: item.document_title || item.label_title || undefined,
+    });
   }
 
   for (const item of action?.evidence || []) {
@@ -67,9 +98,11 @@ export function evidenceLinksForAction(action) {
   if (action?.reference_url) {
     add({
       source: action.source_label || action.source || "View source",
+      section: action.section,
+      document_title: action.document_title || action.label_title,
       reference_url: action.reference_url,
     });
   }
 
-  return links.slice(0, 3);
+  return links.slice(0, 4);
 }
