@@ -28,7 +28,9 @@ export function intakeFromExtracted(extracted) {
     menopausal: extracted.menopausal ?? null,
     conditions: extracted.conditions || [],
     allergies: extracted.allergies || [],
-    allergies_reviewed: Boolean((extracted.allergies || []).length),
+    allergies_reviewed: Boolean(
+      extracted.allergies_reviewed || (extracted.allergies || []).length
+    ),
     labs: extracted.labs || {},
     weight_kg: extracted.weight_kg ?? null,
   };
