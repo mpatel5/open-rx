@@ -73,6 +73,8 @@ describe("medicationQuestion minimum information", () => {
     });
     assert.equal(gates.length, 1);
     assert.equal(gates[0].id, "other_medication");
+    assert.equal(gates[0].freeText, true);
+    assert.match(gates[0].placeholder || "", /search|pick/i);
   });
 
   it("skips other-medicine gate when ibuprofen is already in the question", () => {

@@ -303,7 +303,7 @@ export function requiredGatesForMedicationQuestion({
         id: "other_medication",
         prompt: "Which other medicine are you asking about taking with this one?",
         freeText: true,
-        placeholder: "e.g. ibuprofen",
+        placeholder: "Type to search, then pick a medication…",
       });
     }
     return gates;

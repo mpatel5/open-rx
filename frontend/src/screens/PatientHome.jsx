@@ -542,6 +542,22 @@ function PatientHome({ onBack, onAnalyzed }) {
     }
 
     if (gatherStep === "mq_gate" && mqGate?.freeText) {
+      if (mqGate.id === "other_medication") {
+        // Other medicine must be picked from autocomplete — not free-typed Send.
+        if (medSuggestions[activeSuggestion]) {
+          addPickedMedication(medSuggestions[activeSuggestion]);
+          return;
+        }
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `${Date.now()}-med-pick`,
+            role: "system",
+            text: "Type to search, then tap a medication from the suggestions list.",
+          },
+        ]);
+        return;
+      }
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: trimmed },
@@ -719,12 +735,15 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
   const choiceStep = CHOICE_STEPS.has(gatherStep);
+  const mqOtherMedGate =
+    gatherStep === "mq_gate" && mqGate?.id === "other_medication";
   const autocompleteEnabled =
     !busy
     && !latestAnalysis
     && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
+      || mqOtherMedGate
       || gatherStep === "age"
       || gatherStep === "allergy_other"
     );
@@ -758,6 +777,27 @@ function PatientHome({ onBack, onAnalyzed }) {
           text: medicationQuestionAsk(canonical),
         },
       ]);
+      return;
+    }
+
+    if (gatherStep === "mq_gate" && mqGate?.id === "other_medication") {
+      rememberMedicationNames(medCatalogRef.current, [canonical]);
+      setInput("");
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+      const nextFacts = applyGateAnswer(
+        mqFacts,
+        mqGate.id,
+        canonical,
+        mqQuestion,
+        mqMedication
+      );
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: canonical },
+      ]);
+      setMqFacts(nextFacts);
+      advanceMedicationQuestion(mqQuestion, mqQuestionId, nextFacts);
       return;
     }
 
@@ -1011,6 +1051,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     const show = !busy && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
+      || (gatherStep === "mq_gate" && mqGate?.id === "other_medication")
       || gatherStep === "allergy_other"
     );
     if (!show) {
@@ -2083,7 +2124,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           className="composer"
           onSubmit={(e) => {
             e.preventDefault();
-            if (gatherStep === "intent") {
+            if (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate) {
               if (medSuggestions[activeSuggestion]) {
                 addPickedMedication(medSuggestions[activeSuggestion]);
               }
@@ -2129,7 +2170,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             onFocus={handleComposerFocus}
             onBlur={handleComposerBlur}
             onKeyDown={(e) => {
-              if ((gatherStep === "intent" || gatherStep === "mq_medication" || gatherStep === "allergy_other") && medSuggestions.length > 0) {
+              if ((gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   setActiveSuggestion((i) => (i + 1) % medSuggestions.length);
@@ -2188,7 +2229,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               }
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                if (gatherStep === "intent" || gatherStep === "mq_medication" || gatherStep === "allergy_other") return;
+                if (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other") return;
                 setMedSuggestions([]);
                 submitText(input);
               }
@@ -2202,6 +2243,8 @@ function PatientHome({ onBack, onAnalyzed }) {
                     ? "Describe your reaction…"
                   : gatherStep === "mq_question"
                     ? "Or type your own question…"
+                  : mqOtherMedGate
+                    ? "Type to search, then pick a medication…"
                   : gatherStep === "mq_gate" && mqGate?.freeText
                     ? (mqGate.placeholder || "Type your answer…")
                   : gatherStep === "mq_gate" || gatherStep === "mq_answering"
@@ -2235,7 +2278,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               || gatherStep === "mq_answering"
               || (gatherStep === "mq_gate" && !mqGate?.freeText)
               || choiceStep
-              || (gatherStep === "intent" || gatherStep === "mq_medication" || gatherStep === "allergy_other"
+              || (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null

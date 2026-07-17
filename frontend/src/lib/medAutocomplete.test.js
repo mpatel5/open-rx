@@ -31,4 +31,33 @@ describe("medAutocomplete", () => {
     assert.ok(suggestions.length > 0);
     assert.ok(suggestions.every((name) => name.startsWith("m")));
   });
+
+  it("filters out food allergen names from extraNames", () => {
+    const foods = ["peanut", "fish", "egg", "milk", "codfish", "walnut"];
+    const suggestions = filterMedicationsByPrefix("pe", {
+      limit: 24,
+      extraNames: [...foods, "penicillin", "pepto"],
+    });
+    assert.ok(suggestions.includes("penicillin") || suggestions.some((n) => n.startsWith("pe")));
+    assert.ok(!suggestions.includes("peanut"));
+    assert.deepEqual(
+      filterMedicationsByPrefix("fish", { extraNames: foods }),
+      []
+    );
+    assert.deepEqual(
+      filterMedicationsByPrefix("egg", { extraNames: foods }),
+      []
+    );
+  });
+
+  it("still suggests vitamins and minerals when provided as extras", () => {
+    const suggestions = filterMedicationsByPrefix("vit", {
+      extraNames: ["vitamin d", "vitamin b12", "calcium"],
+    });
+    assert.ok(suggestions.includes("vitamin d"));
+    assert.ok(suggestions.includes("vitamin b12"));
+    assert.ok(
+      filterMedicationsByPrefix("cal", { extraNames: ["calcium"] }).includes("calcium")
+    );
+  });
 });

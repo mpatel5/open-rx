@@ -2,12 +2,30 @@
 
 import pytest
 
-from backend.spl_bulk_db import autocomplete_medication_names, spl_bulk_db_available
+from backend.spl_bulk_db import (
+    _is_allergenic_extract_title,
+    autocomplete_medication_names,
+    spl_bulk_db_available,
+)
 
 requires_spl_bulk = pytest.mark.skipif(
     not spl_bulk_db_available(),
     reason="openrx_spl_bulk.db is not present (gitignored; required for local DailyMed autocomplete)",
 )
+
+# Food / environmental allergen names that DailyMed indexes as skin-test extracts.
+_FOOD_ALLERGEN_NAMES = {
+    "peanut",
+    "egg",
+    "milk",
+    "shrimp",
+    "almond",
+    "codfish",
+    "catfish",
+    "tuna fish",
+    "cow milk",
+    "peanut food",
+}
 
 
 def test_autocomplete_empty_query():
@@ -19,6 +37,16 @@ def test_autocomplete_without_db_returns_empty(monkeypatch):
     monkeypatch.setattr("backend.spl_bulk_db.spl_bulk_db_available", lambda: False)
     monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
     assert autocomplete_medication_names("lisi", limit=8) == []
+
+
+def test_allergenic_extract_title_detection():
+    assert _is_allergenic_extract_title("Allergenic Extract") is True
+    assert _is_allergenic_extract_title("Allergenic Extracts") is True
+    assert _is_allergenic_extract_title("  ALLERGENIC EXTRACT — Peanut  ") is True
+    assert _is_allergenic_extract_title("Aspirin Tablets") is False
+    assert _is_allergenic_extract_title("Vitamin D") is False
+    assert _is_allergenic_extract_title("") is False
+    assert _is_allergenic_extract_title(None) is False
 
 
 @requires_spl_bulk
@@ -38,6 +66,28 @@ def test_autocomplete_lisopril_typo():
     hits = autocomplete_medication_names("lisopril", limit=8)
     names = [h["name"] for h in hits]
     assert "lisinopril" in names
+
+
+@requires_spl_bulk
+def test_autocomplete_excludes_food_allergen_extracts():
+    """Fish/nuts-style queries must not surface food allergen extracts as meds."""
+    for query in ("fish", "nut", "egg", "milk", "peanut"):
+        hits = autocomplete_medication_names(query, limit=20)
+        names = {h["name"] for h in hits}
+        leaked = names & _FOOD_ALLERGEN_NAMES
+        assert not leaked, f"{query!r} returned food allergens: {sorted(leaked)}"
+
+
+@requires_spl_bulk
+def test_autocomplete_keeps_vitamins_and_drugs():
+    vitamin_hits = [h["name"] for h in autocomplete_medication_names("vitamin", limit=15)]
+    assert any(n.startswith("vitamin") for n in vitamin_hits)
+
+    calcium_hits = [h["name"] for h in autocomplete_medication_names("calcium", limit=15)]
+    assert any("calcium" in n for n in calcium_hits)
+
+    aspirin_hits = [h["name"] for h in autocomplete_medication_names("aspirin", limit=8)]
+    assert "aspirin" in aspirin_hits
 
 
 @requires_spl_bulk

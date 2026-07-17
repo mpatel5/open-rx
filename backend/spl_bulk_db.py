@@ -30,8 +30,18 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _is_allergenic_extract_title(title: str | None) -> bool:
+    """DailyMed allergy skin-test extracts (foods, pollens, etc.) — not medications."""
+    return "allergenic extract" in (title or "").strip().lower()
+
+
 def _load_autocomplete_names() -> list[str]:
-    """Distinct short product/ingredient names suitable for patient typeahead."""
+    """Distinct short drug/vitamin names suitable for patient typeahead.
+
+    Excludes names that only appear on allergenic-extract labels (foods, pollens,
+    environmental allergens used for skin testing), while keeping vitamins,
+    minerals, and real drug/OTC product names.
+    """
     global _cached_names
     with _names_lock:
         if _cached_names is not None:
@@ -42,14 +52,17 @@ def _load_autocomplete_names() -> list[str]:
 
         conn = _connect()
         try:
+            # Keep a name if it appears on at least one non–allergenic-extract label.
             rows = conn.execute(
                 """
-                SELECT DISTINCT normalized_name
-                FROM spl_product_index
-                WHERE length(normalized_name) BETWEEN 3 AND 40
-                  AND normalized_name NOT LIKE '%,%'
-                  AND normalized_name NOT LIKE '%/%'
-                ORDER BY length(normalized_name), normalized_name
+                SELECT DISTINCT p.normalized_name AS normalized_name
+                FROM spl_product_index p
+                JOIN spl_labels l ON l.setid = p.setid
+                WHERE length(p.normalized_name) BETWEEN 3 AND 40
+                  AND p.normalized_name NOT LIKE '%,%'
+                  AND p.normalized_name NOT LIKE '%/%'
+                  AND lower(coalesce(l.title, '')) NOT LIKE '%allergenic extract%'
+                ORDER BY length(p.normalized_name), p.normalized_name
                 """
             ).fetchall()
         finally:

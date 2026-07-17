@@ -3,6 +3,48 @@
  * Typing filters by prefix; the patient must pick a listed name.
  */
 
+/** Exact names that must never appear as medication picks (food allergens, etc.). */
+const NON_MEDICATION_NAMES = new Set([
+  "almond",
+  "apple",
+  "banana",
+  "beef",
+  "cashew",
+  "cashew nut",
+  "catfish",
+  "chicken",
+  "clam",
+  "cod",
+  "codfish",
+  "corn",
+  "cow milk",
+  "cows milk",
+  "crab",
+  "egg",
+  "egg white",
+  "egg yolk",
+  "eggplant",
+  "fish",
+  "goat milk",
+  "goats milk",
+  "hazelnut",
+  "milk",
+  "peanut",
+  "peanut food",
+  "pecan",
+  "pecan nut",
+  "pork",
+  "shrimp",
+  "soy",
+  "soybean",
+  "tuna",
+  "tuna fish",
+  "walnut",
+  "wheat",
+  "whole egg",
+  "whole wheat",
+]);
+
 const COMMON_MEDICATIONS = [
   "acetaminophen",
   "albuterol",
@@ -146,7 +188,7 @@ export function filterMedicationsByPrefix(token, { limit = 600, extraNames = [] 
     const trimmed = String(name || "").trim();
     if (!trimmed) continue;
     const key = trimmed.toLowerCase();
-    if (seen.has(key) || !key.startsWith(t)) continue;
+    if (seen.has(key) || NON_MEDICATION_NAMES.has(key) || !key.startsWith(t)) continue;
     seen.add(key);
     out.push(trimmed);
   }
