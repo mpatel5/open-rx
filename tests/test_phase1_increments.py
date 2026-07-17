@@ -29,19 +29,64 @@ def test_lactation_label_scan_and_alternatives():
     _setup()
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
-    report = check_lactation_safety(medications=meds, patient=patient)
+    from unittest.mock import patch
+
+    sections = {
+        "lactation": [
+            "Lithium is excreted into human milk. Monitor the infant closely."
+        ],
+        "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fixture-lithium",
+    }
+    with patch(
+        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation.fetch_lactmed_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation._get_label_sections_for_med",
+        return_value=sections,
+    ):
+        report = check_lactation_safety(medications=meds, patient=patient)
     assert report["lactation_finding_count"] >= 1
-    curated = next(item for item in report["findings"] if item.get("rule_id") == "lithium_lactation")
-    assert curated.get("therapeutic_alternatives") is None
+    assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])
+    assert all("Lactation safety catalog" not in str(item.get("source") or "") for item in report["findings"])
     label_hits = [item for item in report["findings"] if item.get("match_type") == "label_lactation"]
-    assert label_hits or curated.get("recommendation")
+    assert label_hits
+    assert label_hits[0].get("source") == "FDA DailyMed SPL"
 
 
 def test_lactation_codeine_has_alternatives():
     patient = {"breastfeeding": True}
     meds = [_med("Codeine 30 mg tablet", "codeine")]
-    report = check_lactation_safety(meds, patient)
-    finding = next(item for item in report["findings"] if item.get("rule_id") == "codeine_lactation")
+    from unittest.mock import patch
+
+    lactmed = {
+        "found": True,
+        "summary_of_use": "Codeine is not recommended while breastfeeding.",
+        "summary_excerpt": "Codeine is not recommended while breastfeeding.",
+        "severity": "high",
+        "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
+        "database_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
+    }
+    with patch(
+        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation.fetch_lactmed_record",
+        return_value=lactmed,
+    ), patch(
+        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation._get_label_sections_for_med",
+        return_value={},
+    ):
+        report = check_lactation_safety(meds, patient)
+    finding = next(item for item in report["findings"] if item.get("match_type") == "lactmed_record")
     assert finding.get("therapeutic_alternatives")
     assert any("acetaminophen" in (alt.get("alternative") or "").lower() for alt in finding["therapeutic_alternatives"])
 
@@ -51,10 +96,26 @@ def test_pregnancy_warfarin_dose_suggestions():
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     sig = parse_medication_sig("Warfarin 5 mg tablet", ["Take 1 tablet by mouth daily"])
     meds = [_med("Warfarin 5 mg tablet", "warfarin", sig)]
-    report = check_pregnancy_dosing(meds, patient)
-    finding = next(item for item in report["findings"] if item["rule_id"] == "pregnancy_warfarin_first_trimester")
-    assert finding.get("dose_suggestions")
-    assert finding["dose_suggestions"][0]["starting_dose"]
+    mtb = {
+        "found": True,
+        "pregnancy_summary": "Warfarin can cause birth defects.",
+        "pregnancy_excerpt": "Warfarin can cause birth defects.",
+        "pregnancy_severity": "high",
+        "reference_url": "https://mothertobaby.org/fact-sheets/warfarin/",
+        "database_url": "https://mothertobaby.org/fact-sheets/warfarin/",
+    }
+    from unittest.mock import patch
+    with patch(
+        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        return_value=mtb,
+    ):
+        report = check_pregnancy_dosing(meds, patient)
+    finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
+    assert finding.get("source") == "MotherToBaby"
+    assert "Pregnancy dosing catalog" not in str(finding.get("source") or "")
     assert finding.get("therapeutic_alternatives")
     assert any("enoxaparin" in (alt.get("alternative") or "").lower() for alt in finding["therapeutic_alternatives"])
 
@@ -62,10 +123,26 @@ def test_pregnancy_warfarin_dose_suggestions():
 def test_pregnancy_hypertension_structured_dose():
     patient = {"pregnant": True}
     meds = [_med("Lisinopril 10 mg tablet", "lisinopril")]
-    report = check_pregnancy_dosing(meds, patient)
-    finding = next(item for item in report["findings"] if item["rule_id"] == "pregnancy_chronic_hypertension")
-    assert any("labetalol" in item["alternative"].lower() for item in finding["dose_suggestions"])
+    mtb = {
+        "found": True,
+        "pregnancy_summary": "ACE inhibitors are not recommended in pregnancy.",
+        "pregnancy_excerpt": "ACE inhibitors are not recommended in pregnancy.",
+        "pregnancy_severity": "high",
+        "reference_url": "https://mothertobaby.org/fact-sheets/lisinopril/",
+        "database_url": "https://mothertobaby.org/fact-sheets/lisinopril/",
+    }
+    from unittest.mock import patch
+    with patch(
+        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        return_value=mtb,
+    ):
+        report = check_pregnancy_dosing(meds, patient)
+    finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
     assert finding.get("therapeutic_alternatives")
+    assert any("labetalol" in item["alternative"].lower() for item in finding["therapeutic_alternatives"])
 
 
 def test_deprescribing_duplicate_sedating_prn():

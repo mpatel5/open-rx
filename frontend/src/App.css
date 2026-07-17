@@ -1748,6 +1748,14 @@ pre {
   font-weight: 500;
 }
 
+.patient-cta > p {
+  margin: 0;
+}
+
+.patient-cta .finding-evidence {
+  margin-top: 8px;
+}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 900px) {
   .start-grid { grid-template-columns: 1fr; }

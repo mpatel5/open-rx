@@ -233,3 +233,25 @@ def test_build_frontend_summary_includes_cost_estimates():
     assert actions[0]["medication"] == "methotrexate"
     assert "contraindicated in pregnancy" in (actions[0]["reason"] or "").lower()
     assert actions[0]["priority"] == "High"
+
+    moderate = {
+        "PREGNANCY_MTX_RAG": {
+            "finding_id": "PREGNANCY_MTX_RAG",
+            "category": "pregnancy",
+            "severity": "moderate",
+            "headline": "Pregnancy safety (MotherToBaby)",
+            "medication": "methotrexate",
+            "recommendation": "Methotrexate is not recommended in pregnancy.",
+            "match_type": "guideline_rag",
+            "source": "MotherToBaby",
+            "reference_url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+            "evidence": [{
+                "source": "MotherToBaby",
+                "reference_url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+            }],
+        }
+    }
+    moderate_actions = extract_actions({"recommendations": []}, findings_catalog=moderate)
+    assert len(moderate_actions) == 1
+    assert moderate_actions[0]["reference_url"].endswith("methotrexate-pregnancy/")
+    assert moderate_actions[0]["source_label"] == "MotherToBaby"

@@ -694,13 +694,33 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             continue
         severity = str(entry.get("severity") or entry.get("priority") or "").lower()
         category = str(entry.get("category") or entry.get("finding_type") or "").lower()
+        match_type = str(entry.get("match_type") or "").lower()
         headline = str(entry.get("headline") or "")
+        is_reproductive = (
+            category in {
+                "pregnancy",
+                "pregnancy_safety",
+                "lactation",
+                "lactation_safety",
+            }
+            or match_type in {
+                "mothertobaby_record",
+                "guideline_rag",
+                "dailymed_pregnancy",
+                "lactmed_record",
+                "label_lactation",
+                "pregnancy_dose_rule",
+                "lactation_rule",
+            }
+        )
         is_hard = severity in {"high", "critical", "major"} or headline.lower() in {
             "contraindicated",
             "avoid",
             "do not use",
         }
-        if not is_hard:
+        # Reproductive findings always surface for patients — they need a Source
+        # link to discuss with their clinician, even at moderate severity.
+        if not is_hard and not is_reproductive:
             continue
 
         medication = entry.get("medication") or entry.get("display_name") or "A medicine"
@@ -726,7 +746,14 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         quality = 0
         if med_l and med_l in rec_l:
             quality += 5
-        if entry.get("match_type") in {"pregnancy_dose_rule", "lactation_rule", "label_contraindication"}:
+        if entry.get("match_type") in {
+            "pregnancy_dose_rule",
+            "mothertobaby_record",
+            "guideline_rag",
+            "dailymed_pregnancy",
+            "lactation_rule",
+            "label_contraindication",
+        }:
             quality += 4
         if headline.lower() == "contraindicated":
             quality += 2
@@ -743,17 +770,34 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         evidence = list(entry.get("evidence") or [])
         meta = entry.get("evidence_metadata") if isinstance(entry.get("evidence_metadata"), dict) else {}
         meta_url = meta.get("reference_url") or entry.get("reference_url")
-        if meta_url and not any(
-            (item.get("reference_url") or item.get("url") or item.get("source_url")) == meta_url
-            for item in evidence
-            if isinstance(item, dict)
-        ):
+
+        def _push_evidence(url: str | None, source: str | None) -> None:
+            if not url:
+                return
+            if any(
+                (item.get("reference_url") or item.get("url") or item.get("source_url")) == url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                return
             evidence.append({
-                "source": meta.get("source") or entry.get("source") or "Source",
-                "reference_url": meta_url,
-                "url": meta_url,
-                "type": meta.get("source_type") or meta.get("type"),
+                "source": source or "Source",
+                "reference_url": url,
+                "url": url,
             })
+
+        if meta_url:
+            _push_evidence(meta_url, meta.get("source") or entry.get("source"))
+        for ref in entry.get("references") or []:
+            if isinstance(ref, dict):
+                _push_evidence(ref.get("url") or ref.get("reference_url"), ref.get("source"))
+        dailymed = entry.get("dailymed") if isinstance(entry.get("dailymed"), dict) else {}
+        _push_evidence(dailymed.get("database_url") or dailymed.get("reference_url"), "FDA DailyMed")
+        mothertobaby = entry.get("mothertobaby") if isinstance(entry.get("mothertobaby"), dict) else {}
+        _push_evidence(
+            mothertobaby.get("database_url") or mothertobaby.get("reference_url"),
+            "MotherToBaby",
+        )
         action = {
             "id": entry.get("finding_id") or finding_id,
             "priority": _priority_from_severity(severity or "high"),
@@ -770,6 +814,12 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "evidence": evidence,
             "evidence_metadata": meta or None,
             "reference_url": meta_url,
+            "source_label": (
+                meta.get("source")
+                or entry.get("source")
+                or ((entry.get("evidence_sources") or [None])[0])
+                or "Source"
+            ),
             "confidence": None,
             "confidence_label": None,
             "status": "open",
@@ -779,6 +829,7 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "category": category,
             "headline": headline,
             "rule_id": entry.get("rule_id"),
+            "match_type": entry.get("match_type"),
         }
         prior = best_by_key.get(key)
         if prior is None or quality > prior[0]:

@@ -6,9 +6,10 @@ RETRIEVED
 • MotherToBaby pregnancy and breastfeeding exposure fact sheets via WordPress REST API
 • https://mothertobaby.org/fact-sheets/
 
-CURATED
--------
-• data/reference/mothertobaby/fact_sheets.json — drug-specific sheet URLs for RAG + lookup
+INDEX SEED
+----------
+• data/reference/mothertobaby/fact_sheets.json — URL list used only to seed the
+  guideline RAG crawler. Patient-facing findings prefer RAG hits, then this API.
 
 DYNAMIC
 -------
@@ -36,6 +37,14 @@ ATTRIBUTION = (
 )
 CACHE_SOURCE = "MotherToBaby"
 REQUEST_TIMEOUT = 20
+# MotherToBaby's edge blocks bare Python-urllib user agents (HTTP 403).
+REQUEST_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (compatible; OpenRx/1.0; +https://github.com/open-rx; "
+        "clinical safety evidence retrieval)"
+    ),
+    "Accept": "application/json, text/html;q=0.9,*/*;q=0.8",
+}
 CATALOG_PATH = REFERENCE_DATA_DIR / "mothertobaby" / "fact_sheets.json"
 
 
@@ -62,7 +71,7 @@ def _normalize_alias(value: str) -> str:
 
 @lru_cache(maxsize=1)
 def load_mothertobaby_catalog() -> dict:
-    """Load curated MotherToBaby fact-sheet catalog (drug → specific URL)."""
+    """Load MotherToBaby fact-sheet URL seed list (RAG crawl only)."""
     path = Path(CATALOG_PATH)
     if not path.exists():
         return {"sheets": [], "by_alias": {}}
@@ -94,7 +103,7 @@ def load_mothertobaby_catalog() -> dict:
 
 
 def lookup_mothertobaby_sheet(ingredient: str) -> dict | None:
-    """Return curated sheet metadata for an ingredient/brand/class name."""
+    """Return seed-list sheet metadata for an ingredient/brand/class name."""
     key = _normalize_alias(ingredient)
     if not key:
         return None
@@ -251,6 +260,7 @@ def _fetch_sheet_by_slug(slug: str) -> dict | None:
         REST_BASE,
         params={"slug": slug, "per_page": 1},
         timeout=REQUEST_TIMEOUT,
+        headers=REQUEST_HEADERS,
     )
     response.raise_for_status()
     sheets = response.json()
@@ -262,6 +272,7 @@ def _search_sheets(ingredient: str) -> dict | None:
         REST_BASE,
         params={"search": ingredient, "per_page": 10},
         timeout=REQUEST_TIMEOUT,
+        headers=REQUEST_HEADERS,
     )
     response.raise_for_status()
     return _pick_best_sheet(response.json(), ingredient)
@@ -273,20 +284,15 @@ def fetch_mothertobaby_record(ingredient: str) -> dict | None:
     if not key:
         return None
 
-    cache_key = f"mothertobaby:record:{key}"
+    cache_key = f"mothertobaby:record:v2:{key}"
     cached = get_cached(cache_key, source=CACHE_SOURCE)
     if cached is not None:
         return cached if cached.get("found") else None
 
     try:
-        catalog_hit = lookup_mothertobaby_sheet(key)
-        sheet = None
-        if catalog_hit and catalog_hit.get("slug"):
-            sheet = _fetch_sheet_by_slug(catalog_hit["slug"])
-
-        if sheet is None:
-            slug = _slugify_ingredient(key)
-            sheet = _fetch_sheet_by_slug(f"{slug}-pregnancy") or _fetch_sheet_by_slug(slug)
+        # Resolve via live API only — do not override URLs from the seed catalog.
+        slug = _slugify_ingredient(key)
+        sheet = _fetch_sheet_by_slug(f"{slug}-pregnancy") or _fetch_sheet_by_slug(slug)
         if sheet is None:
             sheet = _search_sheets(key)
         if sheet is None:
@@ -294,12 +300,6 @@ def fetch_mothertobaby_record(ingredient: str) -> dict | None:
             return None
 
         record = _parse_fact_sheet(sheet)
-        # Prefer curated catalog URL when available (canonical English sheet).
-        if catalog_hit and catalog_hit.get("url"):
-            record["reference_url"] = catalog_hit["url"]
-            record["database_url"] = catalog_hit["url"]
-            record["catalog_display_name"] = catalog_hit.get("display_name")
-            record["guideline_id"] = catalog_hit.get("guideline_id")
         record["found"] = True
         set_cached(cache_key, CACHE_SOURCE, record)
         return record

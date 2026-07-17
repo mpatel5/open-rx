@@ -1,7 +1,7 @@
 {
   "catalog_version": 3,
-  "documentation": "CURATED — pregnancy dose adjustment and monitoring rules (distinct from absolute contraindications).",
-  "title": "Pregnancy dosing rules",
+  "documentation": "DEPRECATED for patient-facing findings — pregnancy safety now uses MotherToBaby fact sheets only (backend/services/safety/pregnancy_dosing.py). Retained for legacy validation / explainability fixtures.",
+  "title": "Pregnancy dosing rules (deprecated)",
   "source_type": "static",
   "evidence_defaults": {
     "source": "MotherToBaby",

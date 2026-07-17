@@ -96,7 +96,7 @@ class Evidence:
 
 def _source_type_from_legacy(value: str | None) -> str:
     match = (value or "").lower()
-    if match in {"lactmed_record", "mothertobaby_record"}:
+    if match in {"lactmed_record", "mothertobaby_record", "guideline_rag"}:
         return "retrieved"
     if match in {"curated_rule", "deprescribing_rule", "guideline_optimizer_rule"}:
         return "guideline"
@@ -218,6 +218,8 @@ class Finding:
             entry["matched_medications"] = list(self.medications)
         if self.patient_context:
             entry["patient_context"] = self.patient_context
+        if self.evidence_sources():
+            entry["source"] = self.evidence_sources()[0]
         if self.therapeutic_alternatives:
             entry["therapeutic_alternatives"] = self.therapeutic_alternatives
             entry["alternatives"] = self.therapeutic_alternatives
@@ -235,6 +237,12 @@ class Finding:
             entry["action"] = self.extra["action"]
         if self.extra.get("evidence_metadata"):
             entry["evidence_metadata"] = self.extra["evidence_metadata"]
+        if self.extra.get("dailymed"):
+            entry["dailymed"] = self.extra["dailymed"]
+        if self.extra.get("mothertobaby"):
+            entry["mothertobaby"] = self.extra["mothertobaby"]
+        if self.extra.get("lactmed"):
+            entry["lactmed"] = self.extra["lactmed"]
         if self.audit:
             entry["audit"] = self.audit
 

@@ -71,7 +71,7 @@ SOURCES = [
 
 
 def mothertobaby_sources() -> list[dict]:
-    """Load curated MotherToBaby fact sheets for RAG indexing."""
+    """Load MotherToBaby fact-sheet URL seed list for RAG indexing."""
     try:
         from backend.services.evidence.mothertobaby import mothertobaby_rag_sources
         return mothertobaby_rag_sources()

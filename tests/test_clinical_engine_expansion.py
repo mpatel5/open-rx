@@ -125,7 +125,7 @@ def test_hepatic_child_pugh_override():
     assert hepatic["adjustments"][0]["child_pugh_class"] == "B"
 
 
-def test_pregnancy_dose_catalog_and_override():
+def test_pregnancy_rag_and_override():
     _setup()
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     sig = parse_medication_sig(
@@ -133,8 +133,25 @@ def test_pregnancy_dose_catalog_and_override():
         ["Take 1 tablet by mouth daily"],
     )
     meds = [_med("Warfarin 5 mg tablet", "warfarin", sig)]
-    catalog_report = check_pregnancy_dosing(meds, patient)
-    assert catalog_report["pregnancy_dose_finding_count"] >= 1
+    mtb = {
+        "found": True,
+        "pregnancy_summary": "Warfarin can cause birth defects.",
+        "pregnancy_excerpt": "Warfarin can cause birth defects.",
+        "pregnancy_severity": "high",
+        "reference_url": "https://mothertobaby.org/fact-sheets/warfarin/",
+    }
+    from unittest.mock import patch
+    with patch(
+        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        return_value=mtb,
+    ):
+        pregnancy_report = check_pregnancy_dosing(meds, patient)
+    assert pregnancy_report["pregnancy_dose_finding_count"] >= 1
+    assert all(item.get("match_type") == "mothertobaby_record" for item in pregnancy_report["findings"])
+    assert all("catalog" not in str(item.get("source") or "").lower() for item in pregnancy_report["findings"])
 
     dose_report = build_dose_adjustment_report(meds, patient)
     pregnancy = dose_report["pregnancy_dose"]
@@ -144,9 +161,32 @@ def test_pregnancy_dose_catalog_and_override():
 def test_lactation_safety_lithium():
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
-    report = check_lactation_safety(meds, patient)
+    from unittest.mock import patch
+
+    lactmed = {
+        "found": True,
+        "summary_of_use": "Lithium is contraindicated during breastfeeding.",
+        "summary_excerpt": "Lithium is contraindicated during breastfeeding.",
+        "severity": "high",
+        "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
+    }
+    with patch(
+        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation.fetch_lactmed_record",
+        return_value=lactmed,
+    ), patch(
+        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.lactation._get_label_sections_for_med",
+        return_value={},
+    ):
+        report = check_lactation_safety(meds, patient)
     assert report["lactation_finding_count"] >= 1
     assert report["overall_severity"] == "high"
+    assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])
 
 
 def test_deprescribing_zolpidem_elderly():

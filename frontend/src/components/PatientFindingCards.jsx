@@ -30,6 +30,40 @@ function asTextList(items) {
     .filter(Boolean);
 }
 
+function discussionLinks(actions) {
+  const links = [];
+  const seen = new Set();
+  for (const action of actions || []) {
+    for (const link of evidenceLinksForAction(action)) {
+      const key = link.url.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      links.push(link);
+    }
+  }
+  return links.slice(0, 4);
+}
+
+function EvidenceLinks({ links, label = "Source" }) {
+  if (!links.length) return null;
+  return (
+    <div className="finding-evidence" aria-label="Evidence sources">
+      <span className="finding-evidence-label">{label}</span>
+      {links.map((link) => (
+        <a
+          key={link.url}
+          className="finding-evidence-link"
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {link.label} ↗
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
@@ -42,6 +76,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
+  const sourceLinks = discussionLinks(actions);
 
   return (
     <div className="inline-findings patient-findings">
@@ -73,22 +108,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
                   {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
                 </p>
                 <p className="inline-finding-plain">{patientLine(action)}</p>
-                {evidenceLinks.length > 0 && (
-                  <div className="finding-evidence" aria-label="Evidence sources">
-                    <span className="finding-evidence-label">Source</span>
-                    {evidenceLinks.map((link) => (
-                      <a
-                        key={link.url}
-                        className="finding-evidence-link"
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                )}
+                <EvidenceLinks links={evidenceLinks} />
               </article>
             );
           })}
@@ -129,10 +149,13 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
         </div>
       )}
 
-      <p className="patient-cta">
-        These notes are for discussion with your doctor or pharmacist — not instructions to change
-        doses on your own.
-      </p>
+      <div className="patient-cta">
+        <p>
+          These notes are for discussion with your doctor or pharmacist — not instructions to change
+          doses on your own.
+        </p>
+        <EvidenceLinks links={sourceLinks} label="Links to discuss" />
+      </div>
     </div>
   );
 }

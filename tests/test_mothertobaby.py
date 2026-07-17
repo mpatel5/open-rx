@@ -1,4 +1,4 @@
-"""Tests for MotherToBaby integration."""
+"""Tests for MotherToBaby + RAG reproductive evidence."""
 
 import os
 import tempfile
@@ -42,6 +42,17 @@ LITHIUM_SHEET = {
 LITHIUM_RECORD = _parse_fact_sheet(LITHIUM_SHEET)
 LITHIUM_RECORD["found"] = True
 
+MTX_RAG = {
+    "source": "MotherToBaby",
+    "reference_url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+    "document_title": "MotherToBaby: Methotrexate",
+    "excerpt": "Methotrexate is not recommended in pregnancy.",
+    "text": "Methotrexate is not recommended in pregnancy.",
+    "similarity": 0.91,
+    "guideline_id": "mothertobaby_methotrexate-pregnancy",
+    "match_type": "guideline_rag",
+}
+
 
 def test_parse_mothertobaby_fact_sheet_sections():
     record = _parse_fact_sheet(LITHIUM_SHEET)
@@ -52,7 +63,7 @@ def test_parse_mothertobaby_fact_sheet_sections():
     assert record["database_url"].endswith("lithium-pregnancy/")
 
 
-def test_catalog_maps_drugs_to_specific_fact_sheet_urls():
+def test_seed_catalog_maps_drugs_for_rag_indexing():
     mtx = lookup_mothertobaby_sheet("methotrexate")
     assert mtx is not None
     assert mtx["url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
@@ -104,18 +115,22 @@ def test_fetch_mothertobaby_record_lithium(
     assert record["database_url"] == "https://mothertobaby.org/fact-sheets/lithium-pregnancy/"
 
 
+@patch("backend.services.safety.lactation.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.safety.lactation.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
-def test_lactation_report_includes_mothertobaby_finding(_mock_fetch):
+def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
     report = check_lactation_safety(meds, patient)
     hits = [item for item in report["findings"] if item.get("match_type") == "mothertobaby_record"]
     assert hits
     assert hits[0].get("mothertobaby", {}).get("database_url")
+    assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])
+    assert all("Lactation safety catalog" not in str(item.get("source") or "") for item in report["findings"])
 
 
+@patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
-def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch):
+def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
     report = check_pregnancy_dosing(meds, patient)
@@ -124,16 +139,30 @@ def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch):
     assert "heart defects" in hits[0]["recommendation"]
 
 
+@patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=None)
-def test_methotrexate_pregnancy_catalog_links_drug_specific_fact_sheet(_mock_fetch):
+def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_fetch, _mock_rag):
     report = check_pregnancy_dosing(
         [_med("Methotrexate 15 mg weekly", "methotrexate")],
         {"pregnant": True, "sex": "female"},
     )
-    hits = [item for item in report["findings"] if item.get("rule_id") == "pregnancy_methotrexate"]
+    assert report["findings"] == []
+    assert all(item.get("match_type") != "pregnancy_dose_rule" for item in report["findings"])
+    assert all("Pregnancy dosing catalog" not in str(item.get("source") or "") for item in report["findings"])
+
+
+@patch(
+    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    return_value=MTX_RAG,
+)
+def test_methotrexate_pregnancy_source_comes_from_rag(_mock_rag):
+    report = check_pregnancy_dosing(
+        [_med("Methotrexate 15 mg weekly", "methotrexate")],
+        {"pregnant": True, "sex": "female"},
+    )
+    hits = [item for item in report["findings"] if item.get("match_type") == "guideline_rag"]
     assert hits
     assert hits[0]["reference_url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
     assert hits[0].get("source") == "MotherToBaby"
-    evidence = hits[0].get("evidence") or []
-    assert evidence
-    assert evidence[0].get("reference_url") == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+    assert all(item.get("match_type") != "pregnancy_dose_rule" for item in report["findings"])
+    assert all("catalog" not in str(item.get("source") or "").lower() for item in report["findings"])

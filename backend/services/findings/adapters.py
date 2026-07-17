@@ -14,11 +14,16 @@ DEFAULT_REFERENCE_URL = "https://dailymed.nlm.nih.gov/"
 
 def _source_type_from_match(match_type: str | None, fallback: str = "label") -> str:
     match = (match_type or "").lower()
-    if match in {"lactmed_record", "mothertobaby_record"}:
+    if match in {"lactmed_record", "mothertobaby_record", "guideline_rag"}:
         return "retrieved"
     if match in {"deprescribing_rule", "guideline_optimizer_rule", "curated_rule"}:
         return "guideline"
-    if match in {"label_lactation", "label_contraindication", "dailymed_label"}:
+    if match in {
+        "label_lactation",
+        "label_contraindication",
+        "dailymed_label",
+        "dailymed_pregnancy",
+    }:
         return "label"
     if fallback in {"label", "retrieved", "curated", "guideline", "consensus", "calculator"}:
         return fallback
@@ -197,14 +202,30 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
     for entry in (report or {}).get("findings") or []:
         evidence_items = [
             _evidence_from_dict(
-                entry,
+                item if isinstance(item, dict) else entry,
                 default_source=entry.get("source") or "Pregnancy safety",
                 default_source_type=_source_type_from_match(entry.get("match_type"), "retrieved"),
                 fallback_url=entry.get("reference_url"),
             )
-            for _ in (entry.get("evidence") or [entry])
+            for item in _legacy_evidence_payloads(entry)
         ]
+        # Deduplicate by reference URL while preserving order.
+        deduped: list[Evidence] = []
+        seen_urls: set[str] = set()
+        for item in evidence_items:
+            key = str(item.reference_url or "").lower()
+            if key and key in seen_urls:
+                continue
+            if key:
+                seen_urls.add(key)
+            deduped.append(item)
+        evidence_items = deduped or evidence_items
         rule_id = entry.get("rule_id") or f"pregnancy_{entry.get('medication') or 'medication'}"
+        extra = {"evidence_metadata": entry.get("evidence_metadata")}
+        if entry.get("dailymed"):
+            extra["dailymed"] = entry["dailymed"]
+        if entry.get("mothertobaby"):
+            extra["mothertobaby"] = entry["mothertobaby"]
         findings.append(Finding(
             category="pregnancy",
             severity=entry.get("severity") or "moderate",
@@ -220,7 +241,7 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=str(rule_id).upper(),
             legacy_finding_type="pregnancy_safety",
-            extra={"evidence_metadata": entry.get("evidence_metadata")},
+            extra=extra,
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="pregnancy_dosing", evidence=evidence_items),
         ))
@@ -232,14 +253,29 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
     for entry in (report or {}).get("findings") or []:
         evidence_items = [
             _evidence_from_dict(
-                entry,
+                item if isinstance(item, dict) else entry,
                 default_source=entry.get("source") or "Lactation safety",
                 default_source_type=_source_type_from_match(entry.get("match_type"), "retrieved"),
                 fallback_url=entry.get("reference_url"),
             )
-            for _ in (entry.get("evidence") or [entry])
+            for item in _legacy_evidence_payloads(entry)
         ]
+        deduped: list[Evidence] = []
+        seen_urls: set[str] = set()
+        for item in evidence_items:
+            key = str(item.reference_url or "").lower()
+            if key and key in seen_urls:
+                continue
+            if key:
+                seen_urls.add(key)
+            deduped.append(item)
+        evidence_items = deduped or evidence_items
         rule_id = entry.get("rule_id") or f"lactation_{entry.get('medication') or 'medication'}"
+        extra = {"evidence_metadata": entry.get("evidence_metadata")}
+        if entry.get("lactmed"):
+            extra["lactmed"] = entry["lactmed"]
+        if entry.get("mothertobaby"):
+            extra["mothertobaby"] = entry["mothertobaby"]
         findings.append(Finding(
             category="lactation",
             severity=entry.get("severity") or "moderate",
@@ -255,7 +291,7 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=str(rule_id).upper(),
             legacy_finding_type="lactation_safety",
-            extra={"evidence_metadata": entry.get("evidence_metadata")},
+            extra=extra,
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="lactation", evidence=evidence_items),
         ))
