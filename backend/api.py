@@ -180,6 +180,47 @@ def medications_autocomplete(q: str = "", limit: int = 600):
     }
 
 
+class AdaptiveIntakeRequest(BaseModel):
+    """Patient interview snapshot for the adaptive trigger engine."""
+
+    medications: list[str] = Field(min_length=1)
+    age: float | None = None
+    sex: str | None = None
+    pregnant: bool | None = None
+    breastfeeding: bool | None = None
+    menopausal: bool | None = None
+    allergies: list[str] = []
+    labs: dict[str, float] = {}
+    conditions: list[str] = []
+    answered_question_ids: list[str] = []
+    med_follow_ups: dict[str, dict] = {}
+
+
+@app.post("/api/intake/adaptive")
+def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
+    """
+    DailyMed + patient-context risk assessment for adaptive interview branches.
+
+    Returns lab panel suggestions and follow-up questions generated from
+    structured labeling signals — not hardcoded medication questionnaires.
+    """
+    from backend.services.adaptive import evaluate_adaptive_intake
+
+    return evaluate_adaptive_intake(
+        medications=[m.strip() for m in request.medications if m.strip()],
+        age=request.age,
+        sex=(request.sex or "").strip().lower() or None,
+        pregnant=request.pregnant,
+        breastfeeding=request.breastfeeding,
+        menopausal=request.menopausal,
+        allergies=[a.strip() for a in request.allergies if a.strip()],
+        labs={k: v for k, v in request.labs.items() if v is not None},
+        conditions=[c.strip() for c in request.conditions if c.strip()],
+        answered_question_ids=list(request.answered_question_ids or []),
+        med_follow_ups=request.med_follow_ups or {},
+    )
+
+
 class NpiLookupRequest(BaseModel):
     npi: str = Field(min_length=10, max_length=20)
 

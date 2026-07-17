@@ -2,7 +2,6 @@ import { useState } from "react";
 import { analyzeManual } from "../api";
 
 const LAB_FIELDS = [
-  { key: "egfr", label: "eGFR", unit: "mL/min/1.73m²" },
   { key: "creatinine", label: "Creatinine", unit: "mg/dL" },
   { key: "potassium", label: "Potassium", unit: "mEq/L" },
   { key: "inr", label: "INR", unit: "" },

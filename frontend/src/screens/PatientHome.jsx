@@ -3,6 +3,7 @@ import {
   analyzeFile,
   analyzeManual,
   autocompleteMedications,
+  evaluateAdaptiveIntake,
   streamAssistant,
 } from "../api";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
@@ -17,6 +18,7 @@ import {
   CONFIRM_PROMPT,
   LAB_PROMPT,
   MED_FOLLOWUP_INTRO,
+  adaptiveIntakePayload,
   allergyEmergencyPrompt,
   allergyReactionPrompt,
   allergyRechallengePrompt,
@@ -26,7 +28,6 @@ import {
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
   recommendLabPanels,
-  recommendMedFollowUps,
 } from "../lib/adaptiveIntake";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import {
@@ -249,19 +250,55 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
   }
 
-  function beginLabsStep(profile) {
-    const panels = recommendLabPanels(profile.medications || []);
-    setLabPanels(panels);
+  function answeredQuestionIdsFromProfile(profile) {
+    const ids = new Set();
+    for (const answers of Object.values(profile?.medFollowUps || {})) {
+      Object.keys(answers || {}).forEach((id) => ids.add(id));
+    }
+    return [...ids];
+  }
+
+  async function resolveLabPanels(profile) {
+    try {
+      const result = await evaluateAdaptiveIntake(
+        adaptiveIntakePayload(profile, {
+          answeredQuestionIds: answeredQuestionIdsFromProfile(profile),
+        })
+      );
+      if (Array.isArray(result?.lab_panels) && result.lab_panels.length) {
+        return result.lab_panels.map((panel) => ({
+          id: panel.id,
+          title: panel.title,
+          labs: (panel.labs || []).map((lab) => ({ ...lab })),
+        }));
+      }
+    } catch {
+      // Fall back to local heuristics if the engine is unreachable.
+    }
+    return recommendLabPanels(profile.medications || []);
+  }
+
+  async function beginLabsStep(profile) {
+    setGatherStep("labs");
     setLabDraft({});
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-lab-loading`,
+        role: "system",
+        text: "Checking medication labeling for labs that may sharpen this review…",
+      },
+    ]);
+    const panels = await resolveLabPanels(profile);
+    setLabPanels(panels);
     if (!panels.length) {
       if (resumeAfterSectionEdit(profile)) return;
-      beginMedFollowUpOrConfirm(profile);
+      await beginMedFollowUpOrConfirm(profile);
       return;
     }
     const detail = panels
       .map((panel) => `${panel.title}\n${panel.labs.map((lab) => lab.label).join("\n")}`)
       .join("\n\n");
-    setGatherStep("labs");
     setMessages((prev) => [
       ...prev,
       {
@@ -272,16 +309,49 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
   }
 
-  function beginMedFollowUpOrConfirm(profile) {
-    const queue = recommendMedFollowUps(profile.medications || []);
+  async function beginMedFollowUpOrConfirm(profile) {
+    setGatherStep("med_followup");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-followup-loading`,
+        role: "system",
+        text: "Comparing your answers with medication labeling for any high-risk follow-ups…",
+      },
+    ]);
+    let queue = [];
+    let nextProfile = profile;
+    try {
+      const result = await evaluateAdaptiveIntake(
+        adaptiveIntakePayload(profile, {
+          answeredQuestionIds: answeredQuestionIdsFromProfile(profile),
+        })
+      );
+      queue = Array.isArray(result?.follow_ups) ? result.follow_ups : [];
+      // Persist calculated eGFR (and other numeric derived labs) — never collected as input.
+      if (result?.labs && typeof result.labs === "object") {
+        const derived = {};
+        for (const [key, value] of Object.entries(result.labs)) {
+          if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
+        }
+        if (Object.keys(derived).length) {
+          nextProfile = {
+            ...profile,
+            labs: { ...(profile.labs || {}), ...derived },
+          };
+          setProfileDraft(nextProfile);
+        }
+      }
+    } catch {
+      queue = [];
+    }
     if (!queue.length) {
-      beginConfirmStep(profile);
+      beginConfirmStep(nextProfile);
       return;
     }
     setFollowUpQueue(queue);
     setFollowUpMedIndex(0);
     setFollowUpQuestionIndex(0);
-    setGatherStep("med_followup");
     const first = queue[0];
     const question = first.questions[0];
     setMessages((prev) => [
@@ -584,7 +654,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showAllergyEmergencyPrompts = gatherStep === "allergy_emergency" && !latestAnalysis;
   const showAllergyWhenPrompts = gatherStep === "allergy_when" && !latestAnalysis;
   const showAllergyRechallengePrompts = gatherStep === "allergy_rechallenge" && !latestAnalysis;
-  const showLabPrompts = gatherStep === "labs" && !latestAnalysis;
+  const showLabPrompts = gatherStep === "labs" && labPanels.length > 0 && !latestAnalysis;
   const showLabEnter = gatherStep === "lab_enter" && !latestAnalysis;
   const currentFollowUp = followUpQueue[followUpMedIndex] || null;
   const currentFollowUpQuestion = currentFollowUp?.questions?.[followUpQuestionIndex] || null;
@@ -1180,27 +1250,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     }
 
     if (section === "med_details") {
-      const queue = recommendMedFollowUps(profileDraft.medications || []);
-      if (!queue.length) {
-        editReturnToConfirmRef.current = false;
-        beginConfirmStep(profileDraft);
-        return;
-      }
-      setFollowUpQueue(queue);
-      setFollowUpMedIndex(0);
-      setFollowUpQuestionIndex(0);
-      setGatherStep("med_followup");
-      const first = queue[0];
-      const question = first.questions[0];
-      setMessages((prev) => [
-        ...prev,
-        { id: `${Date.now()}-followup-intro`, role: "system", text: MED_FOLLOWUP_INTRO },
-        {
-          id: `${Date.now()}-followup-med`,
-          role: "system",
-          text: `${first.medication}\n\n${question.prompt}`,
-        },
-      ]);
+      beginMedFollowUpOrConfirm(profileDraft);
     }
   }
 

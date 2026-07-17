@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  adaptiveIntakePayload,
   flattenLabFields,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
   recommendLabPanels,
-  recommendMedFollowUps,
 } from "./adaptiveIntake.js";
 
 describe("adaptiveIntake", () => {
@@ -46,10 +46,22 @@ describe("adaptiveIntake", () => {
     assert.ok(fields.includes("ldl"));
   });
 
-  it("asks ciprofloxacin follow-up questions", () => {
-    const followUps = recommendMedFollowUps(["ciprofloxacin", "atorvastatin"]);
-    assert.equal(followUps.length, 1);
-    assert.equal(followUps[0].id, "ciprofloxacin");
-    assert.ok(followUps[0].questions.some((q) => q.id === "indication"));
+  it("builds adaptive intake payload from profile", () => {
+    const payload = adaptiveIntakePayload(
+      {
+        medications: ["methotrexate"],
+        age: 32,
+        sex: "female",
+        pregnant: true,
+        labs: { ast: 200, alt: 4000 },
+        allergies: [],
+        medFollowUps: { methotrexate: { currently_taking: "Yes" } },
+      },
+      { answeredQuestionIds: ["currently_taking"] }
+    );
+    assert.deepEqual(payload.medications, ["methotrexate"]);
+    assert.equal(payload.pregnant, true);
+    assert.equal(payload.labs.alt, 4000);
+    assert.deepEqual(payload.answered_question_ids, ["currently_taking"]);
   });
 });

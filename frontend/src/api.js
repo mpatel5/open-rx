@@ -59,6 +59,11 @@ export function autocompleteMedications(query, limit = 600) {
   return request(`/api/medications/autocomplete?${params.toString()}`);
 }
 
+/** DailyMed-driven adaptive interview branches (labs + follow-ups). */
+export function evaluateAdaptiveIntake(snapshot) {
+  return postJson("/api/intake/adaptive", snapshot);
+}
+
 export function verifyNpi(npi) {
   return postJson("/api/npi/verify", { npi });
 }

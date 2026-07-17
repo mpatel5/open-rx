@@ -1,6 +1,10 @@
 /**
- * Adaptive patient intake helpers — map medications to allergy prompts,
- * lab panels, and medication-specific follow-up questions.
+ * Adaptive patient intake helpers.
+ *
+ * Allergy reaction UX remains client-side. Lab panels and medication follow-ups
+ * are preferably driven by the backend adaptive trigger engine
+ * (`/api/intake/adaptive`) using DailyMed + patient context. The local lab
+ * heuristics below are a fallback when the engine is unavailable.
  */
 
 function normalizeMedName(name) {
@@ -111,13 +115,13 @@ const ALLERGY_CLASS_RULES = [
   },
 ];
 
+/** Fallback lab heuristics when the adaptive engine is unreachable. */
 const LAB_PANEL_RULES = [
   {
     id: "kidney",
     title: "Kidney Function",
     labs: [
       { key: "creatinine", label: "Creatinine", unit: "mg/dL", required: true },
-      { key: "egfr", label: "eGFR", unit: "mL/min/1.73 m²", required: false },
     ],
     patterns: [
       "metformin",
@@ -144,6 +148,7 @@ const LAB_PANEL_RULES = [
       "colchicine",
       "sulfamethoxazole",
       "trimethoprim",
+      "methotrexate",
     ],
   },
   {
@@ -233,91 +238,13 @@ const LAB_PANEL_RULES = [
   },
 ];
 
-const MED_FOLLOWUP_RULES = [
-  {
-    id: "ciprofloxacin",
-    patterns: ["ciprofloxacin"],
-    questions: [
-      {
-        id: "indication",
-        prompt: "What are you taking ciprofloxacin for?",
-        options: [
-          "Urinary tract infection",
-          "Skin infection",
-          "Ear infection",
-          "Respiratory infection",
-          "Other",
-        ],
-      },
-      {
-        id: "start_date",
-        prompt: "When did you start taking it?\n\n(Pick a date from the calendar)",
-        type: "date",
-      },
-      {
-        id: "duration",
-        prompt: "How long were you instructed to take it?",
-        options: ["3 days", "5 days", "7 days", "10 days", "Other"],
-      },
-    ],
-  },
-  {
-    id: "levofloxacin",
-    patterns: ["levofloxacin"],
-    questions: [
-      {
-        id: "indication",
-        prompt: "What are you taking levofloxacin for?",
-        options: [
-          "Urinary tract infection",
-          "Respiratory infection",
-          "Skin infection",
-          "Other",
-        ],
-      },
-      {
-        id: "start_date",
-        prompt: "When did you start taking it?\n\n(Pick a date from the calendar)",
-        type: "date",
-      },
-      {
-        id: "duration",
-        prompt: "How long were you instructed to take it?",
-        options: ["5 days", "7 days", "10 days", "14 days", "Other"],
-      },
-    ],
-  },
-  {
-    id: "amoxicillin",
-    patterns: ["amoxicillin", "amoxicillin-clavulanate"],
-    questions: [
-      {
-        id: "indication",
-        prompt: "What are you taking amoxicillin for?",
-        options: [
-          "Ear infection",
-          "Sinus infection",
-          "Dental infection",
-          "Respiratory infection",
-          "Other",
-        ],
-      },
-      {
-        id: "duration",
-        prompt: "How long were you instructed to take it?",
-        options: ["5 days", "7 days", "10 days", "Other"],
-      },
-    ],
-  },
-];
-
 export const ALLERGY_PROMPT =
   "Do you have allergies to any of these medications or medication classes?\n\n"
   + "Based on your medications, these allergies may be important to your review.";
 
 export const LAB_PROMPT =
   "Some medications are reviewed more accurately with recent lab results.\n\n"
-  + "Based on the medications you entered, these lab results may be helpful.";
+  + "Based on your medications and FDA labeling, these lab results may be helpful.";
 
 export const CONFIRM_PROMPT =
   "Before we continue, let's make sure I understood everything correctly.";
@@ -334,7 +261,7 @@ export const REVIEW_STEPS = [
 ];
 
 export const MED_FOLLOWUP_INTRO =
-  "To help personalize your medication review, I have a few questions about your medications.";
+  "Based on your answers and medication labeling, I need a few more details before we finish.";
 
 const CORE_REACTION_OPTIONS = [
   "Hives",
@@ -441,7 +368,7 @@ export function recommendAllergyOptions(medications) {
   return options;
 }
 
-/** Lab panels/tests relevant to the current medication list. */
+/** Fallback lab panels when the adaptive engine is unavailable. */
 export function recommendLabPanels(medications) {
   const meds = medications || [];
   const panels = [];
@@ -470,22 +397,21 @@ export function flattenLabFields(panels) {
   return fields;
 }
 
-/** Acute / high-yield meds that warrant indication/duration follow-up. */
-export function recommendMedFollowUps(medications) {
-  const meds = medications || [];
-  const followUps = [];
-  const seen = new Set();
-  for (const rule of MED_FOLLOWUP_RULES) {
-    const matched = meds.find((med) => medMatches(med, rule.patterns));
-    if (!matched || seen.has(rule.id)) continue;
-    seen.add(rule.id);
-    followUps.push({
-      id: rule.id,
-      medication: matched,
-      questions: rule.questions.map((q) => ({ ...q })),
-    });
-  }
-  return followUps;
+/** Build API payload for the adaptive trigger engine. */
+export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {
+  return {
+    medications: profile?.medications || [],
+    age: profile?.age ?? null,
+    sex: profile?.sex ?? null,
+    pregnant: profile?.pregnant ?? null,
+    breastfeeding: profile?.breastfeeding ?? null,
+    menopausal: profile?.menopausal ?? null,
+    allergies: profile?.allergies || [],
+    labs: profile?.labs || {},
+    conditions: profile?.conditions || [],
+    answered_question_ids: answeredQuestionIds,
+    med_follow_ups: profile?.medFollowUps || {},
+  };
 }
 
 export function reproductiveLabel(profile) {
