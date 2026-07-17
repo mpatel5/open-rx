@@ -7,6 +7,17 @@ import {
 } from "./medicationQuestion.js";
 
 describe("medicationQuestion minimum information", () => {
+  it("asks nothing for indication questions", () => {
+    const gates = requiredGatesForMedicationQuestion({
+      medication: "metformin",
+      questionText: "What's it for?",
+      questionId: "indication",
+      facts: {},
+    });
+    assert.equal(gates.length, 0);
+    assert.equal(classifyMedicationQuestion("What's it for?", "indication"), "indication");
+  });
+
   it("asks nothing for with-food questions", () => {
     const gates = requiredGatesForMedicationQuestion({
       medication: "metformin",

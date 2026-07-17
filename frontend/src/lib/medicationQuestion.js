@@ -19,12 +19,41 @@ export const BROADER_REVIEW_OFFER =
 export const ANOTHER_QUESTION_OFFER =
   "Would you like to ask another medication question?";
 
-/** Suggested starter questions — patient can also type their own. */
-export const SUGGESTED_QUESTIONS = [
+export const HOW_TO_TAKE_PROMPT =
+  "What would you like to know about taking it?";
+
+/**
+ * Top-level topics. Items with `children` drill into a second prompt.
+ * Leaf items (or children) are answered immediately.
+ */
+export const SUGGESTED_QUESTION_TOPICS = [
   {
-    id: "with_food",
-    label: "Should I take this with food?",
-    category: "administration",
+    id: "indication",
+    label: "What's it for?",
+    category: "indication",
+  },
+  {
+    id: "how_to_take",
+    label: "How do I take it?",
+    prompt: HOW_TO_TAKE_PROMPT,
+    children: [
+      {
+        id: "with_food",
+        label: "Should I take this with food?",
+        category: "administration",
+      },
+      {
+        id: "timing",
+        label: "When during the day should I take it?",
+        category: "administration",
+      },
+      {
+        id: "how_to_take_other",
+        label: "Something else about how to take it…",
+        category: "administration",
+        freeText: true,
+      },
+    ],
   },
   {
     id: "with_other",
@@ -50,8 +79,28 @@ export const SUGGESTED_QUESTIONS = [
     id: "other",
     label: "Something else…",
     category: "other",
+    freeText: true,
   },
 ];
+
+/** Flat leaf suggestions (including nested how-to-take options). */
+export const SUGGESTED_QUESTIONS = SUGGESTED_QUESTION_TOPICS.flatMap((topic) =>
+  topic.children?.length ? topic.children : [topic]
+);
+
+/**
+ * @param {string} id
+ * @returns {object | null}
+ */
+export function findSuggestedQuestion(id) {
+  for (const topic of SUGGESTED_QUESTION_TOPICS) {
+    if (topic.id === id) return topic;
+    for (const child of topic.children || []) {
+      if (child.id === id) return child;
+    }
+  }
+  return null;
+}
 
 /**
  * @typedef {{ id: string, prompt: string, options?: { id: string, label: string, value: any }[], freeText?: boolean, placeholder?: string }} Gate
@@ -63,14 +112,17 @@ export const SUGGESTED_QUESTIONS = [
  * @param {string | null} questionId
  */
 export function classifyMedicationQuestion(questionText, questionId = null) {
-  if (questionId && questionId !== "other") {
-    const hit = SUGGESTED_QUESTIONS.find((item) => item.id === questionId);
-    if (hit) return hit.category;
+  if (questionId && questionId !== "other" && questionId !== "how_to_take_other") {
+    const hit = findSuggestedQuestion(questionId);
+    if (hit?.category) return hit.category;
   }
   const q = String(questionText || "").toLowerCase();
   if (/pregnan|pregnant|trimester/.test(q)) return "pregnancy";
   if (/breastfeed|nursing|lactat/.test(q)) return "lactation";
-  if (/with food|empty stomach|before meals|after meals|how (do|should) i take/.test(q)) {
+  if (/what('?s| is) it for|used for|indication|what does .+ (do|treat)/.test(q)) {
+    return "indication";
+  }
+  if (/with food|empty stomach|before meals|after meals|how (do|should) i take|when (do|should) i take|time of day/.test(q)) {
     return "administration";
   }
   if (/ibuprofen|advil|motrin|tylenol|acetaminophen|with (my |another |other )?|interaction|together/.test(q)) {
@@ -107,8 +159,8 @@ export function requiredGatesForMedicationQuestion({
     return known[id] === undefined || known[id] === "";
   }
 
-  if (category === "administration") {
-    // Label usually answers with/without food; no demographics required.
+  if (category === "administration" || category === "indication") {
+    // Label usually answers indication / with-food / timing; no demographics required.
     return gates;
   }
 

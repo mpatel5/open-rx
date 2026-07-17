@@ -35,9 +35,10 @@ import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import {
   ANOTHER_QUESTION_OFFER,
   BROADER_REVIEW_OFFER,
+  HOW_TO_TAKE_PROMPT,
   MEDICATION_QUESTION_ASK,
   MEDICATION_QUESTION_FOLLOW_UP,
-  SUGGESTED_QUESTIONS,
+  SUGGESTED_QUESTION_TOPICS,
   applyGateAnswer,
   extractOtherMedicationFromQuestion,
   requiredGatesForMedicationQuestion,
@@ -191,6 +192,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [mqMedication, setMqMedication] = useState(null);
   const [mqQuestion, setMqQuestion] = useState("");
   const [mqQuestionId, setMqQuestionId] = useState(null);
+  const [mqQuestionMenu, setMqQuestionMenu] = useState("topics");
   const [mqFacts, setMqFacts] = useState({});
   const [mqGate, setMqGate] = useState(null);
   const [caseDraft, setCaseDraft] = useState("");
@@ -691,6 +693,10 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showHelpIntents = !helpIntent && !latestAnalysis && !gatherStep;
   const showMedUpload = (gatherStep === "intent" || gatherStep === "mq_medication") && !latestAnalysis;
   const showMqQuestions = gatherStep === "mq_question" && !latestAnalysis && Boolean(mqMedication);
+  const mqQuestionChoices =
+    mqQuestionMenu === "how_to_take"
+      ? (SUGGESTED_QUESTION_TOPICS.find((topic) => topic.id === "how_to_take")?.children || [])
+      : SUGGESTED_QUESTION_TOPICS;
   const showMqGate = gatherStep === "mq_gate" && !latestAnalysis && Boolean(mqGate);
   const showMqOffer = gatherStep === "mq_offer_review" && !latestAnalysis;
   const showMqAnother = gatherStep === "mq_another" && !latestAnalysis;
@@ -743,6 +749,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       setMedSuggestions([]);
       setActiveSuggestion(0);
       setMqMedication(canonical);
+      setMqQuestionMenu("topics");
       setGatherStep("mq_question");
       setMessages((prev) => [
         ...prev,
@@ -806,19 +813,39 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function chooseMedicationQuestion(suggestion) {
     if (busy || gatherStep !== "mq_question" || !mqMedication) return;
-    if (suggestion.id === "other") {
-      setMqQuestionId("other");
+
+    // Drill into a topic group (e.g. How do I take it?).
+    if (suggestion.children?.length) {
+      setMqQuestionMenu(suggestion.id);
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: suggestion.label },
+        {
+          id: `${Date.now()}-mq-sub`,
+          role: "system",
+          text: suggestion.prompt || HOW_TO_TAKE_PROMPT,
+        },
+      ]);
+      return;
+    }
+
+    if (suggestion.freeText || suggestion.id === "other") {
+      setMqQuestionId(suggestion.id === "other" ? "other" : suggestion.id);
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: suggestion.label },
         {
           id: `${Date.now()}-mq-other`,
           role: "system",
-          text: "Type your question about this medication.",
+          text:
+            suggestion.id === "how_to_take_other"
+              ? "Type your question about how to take this medication."
+              : "Type your question about this medication.",
         },
       ]);
       return;
     }
+
     setMqQuestionId(suggestion.id);
     setMqQuestion(suggestion.label);
     setMessages((prev) => [
@@ -968,6 +995,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       setMqMedication(null);
       setMqQuestion("");
       setMqQuestionId(null);
+      setMqQuestionMenu("topics");
       setMqFacts({});
       setMqGate(null);
       setMessages((prev) => [
@@ -984,6 +1012,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMqMedication(null);
     setMqQuestion("");
     setMqQuestionId(null);
+    setMqQuestionMenu("topics");
     setMqFacts({});
     setMqGate(null);
     setHelpIntent("questions");
@@ -1130,6 +1159,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMqMedication(null);
     setMqQuestion("");
     setMqQuestionId(null);
+    setMqQuestionMenu("topics");
     setMqFacts({});
     setMqGate(null);
     medCatalogRef.current = new Map();
@@ -1693,7 +1723,7 @@ function PatientHome({ onBack, onAnalyzed }) {
 
         {showMqQuestions && (
           <div className="intent-prompts" role="group" aria-label="Medication question">
-            {SUGGESTED_QUESTIONS.map((suggestion) => (
+            {mqQuestionChoices.map((suggestion) => (
               <button
                 key={suggestion.id}
                 type="button"
