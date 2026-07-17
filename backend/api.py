@@ -635,6 +635,99 @@ def _actions_from_guideline_findings(
     return actions
 
 
+def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
+    """
+    Surface high-severity catalog findings as conversational actions.
+
+    Recommendation registry can be empty even when pregnancy/contraindication
+    engines already emitted findings — patients still need to see them.
+    """
+    from backend.services.reports.executive_summary import format_immediate_action
+
+    best_by_key: dict[tuple[str, str], tuple[int, dict]] = {}
+
+    for finding_id, entry in (findings_catalog or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        severity = str(entry.get("severity") or entry.get("priority") or "").lower()
+        category = str(entry.get("category") or entry.get("finding_type") or "").lower()
+        headline = str(entry.get("headline") or "")
+        is_hard = severity in {"high", "critical", "major"} or headline.lower() in {
+            "contraindicated",
+            "avoid",
+            "do not use",
+        }
+        if not is_hard:
+            continue
+
+        medication = entry.get("medication") or entry.get("display_name") or "A medicine"
+        recommendation = (
+            entry.get("recommendation")
+            or entry.get("rationale")
+            or entry.get("clinical_reason")
+            or ""
+        )
+        med_l = str(medication).lower()
+        rec_l = str(recommendation).lower()
+
+        # Skip polluted class-overview recommendations attached to the wrong drug.
+        rule_id = str(entry.get("rule_id") or "")
+        if rule_id.startswith("nonsteroidal") and "methotrexate" in med_l and "nsaid" in rec_l:
+            continue
+        if "nsaid" in rec_l and med_l and med_l not in rec_l and "nonsteroidal" in rec_l:
+            if category in {"pregnancy", "contraindication"} and med_l not in {
+                "ibuprofen", "naproxen", "diclofenac", "celecoxib", "meloxicam", "ketorolac",
+            }:
+                continue
+
+        quality = 0
+        if med_l and med_l in rec_l:
+            quality += 5
+        if entry.get("match_type") in {"pregnancy_dose_rule", "lactation_rule", "label_contraindication"}:
+            quality += 4
+        if headline.lower() == "contraindicated":
+            quality += 2
+        if severity in {"critical", "major"}:
+            quality += 2
+        elif severity == "high":
+            quality += 1
+
+        key = (med_l, category or "finding")
+        title = format_immediate_action(str(medication), {
+            **entry,
+            "finding_type": entry.get("finding_type") or category or "safety",
+        })
+        action = {
+            "id": entry.get("finding_id") or finding_id,
+            "priority": _priority_from_severity(severity or "high"),
+            "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
+            "medication": medication,
+            "action": title,
+            "verb": "review",
+            "reason": recommendation,
+            "plain_language": recommendation,
+            "expected_benefit": None,
+            "risk_if_ignored": entry.get("potential_consequence"),
+            "monitoring": entry.get("monitoring") or [],
+            "alternatives": [],
+            "evidence": entry.get("evidence") or [],
+            "confidence": None,
+            "confidence_label": None,
+            "status": "open",
+            "assigned": None,
+            "due": None,
+            "source": "findings_catalog",
+            "category": category,
+            "headline": headline,
+            "rule_id": entry.get("rule_id"),
+        }
+        prior = best_by_key.get(key)
+        if prior is None or quality > prior[0]:
+            best_by_key[key] = (quality, action)
+
+    return [item for _, item in best_by_key.values()]
+
+
 def extract_actions(
     recommendation_registry: dict,
     *,
@@ -670,13 +763,50 @@ def extract_actions(
                 "due": item.get("due_date") or item.get("due"),
             })
 
-    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
+    existing_ids = {a.get("id") for a in actions if a.get("id")}
+    existing_rule_ids = {a.get("rule_id") for a in actions if a.get("rule_id")}
     existing_titles = {(a.get("action") or "").lower() for a in actions}
+    existing_med_actions = {
+        ((a.get("medication") or "").lower(), (a.get("action") or "").lower())
+        for a in actions
+    }
+
+    # Prefer guideline optimizer actions before raw catalog fallback.
+    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
     for item in guideline_actions:
         title = (item.get("action") or "").lower()
         if title and title in existing_titles:
             continue
+        if item.get("id") in existing_ids:
+            continue
+        if item.get("rule_id") and item.get("rule_id") in existing_rule_ids:
+            continue
         actions.append(item)
+        existing_ids.add(item.get("id"))
+        if item.get("rule_id"):
+            existing_rule_ids.add(item.get("rule_id"))
+        existing_titles.add(title)
+        existing_med_actions.add(
+            ((item.get("medication") or "").lower(), title)
+        )
+
+    for item in _actions_from_findings_catalog(findings_catalog):
+        if item.get("id") in existing_ids:
+            continue
+        if item.get("rule_id") and item.get("rule_id") in existing_rule_ids:
+            continue
+        key = ((item.get("medication") or "").lower(), (item.get("action") or "").lower())
+        if key in existing_med_actions:
+            continue
+        title = (item.get("action") or "").lower()
+        if title and title in existing_titles:
+            continue
+        actions.append(item)
+        existing_ids.add(item.get("id"))
+        if item.get("rule_id"):
+            existing_rule_ids.add(item.get("rule_id"))
+        existing_titles.add(title)
+        existing_med_actions.add(key)
 
     priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
     actions.sort(key=lambda item: (priority_rank.get(item.get("priority") or "Low", 9), item.get("id") or ""))

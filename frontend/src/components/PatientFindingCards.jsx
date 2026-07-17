@@ -15,20 +15,30 @@ function patientLine(action) {
   );
 }
 
-function missingLabels(dataQuality) {
-  return (dataQuality?.missing || [])
-    .map((item) => item.label || item.key)
-    .filter(Boolean)
-    .slice(0, 4);
+function asTextList(items) {
+  return (items || [])
+    .map((item) => {
+      if (typeof item === "string") return item.trim();
+      if (item && typeof item === "object") {
+        return String(item.text || item.label || item.question || "").trim();
+      }
+      return "";
+    })
+    .filter(Boolean);
 }
 
 function PatientFindingCards({ analysis }) {
   const summary = analysis?.summary;
+  const patientReport = analysis?.result?.patient_report || {};
   const actions = sortActions(summary?.actions).slice(0, 6);
-  const dq = summary?.data_quality;
-  const missing = missingLabels(dq);
+  const keyMessages = asTextList(patientReport.key_messages).filter((message) => {
+    // Cost-only blurbs are fine as support, but shouldn't be the only "finding".
+    return !/^your medicines may cost about/i.test(message);
+  }).slice(0, 4);
+  const questions = asTextList(patientReport.questions_for_your_doctor).slice(0, 4);
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
+  const hasFindings = actions.length > 0 || keyMessages.length > 0;
 
   return (
     <div className="inline-findings patient-findings">
@@ -39,22 +49,15 @@ function PatientFindingCards({ analysis }) {
             {medCount} {medCount === 1 ? "medicine" : "medicines"} reviewed
             {age != null ? ` · age ${age}` : ""}
           </h3>
-          {missing.length > 0 ? (
-            <p className="muted">
-              Extra details that could sharpen this further: {missing.join(", ")}.
-            </p>
-          ) : (
-            <p className="muted">Reviewed with the information you shared.</p>
-          )}
+          <p className="muted">
+            {hasFindings
+              ? "Here is what stood out from the information you shared."
+              : "Use these notes to talk through your medicines with your doctor or pharmacist."}
+          </p>
         </div>
       </div>
 
-      {actions.length === 0 ? (
-        <p className="muted">
-          I didn’t find urgent safety issues from what you shared. Bring this list to your next
-          visit with your doctor or pharmacist so they can double-check it with you.
-        </p>
-      ) : (
+      {actions.length > 0 && (
         <div className="inline-finding-list">
           {actions.map((action) => (
             <article
@@ -68,6 +71,32 @@ function PatientFindingCards({ analysis }) {
             </article>
           ))}
         </div>
+      )}
+
+      {actions.length === 0 && keyMessages.length > 0 && (
+        <ul className="patient-finding-notes">
+          {keyMessages.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+
+      {questions.length > 0 && (
+        <div className="patient-finding-questions">
+          <p className="patient-finding-questions-title">Questions to ask your doctor or pharmacist</p>
+          <ul>
+            {questions.map((question) => (
+              <li key={question}>{question}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {!hasFindings && questions.length === 0 && (
+        <p className="muted">
+          Bring this medicine list to your next visit so your doctor or pharmacist can review it
+          with you.
+        </p>
       )}
 
       <p className="patient-cta">

@@ -184,3 +184,26 @@ def test_robert_chen_style_findings_reach_frontend_actions():
     assert "allopurinol" not in (
         action_by_rule["copd_bronchodilator_monotherapy_gap"]["medication"] or ""
     ).lower()
+
+
+def test_extract_actions_includes_high_severity_catalog_findings():
+    catalog = {
+        "PREGNANCY_METHOTREXATE": {
+            "finding_id": "PREGNANCY_METHOTREXATE",
+            "category": "pregnancy",
+            "severity": "high",
+            "headline": "Pregnancy safety review",
+            "medication": "methotrexate",
+            "recommendation": (
+                "Methotrexate is contraindicated in pregnancy (abortifacient/teratogen). "
+                "Discontinue before conception when possible."
+            ),
+            "match_type": "pregnancy_dose_rule",
+            "rule_id": "pregnancy_methotrexate",
+        }
+    }
+    actions = extract_actions({"recommendations": []}, findings_catalog=catalog)
+    assert len(actions) == 1
+    assert actions[0]["medication"] == "methotrexate"
+    assert "contraindicated in pregnancy" in (actions[0]["reason"] or "").lower()
+    assert actions[0]["priority"] == "High"

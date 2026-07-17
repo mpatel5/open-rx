@@ -437,7 +437,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       setGatherStep(null);
       pushAnalysis(
         analysis,
-        "I reviewed your medications with the details you shared. Here’s what to discuss with your doctor or pharmacist."
+        "I reviewed your medications with the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist."
       );
     } catch (err) {
       setError(err.message);

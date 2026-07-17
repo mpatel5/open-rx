@@ -1646,6 +1646,29 @@ pre {
   font-size: 15px;
 }
 
+.patient-finding-notes,
+.patient-finding-questions ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.patient-finding-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.patient-finding-questions-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .patient-cta {
   margin: 0;
   padding: 10px 12px;
