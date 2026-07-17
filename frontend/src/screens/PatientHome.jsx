@@ -17,6 +17,7 @@ import {
 } from "../lib/medAutocomplete";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
+
 function medLabel(med) {
   if (!med) return "";
   if (typeof med === "string") return med.trim();
@@ -36,37 +37,39 @@ const HELP_INTENTS = [
     label: "Review all of my medications",
     followUp:
       "Let’s review your medications together.\n\n"
-      + "Please list the medications you take, including the dose if you know it. You can also "
-      + "upload photos of your prescription bottles or a PDF of your medication list. I’ll confirm "
-      + "everything with you and ask any remaining questions before we continue.",
+      + "Send one medication at a time (include the dose if you know it), or upload photos of your "
+      + "prescription bottles or a PDF of your list. When you’ve added everything, tap "
+      + "Finished entering my medications — then I’ll confirm the list and ask any remaining questions.",
   },
   {
     id: "questions",
     label: "I have questions about a medication",
     followUp:
-      "Which medication, and what would you like to know? Include any other medicines you take "
-      + "so I can check the full picture — or upload a photo or PDF of your labels.",
+      "Which medication, and what would you like to know? Send medicines one at a time — including "
+      + "others you take — or upload a photo or PDF. Tap Finished entering my medications when your "
+      + "list is complete.",
   },
   {
     id: "side_effect",
     label: "I'm experiencing a side effect",
     followUp:
-      "Which medicine and what are you noticing? Include your other medicines too — or upload a "
-      + "photo or PDF of your bottles. I’ll show what I understood, then ask for anything still missing.",
+      "Which medicine and what are you noticing? Send medicines one at a time — or upload a photo "
+      + "or PDF of your bottles. Tap Finished entering my medications when your list is complete.",
   },
   {
     id: "new_med",
     label: "I recently started a new medication",
     followUp:
-      "Which medication did you start, and when? Include the rest of your medicine list — or "
-      + "upload a photo or PDF — so we can check interactions and dosing together.",
+      "Which medication did you start, and when? Send medicines one at a time — or upload a photo "
+      + "or PDF — so we can check interactions and dosing. Tap Finished entering my medications when "
+      + "your list is complete.",
   },
   {
     id: "lower_cost",
     label: "I'm looking for a lower-cost medication or alternative",
     followUp:
-      "Which medicine are you hoping to lower the cost of or replace? Include your full list — "
-      + "or upload a photo or PDF — so we can look for practical options to discuss with your clinician.",
+      "Which medicine are you hoping to lower the cost of or replace? Send medicines one at a time "
+      + "— or upload a photo or PDF. Tap Finished entering my medications when your list is complete.",
   },
 ];
 
@@ -436,14 +439,15 @@ function PatientHome({ onBack, onAnalyzed }) {
     setInput("");
 
     if (gatherStep === "intent") {
-      setCaseDraft(trimmed);
-      setGatherStep("age_choice");
+      setCaseDraft((prev) => [prev, trimmed].filter(Boolean).join("\n"));
       setMessages((prev) => [
         ...prev,
         {
-          id: `${Date.now()}-age-ask`,
+          id: `${Date.now()}-med-ack`,
           role: "system",
-          text: "Next, share your age or date of birth.",
+          text:
+            "Got it. Add another medication, or tap Finished entering my medications when your "
+            + "list is complete.",
         },
       ]);
       return;
@@ -507,6 +511,12 @@ function PatientHome({ onBack, onAnalyzed }) {
   const busy = extracting || running || asking;
   const showHelpIntents = !helpIntent && !latestAnalysis && !pendingExtract && !pendingMedMatch;
   const showMedUpload = gatherStep === "intent" && !pendingExtract && !pendingMedMatch && !latestAnalysis;
+  const showDoneMeds =
+    gatherStep === "intent"
+    && Boolean(caseDraft.trim())
+    && !pendingExtract
+    && !pendingMedMatch
+    && !latestAnalysis;
   const showAgePrompts = gatherStep === "age_choice" && !pendingExtract && !pendingMedMatch && !latestAnalysis;
   const agePrompt = AGE_PROMPTS.find((p) => p.id === gatherStep);
   const autocompleteEnabled =
@@ -591,6 +601,26 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
   }
 
+  function finishMedicationList() {
+    if (busy || gatherStep !== "intent" || !caseDraft.trim()) return;
+    setError(null);
+    setMedSuggestions([]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-user`,
+        role: "user",
+        text: "Finished entering my medications",
+      },
+      {
+        id: `${Date.now()}-age-ask`,
+        role: "system",
+        text: "Next, share your age or date of birth.",
+      },
+    ]);
+    setGatherStep("age_choice");
+  }
+
   return (
     <div className="patient-shell">
       <button className="link-button" onClick={onBack}>← Back</button>
@@ -641,6 +671,19 @@ function PatientHome({ onBack, onAnalyzed }) {
                 {prompt.label}
               </button>
             ))}
+          </div>
+        )}
+
+        {showDoneMeds && (
+          <div className="intent-prompts" role="group" aria-label="Finish medication list">
+            <button
+              type="button"
+              className="intent-prompt"
+              disabled={busy}
+              onClick={finishMedicationList}
+            >
+              Finished entering my medications
+            </button>
           </div>
         )}
 
@@ -808,7 +851,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                 : pendingMedMatch?.phase === "retype" || pendingMedMatch?.phase === "alternatives"
                   ? "Type the correct medication name…"
                   : gatherStep === "intent"
-                  ? "List medications and doses, or attach a file…"
+                  ? "Add a medication and dose…"
                   : agePrompt
                     ? agePrompt.placeholder
                     : gatherStep === "age_choice"
