@@ -269,8 +269,10 @@ function PatientHome({ onBack, onAnalyzed }) {
         return result.lab_panels.map((panel) => ({
           id: panel.id,
           title: panel.title,
-          labs: (panel.labs || []).map((lab) => ({ ...lab })),
-        }));
+          labs: (panel.labs || [])
+            .filter((lab) => lab?.key !== "egfr")
+            .map((lab) => ({ ...lab })),
+        })).filter((panel) => panel.labs.length > 0);
       }
     } catch {
       // Fall back to local heuristics if the engine is unreachable.
@@ -328,10 +330,12 @@ function PatientHome({ onBack, onAnalyzed }) {
         })
       );
       queue = Array.isArray(result?.follow_ups) ? result.follow_ups : [];
-      // Persist calculated eGFR (and other numeric derived labs) — never collected as input.
+      // Persist other numeric derived labs, but never surface eGFR as patient-entered input
+      // (it is calculated from creatinine + age + sex at review time).
       if (result?.labs && typeof result.labs === "object") {
         const derived = {};
         for (const [key, value] of Object.entries(result.labs)) {
+          if (key === "egfr" || key === "crcl") continue;
           if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
         }
         if (Object.keys(derived).length) {
@@ -1095,6 +1099,11 @@ function PatientHome({ onBack, onAnalyzed }) {
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: "Enter Results" },
+        {
+          id: `${Date.now()}-lab-enter`,
+          role: "system",
+          text: "Add any recent results you already have. Leave blank whatever you don’t know.",
+        },
       ]);
       return;
     }
@@ -1553,12 +1562,14 @@ function PatientHome({ onBack, onAnalyzed }) {
 
         {showLabEnter && (
           <div className="lab-enter-form">
+            <p className="lab-enter-hint">
+              Add any recent results you already have. Leave blank whatever you don’t know.
+            </p>
             {flattenLabFields(labPanels).map((field) => (
               <label key={field.key} className="lab-enter-field">
                 <span>
                   {field.label}
                   {field.unit ? ` (${field.unit})` : ""}
-                  {field.required ? "" : " — optional"}
                 </span>
                 <input
                   type="number"

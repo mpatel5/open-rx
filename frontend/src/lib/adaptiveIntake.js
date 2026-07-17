@@ -244,7 +244,7 @@ export const ALLERGY_PROMPT =
 
 export const LAB_PROMPT =
   "Some medications are reviewed more accurately with recent lab results.\n\n"
-  + "Based on your medications and FDA labeling, these lab results may be helpful.";
+  + "Based on your medications and FDA labeling, these may be helpful. Enter what you have — skip anything you don’t.";
 
 export const CONFIRM_PROMPT =
   "Before we continue, let's make sure I understood everything correctly.";
@@ -389,7 +389,7 @@ export function flattenLabFields(panels) {
   const fields = [];
   for (const panel of panels || []) {
     for (const lab of panel.labs || []) {
-      if (seen.has(lab.key)) continue;
+      if (!lab?.key || lab.key === "egfr" || seen.has(lab.key)) continue;
       seen.add(lab.key);
       fields.push({ ...lab, panel: panel.title });
     }

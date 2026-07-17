@@ -53,6 +53,7 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
   const allergies = profile?.allergies || [];
   const nkda = Boolean(profile?.allergies_reviewed) && allergies.length === 0;
   const labs = Object.entries(profile?.labs || {})
+    .filter(([key, value]) => key !== "egfr" && key !== "crcl" && value != null && value !== "")
     .map(([key, value]) => formatLabValue(key, value))
     .filter(Boolean);
   const pregnancy = reproductiveLabel(profile);

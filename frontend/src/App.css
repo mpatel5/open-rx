@@ -1461,6 +1461,13 @@ pre {
   gap: 12px;
 }
 
+.lab-enter-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .lab-enter-field {
   display: flex;
   flex-direction: column;
