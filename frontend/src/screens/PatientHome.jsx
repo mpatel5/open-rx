@@ -195,31 +195,35 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   return (
     <div className="patient-shell">
-      <button className="link-button" onClick={onBack}>← Roles</button>
-      <h2>Your medicines</h2>
-      <p className="muted">
-        OpenRx helps you prepare questions for your clinician. It does not tell you to start,
-        stop, or change a dose.
-      </p>
-
-      <div className="quick-pills">
-        <button
-          type="button"
-          className="quick-pill"
-          disabled={!demoReady || busy}
-          onClick={runDemo}
-        >
-          Try a demo example
-        </button>
-        <button
-          type="button"
-          className="quick-pill"
-          disabled={busy}
-          onClick={() => fileRef.current?.click()}
-        >
-          Photo / file of medicines
-        </button>
-      </div>
+      <button className="link-button" onClick={onBack}>← Back</button>
+      {messages.length <= 1 && (
+        <>
+          <h2>Let&apos;s build your medication profile together.</h2>
+          <p className="muted">
+            After you&apos;ve confirmed the information you&apos;ve shared, OpenRx will review your
+            medications for safety, interactions, dosing, and opportunities to optimize therapy to
+            help you prepare for conversations with your healthcare team.
+          </p>
+          <div className="quick-pills">
+            <button
+              type="button"
+              className="quick-pill"
+              disabled={!demoReady || busy}
+              onClick={runDemo}
+            >
+              Try a demo
+            </button>
+            <button
+              type="button"
+              className="quick-pill"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
+            >
+              Upload a photo
+            </button>
+          </div>
+        </>
+      )}
       <input
         ref={fileRef}
         type="file"
@@ -258,18 +262,24 @@ function PatientHome({ onBack, onAnalyzed }) {
         }}
       >
         <textarea
-          rows={3}
+          rows={1}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submitText(input);
+            }
+          }}
           placeholder={
             latestAnalysis
-              ? "Ask about these notes, or update your medicine list to re-check…"
-              : "Example: I’m Maria, 68. I take metformin 1000 mg twice a day and lisinopril 20 mg daily…"
+              ? "Ask a follow-up, or update your medicines…"
+              : "Name, age, and medicines you take…"
           }
           disabled={busy}
         />
         <button className="primary-button" type="submit" disabled={busy || !input.trim()}>
-          {extracting ? "Reading…" : running ? "Checking…" : asking ? "Answering…" : "Continue"}
+          {extracting ? "…" : running ? "…" : asking ? "…" : "Send"}
         </button>
       </form>
     </div>

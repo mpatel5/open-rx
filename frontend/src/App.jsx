@@ -109,12 +109,9 @@ function App() {
         <button className="brand" onClick={goHome}>
           OpenRx
         </button>
-        <span className="tagline-mini">
-          The complete patient picture — medications, labs, and safety signals in one review.
-        </span>
         {role && (
           <span className={`role-chip role-chip--${role}`}>
-            {role === "clinician" ? "Healthcare professional" : "Patient"}
+            {role === "clinician" ? "Clinician" : "Patient"}
           </span>
         )}
       </header>

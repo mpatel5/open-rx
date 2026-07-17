@@ -36,14 +36,11 @@ function ProviderHome({
   const [pendingExtract, setPendingExtract] = useState(null);
   const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
-  const [demoCases, setDemoCases] = useState([]);
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
 
   useEffect(() => {
-    fetchDemoCases()
-      .then((data) => setDemoCases(data.cases || []))
-      .catch(() => setDemoCases([]));
+    fetchDemoCases().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -228,7 +225,7 @@ function ProviderHome({
   return (
     <div className="provider-shell">
       <aside className="provider-sidebar">
-        <button className="link-button" onClick={onBack}>← Roles</button>
+        <button className="link-button" onClick={onBack}>← Back</button>
         <div className="provider-identity">
           <p className="provider-identity-label">Provider</p>
           <p className="provider-identity-name">
@@ -257,27 +254,27 @@ function ProviderHome({
       </aside>
 
       <section className="provider-main">
-        <div className="provider-hero">
-          <h2>What case are you reviewing?</h2>
-          <p className="muted">
-            Describe the patient in plain language. Confirm extracted fields, then the
-            deterministic engine runs. After that, ask about findings — or amend the case to re-run.
-          </p>
-        </div>
-
-        <div className="quick-pills">
-          {QUICK_PROMPTS.map((pill) => (
-            <button
-              key={pill.id}
-              type="button"
-              className="quick-pill"
-              disabled={busy}
-              onClick={() => handleQuick(pill)}
-            >
-              {pill.label}
-            </button>
-          ))}
-        </div>
+        {messages.length === 0 && (
+          <div className="provider-hero">
+            <h2>What case are you reviewing?</h2>
+            <p className="muted">
+              Describe the patient in plain language. Confirm fields, then the clinical engine runs.
+            </p>
+            <div className="quick-pills quick-pills--hero">
+              {QUICK_PROMPTS.map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  className="quick-pill"
+                  disabled={busy}
+                  onClick={() => handleQuick(pill)}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <input
           ref={fileRef}
           type="file"
@@ -286,18 +283,12 @@ function ProviderHome({
           onChange={handleUpload}
         />
 
-        {demoCases.length > 0 && (
-          <p className="muted demo-hint">
-            Demo cases, chat intake, manual entry, and chart upload are available for SPARC review.
-          </p>
-        )}
-
         <div className="conversation-thread">
           {messages.length === 0 && (
             <div className="conversation-empty">
               <p>
-                Example: &quot;78F with AF and T2DM on warfarin 5 mg daily, aspirin 81 mg,
-                ibuprofen PRN, metformin 1000 mg BID. eGFR unknown.&quot;
+                Example: 78F with AF and T2DM on warfarin 5 mg daily, aspirin 81 mg,
+                ibuprofen PRN, metformin 1000 mg BID. eGFR unknown.
               </p>
             </div>
           )}
@@ -332,28 +323,42 @@ function ProviderHome({
           <div ref={bottomRef} />
         </div>
 
+        {messages.length > 0 && (
+          <div className="quick-pills">
+            {QUICK_PROMPTS.map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                className="quick-pill"
+                disabled={busy}
+                onClick={() => handleQuick(pill)}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <form className="composer" onSubmit={handleComposerSubmit}>
           <textarea
-            rows={3}
+            rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleComposerSubmit(e);
+              }
+            }}
             placeholder={
               latestAnalysis
-                ? "Ask about these findings, or describe case changes to re-run the engine…"
-                : "Describe the patient, medications, labs, and conditions…"
+                ? "Ask about findings, or update the case…"
+                : "Describe the patient, meds, labs…"
             }
             disabled={busy}
           />
           <button className="primary-button" type="submit" disabled={busy || !input.trim()}>
-            {extracting
-              ? "Extracting…"
-              : running
-                ? "Running engine…"
-                : asking
-                  ? "Answering…"
-                  : latestAnalysis
-                    ? "Send"
-                    : "Extract for confirmation"}
+            {extracting || running || asking ? "…" : "Send"}
           </button>
         </form>
       </section>
