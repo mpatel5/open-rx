@@ -11,9 +11,12 @@ os.environ["OPENRX_MOTHERTOBABY_CACHE_DB"] = os.path.join(
     "openrx_mothertobaby_cache_test.db",
 )
 
+from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.evidence.mothertobaby import (
     _parse_fact_sheet,
     fetch_mothertobaby_record,
+    lookup_mothertobaby_sheet,
+    mothertobaby_rag_sources,
 )
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
@@ -46,6 +49,37 @@ def test_parse_mothertobaby_fact_sheet_sections():
     assert "heart defects" in record["pregnancy_summary"]
     assert "passes into the breast milk" in record["breastfeeding_summary"]
     assert record["reference_url"].endswith("lithium-pregnancy/")
+    assert record["database_url"].endswith("lithium-pregnancy/")
+
+
+def test_catalog_maps_drugs_to_specific_fact_sheet_urls():
+    mtx = lookup_mothertobaby_sheet("methotrexate")
+    assert mtx is not None
+    assert mtx["url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+
+    orencia = lookup_mothertobaby_sheet("orencia")
+    assert orencia is not None
+    assert "abatacept" in orencia["url"]
+
+    sources = mothertobaby_rag_sources()
+    assert len(sources) >= 200
+    assert all(s["url"].startswith("https://mothertobaby.org/fact-sheets/") for s in sources)
+    assert all(s["category"] == "Reproductive" for s in sources)
+    assert any(s["guideline_id"].startswith("mothertobaby_") for s in sources)
+
+
+def test_pregnancy_and_breastfeeding_routes_activate_from_patient_flags():
+    pregnant_routes = {
+        route["route_id"]
+        for route in resolve_active_routes([], patient={"pregnant": True})
+    }
+    assert "pregnancy" in pregnant_routes
+
+    bf_routes = {
+        route["route_id"]
+        for route in resolve_active_routes([], patient={"breastfeeding": True})
+    }
+    assert "breastfeeding" in bf_routes
 
 
 @patch("backend.services.evidence.mothertobaby.set_cached")
@@ -66,6 +100,8 @@ def test_fetch_mothertobaby_record_lithium(
     assert record["generic_name"] == "Lithium"
     assert record["pregnancy_summary"]
     assert record["breastfeeding_summary"]
+    assert record["reference_url"] == "https://mothertobaby.org/fact-sheets/lithium-pregnancy/"
+    assert record["database_url"] == "https://mothertobaby.org/fact-sheets/lithium-pregnancy/"
 
 
 @patch("backend.services.safety.lactation.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)

@@ -1,4 +1,5 @@
 import AssistantBox from "../components/AssistantBox";
+import { evidenceLinksForAction } from "../lib/evidenceLinks";
 
 function PatientReport({ report, onNewReview }) {
   const summary = report.summary;
@@ -59,12 +60,31 @@ function PatientReport({ report, onNewReview }) {
       {actions.length > 0 && (
         <section className="patient-section">
           <h3>What we found</h3>
-          {actions.map((action) => (
-            <div className="patient-finding" key={action.id}>
-              <p className="patient-finding-med">{action.medication || action.action}</p>
-              <p>{action.plain_language || action.reason}</p>
-            </div>
-          ))}
+          {actions.map((action) => {
+            const evidenceLinks = evidenceLinksForAction(action);
+            return (
+              <div className="patient-finding" key={action.id}>
+                <p className="patient-finding-med">{action.medication || action.action}</p>
+                <p>{action.plain_language || action.reason}</p>
+                {evidenceLinks.length > 0 && (
+                  <div className="finding-evidence" aria-label="Evidence sources">
+                    <span className="finding-evidence-label">Source</span>
+                    {evidenceLinks.map((link) => (
+                      <a
+                        key={link.url}
+                        className="finding-evidence-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
           <p className="muted">
             Don't stop or change any medicine on your own — talk with your care
             team first.

@@ -1,0 +1,2227 @@
+{
+  "source": "MotherToBaby / OTIS",
+  "index_url": "https://mothertobaby.org/fact-sheets/",
+  "api": "https://mothertobaby.org/wp-json/wp/v2/fact-sheets",
+  "sheet_count": 207,
+  "sheets": [
+    {
+      "display_name": "Abatacept (Orencia)",
+      "sheet_title": "Abatacept (Orencia)",
+      "slug": "abatacept-orencia-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/abatacept-orencia-pregnancy/",
+      "aliases": [
+        "abatacept",
+        "orencia"
+      ],
+      "guideline_id": "mothertobaby_abatacept-orencia-pregnancy"
+    },
+    {
+      "display_name": "ACE Inhibitors",
+      "sheet_title": "ACE Inhibitors",
+      "slug": "ace-inhibitors-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/ace-inhibitors-pregnancy/",
+      "aliases": [
+        "ace inhibitors"
+      ],
+      "guideline_id": "mothertobaby_ace-inhibitors-pregnancy"
+    },
+    {
+      "display_name": "Acetaminophen (Paracetamol)",
+      "sheet_title": "Acetaminophen (Paracetamol)",
+      "slug": "acetaminophen-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/acetaminophen-pregnancy/",
+      "aliases": [
+        "acetaminophen",
+        "paracetamol"
+      ],
+      "guideline_id": "mothertobaby_acetaminophen-pregnancy"
+    },
+    {
+      "display_name": "Acyclovir (Zovirax) | Valacyclovir (Valtrex)",
+      "sheet_title": "Acyclovir (Zovirax) | Valacyclovir (Valtrex)",
+      "slug": "acyclovir-zoviraxvalacyclovir-valtrex-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/acyclovir-zoviraxvalacyclovir-valtrex-pregnancy/",
+      "aliases": [
+        "acyclovir",
+        "valacyclovir",
+        "valtrex",
+        "zovirax"
+      ],
+      "guideline_id": "mothertobaby_acyclovir-zoviraxvalacyclovir-valtrex-pregnancy"
+    },
+    {
+      "display_name": "Adalimumab (Humira)",
+      "sheet_title": "Adalimumab (Humira)",
+      "slug": "adalimumab-humira-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/adalimumab-humira-pregnancy/",
+      "aliases": [
+        "adalimumab",
+        "humira"
+      ],
+      "guideline_id": "mothertobaby_adalimumab-humira-pregnancy"
+    },
+    {
+      "display_name": "Albuterol",
+      "sheet_title": "Albuterol",
+      "slug": "albuterol-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/albuterol-pregnancy/",
+      "aliases": [
+        "albuterol"
+      ],
+      "guideline_id": "mothertobaby_albuterol-pregnancy"
+    },
+    {
+      "display_name": "Alirocumab (Praluent)",
+      "sheet_title": "Alirocumab (Praluent)",
+      "slug": "alirocumab",
+      "url": "https://mothertobaby.org/fact-sheets/alirocumab/",
+      "aliases": [
+        "alirocumab",
+        "praluent"
+      ],
+      "guideline_id": "mothertobaby_alirocumab"
+    },
+    {
+      "display_name": "Alprazolam",
+      "sheet_title": "Alprazolam",
+      "slug": "alprazolam",
+      "url": "https://mothertobaby.org/fact-sheets/alprazolam/",
+      "aliases": [
+        "alprazolam"
+      ],
+      "guideline_id": "mothertobaby_alprazolam"
+    },
+    {
+      "display_name": "Amitriptyline",
+      "sheet_title": "Amitriptyline",
+      "slug": "amitriptyline",
+      "url": "https://mothertobaby.org/fact-sheets/amitriptyline/",
+      "aliases": [
+        "amitriptyline"
+      ],
+      "guideline_id": "mothertobaby_amitriptyline"
+    },
+    {
+      "display_name": "Amlodipine (Norvasc)",
+      "sheet_title": "Amlodipine (Norvasc)",
+      "slug": "amlodipine-norvasc",
+      "url": "https://mothertobaby.org/fact-sheets/amlodipine-norvasc/",
+      "aliases": [
+        "amlodipine",
+        "norvasc"
+      ],
+      "guideline_id": "mothertobaby_amlodipine-norvasc"
+    },
+    {
+      "display_name": "Amoxicillin and Clavulanic Acid",
+      "sheet_title": "Amoxicillin and Clavulanic Acid",
+      "slug": "amoxicillin-clavulanate",
+      "url": "https://mothertobaby.org/fact-sheets/amoxicillin-clavulanate/",
+      "aliases": [
+        "amoxicillin and clavulanic acid"
+      ],
+      "guideline_id": "mothertobaby_amoxicillin-clavulanate"
+    },
+    {
+      "display_name": "Antiviral Medications to Prevent/Treat Influenza (the Flu)",
+      "sheet_title": "Antiviral Medications to Prevent/Treat Influenza (the Flu)",
+      "slug": "antiviral-medications-treatprevent-influenza-the-flu-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/antiviral-medications-treatprevent-influenza-the-flu-pregnancy/",
+      "aliases": [
+        "antiviral medications to prevent",
+        "antiviral medications to prevent/treat influenza",
+        "the flu"
+      ],
+      "guideline_id": "mothertobaby_antiviral-medications-treatprevent-influenza-the-flu-pregnancy"
+    },
+    {
+      "display_name": "Apremilast (Otezla)",
+      "sheet_title": "Apremilast (Otezla)",
+      "slug": "apremilast",
+      "url": "https://mothertobaby.org/fact-sheets/apremilast/",
+      "aliases": [
+        "apremilast",
+        "otezla"
+      ],
+      "guideline_id": "mothertobaby_apremilast"
+    },
+    {
+      "display_name": "Aripiprazole (Abilify, Aristada)",
+      "sheet_title": "\u200b\u200bAripiprazole (Abilify, Aristada)\u200b",
+      "slug": "aripiprazole",
+      "url": "https://mothertobaby.org/fact-sheets/aripiprazole/",
+      "aliases": [
+        "abilify",
+        "aripiprazole",
+        "aristada",
+        "\u200b\u200baripiprazole",
+        "\u200b\u200baripiprazole \u200b"
+      ],
+      "guideline_id": "mothertobaby_aripiprazole"
+    },
+    {
+      "display_name": "Atenolol (Tenormin)",
+      "sheet_title": "Atenolol (Tenormin)",
+      "slug": "atenolol-tenormin",
+      "url": "https://mothertobaby.org/fact-sheets/atenolol-tenormin/",
+      "aliases": [
+        "atenolol",
+        "tenormin"
+      ],
+      "guideline_id": "mothertobaby_atenolol-tenormin"
+    },
+    {
+      "display_name": "Atomoxetine (Strattera)",
+      "sheet_title": "Atomoxetine (Strattera)",
+      "slug": "atomoxetine-strattera",
+      "url": "https://mothertobaby.org/fact-sheets/atomoxetine-strattera/",
+      "aliases": [
+        "atomoxetine",
+        "strattera"
+      ],
+      "guideline_id": "mothertobaby_atomoxetine-strattera"
+    },
+    {
+      "display_name": "Azathioprine | 6-mercaptopurine (Imuran | Purinethol)",
+      "sheet_title": "Azathioprine | 6-mercaptopurine (Imuran | Purinethol)",
+      "slug": "azathioprine-6mp",
+      "url": "https://mothertobaby.org/fact-sheets/azathioprine-6mp/",
+      "aliases": [
+        "6-mercaptopurine (imuran",
+        "azathioprine",
+        "imuran | purinethol",
+        "purinethol)"
+      ],
+      "guideline_id": "mothertobaby_azathioprine-6mp"
+    },
+    {
+      "display_name": "Azelastine (Astelin, Optivar)",
+      "sheet_title": "Azelastine (Astelin, Optivar)",
+      "slug": "azelastine",
+      "url": "https://mothertobaby.org/fact-sheets/azelastine/",
+      "aliases": [
+        "astelin",
+        "azelastine",
+        "optivar"
+      ],
+      "guideline_id": "mothertobaby_azelastine"
+    },
+    {
+      "display_name": "Baclofen",
+      "sheet_title": "Baclofen",
+      "slug": "baclofen",
+      "url": "https://mothertobaby.org/fact-sheets/baclofen/",
+      "aliases": [
+        "baclofen"
+      ],
+      "guideline_id": "mothertobaby_baclofen"
+    },
+    {
+      "display_name": "Belimumab (Benlysta)",
+      "sheet_title": "Belimumab (Benlysta)",
+      "slug": "belimumab",
+      "url": "https://mothertobaby.org/fact-sheets/belimumab/",
+      "aliases": [
+        "belimumab",
+        "benlysta"
+      ],
+      "guideline_id": "mothertobaby_belimumab"
+    },
+    {
+      "display_name": "Benralizumab (Fasenra)",
+      "sheet_title": "Benralizumab (Fasenra)",
+      "slug": "benralizumab",
+      "url": "https://mothertobaby.org/fact-sheets/benralizumab/",
+      "aliases": [
+        "benralizumab",
+        "fasenra"
+      ],
+      "guideline_id": "mothertobaby_benralizumab"
+    },
+    {
+      "display_name": "Benzocaine",
+      "sheet_title": "Benzocaine",
+      "slug": "benzocaine",
+      "url": "https://mothertobaby.org/fact-sheets/benzocaine/",
+      "aliases": [
+        "benzocaine"
+      ],
+      "guideline_id": "mothertobaby_benzocaine"
+    },
+    {
+      "display_name": "Bimekizumab (Bimzelx)",
+      "sheet_title": "Bimekizumab (Bimzelx)",
+      "slug": "bimekizumab-bimzelx",
+      "url": "https://mothertobaby.org/fact-sheets/bimekizumab-bimzelx/",
+      "aliases": [
+        "bimekizumab",
+        "bimzelx"
+      ],
+      "guideline_id": "mothertobaby_bimekizumab-bimzelx"
+    },
+    {
+      "display_name": "Buprenorphine (Buprenex)",
+      "sheet_title": "Buprenorphine (Buprenex)",
+      "slug": "buprenorphine",
+      "url": "https://mothertobaby.org/fact-sheets/buprenorphine/",
+      "aliases": [
+        "buprenex",
+        "buprenorphine"
+      ],
+      "guideline_id": "mothertobaby_buprenorphine"
+    },
+    {
+      "display_name": "Bupropion (Wellbutrin)",
+      "sheet_title": "Bupropion (Wellbutrin)",
+      "slug": "bupropion-wellbutrin-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/bupropion-wellbutrin-pregnancy/",
+      "aliases": [
+        "bupropion",
+        "wellbutrin"
+      ],
+      "guideline_id": "mothertobaby_bupropion-wellbutrin-pregnancy"
+    },
+    {
+      "display_name": "Buspirone (Buspar)",
+      "sheet_title": "Buspirone (Buspar)",
+      "slug": "buspirone-buspar",
+      "url": "https://mothertobaby.org/fact-sheets/buspirone-buspar/",
+      "aliases": [
+        "buspar",
+        "buspirone"
+      ],
+      "guideline_id": "mothertobaby_buspirone-buspar"
+    },
+    {
+      "display_name": "Calcium Carbonate",
+      "sheet_title": "Calcium Carbonate",
+      "slug": "calcium-carbonate-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/calcium-carbonate-pregnancy/",
+      "aliases": [
+        "calcium carbonate"
+      ],
+      "guideline_id": "mothertobaby_calcium-carbonate-pregnancy"
+    },
+    {
+      "display_name": "Capsaicin",
+      "sheet_title": "Capsaicin",
+      "slug": "capsaicin",
+      "url": "https://mothertobaby.org/fact-sheets/capsaicin/",
+      "aliases": [
+        "capsaicin"
+      ],
+      "guideline_id": "mothertobaby_capsaicin"
+    },
+    {
+      "display_name": "Carbamazepine (Tegretol)",
+      "sheet_title": "Carbamazepine (Tegretol)",
+      "slug": "carbamazepine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/carbamazepine-pregnancy/",
+      "aliases": [
+        "carbamazepine",
+        "tegretol"
+      ],
+      "guideline_id": "mothertobaby_carbamazepine-pregnancy"
+    },
+    {
+      "display_name": "Cariprazine (Vraylar)",
+      "sheet_title": "Cariprazine (Vraylar)",
+      "slug": "cariprazine-vraylar",
+      "url": "https://mothertobaby.org/fact-sheets/cariprazine-vraylar/",
+      "aliases": [
+        "cariprazine",
+        "vraylar"
+      ],
+      "guideline_id": "mothertobaby_cariprazine-vraylar"
+    },
+    {
+      "display_name": "Carisoprodol",
+      "sheet_title": "Carisoprodol",
+      "slug": "carisoprodol",
+      "url": "https://mothertobaby.org/fact-sheets/carisoprodol/",
+      "aliases": [
+        "carisoprodol"
+      ],
+      "guideline_id": "mothertobaby_carisoprodol"
+    },
+    {
+      "display_name": "Cephalexin (Keflex, Keftab)",
+      "sheet_title": "Cephalexin (Keflex, Keftab)",
+      "slug": "cephalexin-keflex-keftab",
+      "url": "https://mothertobaby.org/fact-sheets/cephalexin-keflex-keftab/",
+      "aliases": [
+        "cephalexin",
+        "keflex",
+        "keftab"
+      ],
+      "guideline_id": "mothertobaby_cephalexin-keflex-keftab"
+    },
+    {
+      "display_name": "Certolizumab Pegol (Cimzia)",
+      "sheet_title": "Certolizumab Pegol (Cimzia)",
+      "slug": "certolizumab-pegol-cimzia-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/certolizumab-pegol-cimzia-pregnancy/",
+      "aliases": [
+        "certolizumab pegol",
+        "cimzia"
+      ],
+      "guideline_id": "mothertobaby_certolizumab-pegol-cimzia-pregnancy"
+    },
+    {
+      "display_name": "Cetirizine (Zyrtec)",
+      "sheet_title": "Cetirizine (Zyrtec)",
+      "slug": "cetirizine",
+      "url": "https://mothertobaby.org/fact-sheets/cetirizine/",
+      "aliases": [
+        "cetirizine",
+        "zyrtec"
+      ],
+      "guideline_id": "mothertobaby_cetirizine"
+    },
+    {
+      "display_name": "Chemotherapy",
+      "sheet_title": "Chemotherapy",
+      "slug": "chemotherapy-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/chemotherapy-pregnancy/",
+      "aliases": [
+        "chemotherapy"
+      ],
+      "guideline_id": "mothertobaby_chemotherapy-pregnancy"
+    },
+    {
+      "display_name": "Chlordiazepoxide (Librium)",
+      "sheet_title": "Chlordiazepoxide (Librium)",
+      "slug": "chlordiazepoxide-librium",
+      "url": "https://mothertobaby.org/fact-sheets/chlordiazepoxide-librium/",
+      "aliases": [
+        "chlordiazepoxide",
+        "librium"
+      ],
+      "guideline_id": "mothertobaby_chlordiazepoxide-librium"
+    },
+    {
+      "display_name": "Chlorpheniramine",
+      "sheet_title": "Chlorpheniramine",
+      "slug": "chlorpheniramine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/chlorpheniramine-pregnancy/",
+      "aliases": [
+        "chlorpheniramine"
+      ],
+      "guideline_id": "mothertobaby_chlorpheniramine-pregnancy"
+    },
+    {
+      "display_name": "Ciprofloxacin (Cipro)",
+      "sheet_title": "Ciprofloxacin (Cipro)",
+      "slug": "ciprofloxacin-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/ciprofloxacin-pregnancy/",
+      "aliases": [
+        "cipro",
+        "ciprofloxacin"
+      ],
+      "guideline_id": "mothertobaby_ciprofloxacin-pregnancy"
+    },
+    {
+      "display_name": "Citalopram | Escitalopram (Celexa | Lexapro)",
+      "sheet_title": "Citalopram | Escitalopram (Celexa | Lexapro)",
+      "slug": "citalopramescitalopram-celexalexapro-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/citalopramescitalopram-celexalexapro-pregnancy/",
+      "aliases": [
+        "celexa | lexapro",
+        "citalopram",
+        "escitalopram (celexa",
+        "lexapro)"
+      ],
+      "guideline_id": "mothertobaby_citalopramescitalopram-celexalexapro-pregnancy"
+    },
+    {
+      "display_name": "Clindamycin",
+      "sheet_title": "Clindamycin",
+      "slug": "clindamycin-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/clindamycin-pregnancy/",
+      "aliases": [
+        "clindamycin"
+      ],
+      "guideline_id": "mothertobaby_clindamycin-pregnancy"
+    },
+    {
+      "display_name": "Clonazepam (Klonopin)",
+      "sheet_title": "Clonazepam (Klonopin)",
+      "slug": "clonazepam",
+      "url": "https://mothertobaby.org/fact-sheets/clonazepam/",
+      "aliases": [
+        "clonazepam",
+        "klonopin"
+      ],
+      "guideline_id": "mothertobaby_clonazepam"
+    },
+    {
+      "display_name": "Clonidine",
+      "sheet_title": "Clonidine",
+      "slug": "clonidine",
+      "url": "https://mothertobaby.org/fact-sheets/clonidine/",
+      "aliases": [
+        "clonidine"
+      ],
+      "guideline_id": "mothertobaby_clonidine"
+    },
+    {
+      "display_name": "Clopidogrel (Plavix)",
+      "sheet_title": "Clopidogrel (Plavix)",
+      "slug": "clopidogrel-plavix",
+      "url": "https://mothertobaby.org/fact-sheets/clopidogrel-plavix/",
+      "aliases": [
+        "clopidogrel",
+        "plavix"
+      ],
+      "guideline_id": "mothertobaby_clopidogrel-plavix"
+    },
+    {
+      "display_name": "Clorazepate",
+      "sheet_title": "Clorazepate",
+      "slug": "clorazepate-tranxene-gen-xene",
+      "url": "https://mothertobaby.org/fact-sheets/clorazepate-tranxene-gen-xene/",
+      "aliases": [
+        "clorazepate"
+      ],
+      "guideline_id": "mothertobaby_clorazepate-tranxene-gen-xene"
+    },
+    {
+      "display_name": "Clotrimazole",
+      "sheet_title": "Clotrimazole",
+      "slug": "clotrimazole",
+      "url": "https://mothertobaby.org/fact-sheets/clotrimazole/",
+      "aliases": [
+        "clotrimazole"
+      ],
+      "guideline_id": "mothertobaby_clotrimazole"
+    },
+    {
+      "display_name": "Clozapine",
+      "sheet_title": "Clozapine",
+      "slug": "clozapine",
+      "url": "https://mothertobaby.org/fact-sheets/clozapine/",
+      "aliases": [
+        "clozapine"
+      ],
+      "guideline_id": "mothertobaby_clozapine"
+    },
+    {
+      "display_name": "Codeine",
+      "sheet_title": "Codeine",
+      "slug": "codeine",
+      "url": "https://mothertobaby.org/fact-sheets/codeine/",
+      "aliases": [
+        "codeine"
+      ],
+      "guideline_id": "mothertobaby_codeine"
+    },
+    {
+      "display_name": "Copolymer 1 (Glatiramer acetate; Glatiramer)",
+      "sheet_title": "Copolymer 1 (Glatiramer acetate; Glatiramer)",
+      "slug": "copolymer-1-copaxone",
+      "url": "https://mothertobaby.org/fact-sheets/copolymer-1-copaxone/",
+      "aliases": [
+        "copolymer 1",
+        "glatiramer",
+        "glatiramer acetate"
+      ],
+      "guideline_id": "mothertobaby_copolymer-1-copaxone"
+    },
+    {
+      "display_name": "Depot Medroxyprogesterone Acetate (Depo Provera)",
+      "sheet_title": "Depot Medroxyprogesterone Acetate (Depo Provera)",
+      "slug": "depot-medroxyprogesterone",
+      "url": "https://mothertobaby.org/fact-sheets/depot-medroxyprogesterone/",
+      "aliases": [
+        "depo provera",
+        "depot medroxyprogesterone acetate"
+      ],
+      "guideline_id": "mothertobaby_depot-medroxyprogesterone"
+    },
+    {
+      "display_name": "Desipramine (Norpramin, Pertofrane)",
+      "sheet_title": "Desipramine (Norpramin, Pertofrane)",
+      "slug": "desipramine",
+      "url": "https://mothertobaby.org/fact-sheets/desipramine/",
+      "aliases": [
+        "desipramine",
+        "norpramin",
+        "pertofrane"
+      ],
+      "guideline_id": "mothertobaby_desipramine"
+    },
+    {
+      "display_name": "Deucravacitinib (Sotyktu)",
+      "sheet_title": "Deucravacitinib (Sotyktu)",
+      "slug": "deucravacitinib-sotyktu",
+      "url": "https://mothertobaby.org/fact-sheets/deucravacitinib-sotyktu/",
+      "aliases": [
+        "deucravacitinib",
+        "sotyktu"
+      ],
+      "guideline_id": "mothertobaby_deucravacitinib-sotyktu"
+    },
+    {
+      "display_name": "Dextroamphetamine",
+      "sheet_title": "Dextroamphetamine",
+      "slug": "dextroamphetamine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/dextroamphetamine-pregnancy/",
+      "aliases": [
+        "dextroamphetamine"
+      ],
+      "guideline_id": "mothertobaby_dextroamphetamine-pregnancy"
+    },
+    {
+      "display_name": "Dextroamphetamine-Amphetamine (Adderall)",
+      "sheet_title": "Dextroamphetamine-Amphetamine (Adderall)",
+      "slug": "dextroamphetamine-amphetamine-adderall",
+      "url": "https://mothertobaby.org/fact-sheets/dextroamphetamine-amphetamine-adderall/",
+      "aliases": [
+        "adderall",
+        "dextroamphetamine-amphetamine"
+      ],
+      "guideline_id": "mothertobaby_dextroamphetamine-amphetamine-adderall"
+    },
+    {
+      "display_name": "Dextromethorphan",
+      "sheet_title": "Dextromethorphan",
+      "slug": "dextromethorphan",
+      "url": "https://mothertobaby.org/fact-sheets/dextromethorphan/",
+      "aliases": [
+        "dextromethorphan"
+      ],
+      "guideline_id": "mothertobaby_dextromethorphan"
+    },
+    {
+      "display_name": "Diazepam (Valium)",
+      "sheet_title": "Diazepam (Valium)",
+      "slug": "diazepam-valium",
+      "url": "https://mothertobaby.org/fact-sheets/diazepam-valium/",
+      "aliases": [
+        "diazepam",
+        "valium"
+      ],
+      "guideline_id": "mothertobaby_diazepam-valium"
+    },
+    {
+      "display_name": "Diclofenac",
+      "sheet_title": "Diclofenac",
+      "slug": "diclofenac",
+      "url": "https://mothertobaby.org/fact-sheets/diclofenac/",
+      "aliases": [
+        "diclofenac"
+      ],
+      "guideline_id": "mothertobaby_diclofenac"
+    },
+    {
+      "display_name": "Dimethyl Fumarate",
+      "sheet_title": "Dimethyl Fumarate",
+      "slug": "dimethyl-fumarate-tecfidera",
+      "url": "https://mothertobaby.org/fact-sheets/dimethyl-fumarate-tecfidera/",
+      "aliases": [
+        "dimethyl fumarate"
+      ],
+      "guideline_id": "mothertobaby_dimethyl-fumarate-tecfidera"
+    },
+    {
+      "display_name": "Diphenhydramine",
+      "sheet_title": "Diphenhydramine",
+      "slug": "diphenhydramine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/diphenhydramine-pregnancy/",
+      "aliases": [
+        "diphenhydramine"
+      ],
+      "guideline_id": "mothertobaby_diphenhydramine-pregnancy"
+    },
+    {
+      "display_name": "Docusate Sodium",
+      "sheet_title": "Docusate Sodium",
+      "slug": "docusate-sodium-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/docusate-sodium-pregnancy/",
+      "aliases": [
+        "docusate sodium"
+      ],
+      "guideline_id": "mothertobaby_docusate-sodium-pregnancy"
+    },
+    {
+      "display_name": "Doxepin",
+      "sheet_title": "Doxepin",
+      "slug": "doxepin",
+      "url": "https://mothertobaby.org/fact-sheets/doxepin/",
+      "aliases": [
+        "doxepin"
+      ],
+      "guideline_id": "mothertobaby_doxepin"
+    },
+    {
+      "display_name": "Doxylamine succinate-pyridoxine hydrochloride (Diclegis)",
+      "sheet_title": "Doxylamine succinate-pyridoxine hydrochloride (Diclegis)",
+      "slug": "doxylamine-succinate-pyridoxine-hydrochloride-diclegisdiclectin-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/doxylamine-succinate-pyridoxine-hydrochloride-diclegisdiclectin-pregnancy/",
+      "aliases": [
+        "diclegis",
+        "doxylamine succinate-pyridoxine hydrochloride"
+      ],
+      "guideline_id": "mothertobaby_doxylamine-succinate-pyridoxine-hydrochloride-diclegisdiclectin-pregnancy"
+    },
+    {
+      "display_name": "Duloxetine (Cymbalta)",
+      "sheet_title": "Duloxetine (Cymbalta)",
+      "slug": "duloxetine",
+      "url": "https://mothertobaby.org/fact-sheets/duloxetine/",
+      "aliases": [
+        "cymbalta",
+        "duloxetine"
+      ],
+      "guideline_id": "mothertobaby_duloxetine"
+    },
+    {
+      "display_name": "Dupilumab (Dupixent)",
+      "sheet_title": "Dupilumab (Dupixent)",
+      "slug": "dupilumab-dupixent",
+      "url": "https://mothertobaby.org/fact-sheets/dupilumab-dupixent/",
+      "aliases": [
+        "dupilumab",
+        "dupixent"
+      ],
+      "guideline_id": "mothertobaby_dupilumab-dupixent"
+    },
+    {
+      "display_name": "Erythromycin",
+      "sheet_title": "Erythromycin",
+      "slug": "erythromycin",
+      "url": "https://mothertobaby.org/fact-sheets/erythromycin/",
+      "aliases": [
+        "erythromycin"
+      ],
+      "guideline_id": "mothertobaby_erythromycin"
+    },
+    {
+      "display_name": "Estazolam (Prosom)",
+      "sheet_title": "Estazolam (Prosom)",
+      "slug": "estazolam",
+      "url": "https://mothertobaby.org/fact-sheets/estazolam/",
+      "aliases": [
+        "estazolam",
+        "prosom"
+      ],
+      "guideline_id": "mothertobaby_estazolam"
+    },
+    {
+      "display_name": "Etanercept (Enbrel)",
+      "sheet_title": "Etanercept (Enbrel)",
+      "slug": "etanercept-enbrel-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/etanercept-enbrel-pregnancy/",
+      "aliases": [
+        "enbrel",
+        "etanercept"
+      ],
+      "guideline_id": "mothertobaby_etanercept-enbrel-pregnancy"
+    },
+    {
+      "display_name": "Etodolac (Lodine)",
+      "sheet_title": "\u200b\u200bEtodolac (Lodine)\u200b",
+      "slug": "etodolac-lodine",
+      "url": "https://mothertobaby.org/fact-sheets/etodolac-lodine/",
+      "aliases": [
+        "etodolac",
+        "lodine",
+        "\u200b\u200betodolac",
+        "\u200b\u200betodolac \u200b"
+      ],
+      "guideline_id": "mothertobaby_etodolac-lodine"
+    },
+    {
+      "display_name": "Evolocumab (Repatha)",
+      "sheet_title": "Evolocumab (Repatha)",
+      "slug": "evolocumab",
+      "url": "https://mothertobaby.org/fact-sheets/evolocumab/",
+      "aliases": [
+        "evolocumab",
+        "repatha"
+      ],
+      "guideline_id": "mothertobaby_evolocumab"
+    },
+    {
+      "display_name": "Famotidine",
+      "sheet_title": "Famotidine",
+      "slug": "famotidine",
+      "url": "https://mothertobaby.org/fact-sheets/famotidine/",
+      "aliases": [
+        "famotidine"
+      ],
+      "guideline_id": "mothertobaby_famotidine"
+    },
+    {
+      "display_name": "Fenoprofen",
+      "sheet_title": "\u200b\u200bFenoprofen\u200b",
+      "slug": "fenoprofen",
+      "url": "https://mothertobaby.org/fact-sheets/fenoprofen/",
+      "aliases": [
+        "fenoprofen",
+        "\u200b\u200bfenoprofen\u200b"
+      ],
+      "guideline_id": "mothertobaby_fenoprofen"
+    },
+    {
+      "display_name": "Fexofenadine (Allegra)",
+      "sheet_title": "Fexofenadine (Allegra)",
+      "slug": "fexofenadine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/fexofenadine-pregnancy/",
+      "aliases": [
+        "allegra",
+        "fexofenadine"
+      ],
+      "guideline_id": "mothertobaby_fexofenadine-pregnancy"
+    },
+    {
+      "display_name": "Finasteride",
+      "sheet_title": "Finasteride",
+      "slug": "finasteride",
+      "url": "https://mothertobaby.org/fact-sheets/finasteride/",
+      "aliases": [
+        "finasteride"
+      ],
+      "guideline_id": "mothertobaby_finasteride"
+    },
+    {
+      "display_name": "Fluconazole (Diflucan)",
+      "sheet_title": "Fluconazole (Diflucan)",
+      "slug": "fluconazole-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/fluconazole-pregnancy/",
+      "aliases": [
+        "diflucan",
+        "fluconazole"
+      ],
+      "guideline_id": "mothertobaby_fluconazole-pregnancy"
+    },
+    {
+      "display_name": "Fluoxetine (Prozac)",
+      "sheet_title": "Fluoxetine (Prozac)",
+      "slug": "fluoxetine-prozac-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/fluoxetine-prozac-pregnancy/",
+      "aliases": [
+        "fluoxetine",
+        "prozac"
+      ],
+      "guideline_id": "mothertobaby_fluoxetine-prozac-pregnancy"
+    },
+    {
+      "display_name": "Fluphenazine (Prolixin, Permitil)",
+      "sheet_title": "Fluphenazine (Prolixin, Permitil)",
+      "slug": "fluphenazine",
+      "url": "https://mothertobaby.org/fact-sheets/fluphenazine/",
+      "aliases": [
+        "fluphenazine",
+        "permitil",
+        "prolixin"
+      ],
+      "guideline_id": "mothertobaby_fluphenazine"
+    },
+    {
+      "display_name": "Flurazepam (Dalmane)",
+      "sheet_title": "Flurazepam (Dalmane)",
+      "slug": "flurazepam",
+      "url": "https://mothertobaby.org/fact-sheets/flurazepam/",
+      "aliases": [
+        "dalmane",
+        "flurazepam"
+      ],
+      "guideline_id": "mothertobaby_flurazepam"
+    },
+    {
+      "display_name": "Fluticasone (Flovent, Flonase)",
+      "sheet_title": "\u200b\u200bFluticasone (Flovent, Flonase)\u200b",
+      "slug": "fluticasone-flovent-flonase",
+      "url": "https://mothertobaby.org/fact-sheets/fluticasone-flovent-flonase/",
+      "aliases": [
+        "flonase",
+        "flovent",
+        "fluticasone",
+        "\u200b\u200bfluticasone",
+        "\u200b\u200bfluticasone \u200b"
+      ],
+      "guideline_id": "mothertobaby_fluticasone-flovent-flonase"
+    },
+    {
+      "display_name": "Formoterol (Foradil)",
+      "sheet_title": "Formoterol (Foradil)",
+      "slug": "formoterol-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/formoterol-pregnancy/",
+      "aliases": [
+        "foradil",
+        "formoterol"
+      ],
+      "guideline_id": "mothertobaby_formoterol-pregnancy"
+    },
+    {
+      "display_name": "Gabapentin",
+      "sheet_title": "Gabapentin",
+      "slug": "gabapentin",
+      "url": "https://mothertobaby.org/fact-sheets/gabapentin/",
+      "aliases": [
+        "gabapentin"
+      ],
+      "guideline_id": "mothertobaby_gabapentin"
+    },
+    {
+      "display_name": "General Anesthesia",
+      "sheet_title": "General Anesthesia",
+      "slug": "general-anesthesia-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/general-anesthesia-pregnancy/",
+      "aliases": [
+        "general anesthesia"
+      ],
+      "guideline_id": "mothertobaby_general-anesthesia-pregnancy"
+    },
+    {
+      "display_name": "Guaifenesin",
+      "sheet_title": "Guaifenesin",
+      "slug": "guaifenesin",
+      "url": "https://mothertobaby.org/fact-sheets/guaifenesin/",
+      "aliases": [
+        "guaifenesin"
+      ],
+      "guideline_id": "mothertobaby_guaifenesin"
+    },
+    {
+      "display_name": "Guanfacine (Intuniv, Tenex)",
+      "sheet_title": "Guanfacine (Intuniv, Tenex)",
+      "slug": "guanfacine",
+      "url": "https://mothertobaby.org/fact-sheets/guanfacine/",
+      "aliases": [
+        "guanfacine",
+        "intuniv",
+        "tenex"
+      ],
+      "guideline_id": "mothertobaby_guanfacine"
+    },
+    {
+      "display_name": "Guselkumab (TREMFYA)",
+      "sheet_title": "Guselkumab (TREMFYA)",
+      "slug": "guselkumab-tremfya",
+      "url": "https://mothertobaby.org/fact-sheets/guselkumab-tremfya/",
+      "aliases": [
+        "guselkumab",
+        "tremfya"
+      ],
+      "guideline_id": "mothertobaby_guselkumab-tremfya"
+    },
+    {
+      "display_name": "Haloperidol (Haldol)",
+      "sheet_title": "Haloperidol (Haldol)",
+      "slug": "haloperidol-haldol",
+      "url": "https://mothertobaby.org/fact-sheets/haloperidol-haldol/",
+      "aliases": [
+        "haldol",
+        "haloperidol"
+      ],
+      "guideline_id": "mothertobaby_haloperidol-haldol"
+    },
+    {
+      "display_name": "Hydrocodone",
+      "sheet_title": "Hydrocodone",
+      "slug": "hydrocodone",
+      "url": "https://mothertobaby.org/fact-sheets/hydrocodone/",
+      "aliases": [
+        "hydrocodone"
+      ],
+      "guideline_id": "mothertobaby_hydrocodone"
+    },
+    {
+      "display_name": "Hydromorphone (Dilaudid)",
+      "sheet_title": "Hydromorphone (Dilaudid)",
+      "slug": "hydromorphone",
+      "url": "https://mothertobaby.org/fact-sheets/hydromorphone/",
+      "aliases": [
+        "dilaudid",
+        "hydromorphone"
+      ],
+      "guideline_id": "mothertobaby_hydromorphone"
+    },
+    {
+      "display_name": "Hydroxychloroquine (Plaquenil)",
+      "sheet_title": "Hydroxychloroquine (Plaquenil)",
+      "slug": "hydroxychloroquine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/hydroxychloroquine-pregnancy/",
+      "aliases": [
+        "hydroxychloroquine",
+        "plaquenil"
+      ],
+      "guideline_id": "mothertobaby_hydroxychloroquine-pregnancy"
+    },
+    {
+      "display_name": "Hydroxyurea (Hydrea; Siklos)",
+      "sheet_title": "Hydroxyurea (Hydrea; Siklos)",
+      "slug": "hydroxyurea-hydrea-siklos",
+      "url": "https://mothertobaby.org/fact-sheets/hydroxyurea-hydrea-siklos/",
+      "aliases": [
+        "hydrea",
+        "hydroxyurea",
+        "siklos"
+      ],
+      "guideline_id": "mothertobaby_hydroxyurea-hydrea-siklos"
+    },
+    {
+      "display_name": "Hydroxyzine (Vistaril, Atarax)",
+      "sheet_title": "Hydroxyzine (Vistaril, Atarax)",
+      "slug": "hydroxyzine-vistaril-atarax",
+      "url": "https://mothertobaby.org/fact-sheets/hydroxyzine-vistaril-atarax/",
+      "aliases": [
+        "atarax",
+        "hydroxyzine",
+        "vistaril"
+      ],
+      "guideline_id": "mothertobaby_hydroxyzine-vistaril-atarax"
+    },
+    {
+      "display_name": "Ibuprofen",
+      "sheet_title": "Ibuprofen",
+      "slug": "ibuprofen-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/ibuprofen-pregnancy/",
+      "aliases": [
+        "ibuprofen"
+      ],
+      "guideline_id": "mothertobaby_ibuprofen-pregnancy"
+    },
+    {
+      "display_name": "Imipramine (Tofranil)",
+      "sheet_title": "Imipramine (Tofranil)",
+      "slug": "imipramine",
+      "url": "https://mothertobaby.org/fact-sheets/imipramine/",
+      "aliases": [
+        "imipramine",
+        "tofranil"
+      ],
+      "guideline_id": "mothertobaby_imipramine"
+    },
+    {
+      "display_name": "Infliximab",
+      "sheet_title": "Infliximab",
+      "slug": "infliximab-remicade-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/infliximab-remicade-pregnancy/",
+      "aliases": [
+        "infliximab"
+      ],
+      "guideline_id": "mothertobaby_infliximab-remicade-pregnancy"
+    },
+    {
+      "display_name": "Inhaled Corticosteroids (ICSs)",
+      "sheet_title": "Inhaled Corticosteroids (ICSs)",
+      "slug": "inhaled-corticosteroids-icss-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/inhaled-corticosteroids-icss-pregnancy/",
+      "aliases": [
+        "icss",
+        "inhaled corticosteroids"
+      ],
+      "guideline_id": "mothertobaby_inhaled-corticosteroids-icss-pregnancy"
+    },
+    {
+      "display_name": "Insulin Aspart (NovoLog)",
+      "sheet_title": "Insulin Aspart (NovoLog)",
+      "slug": "insulin-aspart-novolog",
+      "url": "https://mothertobaby.org/fact-sheets/insulin-aspart-novolog/",
+      "aliases": [
+        "insulin aspart",
+        "novolog"
+      ],
+      "guideline_id": "mothertobaby_insulin-aspart-novolog"
+    },
+    {
+      "display_name": "Insulin Glargine",
+      "sheet_title": "Insulin Glargine",
+      "slug": "insulin-glargine",
+      "url": "https://mothertobaby.org/fact-sheets/insulin-glargine/",
+      "aliases": [
+        "insulin glargine"
+      ],
+      "guideline_id": "mothertobaby_insulin-glargine"
+    },
+    {
+      "display_name": "Iodine-131",
+      "sheet_title": "Iodine-131",
+      "slug": "iodine-131",
+      "url": "https://mothertobaby.org/fact-sheets/iodine-131/",
+      "aliases": [
+        "iodine-131"
+      ],
+      "guideline_id": "mothertobaby_iodine-131"
+    },
+    {
+      "display_name": "Isotretinoin (Accutane)",
+      "sheet_title": "Isotretinoin (Accutane)",
+      "slug": "isotretinoin-accutane-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/isotretinoin-accutane-pregnancy/",
+      "aliases": [
+        "accutane",
+        "isotretinoin"
+      ],
+      "guideline_id": "mothertobaby_isotretinoin-accutane-pregnancy"
+    },
+    {
+      "display_name": "Ketamine",
+      "sheet_title": "Ketamine",
+      "slug": "ketamine-ketalar",
+      "url": "https://mothertobaby.org/fact-sheets/ketamine-ketalar/",
+      "aliases": [
+        "ketamine"
+      ],
+      "guideline_id": "mothertobaby_ketamine-ketalar"
+    },
+    {
+      "display_name": "Labetalol",
+      "sheet_title": "Labetalol",
+      "slug": "labetalol",
+      "url": "https://mothertobaby.org/fact-sheets/labetalol/",
+      "aliases": [
+        "labetalol"
+      ],
+      "guideline_id": "mothertobaby_labetalol"
+    },
+    {
+      "display_name": "Lamotrigine (Lamictal)",
+      "sheet_title": "Lamotrigine (Lamictal)",
+      "slug": "lamotrigine",
+      "url": "https://mothertobaby.org/fact-sheets/lamotrigine/",
+      "aliases": [
+        "lamictal",
+        "lamotrigine"
+      ],
+      "guideline_id": "mothertobaby_lamotrigine"
+    },
+    {
+      "display_name": "Laxatives",
+      "sheet_title": "Laxatives",
+      "slug": "laxatives",
+      "url": "https://mothertobaby.org/fact-sheets/laxatives/",
+      "aliases": [
+        "laxatives"
+      ],
+      "guideline_id": "mothertobaby_laxatives"
+    },
+    {
+      "display_name": "Leflunomide (Arava)",
+      "sheet_title": "Leflunomide (Arava)",
+      "slug": "leflunomide-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/leflunomide-pregnancy/",
+      "aliases": [
+        "arava",
+        "leflunomide"
+      ],
+      "guideline_id": "mothertobaby_leflunomide-pregnancy"
+    },
+    {
+      "display_name": "Levofloxacin (Levaquin)",
+      "sheet_title": "\u200b\u200bLevofloxacin (Levaquin)\u200b",
+      "slug": "levofloxacin-levaquin",
+      "url": "https://mothertobaby.org/fact-sheets/levofloxacin-levaquin/",
+      "aliases": [
+        "levaquin",
+        "levofloxacin",
+        "\u200b\u200blevofloxacin",
+        "\u200b\u200blevofloxacin \u200b"
+      ],
+      "guideline_id": "mothertobaby_levofloxacin-levaquin"
+    },
+    {
+      "display_name": "Levonorgestrel (Plan B One-Step)",
+      "sheet_title": "Levonorgestrel (Plan B One-Step)",
+      "slug": "levonorgestrel-plan-b-one-step",
+      "url": "https://mothertobaby.org/fact-sheets/levonorgestrel-plan-b-one-step/",
+      "aliases": [
+        "levonorgestrel",
+        "plan b one-step"
+      ],
+      "guideline_id": "mothertobaby_levonorgestrel-plan-b-one-step"
+    },
+    {
+      "display_name": "Lidocaine",
+      "sheet_title": "Lidocaine",
+      "slug": "lidocaine",
+      "url": "https://mothertobaby.org/fact-sheets/lidocaine/",
+      "aliases": [
+        "lidocaine"
+      ],
+      "guideline_id": "mothertobaby_lidocaine"
+    },
+    {
+      "display_name": "Lisinopril",
+      "sheet_title": "Lisinopril",
+      "slug": "lisinopril",
+      "url": "https://mothertobaby.org/fact-sheets/lisinopril/",
+      "aliases": [
+        "lisinopril"
+      ],
+      "guideline_id": "mothertobaby_lisinopril"
+    },
+    {
+      "display_name": "Lithium",
+      "sheet_title": "Lithium",
+      "slug": "lithium-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/lithium-pregnancy/",
+      "aliases": [
+        "lithium"
+      ],
+      "guideline_id": "mothertobaby_lithium-pregnancy"
+    },
+    {
+      "display_name": "Loratadine (Claritin)",
+      "sheet_title": "Loratadine (Claritin)",
+      "slug": "loratadine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/loratadine-pregnancy/",
+      "aliases": [
+        "claritin",
+        "loratadine"
+      ],
+      "guideline_id": "mothertobaby_loratadine-pregnancy"
+    },
+    {
+      "display_name": "Lorazepam",
+      "sheet_title": "Lorazepam",
+      "slug": "lorazepam",
+      "url": "https://mothertobaby.org/fact-sheets/lorazepam/",
+      "aliases": [
+        "lorazepam"
+      ],
+      "guideline_id": "mothertobaby_lorazepam"
+    },
+    {
+      "display_name": "Losartan",
+      "sheet_title": "Losartan",
+      "slug": "losartan-cozaar",
+      "url": "https://mothertobaby.org/fact-sheets/losartan-cozaar/",
+      "aliases": [
+        "losartan"
+      ],
+      "guideline_id": "mothertobaby_losartan-cozaar"
+    },
+    {
+      "display_name": "Low Dose Aspirin",
+      "sheet_title": "Low Dose Aspirin",
+      "slug": "low-dose-aspirin",
+      "url": "https://mothertobaby.org/fact-sheets/low-dose-aspirin/",
+      "aliases": [
+        "low dose aspirin"
+      ],
+      "guideline_id": "mothertobaby_low-dose-aspirin"
+    },
+    {
+      "display_name": "Loxapine",
+      "sheet_title": "Loxapine",
+      "slug": "loxapine",
+      "url": "https://mothertobaby.org/fact-sheets/loxapine/",
+      "aliases": [
+        "loxapine"
+      ],
+      "guideline_id": "mothertobaby_loxapine"
+    },
+    {
+      "display_name": "Lurasidone (Latuda)",
+      "sheet_title": "Lurasidone (Latuda)",
+      "slug": "lurasidone-latuda",
+      "url": "https://mothertobaby.org/fact-sheets/lurasidone-latuda/",
+      "aliases": [
+        "latuda",
+        "lurasidone"
+      ],
+      "guideline_id": "mothertobaby_lurasidone-latuda"
+    },
+    {
+      "display_name": "Meclizine",
+      "sheet_title": "Meclizine",
+      "slug": "meclizine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/meclizine-pregnancy/",
+      "aliases": [
+        "meclizine"
+      ],
+      "guideline_id": "mothertobaby_meclizine-pregnancy"
+    },
+    {
+      "display_name": "Mepolizumab (Nucala)",
+      "sheet_title": "Mepolizumab (Nucala)",
+      "slug": "mepolizumab",
+      "url": "https://mothertobaby.org/fact-sheets/mepolizumab/",
+      "aliases": [
+        "mepolizumab",
+        "nucala"
+      ],
+      "guideline_id": "mothertobaby_mepolizumab"
+    },
+    {
+      "display_name": "Mesalamine",
+      "sheet_title": "Mesalamine",
+      "slug": "mesalamine",
+      "url": "https://mothertobaby.org/fact-sheets/mesalamine/",
+      "aliases": [
+        "mesalamine"
+      ],
+      "guideline_id": "mothertobaby_mesalamine"
+    },
+    {
+      "display_name": "Metformin",
+      "sheet_title": "Metformin",
+      "slug": "metformin-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/metformin-pregnancy/",
+      "aliases": [
+        "metformin"
+      ],
+      "guideline_id": "mothertobaby_metformin-pregnancy"
+    },
+    {
+      "display_name": "Methadone",
+      "sheet_title": "Methadone",
+      "slug": "methadone",
+      "url": "https://mothertobaby.org/fact-sheets/methadone/",
+      "aliases": [
+        "methadone"
+      ],
+      "guideline_id": "mothertobaby_methadone"
+    },
+    {
+      "display_name": "Methimazole",
+      "sheet_title": "Methimazole",
+      "slug": "methimazole",
+      "url": "https://mothertobaby.org/fact-sheets/methimazole/",
+      "aliases": [
+        "methimazole"
+      ],
+      "guideline_id": "mothertobaby_methimazole"
+    },
+    {
+      "display_name": "Methotrexate",
+      "sheet_title": "Methotrexate",
+      "slug": "methotrexate-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+      "aliases": [
+        "methotrexate"
+      ],
+      "guideline_id": "mothertobaby_methotrexate-pregnancy"
+    },
+    {
+      "display_name": "Methylphenidate",
+      "sheet_title": "Methylphenidate",
+      "slug": "methylphenidate",
+      "url": "https://mothertobaby.org/fact-sheets/methylphenidate/",
+      "aliases": [
+        "methylphenidate"
+      ],
+      "guideline_id": "mothertobaby_methylphenidate"
+    },
+    {
+      "display_name": "Metoclopramide",
+      "sheet_title": "Metoclopramide",
+      "slug": "metoclopramide",
+      "url": "https://mothertobaby.org/fact-sheets/metoclopramide/",
+      "aliases": [
+        "metoclopramide"
+      ],
+      "guideline_id": "mothertobaby_metoclopramide"
+    },
+    {
+      "display_name": "Metoprolol",
+      "sheet_title": "Metoprolol",
+      "slug": "metoprolol",
+      "url": "https://mothertobaby.org/fact-sheets/metoprolol/",
+      "aliases": [
+        "metoprolol"
+      ],
+      "guideline_id": "mothertobaby_metoprolol"
+    },
+    {
+      "display_name": "Metronidazole (Flagyl)",
+      "sheet_title": "Metronidazole (Flagyl)",
+      "slug": "metronidazole-flagyl-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/metronidazole-flagyl-pregnancy/",
+      "aliases": [
+        "flagyl",
+        "metronidazole"
+      ],
+      "guideline_id": "mothertobaby_metronidazole-flagyl-pregnancy"
+    },
+    {
+      "display_name": "Miconazole",
+      "sheet_title": "Miconazole",
+      "slug": "miconazole",
+      "url": "https://mothertobaby.org/fact-sheets/miconazole/",
+      "aliases": [
+        "miconazole"
+      ],
+      "guideline_id": "mothertobaby_miconazole"
+    },
+    {
+      "display_name": "Midazolam",
+      "sheet_title": "Midazolam",
+      "slug": "midazolam",
+      "url": "https://mothertobaby.org/fact-sheets/midazolam/",
+      "aliases": [
+        "midazolam"
+      ],
+      "guideline_id": "mothertobaby_midazolam"
+    },
+    {
+      "display_name": "Mifepristone",
+      "sheet_title": "Mifepristone",
+      "slug": "mifepristone",
+      "url": "https://mothertobaby.org/fact-sheets/mifepristone/",
+      "aliases": [
+        "mifepristone"
+      ],
+      "guideline_id": "mothertobaby_mifepristone"
+    },
+    {
+      "display_name": "Miglustat (Zavesca)",
+      "sheet_title": "Miglustat (Zavesca)",
+      "slug": "miglustat-zavesca-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/miglustat-zavesca-pregnancy/",
+      "aliases": [
+        "miglustat",
+        "zavesca"
+      ],
+      "guideline_id": "mothertobaby_miglustat-zavesca-pregnancy"
+    },
+    {
+      "display_name": "Mirtazapine (Remeron)",
+      "sheet_title": "Mirtazapine (Remeron)",
+      "slug": "mirtazapine-remeron-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/mirtazapine-remeron-pregnancy/",
+      "aliases": [
+        "mirtazapine",
+        "remeron"
+      ],
+      "guideline_id": "mothertobaby_mirtazapine-remeron-pregnancy"
+    },
+    {
+      "display_name": "Misoprostol (Cytotec)",
+      "sheet_title": "Misoprostol (Cytotec)",
+      "slug": "misoprostol-cytotec",
+      "url": "https://mothertobaby.org/fact-sheets/misoprostol-cytotec/",
+      "aliases": [
+        "cytotec",
+        "misoprostol"
+      ],
+      "guideline_id": "mothertobaby_misoprostol-cytotec"
+    },
+    {
+      "display_name": "Molnupiravir",
+      "sheet_title": "Molnupiravir",
+      "slug": "molnupiravir",
+      "url": "https://mothertobaby.org/fact-sheets/molnupiravir/",
+      "aliases": [
+        "molnupiravir"
+      ],
+      "guideline_id": "mothertobaby_molnupiravir"
+    },
+    {
+      "display_name": "Montelukast (Singulair)",
+      "sheet_title": "Montelukast (Singulair)",
+      "slug": "montelukast-singulair-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/montelukast-singulair-pregnancy/",
+      "aliases": [
+        "montelukast",
+        "singulair"
+      ],
+      "guideline_id": "mothertobaby_montelukast-singulair-pregnancy"
+    },
+    {
+      "display_name": "Morphine",
+      "sheet_title": "Morphine",
+      "slug": "morphine",
+      "url": "https://mothertobaby.org/fact-sheets/morphine/",
+      "aliases": [
+        "morphine"
+      ],
+      "guideline_id": "mothertobaby_morphine"
+    },
+    {
+      "display_name": "Mycophenolate (Cellcept)",
+      "sheet_title": "Mycophenolate (Cellcept)",
+      "slug": "mycophenolate",
+      "url": "https://mothertobaby.org/fact-sheets/mycophenolate/",
+      "aliases": [
+        "cellcept",
+        "mycophenolate"
+      ],
+      "guideline_id": "mothertobaby_mycophenolate"
+    },
+    {
+      "display_name": "Naloxone",
+      "sheet_title": "Naloxone",
+      "slug": "naloxone",
+      "url": "https://mothertobaby.org/fact-sheets/naloxone/",
+      "aliases": [
+        "naloxone"
+      ],
+      "guideline_id": "mothertobaby_naloxone"
+    },
+    {
+      "display_name": "Naproxen",
+      "sheet_title": "Naproxen",
+      "slug": "naproxen",
+      "url": "https://mothertobaby.org/fact-sheets/naproxen/",
+      "aliases": [
+        "naproxen"
+      ],
+      "guideline_id": "mothertobaby_naproxen"
+    },
+    {
+      "display_name": "Natalizumab (Tysabri)",
+      "sheet_title": "Natalizumab (Tysabri)",
+      "slug": "natalizumab",
+      "url": "https://mothertobaby.org/fact-sheets/natalizumab/",
+      "aliases": [
+        "natalizumab",
+        "tysabri"
+      ],
+      "guideline_id": "mothertobaby_natalizumab"
+    },
+    {
+      "display_name": "Nefazodone (Serzone)",
+      "sheet_title": "Nefazodone (Serzone)",
+      "slug": "nefazodone",
+      "url": "https://mothertobaby.org/fact-sheets/nefazodone/",
+      "aliases": [
+        "nefazodone",
+        "serzone"
+      ],
+      "guideline_id": "mothertobaby_nefazodone"
+    },
+    {
+      "display_name": "Nifedipine (Procardia)",
+      "sheet_title": "Nifedipine (Procardia)",
+      "slug": "nifedipine",
+      "url": "https://mothertobaby.org/fact-sheets/nifedipine/",
+      "aliases": [
+        "nifedipine",
+        "procardia"
+      ],
+      "guideline_id": "mothertobaby_nifedipine"
+    },
+    {
+      "display_name": "Nirmatrelvir/Ritonavir (Paxlovid)",
+      "sheet_title": "Nirmatrelvir/Ritonavir (Paxlovid)",
+      "slug": "nirmatrelvir-ritonavir-paxlovid",
+      "url": "https://mothertobaby.org/fact-sheets/nirmatrelvir-ritonavir-paxlovid/",
+      "aliases": [
+        "nirmatrelvir",
+        "nirmatrelvir/ritonavir",
+        "paxlovid"
+      ],
+      "guideline_id": "mothertobaby_nirmatrelvir-ritonavir-paxlovid"
+    },
+    {
+      "display_name": "Nitrofurantoin",
+      "sheet_title": "Nitrofurantoin",
+      "slug": "nitrofurantoin",
+      "url": "https://mothertobaby.org/fact-sheets/nitrofurantoin/",
+      "aliases": [
+        "nitrofurantoin"
+      ],
+      "guideline_id": "mothertobaby_nitrofurantoin"
+    },
+    {
+      "display_name": "Nortriptyline (Aventyl)",
+      "sheet_title": "Nortriptyline (Aventyl)",
+      "slug": "nortriptyline-fs",
+      "url": "https://mothertobaby.org/fact-sheets/nortriptyline-fs/",
+      "aliases": [
+        "aventyl",
+        "nortriptyline"
+      ],
+      "guideline_id": "mothertobaby_nortriptyline-fs"
+    },
+    {
+      "display_name": "Ofatumumab (Kesimpta, Arzerra)",
+      "sheet_title": "Ofatumumab (Kesimpta, Arzerra)",
+      "slug": "ofatumumab-kesimpta-arzerra",
+      "url": "https://mothertobaby.org/fact-sheets/ofatumumab-kesimpta-arzerra/",
+      "aliases": [
+        "arzerra",
+        "kesimpta",
+        "ofatumumab"
+      ],
+      "guideline_id": "mothertobaby_ofatumumab-kesimpta-arzerra"
+    },
+    {
+      "display_name": "Ofloxacin",
+      "sheet_title": "Ofloxacin",
+      "slug": "ofloxacin",
+      "url": "https://mothertobaby.org/fact-sheets/ofloxacin/",
+      "aliases": [
+        "ofloxacin"
+      ],
+      "guideline_id": "mothertobaby_ofloxacin"
+    },
+    {
+      "display_name": "Olanzapine (Zyprexa)",
+      "sheet_title": "Olanzapine (Zyprexa)",
+      "slug": "olanzapine",
+      "url": "https://mothertobaby.org/fact-sheets/olanzapine/",
+      "aliases": [
+        "olanzapine",
+        "zyprexa"
+      ],
+      "guideline_id": "mothertobaby_olanzapine"
+    },
+    {
+      "display_name": "Omeprazole | Esomeprazole",
+      "sheet_title": "Omeprazole | Esomeprazole",
+      "slug": "omeprazole-esomeprazole",
+      "url": "https://mothertobaby.org/fact-sheets/omeprazole-esomeprazole/",
+      "aliases": [
+        "esomeprazole",
+        "omeprazole"
+      ],
+      "guideline_id": "mothertobaby_omeprazole-esomeprazole"
+    },
+    {
+      "display_name": "OnabotulinumtoxinA (Botox)",
+      "sheet_title": "OnabotulinumtoxinA (Botox)",
+      "slug": "onabotulinumtoxina",
+      "url": "https://mothertobaby.org/fact-sheets/onabotulinumtoxina/",
+      "aliases": [
+        "botox",
+        "onabotulinumtoxina"
+      ],
+      "guideline_id": "mothertobaby_onabotulinumtoxina"
+    },
+    {
+      "display_name": "Ondansetron (Zofran)",
+      "sheet_title": "Ondansetron (Zofran)",
+      "slug": "ondansetron-zofran-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/ondansetron-zofran-pregnancy/",
+      "aliases": [
+        "ondansetron",
+        "zofran"
+      ],
+      "guideline_id": "mothertobaby_ondansetron-zofran-pregnancy"
+    },
+    {
+      "display_name": "Opioids | Narcotics",
+      "sheet_title": "Opioids | Narcotics",
+      "slug": "opioids",
+      "url": "https://mothertobaby.org/fact-sheets/opioids/",
+      "aliases": [
+        "narcotics",
+        "opioids"
+      ],
+      "guideline_id": "mothertobaby_opioids"
+    },
+    {
+      "display_name": "Oxcarbazepine (Trileptal, Oxtellar XR)",
+      "sheet_title": "Oxcarbazepine (Trileptal, Oxtellar XR)",
+      "slug": "oxcarbazepine",
+      "url": "https://mothertobaby.org/fact-sheets/oxcarbazepine/",
+      "aliases": [
+        "oxcarbazepine",
+        "oxtellar",
+        "trileptal"
+      ],
+      "guideline_id": "mothertobaby_oxcarbazepine"
+    },
+    {
+      "display_name": "Oxycodone",
+      "sheet_title": "Oxycodone",
+      "slug": "oxycodone",
+      "url": "https://mothertobaby.org/fact-sheets/oxycodone/",
+      "aliases": [
+        "oxycodone"
+      ],
+      "guideline_id": "mothertobaby_oxycodone"
+    },
+    {
+      "display_name": "Oxymetazoline",
+      "sheet_title": "Oxymetazoline",
+      "slug": "oxymetazoline",
+      "url": "https://mothertobaby.org/fact-sheets/oxymetazoline/",
+      "aliases": [
+        "oxymetazoline"
+      ],
+      "guideline_id": "mothertobaby_oxymetazoline"
+    },
+    {
+      "display_name": "Paroxetine",
+      "sheet_title": "Paroxetine",
+      "slug": "paroxetine-paxil-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/paroxetine-paxil-pregnancy/",
+      "aliases": [
+        "paroxetine"
+      ],
+      "guideline_id": "mothertobaby_paroxetine-paxil-pregnancy"
+    },
+    {
+      "display_name": "Penicillin G",
+      "sheet_title": "Penicillin G",
+      "slug": "penicillin-g",
+      "url": "https://mothertobaby.org/fact-sheets/penicillin-g/",
+      "aliases": [
+        "penicillin g"
+      ],
+      "guideline_id": "mothertobaby_penicillin-g"
+    },
+    {
+      "display_name": "Perphenazine",
+      "sheet_title": "Perphenazine",
+      "slug": "perphenazine",
+      "url": "https://mothertobaby.org/fact-sheets/perphenazine/",
+      "aliases": [
+        "perphenazine"
+      ],
+      "guideline_id": "mothertobaby_perphenazine"
+    },
+    {
+      "display_name": "Pheniramine",
+      "sheet_title": "Pheniramine",
+      "slug": "pheniramine",
+      "url": "https://mothertobaby.org/fact-sheets/pheniramine/",
+      "aliases": [
+        "pheniramine"
+      ],
+      "guideline_id": "mothertobaby_pheniramine"
+    },
+    {
+      "display_name": "Phentermine",
+      "sheet_title": "Phentermine",
+      "slug": "phentermine-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/phentermine-pregnancy/",
+      "aliases": [
+        "phentermine"
+      ],
+      "guideline_id": "mothertobaby_phentermine-pregnancy"
+    },
+    {
+      "display_name": "Phenylephrine",
+      "sheet_title": "Phenylephrine",
+      "slug": "phenylephrine",
+      "url": "https://mothertobaby.org/fact-sheets/phenylephrine/",
+      "aliases": [
+        "phenylephrine"
+      ],
+      "guideline_id": "mothertobaby_phenylephrine"
+    },
+    {
+      "display_name": "Prednisone/Prednisolone",
+      "sheet_title": "Prednisone/Prednisolone",
+      "slug": "prednisoneprednisolone-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/prednisoneprednisolone-pregnancy/",
+      "aliases": [
+        "prednisone",
+        "prednisone/prednisolone"
+      ],
+      "guideline_id": "mothertobaby_prednisoneprednisolone-pregnancy"
+    },
+    {
+      "display_name": "Pregnancy Study Participation",
+      "sheet_title": "Pregnancy Study Participation",
+      "slug": "study",
+      "url": "https://mothertobaby.org/fact-sheets/study/",
+      "aliases": [
+        "pregnancy study participation"
+      ],
+      "guideline_id": "mothertobaby_study"
+    },
+    {
+      "display_name": "Prilocaine",
+      "sheet_title": "Prilocaine",
+      "slug": "prilocaine",
+      "url": "https://mothertobaby.org/fact-sheets/prilocaine/",
+      "aliases": [
+        "prilocaine"
+      ],
+      "guideline_id": "mothertobaby_prilocaine"
+    },
+    {
+      "display_name": "Progesterone and Progestins",
+      "sheet_title": "Progesterone and Progestins",
+      "slug": "progesterone",
+      "url": "https://mothertobaby.org/fact-sheets/progesterone/",
+      "aliases": [
+        "progesterone and progestins"
+      ],
+      "guideline_id": "mothertobaby_progesterone"
+    },
+    {
+      "display_name": "Promethazine (Phenergan)",
+      "sheet_title": "Promethazine (Phenergan)",
+      "slug": "promethazine",
+      "url": "https://mothertobaby.org/fact-sheets/promethazine/",
+      "aliases": [
+        "phenergan",
+        "promethazine"
+      ],
+      "guideline_id": "mothertobaby_promethazine"
+    },
+    {
+      "display_name": "Propranolol",
+      "sheet_title": "Propranolol",
+      "slug": "propranolol",
+      "url": "https://mothertobaby.org/fact-sheets/propranolol/",
+      "aliases": [
+        "propranolol"
+      ],
+      "guideline_id": "mothertobaby_propranolol"
+    },
+    {
+      "display_name": "Propylthiouracil (PTU)",
+      "sheet_title": "Propylthiouracil (PTU)",
+      "slug": "propylthiouracil-ptu",
+      "url": "https://mothertobaby.org/fact-sheets/propylthiouracil-ptu/",
+      "aliases": [
+        "propylthiouracil",
+        "ptu"
+      ],
+      "guideline_id": "mothertobaby_propylthiouracil-ptu"
+    },
+    {
+      "display_name": "Prucalopride (Motegrity)",
+      "sheet_title": "Prucalopride (Motegrity)",
+      "slug": "prucalopride-motegrity",
+      "url": "https://mothertobaby.org/fact-sheets/prucalopride-motegrity/",
+      "aliases": [
+        "motegrity",
+        "prucalopride"
+      ],
+      "guideline_id": "mothertobaby_prucalopride-motegrity"
+    },
+    {
+      "display_name": "Pseudoephedrine",
+      "sheet_title": "Pseudoephedrine",
+      "slug": "pseudoephedrine",
+      "url": "https://mothertobaby.org/fact-sheets/pseudoephedrine/",
+      "aliases": [
+        "pseudoephedrine"
+      ],
+      "guideline_id": "mothertobaby_pseudoephedrine"
+    },
+    {
+      "display_name": "Quetiapine (Seroquel)",
+      "sheet_title": "Quetiapine (Seroquel)",
+      "slug": "quetiapine",
+      "url": "https://mothertobaby.org/fact-sheets/quetiapine/",
+      "aliases": [
+        "quetiapine",
+        "seroquel"
+      ],
+      "guideline_id": "mothertobaby_quetiapine"
+    },
+    {
+      "display_name": "Regular Strength Aspirin",
+      "sheet_title": "Regular Strength Aspirin",
+      "slug": "regular-strength-aspirin",
+      "url": "https://mothertobaby.org/fact-sheets/regular-strength-aspirin/",
+      "aliases": [
+        "regular strength aspirin"
+      ],
+      "guideline_id": "mothertobaby_regular-strength-aspirin"
+    },
+    {
+      "display_name": "Remdesivir (Veklury)",
+      "sheet_title": "Remdesivir (Veklury)",
+      "slug": "remdesivir",
+      "url": "https://mothertobaby.org/fact-sheets/remdesivir/",
+      "aliases": [
+        "remdesivir",
+        "veklury"
+      ],
+      "guideline_id": "mothertobaby_remdesivir"
+    },
+    {
+      "display_name": "Risperidone",
+      "sheet_title": "Risperidone",
+      "slug": "risperidone-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/risperidone-pregnancy/",
+      "aliases": [
+        "risperidone"
+      ],
+      "guideline_id": "mothertobaby_risperidone-pregnancy"
+    },
+    {
+      "display_name": "Salmeterol (Serevent, Serevent Diskus)",
+      "sheet_title": "Salmeterol (Serevent, Serevent Diskus)",
+      "slug": "salmeterol-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/salmeterol-pregnancy/",
+      "aliases": [
+        "salmeterol",
+        "serevent"
+      ],
+      "guideline_id": "mothertobaby_salmeterol-pregnancy"
+    },
+    {
+      "display_name": "Sarilumab (Kevzara)",
+      "sheet_title": "Sarilumab (Kevzara)",
+      "slug": "sarilumab-kevzara",
+      "url": "https://mothertobaby.org/fact-sheets/sarilumab-kevzara/",
+      "aliases": [
+        "kevzara",
+        "sarilumab"
+      ],
+      "guideline_id": "mothertobaby_sarilumab-kevzara"
+    },
+    {
+      "display_name": "Selegiline",
+      "sheet_title": "Selegiline",
+      "slug": "selegiline",
+      "url": "https://mothertobaby.org/fact-sheets/selegiline/",
+      "aliases": [
+        "selegiline"
+      ],
+      "guideline_id": "mothertobaby_selegiline"
+    },
+    {
+      "display_name": "Semaglutide",
+      "sheet_title": "Semaglutide",
+      "slug": "semaglutide",
+      "url": "https://mothertobaby.org/fact-sheets/semaglutide/",
+      "aliases": [
+        "semaglutide"
+      ],
+      "guideline_id": "mothertobaby_semaglutide"
+    },
+    {
+      "display_name": "Sertraline (Zoloft)",
+      "sheet_title": "Sertraline (Zoloft)",
+      "slug": "sertraline-zoloft-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/sertraline-zoloft-pregnancy/",
+      "aliases": [
+        "sertraline",
+        "zoloft"
+      ],
+      "guideline_id": "mothertobaby_sertraline-zoloft-pregnancy"
+    },
+    {
+      "display_name": "Siponimod (Mayzent)",
+      "sheet_title": "Siponimod (Mayzent)",
+      "slug": "siponimod-mayzent",
+      "url": "https://mothertobaby.org/fact-sheets/siponimod-mayzent/",
+      "aliases": [
+        "mayzent",
+        "siponimod"
+      ],
+      "guideline_id": "mothertobaby_siponimod-mayzent"
+    },
+    {
+      "display_name": "Spironolactone (Aldactone, Carospir, Qaialdo)",
+      "sheet_title": "Spironolactone (Aldactone, Carospir, Qaialdo)",
+      "slug": "spironolactone-aldactone-carospir-qaialdo",
+      "url": "https://mothertobaby.org/fact-sheets/spironolactone-aldactone-carospir-qaialdo/",
+      "aliases": [
+        "aldactone",
+        "carospir",
+        "qaialdo",
+        "spironolactone"
+      ],
+      "guideline_id": "mothertobaby_spironolactone-aldactone-carospir-qaialdo"
+    },
+    {
+      "display_name": "Statins",
+      "sheet_title": "Statins",
+      "slug": "statins-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/statins-pregnancy/",
+      "aliases": [
+        "statins"
+      ],
+      "guideline_id": "mothertobaby_statins-pregnancy"
+    },
+    {
+      "display_name": "Sulfamethoxazole/Trimethoprim (Bactrim or Septra)",
+      "sheet_title": "Sulfamethoxazole/Trimethoprim (Bactrim or Septra)",
+      "slug": "sulfamethoxazoletrimethoprim-bactrim-septra-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/sulfamethoxazoletrimethoprim-bactrim-septra-pregnancy/",
+      "aliases": [
+        "bactrim  septra",
+        "sulfamethoxazole",
+        "sulfamethoxazole/trimethoprim"
+      ],
+      "guideline_id": "mothertobaby_sulfamethoxazoletrimethoprim-bactrim-septra-pregnancy"
+    },
+    {
+      "display_name": "Sulfasalazine (Azulfidine)",
+      "sheet_title": "Sulfasalazine (Azulfidine)",
+      "slug": "sulfasalazine-azulfidine",
+      "url": "https://mothertobaby.org/fact-sheets/sulfasalazine-azulfidine/",
+      "aliases": [
+        "azulfidine",
+        "sulfasalazine"
+      ],
+      "guideline_id": "mothertobaby_sulfasalazine-azulfidine"
+    },
+    {
+      "display_name": "Sumatriptan",
+      "sheet_title": "Sumatriptan",
+      "slug": "sumatriptan-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/sumatriptan-pregnancy/",
+      "aliases": [
+        "sumatriptan"
+      ],
+      "guideline_id": "mothertobaby_sumatriptan-pregnancy"
+    },
+    {
+      "display_name": "Temazepam (Restoril)",
+      "sheet_title": "Temazepam (Restoril)",
+      "slug": "temazepam-restoril",
+      "url": "https://mothertobaby.org/fact-sheets/temazepam-restoril/",
+      "aliases": [
+        "restoril",
+        "temazepam"
+      ],
+      "guideline_id": "mothertobaby_temazepam-restoril"
+    },
+    {
+      "display_name": "Teriflunomide (Aubagio)",
+      "sheet_title": "Teriflunomide (Aubagio)",
+      "slug": "teriflunomide",
+      "url": "https://mothertobaby.org/fact-sheets/teriflunomide/",
+      "aliases": [
+        "aubagio",
+        "teriflunomide"
+      ],
+      "guideline_id": "mothertobaby_teriflunomide"
+    },
+    {
+      "display_name": "Tetracycline",
+      "sheet_title": "Tetracycline",
+      "slug": "tetracycline-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/tetracycline-pregnancy/",
+      "aliases": [
+        "tetracycline"
+      ],
+      "guideline_id": "mothertobaby_tetracycline-pregnancy"
+    },
+    {
+      "display_name": "Thalidomide (Thalomid)",
+      "sheet_title": "\u200b\u200bThalidomide\u200b (Thalomid)",
+      "slug": "thalidomide-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/thalidomide-pregnancy/",
+      "aliases": [
+        "thalidomide",
+        "thalomid",
+        "\u200b\u200bthalidomide\u200b"
+      ],
+      "guideline_id": "mothertobaby_thalidomide-pregnancy"
+    },
+    {
+      "display_name": "Tildrakizumab (Ilumya)",
+      "sheet_title": "Tildrakizumab (Ilumya)",
+      "slug": "tildrakizumab-ilumya",
+      "url": "https://mothertobaby.org/fact-sheets/tildrakizumab-ilumya/",
+      "aliases": [
+        "ilumya",
+        "tildrakizumab"
+      ],
+      "guideline_id": "mothertobaby_tildrakizumab-ilumya"
+    },
+    {
+      "display_name": "Tirzepatide (Mounjaro, Zepbound)",
+      "sheet_title": "Tirzepatide (Mounjaro, Zepbound)",
+      "slug": "tirzepatide",
+      "url": "https://mothertobaby.org/fact-sheets/tirzepatide/",
+      "aliases": [
+        "mounjaro",
+        "tirzepatide",
+        "zepbound"
+      ],
+      "guideline_id": "mothertobaby_tirzepatide"
+    },
+    {
+      "display_name": "Tocilizumab (Actemra)",
+      "sheet_title": "Tocilizumab (Actemra)",
+      "slug": "tocilizumab-actemra-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/tocilizumab-actemra-pregnancy/",
+      "aliases": [
+        "actemra",
+        "tocilizumab"
+      ],
+      "guideline_id": "mothertobaby_tocilizumab-actemra-pregnancy"
+    },
+    {
+      "display_name": "Tofacitinib (Xeljanz, Xeljanz XR)",
+      "sheet_title": "Tofacitinib (Xeljanz, Xeljanz XR)",
+      "slug": "tofacitinib-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/tofacitinib-pregnancy/",
+      "aliases": [
+        "tofacitinib",
+        "xeljanz"
+      ],
+      "guideline_id": "mothertobaby_tofacitinib-pregnancy"
+    },
+    {
+      "display_name": "Topical Acne Treatments",
+      "sheet_title": "Topical Acne Treatments",
+      "slug": "topical-acne-treatments-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/topical-acne-treatments-pregnancy/",
+      "aliases": [
+        "topical acne treatments"
+      ],
+      "guideline_id": "mothertobaby_topical-acne-treatments-pregnancy"
+    },
+    {
+      "display_name": "Topical Corticosteroids",
+      "sheet_title": "Topical Corticosteroids",
+      "slug": "topical-corticosteroids-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/topical-corticosteroids-pregnancy/",
+      "aliases": [
+        "topical corticosteroids"
+      ],
+      "guideline_id": "mothertobaby_topical-corticosteroids-pregnancy"
+    },
+    {
+      "display_name": "Topical Tretinoin",
+      "sheet_title": "Topical Tretinoin",
+      "slug": "tretinoin-retin-a-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/tretinoin-retin-a-pregnancy/",
+      "aliases": [
+        "topical tretinoin"
+      ],
+      "guideline_id": "mothertobaby_tretinoin-retin-a-pregnancy"
+    },
+    {
+      "display_name": "Topiramate (Topamax)",
+      "sheet_title": "Topiramate (Topamax)",
+      "slug": "topiramate",
+      "url": "https://mothertobaby.org/fact-sheets/topiramate/",
+      "aliases": [
+        "topamax",
+        "topiramate"
+      ],
+      "guideline_id": "mothertobaby_topiramate"
+    },
+    {
+      "display_name": "Tralokinumab (Adbry)",
+      "sheet_title": "Tralokinumab (Adbry)",
+      "slug": "tralokinumab-adbry",
+      "url": "https://mothertobaby.org/fact-sheets/tralokinumab-adbry/",
+      "aliases": [
+        "adbry",
+        "tralokinumab"
+      ],
+      "guideline_id": "mothertobaby_tralokinumab-adbry"
+    },
+    {
+      "display_name": "Tramadol",
+      "sheet_title": "Tramadol",
+      "slug": "tramadol",
+      "url": "https://mothertobaby.org/fact-sheets/tramadol/",
+      "aliases": [
+        "tramadol"
+      ],
+      "guideline_id": "mothertobaby_tramadol"
+    },
+    {
+      "display_name": "Trazodone",
+      "sheet_title": "Trazodone",
+      "slug": "trazodone",
+      "url": "https://mothertobaby.org/fact-sheets/trazodone/",
+      "aliases": [
+        "trazodone"
+      ],
+      "guideline_id": "mothertobaby_trazodone"
+    },
+    {
+      "display_name": "Triazolam (Halcion)",
+      "sheet_title": "Triazolam (Halcion)",
+      "slug": "triazolam",
+      "url": "https://mothertobaby.org/fact-sheets/triazolam/",
+      "aliases": [
+        "halcion",
+        "triazolam"
+      ],
+      "guideline_id": "mothertobaby_triazolam"
+    },
+    {
+      "display_name": "Ustekinumab (Stelara)",
+      "sheet_title": "Ustekinumab (Stelara)",
+      "slug": "ustekinumab-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/ustekinumab-pregnancy/",
+      "aliases": [
+        "stelara",
+        "ustekinumab"
+      ],
+      "guideline_id": "mothertobaby_ustekinumab-pregnancy"
+    },
+    {
+      "display_name": "Valproic Acid",
+      "sheet_title": "Valproic Acid",
+      "slug": "valproic-acid-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/valproic-acid-pregnancy/",
+      "aliases": [
+        "valproic acid"
+      ],
+      "guideline_id": "mothertobaby_valproic-acid-pregnancy"
+    },
+    {
+      "display_name": "Vedolizumab (Entyvio)",
+      "sheet_title": "Vedolizumab (Entyvio)",
+      "slug": "vedolizumab-en",
+      "url": "https://mothertobaby.org/fact-sheets/vedolizumab-en/",
+      "aliases": [
+        "entyvio",
+        "vedolizumab"
+      ],
+      "guideline_id": "mothertobaby_vedolizumab-en"
+    },
+    {
+      "display_name": "Venlafaxine (Effexor)",
+      "sheet_title": "Venlafaxine (Effexor)",
+      "slug": "venlafaxine-effexor-pregnancy",
+      "url": "https://mothertobaby.org/fact-sheets/venlafaxine-effexor-pregnancy/",
+      "aliases": [
+        "effexor",
+        "venlafaxine"
+      ],
+      "guideline_id": "mothertobaby_venlafaxine-effexor-pregnancy"
+    },
+    {
+      "display_name": "Verapamil",
+      "sheet_title": "Verapamil",
+      "slug": "verapamil",
+      "url": "https://mothertobaby.org/fact-sheets/verapamil/",
+      "aliases": [
+        "verapamil"
+      ],
+      "guideline_id": "mothertobaby_verapamil"
+    },
+    {
+      "display_name": "Vilazodone (Viibryd)",
+      "sheet_title": "Vilazodone (Viibryd)",
+      "slug": "vilazodone-viibryd",
+      "url": "https://mothertobaby.org/fact-sheets/vilazodone-viibryd/",
+      "aliases": [
+        "viibryd",
+        "vilazodone"
+      ],
+      "guideline_id": "mothertobaby_vilazodone-viibryd"
+    },
+    {
+      "display_name": "Voxelotor (Oxbryta)",
+      "sheet_title": "Voxelotor (Oxbryta)",
+      "slug": "voxelotor-oxbryta",
+      "url": "https://mothertobaby.org/fact-sheets/voxelotor-oxbryta/",
+      "aliases": [
+        "oxbryta",
+        "voxelotor"
+      ],
+      "guideline_id": "mothertobaby_voxelotor-oxbryta"
+    },
+    {
+      "display_name": "Ziprasidone (Geodon)",
+      "sheet_title": "Ziprasidone (Geodon)",
+      "slug": "ziprasidone-geodon",
+      "url": "https://mothertobaby.org/fact-sheets/ziprasidone-geodon/",
+      "aliases": [
+        "geodon",
+        "ziprasidone"
+      ],
+      "guideline_id": "mothertobaby_ziprasidone-geodon"
+    },
+    {
+      "display_name": "Zolpidem (Ambien)",
+      "sheet_title": "Zolpidem (Ambien)",
+      "slug": "zolpidem",
+      "url": "https://mothertobaby.org/fact-sheets/zolpidem/",
+      "aliases": [
+        "ambien",
+        "zolpidem"
+      ],
+      "guideline_id": "mothertobaby_zolpidem"
+    }
+  ]
+}

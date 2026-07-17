@@ -135,11 +135,15 @@ def fetch_ingredient_dosing_document(ingredient: str) -> dict | None:
     setid = label.get("setid")
     sections = fetch_label_sections(setid) if setid else {}
     excerpt = fetch_dosing_excerpt(setid) if setid else None
+    from backend.services.evidence.dailymed import normalize_dailymed_reference_url
     doc = {
         "ingredient": ingredient.lower(),
         "setid": setid,
         "title": label.get("title"),
-        "reference_url": f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}" if setid else None,
+        "reference_url": normalize_dailymed_reference_url(
+            setid=setid,
+            ingredient=ingredient,
+        ),
         "dosing_excerpt": excerpt,
         "label_sections": sections,
         "source": "dailymed_spl",

@@ -315,12 +315,16 @@ def _build_interaction_evidence_summary(
     }
 
 
-def _dailymed_reference_url(ingredient: str) -> str:
-    query = (ingredient or "").strip().replace(" ", "+")
-    return f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={query}"
+def _dailymed_reference_url(ingredient: str, setid: str | None = None) -> str:
+    from backend.services.evidence.dailymed import normalize_dailymed_reference_url
+    return normalize_dailymed_reference_url(setid=setid, ingredient=ingredient)
 
 
-def _public_interaction_evidence(evidence: list[dict]) -> list[dict]:
+def _public_interaction_evidence(
+    evidence: list[dict],
+    *,
+    reference_url: str | None = None,
+) -> list[dict]:
     public = []
     for item in evidence:
         raw = item.get("raw_excerpt") or item.get("summary") or ""
@@ -330,6 +334,8 @@ def _public_interaction_evidence(evidence: list[dict]) -> list[dict]:
             "summary": item.get("summary") or truncate_excerpt(raw),
             "excerpt_display": truncate_excerpt(raw),
             "source": item.get("source") or "FDA DailyMed",
+            "url": item.get("url") or item.get("reference_url") or reference_url,
+            "reference_url": item.get("reference_url") or item.get("url") or reference_url,
         })
     return public
 
@@ -373,6 +379,8 @@ def _format_interaction_evidence(matches: list[dict], limit: int = 3) -> list[di
             "summary": summary,
             "source": "FDA DailyMed",
             "raw_excerpt": match.get("full_evidence"),
+            "url": match.get("url") or match.get("reference_url"),
+            "reference_url": match.get("reference_url") or match.get("url"),
         })
 
         if len(formatted) >= limit:

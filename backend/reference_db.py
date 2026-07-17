@@ -17,6 +17,7 @@ SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 • contraindications/lactation_rules.json
 • Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
 • Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
+• Curated MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (RAG + drug-specific links)
 • contraindications/pregnancy_dose_rules.json
 • deprescribing/deprescribing_rules.json
 

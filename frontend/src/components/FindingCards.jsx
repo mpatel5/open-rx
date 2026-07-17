@@ -1,3 +1,5 @@
+import { evidenceLinksForAction } from "../lib/evidenceLinks";
+
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
 function sortActions(actions) {
@@ -45,24 +47,43 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
         <p className="muted">No actionable findings — regimen looks appropriate.</p>
       ) : (
         <div className="inline-finding-list">
-          {actions.map((action) => (
-            <article
-              key={action.id}
-              className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}`}
-            >
-              <div className="finding-badges">
-                <span className={`badge badge--${(action.priority || "").toLowerCase()}`}>
-                  {action.priority}
-                </span>
-                {action.urgency && <span className="badge badge--plain">{action.urgency}</span>}
-              </div>
-              <p className="inline-finding-title">{action.action}</p>
-              <p className="inline-finding-reason">{action.reason}</p>
-              {action.plain_language && (
-                <p className="inline-finding-plain">{action.plain_language}</p>
-              )}
-            </article>
-          ))}
+          {actions.map((action) => {
+            const evidenceLinks = evidenceLinksForAction(action);
+            return (
+              <article
+                key={action.id}
+                className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}`}
+              >
+                <div className="finding-badges">
+                  <span className={`badge badge--${(action.priority || "").toLowerCase()}`}>
+                    {action.priority}
+                  </span>
+                  {action.urgency && <span className="badge badge--plain">{action.urgency}</span>}
+                </div>
+                <p className="inline-finding-title">{action.action}</p>
+                <p className="inline-finding-reason">{action.reason}</p>
+                {action.plain_language && (
+                  <p className="inline-finding-plain">{action.plain_language}</p>
+                )}
+                {evidenceLinks.length > 0 && (
+                  <div className="finding-evidence" aria-label="Evidence sources">
+                    <span className="finding-evidence-label">Evidence</span>
+                    {evidenceLinks.map((link) => (
+                      <a
+                        key={link.url}
+                        className="finding-evidence-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

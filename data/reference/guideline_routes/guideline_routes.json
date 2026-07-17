@@ -157,6 +157,63 @@
         {"document_title_contains": "Asthma"}
       ],
       "priority": 6
+    },
+    {
+      "route_id": "pregnancy",
+      "display_name": "Pregnancy medication safety",
+      "society": "MotherToBaby / OTIS",
+      "guideline_title": "MotherToBaby Fact Sheets — Pregnancy Exposures",
+      "condition_keywords": [
+        "pregnancy",
+        "pregnant",
+        "prenatal",
+        "gestation",
+        "trimester"
+      ],
+      "patient_flags": ["pregnant"],
+      "query_focus": "pregnancy medication safety birth defects miscarriage breastfeeding exposure",
+      "indexed_sources": [
+        {"source_url_contains": "mothertobaby.org/fact-sheets"},
+        {"document_title_contains": "MotherToBaby"}
+      ],
+      "priority": 11
+    },
+    {
+      "route_id": "breastfeeding",
+      "display_name": "Breastfeeding medication safety",
+      "society": "MotherToBaby / OTIS",
+      "guideline_title": "MotherToBaby Fact Sheets — Breastfeeding Exposures",
+      "condition_keywords": [
+        "breastfeeding",
+        "breast feeding",
+        "lactation",
+        "nursing"
+      ],
+      "patient_flags": ["breastfeeding"],
+      "query_focus": "breastfeeding lactation medication safety milk infant exposure",
+      "indexed_sources": [
+        {"source_url_contains": "mothertobaby.org/fact-sheets"},
+        {"document_title_contains": "MotherToBaby"}
+      ],
+      "priority": 11
+    },
+    {
+      "route_id": "fda_label",
+      "display_name": "FDA DailyMed labeling",
+      "society": "FDA / DailyMed",
+      "guideline_title": "FDA DailyMed Structured Product Labels",
+      "condition_keywords": [
+        "medication review",
+        "drug label",
+        "prescribing information",
+        "fda label"
+      ],
+      "query_focus": "FDA label dosing contraindications warnings interactions renal hepatic",
+      "indexed_sources": [
+        {"source_url_contains": "dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"},
+        {"document_title_contains": "FDA DailyMed"}
+      ],
+      "priority": 4
     }
   ]
 }

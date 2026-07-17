@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { evidenceLinksForAction } from "./evidenceLinks.js";
+
+describe("evidenceLinksForAction", () => {
+  it("prefers DailyMed drugInfo links", () => {
+    const links = evidenceLinksForAction({
+      evidence: [{
+        source: "FDA DailyMed",
+        url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc-123",
+      }],
+    });
+    assert.equal(links.length, 1);
+    assert.equal(links[0].label, "FDA DailyMed");
+    assert.match(links[0].url, /drugInfo\.cfm\?setid=/);
+  });
+
+  it("falls back to evidence_metadata and top-level reference_url", () => {
+    const links = evidenceLinksForAction({
+      evidence: [],
+      evidence_metadata: {
+        source: "MotherToBaby",
+        reference_url: "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+      },
+      reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=mtx",
+    });
+    assert.equal(links.length, 2);
+  });
+});

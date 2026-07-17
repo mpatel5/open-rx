@@ -298,3 +298,121 @@ def fetch_label_sections(setid: str) -> dict:
 
     set_cached(cache_key, "DailyMed", sections)
     return sections
+
+def dailymed_drug_info_url(setid: str | None) -> str | None:
+    """Canonical patient/clinician-facing DailyMed label URL for a SPL setid."""
+    cleaned = str(setid or "").strip()
+    if not cleaned or cleaned.lower() in {"none", "null"}:
+        return None
+    # Fixture / placeholder setids are not linkable on DailyMed.
+    if cleaned.startswith("fixture") or "/fixture/" in cleaned:
+        return None
+    return f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={cleaned}"
+
+
+def dailymed_search_url(ingredient: str) -> str:
+    query = (ingredient or "").strip().replace(" ", "+")
+    return f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={query}"
+
+
+def normalize_dailymed_reference_url(
+    *,
+    setid: str | None = None,
+    reference_url: str | None = None,
+    ingredient: str | None = None,
+) -> str:
+    """Prefer a setid drugInfo page. Rewrite fixture/search placeholders when possible."""
+    setid_url = dailymed_drug_info_url(setid)
+    if setid_url:
+        return setid_url
+
+    url = str(reference_url or "").strip()
+    if url and "dailymed.nlm.nih.gov" in url and "/fixture/" not in url:
+        if "drugInfo.cfm?setid=" in url:
+            return url
+        match = re.search(r"setid=([0-9a-fA-F-]{36})", url)
+        if match:
+            return dailymed_drug_info_url(match.group(1)) or url
+        if "search.cfm" in url:
+            return url
+
+    if ingredient:
+        try:
+            from backend.dose_rule_db import load_dose_documents
+            docs = load_dose_documents()
+            doc = docs.get((ingredient or "").strip().lower())
+            if doc:
+                resolved = dailymed_drug_info_url(doc.get("setid"))
+                if resolved:
+                    return resolved
+                nested = str(doc.get("reference_url") or "")
+                if nested and "/fixture/" not in nested and "dailymed.nlm.nih.gov" in nested:
+                    if "drugInfo.cfm?setid=" in nested:
+                        return nested
+        except Exception:
+            pass
+        return dailymed_search_url(ingredient)
+
+    return url or "https://dailymed.nlm.nih.gov/dailymed/"
+
+
+def _label_text_for_rag(doc: dict) -> str:
+    parts: list[str] = []
+    title = doc.get("title") or doc.get("ingredient")
+    if title:
+        parts.append(str(title))
+    if doc.get("dosing_excerpt"):
+        parts.append(str(doc["dosing_excerpt"]))
+    sections = doc.get("label_sections") or {}
+    if isinstance(sections, str):
+        try:
+            import json
+            sections = json.loads(sections)
+        except Exception:
+            sections = {}
+    if isinstance(sections, dict):
+        for key, value in sections.items():
+            if key.startswith("_"):
+                continue
+            if isinstance(value, list):
+                text = " ".join(str(item) for item in value if item)
+            else:
+                text = str(value or "")
+            if text.strip():
+                parts.append(f"{key.replace('_', ' ').title()}: {text}")
+    return re.sub(r"\s+", " ", "\n\n".join(parts)).strip()
+
+
+def dailymed_rag_sources() -> list[dict]:
+    """
+    Build guideline-crawler sources from local DailyMed dose documents.
+
+    Each source uses the drug-specific drugInfo.cfm?setid=… URL so RAG evidence
+    links open the correct label page.
+    """
+    try:
+        from backend.dose_rule_db import load_dose_documents
+        docs = load_dose_documents()
+    except Exception:
+        return []
+
+    sources: list[dict] = []
+    for ingredient, doc in sorted(docs.items()):
+        if not isinstance(doc, dict):
+            continue
+        setid = doc.get("setid")
+        url = dailymed_drug_info_url(setid)
+        if not url:
+            continue
+        text = _label_text_for_rag({**doc, "ingredient": ingredient})
+        if len(text) < 80:
+            continue
+        title = doc.get("title") or ingredient
+        sources.append({
+            "url": url,
+            "title": f"FDA DailyMed: {title}",
+            "category": "FDA Label",
+            "guideline_id": f"dailymed_{(setid or ingredient).replace('-', '_')[:48]}",
+            "raw_text": text,
+        })
+    return sources

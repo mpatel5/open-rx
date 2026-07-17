@@ -1,3 +1,4 @@
+import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import { buildAskCards } from "../lib/patientAskCards";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -61,17 +62,36 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
 
       {actions.length > 0 && (
         <div className="inline-finding-list">
-          {actions.map((action) => (
-            <article
-              key={action.id}
-              className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}`}
-            >
-              <p className="inline-finding-title">
-                {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
-              </p>
-              <p className="inline-finding-plain">{patientLine(action)}</p>
-            </article>
-          ))}
+          {actions.map((action) => {
+            const evidenceLinks = evidenceLinksForAction(action);
+            return (
+              <article
+                key={action.id}
+                className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}`}
+              >
+                <p className="inline-finding-title">
+                  {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
+                </p>
+                <p className="inline-finding-plain">{patientLine(action)}</p>
+                {evidenceLinks.length > 0 && (
+                  <div className="finding-evidence" aria-label="Evidence sources">
+                    <span className="finding-evidence-label">Source</span>
+                    {evidenceLinks.map((link) => (
+                      <a
+                        key={link.url}
+                        className="finding-evidence-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
 

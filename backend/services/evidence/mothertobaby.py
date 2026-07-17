@@ -4,7 +4,11 @@ OpenRx Module: MotherToBaby Fact Sheets
 RETRIEVED
 ---------
 • MotherToBaby pregnancy and breastfeeding exposure fact sheets via WordPress REST API
-• https://mothertobaby.org/pregnancy-breastfeeding-exposures/
+• https://mothertobaby.org/fact-sheets/
+
+CURATED
+-------
+• data/reference/mothertobaby/fact_sheets.json — drug-specific sheet URLs for RAG + lookup
 
 DYNAMIC
 -------
@@ -14,19 +18,25 @@ DYNAMIC
 from __future__ import annotations
 
 import html
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 
 import requests
 
 from backend.db_cache import get_cached, set_cached
+from backend.paths import REFERENCE_DATA_DIR
 
 REST_BASE = "https://mothertobaby.org/wp-json/wp/v2/fact-sheets"
+FACT_SHEETS_INDEX_URL = "https://mothertobaby.org/fact-sheets/"
 EXPOSURES_URL = "https://mothertobaby.org/pregnancy-breastfeeding-exposures/"
 ATTRIBUTION = (
     "MotherToBaby, Organization of Teratology Information Specialists (OTIS)"
 )
 CACHE_SOURCE = "MotherToBaby"
 REQUEST_TIMEOUT = 20
+CATALOG_PATH = REFERENCE_DATA_DIR / "mothertobaby" / "fact_sheets.json"
 
 
 def _strip_tags(text: str) -> str:
@@ -41,6 +51,83 @@ def _slugify_ingredient(ingredient: str) -> str:
     slug = ingredient.strip().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", slug)
     return slug.strip("-")
+
+
+def _normalize_alias(value: str) -> str:
+    text = (value or "").strip().lower()
+    text = text.replace("®", "").replace("©", "").replace("™", "")
+    text = re.sub(r"\s+", " ", text)
+    return text
+
+
+@lru_cache(maxsize=1)
+def load_mothertobaby_catalog() -> dict:
+    """Load curated MotherToBaby fact-sheet catalog (drug → specific URL)."""
+    path = Path(CATALOG_PATH)
+    if not path.exists():
+        return {"sheets": [], "by_alias": {}}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"sheets": [], "by_alias": {}}
+
+    by_alias: dict[str, dict] = {}
+    for sheet in payload.get("sheets") or []:
+        if not isinstance(sheet, dict) or not sheet.get("url"):
+            continue
+        keys = [
+            sheet.get("display_name"),
+            sheet.get("sheet_title"),
+            sheet.get("slug"),
+            *(sheet.get("aliases") or []),
+        ]
+        for key in keys:
+            normalized = _normalize_alias(str(key or ""))
+            if normalized and normalized not in by_alias:
+                by_alias[normalized] = sheet
+    return {
+        "source": payload.get("source") or ATTRIBUTION,
+        "index_url": payload.get("index_url") or FACT_SHEETS_INDEX_URL,
+        "sheets": payload.get("sheets") or [],
+        "by_alias": by_alias,
+    }
+
+
+def lookup_mothertobaby_sheet(ingredient: str) -> dict | None:
+    """Return curated sheet metadata for an ingredient/brand/class name."""
+    key = _normalize_alias(ingredient)
+    if not key:
+        return None
+    catalog = load_mothertobaby_catalog()
+    by_alias = catalog.get("by_alias") or {}
+    if key in by_alias:
+        return by_alias[key]
+
+    # Prefix / containment fallback for multi-word aliases.
+    for alias, sheet in by_alias.items():
+        if len(alias) < 4:
+            continue
+        if key.startswith(alias) or alias.startswith(key) or f" {alias} " in f" {key} ":
+            return sheet
+    return None
+
+
+def mothertobaby_rag_sources() -> list[dict]:
+    """Guideline-crawler source entries for MotherToBaby fact sheets."""
+    catalog = load_mothertobaby_catalog()
+    sources: list[dict] = []
+    for sheet in catalog.get("sheets") or []:
+        url = sheet.get("url")
+        if not url:
+            continue
+        title = sheet.get("sheet_title") or sheet.get("display_name") or "MotherToBaby"
+        sources.append({
+            "url": url,
+            "title": f"MotherToBaby: {title}",
+            "category": "Reproductive",
+            "guideline_id": sheet.get("guideline_id") or f"mothertobaby_{sheet.get('slug') or 'sheet'}",
+        })
+    return sources
 
 
 def _extract_h2_section(raw_html: str, heading_fragment: str) -> str:
@@ -139,11 +226,12 @@ def _parse_fact_sheet(sheet: dict) -> dict:
 
     pregnancy_parts = [part for part in (intro, birth_defects) if part]
     pregnancy_summary = " ".join(pregnancy_parts)
+    reference_url = sheet.get("link") or FACT_SHEETS_INDEX_URL
 
     return {
         "generic_name": title,
         "slug": sheet.get("slug"),
-        "reference_url": sheet.get("link"),
+        "reference_url": reference_url,
         "last_modified": sheet.get("modified_gmt") or sheet.get("modified"),
         "intro_excerpt": intro[:500] + ("…" if len(intro) > 500 else ""),
         "pregnancy_summary": pregnancy_summary,
@@ -153,7 +241,8 @@ def _parse_fact_sheet(sheet: dict) -> dict:
         "pregnancy_severity": _classify_pregnancy_severity(pregnancy_summary),
         "breastfeeding_severity": _classify_breastfeeding_severity(breastfeeding),
         "source": ATTRIBUTION,
-        "database_url": EXPOSURES_URL,
+        # Prefer the drug-specific sheet as the patient-facing database link.
+        "database_url": reference_url,
     }
 
 
@@ -190,8 +279,14 @@ def fetch_mothertobaby_record(ingredient: str) -> dict | None:
         return cached if cached.get("found") else None
 
     try:
-        slug = _slugify_ingredient(key)
-        sheet = _fetch_sheet_by_slug(f"{slug}-pregnancy") or _fetch_sheet_by_slug(slug)
+        catalog_hit = lookup_mothertobaby_sheet(key)
+        sheet = None
+        if catalog_hit and catalog_hit.get("slug"):
+            sheet = _fetch_sheet_by_slug(catalog_hit["slug"])
+
+        if sheet is None:
+            slug = _slugify_ingredient(key)
+            sheet = _fetch_sheet_by_slug(f"{slug}-pregnancy") or _fetch_sheet_by_slug(slug)
         if sheet is None:
             sheet = _search_sheets(key)
         if sheet is None:
@@ -199,6 +294,12 @@ def fetch_mothertobaby_record(ingredient: str) -> dict | None:
             return None
 
         record = _parse_fact_sheet(sheet)
+        # Prefer curated catalog URL when available (canonical English sheet).
+        if catalog_hit and catalog_hit.get("url"):
+            record["reference_url"] = catalog_hit["url"]
+            record["database_url"] = catalog_hit["url"]
+            record["catalog_display_name"] = catalog_hit.get("display_name")
+            record["guideline_id"] = catalog_hit.get("guideline_id")
         record["found"] = True
         set_cached(cache_key, CACHE_SOURCE, record)
         return record

@@ -740,6 +740,20 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             **entry,
             "finding_type": entry.get("finding_type") or category or "safety",
         })
+        evidence = list(entry.get("evidence") or [])
+        meta = entry.get("evidence_metadata") if isinstance(entry.get("evidence_metadata"), dict) else {}
+        meta_url = meta.get("reference_url") or entry.get("reference_url")
+        if meta_url and not any(
+            (item.get("reference_url") or item.get("url") or item.get("source_url")) == meta_url
+            for item in evidence
+            if isinstance(item, dict)
+        ):
+            evidence.append({
+                "source": meta.get("source") or entry.get("source") or "Source",
+                "reference_url": meta_url,
+                "url": meta_url,
+                "type": meta.get("source_type") or meta.get("type"),
+            })
         action = {
             "id": entry.get("finding_id") or finding_id,
             "priority": _priority_from_severity(severity or "high"),
@@ -753,7 +767,9 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "risk_if_ignored": entry.get("potential_consequence"),
             "monitoring": entry.get("monitoring") or [],
             "alternatives": [],
-            "evidence": entry.get("evidence") or [],
+            "evidence": evidence,
+            "evidence_metadata": meta or None,
+            "reference_url": meta_url,
             "confidence": None,
             "confidence_label": None,
             "status": "open",
@@ -799,6 +815,9 @@ def extract_actions(
                 "monitoring": item.get("monitoring") or [],
                 "alternatives": item.get("alternatives") or [],
                 "evidence": item.get("evidence") or [],
+                "evidence_metadata": item.get("evidence_metadata"),
+                "reference_url": item.get("reference_url")
+                or ((item.get("evidence_metadata") or {}).get("reference_url")),
                 "confidence": confidence.get("percent"),
                 "confidence_label": confidence.get("label"),
                 "status": item.get("status"),
