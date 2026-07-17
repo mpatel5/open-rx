@@ -1,24 +1,74 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  analyzeDemo,
   analyzeFile,
   analyzeManual,
   extractCase,
-  fetchDemoCases,
   streamAssistant,
 } from "../api";
 import ConfirmChips from "../components/ConfirmChips";
 import PatientFindingCards from "../components/PatientFindingCards";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 
+const HELP_INTENTS = [
+  {
+    id: "review_all",
+    label: "Review all of my medications",
+    followUp:
+      "List the medicines you take — doses if you have them — or upload a photo or PDF of "
+      + "your bottles or medication list. I’ll show what I understood, then ask for anything "
+      + "still missing before a review runs.",
+  },
+  {
+    id: "questions",
+    label: "I have questions about a medication",
+    followUp:
+      "Which medication, and what would you like to know? Include any other medicines you take "
+      + "so I can check the full picture — or upload a photo or PDF of your labels.",
+  },
+  {
+    id: "side_effect",
+    label: "I'm experiencing a side effect",
+    followUp:
+      "Which medicine and what are you noticing? Include your other medicines too — or upload a "
+      + "photo or PDF of your bottles. I’ll show what I understood, then ask for anything still missing.",
+  },
+  {
+    id: "new_med",
+    label: "I recently started a new medication",
+    followUp:
+      "Which medication did you start, and when? Include the rest of your medicine list — or "
+      + "upload a photo or PDF — so we can check interactions and dosing together.",
+  },
+  {
+    id: "lower_cost",
+    label: "I'm looking for a lower-cost medication or alternative",
+    followUp:
+      "Which medicine are you hoping to lower the cost of or replace? Include your full list — "
+      + "or upload a photo or PDF — so we can look for practical options to discuss with your clinician.",
+  },
+];
+
+const AGE_PROMPTS = [
+  {
+    id: "age",
+    label: "Age",
+    followUp: "How old are you?",
+    placeholder: "e.g. 68",
+  },
+  {
+    id: "dob",
+    label: "Date of birth",
+    followUp: "What’s your date of birth?",
+    placeholder: "e.g. March 12, 1957",
+  },
+];
+
 function PatientHome({ onBack, onAnalyzed }) {
   const [messages, setMessages] = useState([
     {
       id: "welcome",
       role: "system",
-      text:
-        "Tell me your name and date of birth (or age), then list the medicines you take — "
-        + "from bottle labels is perfect. I’ll show what I understood before anything runs.",
+      text: "How can I help you today?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -28,15 +78,11 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [pendingExtract, setPendingExtract] = useState(null);
   const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
-  const [demoReady, setDemoReady] = useState(false);
+  const [helpIntent, setHelpIntent] = useState(null);
+  const [gatherStep, setGatherStep] = useState(null); // intent | age_choice | age | dob | null
+  const [caseDraft, setCaseDraft] = useState("");
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
-
-  useEffect(() => {
-    fetchDemoCases()
-      .then(() => setDemoReady(true))
-      .catch(() => setDemoReady(false));
-  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -141,6 +187,30 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
     setInput("");
 
+    if (gatherStep === "intent") {
+      setCaseDraft(trimmed);
+      setGatherStep("age_choice");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-age-ask`,
+          role: "system",
+          text: "Next, share your age or date of birth.",
+        },
+      ]);
+      return;
+    }
+
+    if (gatherStep === "age_choice" || gatherStep === "age" || gatherStep === "dob") {
+      const combined = [caseDraft, trimmed].filter(Boolean).join("\n");
+      setCaseDraft("");
+      setGatherStep(null);
+      await extractFromText(combined);
+      return;
+    }
+
+    if (!helpIntent) setHelpIntent("free_text");
+
     if (!latestAnalysis || looksLikeCaseUpdate(trimmed)) {
       await extractFromText(trimmed);
       return;
@@ -148,41 +218,23 @@ function PatientHome({ onBack, onAnalyzed }) {
     await askAboutReview(trimmed);
   }
 
-  async function runDemo() {
-    setExtracting(true);
-    setError(null);
-    try {
-      const analysis = await analyzeDemo("polypharmacy");
-      setMessages((prev) => [
-        ...prev,
-        { id: `${Date.now()}-user`, role: "user", text: "Show me the demo patient example." },
-      ]);
-      pushAnalysis(
-        analysis,
-        "Demo example — for learning only. Talk with your own clinician about your medicines."
-      );
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setExtracting(false);
-    }
-  }
-
-  async function handlePhoto(event) {
+  async function handleUpload(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (!file || extracting || running || asking) return;
     setError(null);
     setExtracting(true);
     setMessages((prev) => [
       ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: `Shared a photo/file: ${file.name}` },
+      { id: `${Date.now()}-user`, role: "user", text: `Uploaded: ${file.name}` },
     ]);
     try {
       const analysis = await analyzeFile(file);
+      setGatherStep(null);
+      setCaseDraft("");
       pushAnalysis(
         analysis,
-        "We checked what we could read from your file. Review the notes with your doctor or pharmacist — don’t change doses on your own."
+        "We checked what we could read from your file. Ask a question about these notes, or update your list to re-check. Talk with your doctor before changing anything."
       );
     } catch (err) {
       setError(err.message);
@@ -192,53 +244,97 @@ function PatientHome({ onBack, onAnalyzed }) {
   }
 
   const busy = extracting || running || asking;
+  const showHelpIntents = !helpIntent && !latestAnalysis && !pendingExtract;
+  const showMedUpload = gatherStep === "intent" && !pendingExtract && !latestAnalysis;
+  const showAgePrompts = gatherStep === "age_choice" && !pendingExtract && !latestAnalysis;
+  const agePrompt = AGE_PROMPTS.find((p) => p.id === gatherStep);
+
+  function chooseHelpIntent(intent) {
+    if (busy || helpIntent) return;
+    setHelpIntent(intent.id);
+    setGatherStep("intent");
+    setCaseDraft("");
+    setError(null);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: intent.label },
+      { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
+    ]);
+  }
+
+  function chooseAgePrompt(prompt) {
+    if (busy || gatherStep !== "age_choice") return;
+    setGatherStep(prompt.id);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: prompt.label },
+      { id: `${Date.now()}-age-followup`, role: "system", text: prompt.followUp },
+    ]);
+  }
 
   return (
     <div className="patient-shell">
       <button className="link-button" onClick={onBack}>← Back</button>
-      {messages.length <= 1 && (
-        <>
-          <h2>Let&apos;s build your medication profile together.</h2>
-          <p className="muted">
-            After you&apos;ve confirmed the information you&apos;ve shared, OpenRx will review your
-            medications for safety, interactions, dosing, and opportunities to optimize therapy to
-            help you prepare for conversations with your healthcare team.
-          </p>
-          <div className="quick-pills">
-            <button
-              type="button"
-              className="quick-pill"
-              disabled={!demoReady || busy}
-              onClick={runDemo}
-            >
-              Try a demo
-            </button>
-            <button
-              type="button"
-              className="quick-pill"
-              disabled={busy}
-              onClick={() => fileRef.current?.click()}
-            >
-              Upload a photo
-            </button>
-          </div>
-        </>
-      )}
       <input
         ref={fileRef}
         type="file"
         accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
         hidden
-        onChange={handlePhoto}
+        onChange={handleUpload}
       />
 
       <div className="conversation-thread">
         {messages.map((message) => (
           <div key={message.id} className={`thread-message thread-message--${message.role}`}>
-            {message.text && <p>{message.text}{message.streaming ? "▍" : ""}</p>}
+            {message.text && <p>{message.text}{message.streaming ? "…" : ""}</p>}
             {message.analysis && <PatientFindingCards analysis={message.analysis} />}
           </div>
         ))}
+
+        {showHelpIntents && (
+          <div className="intent-prompts" role="group" aria-label="How can I help">
+            {HELP_INTENTS.map((intent) => (
+              <button
+                key={intent.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseHelpIntent(intent)}
+              >
+                {intent.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showMedUpload && (
+          <div className="intent-prompts" role="group" aria-label="Share your medicines">
+            <button
+              type="button"
+              className="intent-prompt"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
+            >
+              Upload a photo or PDF
+            </button>
+          </div>
+        )}
+
+        {showAgePrompts && (
+          <div className="intent-prompts" role="group" aria-label="Age or date of birth">
+            {AGE_PROMPTS.map((prompt) => (
+              <button
+                key={prompt.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseAgePrompt(prompt)}
+              >
+                {prompt.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {pendingExtract && (
           <ConfirmChips
@@ -274,7 +370,15 @@ function PatientHome({ onBack, onAnalyzed }) {
           placeholder={
             latestAnalysis
               ? "Ask a follow-up, or update your medicines…"
-              : "Name, age, and medicines you take…"
+              : gatherStep === "intent"
+                ? "Share medicines and details…"
+                : agePrompt
+                  ? agePrompt.placeholder
+                  : gatherStep === "age_choice"
+                    ? "Or type your age or date of birth…"
+                    : helpIntent
+                      ? "Type your reply…"
+                      : "Or describe what you need…"
           }
           disabled={busy}
         />
