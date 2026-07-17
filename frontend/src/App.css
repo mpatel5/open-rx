@@ -1204,6 +1204,68 @@ pre {
   cursor: default;
 }
 
+.mq-question-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 32rem;
+  margin-top: 4px;
+}
+
+.mq-question-back {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.mq-question-back:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.mq-question-back:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mq-question-back--secondary {
+  margin-top: 2px;
+}
+
+.intent-prompts--topics {
+  max-width: 32rem;
+}
+
+.intent-prompt--topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.intent-prompt-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.intent-prompt-desc {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.intent-prompt--own {
+  margin-top: 4px;
+  border-style: dashed;
+}
+
 .med-match-actions {
   display: flex;
   flex-wrap: wrap;

@@ -33,12 +33,10 @@ import {
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import {
-  ANOTHER_QUESTION_OFFER,
-  BROADER_REVIEW_OFFER,
-  HOW_TO_TAKE_PROMPT,
-  MEDICATION_QUESTION_ASK,
+  choicesForMedicationQuestionMenu,
+  medicationQuestionAsk,
   MEDICATION_QUESTION_FOLLOW_UP,
-  SUGGESTED_QUESTION_TOPICS,
+  questionTextForSuggestion,
   applyGateAnswer,
   extractOtherMedicationFromQuestion,
   requiredGatesForMedicationQuestion,
@@ -692,14 +690,14 @@ function PatientHome({ onBack, onAnalyzed }) {
   const busy = extracting || running || asking;
   const showHelpIntents = !helpIntent && !latestAnalysis && !gatherStep;
   const showMedUpload = (gatherStep === "intent" || gatherStep === "mq_medication") && !latestAnalysis;
-  const showMqQuestions = gatherStep === "mq_question" && !latestAnalysis && Boolean(mqMedication);
-  const mqQuestionChoices =
-    mqQuestionMenu === "how_to_take"
-      ? (SUGGESTED_QUESTION_TOPICS.find((topic) => topic.id === "how_to_take")?.children || [])
-      : SUGGESTED_QUESTION_TOPICS;
+  const showMqTopics =
+    Boolean(mqMedication)
+    && !latestAnalysis
+    && !asking
+    && gatherStep === "mq_question";
+  const mqQuestionChoices = choicesForMedicationQuestionMenu(mqQuestionMenu);
+  const mqOnTopicScreen = mqQuestionMenu !== "topics";
   const showMqGate = gatherStep === "mq_gate" && !latestAnalysis && Boolean(mqGate);
-  const showMqOffer = gatherStep === "mq_offer_review" && !latestAnalysis;
-  const showMqAnother = gatherStep === "mq_another" && !latestAnalysis;
   const showDoneMeds =
     gatherStep === "intent"
     && Boolean(caseDraft.trim())
@@ -757,7 +755,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         {
           id: `${Date.now()}-mq-ask`,
           role: "system",
-          text: MEDICATION_QUESTION_ASK,
+          text: medicationQuestionAsk(canonical),
         },
       ]);
       return;
@@ -811,10 +809,29 @@ function PatientHome({ onBack, onAnalyzed }) {
     void answerMedicationQuestion(medication, questionText, nextFacts);
   }
 
-  function chooseMedicationQuestion(suggestion) {
-    if (busy || gatherStep !== "mq_question" || !mqMedication) return;
+  function returnToMedicationQuestionTopics() {
+    if (busy || !mqMedication) return;
+    if (gatherStep !== "mq_question" && gatherStep !== "mq_gate") return;
+    if (gatherStep === "mq_question" && mqQuestionMenu === "topics") return;
 
-    // Drill into a topic group (e.g. How do I take it?).
+    setMqQuestionMenu("topics");
+    setGatherStep("mq_question");
+    setMqGate(null);
+    setMqQuestion("");
+    setMqQuestionId(null);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-mq-topics`,
+        role: "system",
+        text: medicationQuestionAsk(mqMedication),
+      },
+    ]);
+  }
+
+  function chooseMedicationQuestion(suggestion) {
+    if (busy || !mqMedication || gatherStep !== "mq_question") return;
+
     if (suggestion.children?.length) {
       setMqQuestionMenu(suggestion.id);
       setMessages((prev) => [
@@ -823,36 +840,53 @@ function PatientHome({ onBack, onAnalyzed }) {
         {
           id: `${Date.now()}-mq-sub`,
           role: "system",
-          text: suggestion.prompt || HOW_TO_TAKE_PROMPT,
+          text: suggestion.prompt,
         },
       ]);
       return;
     }
 
     if (suggestion.freeText || suggestion.id === "other") {
-      setMqQuestionId(suggestion.id === "other" ? "other" : suggestion.id);
+      setMqQuestionId("other");
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: suggestion.label },
         {
           id: `${Date.now()}-mq-other`,
           role: "system",
-          text:
-            suggestion.id === "how_to_take_other"
-              ? "Type your question about how to take this medication."
-              : "Type your question about this medication.",
+          text: "Type your question about this medication.",
         },
       ]);
       return;
     }
 
+    const questionText = questionTextForSuggestion(suggestion, mqMedication);
     setMqQuestionId(suggestion.id);
-    setMqQuestion(suggestion.label);
+    setMqQuestion(questionText);
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: suggestion.label },
     ]);
-    advanceMedicationQuestion(suggestion.label, suggestion.id, mqFacts);
+    advanceMedicationQuestion(questionText, suggestion.id, mqFacts);
+  }
+
+  function askAboutDifferentMedication() {
+    if (busy || !mqMedication) return;
+    setMqMedication(null);
+    setMqQuestion("");
+    setMqQuestionId(null);
+    setMqQuestionMenu("topics");
+    setMqFacts({});
+    setMqGate(null);
+    setGatherStep("mq_medication");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-mq-new-med`,
+        role: "system",
+        text: MEDICATION_QUESTION_FOLLOW_UP,
+      },
+    ]);
   }
 
   function chooseMqGateOption(option) {
@@ -916,13 +950,17 @@ function PatientHome({ onBack, onAnalyzed }) {
             : m
         )
       );
-      setGatherStep("mq_offer_review");
+      setGatherStep("mq_question");
+      setMqQuestionMenu("topics");
+      setMqQuestion("");
+      setMqQuestionId(null);
+      setMqGate(null);
       setMessages((prev) => [
         ...prev,
         {
-          id: `${Date.now()}-mq-offer`,
+          id: `${Date.now()}-mq-topics`,
           role: "system",
-          text: BROADER_REVIEW_OFFER,
+          text: medicationQuestionAsk(medication),
         },
       ]);
     } catch (err) {
@@ -931,100 +969,11 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId ? { ...m, text: err.message, streaming: false } : m
         )
       );
-      setGatherStep("mq_offer_review");
+      setGatherStep("mq_question");
+      setMqQuestionMenu("topics");
     } finally {
       setAsking(false);
     }
-  }
-
-  function chooseBroaderReview(yes) {
-    if (busy || gatherStep !== "mq_offer_review") return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-user`,
-        role: "user",
-        text: yes ? "Yes, review more broadly" : "No thanks",
-      },
-    ]);
-    if (!yes) {
-      setGatherStep("mq_another");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-mq-another`,
-          role: "system",
-          text: ANOTHER_QUESTION_OFFER,
-        },
-      ]);
-      return;
-    }
-    // Hand off into the existing comprehensive review path for this one medicine.
-    const med = mqMedication;
-    setHelpIntent("review_all");
-    setCaseDraft(med || "");
-    setProfileDraft({
-      medications: med ? [med] : [],
-      pregnant: mqFacts.pregnant === true ? true : mqFacts.pregnant === false ? false : undefined,
-      breastfeeding: mqFacts.breastfeeding === true ? true : undefined,
-    });
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-age-ask`,
-        role: "system",
-        text: AGE_FOLLOW_UP,
-      },
-    ]);
-    setGatherStep("age");
-  }
-
-  function chooseAnotherMedicationQuestion(yes) {
-    if (busy || gatherStep !== "mq_another") return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-user`,
-        role: "user",
-        text: yes ? "Yes" : "No",
-      },
-    ]);
-    if (!yes) {
-      setGatherStep(null);
-      setHelpIntent(null);
-      setMqMedication(null);
-      setMqQuestion("");
-      setMqQuestionId(null);
-      setMqQuestionMenu("topics");
-      setMqFacts({});
-      setMqGate(null);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-mq-done`,
-          role: "system",
-          text: "Okay. You can start again anytime from the menu.",
-        },
-      ]);
-      return;
-    }
-    // Loop back to the start of the medication-question flow; keep the thread going.
-    setMqMedication(null);
-    setMqQuestion("");
-    setMqQuestionId(null);
-    setMqQuestionMenu("topics");
-    setMqFacts({});
-    setMqGate(null);
-    setHelpIntent("questions");
-    setGatherStep("mq_medication");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-mq-restart`,
-        role: "system",
-        text: MEDICATION_QUESTION_FOLLOW_UP,
-      },
-    ]);
   }
 
   function addAllergyFromSuggestion(name) {
@@ -1721,77 +1670,76 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {showMqQuestions && (
-          <div className="intent-prompts" role="group" aria-label="Medication question">
-            {mqQuestionChoices.map((suggestion) => (
+        {showMqTopics && (
+          <div className="mq-question-nav">
+            {mqOnTopicScreen && (
               <button
-                key={suggestion.id}
                 type="button"
-                className="intent-prompt"
+                className="mq-question-back"
                 disabled={busy}
-                onClick={() => chooseMedicationQuestion(suggestion)}
+                onClick={returnToMedicationQuestionTopics}
               >
-                {suggestion.label}
+                ← All topics
               </button>
-            ))}
-          </div>
-        )}
-
-        {showMqGate && mqGate?.options?.length > 0 && (
-          <div className="intent-prompts" role="group" aria-label="Follow-up detail">
-            {mqGate.options.map((option) => (
+            )}
+            <div
+              className={`intent-prompts${mqOnTopicScreen ? "" : " intent-prompts--topics"}`}
+              role="group"
+              aria-label="Medication question topics"
+            >
+              {mqQuestionChoices.map((suggestion) => (
+                <button
+                  key={suggestion.id}
+                  type="button"
+                  className={`intent-prompt${suggestion.description ? " intent-prompt--topic" : ""}${suggestion.id === "other" ? " intent-prompt--own" : ""}`}
+                  disabled={busy}
+                  onClick={() => chooseMedicationQuestion(suggestion)}
+                >
+                  <span className="intent-prompt-title">{suggestion.label}</span>
+                  {suggestion.description && (
+                    <span className="intent-prompt-desc">{suggestion.description}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {mqQuestionMenu === "topics" && (
               <button
-                key={option.id}
                 type="button"
-                className="intent-prompt"
+                className="mq-question-back mq-question-back--secondary"
                 disabled={busy}
-                onClick={() => chooseMqGateOption(option)}
+                onClick={askAboutDifferentMedication}
               >
-                {option.label}
+                Ask about a different medication
               </button>
-            ))}
+            )}
           </div>
         )}
 
-        {showMqOffer && (
-          <div className="intent-prompts" role="group" aria-label="Broader review offer">
+        {showMqGate && (
+          <div className="mq-question-nav">
             <button
               type="button"
-              className="intent-prompt"
+              className="mq-question-back"
               disabled={busy}
-              onClick={() => chooseBroaderReview(true)}
+              onClick={returnToMedicationQuestionTopics}
             >
-              Yes, review more broadly
+              ← All topics
             </button>
-            <button
-              type="button"
-              className="intent-prompt"
-              disabled={busy}
-              onClick={() => chooseBroaderReview(false)}
-            >
-              No thanks
-            </button>
-          </div>
-        )}
-
-        {showMqAnother && (
-          <div className="intent-prompts" role="group" aria-label="Ask another medication question">
-            <button
-              type="button"
-              className="intent-prompt"
-              disabled={busy}
-              onClick={() => chooseAnotherMedicationQuestion(true)}
-            >
-              Yes
-            </button>
-            <button
-              type="button"
-              className="intent-prompt"
-              disabled={busy}
-              onClick={() => chooseAnotherMedicationQuestion(false)}
-            >
-              No
-            </button>
+            {mqGate?.options?.length > 0 && (
+              <div className="intent-prompts" role="group" aria-label="Follow-up detail">
+                {mqGate.options.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className="intent-prompt"
+                    disabled={busy}
+                    onClick={() => chooseMqGateOption(option)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -2253,7 +2201,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                     ? "Or type your own question…"
                   : gatherStep === "mq_gate" && mqGate?.freeText
                     ? (mqGate.placeholder || "Type your answer…")
-                  : gatherStep === "mq_gate" || gatherStep === "mq_offer_review" || gatherStep === "mq_another" || gatherStep === "mq_answering"
+                  : gatherStep === "mq_gate" || gatherStep === "mq_answering"
                     ? "Choose an option above…"
                   : choiceStep || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
@@ -2270,8 +2218,6 @@ function PatientHome({ onBack, onAnalyzed }) {
               || gatherStep === "lab_enter"
               || gatherStep === "reviewing"
               || gatherStep === "mq_answering"
-              || gatherStep === "mq_offer_review"
-              || gatherStep === "mq_another"
               || (gatherStep === "mq_gate" && !mqGate?.freeText)
               || choiceStep
             }
@@ -2284,8 +2230,6 @@ function PatientHome({ onBack, onAnalyzed }) {
               || gatherStep === "lab_enter"
               || gatherStep === "reviewing"
               || gatherStep === "mq_answering"
-              || gatherStep === "mq_offer_review"
-              || gatherStep === "mq_another"
               || (gatherStep === "mq_gate" && !mqGate?.freeText)
               || choiceStep
               || (gatherStep === "intent" || gatherStep === "mq_medication" || gatherStep === "allergy_other"
