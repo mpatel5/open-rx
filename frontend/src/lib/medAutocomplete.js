@@ -1,6 +1,6 @@
 /**
  * Local medication autocomplete for patient intake.
- * Instant fuzzy suggestions while typing; RxNorm still confirms after submit.
+ * Typing filters by prefix; the patient must pick a listed name.
  */
 
 const COMMON_MEDICATIONS = [
@@ -115,34 +115,6 @@ const COMMON_MEDICATIONS = [
   "zolpidem",
 ];
 
-function similarity(a, b) {
-  const left = a.toLowerCase();
-  const right = b.toLowerCase();
-  if (!left || !right) return 0;
-  if (right.startsWith(left)) return 0.92 + Math.min(left.length, 8) * 0.01;
-  if (right.includes(left)) return 0.75;
-
-  // Dice coefficient on bigrams — good enough for short drug names.
-  if (left.length < 2 || right.length < 2) {
-    return left === right ? 1 : 0;
-  }
-  const bigrams = new Map();
-  for (let i = 0; i < left.length - 1; i += 1) {
-    const gram = left.slice(i, i + 2);
-    bigrams.set(gram, (bigrams.get(gram) || 0) + 1);
-  }
-  let overlap = 0;
-  for (let i = 0; i < right.length - 1; i += 1) {
-    const gram = right.slice(i, i + 2);
-    const count = bigrams.get(gram) || 0;
-    if (count > 0) {
-      bigrams.set(gram, count - 1);
-      overlap += 1;
-    }
-  }
-  return (2 * overlap) / (left.length - 1 + (right.length - 1));
-}
-
 /** Current medication token being typed (text after the last newline). */
 export function currentMedToken(text) {
   const value = text || "";
@@ -161,31 +133,50 @@ export function applyMedSuggestion(text, suggestion) {
 }
 
 /**
- * Ranked autocomplete suggestions for the token currently being typed.
+ * Prefix-only medication matches (local common names + any extra DailyMed names).
+ * Used so patients can only type toward real list entries, then pick one.
  */
-export function suggestMedications(text, { limit = 6 } = {}) {
-  const token = currentMedToken(text);
-  if (token.length < 1) return [];
-
-  const ranked = COMMON_MEDICATIONS
-    .map((name) => {
-      if (token.length === 1) {
-        return name.startsWith(token.toLowerCase())
-          ? { name, score: 1 }
-          : { name, score: 0 };
-      }
-      return { name, score: similarity(token, name) };
-    })
-    .filter((item) => item.score >= (token.length === 1 ? 1 : 0.45))
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+export function filterMedicationsByPrefix(token, { limit = 600, extraNames = [] } = {}) {
+  const t = String(token || "").trim().toLowerCase();
+  if (!t) return [];
 
   const seen = new Set();
   const out = [];
-  for (const item of ranked) {
-    if (seen.has(item.name)) continue;
-    seen.add(item.name);
-    out.push(item.name);
-    if (out.length >= limit) break;
+  for (const name of [...extraNames, ...COMMON_MEDICATIONS]) {
+    const trimmed = String(name || "").trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key) || !key.startsWith(t)) continue;
+    seen.add(key);
+    out.push(trimmed);
   }
-  return out;
+  out.sort((a, b) => a.localeCompare(b));
+  return out.slice(0, Math.max(1, limit));
+}
+
+/** True when token is empty or a prefix of at least one known medication name. */
+export function isMedicationPrefix(token, extraNames = []) {
+  if (!String(token || "").trim()) return true;
+  return filterMedicationsByPrefix(token, { limit: 1, extraNames }).length > 0;
+}
+
+/**
+ * Ranked autocomplete suggestions for the token currently being typed.
+ * Prefer strict prefix matches so the list stays aligned with pick-only entry.
+ */
+export function suggestMedications(text, { limit = 6, extraNames = [] } = {}) {
+  const token = currentMedToken(text);
+  if (token.length < 1) return [];
+  return filterMedicationsByPrefix(token, { limit, extraNames });
+}
+
+/** Add suggestion names to a lowercase → canonical map. */
+export function rememberMedicationNames(catalog, names) {
+  const map = catalog instanceof Map ? catalog : new Map();
+  for (const name of names || []) {
+    const trimmed = String(name || "").trim();
+    if (!trimmed) continue;
+    map.set(trimmed.toLowerCase(), trimmed);
+  }
+  return map;
 }

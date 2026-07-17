@@ -3,7 +3,6 @@ import {
   analyzeFile,
   analyzeManual,
   autocompleteMedications,
-  disambiguateMedication,
   extractCase,
   streamAssistant,
 } from "../api";
@@ -11,33 +10,20 @@ import ConfirmChips from "../components/ConfirmChips";
 import PatientFindingCards from "../components/PatientFindingCards";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import {
-  applyMedSuggestion,
   currentMedToken,
-  suggestMedications,
+  filterMedicationsByPrefix,
+  isMedicationPrefix,
+  rememberMedicationNames,
 } from "../lib/medAutocomplete";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
-
-function medLabel(med) {
-  if (!med) return "";
-  if (typeof med === "string") return med.trim();
-  return String(med.raw_name || med.name || med.generic_name || "").trim();
-}
-
-function replaceMedAt(medications, index, nextLabel) {
-  return (medications || []).map((med, i) => {
-    if (i !== index) return med;
-    if (typeof med === "string") return nextLabel;
-    return { ...med, raw_name: nextLabel, name: nextLabel };
-  });
-}
 const HELP_INTENTS = [
   {
     id: "review_all",
     label: "Review all of my medications",
     followUp:
       "Let’s review your medications together.\n\n"
-      + "Send one medication at a time (include the dose if you know it), or upload photos of your "
+      + "Type to search, then pick each medication from the suggestions — or upload photos of your "
       + "prescription bottles or a PDF of your list. When you’ve added everything, tap "
       + "Finished entering my medications — then I’ll confirm the list and ask any remaining questions.",
   },
@@ -45,48 +31,65 @@ const HELP_INTENTS = [
     id: "questions",
     label: "I have questions about a medication",
     followUp:
-      "Which medication, and what would you like to know? Send medicines one at a time — including "
-      + "others you take — or upload a photo or PDF. Tap Finished entering my medications when your "
-      + "list is complete.",
+      "Which medication, and what would you like to know? Type to search and pick medicines from "
+      + "the suggestions — including others you take — or upload a photo or PDF. Tap Finished "
+      + "entering my medications when your list is complete.",
   },
   {
     id: "side_effect",
     label: "I'm experiencing a side effect",
     followUp:
-      "Which medicine and what are you noticing? Send medicines one at a time — or upload a photo "
-      + "or PDF of your bottles. Tap Finished entering my medications when your list is complete.",
+      "Which medicine and what are you noticing? Type to search and pick medicines from the "
+      + "suggestions — or upload a photo or PDF of your bottles. Tap Finished entering my "
+      + "medications when your list is complete.",
   },
   {
     id: "new_med",
     label: "I recently started a new medication",
     followUp:
-      "Which medication did you start, and when? Send medicines one at a time — or upload a photo "
-      + "or PDF — so we can check interactions and dosing. Tap Finished entering my medications when "
-      + "your list is complete.",
+      "Which medication did you start, and when? Type to search and pick medicines from the "
+      + "suggestions — or upload a photo or PDF — so we can check interactions and dosing. Tap "
+      + "Finished entering my medications when your list is complete.",
   },
   {
     id: "lower_cost",
     label: "I'm looking for a lower-cost medication or alternative",
     followUp:
-      "Which medicine are you hoping to lower the cost of or replace? Send medicines one at a time "
-      + "— or upload a photo or PDF. Tap Finished entering my medications when your list is complete.",
+      "Which medicine are you hoping to lower the cost of or replace? Type to search and pick "
+      + "medicines from the suggestions — or upload a photo or PDF. Tap Finished entering my "
+      + "medications when your list is complete.",
   },
 ];
 
-const AGE_PROMPTS = [
-  {
-    id: "age",
-    label: "Age",
-    followUp: "How old are you?",
-    placeholder: "e.g. 68",
-  },
-  {
-    id: "dob",
-    label: "Date of birth",
-    followUp: "What’s your date of birth?",
-    placeholder: "e.g. March 12, 1957",
-  },
-];
+const AGE_FOLLOW_UP = "How old are you?";
+const AGE_PLACEHOLDER = "e.g. 68";
+const MIN_AGE = 1;
+const MAX_AGE = 120;
+
+function sanitizeAgeInput(value) {
+  return String(value || "").replace(/\D/g, "").slice(0, 3);
+}
+
+function parsePositiveAge(text) {
+  const digits = sanitizeAgeInput(text);
+  if (!digits || !/^\d+$/.test(digits)) return null;
+  const age = Number(digits);
+  if (!Number.isInteger(age) || age < MIN_AGE || age > MAX_AGE) return null;
+  return age;
+}
+
+function suggestAges(text, { limit = 120 } = {}) {
+  const digits = sanitizeAgeInput(text);
+  const out = [];
+  for (let age = MIN_AGE; age <= MAX_AGE; age += 1) {
+    const label = String(age);
+    if (!digits || label.startsWith(digits)) {
+      out.push(label);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
 
 function PatientHome({ onBack, onAnalyzed }) {
   const [messages, setMessages] = useState([
@@ -101,12 +104,10 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [running, setRunning] = useState(false);
   const [asking, setAsking] = useState(false);
   const [pendingExtract, setPendingExtract] = useState(null);
-  const [pendingMedMatch, setPendingMedMatch] = useState(null);
-  // { extracted, index, entered, candidates, best, phase: "confirm"|"alternatives"|"retype" }
   const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
   const [helpIntent, setHelpIntent] = useState(null);
-  const [gatherStep, setGatherStep] = useState(null); // intent | age_choice | age | dob | null
+  const [gatherStep, setGatherStep] = useState(null); // intent | age | null
   const [caseDraft, setCaseDraft] = useState("");
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
@@ -115,12 +116,13 @@ function PatientHome({ onBack, onAnalyzed }) {
   const autocompleteTimerRef = useRef(null);
   const autocompleteRequestRef = useRef(0);
   const suggestionsListRef = useRef(null);
+  const medCatalogRef = useRef(new Map());
   const autocompleteTimer = useRef(null);
   const autocompleteRequest = useRef(0);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, pendingExtract, pendingMedMatch, error, running, asking]);
+  }, [messages, pendingExtract, error, running, asking]);
 
   function pushAnalysis(analysis, lead) {
     setLatestAnalysis(analysis);
@@ -131,180 +133,21 @@ function PatientHome({ onBack, onAnalyzed }) {
     onAnalyzed?.(analysis);
   }
 
-  function finishMedMatching(extracted) {
-    setPendingMedMatch(null);
-    setPendingExtract(extracted);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-system`,
-        role: "system",
-        text: "Please confirm this looks right before we check your medicines.",
-      },
-    ]);
-  }
-
-  async function startMedMatching(extracted) {
-    const meds = extracted?.medications || [];
-    if (!meds.length) {
-      finishMedMatching(extracted);
-      return;
-    }
-    await presentMedMatch(extracted, 0);
-  }
-
-  async function presentMedMatch(extracted, index) {
-    const meds = extracted?.medications || [];
-    if (index >= meds.length) {
-      finishMedMatching(extracted);
-      return;
-    }
-    const entered = medLabel(meds[index]);
-    if (!entered) {
-      await presentMedMatch(extracted, index + 1);
-      return;
-    }
-    setExtracting(true);
-    setError(null);
-    try {
-      const result = await disambiguateMedication(entered);
-      const candidates = result?.candidates || [];
-      const best = candidates[0] || null;
-      if (!best) {
-        setPendingMedMatch({
-          extracted,
-          index,
-          entered,
-          candidates: [],
-          best: null,
-          phase: "retype",
-        });
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-nomatch`,
-            role: "system",
-            text:
-              `I couldn’t find a close match for “${entered}”. `
-              + "Please type the medication name as it appears on the bottle.",
-          },
-        ]);
-        return;
-      }
-      setPendingMedMatch({
-        extracted,
-        index,
-        entered,
-        candidates,
-        best,
-        phase: "confirm",
-      });
-      const same =
-        best.normalized_name.trim().toLowerCase() === entered.trim().toLowerCase();
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-match`,
-          role: "system",
-          text: same
-            ? `I matched “${entered}” to ${best.normalized_name}. Is that right?`
-            : `For “${entered}”, the closest match is ${best.normalized_name}. Is that right?`,
-        },
-      ]);
-    } catch (err) {
-      setError(err.message);
-      // Skip matching for this med and continue so intake isn't blocked.
-      await presentMedMatch(extracted, index + 1);
-    } finally {
-      setExtracting(false);
-    }
-  }
-
-  async function confirmMedMatch() {
-    const state = pendingMedMatch;
-    if (!state?.best) return;
-    const nextExtracted = {
-      ...state.extracted,
-      medications: replaceMedAt(
-        state.extracted.medications,
-        state.index,
-        state.best.normalized_name
-      ),
-    };
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: `Yes — ${state.best.normalized_name}` },
-    ]);
-    setPendingMedMatch(null);
-    await presentMedMatch(nextExtracted, state.index + 1);
-  }
-
-  async function rejectMedMatch() {
-    const state = pendingMedMatch;
-    if (!state) return;
-    const alternatives = (state.candidates || []).slice(1);
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: "That's wrong" },
-    ]);
-    if (alternatives.length) {
-      setPendingMedMatch({ ...state, phase: "alternatives" });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-alts`,
-          role: "system",
-          text: "Which of these is right, or type the correct medication name?",
-        },
-      ]);
-      return;
-    }
-    setPendingMedMatch({ ...state, phase: "retype", best: null });
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-retype`,
-        role: "system",
-        text: "Please type the correct medication name.",
-      },
-    ]);
-  }
-
-  async function pickAlternative(candidate) {
-    const state = pendingMedMatch;
-    if (!state || !candidate) return;
-    const nextExtracted = {
-      ...state.extracted,
-      medications: replaceMedAt(
-        state.extracted.medications,
-        state.index,
-        candidate.normalized_name
-      ),
-    };
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: candidate.normalized_name },
-    ]);
-    setPendingMedMatch(null);
-    await presentMedMatch(nextExtracted, state.index + 1);
-  }
-
   async function extractFromText(trimmed) {
     setPendingExtract(null);
-    setPendingMedMatch(null);
     setExtracting(true);
     try {
       const response = await extractCase(trimmed);
       const extracted = response.extracted;
+      setPendingExtract(extracted);
       setMessages((prev) => [
         ...prev,
         {
           id: `${Date.now()}-system`,
           role: "system",
-          text: "Thanks — I’ll match each medication to the closest official name so we don’t miss anything from a misspelling.",
+          text: "Please confirm this looks right before we check your medicines.",
         },
       ]);
-      await startMedMatching(extracted);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -379,87 +222,52 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (!trimmed || extracting || running || asking) return;
     setError(null);
 
-    if (pendingMedMatch?.phase === "confirm") {
-      // Confirm/reject happens via the match buttons, not free text.
-      return;
-    }
-
-    if (pendingMedMatch?.phase === "retype" || pendingMedMatch?.phase === "alternatives") {
-      setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
-      setInput("");
-      setExtracting(true);
-      try {
-        const result = await disambiguateMedication(trimmed);
-        const candidates = result?.candidates || [];
-        const best = candidates[0] || null;
-        if (!best) {
-          setPendingMedMatch({
-            ...pendingMedMatch,
-            entered: trimmed,
-            candidates: [],
-            best: null,
-            phase: "retype",
-          });
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `${Date.now()}-nomatch`,
-              role: "system",
-              text:
-                `I still couldn’t find a close match for “${trimmed}”. `
-                + "Try another spelling from the bottle label.",
-            },
-          ]);
-          return;
-        }
-        setPendingMedMatch({
-          ...pendingMedMatch,
-          entered: trimmed,
-          candidates,
-          best,
-          phase: "confirm",
-        });
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-match`,
-            role: "system",
-            text: `For “${trimmed}”, the closest match is ${best.normalized_name}. Is that right?`,
-          },
-        ]);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setExtracting(false);
-      }
-      return;
-    }
-
-    setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
-    setInput("");
-
     if (gatherStep === "intent") {
-      setCaseDraft((prev) => [prev, trimmed].filter(Boolean).join("\n"));
+      // Medications are added only by picking a suggestion — not by free-typing Send.
+      if (medSuggestions[activeSuggestion]) {
+        addPickedMedication(medSuggestions[activeSuggestion]);
+        return;
+      }
       setMessages((prev) => [
         ...prev,
         {
-          id: `${Date.now()}-med-ack`,
+          id: `${Date.now()}-med-pick`,
           role: "system",
-          text:
-            "Got it. Add another medication, or tap Finished entering my medications when your "
-            + "list is complete.",
+          text: "Type to search, then tap a medication from the suggestions list to add it.",
         },
       ]);
       return;
     }
 
-    if (gatherStep === "age_choice" || gatherStep === "age" || gatherStep === "dob") {
-      const combined = [caseDraft, trimmed].filter(Boolean).join("\n");
+    if (gatherStep === "age") {
+      const age = parsePositiveAge(trimmed);
+      if (age == null) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `${Date.now()}-user`, role: "user", text: trimmed },
+          {
+            id: `${Date.now()}-age-invalid`,
+            role: "system",
+            text: `Please enter your age as a whole number between ${MIN_AGE} and ${MAX_AGE}.`,
+          },
+        ]);
+        setInput("");
+        setMedSuggestions(suggestAges("", { limit: 120 }));
+        setActiveSuggestion(0);
+        return;
+      }
+      setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: String(age) }]);
+      setInput("");
+      setMedSuggestions([]);
+      const combined = [caseDraft, String(age)].filter(Boolean).join("\n");
       setCaseDraft("");
       setGatherStep(null);
       await extractFromText(combined);
       return;
     }
+
+    setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: trimmed }]);
+    setInput("");
 
     if (!helpIntent) setHelpIntent("free_text");
 
@@ -509,49 +317,88 @@ function PatientHome({ onBack, onAnalyzed }) {
   }, []);
 
   const busy = extracting || running || asking;
-  const showHelpIntents = !helpIntent && !latestAnalysis && !pendingExtract && !pendingMedMatch;
-  const showMedUpload = gatherStep === "intent" && !pendingExtract && !pendingMedMatch && !latestAnalysis;
+  const showHelpIntents = !helpIntent && !latestAnalysis && !pendingExtract;
+  const showMedUpload = gatherStep === "intent" && !pendingExtract && !latestAnalysis;
   const showDoneMeds =
     gatherStep === "intent"
     && Boolean(caseDraft.trim())
     && !pendingExtract
-    && !pendingMedMatch
     && !latestAnalysis;
-  const showAgePrompts = gatherStep === "age_choice" && !pendingExtract && !pendingMedMatch && !latestAnalysis;
-  const agePrompt = AGE_PROMPTS.find((p) => p.id === gatherStep);
   const autocompleteEnabled =
     !busy
     && !pendingExtract
-    && (
-      gatherStep === "intent"
-      || pendingMedMatch?.phase === "retype"
-      || pendingMedMatch?.phase === "alternatives"
-    );
+    && (gatherStep === "intent" || gatherStep === "age");
+  const ageAutocomplete = gatherStep === "age";
+  const catalogNames = () => [...medCatalogRef.current.values()];
+
+  function setMedSuggestionList(names) {
+    rememberMedicationNames(medCatalogRef.current, names);
+    setMedSuggestions(names);
+  }
+
+  function addPickedMedication(name) {
+    const canonical = String(name || "").trim();
+    if (!canonical || busy || gatherStep !== "intent") return;
+    rememberMedicationNames(medCatalogRef.current, [canonical]);
+    setInput("");
+    setMedSuggestions([]);
+    setActiveSuggestion(0);
+    setCaseDraft((prev) => [prev, canonical].filter(Boolean).join("\n"));
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: canonical },
+      {
+        id: `${Date.now()}-med-ack`,
+        role: "system",
+        text:
+          "Got it. Search and pick another medication, or tap Finished entering my medications "
+          + "when your list is complete.",
+      },
+    ]);
+  }
 
   function updateInput(next) {
-    setInput(next);
-    const show =
-      !busy
-      && (
-        gatherStep === "intent"
-        || pendingMedMatch?.phase === "retype"
-        || pendingMedMatch?.phase === "alternatives"
-      );
+    if (ageAutocomplete) {
+      const cleaned = sanitizeAgeInput(next);
+      setInput(cleaned);
+      setMedSuggestions(suggestAges(cleaned, { limit: 120 }));
+      setActiveSuggestion(0);
+      return;
+    }
+
+    const show = !busy && gatherStep === "intent";
     if (!show) {
       if (autocompleteTimerRef.current) clearTimeout(autocompleteTimerRef.current);
+      setInput(next);
       setMedSuggestions([]);
       return;
     }
 
     const token = currentMedToken(next);
-    // Instant local fallback while DailyMed request is in flight / unavailable.
-    // High limit so a single letter (e.g. "m") can scroll every matching name.
+    const extraNames = catalogNames();
     const suggestionLimit = token.length <= 2 ? 600 : 24;
-    setMedSuggestions(suggestMedications(next, { limit: suggestionLimit }));
+    const matches = filterMedicationsByPrefix(token, {
+      limit: suggestionLimit,
+      extraNames,
+    });
+    // Keep narrowing the open list while DailyMed results catch up.
+    const fromShown = medSuggestions.filter((name) =>
+      name.toLowerCase().startsWith(token.toLowerCase())
+    );
+    const nextSuggestions = matches.length ? matches : fromShown;
+    if (token && nextSuggestions.length === 0 && !isMedicationPrefix(token, extraNames)) {
+      return;
+    }
+
+    setInput(next);
+    setMedSuggestionList(nextSuggestions);
     setActiveSuggestion(0);
 
     if (autocompleteTimerRef.current) clearTimeout(autocompleteTimerRef.current);
-    if (token.length < 1) return;
+    if (token.length < 1) {
+      setMedSuggestions([]);
+      return;
+    }
 
     const requestId = ++autocompleteRequestRef.current;
     autocompleteTimerRef.current = setTimeout(async () => {
@@ -562,7 +409,13 @@ function PatientHome({ onBack, onAnalyzed }) {
           .map((item) => item.name || item)
           .filter(Boolean);
         if (names.length) {
-          setMedSuggestions(names);
+          rememberMedicationNames(medCatalogRef.current, names);
+          setMedSuggestionList(
+            filterMedicationsByPrefix(token, {
+              limit: suggestionLimit,
+              extraNames: [...medCatalogRef.current.values()],
+            })
+          );
           setActiveSuggestion(0);
         }
       } catch {
@@ -572,10 +425,13 @@ function PatientHome({ onBack, onAnalyzed }) {
   }
 
   function chooseSuggestion(name) {
-    const next = applyMedSuggestion(input, name);
-    setInput(next);
-    setMedSuggestions([]);
-    setActiveSuggestion(0);
+    if (ageAutocomplete) {
+      setInput(String(name));
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+      return;
+    }
+    addPickedMedication(name);
   }
 
   function chooseHelpIntent(intent) {
@@ -583,21 +439,12 @@ function PatientHome({ onBack, onAnalyzed }) {
     setHelpIntent(intent.id);
     setGatherStep("intent");
     setCaseDraft("");
+    medCatalogRef.current = new Map();
     setError(null);
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: intent.label },
       { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
-    ]);
-  }
-
-  function chooseAgePrompt(prompt) {
-    if (busy || gatherStep !== "age_choice") return;
-    setGatherStep(prompt.id);
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: prompt.label },
-      { id: `${Date.now()}-age-followup`, role: "system", text: prompt.followUp },
     ]);
   }
 
@@ -615,10 +462,12 @@ function PatientHome({ onBack, onAnalyzed }) {
       {
         id: `${Date.now()}-age-ask`,
         role: "system",
-        text: "Next, share your age or date of birth.",
+        text: AGE_FOLLOW_UP,
       },
     ]);
-    setGatherStep("age_choice");
+    setGatherStep("age");
+    setMedSuggestions(suggestAges("", { limit: 120 }));
+    setActiveSuggestion(0);
   }
 
   return (
@@ -658,22 +507,6 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {showAgePrompts && (
-          <div className="intent-prompts" role="group" aria-label="Age or date of birth">
-            {AGE_PROMPTS.map((prompt) => (
-              <button
-                key={prompt.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseAgePrompt(prompt)}
-              >
-                {prompt.label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {showDoneMeds && (
           <div className="intent-prompts" role="group" aria-label="Finish medication list">
             <button
@@ -687,62 +520,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {pendingMedMatch?.phase === "confirm" && pendingMedMatch.best && (
-          <div className="med-match-actions" role="group" aria-label="Confirm medication match">
-            <button
-              type="button"
-              className="primary-button"
-              disabled={busy}
-              onClick={confirmMedMatch}
-            >
-              That&apos;s right
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={busy}
-              onClick={rejectMedMatch}
-            >
-              That&apos;s wrong
-            </button>
-          </div>
-        )}
-
-        {pendingMedMatch?.phase === "alternatives" && (
-          <div className="intent-prompts" role="group" aria-label="Other medication matches">
-            {(pendingMedMatch.candidates || []).slice(1).map((candidate) => (
-              <button
-                key={candidate.rxcui}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => pickAlternative(candidate)}
-              >
-                {candidate.normalized_name}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="intent-prompt"
-              disabled={busy}
-              onClick={() => {
-                setPendingMedMatch({ ...pendingMedMatch, phase: "retype", best: null });
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    id: `${Date.now()}-retype`,
-                    role: "system",
-                    text: "Please type the correct medication name.",
-                  },
-                ]);
-              }}
-            >
-              None of these — I&apos;ll retype
-            </button>
-          </div>
-        )}
-
-        {pendingExtract && !pendingMedMatch && (
+        {pendingExtract && (
           <ConfirmChips
             extracted={pendingExtract}
             confirming={running}
@@ -762,7 +540,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             ref={suggestionsListRef}
             className="composer-suggestions"
             role="listbox"
-            aria-label="Medication suggestions"
+            aria-label={ageAutocomplete ? "Age suggestions" : "Medication suggestions"}
           >
             {medSuggestions.map((name, index) => (
               <button
@@ -789,6 +567,12 @@ function PatientHome({ onBack, onAnalyzed }) {
           className="composer"
           onSubmit={(e) => {
             e.preventDefault();
+            if (gatherStep === "intent") {
+              if (medSuggestions[activeSuggestion]) {
+                addPickedMedication(medSuggestions[activeSuggestion]);
+              }
+              return;
+            }
             setMedSuggestions([]);
             submitText(input);
           }}
@@ -816,9 +600,44 @@ function PatientHome({ onBack, onAnalyzed }) {
           <textarea
             rows={1}
             value={input}
+            inputMode={ageAutocomplete ? "numeric" : undefined}
+            pattern={ageAutocomplete ? "[0-9]*" : undefined}
+            autoComplete="off"
             onChange={(e) => updateInput(e.target.value)}
             onKeyDown={(e) => {
-              if (autocompleteEnabled && medSuggestions.length > 0) {
+              if (gatherStep === "intent" && medSuggestions.length > 0) {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveSuggestion((i) => (i + 1) % medSuggestions.length);
+                  return;
+                }
+                if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveSuggestion((i) => (i - 1 + medSuggestions.length) % medSuggestions.length);
+                  return;
+                }
+                if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+                  e.preventDefault();
+                  addPickedMedication(medSuggestions[activeSuggestion]);
+                  return;
+                }
+                if (e.key === "Escape") {
+                  setMedSuggestions([]);
+                  return;
+                }
+              }
+              if (
+                ageAutocomplete
+                && e.key === "Enter"
+                && !e.shiftKey
+                && parsePositiveAge(input) != null
+              ) {
+                e.preventDefault();
+                setMedSuggestions([]);
+                submitText(input);
+                return;
+              }
+              if (autocompleteEnabled && ageAutocomplete && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   setActiveSuggestion((i) => (i + 1) % medSuggestions.length);
@@ -841,6 +660,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               }
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
+                if (gatherStep === "intent") return;
                 setMedSuggestions([]);
                 submitText(input);
               }
@@ -848,22 +668,26 @@ function PatientHome({ onBack, onAnalyzed }) {
             placeholder={
               latestAnalysis
                 ? "Ask a follow-up, or update your medicines…"
-                : pendingMedMatch?.phase === "retype" || pendingMedMatch?.phase === "alternatives"
-                  ? "Type the correct medication name…"
-                  : gatherStep === "intent"
-                  ? "Add a medication and dose…"
-                  : agePrompt
-                    ? agePrompt.placeholder
-                    : gatherStep === "age_choice"
-                      ? "Or type your age or date of birth…"
-                      : helpIntent
-                        ? "Type your reply…"
-                        : "Or describe what you need…"
+                : gatherStep === "intent"
+                  ? "Type to search, then pick a medication…"
+                  : gatherStep === "age"
+                    ? AGE_PLACEHOLDER
+                    : helpIntent
+                      ? "Type your reply…"
+                      : "Or describe what you need…"
             }
             disabled={busy}
           />
-          <button className="primary-button" type="submit" disabled={busy || !input.trim()}>
-            {extracting ? "…" : running ? "…" : asking ? "…" : "Send"}
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={
+              busy
+              || (gatherStep === "intent"
+                ? medSuggestions.length === 0
+                : !input.trim() || (ageAutocomplete && parsePositiveAge(input) == null))
+            }
+          >            {extracting ? "…" : running ? "…" : asking ? "…" : "Send"}
           </button>
         </form>
       </div>

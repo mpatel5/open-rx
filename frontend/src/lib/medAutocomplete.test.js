@@ -3,18 +3,22 @@ import { describe, it } from "node:test";
 import {
   applyMedSuggestion,
   currentMedToken,
+  filterMedicationsByPrefix,
+  isMedicationPrefix,
   suggestMedications,
 } from "./medAutocomplete.js";
 
 describe("medAutocomplete", () => {
-  it("suggests lisinopril for lisopril", () => {
-    const suggestions = suggestMedications("lisopril");
-    assert.ok(suggestions.includes("lisinopril"));
+  it("filters methotrexate by prefix", () => {
+    const suggestions = suggestMedications("met", { limit: 24 });
+    assert.ok(suggestions.includes("methotrexate"));
+    assert.ok(suggestions.every((name) => name.startsWith("met")));
   });
 
-  it("suggests methotrexate for mehotrate", () => {
-    const suggestions = suggestMedications("mehotrate");
-    assert.ok(suggestions.includes("methotrexate"));
+  it("rejects typed prefixes that are not on the list", () => {
+    assert.equal(isMedicationPrefix("mehotrate"), false);
+    assert.equal(isMedicationPrefix("met"), true);
+    assert.deepEqual(filterMedicationsByPrefix("mehotrate"), []);
   });
 
   it("uses the current line for multi-line lists", () => {
