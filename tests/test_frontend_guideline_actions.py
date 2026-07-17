@@ -186,7 +186,33 @@ def test_robert_chen_style_findings_reach_frontend_actions():
     ).lower()
 
 
-def test_extract_actions_includes_high_severity_catalog_findings():
+def test_build_frontend_summary_includes_cost_estimates():
+    summary = build_frontend_summary(
+        {
+            "patient": {"age": 40, "sex": "female", "labs": {}},
+            "medications": [{"generic_name": "metformin", "raw_name": "metformin", "status": "found"}],
+            "executive_summary": {},
+            "recommendation_registry": {"recommendations": [], "medication_dispositions": []},
+            "clinical_payload": {},
+            "cost_optimization_report": {
+                "estimated_monthly_regimen_cost": 12.5,
+                "medication_prices": [
+                    {"medication": "metformin", "estimated_monthly_cost": 12.5},
+                ],
+                "coverage_note": "Cash proxy pricing.",
+                "opportunities": [],
+            },
+            "patient_report": {
+                "cost_note": "Estimated cash-price medicine cost: about $12.5/month.",
+                "key_messages": [],
+                "questions_for_your_doctor": [],
+            },
+        }
+    )
+    assert summary["cost"]["estimated_monthly_regimen_cost"] == 12.5
+    assert summary["cost"]["medication_prices"][0]["medication"] == "metformin"
+    assert "12.5" in (summary["patient_messages"]["cost_note"] or "")
+
     catalog = {
         "PREGNANCY_METHOTREXATE": {
             "finding_id": "PREGNANCY_METHOTREXATE",

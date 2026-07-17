@@ -554,10 +554,53 @@ def build_frontend_summary(result: dict) -> dict:
                 for c in consistency.get("conflicts") or []
             ],
         },
+        "cost": _cost_summary_for_frontend(result),
+        "patient_messages": {
+            "key_messages": (result.get("patient_report") or {}).get("key_messages") or [],
+            "questions_for_your_doctor": (
+                (result.get("patient_report") or {}).get("questions_for_your_doctor") or []
+            ),
+            "cost_note": (result.get("patient_report") or {}).get("cost_note"),
+        },
         "actions": extract_actions(
             recommendation_registry,
             guideline_report=result.get("guideline_report"),
             findings_catalog=result.get("findings_catalog"),
+        ),
+    }
+
+
+def _cost_summary_for_frontend(result: dict) -> dict:
+    """Cash-price cost estimates for conversational Q&A and patient cards."""
+    cost_report = result.get("cost_optimization_report") or {}
+    patient_report = result.get("patient_report") or {}
+    prices = cost_report.get("medication_prices") or patient_report.get("medication_prices") or []
+    slim_prices = []
+    for item in prices:
+        if not isinstance(item, dict):
+            continue
+        slim_prices.append({
+            "medication": item.get("medication") or item.get("generic_name"),
+            "estimated_monthly_cost": item.get("estimated_monthly_cost"),
+        })
+    opportunities = []
+    for item in (cost_report.get("opportunities") or [])[:6]:
+        if not isinstance(item, dict):
+            continue
+        opportunities.append({
+            "medication": item.get("medication"),
+            "issue": item.get("issue"),
+            "suggestion": item.get("suggestion") or item.get("recommendation"),
+        })
+    return {
+        "estimated_monthly_regimen_cost": cost_report.get("estimated_monthly_regimen_cost"),
+        "projected_monthly_regimen_cost": cost_report.get("projected_monthly_regimen_cost"),
+        "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
+        "medication_prices": slim_prices,
+        "opportunities": opportunities,
+        "cost_note": patient_report.get("cost_note") or cost_report.get("coverage_note"),
+        "pricing_basis": (
+            "Cash/generic Cost Plus proxy estimates for discussion — not insurance copays."
         ),
     }
 
