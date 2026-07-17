@@ -1147,6 +1147,10 @@ pre {
 .thread-message p { margin: 0 0 8px; }
 .thread-message p:last-child { margin-bottom: 0; }
 
+.thread-message-text {
+  white-space: pre-wrap;
+}
+
 .thread-message--user {
   align-self: flex-end;
   max-width: 85%;
@@ -1199,9 +1203,9 @@ pre {
 .composer {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding: 10px 12px 10px 16px;
+  padding: 10px 12px 10px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 24px;
   background: var(--paper);
@@ -1212,6 +1216,33 @@ pre {
 .composer:focus-within {
   border-color: #bdbdbd;
   box-shadow: 0 4px 28px rgba(0, 0, 0, 0.08);
+}
+
+.composer-attach {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.composer-attach:hover:not(:disabled) {
+  background: var(--paper-soft);
+  color: var(--ink);
+}
+
+.composer-attach:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .composer textarea {

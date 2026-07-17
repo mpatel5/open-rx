@@ -14,9 +14,10 @@ const HELP_INTENTS = [
     id: "review_all",
     label: "Review all of my medications",
     followUp:
-      "List the medicines you take — doses if you have them — or upload a photo or PDF of "
-      + "your bottles or medication list. I’ll show what I understood, then ask for anything "
-      + "still missing before a review runs.",
+      "Let’s review your medications together.\n\n"
+      + "Please list the medications you take, including the dose if you know it. You can also "
+      + "upload photos of your prescription bottles or a PDF of your medication list. I’ll confirm "
+      + "everything with you and ask any remaining questions before we continue.",
   },
   {
     id: "questions",
@@ -286,7 +287,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       <div className="conversation-thread">
         {messages.map((message) => (
           <div key={message.id} className={`thread-message thread-message--${message.role}`}>
-            {message.text && <p>{message.text}{message.streaming ? "…" : ""}</p>}
+            {message.text && (
+              <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
+            )}
             {message.analysis && <PatientFindingCards analysis={message.analysis} />}
           </div>
         ))}
@@ -304,19 +307,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                 {intent.label}
               </button>
             ))}
-          </div>
-        )}
-
-        {showMedUpload && (
-          <div className="intent-prompts" role="group" aria-label="Share your medicines">
-            <button
-              type="button"
-              className="intent-prompt"
-              disabled={busy}
-              onClick={() => fileRef.current?.click()}
-            >
-              Upload a photo or PDF
-            </button>
           </div>
         )}
 
@@ -357,6 +347,26 @@ function PatientHome({ onBack, onAnalyzed }) {
           submitText(input);
         }}
       >
+        {showMedUpload && (
+          <button
+            type="button"
+            className="composer-attach"
+            disabled={busy}
+            aria-label="Upload photos or a PDF"
+            title="Upload photos or a PDF"
+            onClick={() => fileRef.current?.click()}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M21.44 11.05l-8.49 8.49a5.25 5.25 0 0 1-7.42-7.42l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.2 9.19a1.75 1.75 0 0 1-2.47-2.47l8.49-8.48"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
         <textarea
           rows={1}
           value={input}
@@ -371,7 +381,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             latestAnalysis
               ? "Ask a follow-up, or update your medicines…"
               : gatherStep === "intent"
-                ? "Share medicines and details…"
+                ? "List medications and doses, or attach a file…"
                 : agePrompt
                   ? agePrompt.placeholder
                   : gatherStep === "age_choice"
