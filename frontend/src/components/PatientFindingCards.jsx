@@ -15,32 +15,44 @@ function patientLine(action) {
   );
 }
 
+function missingLabels(dataQuality) {
+  return (dataQuality?.missing || [])
+    .map((item) => item.label || item.key)
+    .filter(Boolean)
+    .slice(0, 4);
+}
+
 function PatientFindingCards({ analysis }) {
   const summary = analysis?.summary;
   const actions = sortActions(summary?.actions).slice(0, 6);
   const dq = summary?.data_quality;
+  const missing = missingLabels(dq);
+  const medCount = summary?.medication_count ?? 0;
+  const age = summary?.patient?.age;
 
   return (
     <div className="inline-findings patient-findings">
       <div className="inline-findings-header">
         <div>
-          <p className="inline-findings-kicker">For you to discuss</p>
+          <p className="inline-findings-kicker">Your medication review</p>
           <h3>
-            {summary?.patient?.name || "Your medicines"}
-            {summary?.patient?.age != null ? `, age ${summary.patient.age}` : ""}
+            {medCount} {medCount === 1 ? "medicine" : "medicines"} reviewed
+            {age != null ? ` · age ${age}` : ""}
           </h3>
-          <p className="muted">
-            {summary?.medication_count ?? 0} medicines reviewed
-            {dq?.completeness_pct != null
-              ? ` · Some details were missing (${dq.completeness_pct}% complete)`
-              : ""}
-          </p>
+          {missing.length > 0 ? (
+            <p className="muted">
+              Extra details that could sharpen this further: {missing.join(", ")}.
+            </p>
+          ) : (
+            <p className="muted">Reviewed with the information you shared.</p>
+          )}
         </div>
       </div>
 
       {actions.length === 0 ? (
         <p className="muted">
-          Nothing urgent jumped out from this list. Still bring your medicines to your next visit.
+          I didn’t find urgent safety issues from what you shared. Bring this list to your next
+          visit with your doctor or pharmacist so they can double-check it with you.
         </p>
       ) : (
         <div className="inline-finding-list">
@@ -59,7 +71,7 @@ function PatientFindingCards({ analysis }) {
       )}
 
       <p className="patient-cta">
-        These notes are for conversation with your doctor or pharmacist — not instructions to change
+        These notes are for discussion with your doctor or pharmacist — not instructions to change
         doses on your own.
       </p>
     </div>

@@ -363,7 +363,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       setGatherStep(null);
       pushAnalysis(
         analysis,
-        "Here’s what stood out. Ask a question about these notes, or update your medicine list to re-check. Talk with your doctor before changing anything."
+        "I reviewed your medications with the details you shared. Here’s what to discuss with your doctor or pharmacist."
       );
     } catch (err) {
       setError(err.message);
