@@ -4,8 +4,8 @@
   "title": "Pregnancy dosing rules",
   "source_type": "static",
   "evidence_defaults": {
-    "source": "MotherToBaby and obstetric pharmacology references",
-    "reference_url": "https://mothertobaby.org/pregnancy-breastfeeding-exposures/",
+    "source": "MotherToBaby",
+    "reference_url": "https://mothertobaby.org/fact-sheets/",
     "citation": "Curated pregnancy dosing rules cite MotherToBaby fact sheets and obstetric references; verify against current labeling.",
     "last_reviewed": "2026-06-27",
     "evidence_level": "consensus"
@@ -127,7 +127,9 @@
       "ingredient_keywords": ["methotrexate"],
       "severity": "high",
       "action": "avoid",
-      "recommendation": "Methotrexate is contraindicated in pregnancy (abortifacient/teratogen). Discontinue before conception when possible."
+      "recommendation": "Methotrexate is contraindicated in pregnancy (abortifacient/teratogen). Discontinue before conception when possible.",
+      "source": "MotherToBaby",
+      "reference_url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
     }
   ]
 }

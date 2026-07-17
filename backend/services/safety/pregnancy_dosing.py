@@ -17,6 +17,7 @@ from backend.reference_db import load_pregnancy_dose_rules_catalog
 from backend.services.evidence.mothertobaby import (
     ATTRIBUTION as MOTHERTOBABY_ATTRIBUTION,
     fetch_mothertobaby_record,
+    lookup_mothertobaby_sheet,
 )
 from backend.services.findings.emitter import (
     emit_catalog_rule_finding,
@@ -29,6 +30,30 @@ from backend.services.optimization.therapeutic_alternatives import (
 )
 from backend.services.safety.contraindications import _med_matches_curated_rule
 from backend.services.safety.allergies import _normalize
+
+
+FACT_SHEETS_INDEX = "https://mothertobaby.org/fact-sheets/"
+
+
+def _mothertobaby_url_for_drug(drug_name: str | None) -> str | None:
+    """Resolve a drug-specific MotherToBaby fact-sheet URL when available."""
+    sheet = lookup_mothertobaby_sheet(drug_name or "")
+    if sheet and sheet.get("url"):
+        return str(sheet["url"])
+    return None
+
+
+def _rule_with_mothertobaby_evidence(rule: dict, drug_name: str | None) -> dict:
+    """Prefer drug-specific MotherToBaby page over the generic exposures index."""
+    enriched = dict(rule)
+    sheet_url = _mothertobaby_url_for_drug(drug_name)
+    if sheet_url:
+        enriched["reference_url"] = sheet_url
+        enriched["source"] = "MotherToBaby"
+    elif not enriched.get("reference_url"):
+        enriched["reference_url"] = FACT_SHEETS_INDEX
+        enriched["source"] = enriched.get("source") or "MotherToBaby"
+    return enriched
 
 
 def _active_pregnancy_triggers(patient: dict | None, catalog: dict) -> set[str]:
@@ -97,9 +122,12 @@ def check_pregnancy_dosing(
             matched_value = _med_matches_curated_rule(med, rule)
             if not matched_value:
                 continue
+            sheet_url = _mothertobaby_url_for_drug(drug_name)
+            evidence_rule = _rule_with_mothertobaby_evidence(rule, drug_name)
+            source_label = "MotherToBaby" if sheet_url else "Pregnancy dosing catalog"
             finding = emit_catalog_rule_finding(
                 category="pregnancy",
-                rule=rule,
+                rule=evidence_rule,
                 catalog=catalog,
                 engine="pregnancy_dosing",
                 match_type="pregnancy_dose_rule",
@@ -113,8 +141,9 @@ def check_pregnancy_dosing(
                     "rxcui": med.get("rxcui"),
                     "matched_condition": trigger_id,
                     "action": rule.get("action"),
-                    "source": "Pregnancy dosing catalog",
+                    "source": source_label,
                     "matched_value": matched_value,
+                    "reference_url": evidence_rule.get("reference_url"),
                 },
                 extra={
                     "matched_condition": trigger_id,

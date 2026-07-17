@@ -122,3 +122,18 @@ def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch):
     hits = [item for item in report["findings"] if item.get("match_type") == "mothertobaby_record"]
     assert hits
     assert "heart defects" in hits[0]["recommendation"]
+
+
+@patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=None)
+def test_methotrexate_pregnancy_catalog_links_drug_specific_fact_sheet(_mock_fetch):
+    report = check_pregnancy_dosing(
+        [_med("Methotrexate 15 mg weekly", "methotrexate")],
+        {"pregnant": True, "sex": "female"},
+    )
+    hits = [item for item in report["findings"] if item.get("rule_id") == "pregnancy_methotrexate"]
+    assert hits
+    assert hits[0]["reference_url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+    assert hits[0].get("source") == "MotherToBaby"
+    evidence = hits[0].get("evidence") or []
+    assert evidence
+    assert evidence[0].get("reference_url") == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
