@@ -30,7 +30,25 @@ function formatLabValue(key, value) {
   return `${labels[key] || key} — ${value}${unit ? ` ${unit}` : ""}`;
 }
 
-function PatientConfirmSummary({ profile, onEdit, onConfirm, confirming, disabled }) {
+function EditableSection({ title, section, onEditSection, disabled, children }) {
+  return (
+    <button
+      type="button"
+      className="confirm-summary-section confirm-summary-section--editable"
+      disabled={disabled}
+      onClick={() => onEditSection?.(section)}
+      aria-label={`Edit ${title}`}
+    >
+      <div className="confirm-summary-section-top">
+        <h3 className="confirm-summary-heading">{title}</h3>
+        <span className="confirm-summary-edit">Edit</span>
+      </div>
+      <div className="confirm-summary-section-body">{children}</div>
+    </button>
+  );
+}
+
+function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, disabled }) {
   const meds = profile?.medications || [];
   const allergies = profile?.allergies || [];
   const nkda = Boolean(profile?.allergies_reviewed) && allergies.length === 0;
@@ -39,96 +57,134 @@ function PatientConfirmSummary({ profile, onEdit, onConfirm, confirming, disable
     .filter(Boolean);
   const pregnancy = reproductiveLabel(profile);
   const followUps = profile?.medFollowUps || {};
+  const hasAllergyReview = nkda || allergies.length > 0 || profile?.allergies_reviewed;
 
   return (
     <div className="confirm-summary">
-      {meds.length > 0 && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Medications</h3>
+      <p className="confirm-summary-hint">Tap a section below to change it.</p>
+
+      <EditableSection
+        title="Medications"
+        section="medications"
+        onEditSection={onEditSection}
+        disabled={disabled || confirming}
+      >
+        {meds.length > 0 ? (
           <ul className="confirm-summary-list">
             {meds.map((med) => (
               <li key={med}>✓ {med}</li>
             ))}
           </ul>
-        </section>
+        ) : (
+          <p className="confirm-summary-empty">No medications yet</p>
+        )}
+      </EditableSection>
+
+      <EditableSection
+        title="Age"
+        section="age"
+        onEditSection={onEditSection}
+        disabled={disabled || confirming}
+      >
+        <p>{profile?.age != null ? profile.age : "Not set"}</p>
+      </EditableSection>
+
+      <EditableSection
+        title="Sex"
+        section="sex"
+        onEditSection={onEditSection}
+        disabled={disabled || confirming}
+      >
+        <p>
+          {profile?.sex === "female"
+            ? "Female"
+            : profile?.sex === "male"
+              ? "Male"
+              : "Not set"}
+        </p>
+      </EditableSection>
+
+      {profile?.sex === "female" && (
+        <EditableSection
+          title="Pregnancy Status"
+          section="pregnancy"
+          onEditSection={onEditSection}
+          disabled={disabled || confirming}
+        >
+          <p>{pregnancy || "Not set"}</p>
+        </EditableSection>
       )}
 
-      {profile?.age != null && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Age</h3>
-          <p>{profile.age}</p>
-        </section>
-      )}
+      <EditableSection
+        title="Medication Allergies"
+        section="allergies"
+        onEditSection={onEditSection}
+        disabled={disabled || confirming}
+      >
+        {!hasAllergyReview ? (
+          <p className="confirm-summary-empty">Not reviewed yet</p>
+        ) : nkda ? (
+          <p>No known medication allergies</p>
+        ) : (
+          <ul className="confirm-summary-list">
+            {allergies.map((item) => (
+              <li key={item}>✓ {item}</li>
+            ))}
+          </ul>
+        )}
+        {profile?.allergyDetails?.reactions?.length > 0 && (
+          <p>
+            Reaction: {profile.allergyDetails.reactions.join(", ")}
+            {profile.allergyDetails.otherDescription
+              ? ` (${profile.allergyDetails.otherDescription})`
+              : ""}
+          </p>
+        )}
+        {profile?.allergyDetails?.timing && <p>Onset: {profile.allergyDetails.timing}</p>}
+        {profile?.allergyDetails?.emergency?.length > 0 && (
+          <p>Emergency care: {profile.allergyDetails.emergency.join(", ")}</p>
+        )}
+        {profile?.allergyDetails?.when && <p>When: {profile.allergyDetails.when}</p>}
+        {profile?.allergyDetails?.rechallenge && (
+          <p>Taken since: {profile.allergyDetails.rechallenge}</p>
+        )}
+      </EditableSection>
 
-      {profile?.sex && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Sex</h3>
-          <p>{profile.sex === "female" ? "Female" : profile.sex === "male" ? "Male" : profile.sex}</p>
-        </section>
-      )}
-
-      {pregnancy && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Pregnancy Status</h3>
-          <p>{pregnancy}</p>
-        </section>
-      )}
-
-      {(nkda || allergies.length > 0) && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Medication Allergies</h3>
-          {nkda ? (
-            <p>No known medication allergies</p>
-          ) : (
-            <ul className="confirm-summary-list">
-              {allergies.map((item) => (
-                <li key={item}>✓ {item}</li>
-              ))}
-            </ul>
-          )}
-          {profile?.allergyDetails?.reactions?.length > 0 && (
-            <p>
-              Reaction: {profile.allergyDetails.reactions.join(", ")}
-              {profile.allergyDetails.otherDescription
-                ? ` (${profile.allergyDetails.otherDescription})`
-                : ""}
-            </p>
-          )}
-          {profile?.allergyDetails?.timing && <p>Onset: {profile.allergyDetails.timing}</p>}
-          {profile?.allergyDetails?.emergency?.length > 0 && (
-            <p>Emergency care: {profile.allergyDetails.emergency.join(", ")}</p>
-          )}
-          {profile?.allergyDetails?.when && <p>When: {profile.allergyDetails.when}</p>}
-          {profile?.allergyDetails?.rechallenge && (
-            <p>Taken since: {profile.allergyDetails.rechallenge}</p>
-          )}
-        </section>
-      )}
-
-      {labs.length > 0 && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Lab Results</h3>
+      <EditableSection
+        title="Lab Results"
+        section="labs"
+        onEditSection={onEditSection}
+        disabled={disabled || confirming}
+      >
+        {labs.length > 0 ? (
           <ul className="confirm-summary-list">
             {labs.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-        </section>
-      )}
+        ) : (
+          <p className="confirm-summary-empty">None entered — tap to add</p>
+        )}
+      </EditableSection>
 
       {Object.keys(followUps).length > 0 && (
-        <section className="confirm-summary-section">
-          <h3 className="confirm-summary-heading">Medication Details</h3>
+        <EditableSection
+          title="Medication Details"
+          section="med_details"
+          onEditSection={onEditSection}
+          disabled={disabled || confirming}
+        >
           <ul className="confirm-summary-list">
             {Object.entries(followUps).map(([med, answers]) => (
               <li key={med}>
                 <strong>{med}</strong>
                 {answers.indication ? ` — ${answers.indication}` : ""}
                 {answers.duration ? ` (${answers.duration})` : ""}
+                {answers.start_date ? ` · started ${answers.start_date}` : ""}
               </li>
             ))}
           </ul>
-        </section>
+        </EditableSection>
       )}
 
       <div className="note-buttons">
@@ -139,9 +195,6 @@ function PatientConfirmSummary({ profile, onEdit, onConfirm, confirming, disable
           disabled={disabled || confirming || meds.length === 0}
         >
           {confirming ? "Reviewing…" : "Looks Good"}
-        </button>
-        <button type="button" className="secondary-button" onClick={onEdit} disabled={confirming}>
-          Edit Information
         </button>
       </div>
     </div>

@@ -198,6 +198,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const autocompleteRequestRef = useRef(0);
   const suggestionsListRef = useRef(null);
   const medCatalogRef = useRef(new Map());
+  const editReturnToConfirmRef = useRef(false);
   const autocompleteTimer = useRef(null);
   const autocompleteRequest = useRef(0);
 
@@ -253,6 +254,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setLabPanels(panels);
     setLabDraft({});
     if (!panels.length) {
+      if (resumeAfterSectionEdit(profile)) return;
       beginMedFollowUpOrConfirm(profile);
       return;
     }
@@ -294,12 +296,21 @@ function PatientHome({ onBack, onAnalyzed }) {
   }
 
   function beginConfirmStep(profile) {
+    editReturnToConfirmRef.current = false;
     setProfileDraft(profile);
     setGatherStep("confirm");
+    setInput("");
+    setMedSuggestions([]);
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-confirm`, role: "system", text: CONFIRM_PROMPT },
     ]);
+  }
+
+  function resumeAfterSectionEdit(profile) {
+    if (!editReturnToConfirmRef.current) return false;
+    beginConfirmStep(profile);
+    return true;
   }
 
   function completeDemographicIntake(profile) {
@@ -308,6 +319,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setCaseDraft(medications.join("\n"));
     setMedSuggestions([]);
     setComposerFocused(false);
+    if (resumeAfterSectionEdit(next)) return;
     beginAllergyStep(next);
   }
 
@@ -448,16 +460,20 @@ function PatientHome({ onBack, onAnalyzed }) {
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: String(age) },
-        {
-          id: `${Date.now()}-sex-ask`,
-          role: "system",
-          text: SEX_FOLLOW_UP,
-        },
+        ...(editReturnToConfirmRef.current
+          ? []
+          : [{
+            id: `${Date.now()}-sex-ask`,
+            role: "system",
+            text: SEX_FOLLOW_UP,
+          }]),
       ]);
       setInput("");
       setMedSuggestions([]);
       setComposerFocused(false);
-      setProfileDraft({ age });
+      const nextProfile = { ...profileDraft, age };
+      setProfileDraft(nextProfile);
+      if (resumeAfterSectionEdit(nextProfile)) return;
       setGatherStep("sex");
       return;
     }
@@ -770,6 +786,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     nextProfile.pregnant = false;
     nextProfile.breastfeeding = false;
     setProfileDraft(nextProfile);
+    if (resumeAfterSectionEdit(nextProfile)) return;
     completeDemographicIntake(nextProfile);
   }
 
@@ -786,6 +803,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       { id: `${Date.now()}-user`, role: "user", text: option.label },
     ]);
     setProfileDraft(nextProfile);
+    if (resumeAfterSectionEdit(nextProfile)) return;
     completeDemographicIntake(nextProfile);
   }
 
@@ -796,6 +814,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         ...profileDraft,
         allergies: [],
         allergies_reviewed: true,
+        allergyDetails: undefined,
       };
       setSelectedAllergies([]);
       setMessages((prev) => [
@@ -803,6 +822,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         { id: `${Date.now()}-user`, role: "user", text: option.label },
       ]);
       setProfileDraft(nextProfile);
+      if (resumeAfterSectionEdit(nextProfile)) return;
       beginLabsStep(nextProfile);
       return;
     }
@@ -993,6 +1013,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       { id: `${Date.now()}-user`, role: "user", text: option },
     ]);
     setProfileDraft(nextProfile);
+    if (resumeAfterSectionEdit(nextProfile)) return;
     beginLabsStep(nextProfile);
   }
 
@@ -1019,7 +1040,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: "Continue Without Labs" },
     ]);
-    beginMedFollowUpOrConfirm({ ...profileDraft, labs: {} });
+    const nextProfile = { ...profileDraft, labs: {} };
+    if (resumeAfterSectionEdit(nextProfile)) return;
+    beginMedFollowUpOrConfirm(nextProfile);
   }
 
   function saveLabResults() {
@@ -1041,6 +1064,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       },
     ]);
     setProfileDraft(nextProfile);
+    if (resumeAfterSectionEdit(nextProfile)) return;
     beginMedFollowUpOrConfirm(nextProfile);
   }
 
@@ -1095,27 +1119,96 @@ function PatientHome({ onBack, onAnalyzed }) {
     beginConfirmStep(nextProfile);
   }
 
-  function editConfirmedInformation() {
-    const meds = profileDraft.medications || [];
-    setCaseDraft(meds.join("\n"));
-    setGatherStep("intent");
-    setSelectedAllergies([]);
-    setLabDraft({});
-    setFollowUpQueue([]);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-edit`,
-        role: "system",
-        text: "Update your medications, then tap Finished entering my medications to continue.",
-      },
-    ]);
+  function editConfirmedSection(section) {
+    if (busy || gatherStep !== "confirm") return;
+    editReturnToConfirmRef.current = true;
+    setError(null);
+    setMedSuggestions([]);
+    setInput("");
+
+    if (section === "medications") {
+      const meds = profileDraft.medications || [];
+      setCaseDraft(meds.join("\n"));
+      setGatherStep("intent");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-edit`,
+          role: "system",
+          text: "Update your medications, then tap Finished entering my medications.",
+        },
+      ]);
+      return;
+    }
+
+    if (section === "age") {
+      setGatherStep("age");
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-edit`, role: "system", text: AGE_FOLLOW_UP },
+      ]);
+      return;
+    }
+
+    if (section === "sex") {
+      setGatherStep("sex");
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-edit`, role: "system", text: SEX_FOLLOW_UP },
+      ]);
+      return;
+    }
+
+    if (section === "pregnancy") {
+      setGatherStep("reproductive");
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-edit`, role: "system", text: REPRODUCTIVE_FOLLOW_UP },
+      ]);
+      return;
+    }
+
+    if (section === "allergies") {
+      beginAllergyStep(profileDraft);
+      setSelectedAllergies(profileDraft.allergies || []);
+      return;
+    }
+
+    if (section === "labs") {
+      beginLabsStep(profileDraft);
+      return;
+    }
+
+    if (section === "med_details") {
+      const queue = recommendMedFollowUps(profileDraft.medications || []);
+      if (!queue.length) {
+        editReturnToConfirmRef.current = false;
+        beginConfirmStep(profileDraft);
+        return;
+      }
+      setFollowUpQueue(queue);
+      setFollowUpMedIndex(0);
+      setFollowUpQuestionIndex(0);
+      setGatherStep("med_followup");
+      const first = queue[0];
+      const question = first.questions[0];
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-followup-intro`, role: "system", text: MED_FOLLOWUP_INTRO },
+        {
+          id: `${Date.now()}-followup-med`,
+          role: "system",
+          text: `${first.medication}\n\n${question.prompt}`,
+        },
+      ]);
+    }
   }
 
   function finishMedicationList() {
     if (busy || gatherStep !== "intent" || !caseDraft.trim()) return;
     setError(null);
     setMedSuggestions([]);
+    const medications = medicationsFromDraft();
     setMessages((prev) => [
       ...prev,
       {
@@ -1123,6 +1216,19 @@ function PatientHome({ onBack, onAnalyzed }) {
         role: "user",
         text: "Finished entering my medications",
       },
+    ]);
+
+    if (editReturnToConfirmRef.current) {
+      const nextProfile = { ...profileDraft, medications };
+      setCaseDraft(medications.join("\n"));
+      setInput("");
+      setActiveSuggestion(0);
+      resumeAfterSectionEdit(nextProfile);
+      return;
+    }
+
+    setMessages((prev) => [
+      ...prev,
       {
         id: `${Date.now()}-age-ask`,
         role: "system",
@@ -1475,7 +1581,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             profile={profileDraft}
             confirming={running}
             disabled={busy}
-            onEdit={editConfirmedInformation}
+            onEditSection={editConfirmedSection}
             onConfirm={() => runConfirmed(profileDraft)}
           />
         )}

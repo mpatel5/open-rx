@@ -1338,10 +1338,61 @@ pre {
   gap: 14px;
 }
 
+.confirm-summary-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
 .confirm-summary-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.confirm-summary-section--editable {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 12px 14px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.confirm-summary-section--editable:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.confirm-summary-section--editable:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.confirm-summary-section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.confirm-summary-edit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.confirm-summary-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confirm-summary-empty {
+  margin: 0;
+  color: var(--ink-muted);
 }
 
 .confirm-summary-heading {
