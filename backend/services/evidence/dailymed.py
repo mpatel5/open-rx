@@ -326,7 +326,64 @@ DAILYMED_SECTION_CODES: dict[str, tuple[str, str]] = {
     "lactation": ("34080-2", "Nursing Mothers"),
     "use_in_specific_populations": ("43684-0", "Use in Specific Populations"),
     "laboratory_tests": ("34075-2", "Laboratory Tests"),
+    # Patient-facing labeling often holds missed-dose / with-food guidance absent
+    # from the clinician Dosage and Administration section.
+    "information_for_patients": ("34076-0", "Information for Patients"),
+    "patient_package_insert": ("42230-3", "Patient Package Insert"),
+    "medication_guide": ("42231-1", "Medication Guide"),
 }
+
+# Prefer keeping these patient-Q&A cues when truncating long SPL sections.
+_QA_KEEP_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"if you miss(?:ed)? (?:a )?dose", re.I),
+    re.compile(r"as soon as you remember", re.I),
+    re.compile(r"with or without food|empty stomach|with food|without food", re.I),
+    re.compile(r"do not crush|do not chew|do not split|\bscored\b", re.I),
+    re.compile(r"store (?:at|in|away)|room temperature|refrigerat", re.I),
+    re.compile(r"took too much|overdose|poison control", re.I),
+)
+
+
+def truncate_qa_section_text(text: str, max_chars: int = 900) -> str:
+    """
+    Truncate SPL section text for medication Q&A context.
+
+    Keeps a short head for section identity, and when present, also keeps
+    windows around common patient-administration cues (missed dose, food, etc.)
+    that often appear far below the section lead-in.
+    """
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned:
+        return ""
+    if max_chars <= 0 or len(cleaned) <= max_chars:
+        return cleaned
+
+    spans: list[tuple[int, int]] = []
+    for pattern in _QA_KEEP_PATTERNS:
+        for match in pattern.finditer(cleaned):
+            start = max(0, match.start() - 100)
+            end = min(len(cleaned), match.end() + 280)
+            spans.append((start, end))
+
+    if not spans:
+        return cleaned[:max_chars]
+
+    spans.sort()
+    merged: list[list[int]] = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1] + 40:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+
+    body = " ... ".join(cleaned[start:end].strip() for start, end in merged)
+    if len(body) >= max_chars - 20:
+        return body[:max_chars]
+
+    head_budget = min(220, max(80, max_chars // 4))
+    head = cleaned[:head_budget].rstrip()
+    combined = f"{head} ... {body}" if not body.startswith(head[:40]) else body
+    return combined[:max_chars]
 
 
 def dailymed_section_url(setid: str | None, section_key: str | None = None) -> str | None:
@@ -370,13 +427,14 @@ def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[st
     Extract SPL sections used for patient medication Q&A (not allergy-only subset).
 
     Returns keys aligned with medication_question label_excerpts
-    (e.g. dosage_and_administration, pregnancy).
+    (e.g. dosage_and_administration, pregnancy, patient_package_insert).
     """
     cleaned = str(setid or "").strip()
     if not cleaned:
         return {}
 
-    cache_key = f"dailymed:mq_sections:v1:{cleaned}"
+    # v2: includes patient labeling (PPI / MedGuide) + cue-aware truncation.
+    cache_key = f"dailymed:mq_sections:v2:{cleaned}"
     cached = get_cached(cache_key, source="DailyMed")
     if cached is not None:
         return cached if isinstance(cached, dict) else {}
@@ -390,7 +448,7 @@ def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[st
         set_cached(cache_key, "DailyMed", {})
         return {}
 
-    sections: dict[str, str] = {}
+    collected: dict[str, list[str]] = {}
     for section in root.findall(".//hl7:section", HL7_NS):
         code_el = section.find("hl7:code", HL7_NS)
         title_el = section.find("hl7:title", HL7_NS)
@@ -403,6 +461,7 @@ def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[st
 
         section_key = _LOINC_TO_SECTION_KEY.get(code)
         title_lower = title.lower()
+        display_lower = display.lower()
         if not section_key:
             if "indication" in title_lower:
                 section_key = "indications"
@@ -420,18 +479,33 @@ def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[st
                 section_key = "contraindications"
             elif "boxed warning" in title_lower:
                 section_key = "boxed_warning"
+            elif "medication guide" in title_lower or "medication guide" in display_lower:
+                section_key = "medication_guide"
+            elif (
+                "patient package" in title_lower
+                or "patient package" in display_lower
+                or "patient information" in title_lower
+                or "spl patient package insert" in display_lower
+            ):
+                section_key = "patient_package_insert"
+            elif (
+                "information for patient" in title_lower
+                or "patient counseling" in title_lower
+                or "information for patients" in display_lower
+            ):
+                section_key = "information_for_patients"
             elif "warning" in title_lower or "precaution" in title_lower:
                 section_key = "warnings"
 
         if not section_key:
             continue
 
-        chunk = text[:max_chars]
-        if section_key in sections:
-            combined = f"{sections[section_key]}\n\n{chunk}"
-            sections[section_key] = combined[:max_chars]
-        else:
-            sections[section_key] = chunk
+        collected.setdefault(section_key, []).append(text)
+
+    sections = {
+        key: truncate_qa_section_text("\n\n".join(parts), max_chars)
+        for key, parts in collected.items()
+    }
 
     set_cached(cache_key, "DailyMed", sections)
     return sections

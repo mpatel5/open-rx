@@ -131,9 +131,66 @@ def test_reproductive_question_detection():
 
 
 def test_preferred_sections_map_food_to_administration():
-    assert _preferred_sections_for_question("Should I take this with food?")[0] == (
-        "dosage_and_administration"
+    preferred = _preferred_sections_for_question("Should I take this with food?")
+    assert preferred[0] == "patient_package_insert"
+    assert "dosage_and_administration" in preferred
+
+
+def test_missed_dose_not_gap_when_patient_label_has_instructions():
+    from backend.services.medication_question import detect_label_gap
+
+    excerpts = {
+        "dosage_and_administration": "Usual adult dose: 50 mg once daily.",
+        "patient_package_insert": (
+            "If you miss a dose, take it as soon as you remember. "
+            "If it is close to your next dose, do not take the missed dose. "
+            "Just take the next dose at your regular time."
+        ),
+    }
+    assert detect_label_gap(
+        "What should I know about missed dose?",
+        excerpts,
+        question_id="missed_dose",
+    ) is None
+
+
+def test_truncate_qa_section_keeps_late_missed_dose_cue():
+    from backend.services.evidence.dailymed import truncate_qa_section_text
+
+    lead = "Patient Information for EXAMPLE. " * 40
+    cue = (
+        "If you miss a dose, take it as soon as you remember. "
+        "If it is close to your next dose, do not take the missed dose."
     )
+    text = lead + cue
+    assert "miss a dose" not in text[:900].lower()
+    truncated = truncate_qa_section_text(text, 900)
+    assert "miss a dose" in truncated.lower()
+    assert "as soon as you remember" in truncated.lower()
+
+
+def test_cozaar_missed_dose_uses_label_not_gap():
+    ctx = build_medication_question_context(
+        medication="Cozaar",
+        question="What should I know about missed dose while taking Cozaar?",
+        question_id="missed_dose",
+        facts={},
+    )
+    assert ctx["label_gap"] is None
+    ppi = (ctx.get("label_excerpts") or {}).get("patient_package_insert") or ""
+    assert "miss" in ppi.lower()
+    assert "as soon as you remember" in ppi.lower()
+    assert try_deterministic_medication_answer(ctx) is None
+    evidence = next(
+        (
+            item
+            for item in ctx.get("evidence") or []
+            if item.get("section") == "Patient Package Insert"
+        ),
+        None,
+    )
+    assert evidence is not None
+    assert "#section-42230-3" in evidence["reference_url"]
 
 
 def test_dailymed_section_url_includes_loinc_anchor():

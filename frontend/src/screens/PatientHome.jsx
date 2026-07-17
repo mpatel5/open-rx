@@ -1747,14 +1747,20 @@ function PatientHome({ onBack, onAnalyzed }) {
               ))}
             </div>
             {mqQuestionMenu === "topics" && (
-              <button
-                type="button"
-                className="mq-question-back mq-question-back--secondary"
-                disabled={busy}
-                onClick={askAboutDifferentMedication}
+              <div
+                className="intent-prompts mq-different-med"
+                role="group"
+                aria-label="Ask about a different medication"
               >
-                Ask about a different medication
-              </button>
+                <button
+                  type="button"
+                  className="intent-prompt"
+                  disabled={busy}
+                  onClick={askAboutDifferentMedication}
+                >
+                  Ask about a different medication
+                </button>
+              </div>
             )}
           </div>
         )}

@@ -14,6 +14,7 @@ from backend.services.evidence.dailymed import (
     extract_setid_from_url,
     fetch_medication_qa_sections,
     fetch_spl_document_title,
+    truncate_qa_section_text,
 )
 from backend.services.safety.allergies import _normalize
 
@@ -26,7 +27,19 @@ _REPRODUCTIVE_QUESTION_RE = re.compile(
 _QUESTION_SECTION_PREFERENCES: list[tuple[re.Pattern[str], list[str]]] = [
     (re.compile(r"pregnan|pregnant|trimester|fertil|birth defect", re.I), ["pregnancy", "use_in_specific_populations", "boxed_warning", "warnings"]),
     (re.compile(r"breastfeed|nursing|lactat", re.I), ["lactation", "use_in_specific_populations", "warnings"]),
-    (re.compile(r"with food|without food|empty stomach|missed dose|crush|split|capsule|storage|travel|morning|night|how (do|should) i take|best time", re.I), ["dosage_and_administration", "how_supplied"]),
+    (
+        re.compile(
+            r"with food|without food|empty stomach|missed dose|crush|split|capsule|storage|travel|morning|night|how (do|should) i take|best time",
+            re.I,
+        ),
+        [
+            "patient_package_insert",
+            "medication_guide",
+            "information_for_patients",
+            "dosage_and_administration",
+            "how_supplied",
+        ],
+    ),
     (re.compile(r"what('?s| is) it for|prescribed|treat|indication|how does .+ work|starts working|how long", re.I), ["indications", "dosage_and_administration"]),
     (re.compile(r"ibuprofen|tylenol|acetaminophen|aspirin|alcohol|cbd|marijuana|caffeine|vitamin|supplement|herbal|vaccine|interaction|together|combine|with", re.I), ["drug_interactions", "warnings", "contraindications"]),
     (re.compile(r"side effect|adverse|warning sign|rash|nausea|dizzy|emergency|call my doctor|addictive", re.I), ["adverse_reactions", "warnings", "boxed_warning", "contraindications"]),
@@ -210,7 +223,14 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"extra\s+dose", re.I),
             re.compile(r"\bdoubl(e|ing)\b", re.I),
         ),
-        "sections": ("dosage_and_administration", "overdosage", "warnings"),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "information_for_patients",
+            "dosage_and_administration",
+            "overdosage",
+            "warnings",
+        ),
         "general_guidance": (
             "if you miss a dose of {med}, take it as soon as you remember. "
             "However, if it's almost time for your next dose, skip the missed dose and "
@@ -232,7 +252,13 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"too much", re.I),
             re.compile(r"toxic dose", re.I),
         ),
-        "sections": ("overdosage", "dosage_and_administration", "warnings"),
+        "sections": (
+            "overdosage",
+            "patient_package_insert",
+            "medication_guide",
+            "dosage_and_administration",
+            "warnings",
+        ),
         "general_guidance": None,
         "consult": (
             "If you think you took too much, contact Poison Control (1-800-222-1222 in the U.S.) "
@@ -253,7 +279,13 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"empty stomach", re.I),
             re.compile(r"with food|without food", re.I),
         ),
-        "sections": ("dosage_and_administration", "warnings"),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "information_for_patients",
+            "dosage_and_administration",
+            "warnings",
+        ),
         "general_guidance": (
             "if the label does not say otherwise, many medicines can be taken with or without food. "
             "Taking a dose with a small snack can help if the medicine upsets your stomach."
@@ -275,7 +307,13 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"do not crush|do not chew|do not break", re.I),
             re.compile(r"extended.?release|sustained.?release|enteric", re.I),
         ),
-        "sections": ("dosage_and_administration", "how_supplied", "warnings"),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "dosage_and_administration",
+            "how_supplied",
+            "warnings",
+        ),
         "general_guidance": (
             "do not crush, chew, or split tablets unless the label or your pharmacist says it is okay. "
             "Extended-release, enteric-coated, and some capsules can release too much medicine at once if altered."
@@ -296,7 +334,13 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"do not open", re.I),
             re.compile(r"contents of the capsule", re.I),
         ),
-        "sections": ("dosage_and_administration", "how_supplied", "warnings"),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "dosage_and_administration",
+            "how_supplied",
+            "warnings",
+        ),
         "general_guidance": (
             "do not open capsules unless the label specifically allows it. "
             "Opening the wrong capsule can change how the medicine is absorbed or make it less safe."
@@ -318,7 +362,12 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"protect from (light|moisture)", re.I),
             re.compile(r"controlled room", re.I),
         ),
-        "sections": ("how_supplied", "dosage_and_administration"),
+        "sections": (
+            "how_supplied",
+            "patient_package_insert",
+            "medication_guide",
+            "dosage_and_administration",
+        ),
         "general_guidance": (
             "store most tablets and capsules at room temperature, away from excess heat, moisture, "
             "and direct light, and keep them out of reach of children. Do not store medicine in a bathroom "
@@ -338,7 +387,13 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"\btravel", re.I),
             re.compile(r"airport", re.I),
         ),
-        "sections": ("how_supplied", "dosage_and_administration", "warnings"),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "how_supplied",
+            "dosage_and_administration",
+            "warnings",
+        ),
         "general_guidance": (
             "keep your medicine in the original labeled container in your carry-on bag, "
             "bring enough for the whole trip plus a few extra days, and keep dosing times "
@@ -361,7 +416,12 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
             re.compile(r"same time (each|every) day", re.I),
             re.compile(r"with breakfast|with dinner|with lunch|at bedtime", re.I),
         ),
-        "sections": ("dosage_and_administration",),
+        "sections": (
+            "patient_package_insert",
+            "medication_guide",
+            "information_for_patients",
+            "dosage_and_administration",
+        ),
         "general_guidance": (
             "take {med} at the same times each day when possible. "
             "If the label lists how often to take it (for example once daily or four times daily) "
@@ -510,6 +570,9 @@ def build_medication_question_context(
         "adverse_reactions",
         "how_supplied",
         "overdosage",
+        "information_for_patients",
+        "patient_package_insert",
+        "medication_guide",
     ):
         value = sections.get(key)
         if isinstance(value, list):
@@ -517,10 +580,11 @@ def build_medication_question_context(
         else:
             text = str(value or "")
         if text.strip():
-            label_bits[key] = text[:900]
+            # Cue-aware truncate so late PPI guidance (e.g. missed dose) survives.
+            label_bits[key] = truncate_qa_section_text(text, 900)
 
     if dosing and "dosage_and_administration" not in label_bits:
-        label_bits["dosage_and_administration"] = str(dosing)[:900]
+        label_bits["dosage_and_administration"] = truncate_qa_section_text(str(dosing), 900)
 
     label_title = _label_title(packet, doc, name, setid)
     evidence = _collect_evidence_links(
