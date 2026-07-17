@@ -47,6 +47,18 @@ export function extractCase(text) {
   return postJson("/api/extract/case", { text });
 }
 
+export function disambiguateMedication(name, maxCandidates = 5) {
+  return postJson("/api/rxnorm/disambiguate", { name, max_candidates: maxCandidates });
+}
+
+export function autocompleteMedications(query, limit = 600) {
+  const params = new URLSearchParams({
+    q: query || "",
+    limit: String(limit),
+  });
+  return request(`/api/medications/autocomplete?${params.toString()}`);
+}
+
 export function verifyNpi(npi) {
   return postJson("/api/npi/verify", { npi });
 }

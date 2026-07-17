@@ -16,6 +16,14 @@ def test_heuristic_extracts_age_sex_meds_and_labs():
     assert "Atrial fibrillation" in result["conditions"]
 
 
+def test_heuristic_extracts_bare_drug_name_lines():
+    result = _heuristic_case_extract("lisopril\nmehotrate\n68")
+    assert result["age"] == 68
+    meds = [m.lower() for m in result["medications"]]
+    assert "lisopril" in meds
+    assert "mehotrate" in meds
+
+
 def test_extract_case_from_text_returns_structure():
     result = extract_case_from_text("Patient on lisinopril 20 mg daily")
     assert "medications" in result

@@ -236,6 +236,224 @@ def lookup_drug_names(
     return [results[name.lower()] for name in cleaned if name.lower() in results]
 
 
+def disambiguate_medication(name: str, max_candidates: int = 5) -> dict:
+    """
+    Ranked RxNorm candidates for patient confirmation (typo-tolerant).
+
+    Strategy:
+    1. RxNorm approximateTerm (handles Flaggyl → Flagyl, lisopril → lisinopril)
+    2. RxNorm spelling suggestions, then re-resolve
+    3. Local fuzzy match against common outpatient names (handles harder
+       typos like mehotrate → methotrexate that RxNorm misses)
+    4. Exact/approximate single lookup as last resort
+
+    Never auto-confirms — callers must ask the patient.
+    """
+    query = (name or "").strip()
+    if not query:
+        return {"query": name or "", "tier": "unresolved", "candidates": []}
+
+    cache_key = f"rxnorm:disambiguate:v2:{max_candidates}:{query.lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached
+
+    match_term = _match_term(query)
+    candidates = _approximate_term_candidates(match_term, max_entries=max(max_candidates * 3, 10))
+
+    if not candidates:
+        for suggestion in _spelling_suggestions(match_term):
+            candidates.extend(
+                _approximate_term_candidates(suggestion, max_entries=max_candidates)
+            )
+            if candidates:
+                break
+
+    if not candidates:
+        for local_name, score in _local_fuzzy_med_names(match_term, n=max_candidates):
+            hit = lookup_drug_name(local_name, log_label="RxNorm fuzzy", full_metadata=False)
+            if hit.get("status") == "found" and hit.get("rxcui"):
+                candidates.append({
+                    "rxcui": hit["rxcui"],
+                    "normalized_name": hit.get("generic_name") or local_name,
+                    "score": score,
+                    "term_type": hit.get("term_type"),
+                })
+
+    if not candidates:
+        hit = lookup_drug_name(match_term, log_label="RxNorm disambiguate", full_metadata=False)
+        if hit.get("status") == "found" and hit.get("rxcui"):
+            candidates = [{
+                "rxcui": hit["rxcui"],
+                "normalized_name": hit.get("generic_name") or hit.get("synonym") or query,
+                "score": 1.0,
+                "term_type": hit.get("term_type"),
+            }]
+
+    # Prefer ingredient / brand display names; drop empty / duplicate RxCUIs.
+    seen: set[str] = set()
+    ranked: list[dict] = []
+    for item in candidates:
+        rxcui = str(item.get("rxcui") or "")
+        if not rxcui or rxcui in seen:
+            continue
+        seen.add(rxcui)
+        props = _get_properties(rxcui)
+        display = (props.get("name") or item.get("normalized_name") or "").strip()
+        if not display or _should_skip_candidate(display):
+            continue
+        ranked.append({
+            "rxcui": rxcui,
+            "normalized_name": display,
+            "score": float(item.get("score") or 0),
+            "term_type": props.get("tty") or item.get("term_type"),
+        })
+        if len(ranked) >= max_candidates:
+            break
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+
+    if not ranked:
+        result = {"query": query, "tier": "unresolved", "candidates": []}
+    else:
+        top = ranked[0]
+        query_l = match_term.lower()
+        top_l = top["normalized_name"].lower()
+        if top_l == query_l:
+            tier = "needs_confirmation"
+        else:
+            tier = "disambiguation"
+        result = {"query": query, "tier": tier, "candidates": ranked}
+
+    set_cached(cache_key, "rxnorm", result)
+    return result
+
+
+def _match_term(name: str) -> str:
+    """Strip trailing dose/sig so matching focuses on the drug token(s)."""
+    cleaned = re.sub(
+        r"\b\d+(?:\.\d+)?\s*(mg|mcg|g|ml|units?|iu)\b.*$",
+        "",
+        name.strip(),
+        flags=re.I,
+    ).strip(" ,;-")
+    return cleaned or name.strip()
+
+
+def _spelling_suggestions(term: str) -> list[str]:
+    cache_key = f"rxnorm:spell:{term.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("suggestions") or []
+
+    url = f"{RXNORM_BASE}/spellingsuggestions.json"
+    try:
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+        response = requests.get(url, params={"name": term}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as exc:
+        print(f"    Warning: spelling suggestions failed for '{term}': {exc}")
+        set_cached(cache_key, "rxnorm", {"suggestions": []})
+        return []
+
+    raw = ((data.get("suggestionGroup") or {}).get("suggestionList") or {}).get("suggestion") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    suggestions = [s.strip() for s in raw if isinstance(s, str) and s.strip()]
+    set_cached(cache_key, "rxnorm", {"suggestions": suggestions})
+    return suggestions
+
+
+# Common outpatient / specialty names for last-resort fuzzy rescue when RxNorm
+# approximateTerm and spelling APIs both miss (e.g. mehotrate → methotrexate).
+_COMMON_MED_NAMES = (
+    "acetaminophen", "albuterol", "allopurinol", "alprazolam", "amiodarone",
+    "amlodipine", "amoxicillin", "apixaban", "aspirin", "atenolol", "atorvastatin",
+    "azithromycin", "baclofen", "budesonide", "bumetanide", "buspirone",
+    "canagliflozin", "captopril", "carbamazepine", "carvedilol", "celecoxib",
+    "cetirizine", "chlorthalidone", "citalopram", "clopidogrel", "cyclobenzaprine",
+    "dapagliflozin", "diazepam", "digoxin", "diltiazem", "doxycycline", "duloxetine",
+    "empagliflozin", "enalapril", "escitalopram", "esomeprazole", "estradiol",
+    "ezetimibe", "famotidine", "fentanyl", "fexofenadine", "finasteride", "fluoxetine",
+    "fluticasone", "furosemide", "gabapentin", "glipizide", "hydrochlorothiazide",
+    "hydrocodone", "hydroxyzine", "ibuprofen", "insulin", "isosorbide", "ketorolac",
+    "labetalol", "lansoprazole", "levothyroxine", "lisinopril", "lithium", "loratadine",
+    "lorazepam", "losartan", "meloxicam", "metformin", "methotrexate", "metoprolol",
+    "montelukast", "morphine", "naproxen", "nifedipine", "nitrofurantoin", "nitroglycerin",
+    "omeprazole", "ondansetron", "oxycodone", "pantoprazole", "paroxetine", "phentermine",
+    "phenytoin", "pioglitazone", "potassium", "pravastatin", "prednisone", "pregabalin",
+    "propranolol", "quetiapine", "ramipril", "ranitidine", "risperidone", "rivaroxaban",
+    "rosuvastatin", "sertraline", "sildenafil", "simvastatin", "sitagliptin", "spironolactone",
+    "sumatriptan", "tamsulosin", "tramadol", "trazodone", "valsartan", "venlafaxine",
+    "verapamil", "warfarin", "zolpidem", "flagyl", "metronidazole", "sulfamethoxazole",
+    "trimethoprim", "augmentin", "amoxicillin-clavulanate",
+)
+
+
+def _local_fuzzy_med_names(term: str, n: int = 5) -> list[tuple[str, float]]:
+    import difflib
+
+    query = term.strip().lower()
+    if len(query) < 4:
+        return []
+    # Prefer close spelling matches; cutoff 0.55 catches mehotrate→methotrexate (~0.7).
+    matches = difflib.get_close_matches(query, _COMMON_MED_NAMES, n=n, cutoff=0.55)
+    scored: list[tuple[str, float]] = []
+    for name in matches:
+        ratio = difflib.SequenceMatcher(None, query, name).ratio()
+        scored.append((name, round(ratio, 4)))
+    scored.sort(key=lambda item: item[1], reverse=True)
+    return scored
+
+
+def _approximate_term_candidates(term: str, max_entries: int = 10) -> list[dict]:
+    """Call RxNorm approximateTerm and return scored unique RxCUI rows."""
+    cache_key = f"rxnorm:approxTerm:{max_entries}:{term.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("candidates") or []
+
+    url = f"{RXNORM_BASE}/approximateTerm.json"
+    params = {"term": term, "maxEntries": max_entries}
+    try:
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as exc:
+        print(f"    Warning: approximateTerm failed for '{term}': {exc}")
+        set_cached(cache_key, "rxnorm", {"candidates": []})
+        return []
+
+    raw = (data.get("approximateGroup") or {}).get("candidate") or []
+    if isinstance(raw, dict):
+        raw = [raw]
+
+    # approximateTerm scores are larger = better; normalize to 0–1 relative to top.
+    parsed: list[dict] = []
+    for row in raw:
+        rxcui = row.get("rxcui")
+        if not rxcui:
+            continue
+        try:
+            score = float(row.get("score") or 0)
+        except (TypeError, ValueError):
+            score = 0.0
+        parsed.append({
+            "rxcui": str(rxcui),
+            "normalized_name": row.get("name"),
+            "score": score,
+        })
+
+    if parsed:
+        top_score = max(item["score"] for item in parsed) or 1.0
+        for item in parsed:
+            item["score"] = round(item["score"] / top_score, 4)
+
+    set_cached(cache_key, "rxnorm", {"candidates": parsed})
+    return parsed
+
+
 BAD_CANDIDATES = {
     "capsul", "capsule", "capsules", "tablet", "tablets", "tabler",
     "inhaler", "inhale", "mouth", "oral", "nasal spray", "spray",

@@ -246,16 +246,39 @@ def _heuristic_case_extract(text: str) -> dict:
     if name_match:
         name = name_match.group(1).strip()
 
+    _DEMOGRAPHIC_LINE = re.compile(
+        r"^(?:age|dob|date of birth|sex|gender|male|female|years?\s*old)\b",
+        re.I,
+    )
+    _BARE_AGE = re.compile(r"^(\d{1,3})$")
+    _DOSE_HINT = re.compile(r"\b(mg|mcg|tablet|capsule|units?|daily|bid|tid|qid|prn)\b", re.I)
+    _MED_LINE = re.compile(r"^[A-Za-z][A-Za-z0-9\s\-\./']{1,60}$")
+
     medications: list[str] = []
+    bare_ages: list[int] = []
     for line in cleaned.splitlines():
-        line = line.strip()
-        med_match = re.match(r"^(?:\d+[\.\)]\s*|[-*]\s*)(.+)$", line)
-        if med_match and re.search(
-            r"\b(mg|mcg|tablet|capsule|units?|daily|bid|tid)\b",
-            med_match.group(1),
-            re.I,
+        line = line.strip(" .;")
+        if not line:
+            continue
+        if _DEMOGRAPHIC_LINE.match(line):
+            continue
+        age_only = _BARE_AGE.match(line)
+        if age_only:
+            n = int(age_only.group(1))
+            if 1 <= n <= 120:
+                bare_ages.append(n)
+            continue
+        numbered = re.match(r"^(?:\d+[\.\)]\s*|[-*]\s*)(.+)$", line)
+        candidate = numbered.group(1).strip() if numbered else line
+        if _DOSE_HINT.search(candidate) or (
+            _MED_LINE.match(candidate)
+            and len(candidate) >= 3
+            and not re.search(r"[.?!]$", candidate)
+            and candidate.lower() not in {"yes", "no", "none", "unknown", "skip"}
         ):
-            medications.append(med_match.group(1).strip())
+            if candidate not in medications:
+                medications.append(candidate)
+
     if not medications:
         # "on warfarin, metformin, and lisinopril"
         on_match = re.search(
@@ -267,6 +290,9 @@ def _heuristic_case_extract(text: str) -> dict:
             chunk = on_match.group(1)
             parts = re.split(r",|\band\b", chunk)
             medications = [p.strip(" .;") for p in parts if len(p.strip()) > 2][:12]
+
+    if age is None and len(bare_ages) == 1:
+        age = bare_ages[0]
 
     labs: dict[str, float] = {}
     for key, pattern in (

@@ -150,6 +150,35 @@ def extract_case(request: CaseExtractRequest):
     return {"extracted": extracted, "llm_available": llm_available()}
 
 
+class RxNormDisambiguateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    max_candidates: int = Field(default=5, ge=1, le=10)
+
+
+@app.post("/api/rxnorm/disambiguate")
+def disambiguate_rxnorm(request: RxNormDisambiguateRequest):
+    """Ranked RxNorm candidates for patient medication confirmation."""
+    from backend.services.normalization.rxnorm import disambiguate_medication
+
+    return disambiguate_medication(request.name, max_candidates=request.max_candidates)
+
+
+@app.get("/api/medications/autocomplete")
+def medications_autocomplete(q: str = "", limit: int = 600):
+    """DailyMed SPL-backed medication typeahead for patient intake."""
+    from backend.spl_bulk_db import autocomplete_medication_names, spl_bulk_db_available
+
+    query = (q or "").strip()
+    if len(query) < 1:
+        return {"query": query, "suggestions": [], "source": None}
+    suggestions = autocomplete_medication_names(query, limit=limit)
+    return {
+        "query": query,
+        "suggestions": suggestions,
+        "source": "dailymed_spl" if spl_bulk_db_available() else None,
+    }
+
+
 class NpiLookupRequest(BaseModel):
     npi: str = Field(min_length=10, max_length=20)
 
