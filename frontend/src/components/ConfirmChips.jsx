@@ -3,7 +3,17 @@ function chipEntries(extracted) {
   const chips = [];
   if (extracted.name) chips.push({ key: "name", label: "Patient", value: extracted.name });
   if (extracted.age != null) chips.push({ key: "age", label: "Age", value: String(extracted.age) });
-  if (extracted.sex) chips.push({ key: "sex", label: "Sex", value: extracted.sex });
+  if (extracted.sex) {
+    const sexLabel =
+      extracted.sex === "female"
+        ? "Female"
+        : extracted.sex === "male"
+          ? "Male"
+          : extracted.sex === "intersex"
+            ? "Intersex"
+            : extracted.sex;
+    chips.push({ key: "sex", label: "Sex", value: sexLabel });
+  }
   for (const med of extracted.medications || []) {
     chips.push({ key: `med:${med}`, label: "Med", value: med, kind: "med" });
   }
@@ -18,8 +28,23 @@ function chipEntries(extracted) {
   }
   if (extracted.pregnant === true) chips.push({ key: "pregnant", label: "Pregnant", value: "Yes" });
   if (extracted.pregnant === false) chips.push({ key: "pregnant", label: "Pregnant", value: "No" });
+  if (extracted.pregnant === null && "pregnant" in (extracted || {})) {
+    chips.push({ key: "pregnant", label: "Pregnant", value: "Not sure" });
+  }
   if (extracted.breastfeeding === true) {
     chips.push({ key: "bf", label: "Breastfeeding", value: "Yes" });
+  }
+  if (extracted.breastfeeding === false) {
+    chips.push({ key: "bf", label: "Breastfeeding", value: "No" });
+  }
+  if (extracted.menopausal === true) {
+    chips.push({ key: "meno", label: "Menopause", value: "Yes" });
+  }
+  if (extracted.menopausal === false) {
+    chips.push({ key: "meno", label: "Menopause", value: "No" });
+  }
+  if (extracted.menopausal === null && "menopausal" in (extracted || {})) {
+    chips.push({ key: "meno", label: "Menopause", value: "Not sure" });
   }
   return chips;
 }

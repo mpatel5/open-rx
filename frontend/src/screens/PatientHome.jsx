@@ -61,6 +61,46 @@ const AGE_PLACEHOLDER = "e.g. 68";
 const MIN_AGE = 1;
 const MAX_AGE = 120;
 
+const SEX_FOLLOW_UP = "What is your sex?";
+const SEX_OPTIONS = [
+  { id: "female", label: "Female", sex: "female" },
+  { id: "male", label: "Male", sex: "male" },
+];
+
+const REPRODUCTIVE_FOLLOW_UP = "Which of these best describes you right now?";
+const REPRODUCTIVE_OPTIONS = [
+  {
+    id: "pregnant",
+    label: "Pregnant",
+    pregnant: true,
+    breastfeeding: false,
+    menopausal: false,
+  },
+  {
+    id: "breastfeeding",
+    label: "Breastfeeding",
+    pregnant: false,
+    breastfeeding: true,
+    menopausal: false,
+  },
+  {
+    id: "postmenopausal",
+    label: "Postmenopausal",
+    pregnant: false,
+    breastfeeding: false,
+    menopausal: true,
+  },
+  {
+    id: "none",
+    label: "None of the above",
+    pregnant: false,
+    breastfeeding: false,
+    menopausal: false,
+  },
+];
+
+const DEMOGRAPHIC_STEPS = new Set(["sex", "reproductive"]);
+
 function sanitizeAgeInput(value) {
   return String(value || "").replace(/\D/g, "").slice(0, 3);
 }
@@ -102,8 +142,9 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [latestAnalysis, setLatestAnalysis] = useState(null);
   const [error, setError] = useState(null);
   const [helpIntent, setHelpIntent] = useState(null);
-  const [gatherStep, setGatherStep] = useState(null); // intent | age | null
+  const [gatherStep, setGatherStep] = useState(null); // intent | age | sex | reproductive | null
   const [caseDraft, setCaseDraft] = useState("");
+  const [profileDraft, setProfileDraft] = useState({});
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [composerFocused, setComposerFocused] = useState(false);
@@ -129,12 +170,19 @@ function PatientHome({ onBack, onAnalyzed }) {
     onAnalyzed?.(analysis);
   }
 
-  async function extractFromText(trimmed) {
+  async function extractFromText(trimmed, profile = null) {
     setPendingExtract(null);
     setExtracting(true);
     try {
       const response = await extractCase(trimmed);
-      const extracted = response.extracted;
+      const extracted = { ...(response.extracted || {}) };
+      if (profile) {
+        if (profile.age != null) extracted.age = profile.age;
+        if ("sex" in profile) extracted.sex = profile.sex;
+        if ("pregnant" in profile) extracted.pregnant = profile.pregnant;
+        if ("breastfeeding" in profile) extracted.breastfeeding = profile.breastfeeding;
+        if ("menopausal" in profile) extracted.menopausal = profile.menopausal;
+      }
       setPendingExtract(extracted);
       setMessages((prev) => [
         ...prev,
@@ -149,6 +197,17 @@ function PatientHome({ onBack, onAnalyzed }) {
     } finally {
       setExtracting(false);
     }
+  }
+
+  async function completeDemographicIntake(profile) {
+    const medsText = caseDraft.trim();
+    const ageBit = profile?.age != null ? String(profile.age) : "";
+    const combined = [medsText, ageBit].filter(Boolean).join("\n");
+    setCaseDraft("");
+    setGatherStep(null);
+    setMedSuggestions([]);
+    setComposerFocused(false);
+    await extractFromText(combined, profile);
   }
 
   async function runConfirmed(extracted) {
@@ -252,13 +311,25 @@ function PatientHome({ onBack, onAnalyzed }) {
         setActiveSuggestion(0);
         return;
       }
-      setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: String(age) }]);
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: String(age) },
+        {
+          id: `${Date.now()}-sex-ask`,
+          role: "system",
+          text: SEX_FOLLOW_UP,
+        },
+      ]);
       setInput("");
       setMedSuggestions([]);
-      const combined = [caseDraft, String(age)].filter(Boolean).join("\n");
-      setCaseDraft("");
-      setGatherStep(null);
-      await extractFromText(combined);
+      setComposerFocused(false);
+      setProfileDraft({ age });
+      setGatherStep("sex");
+      return;
+    }
+
+    if (DEMOGRAPHIC_STEPS.has(gatherStep)) {
+      // Choice chips handle these steps.
       return;
     }
 
@@ -320,9 +391,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     && Boolean(caseDraft.trim())
     && !pendingExtract
     && !latestAnalysis;
+  const showSexPrompts = gatherStep === "sex" && !pendingExtract && !latestAnalysis;
+  const showReproductivePrompts =
+    gatherStep === "reproductive" && !pendingExtract && !latestAnalysis;
+  const choiceStep = DEMOGRAPHIC_STEPS.has(gatherStep);
   const autocompleteEnabled =
     !busy
     && !pendingExtract
+    && !choiceStep
     && (gatherStep === "intent" || gatherStep === "age");
   const ageAutocomplete = gatherStep === "age";
   const catalogNames = () => [...medCatalogRef.current.values()];
@@ -453,6 +529,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setHelpIntent(intent.id);
     setGatherStep("intent");
     setCaseDraft("");
+    setProfileDraft({});
     medCatalogRef.current = new Map();
     setError(null);
     setMessages((prev) => [
@@ -460,6 +537,50 @@ function PatientHome({ onBack, onAnalyzed }) {
       { id: `${Date.now()}-user`, role: "user", text: intent.label },
       { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
     ]);
+  }
+
+  function chooseSexOption(option) {
+    if (busy || gatherStep !== "sex") return;
+    const nextProfile = { ...profileDraft, sex: option.sex };
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+
+    if (option.sex === "female") {
+      setProfileDraft(nextProfile);
+      setGatherStep("reproductive");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-reproductive-ask`,
+          role: "system",
+          text: REPRODUCTIVE_FOLLOW_UP,
+        },
+      ]);
+      return;
+    }
+
+    nextProfile.pregnant = false;
+    nextProfile.breastfeeding = false;
+    setProfileDraft(nextProfile);
+    completeDemographicIntake(nextProfile);
+  }
+
+  function chooseReproductiveOption(option) {
+    if (busy || gatherStep !== "reproductive") return;
+    const nextProfile = {
+      ...profileDraft,
+      pregnant: option.pregnant,
+      breastfeeding: option.breastfeeding,
+      menopausal: option.menopausal,
+    };
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+    setProfileDraft(nextProfile);
+    completeDemographicIntake(nextProfile);
   }
 
   function finishMedicationList() {
@@ -480,6 +601,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       },
     ]);
     setGatherStep("age");
+    setProfileDraft({});
     setInput("");
     setMedSuggestions([]);
     setActiveSuggestion(0);
@@ -532,6 +654,38 @@ function PatientHome({ onBack, onAnalyzed }) {
             >
               Finished entering my medications
             </button>
+          </div>
+        )}
+
+        {showSexPrompts && (
+          <div className="intent-prompts" role="group" aria-label="Male or female">
+            {SEX_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseSexOption(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showReproductivePrompts && (
+          <div className="intent-prompts" role="group" aria-label="Reproductive status">
+            {REPRODUCTIVE_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseReproductiveOption(option)}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         )}
 
@@ -687,21 +841,24 @@ function PatientHome({ onBack, onAnalyzed }) {
             placeholder={
               latestAnalysis
                 ? "Ask a follow-up, or update your medicines…"
-                : gatherStep === "intent"
-                  ? "Type to search, then pick a medication…"
-                  : gatherStep === "age"
-                    ? AGE_PLACEHOLDER
-                    : helpIntent
-                      ? "Type your reply…"
-                      : "Or describe what you need…"
+                : choiceStep
+                  ? "Choose an option above…"
+                  : gatherStep === "intent"
+                    ? "Type to search, then pick a medication…"
+                    : gatherStep === "age"
+                      ? AGE_PLACEHOLDER
+                      : helpIntent
+                        ? "Type your reply…"
+                        : "Or describe what you need…"
             }
-            disabled={busy}
+            disabled={busy || choiceStep}
           />
           <button
             className="primary-button"
             type="submit"
             disabled={
               busy
+              || choiceStep
               || (gatherStep === "intent"
                 ? medSuggestions.length === 0
                 : !input.trim() || (ageAutocomplete && parsePositiveAge(input) == null))

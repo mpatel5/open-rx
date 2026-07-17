@@ -132,6 +132,7 @@ class ManualIntake(BaseModel):
     sex: str | None = None
     pregnant: bool | None = None
     breastfeeding: bool | None = None
+    menopausal: bool | None = None
     conditions: list[str] = []
     allergies: list[str] = []
     allergies_reviewed: bool = False
@@ -206,6 +207,8 @@ def analyze_manual_entry(intake: ManualIntake):
         patient["pregnant"] = intake.pregnant
     if intake.breastfeeding is not None:
         patient["breastfeeding"] = intake.breastfeeding
+    if intake.menopausal is not None:
+        patient["menopausal"] = intake.menopausal
     allergies = [a.strip() for a in intake.allergies if a.strip()]
     if allergies or intake.allergies_reviewed:
         patient["allergies"] = allergies

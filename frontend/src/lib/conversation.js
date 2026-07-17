@@ -25,6 +25,7 @@ export function intakeFromExtracted(extracted) {
     sex: extracted.sex || null,
     pregnant: extracted.pregnant ?? null,
     breastfeeding: extracted.breastfeeding ?? null,
+    menopausal: extracted.menopausal ?? null,
     conditions: extracted.conditions || [],
     allergies: extracted.allergies || [],
     allergies_reviewed: Boolean((extracted.allergies || []).length),
