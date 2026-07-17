@@ -16,6 +16,9 @@ export const BROADER_REVIEW_OFFER =
   "Would you like me to review this medication more broadly "
   + "(interactions, dosing, labs, and other safety checks)?";
 
+export const ANOTHER_QUESTION_OFFER =
+  "Would you like to ask another medication question?";
+
 /** Suggested starter questions — patient can also type their own. */
 export const SUGGESTED_QUESTIONS = [
   {
