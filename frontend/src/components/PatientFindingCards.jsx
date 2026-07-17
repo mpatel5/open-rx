@@ -1,3 +1,5 @@
+import { buildAskCards } from "../lib/patientAskCards";
+
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
 function sortActions(actions) {
@@ -27,15 +29,15 @@ function asTextList(items) {
     .filter(Boolean);
 }
 
-function PatientFindingCards({ analysis }) {
+function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
+  const patientMessages = summary?.patient_messages || {};
   const actions = sortActions(summary?.actions).slice(0, 6);
-  const keyMessages = asTextList(patientReport.key_messages).filter((message) => {
-    // Cost-only blurbs are fine as support, but shouldn't be the only "finding".
-    return !/^your medicines may cost about/i.test(message);
-  }).slice(0, 4);
-  const questions = asTextList(patientReport.questions_for_your_doctor).slice(0, 4);
+  const keyMessages = asTextList(
+    patientMessages.key_messages?.length ? patientMessages.key_messages : patientReport.key_messages
+  ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
+  const askCards = buildAskCards(analysis);
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
@@ -81,22 +83,30 @@ function PatientFindingCards({ analysis }) {
         </ul>
       )}
 
-      {questions.length > 0 && (
-        <div className="patient-finding-questions">
-          <p className="patient-finding-questions-title">Questions to ask your doctor or pharmacist</p>
-          <ul>
-            {questions.map((question) => (
-              <li key={question}>{question}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {!hasFindings && questions.length === 0 && (
+      {!hasFindings && askCards.length === 0 && (
         <p className="muted">
           Bring this medicine list to your next visit so your doctor or pharmacist can review it
           with you.
         </p>
+      )}
+
+      {askCards.length > 0 && onAskQuestion && (
+        <div className="patient-ask-cards">
+          <p className="patient-ask-cards-title">Ask about your medicines</p>
+          <div className="patient-ask-card-grid" role="group" aria-label="Suggested follow-up questions">
+            {askCards.map((question) => (
+              <button
+                key={question}
+                type="button"
+                className="patient-ask-card"
+                disabled={asking}
+                onClick={() => onAskQuestion(question)}
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       <p className="patient-cta">

@@ -1669,6 +1669,49 @@ pre {
   font-weight: 600;
 }
 
+.patient-ask-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.patient-ask-cards-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.patient-ask-card-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.patient-ask-card {
+  appearance: none;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.patient-ask-card:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+  background: var(--paper-soft);
+}
+
+.patient-ask-card:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .patient-cta {
   margin: 0;
   padding: 10px 12px;

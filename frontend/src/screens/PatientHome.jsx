@@ -1318,7 +1318,20 @@ function PatientHome({ onBack, onAnalyzed }) {
             {message.text && (
               <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
             )}
-            {message.analysis && <PatientFindingCards analysis={message.analysis} />}
+            {message.analysis && (
+              <PatientFindingCards
+                analysis={message.analysis}
+                asking={asking}
+                onAskQuestion={(question) => {
+                  if (asking || busy) return;
+                  setMessages((prev) => [
+                    ...prev,
+                    { id: `${Date.now()}-user`, role: "user", text: question },
+                  ]);
+                  askAboutReview(question);
+                }}
+              />
+            )}
           </div>
         ))}
 
