@@ -24,40 +24,35 @@ const HELP_INTENTS = [
     followUp:
       "Let’s review your medications together.\n\n"
       + "Type to search, then pick each medication from the suggestions — or upload photos of your "
-      + "prescription bottles or a PDF of your list. When you’ve added everything, tap "
-      + "Finished entering my medications — then I’ll confirm the list and ask any remaining questions.",
+      + "prescription bottles or a PDF of your list.",
   },
   {
     id: "questions",
     label: "I have questions about a medication",
     followUp:
       "Which medication, and what would you like to know? Type to search and pick medicines from "
-      + "the suggestions — including others you take — or upload a photo or PDF. Tap Finished "
-      + "entering my medications when your list is complete.",
+      + "the suggestions — including others you take — or upload a photo or PDF.",
   },
   {
     id: "side_effect",
     label: "I'm experiencing a side effect",
     followUp:
       "Which medicine and what are you noticing? Type to search and pick medicines from the "
-      + "suggestions — or upload a photo or PDF of your bottles. Tap Finished entering my "
-      + "medications when your list is complete.",
+      + "suggestions — or upload a photo or PDF of your bottles.",
   },
   {
     id: "new_med",
     label: "I recently started a new medication",
     followUp:
       "Which medication did you start, and when? Type to search and pick medicines from the "
-      + "suggestions — or upload a photo or PDF — so we can check interactions and dosing. Tap "
-      + "Finished entering my medications when your list is complete.",
+      + "suggestions — or upload a photo or PDF — so we can check interactions and dosing.",
   },
   {
     id: "lower_cost",
     label: "I'm looking for a lower-cost medication or alternative",
     followUp:
       "Which medicine are you hoping to lower the cost of or replace? Type to search and pick "
-      + "medicines from the suggestions — or upload a photo or PDF. Tap Finished entering my "
-      + "medications when your list is complete.",
+      + "medicines from the suggestions — or upload a photo or PDF.",
   },
 ];
 
@@ -111,6 +106,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [caseDraft, setCaseDraft] = useState("");
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
+  const [composerFocused, setComposerFocused] = useState(false);
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const autocompleteTimerRef = useRef(null);
@@ -252,7 +248,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           },
         ]);
         setInput("");
-        setMedSuggestions(suggestAges("", { limit: 120 }));
+        setMedSuggestions([]);
         setActiveSuggestion(0);
         return;
       }
@@ -361,8 +357,10 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (ageAutocomplete) {
       const cleaned = sanitizeAgeInput(next);
       setInput(cleaned);
-      setMedSuggestions(suggestAges(cleaned, { limit: 120 }));
-      setActiveSuggestion(0);
+      if (composerFocused) {
+        setMedSuggestions(suggestAges(cleaned, { limit: 120 }));
+        setActiveSuggestion(0);
+      }
       return;
     }
 
@@ -434,6 +432,22 @@ function PatientHome({ onBack, onAnalyzed }) {
     addPickedMedication(name);
   }
 
+  function handleComposerFocus() {
+    setComposerFocused(true);
+    if (gatherStep === "age") {
+      setMedSuggestions(suggestAges(input, { limit: 120 }));
+      setActiveSuggestion(0);
+    }
+  }
+
+  function handleComposerBlur() {
+    setComposerFocused(false);
+    if (gatherStep === "age") {
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+    }
+  }
+
   function chooseHelpIntent(intent) {
     if (busy || helpIntent) return;
     setHelpIntent(intent.id);
@@ -466,7 +480,8 @@ function PatientHome({ onBack, onAnalyzed }) {
       },
     ]);
     setGatherStep("age");
-    setMedSuggestions(suggestAges("", { limit: 120 }));
+    setInput("");
+    setMedSuggestions([]);
     setActiveSuggestion(0);
   }
 
@@ -535,7 +550,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       </div>
 
       <div className="composer-wrap">
-        {autocompleteEnabled && medSuggestions.length > 0 && (
+        {autocompleteEnabled
+          && medSuggestions.length > 0
+          && (gatherStep !== "age" || composerFocused) && (
           <div
             ref={suggestionsListRef}
             className="composer-suggestions"
@@ -604,6 +621,8 @@ function PatientHome({ onBack, onAnalyzed }) {
             pattern={ageAutocomplete ? "[0-9]*" : undefined}
             autoComplete="off"
             onChange={(e) => updateInput(e.target.value)}
+            onFocus={handleComposerFocus}
+            onBlur={handleComposerBlur}
             onKeyDown={(e) => {
               if (gatherStep === "intent" && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
