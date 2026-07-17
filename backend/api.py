@@ -396,6 +396,14 @@ class AssistantRequest(BaseModel):
     audience: str = "clinician"
 
 
+class MedicationQuestionRequest(BaseModel):
+    """Question-driven single-medication Q&A (Minimum Information Principle)."""
+
+    medication: str = Field(min_length=1, max_length=200)
+    question: str = Field(min_length=1, max_length=500)
+    facts: dict = {}
+
+
 @app.post("/api/assistant")
 def assistant(request: AssistantRequest):
     if not llm_available():
@@ -439,6 +447,44 @@ def assistant_stream(request: AssistantRequest):
         if not produced:
             yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
         yield "data: {\"done\": true}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@app.post("/api/medication/question/stream")
+def medication_question_stream(request: MedicationQuestionRequest):
+    """
+    Answer one patient medication question with Minimum Information context.
+
+    Uses DailyMed/label excerpts for that medicine plus optional patient facts —
+    not a comprehensive multi-med intake review.
+    """
+    if not llm_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
+        )
+
+    from backend.services.medication_question import build_medication_question_context
+
+    context = build_medication_question_context(
+        medication=request.medication.strip(),
+        question=request.question.strip(),
+        facts=request.facts or {},
+    )
+
+    def events():
+        produced = False
+        for delta in iter_answer_question(
+            request.question.strip(),
+            context,
+            audience="patient",
+        ):
+            produced = True
+            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
 

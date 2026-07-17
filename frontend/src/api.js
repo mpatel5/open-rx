@@ -87,7 +87,7 @@ export function draftNote({ result, noteType, selectedMedications, polish, draft
 }
 
 /** Shared SSE reader for polish / assistant streams. */
-async function readSseStream(response, { onDelta } = {}) {
+async function readSseStream(response, { onDelta, onDone } = {}) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -107,12 +107,15 @@ async function readSseStream(response, { onDelta } = {}) {
         full += payload.delta;
         onDelta?.(payload.delta, full);
       }
+      if (payload.done) {
+        onDone?.(payload);
+      }
     }
   }
   return full;
 }
 
-async function postSse(path, body, { onDelta, signal } = {}) {
+async function postSse(path, body, { onDelta, onDone, signal } = {}) {
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -136,7 +139,7 @@ async function postSse(path, body, { onDelta, signal } = {}) {
     }
     throw new Error(detail);
   }
-  return readSseStream(response, { onDelta });
+  return readSseStream(response, { onDelta, onDone });
 }
 
 /** Stream AI polish deltas over a deterministic draft (SSE). */
@@ -154,5 +157,17 @@ export async function streamAssistant({ question, context, audience }, { onDelta
     "/api/assistant/stream",
     { question, context, audience },
     { onDelta, signal }
+  );
+}
+
+/** Stream a question-driven single-medication answer (not a full review). */
+export async function streamMedicationQuestion(
+  { medication, question, facts },
+  { onDelta, onDone, signal } = {}
+) {
+  return postSse(
+    "/api/medication/question/stream",
+    { medication, question, facts: facts || {} },
+    { onDelta, onDone, signal }
   );
 }

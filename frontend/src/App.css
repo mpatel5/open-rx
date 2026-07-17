@@ -1151,6 +1151,11 @@ pre {
   white-space: pre-wrap;
 }
 
+.thread-message .finding-evidence {
+  margin-top: 6px;
+  margin-bottom: 4px;
+}
+
 .thread-message--user {
   align-self: flex-end;
   max-width: 85%;
