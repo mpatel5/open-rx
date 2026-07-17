@@ -7,6 +7,7 @@ import {
   streamAssistant,
   streamMedicationQuestion,
 } from "../api";
+import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
 import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
@@ -32,6 +33,7 @@ import {
 } from "../lib/adaptiveIntake";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
 import {
   choicesForMedicationQuestionMenu,
   medicationQuestionAsk,
@@ -205,6 +207,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [followUpMedIndex, setFollowUpMedIndex] = useState(0);
   const [followUpQuestionIndex, setFollowUpQuestionIndex] = useState(0);
   const [reviewTick, setReviewTick] = useState(0);
+  const [progressFloor, setProgressFloor] = useState(0);
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [composerFocused, setComposerFocused] = useState(false);
@@ -735,6 +738,35 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
   const choiceStep = CHOICE_STEPS.has(gatherStep);
+  const intakeProgressRaw = computePatientIntakeProgress({
+    helpIntent,
+    gatherStep: latestAnalysis ? null : gatherStep,
+    profile: profileDraft,
+    followUpQueue,
+    followUpMedIndex,
+    followUpQuestionIndex,
+    mqMedication,
+    mqQuestion,
+    mqQuestionId,
+    mqFacts,
+    mqGate,
+  });
+  const intakeProgress = intakeProgressRaw
+    ? {
+      ...intakeProgressRaw,
+      percent: Math.max(progressFloor, intakeProgressRaw.percent),
+    }
+    : null;
+
+  useEffect(() => {
+    setProgressFloor(0);
+  }, [helpIntent]);
+
+  useEffect(() => {
+    if (!intakeProgressRaw) return;
+    setProgressFloor((prev) => Math.max(prev, intakeProgressRaw.percent));
+  }, [intakeProgressRaw?.percent, intakeProgressRaw?.current, intakeProgressRaw?.total, intakeProgressRaw?.mode]);
+
   const mqOtherMedGate =
     gatherStep === "mq_gate" && mqGate?.id === "other_medication";
   const autocompleteEnabled =
@@ -1635,6 +1667,15 @@ function PatientHome({ onBack, onAnalyzed }) {
   return (
     <div className="patient-shell">
       <button className="link-button" onClick={onBack}>← Back</button>
+      {intakeProgress?.visible && (
+        <IntakeProgress
+          label={intakeProgress.label}
+          current={intakeProgress.current}
+          total={intakeProgress.total}
+          percent={intakeProgress.percent}
+          detail={intakeProgress.detail}
+        />
+      )}
       <input
         ref={fileRef}
         type="file"

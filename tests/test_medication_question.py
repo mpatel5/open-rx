@@ -24,7 +24,19 @@ def test_medication_question_context_is_slim_and_labeled():
     assert isinstance(context.get("evidence"), list)
 
 
-def test_collect_evidence_links_uses_specific_label_and_section():
+def test_collect_evidence_links_uses_specific_label_and_section(monkeypatch):
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        lambda *args, **kwargs: {
+            "title": "Isotretinoin",
+            "document_title": "Isotretinoin",
+            "reference_url": "https://medlineplus.gov/druginfo/meds/a681001.html",
+        },
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.mothertobaby.fetch_mothertobaby_record",
+        lambda *args, **kwargs: None,
+    )
     evidence = _collect_evidence_links(
         medication="isotretinoin",
         ingredient="isotretinoin",

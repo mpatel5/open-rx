@@ -43,4 +43,18 @@ describe("evidenceLinksForAction", () => {
     assert.match(links[0].label, /Pregnancy/);
     assert.match(links[0].url, /#section-42228-7/);
   });
+
+  it("labels MedlinePlus patient drug information links", () => {
+    const links = evidenceLinksForAction({
+      evidence: [{
+        source: "MedlinePlus",
+        section: "Patient drug information",
+        document_title: "Ibuprofen",
+        reference_url: "https://medlineplus.gov/druginfo/meds/a682159.html",
+      }],
+    });
+    assert.equal(links.length, 1);
+    assert.equal(links[0].label, "MedlinePlus · Ibuprofen · Patient drug information");
+    assert.match(links[0].url, /medlineplus\.gov\/druginfo\/meds\//);
+  });
 });

@@ -9,6 +9,9 @@ function friendlyLabel(raw) {
   if (lower.includes("dailymed") || lower.includes("fda label") || lower === "fda") {
     return "FDA DailyMed";
   }
+  if (lower.includes("medlineplus") || lower.includes("medline plus")) {
+    return "MedlinePlus";
+  }
   if (lower.includes("lactmed")) return "LactMed";
   if (lower.includes("mothertobaby") || lower.includes("mother to baby")) {
     return "MotherToBaby";

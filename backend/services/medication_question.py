@@ -158,18 +158,8 @@ def _collect_evidence_links(
                 "priority": "high",
                 "reference_url": url,
             })
-
-        label_url = dailymed_drug_info_url(specific_setid)
-        if label_url:
-            add({
-                "source": "FDA DailyMed",
-                "section": "Full label",
-                "document_title": title,
-                "setid": specific_setid,
-                "priority": "medium",
-                "reference_url": label_url,
-            })
     elif specific_setid and not specific_setid.startswith("fixture"):
+        # No section excerpts — still point at the SPL label page.
         label_url = dailymed_drug_info_url(specific_setid)
         if label_url:
             add({
@@ -196,6 +186,37 @@ def _collect_evidence_links(
                 })
         except Exception:
             pass
+
+    # Patient-friendly MedlinePlus drug page (supplement; DailyMed remains grounding).
+    try:
+        from backend.services.evidence.medlineplus import fetch_medlineplus_drug
+
+        mp = fetch_medlineplus_drug(ingredient or medication)
+        if mp:
+            add({
+                "source": "MedlinePlus",
+                "section": "Patient drug information",
+                "document_title": mp.get("document_title") or mp.get("title") or ingredient or medication,
+                "priority": "medium",
+                "reference_url": mp.get("reference_url") or mp.get("database_url"),
+                "rxcui": mp.get("rxcui"),
+            })
+    except Exception:
+        pass
+
+    # Full DailyMed label after patient-education links so the UI keeps both
+    # when the evidence list is capped.
+    if specific_setid and not specific_setid.startswith("fixture") and section_keys:
+        label_url = dailymed_drug_info_url(specific_setid)
+        if label_url:
+            add({
+                "source": "FDA DailyMed",
+                "section": "Full label",
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "medium",
+                "reference_url": label_url,
+            })
 
     return links
 
