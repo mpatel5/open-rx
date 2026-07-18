@@ -51,3 +51,10 @@ def test_does_not_break_unrelated_names():
 
 def test_format_preserves_single_letter_tokens():
     assert format_medication_display_name("penicillin v potassium") == "Penicillin V Potassium"
+
+
+def test_tmp_smx_and_sig_abbreviations_stay_uppercase():
+    result = normalize_medication_name("TMP-SMX DS BID x7 days")
+    assert result["display_name"] == "TMP-SMX DS BID X7 Days"
+    assert "TMP-SMX" in result["display_name"]
+    assert format_medication_display_name("tmp-smx ds bid") == "TMP-SMX DS BID"

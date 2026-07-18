@@ -27,6 +27,13 @@ _SPELLING_FIXES: tuple[tuple[re.Pattern[str], str, str], ...] = (
 _TRAILING_PUNCT_RE = re.compile(r"[\s.,;:]+$")
 _MULTI_SPACE_RE = re.compile(r"\s+")
 
+# Short clinical tokens that should stay uppercase in patient-facing display
+# (normalize lowercases before formatting, so isupper() alone is not enough).
+_CLINICAL_ABBREVIATIONS = frozenset({
+    "bid", "cr", "dr", "ds", "ec", "er", "hcl", "im", "iv", "otc", "po", "prn",
+    "qam", "qhs", "qid", "qpm", "rx", "sl", "sq", "sr", "tid", "usp", "xr",
+})
+
 
 def _apply_spelling_fixes(text: str) -> tuple[str, str | None]:
     reason: str | None = None
@@ -53,22 +60,30 @@ def _cleanup_whitespace_and_punct(text: str) -> tuple[str, str | None]:
     return collapsed, reason
 
 
+def _format_display_token(token: str) -> str:
+    """Title-case one token, preserving clinical acronyms (TMP-SMX, BID, DS)."""
+    if not token:
+        return token
+    lower = token.lower()
+    if lower in _CLINICAL_ABBREVIATIONS:
+        return lower.upper()
+    if "-" in token:
+        segs = token.split("-")
+        if all(seg.isalpha() and 2 <= len(seg) <= 4 for seg in segs):
+            return "-".join(seg.upper() for seg in segs)
+    if token.isupper() and 2 <= len(token) <= 6 and token.isalpha():
+        return token
+    if len(token) == 1:
+        return token.upper()
+    return token[:1].upper() + token[1:].lower()
+
+
 def format_medication_display_name(name: str) -> str:
     """Title-case a cleaned medication name for patient UI."""
     raw = (name or "").strip()
     if not raw:
         return ""
-    # Preserve short all-caps tokens (VK, USP, HCl-style acronyms stay readable
-    # when already uppercase; otherwise title-case words).
-    parts: list[str] = []
-    for token in raw.split():
-        if token.isupper() and 2 <= len(token) <= 6 and token.isalpha():
-            parts.append(token)
-        elif len(token) == 1:
-            parts.append(token.upper())
-        else:
-            parts.append(token[:1].upper() + token[1:].lower())
-    return " ".join(parts)
+    return " ".join(_format_display_token(token) for token in raw.split())
 
 
 def normalize_medication_name(name: str | None) -> dict[str, Any]:
