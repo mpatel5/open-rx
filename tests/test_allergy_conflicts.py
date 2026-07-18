@@ -1,11 +1,10 @@
-"""Allergy conflict detection — label- and guideline-referenced (offline)."""
+"""Allergy conflict detection — DailyMed label-based (offline)."""
 
 from unittest.mock import patch
 
-import pytest
-
 from backend.services.safety.allergies import (
     _build_allergy_profile,
+    _class_name_to_search_terms,
     _find_allergy_sentence,
     _scan_label_sections,
     check_allergy_conflicts,
@@ -20,6 +19,33 @@ CEPHALEXIN_LABEL = {
     "boxed_warning": [],
     "hypersensitivity": [],
     "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-cephalexin",
+}
+
+AMOXICILLIN_LABEL = {
+    "contraindications": [
+        "A history of a serious hypersensitivity reaction (e.g., anaphylaxis or Stevens-Johnson syndrome) "
+        "to amoxicillin or to other beta-lactams (e.g., penicillins or cephalosporins) is a contraindication."
+    ],
+    "warnings": [],
+    "boxed_warning": [],
+    "hypersensitivity": [],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-amoxicillin",
+}
+
+LABETALOL_LABEL = {
+    "contraindications": [
+        "Labetalol hydrochloride tablets are contraindicated in bronchial asthma, "
+        "overt cardiac failure, greater-than-first-degree heart block, cardiogenic shock, "
+        "and severe bradycardia."
+    ],
+    "warnings": [
+        "Hypersensitivity reactions, including anaphylaxis, have been reported."
+    ],
+    "boxed_warning": [],
+    "hypersensitivity": [
+        "Hypersensitivity reactions, including anaphylaxis, have been reported with labetalol."
+    ],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-labetalol",
 }
 
 
@@ -48,21 +74,89 @@ def test_scan_label_sections_uses_fda_excerpt():
     assert "penicillin" in hit["label_excerpt"].lower()
 
 
+def test_drug_hypersensitivity_class_name_not_a_search_term():
+    assert _class_name_to_search_terms("Drug Hypersensitivity") == set()
+    assert "penicillin" in _class_name_to_search_terms("Penicillin Antibacterial")
+
+
+@patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_penicillin_allergy_cephalexin_via_label(mock_sections):
+def test_penicillin_allergy_cephalexin_via_label(mock_sections, mock_openfda):
     mock_sections.return_value = CEPHALEXIN_LABEL
+    mock_openfda.return_value = {}
     meds = [{
         "status": "found",
         "generic_name": "cephalexin",
         "raw_name": "Keflex",
         "rxcui": "197381",
         "related": {"IN": ["cephalexin"]},
-        "related_concepts": ["Cephalosporin Antibacterial"],
+        "related_concepts": ["Cephalosporin Antibacterial", "Drug Hypersensitivity"],
     }]
-    result = check_allergy_conflicts(meds, ["Penicillin"])
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
     assert result["allergy_conflict_count"] >= 1
-    types = {c["match_type"] for c in result["conflicts"]}
-    assert types & {"dailymed_label", "ingredient", "drug_class"}
+    assert any(c["match_type"] == "dailymed_label" for c in result["conflicts"])
+    assert not any(c.get("match_type") == "drug_class" for c in result["conflicts"])
+
+
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_labetalol_penicillin_no_finding_despite_shared_medrt_tag(mock_sections, mock_openfda):
+    """Regression: shared MED-RT 'Drug Hypersensitivity' must not create an allergy finding."""
+    mock_sections.return_value = LABETALOL_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "labetalol",
+        "raw_name": "Labetalol Hydrochloride 200 mg",
+        "rxcui": "6185",
+        "related": {"IN": ["labetalol"]},
+        "related_concepts": ["Beta-Adrenergic Blocker", "Drug Hypersensitivity"],
+        "ingredient_rxcuis": ["6185"],
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=(
+            {"penicillin"},
+            {"penicillin", "penicillins", "penicillin antibacterial"},
+            {"7980"},
+        ),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin G Sodium"])
+    assert result["allergy_conflict_count"] == 0
+    assert result["conflicts"] == []
+
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result2 = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result2["allergy_conflict_count"] == 0
+
+
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_penicillin_allergy_amoxicillin_via_label(mock_sections, mock_openfda):
+    mock_sections.return_value = AMOXICILLIN_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+        "related_concepts": ["Penicillin Antibacterial", "Drug Hypersensitivity"],
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] >= 1
+    assert any(c["match_type"] == "dailymed_label" for c in result["conflicts"])
 
 
 @patch("backend.pipeline.cache.get_openfda_label_sections")
@@ -80,11 +174,40 @@ def test_direct_ingredient_match(mock_sections, mock_openfda):
     }]
     with patch(
         "backend.services.safety.allergies._expand_allergy_via_rxnorm",
-        return_value=({"amoxicillin"}, {"penicillin antibacterial"}, set()),
+        return_value=({"amoxicillin"}, {"amoxicillin", "penicillin", "penicillins"}, set()),
     ):
         result = check_allergy_conflicts(meds, ["Amoxicillin"])
     assert result["allergy_conflict_count"] >= 1
     assert any(c["match_type"] == "ingredient" for c in result["conflicts"])
+
+
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_pcn_and_pen_vk_normalize_to_penicillin_label_terms(mock_sections, mock_openfda):
+    mock_sections.return_value = CEPHALEXIN_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "cephalexin",
+        "raw_name": "Keflex",
+        "rxcui": "197381",
+        "related": {"IN": ["cephalexin"]},
+    }]
+    for allergy in ("PCN", "Pen VK"):
+        with patch(
+            "backend.services.safety.allergies.lookup_drug_name",
+            return_value={
+                "status": "found",
+                "generic_name": "penicillin v",
+                "synonym": "penicillin v potassium",
+                "related": {"IN": ["penicillin v"]},
+                "related_concepts": ["Penicillin Antibacterial"],
+                "ingredient_rxcuis": ["7984"],
+            },
+        ):
+            result = check_allergy_conflicts(meds, [allergy])
+        assert result["allergy_conflict_count"] >= 1, allergy
+        assert any(c["match_type"] == "dailymed_label" for c in result["conflicts"]), allergy
 
 
 def test_no_allergies_returns_empty():
@@ -107,6 +230,8 @@ def test_allergy_profile_reuses_medication_rxnorm():
         profile = _build_allergy_profile("Amoxicillin", meds)
         mock_lookup.assert_not_called()
     assert "amoxicillin" in profile["ingredients"]
+    assert "penicillin" in profile["label_search_terms"]
+    assert "drug hypersensitivity" not in profile["label_search_terms"]
 
 
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
