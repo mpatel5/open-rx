@@ -1,5 +1,9 @@
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
-import { buildAskCards } from "../lib/patientAskCards";
+import {
+  buildAskCards,
+  formatMonthlyCost,
+  medicationPricesForDisplay,
+} from "../lib/patientAskCards";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -64,6 +68,46 @@ function EvidenceLinks({ links, label = "Source" }) {
   );
 }
 
+function MedicationCostSection({ analysis }) {
+  const prices = medicationPricesForDisplay(analysis);
+  if (!prices.length) return null;
+
+  const summary = analysis?.summary;
+  const patientReport = analysis?.result?.patient_report || {};
+  const costNote =
+    summary?.cost?.cost_note
+    || summary?.patient_messages?.cost_note
+    || patientReport.cost_note;
+  const monthlyTotal = summary?.cost?.estimated_monthly_regimen_cost;
+  const pricedCount = prices.filter((item) => item.has_price).length;
+
+  return (
+    <section className="patient-cost-section" aria-label="Medication costs">
+      <p className="patient-ask-cards-title">What your medicines cost</p>
+      <p className="muted patient-cost-basis">
+        Estimated cash/generic prices (not insurance copays)
+        {monthlyTotal != null && pricedCount > 0
+          ? ` · about ${formatMonthlyCost(monthlyTotal)}/month total`
+          : ""}
+      </p>
+      <ul className="patient-cost-list">
+        {prices.map((price) => {
+          const amount = formatMonthlyCost(price.estimated_monthly_cost);
+          return (
+            <li key={price.medication} className="patient-cost-row">
+              <span className="patient-cost-med">{price.medication}</span>
+              <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
+                {price.has_price && amount ? `${amount}/mo` : "Cost unavailable"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {costNote && <p className="muted patient-cost-note">{costNote}</p>}
+    </section>
+  );
+}
+
 function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
@@ -73,6 +117,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
     patientMessages.key_messages?.length ? patientMessages.key_messages : patientReport.key_messages
   ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
   const askCards = buildAskCards(analysis);
+  const prices = medicationPricesForDisplay(analysis);
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
@@ -123,7 +168,9 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
         </ul>
       )}
 
-      {!hasFindings && askCards.length === 0 && (
+      <MedicationCostSection analysis={analysis} />
+
+      {!hasFindings && askCards.length === 0 && prices.length === 0 && (
         <p className="muted">
           Bring this medicine list to your next visit so your doctor or pharmacist can review it
           with you.

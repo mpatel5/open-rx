@@ -1,4 +1,8 @@
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import {
+  formatMonthlyCost,
+  medicationPricesForDisplay,
+} from "../lib/patientAskCards";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -13,6 +17,8 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
   const actions = sortActions(summary?.actions).slice(0, 8);
   const risk = summary?.risk;
   const dq = summary?.data_quality;
+  const prices = medicationPricesForDisplay(analysis);
+  const monthlyTotal = summary?.cost?.estimated_monthly_regimen_cost;
 
   return (
     <div className="inline-findings">
@@ -85,6 +91,30 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
             );
           })}
         </div>
+      )}
+
+      {prices.length > 0 && (
+        <section className="patient-cost-section" aria-label="Medication costs">
+          <p className="patient-ask-cards-title">Medication costs (Cost Plus cash proxy)</p>
+          {monthlyTotal != null && (
+            <p className="muted patient-cost-basis">
+              Estimated regimen total: {formatMonthlyCost(monthlyTotal)}/month
+            </p>
+          )}
+          <ul className="patient-cost-list">
+            {prices.map((price) => {
+              const amount = formatMonthlyCost(price.estimated_monthly_cost);
+              return (
+                <li key={price.medication} className="patient-cost-row">
+                  <span className="patient-cost-med">{price.medication}</span>
+                  <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
+                    {price.has_price && amount ? `${amount}/mo` : "No catalog match"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </div>
   );

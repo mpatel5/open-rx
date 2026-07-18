@@ -1,6 +1,45 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildAskCards } from "./patientAskCards.js";
+import {
+  buildAskCards,
+  formatMonthlyCost,
+  medicationPricesForDisplay,
+} from "./patientAskCards.js";
+
+describe("medicationPricesForDisplay", () => {
+  it("lists every medicine including unavailable prices", () => {
+    const prices = medicationPricesForDisplay({
+      summary: {
+        cost: {
+          medication_prices: [
+            { medication: "atorvastatin", estimated_monthly_cost: 11.5, has_price: true },
+            { medication: "specialty-cream", estimated_monthly_cost: null, has_price: false },
+          ],
+        },
+      },
+    });
+    assert.equal(prices.length, 2);
+    assert.equal(prices[0].medication, "atorvastatin");
+    assert.equal(prices[0].has_price, true);
+    assert.equal(prices[1].medication, "specialty-cream");
+    assert.equal(prices[1].has_price, false);
+  });
+
+  it("falls back to patient_report prices", () => {
+    const prices = medicationPricesForDisplay({
+      summary: { cost: { medication_prices: [] } },
+      result: {
+        patient_report: {
+          medication_prices: [
+            { medication: "metformin", estimated_monthly_cost: 12.5 },
+          ],
+        },
+      },
+    });
+    assert.equal(prices.length, 1);
+    assert.equal(formatMonthlyCost(prices[0].estimated_monthly_cost), "$12.50");
+  });
+});
 
 describe("buildAskCards", () => {
   it("builds medication-specific cards from findings and regimen", () => {

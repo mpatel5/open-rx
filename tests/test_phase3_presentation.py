@@ -226,6 +226,29 @@ def test_medication_price_list_and_formatting():
     assert any("Metformin" in line for line in lines)
     assert any("$12.5" in line or "$12.50" in line for line in lines)
 
+    unpriced = build_medication_price_list({
+        "cost_items": [
+            {
+                "raw_name": "BrandX Specialty",
+                "generic_name": "brandx",
+                "best_match": None,
+                "match_count": 0,
+            },
+            {
+                "raw_name": "Metformin 1000 mg tablet",
+                "generic_name": "metformin",
+                "best_match": {"display_name": "Metformin", "price_with_shipping": 12.5},
+                "match_count": 1,
+            },
+        ],
+    })
+    assert len(unpriced) == 2
+    assert unpriced[0]["has_price"] is True
+    assert unpriced[1]["has_price"] is False
+    assert unpriced[1]["estimated_monthly_cost"] is None
+    unavailable_lines = format_medication_prices_lines(unpriced, patient_facing=True)
+    assert any("price not available" in line for line in unavailable_lines)
+
 
 def test_report_has_separate_prescriber_and_patient_sections():
     pipeline = {

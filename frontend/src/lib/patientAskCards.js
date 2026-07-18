@@ -47,6 +47,43 @@ function actionCategory(action) {
   ).toLowerCase();
 }
 
+/**
+ * Per-medication cash/generic prices for review results UI.
+ * Prefers summary.cost, then patient_report; includes unavailable rows.
+ */
+export function medicationPricesForDisplay(analysis) {
+  const summary = analysis?.summary;
+  const patientReport = analysis?.result?.patient_report || {};
+  const raw = summary?.cost?.medication_prices?.length
+    ? summary.cost.medication_prices
+    : (patientReport.medication_prices || []);
+  const prices = [];
+  const seen = new Set();
+  for (const item of raw) {
+    if (!item?.medication) continue;
+    const key = String(item.medication).trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const monthly = item.estimated_monthly_cost;
+    const hasPrice = item.has_price != null ? Boolean(item.has_price) : monthly != null;
+    prices.push({
+      medication: item.medication,
+      estimated_monthly_cost: monthly,
+      has_price: hasPrice,
+    });
+  }
+  prices.sort((a, b) => {
+    if (a.has_price !== b.has_price) return a.has_price ? -1 : 1;
+    return Number(b.estimated_monthly_cost || 0) - Number(a.estimated_monthly_cost || 0);
+  });
+  return prices;
+}
+
+export function formatMonthlyCost(amount) {
+  if (amount == null || Number.isNaN(Number(amount))) return null;
+  return `$${Number(amount).toFixed(2)}`;
+}
+
 function buildCostQuestion(summary, patientMessages, patientReport) {
   const prices = [...(summary?.cost?.medication_prices || [])]
     .filter((item) => item?.medication && item.estimated_monthly_cost != null)

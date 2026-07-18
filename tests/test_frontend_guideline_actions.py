@@ -211,7 +211,33 @@ def test_build_frontend_summary_includes_cost_estimates():
     )
     assert summary["cost"]["estimated_monthly_regimen_cost"] == 12.5
     assert summary["cost"]["medication_prices"][0]["medication"] == "metformin"
+    assert summary["cost"]["medication_prices"][0]["has_price"] is True
     assert "12.5" in (summary["patient_messages"]["cost_note"] or "")
+
+    missing_price = build_frontend_summary(
+        {
+            "patient": {"age": 50, "sex": "male", "labs": {}},
+            "medications": [
+                {"generic_name": "metformin", "raw_name": "metformin", "status": "found"},
+                {"generic_name": None, "raw_name": "unknown-otc-gel", "status": "not_found"},
+            ],
+            "executive_summary": {},
+            "recommendation_registry": {"recommendations": [], "medication_dispositions": []},
+            "clinical_payload": {},
+            "cost_optimization_report": {
+                "estimated_monthly_regimen_cost": 12.5,
+                "medication_prices": [
+                    {"medication": "metformin", "estimated_monthly_cost": 12.5, "has_price": True},
+                ],
+                "opportunities": [],
+            },
+            "patient_report": {"cost_note": None, "key_messages": [], "questions_for_your_doctor": []},
+        }
+    )
+    meds = {item["medication"]: item for item in missing_price["cost"]["medication_prices"]}
+    assert meds["metformin"]["has_price"] is True
+    assert meds["unknown-otc-gel"]["has_price"] is False
+    assert meds["unknown-otc-gel"]["estimated_monthly_cost"] is None
 
     catalog = {
         "PREGNANCY_METHOTREXATE": {

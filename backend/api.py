@@ -632,12 +632,46 @@ def _cost_summary_for_frontend(result: dict) -> dict:
     patient_report = result.get("patient_report") or {}
     prices = cost_report.get("medication_prices") or patient_report.get("medication_prices") or []
     slim_prices = []
+    seen = set()
     for item in prices:
         if not isinstance(item, dict):
             continue
+        name = item.get("medication") or item.get("generic_name")
+        if not name:
+            continue
+        monthly = item.get("estimated_monthly_cost")
+        has_price = item.get("has_price")
+        if has_price is None:
+            has_price = monthly is not None
+        key = str(name).strip().lower()
+        seen.add(key)
+        generic = item.get("generic_name")
+        if generic:
+            seen.add(str(generic).strip().lower())
         slim_prices.append({
-            "medication": item.get("medication") or item.get("generic_name"),
-            "estimated_monthly_cost": item.get("estimated_monthly_cost"),
+            "medication": name,
+            "estimated_monthly_cost": monthly,
+            "has_price": bool(has_price),
+        })
+    # Backfill any entered meds missing from the price list (lookup failures).
+    for med in result.get("medications") or []:
+        if not isinstance(med, dict):
+            continue
+        name = med.get("raw_name") or med.get("generic_name")
+        if not name:
+            continue
+        keys = {
+            str(med.get("raw_name") or "").strip().lower(),
+            str(med.get("generic_name") or "").strip().lower(),
+        }
+        keys.discard("")
+        if keys & seen:
+            continue
+        seen.update(keys)
+        slim_prices.append({
+            "medication": name,
+            "estimated_monthly_cost": None,
+            "has_price": False,
         })
     opportunities = []
     for item in (cost_report.get("opportunities") or [])[:6]:
