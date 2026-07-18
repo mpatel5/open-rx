@@ -1,9 +1,15 @@
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import {
   buildAskCards,
+  COST_PLUS_DRUGS_URL,
+  costPriceSource,
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
+import {
+  buildPatientFindingSections,
+  computeReviewCompleteness,
+} from "../lib/patientReviewPresentation";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -80,12 +86,20 @@ function MedicationCostSection({ analysis }) {
     || patientReport.cost_note;
   const monthlyTotal = summary?.cost?.estimated_monthly_regimen_cost;
   const pricedCount = prices.filter((item) => item.has_price).length;
-
   return (
-    <section className="patient-cost-section" aria-label="Medication costs">
-      <p className="patient-ask-cards-title">What your medicines cost</p>
+    <section className="patient-summary-section" aria-label="Cost">
+      <p className="patient-summary-section-title">Cost</p>
       <p className="muted patient-cost-basis">
-        Estimated cash/generic prices (not insurance copays)
+        Cash estimate ·{" "}
+        <a
+          href={COST_PLUS_DRUGS_URL}
+          className="finding-evidence-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {costPriceSource(analysis)}
+        </a>
+        {" "}· before shipping · not insurance copays
         {monthlyTotal != null && pricedCount > 0
           ? ` · about ${formatMonthlyCost(monthlyTotal)}/month total`
           : ""}
@@ -108,11 +122,37 @@ function MedicationCostSection({ analysis }) {
   );
 }
 
+function FindingArticle({ action }) {
+  const evidenceLinks = evidenceLinksForAction(action);
+  const isImmediate = String(action.urgency || "").toLowerCase() === "immediate"
+    || String(action.priority || "").toLowerCase() === "critical";
+  return (
+    <article
+      className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}${isImmediate ? " inline-finding--immediate" : ""}`}
+    >
+      {(isImmediate || action.urgency) && (
+        <div className="finding-badges">
+          {isImmediate && <span className="badge badge--critical">Immediate Action</span>}
+          {!isImmediate && action.urgency && (
+            <span className="badge badge--plain">{action.urgency}</span>
+          )}
+        </div>
+      )}
+      <p className="inline-finding-title">
+        {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
+      </p>
+      <p className="inline-finding-plain">{patientLine(action)}</p>
+      <EvidenceLinks links={evidenceLinks} />
+    </article>
+  );
+}
+
 function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
-  const actions = sortActions(summary?.actions).slice(0, 6);
+  const actions = sortActions(summary?.actions).slice(0, 8);
+  const sections = buildPatientFindingSections(actions);
   const keyMessages = asTextList(
     patientMessages.key_messages?.length ? patientMessages.key_messages : patientReport.key_messages
   ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
@@ -122,6 +162,14 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
   const sourceLinks = discussionLinks(actions);
+  const completeness = computeReviewCompleteness({
+    profile: summary?.intake_profile || {},
+    analysis,
+  });
+
+  // Cost section is rendered once at the end via MedicationCostSection;
+  // omit a duplicate cost bucket of actions when prices are shown separately.
+  const findingSections = sections.filter((section) => section.id !== "cost");
 
   return (
     <div className="inline-findings patient-findings">
@@ -137,36 +185,71 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
               ? "Here is what stood out from the information you shared."
               : "Use these notes to talk through your medicines with your doctor or pharmacist."}
           </p>
+          {completeness && (
+            <div className="review-completeness" aria-label="Medication review completeness">
+              <p className="review-completeness-score">
+                Medication Review Completeness {completeness.percent}%
+              </p>
+              <ul className="review-completeness-list">
+                {completeness.checklist.map((item) => (
+                  <li
+                    key={item.id}
+                    className={item.complete ? "review-completeness-item--done" : ""}
+                  >
+                    <span aria-hidden="true">{item.complete ? "✓" : "○"}</span>
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
 
-      {actions.length > 0 && (
-        <div className="inline-finding-list">
-          {actions.map((action) => {
-            const evidenceLinks = evidenceLinksForAction(action);
-            return (
-              <article
-                key={action.id}
-                className={`inline-finding inline-finding--${(action.priority || "medium").toLowerCase()}`}
-              >
-                <p className="inline-finding-title">
-                  {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
-                </p>
-                <p className="inline-finding-plain">{patientLine(action)}</p>
-                <EvidenceLinks links={evidenceLinks} />
-              </article>
-            );
-          })}
-        </div>
-      )}
+      {findingSections.map((section) => (
+        <section
+          key={section.id}
+          className="patient-summary-section"
+          aria-label={section.title}
+        >
+          <p className="patient-summary-section-title">{section.title}</p>
+          <div className="inline-finding-list">
+            {section.actions.map((action) => (
+              <FindingArticle key={action.id} action={action} />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {actions.length === 0 && keyMessages.length > 0 && (
-        <ul className="patient-finding-notes">
-          {keyMessages.map((message) => (
-            <li key={message}>{message}</li>
-          ))}
-        </ul>
+        <section className="patient-summary-section" aria-label="Medication Review">
+          <p className="patient-summary-section-title">Medication Review</p>
+          <ul className="patient-finding-notes">
+            {keyMessages.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </section>
       )}
+
+      {actions.length > 0 && keyMessages.length > 0 && (() => {
+        const notes = keyMessages
+          .filter((message) => !actions.some((action) => (
+            String(action.plain_language || "").trim() === message
+          )))
+          .slice(0, 3);
+        if (!notes.length) return null;
+        return (
+          <section className="patient-summary-section" aria-label="Medication Review notes">
+            <p className="patient-summary-section-title">Medication Review</p>
+            <ul className="patient-finding-notes">
+              {notes.map((message) => (
+                <li key={message}>{message}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
 
       <MedicationCostSection analysis={analysis} />
 
@@ -179,7 +262,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
 
       {askCards.length > 0 && onAskQuestion && (
         <div className="patient-ask-cards">
-          <p className="patient-ask-cards-title">Ask about your medicines</p>
+          <p className="patient-ask-cards-title">Questions to Ask</p>
           <div className="patient-ask-card-grid" role="group" aria-label="Suggested follow-up questions">
             {askCards.map((question) => (
               <button

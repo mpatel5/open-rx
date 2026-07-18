@@ -57,14 +57,14 @@ def test_spl_bulk_db_available():
 @requires_spl_bulk
 def test_autocomplete_lisinopril_prefix():
     hits = autocomplete_medication_names("lisi", limit=8)
-    names = [h["name"] for h in hits]
+    names = [h["name"].lower() for h in hits]
     assert "lisinopril" in names
 
 
 @requires_spl_bulk
 def test_autocomplete_lisopril_typo():
     hits = autocomplete_medication_names("lisopril", limit=8)
-    names = [h["name"] for h in hits]
+    names = [h["name"].lower() for h in hits]
     assert "lisinopril" in names
 
 
@@ -73,20 +73,20 @@ def test_autocomplete_excludes_food_allergen_extracts():
     """Fish/nuts-style queries must not surface food allergen extracts as meds."""
     for query in ("fish", "nut", "egg", "milk", "peanut"):
         hits = autocomplete_medication_names(query, limit=20)
-        names = {h["name"] for h in hits}
+        names = {h["name"].lower() for h in hits}
         leaked = names & _FOOD_ALLERGEN_NAMES
         assert not leaked, f"{query!r} returned food allergens: {sorted(leaked)}"
 
 
 @requires_spl_bulk
 def test_autocomplete_keeps_vitamins_and_drugs():
-    vitamin_hits = [h["name"] for h in autocomplete_medication_names("vitamin", limit=15)]
+    vitamin_hits = [h["name"].lower() for h in autocomplete_medication_names("vitamin", limit=15)]
     assert any(n.startswith("vitamin") for n in vitamin_hits)
 
-    calcium_hits = [h["name"] for h in autocomplete_medication_names("calcium", limit=15)]
+    calcium_hits = [h["name"].lower() for h in autocomplete_medication_names("calcium", limit=15)]
     assert any("calcium" in n for n in calcium_hits)
 
-    aspirin_hits = [h["name"] for h in autocomplete_medication_names("aspirin", limit=8)]
+    aspirin_hits = [h["name"].lower() for h in autocomplete_medication_names("aspirin", limit=8)]
     assert "aspirin" in aspirin_hits
 
 
@@ -94,8 +94,38 @@ def test_autocomplete_keeps_vitamins_and_drugs():
 def test_autocomplete_single_letter_returns_all_prefix():
     from backend.spl_bulk_db import _load_autocomplete_names
 
-    expected = sorted(n for n in _load_autocomplete_names() if n.startswith("m"))
+    expected = [
+        e["name"]
+        for e in sorted(
+            (e for e in _load_autocomplete_names() if e["match_key"].startswith("m")),
+            key=lambda e: (len(e["match_key"]), e["match_key"]),
+        )
+    ]
     hits = autocomplete_medication_names("m", limit=600)
     names = [h["name"] for h in hits]
     assert names == expected
     assert len(names) > 100
+
+
+@requires_spl_bulk
+def test_autocomplete_penicillin_v_dedupes_potasium_typo(monkeypatch):
+    """Both SPL spellings exist; patients must only see the corrected display name."""
+    monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
+    hits = autocomplete_medication_names("penicillin v", limit=50)
+    names = [h["name"] for h in hits]
+    lower = [n.lower() for n in names]
+
+    assert "penicillin v potasium" not in lower
+    assert any(n == "penicillin v potassium" for n in lower)
+    # Display should be title-cased cleaned form.
+    assert "Penicillin V Potassium" in names
+    assert lower.count("penicillin v potassium") == 1
+
+
+@requires_spl_bulk
+def test_autocomplete_query_with_potasium_typo_resolves(monkeypatch):
+    monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
+    hits = autocomplete_medication_names("penicillin v potasium", limit=10)
+    names = [h["name"].lower() for h in hits]
+    assert "penicillin v potasium" not in names
+    assert "penicillin v potassium" in names

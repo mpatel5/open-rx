@@ -1,10 +1,62 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  allergenClassPrompt,
+  detectAllergenClassMedications,
+  formatAllergyLabelWithSeverity,
+  labWhyForKey,
+  recommendAllergyOptions,
+  recommendLabPanels,
+} from "./adaptiveIntake.js";
+import {
   buildAskCards,
+  COST_PLUS_DRUGS_URL,
+  costSourceAttribution,
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "./patientAskCards.js";
+import {
+  buildImmediateAllergyAction,
+  buildPatientFindingSections,
+  computeReviewCompleteness,
+  enrichAnalysisWithIntake,
+} from "./patientReviewPresentation.js";
+
+describe("early allergen-med prompt", () => {
+  it("detects penicillin-class medications on the list", () => {
+    const hits = detectAllergenClassMedications([
+      "Penicillin G Potassium",
+      "metformin",
+    ]);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].classId, "penicillins");
+    assert.equal(hits[0].classLabel, "Penicillins");
+    assert.match(hits[0].medication, /Penicillin G Potassium/i);
+    assert.match(
+      allergenClassPrompt(hits[0]),
+      /You entered Penicillin G Potassium\. Before we continue, are you allergic to penicillins\?/i
+    );
+  });
+
+  it("excludes already-answered allergen classes from later chips", () => {
+    const options = recommendAllergyOptions(["Penicillin G Potassium", "ciprofloxacin"], {
+      excludeClassIds: ["penicillins"],
+    });
+    const labels = options.map((o) => o.label);
+    assert.ok(!labels.includes("Penicillins"));
+    assert.ok(labels.includes("Fluoroquinolones"));
+  });
+});
+
+describe("lab prompt why copy", () => {
+  it("attaches trust-building why text to creatinine", () => {
+    const panels = recommendLabPanels(["lisinopril"]);
+    const kidney = panels.find((p) => p.id === "kidney");
+    assert.ok(kidney);
+    assert.match(kidney.labs[0].why, /doses should be adjusted/i);
+    assert.match(labWhyForKey("creatinine"), /doses should be adjusted/i);
+  });
+});
 
 describe("medicationPricesForDisplay", () => {
   it("lists every medicine including unavailable prices", () => {
@@ -21,6 +73,7 @@ describe("medicationPricesForDisplay", () => {
     assert.equal(prices.length, 2);
     assert.equal(prices[0].medication, "atorvastatin");
     assert.equal(prices[0].has_price, true);
+    assert.equal(prices[0].price_source, "Cost Plus Drugs");
     assert.equal(prices[1].medication, "specialty-cream");
     assert.equal(prices[1].has_price, false);
   });
@@ -39,9 +92,73 @@ describe("medicationPricesForDisplay", () => {
     assert.equal(prices.length, 1);
     assert.equal(formatMonthlyCost(prices[0].estimated_monthly_cost), "$12.50");
   });
+
+  it("surfaces price_source from summary.cost", () => {
+    const prices = medicationPricesForDisplay({
+      summary: {
+        cost: {
+          source: "Cost Plus Drugs",
+          medication_prices: [
+            {
+              medication: "metformin",
+              estimated_monthly_cost: 12.5,
+              has_price: true,
+              price_source: "Cost Plus Drugs",
+            },
+          ],
+        },
+      },
+    });
+    assert.equal(prices[0].price_source, "Cost Plus Drugs");
+    assert.equal(
+      costSourceAttribution({
+        summary: { cost: { source: "Cost Plus Drugs Local Database" } },
+      }),
+      "Cash estimate · Cost Plus Drugs · before shipping"
+    );
+    assert.equal(COST_PLUS_DRUGS_URL, "https://www.costplusdrugs.com");
+  });
 });
 
 describe("buildAskCards", () => {
+  it("prefers finding-derived allergy questions over generic necessity prompts", () => {
+    const cards = buildAskCards({
+      summary: {
+        patient: { age: 40 },
+        medications: [
+          { generic_name: "Penicillin G Potassium", disposition: "Continue" },
+          { generic_name: "metformin", disposition: "Continue" },
+        ],
+        actions: [
+          {
+            id: "1",
+            priority: "Critical",
+            urgency: "Immediate",
+            medication: "Penicillin G Potassium",
+            category: "allergy",
+            action: "Immediate action",
+            reason: "Anaphylaxis to penicillins while taking penicillin",
+            plain_language: "Severe allergy conflict",
+          },
+        ],
+        cost: {
+          estimated_monthly_regimen_cost: 20,
+          medication_prices: [
+            { medication: "metformin", estimated_monthly_cost: 12 },
+          ],
+        },
+        patient_messages: {
+          questions_for_your_doctor: ["Are all of my medicines still necessary?"],
+        },
+        data_quality: { missing: [] },
+      },
+    });
+
+    assert.ok(cards.some((q) => /anaphylaxis/i.test(q) && /Penicillin/i.test(q)));
+    assert.ok(!cards.some((q) => /are all of my medicines still necessary/i.test(q)));
+    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
+  });
+
   it("builds medication-specific cards from findings and regimen", () => {
     const cards = buildAskCards({
       summary: {
@@ -87,7 +204,7 @@ describe("buildAskCards", () => {
     assert.ok(cards.some((q) => /methotrexate/i.test(q) && /pregnan/i.test(q)));
     assert.ok(cards.some((q) => /ibuprofen/i.test(q)));
     assert.ok(cards.some((q) => /cost/i.test(q)));
-    assert.equal(cards[0].toLowerCase().includes("cost"), true);
+    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
     assert.ok(cards.every((q) => !/^are any of my medicines risky together\?$/i.test(q)));
     assert.ok(cards.length <= 6);
   });
@@ -113,17 +230,14 @@ describe("buildAskCards", () => {
         },
         patient_messages: {
           questions_for_your_doctor: [
-            "Are all of my medicines still necessary?",
             "Should any doses be lower because of my kidneys or liver?",
-            "Is there a safer or simpler option for any of my medicines?",
-            "What should I ask my doctor about Atorvastatin?",
-            "Does my kidney function change how I should take Lisinopril?",
           ],
         },
         data_quality: { missing: [] },
       },
     });
     assert.ok(cards.some((q) => /cost/i.test(q)));
+    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
   });
 
   it("names medicines in fallbacks when there are no findings", () => {
@@ -142,5 +256,94 @@ describe("buildAskCards", () => {
     });
     assert.ok(cards.some((q) => /metformin/i.test(q)));
     assert.ok(cards.some((q) => /lisinopril/i.test(q) || /metformin/i.test(q)));
+  });
+});
+
+describe("immediate allergy action + summary ordering", () => {
+  it("emits Immediate Action when anaphylaxis and clinician unaware", () => {
+    const action = buildImmediateAllergyAction({
+      allergies: ["Penicillins (anaphylaxis)"],
+      allergyDetails: { reactions: ["Anaphylaxis"] },
+      medFollowUps: {
+        "Penicillin G Potassium": { allergy_clinician_aware: "No" },
+      },
+    });
+    assert.ok(action);
+    assert.equal(action.priority, "Critical");
+    assert.equal(action.urgency, "Immediate");
+    assert.match(action.plain_language, /anaphylaxis/i);
+  });
+
+  it("enriches analysis and orders cost last among sections", () => {
+    const enriched = enrichAnalysisWithIntake(
+      {
+        summary: {
+          actions: [
+            {
+              id: "cost-1",
+              priority: "Low",
+              category: "cost",
+              medication: "metformin",
+              action: "Compare cash prices",
+            },
+            {
+              id: "monitor-1",
+              priority: "Medium",
+              category: "renal",
+              medication: "lisinopril",
+              action: "Check creatinine",
+              reason: "Kidney dosing",
+            },
+          ],
+          patient_messages: { key_messages: [] },
+        },
+      },
+      {
+        allergies: ["Penicillins"],
+        allergyDetails: { reactions: ["Anaphylaxis"] },
+        medFollowUps: {
+          "Penicillin G Potassium": { allergy_clinician_aware: "No" },
+        },
+        medications: ["Penicillin G Potassium", "lisinopril"],
+        allergies_reviewed: true,
+        sex: "male",
+        labs: {},
+      }
+    );
+
+    const sections = buildPatientFindingSections(enriched.summary.actions);
+    assert.equal(sections[0].id, "immediate");
+    assert.ok(sections.some((s) => s.id === "monitoring"));
+    const costIndex = sections.findIndex((s) => s.id === "cost");
+    if (costIndex >= 0) {
+      assert.equal(costIndex, sections.length - 1);
+    }
+  });
+
+  it("formats severe allergy labels for the engine", () => {
+    assert.match(
+      formatAllergyLabelWithSeverity("Penicillins", { reactions: ["Anaphylaxis"] }),
+      /anaphylaxis/i
+    );
+  });
+
+  it("reports calm review completeness", () => {
+    const completeness = computeReviewCompleteness({
+      profile: {
+        medications: ["Penicillin G Potassium"],
+        allergies_reviewed: true,
+        allergies: ["Penicillins"],
+        sex: "male",
+        labs: {},
+        medFollowUps: { "Penicillin G Potassium": { allergy_clinician_aware: "No" } },
+      },
+      analysis: {
+        summary: {
+          data_quality: { completeness_pct: 70, missing: [{ domain: "Labs", label: "Creatinine" }] },
+        },
+      },
+    });
+    assert.ok(completeness.percent >= 40);
+    assert.ok(completeness.checklist.some((item) => item.id === "allergies" && item.complete));
   });
 });

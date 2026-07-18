@@ -98,6 +98,22 @@ _ACUTE_THERAPY = (
     "acute bacterial",
 )
 
+# Indication only when labeling implies course/dose varies by treated condition.
+_INDICATION_DEPENDENT = (
+    "depending on the indication",
+    "depending upon the indication",
+    "based on the indication",
+    "for the treatment of",
+    "indicated for the treatment",
+    "dosage and administration varies",
+    "dose depends on",
+    "uncomplicated urinary tract infection",
+    "complicated urinary tract infection",
+    "skin and skin structure",
+    "community acquired pneumonia",
+    "community-acquired pneumonia",
+)
+
 
 def _blob(sections: dict[str, Any] | None, extra_text: str | None = None) -> str:
     parts: list[str] = []
@@ -144,6 +160,7 @@ def extract_label_signals(
     renal = _has_any(text, _RENAL) or ("severe_renal_impairment" in curated) or ("anuria" in curated)
     lactation = _has_any(text, _LACTATION) or ("lactation" in curated)
     acute_therapy = _has_any(text, _ACUTE_THERAPY)
+    indication_dependent = _has_any(text, _INDICATION_DEPENDENT)
 
     return {
         "pregnancy_risk": pregnancy,
@@ -153,6 +170,7 @@ def extract_label_signals(
         "lactation_risk": lactation,
         "boxed_warning": boxed,
         "acute_therapy": acute_therapy,
+        "indication_dependent": indication_dependent,
         "has_label_text": bool(text.strip()),
         "curated_triggers": sorted(curated),
     }

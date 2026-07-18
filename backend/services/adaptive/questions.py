@@ -113,18 +113,6 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
     ],
     "acute_therapy_context": [
         {
-            "id": "indication",
-            "prompt": "What are you taking {medication} for?",
-            "options": [
-                "Infection",
-                "Pain",
-                "Chronic condition",
-                "Other",
-                "I'm not sure",
-            ],
-            "priority": 50,
-        },
-        {
             "id": "start_date",
             "prompt": "When did you start taking {medication}?\n\n(Pick a date from the calendar)",
             "type": "date",
@@ -135,6 +123,21 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
             "prompt": "How long were you instructed to take {medication}?",
             "options": ["3 days", "5 days", "7 days", "10 days", "14 days", "Other", "Ongoing"],
             "priority": 60,
+        },
+    ],
+    # Indication is MIP-gated: only when course/dose decisions materially depend on it.
+    "indication_dependent_therapy": [
+        {
+            "id": "indication",
+            "prompt": "What are you taking {medication} for?",
+            "options": [
+                "Infection",
+                "Pain",
+                "Chronic condition",
+                "Other",
+                "I'm not sure",
+            ],
+            "priority": 50,
         },
     ],
     "renal_lab_abnormal": [

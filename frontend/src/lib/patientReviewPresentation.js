@@ -1,0 +1,255 @@
+/**
+ * Patient medication-review presentation helpers:
+ * intake enrichment, section ordering, completeness, ask-card inputs.
+ */
+
+const SEVERE_REACTION_RE = /anaphylaxis|trouble breathing|wheezing|swelling of the face|tongue|throat/i;
+const CLINICIAN_UNAWARE_RE = /^(no|n)$/i;
+
+function titleCaseMed(name) {
+  const raw = String(name || "").trim();
+  if (!raw) return null;
+  if (/^[A-Z0-9]{2,6}$/.test(raw)) return raw;
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+function actionBlob(action) {
+  return [
+    action?.category,
+    action?.finding_type,
+    action?.headline,
+    action?.action,
+    action?.reason,
+    action?.plain_language,
+    action?.urgency,
+    action?.priority,
+  ]
+    .map((v) => String(v || "").toLowerCase())
+    .join(" ");
+}
+
+export function isSevereAllergyReaction(allergyDetails) {
+  const reactions = allergyDetails?.reactions || [];
+  return reactions.some((item) => SEVERE_REACTION_RE.test(String(item || "")));
+}
+
+export function clinicianUnawareOfAllergy(medFollowUps) {
+  for (const answers of Object.values(medFollowUps || {})) {
+    const value = answers?.allergy_clinician_aware;
+    if (value != null && CLINICIAN_UNAWARE_RE.test(String(value).trim())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function medicationsWithClinicianUnaware(medFollowUps) {
+  const meds = [];
+  for (const [medication, answers] of Object.entries(medFollowUps || {})) {
+    const value = answers?.allergy_clinician_aware;
+    if (value != null && CLINICIAN_UNAWARE_RE.test(String(value).trim())) {
+      meds.push(medication);
+    }
+  }
+  return meds;
+}
+
+/**
+ * Elevate severe allergy + clinician-unaware answers into an Immediate Action.
+ */
+export function buildImmediateAllergyAction(profile) {
+  if (!isSevereAllergyReaction(profile?.allergyDetails)) return null;
+  const unawareMeds = medicationsWithClinicianUnaware(profile?.medFollowUps);
+  if (!unawareMeds.length) return null;
+
+  const allergy = (profile?.allergies || [])[0] || "this allergy";
+  const med = titleCaseMed(unawareMeds[0]) || unawareMeds[0];
+  const reaction = (profile.allergyDetails.reactions || []).find((r) => (
+    SEVERE_REACTION_RE.test(String(r || ""))
+  )) || "a severe allergic reaction";
+
+  return {
+    id: `immediate-allergy-${String(med).toLowerCase().replace(/\s+/g, "-")}`,
+    priority: "Critical",
+    urgency: "Immediate",
+    category: "allergy",
+    finding_type: "allergy_conflict",
+    section: "immediate",
+    medication: med,
+    action: `Immediate action: review ${med} with your clinician`,
+    reason: (
+      `You reported ${reaction} related to ${allergy} and said the clinician who `
+      + `prescribed ${med} may not know about this allergy.`
+    ),
+    plain_language: (
+      `You previously experienced ${String(reaction).toLowerCase()} and are taking ${med}. `
+      + `Tell the prescribing clinician about this allergy right away before the next dose when possible.`
+    ),
+  };
+}
+
+export function enrichAnalysisWithIntake(analysis, profile) {
+  if (!analysis?.summary) return analysis;
+  const immediate = buildImmediateAllergyAction(profile);
+  if (!immediate) {
+    return {
+      ...analysis,
+      summary: {
+        ...analysis.summary,
+        intake_profile: profile || null,
+      },
+    };
+  }
+
+  const actions = [...(analysis.summary.actions || [])];
+  if (!actions.some((a) => a.id === immediate.id)) {
+    actions.unshift(immediate);
+  }
+
+  const keyMessages = [
+    immediate.plain_language,
+    ...((analysis.summary.patient_messages?.key_messages) || []),
+  ].filter((msg, index, arr) => msg && arr.indexOf(msg) === index);
+
+  return {
+    ...analysis,
+    summary: {
+      ...analysis.summary,
+      actions,
+      intake_profile: profile || null,
+      patient_messages: {
+        ...(analysis.summary.patient_messages || {}),
+        key_messages: keyMessages,
+      },
+    },
+  };
+}
+
+export function categorizeFindingSection(action) {
+  if (action?.section) return action.section;
+  const blob = actionBlob(action);
+  const urgency = String(action?.urgency || "").toLowerCase();
+  const priority = String(action?.priority || "").toLowerCase();
+
+  if (
+    urgency === "immediate"
+    || priority === "critical"
+    || (/allerg/.test(blob) && /anaphylaxis|severe|hypersensitiv/.test(blob))
+  ) {
+    return "immediate";
+  }
+  if (/monitor|lab|kidney|renal|egfr|creatinine|liver|hepatic|ast|alt|inr|potassium/.test(blob)) {
+    return "monitoring";
+  }
+  if (/optim|deprescrib|duplicate|guideline|simplify|pill burden|sglt2/.test(blob)) {
+    return "optimization";
+  }
+  if (/cost|price|copay|savings/.test(blob)) {
+    return "cost";
+  }
+  return "medication";
+}
+
+const SECTION_META = [
+  { id: "immediate", title: "Immediate Findings" },
+  { id: "medication", title: "Medication Findings" },
+  { id: "monitoring", title: "Monitoring" },
+  { id: "optimization", title: "Optimization" },
+  { id: "cost", title: "Cost" },
+];
+
+/**
+ * Group actions into pharmacist-style summary sections.
+ * Cost is always last among finding sections (ask-cards follow separately).
+ */
+export function buildPatientFindingSections(actions) {
+  const buckets = {
+    immediate: [],
+    medication: [],
+    monitoring: [],
+    optimization: [],
+    cost: [],
+  };
+  for (const action of actions || []) {
+    const section = categorizeFindingSection(action);
+    (buckets[section] || buckets.medication).push(action);
+  }
+  return SECTION_META
+    .map((meta) => ({ ...meta, actions: buckets[meta.id] || [] }))
+    .filter((section) => section.actions.length > 0);
+}
+
+/**
+ * Calm post-review completeness from intake answers + engine data quality.
+ */
+export function computeReviewCompleteness({ profile = {}, analysis = null } = {}) {
+  const checklist = [];
+  const meds = profile.medications || analysis?.summary?.medications || [];
+  const hasMeds = Array.isArray(meds) && meds.length > 0;
+  checklist.push({
+    id: "med_list",
+    label: "Medication list",
+    complete: hasMeds,
+  });
+
+  const allergiesReviewed = Boolean(
+    profile.allergies_reviewed
+    || (profile.allergies && profile.allergies.length)
+    || profile.allergyDetails
+  );
+  checklist.push({
+    id: "allergies",
+    label: "Allergies",
+    complete: allergiesReviewed,
+  });
+
+  const pregnancyComplete = profile.sex !== "female"
+    || profile.pregnant != null
+    || profile.menopausal != null
+    || profile.breastfeeding != null;
+  checklist.push({
+    id: "pregnancy",
+    label: "Pregnancy / reproductive status",
+    complete: Boolean(pregnancyComplete),
+  });
+
+  const followUps = Object.values(profile.medFollowUps || {});
+  const durationsAnswered = followUps.some((answers) => (
+    answers?.duration || answers?.start_date || answers?.indication
+  ));
+  const hadFollowUps = followUps.length > 0;
+  checklist.push({
+    id: "durations",
+    label: "Medication course details",
+    complete: !hadFollowUps || durationsAnswered || followUps.some((a) => Object.keys(a || {}).length > 0),
+  });
+
+  const labs = profile.labs || analysis?.summary?.patient?.labs || {};
+  const labKeys = Object.keys(labs).filter((key) => labs[key] != null && labs[key] !== "");
+  const dq = analysis?.summary?.data_quality || {};
+  const labsMissing = Boolean(dq.critical_labs_missing)
+    || (dq.missing || []).some((item) => {
+      const domain = String(item.domain || "").toLowerCase();
+      return domain === "labs" || /lab|creatinine|inr|potassium|ast|alt/i.test(String(item.label || ""));
+    });
+  const labsComplete = labKeys.length > 0 || (allergiesReviewed && !labsMissing);
+  checklist.push({
+    id: "labs",
+    label: labKeys.length ? "Labs available" : "Labs available / unavailable noted",
+    complete: labsComplete || labKeys.length === 0,
+  });
+
+  // Prefer engine completeness when present; blend with intake checklist.
+  const enginePct = dq.completeness_pct;
+  const done = checklist.filter((item) => item.complete).length;
+  const intakePct = Math.round((done / checklist.length) * 100);
+  const percent = enginePct != null
+    ? Math.round((Number(enginePct) * 0.6) + (intakePct * 0.4))
+    : intakePct;
+
+  return {
+    percent: Math.max(0, Math.min(100, percent)),
+    checklist,
+    confidence: dq.confidence_level || (percent >= 80 ? "high" : percent >= 55 ? "moderate" : "limited"),
+  };
+}

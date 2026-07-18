@@ -139,5 +139,54 @@ def test_acute_therapy_context_from_label_language():
     trigger_types = {t["type"] for t in result["triggers"]}
     assert "acute_therapy_context" in trigger_types
     question_ids = {q["id"] for q in result["follow_ups"][0]["questions"]}
-    assert "indication" in question_ids
+    # MIP: course timing matters by default; indication only when labeling says so.
     assert "duration" in question_ids
+    assert "start_date" in question_ids
+    assert "indication" not in question_ids
+
+
+def test_indication_question_only_when_label_says_indication_matters():
+    result = evaluate_adaptive_intake(
+        medications=["ciprofloxacin"],
+        age=40,
+        sex="female",
+        pregnant=False,
+        label_sections_cache={
+            "ciprofloxacin": {
+                "warnings": [
+                    "Dosage and administration varies depending on the indication. "
+                    "Indicated for the treatment of uncomplicated urinary tract infection "
+                    "and skin and skin structure infections. Complete the full course."
+                ],
+            }
+        },
+        dose_documents={},
+        fetch_remote=False,
+    )
+    trigger_types = {t["type"] for t in result["triggers"]}
+    assert "indication_dependent_therapy" in trigger_types
+    question_ids = {q["id"] for q in result["follow_ups"][0]["questions"]}
+    assert "indication" in question_ids
+
+
+def test_chronic_combo_does_not_ask_indication_by_default():
+    result = evaluate_adaptive_intake(
+        medications=["lisinopril/HCTZ"],
+        age=55,
+        sex="male",
+        label_sections_cache={
+            "lisinopril": {
+                "warnings": [
+                    "Monitor renal function. Adjust dose for renal impairment."
+                ],
+            }
+        },
+        dose_documents={},
+        fetch_remote=False,
+    )
+    question_ids = {
+        q["id"]
+        for item in result["follow_ups"]
+        for q in item.get("questions") or []
+    }
+    assert "indication" not in question_ids

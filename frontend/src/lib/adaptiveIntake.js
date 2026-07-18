@@ -121,7 +121,13 @@ const LAB_PANEL_RULES = [
     id: "kidney",
     title: "Kidney Function",
     labs: [
-      { key: "creatinine", label: "Creatinine", unit: "mg/dL", required: true },
+      {
+        key: "creatinine",
+        label: "Creatinine",
+        unit: "mg/dL",
+        required: true,
+        why: "Helps determine whether medication doses should be adjusted.",
+      },
     ],
     patterns: [
       "metformin",
@@ -154,7 +160,13 @@ const LAB_PANEL_RULES = [
   {
     id: "electrolytes",
     title: "Electrolytes",
-    labs: [{ key: "potassium", label: "Potassium", unit: "mEq/L", required: true }],
+    labs: [{
+      key: "potassium",
+      label: "Potassium",
+      unit: "mEq/L",
+      required: true,
+      why: "Helps check whether electrolytes are in a safe range with these medicines.",
+    }],
     patterns: [
       "lisinopril",
       "enalapril",
@@ -173,7 +185,13 @@ const LAB_PANEL_RULES = [
   {
     id: "diabetes",
     title: "Diabetes",
-    labs: [{ key: "hba1c", label: "Hemoglobin A1c", unit: "%", required: true }],
+    labs: [{
+      key: "hba1c",
+      label: "Hemoglobin A1c",
+      unit: "%",
+      required: true,
+      why: "Helps review how well diabetes medicines are working.",
+    }],
     patterns: [
       "metformin",
       "insulin",
@@ -193,8 +211,20 @@ const LAB_PANEL_RULES = [
     id: "liver",
     title: "Liver Function",
     labs: [
-      { key: "ast", label: "AST", unit: "U/L", required: true },
-      { key: "alt", label: "ALT", unit: "U/L", required: true },
+      {
+        key: "ast",
+        label: "AST",
+        unit: "U/L",
+        required: true,
+        why: "Helps check whether liver monitoring is needed for these medicines.",
+      },
+      {
+        key: "alt",
+        label: "ALT",
+        unit: "U/L",
+        required: true,
+        why: "Helps check whether liver monitoring is needed for these medicines.",
+      },
     ],
     patterns: [
       "atorvastatin",
@@ -214,9 +244,27 @@ const LAB_PANEL_RULES = [
     id: "cholesterol",
     title: "Cholesterol",
     labs: [
-      { key: "ldl", label: "LDL", unit: "mg/dL", required: true },
-      { key: "hdl", label: "HDL", unit: "mg/dL", required: false },
-      { key: "triglycerides", label: "Triglycerides", unit: "mg/dL", required: false },
+      {
+        key: "ldl",
+        label: "LDL",
+        unit: "mg/dL",
+        required: true,
+        why: "Helps review cholesterol treatment goals.",
+      },
+      {
+        key: "hdl",
+        label: "HDL",
+        unit: "mg/dL",
+        required: false,
+        why: "Helps review cholesterol treatment goals.",
+      },
+      {
+        key: "triglycerides",
+        label: "Triglycerides",
+        unit: "mg/dL",
+        required: false,
+        why: "Helps review cholesterol treatment goals.",
+      },
     ],
     patterns: [
       "atorvastatin",
@@ -233,18 +281,40 @@ const LAB_PANEL_RULES = [
   {
     id: "coagulation",
     title: "Coagulation",
-    labs: [{ key: "inr", label: "INR", unit: "", required: true }],
+    labs: [{
+      key: "inr",
+      label: "INR",
+      unit: "",
+      required: true,
+      why: "Helps check whether blood-thinner dosing is in a safe range.",
+    }],
     patterns: ["warfarin", "coumadin"],
   },
 ];
 
 export const ALLERGY_PROMPT =
   "Do you have allergies to any of these medications or medication classes?\n\n"
-  + "Based on your medications, these allergies may be important to your review.";
+  + "Select any that apply, or choose No known medication allergies.";
 
 export const LAB_PROMPT =
-  "Some medications are reviewed more accurately with recent lab results.\n\n"
-  + "Based on your medications and FDA labeling, these may be helpful. Enter what you have — skip anything you don’t.";
+  "Some medications can be reviewed more accurately if recent laboratory results are available.\n\n"
+  + "If you know any of these values, enter them now. Otherwise, choose Continue Without Labs.";
+
+/** Short trust-building reasons shown beside requested labs. */
+export const LAB_WHY = {
+  creatinine: "Helps determine whether medication doses should be adjusted.",
+  potassium: "Helps check whether electrolytes are in a safe range with these medicines.",
+  hba1c: "Helps review how well diabetes medicines are working.",
+  ast: "Helps check whether liver monitoring is needed for these medicines.",
+  alt: "Helps check whether liver monitoring is needed for these medicines.",
+  ldl: "Helps review cholesterol treatment goals.",
+  hdl: "Helps review cholesterol treatment goals.",
+  triglycerides: "Helps review cholesterol treatment goals.",
+  inr: "Helps check whether blood-thinner dosing is in a safe range.",
+  wbc: "Helps check blood counts when a medicine can affect the bone marrow.",
+  hemoglobin: "Helps check blood counts when a medicine can affect the bone marrow.",
+  platelets: "Helps check blood counts when a medicine can affect the bone marrow.",
+};
 
 export const CONFIRM_PROMPT =
   "Before we continue, let's make sure I understood everything correctly.";
@@ -352,12 +422,59 @@ export function allergyRechallengePrompt() {
   );
 }
 
-/** Allergy class chips suggested by the current medication list. */
-export function recommendAllergyOptions(medications) {
+/**
+ * Medications on the list that themselves belong to a common allergen class.
+ * Used to ask about that class immediately instead of a generic later prompt.
+ */
+export function detectAllergenClassMedications(medications) {
   const meds = medications || [];
+  const seenClasses = new Set();
+  const hits = [];
+  for (const med of meds) {
+    const name = String(med || "").trim();
+    if (!name) continue;
+    for (const rule of ALLERGY_CLASS_RULES) {
+      if (!medMatches(name, rule.patterns) || seenClasses.has(rule.id)) continue;
+      seenClasses.add(rule.id);
+      hits.push({
+        medication: name,
+        classId: rule.id,
+        classLabel: rule.label,
+      });
+    }
+  }
+  return hits;
+}
+
+export function allergenClassPrompt({ medication, classLabel }) {
+  const med = String(medication || "this medication").trim();
+  const label = String(classLabel || "this medication class").trim().toLowerCase();
+  return (
+    `You entered ${med}. Before we continue, are you allergic to ${label}?`
+  );
+}
+
+function allergyClassIdFromLabel(label) {
+  const normalized = String(label || "").toLowerCase();
+  for (const rule of ALLERGY_CLASS_RULES) {
+    if (normalized === rule.label.toLowerCase() || normalized.includes(rule.id)) {
+      return rule.id;
+    }
+  }
+  return null;
+}
+
+/** Allergy class chips suggested for remaining (not already answered) classes. */
+export function recommendAllergyOptions(medications, { excludeClassIds = [] } = {}) {
+  const meds = medications || [];
+  const excluded = new Set(excludeClassIds || []);
   const seen = new Set();
   const options = [];
   for (const rule of ALLERGY_CLASS_RULES) {
+    if (excluded.has(rule.id)) continue;
+    // Only suggest classes that are NOT already represented by a medication on the list
+    // when those were handled by the early allergen-med prompt. Other class suggestions
+    // from meds still help for cross-sensitivity (e.g. cephalosporins after penicillins).
     if (meds.some((med) => medMatches(med, rule.patterns)) && !seen.has(rule.id)) {
       seen.add(rule.id);
       options.push({ id: rule.id, label: rule.label, kind: "class" });
@@ -366,6 +483,10 @@ export function recommendAllergyOptions(medications) {
   options.push({ id: "nkda", label: "No known medication allergies", kind: "nkda" });
   options.push({ id: "other", label: "Other medication allergy", kind: "other" });
   return options;
+}
+
+export function labWhyForKey(key) {
+  return LAB_WHY[key] || "Helps review this medication more accurately.";
 }
 
 /** Fallback lab panels when the adaptive engine is unavailable. */
@@ -377,7 +498,10 @@ export function recommendLabPanels(medications) {
       panels.push({
         id: rule.id,
         title: rule.title,
-        labs: rule.labs.map((lab) => ({ ...lab })),
+        labs: rule.labs.map((lab) => ({
+          ...lab,
+          why: lab.why || labWhyForKey(lab.key),
+        })),
       });
     }
   }
@@ -391,11 +515,33 @@ export function flattenLabFields(panels) {
     for (const lab of panel.labs || []) {
       if (!lab?.key || lab.key === "egfr" || seen.has(lab.key)) continue;
       seen.add(lab.key);
-      fields.push({ ...lab, panel: panel.title });
+      fields.push({
+        ...lab,
+        panel: panel.title,
+        why: lab.why || labWhyForKey(lab.key),
+      });
     }
   }
   return fields;
 }
+
+export function formatAllergyLabelWithSeverity(allergy, allergyDetails) {
+  const base = String(allergy || "").trim();
+  if (!base) return base;
+  const reactions = (allergyDetails?.reactions || []).map((r) => String(r).toLowerCase());
+  const severe = reactions.some((r) => (
+    r.includes("anaphylaxis")
+    || r.includes("trouble breathing")
+    || r.includes("wheezing")
+    || r.includes("swelling of the face")
+  ));
+  if (severe && !/\banaphylaxis\b/i.test(base)) {
+    return `${base} (anaphylaxis)`;
+  }
+  return base;
+}
+
+export { allergyClassIdFromLabel };
 
 /** Build API payload for the adaptive trigger engine. */
 export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {

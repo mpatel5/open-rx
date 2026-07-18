@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   adaptiveIntakePayload,
+  detectAllergenClassMedications,
   flattenLabFields,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
@@ -16,6 +17,11 @@ describe("adaptiveIntake", () => {
     assert.ok(labels.includes("Salicylates"));
     assert.ok(labels.includes("No known medication allergies"));
     assert.ok(labels.includes("Other medication allergy"));
+  });
+
+  it("detects allergen-class medications for early prompting", () => {
+    const hits = detectAllergenClassMedications(["Penicillin G Potassium"]);
+    assert.equal(hits[0].classId, "penicillins");
   });
 
   it("adds tendon reaction for fluoroquinolone allergies", () => {
@@ -33,6 +39,8 @@ describe("adaptiveIntake", () => {
     assert.ok(ids.includes("diabetes"));
     assert.ok(!ids.includes("cholesterol"));
     assert.ok(!ids.includes("liver"));
+    const creatinine = flattenLabFields(panels).find((f) => f.key === "creatinine");
+    assert.match(creatinine.why, /doses should be adjusted/i);
   });
 
   it("recommends liver and cholesterol labs for statins", () => {

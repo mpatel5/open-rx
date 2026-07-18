@@ -191,6 +191,31 @@ def test_score_simulator_adjusts_cost_report():
     assert sim.get("projected_monthly_cost_savings") == 12.0
 
 
+def test_monthly_price_prefers_list_price_without_shipping():
+    """Displayed $/mo should match Cost Plus product-page list price, not checkout total."""
+    from backend.services.reports.cost_optimization import (
+        build_medication_price_list,
+        monthly_price,
+    )
+
+    item = {
+        "generic_name": "lisinopril",
+        "best_match": {
+            "display_name": "Lisinopril",
+            "price_without_shipping": 5.56,
+            "price_with_shipping": 10.81,
+        },
+    }
+    assert monthly_price(item) == 5.56
+    prices = build_medication_price_list({"cost_items": [item]})
+    assert prices[0]["estimated_monthly_cost"] == 5.56
+
+    # Fallback when only the shipping-inclusive total is present.
+    assert monthly_price({
+        "best_match": {"price_with_shipping": 10.81},
+    }) == 10.81
+
+
 def test_medication_price_list_and_formatting():
     from backend.services.reports.cost_optimization import (
         build_cost_optimization_report,
@@ -221,6 +246,7 @@ def test_medication_price_list_and_formatting():
     report = build_cost_optimization_report(cost_report=cost_report, medications=[])
     assert report["estimated_monthly_regimen_cost"] == 19.5
     assert len(report["medication_prices"]) == 2
+    assert "before shipping" in report["coverage_note"]
 
     lines = format_medication_prices_lines(report["medication_prices"])
     assert any("Metformin" in line for line in lines)

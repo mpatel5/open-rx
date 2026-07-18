@@ -183,7 +183,9 @@ def lookup_costplus_price(
         key=lambda item: (
             -item["match_score"],
             -(item.get("in_stock") or 0),
-            item.get("patient_price_with_shipping") or 999999,
+            item.get("patient_price_no_shipping")
+            or item.get("patient_price_with_shipping")
+            or 999999,
         )
     )
 

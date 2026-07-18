@@ -44,15 +44,28 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             name = (item.get("name") or _clean_lookup_name(item.get("raw_line", ""))).strip()
             raw_line = item.get("raw_line") or name
             sig = item.get("sig") or parse_medication_sig(raw_line)
+            source_name = item.get("source_name")
+            name_normalized = item.get("name_normalized")
+            normalization_reason = item.get("normalization_reason")
         else:
             name = item.strip()
             raw_line = name
             sig = parse_medication_sig(name)
+            source_name = None
+            name_normalized = None
+            normalization_reason = None
 
         if not name or _should_skip_candidate(name):
             continue
 
-        parsed.append({"name": name, "raw_line": raw_line, "sig": sig})
+        parsed.append({
+            "name": name,
+            "raw_line": raw_line,
+            "sig": sig,
+            "source_name": source_name,
+            "name_normalized": name_normalized,
+            "normalization_reason": normalization_reason,
+        })
 
     lookup_by_name = _parallel_rxnorm_lookups([entry["name"] for entry in parsed])
 
@@ -65,6 +78,11 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             "status": "not_found",
         }))
         result["raw_name"] = entry["raw_line"]
+        if entry.get("source_name"):
+            result["source_name"] = entry["source_name"]
+        if entry.get("name_normalized"):
+            result["name_normalized"] = True
+            result["normalization_reason"] = entry.get("normalization_reason")
         if entry["sig"]:
             result["sig"] = entry["sig"]
 

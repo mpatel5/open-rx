@@ -47,6 +47,36 @@ function actionCategory(action) {
   ).toLowerCase();
 }
 
+/** Public site for Cost Plus Drugs (API host: api.costplusdrugs.com). */
+export const COST_PLUS_DRUGS_URL = "https://www.costplusdrugs.com";
+
+function normalizeCostSource(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "Cost Plus Drugs";
+  return raw.replace(/\s+(Local Database|API)$/i, "").trim() || "Cost Plus Drugs";
+}
+
+/**
+ * Display name for the cash/catalog price source (e.g. Cost Plus Drugs).
+ */
+export function costPriceSource(analysis) {
+  const summary = analysis?.summary;
+  const cost = summary?.cost || {};
+  const patientReport = analysis?.result?.patient_report || {};
+  const prices = cost.medication_prices?.length
+    ? cost.medication_prices
+    : (patientReport.medication_prices || []);
+  const fromItem = (prices || []).find((item) => item?.price_source || item?.source);
+  return normalizeCostSource(
+    cost.source || fromItem?.price_source || fromItem?.source || "Cost Plus Drugs"
+  );
+}
+
+/** Short attribution line for cost lists: "Cash estimate · Cost Plus Drugs · before shipping". */
+export function costSourceAttribution(analysis) {
+  return `Cash estimate · ${costPriceSource(analysis)} · before shipping`;
+}
+
 /**
  * Per-medication cash/generic prices for review results UI.
  * Prefers summary.cost, then patient_report; includes unavailable rows.
@@ -57,6 +87,7 @@ export function medicationPricesForDisplay(analysis) {
   const raw = summary?.cost?.medication_prices?.length
     ? summary.cost.medication_prices
     : (patientReport.medication_prices || []);
+  const defaultSource = costPriceSource(analysis);
   const prices = [];
   const seen = new Set();
   for (const item of raw) {
@@ -70,6 +101,7 @@ export function medicationPricesForDisplay(analysis) {
       medication: item.medication,
       estimated_monthly_cost: monthly,
       has_price: hasPrice,
+      price_source: normalizeCostSource(item.price_source || item.source || defaultSource),
     });
   }
   prices.sort((a, b) => {
@@ -107,9 +139,42 @@ function buildCostQuestion(summary, patientMessages, patientReport) {
   return "How much do my medicines cost each month?";
 }
 
+function questionFromAction(action) {
+  const med = firstMedName(action.medication);
+  if (!med) return null;
+  const category = actionCategory(action);
+  const blob = `${category} ${action.action || ""} ${action.reason || ""} ${action.plain_language || ""}`.toLowerCase();
+
+  if (/allerg/.test(blob) && /anaphylaxis|severe|hypersensitiv|immediate/.test(blob)) {
+    return `Should I still be taking ${med} if I previously experienced anaphylaxis to this medication class?`;
+  }
+  if (/allerg/.test(blob)) {
+    return `What should I know about the allergy concern with ${med}?`;
+  }
+  if (/pregnan/.test(blob)) {
+    return `Why is ${med} a concern in pregnancy?`;
+  }
+  if (/lactation|breastfeed/.test(blob)) {
+    return `Is ${med} safe while breastfeeding?`;
+  }
+  if (/interaction/.test(blob) || /\+/.test(String(action.medication || ""))) {
+    return `Why was ${med} flagged for an interaction?`;
+  }
+  if (/renal|kidney|egfr|creatinine/.test(blob)) {
+    return `Does my kidney function change how I should take ${med}?`;
+  }
+  if (/hepatic|liver|ast|alt/.test(blob)) {
+    return `Do my liver tests change how I should take ${med}?`;
+  }
+  if (/stop|avoid|hold|discontinue/i.test(String(action.action || ""))) {
+    return `Why does the review suggest avoiding ${med}?`;
+  }
+  return `What should I ask my doctor about ${med}?`;
+}
+
 /**
  * Suggested follow-up questions adapted to this review's medicines,
- * findings, labs, and cost — not a fixed generic list.
+ * findings, labs, and cost — finding-derived first, generics only as fallback.
  */
 export function buildAskCards(analysis) {
   const summary = analysis?.summary;
@@ -122,6 +187,7 @@ export function buildAskCards(analysis) {
   });
   const meds = medNamesFromSummary(summary);
   const costQuestion = buildCostQuestion(summary, patientMessages, patientReport);
+  const hasFindings = actions.length > 0;
 
   const cards = [];
   const seen = new Set();
@@ -136,8 +202,13 @@ export function buildAskCards(analysis) {
     return true;
   }
 
-  // Always reserve a follow-up slot for cost when price data exists.
-  if (costQuestion) add(costQuestion);
+  // Finding-driven questions first (prefer over generic necessity prompts).
+  for (const action of actions) {
+    if (cards.length >= 5) break;
+    const med = firstMedName(action.medication);
+    const question = questionFromAction(action);
+    if (question) add(question, med);
+  }
 
   // Engine-personalized doctor questions for this regimen.
   for (const question of asTextList(
@@ -145,51 +216,19 @@ export function buildAskCards(analysis) {
       ? patientMessages.questions_for_your_doctor
       : patientReport.questions_for_your_doctor
   )) {
-    if (cards.length >= 6) break;
+    if (cards.length >= 5) break;
+    // Skip generic fillers when we already have finding-specific cards.
+    if (
+      hasFindings
+      && /are all of my medicines.*still necessary|safer or simpler option/i.test(question)
+    ) {
+      continue;
+    }
     add(question);
   }
 
-  // Finding-driven, medication-specific questions.
-  for (const action of actions) {
-    if (cards.length >= 6) break;
-    const med = firstMedName(action.medication);
-    if (!med) continue;
-    const category = actionCategory(action);
-    const blob = `${category} ${action.action || ""} ${action.reason || ""}`.toLowerCase();
-
-    if (/pregnan/.test(blob)) {
-      add(`Why is ${med} a concern in pregnancy?`, med);
-      continue;
-    }
-    if (/lactation|breastfeed/.test(blob)) {
-      add(`Is ${med} safe while breastfeeding?`, med);
-      continue;
-    }
-    if (/interaction/.test(blob) || /\+/.test(String(action.medication || ""))) {
-      add(`Why was ${med} flagged for an interaction?`, med);
-      continue;
-    }
-    if (/allerg/.test(blob)) {
-      add(`What should I know about the allergy concern with ${med}?`, med);
-      continue;
-    }
-    if (/renal|kidney|egfr|creatinine/.test(blob)) {
-      add(`Does my kidney function change how I should take ${med}?`, med);
-      continue;
-    }
-    if (/hepatic|liver|ast|alt/.test(blob)) {
-      add(`Do my liver tests change how I should take ${med}?`, med);
-      continue;
-    }
-    if (/stop|avoid|hold|discontinue/i.test(String(action.action || ""))) {
-      add(`Why does the review suggest avoiding ${med}?`, med);
-      continue;
-    }
-    add(`What should I ask my doctor about ${med}?`, med);
-  }
-
   for (const med of meds) {
-    if (cards.length >= 6) break;
+    if (cards.length >= 5) break;
     if (coveredMeds.has(med.name.toLowerCase())) continue;
     if (med.disposition === "stop" || med.disposition === "hold") {
       add(
@@ -201,7 +240,7 @@ export function buildAskCards(analysis) {
 
   if (patient.pregnant === true) {
     for (const med of meds) {
-      if (cards.length >= 6) break;
+      if (cards.length >= 5) break;
       if (coveredMeds.has(med.name.toLowerCase())) continue;
       add(`Is ${med.name} safe for me to take while pregnant?`, med.name);
       break;
@@ -209,7 +248,7 @@ export function buildAskCards(analysis) {
   }
   if (patient.breastfeeding === true) {
     for (const med of meds) {
-      if (cards.length >= 6) break;
+      if (cards.length >= 5) break;
       if (coveredMeds.has(med.name.toLowerCase())) continue;
       add(`Is ${med.name} safe while breastfeeding?`, med.name);
       break;
@@ -220,20 +259,24 @@ export function buildAskCards(analysis) {
     (item) => String(item.domain || "").toLowerCase() === "labs"
       || /lab|creatinine|inr|potassium|ast|alt/i.test(String(item.label || ""))
   );
-  if (missingLabs && meds.length && cards.length < 6) {
+  if (missingLabs && meds.length && cards.length < 5) {
     const focus = meds.find((m) => !coveredMeds.has(m.name.toLowerCase())) || meds[0];
     add(`What lab results would help review ${focus.name} more carefully?`);
   }
 
-  if (cards.length < 3 && meds.length >= 2) {
+  // Generic fallbacks only when findings did not fill the list.
+  if (!hasFindings && cards.length < 3 && meds.length >= 2) {
     add(`Are ${meds[0].name} and ${meds[1].name} safe to take together?`);
   }
-  if (cards.length < 4 && meds.length) {
+  if (!hasFindings && cards.length < 4 && meds.length) {
     add(`Are all of my medicines, including ${meds[0].name}, still necessary?`);
   }
-  if (cards.length < 5 && meds.length > 1) {
+  if (!hasFindings && cards.length < 5 && meds.length > 1) {
     add(`Is there a safer or simpler option than ${meds[0].name}?`);
   }
+
+  // Cost comes last among ask-cards (safety before economics).
+  if (costQuestion) add(costQuestion);
 
   const regimenBlob = meds.map((m) => m.name.toLowerCase()).join(" ");
   const hasDiabetesMed = /\b(metformin|glipizide|glyburide|glimepiride|sitagliptin|empagliflozin|dapagliflozin|canagliflozin|semaglutide|liraglutide|dulaglutide|insulin|pioglitazone|jardiance|farxiga|ozempic)\b/.test(regimenBlob);
@@ -248,9 +291,10 @@ export function buildAskCards(analysis) {
     return true;
   });
 
-  // If filtering dropped the cost card, put it back.
-  if (costQuestion && !filtered.some((q) => /cost/i.test(q))) {
-    filtered = [costQuestion, ...filtered];
+  // Keep a single cost card at the end if filtering dropped/reordered it.
+  if (costQuestion) {
+    filtered = filtered.filter((q) => q !== costQuestion && !/^how much does .+ cost/i.test(q));
+    if (filtered.length < 6) filtered.push(costQuestion);
   }
 
   return filtered.slice(0, 6);

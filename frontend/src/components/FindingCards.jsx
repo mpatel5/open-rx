@@ -1,5 +1,7 @@
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import {
+  COST_PLUS_DRUGS_URL,
+  costPriceSource,
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
@@ -95,12 +97,22 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
 
       {prices.length > 0 && (
         <section className="patient-cost-section" aria-label="Medication costs">
-          <p className="patient-ask-cards-title">Medication costs (Cost Plus cash proxy)</p>
-          {monthlyTotal != null && (
-            <p className="muted patient-cost-basis">
-              Estimated regimen total: {formatMonthlyCost(monthlyTotal)}/month
-            </p>
-          )}
+          <p className="patient-ask-cards-title">Medication costs</p>
+          <p className="muted patient-cost-basis">
+            Cash estimate ·{" "}
+            <a
+              href={COST_PLUS_DRUGS_URL}
+              className="finding-evidence-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {costPriceSource(analysis)}
+            </a>
+            {" "}· before shipping · not insurance copays
+            {monthlyTotal != null
+              ? ` · regimen total ${formatMonthlyCost(monthlyTotal)}/month`
+              : ""}
+          </p>
           <ul className="patient-cost-list">
             {prices.map((price) => {
               const amount = formatMonthlyCost(price.estimated_monthly_cost);

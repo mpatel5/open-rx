@@ -111,6 +111,19 @@ def _plain_priority(action: dict) -> str | None:
     med = action.get("medication") or ""
     if not text:
         return None
+    lower = text.lower()
+    med_l = (med or "").lower()
+    if "allerg" in lower or "allerg" in med_l:
+        label = med or "this medicine"
+        if "anaphylaxis" in lower or "anaphylaxis" in med_l:
+            return (
+                f"You reported a severe allergy and are taking {label}. "
+                "This needs immediate discussion with your clinician."
+            )
+        return (
+            f"One of your medicines may conflict with a reported allergy ({label}). "
+            "Ask your doctor or pharmacist to review this before the next dose when possible."
+        )
     if "duplicate" in text.lower() or "duplicate" in med.lower():
         return (
             "You are taking two cholesterol medicines in the same class. "
@@ -173,6 +186,11 @@ def _question_from_review_finding(item: dict) -> str | None:
         for key in ("action", "reason", "recommendation", "headline", "category", "finding_type")
     ).lower()
 
+    if "allerg" in blob and ("anaphylaxis" in blob or "severe" in blob or "hypersensitiv" in blob):
+        return (
+            f"Should I still be taking {med} if I previously experienced anaphylaxis "
+            "to this medication class?"
+        )
     if "pregnan" in blob:
         return f"Why is {med} a concern in pregnancy?"
     if "breastfeed" in blob or "lactation" in blob:
@@ -495,7 +513,8 @@ def build_patient_report(
     medication_prices = (cost_optimization_report or {}).get("medication_prices") or []
     if monthly is not None:
         cost_note = (
-            f"Estimated cash-price medicine cost: about ${monthly:g}/month. "
+            f"Estimated cash-price medicine cost: about ${monthly:g}/month "
+            "(Cost Plus list price before shipping). "
             "Your actual insurance copay may differ."
         )
 

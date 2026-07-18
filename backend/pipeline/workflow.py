@@ -858,16 +858,26 @@ def _extract_medication_blocks(raw_text: str) -> list[dict]:
 
 
 def _wrap_medication_entries(items: list[str]) -> list[dict]:
+    from backend.services.med_name_normalize import normalize_medication_name
+
     wrapped = []
     for item in items:
         item = item.strip()
         if not item:
             continue
-        wrapped.append({
-            "name": _clean_drug_lookup_name(item),
-            "raw_line": item,
+        # Clean SPL/intake typos for patient-facing raw_line; keep source for provenance.
+        norm = normalize_medication_name(item)
+        display = norm["display_name"] or item
+        entry = {
+            "name": _clean_drug_lookup_name(display),
+            "raw_line": display,
             "sig": parse_medication_sig(item),
-        })
+        }
+        if norm["normalized"]:
+            entry["source_name"] = norm["source_name"]
+            entry["name_normalized"] = True
+            entry["normalization_reason"] = norm["normalization_reason"]
+        wrapped.append(entry)
     return wrapped
 
 

@@ -1,5 +1,6 @@
 import AssistantBox from "../components/AssistantBox";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { COST_PLUS_DRUGS_URL, costPriceSource } from "../lib/patientAskCards";
 
 function PatientReport({ report, onNewReview }) {
   const summary = report.summary;
@@ -117,6 +118,18 @@ function PatientReport({ report, onNewReview }) {
       {prices.length > 0 && (
         <section className="patient-section">
           <h3>What your medicines cost (cash price)</h3>
+          <p className="muted patient-cost-basis">
+            Cash estimate ·{" "}
+            <a
+              href={COST_PLUS_DRUGS_URL}
+              className="finding-evidence-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {costPriceSource(report)}
+            </a>
+            {" "}· before shipping · not insurance copays
+          </p>
           <table>
             <thead>
               <tr>

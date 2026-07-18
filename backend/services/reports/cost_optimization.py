@@ -4,9 +4,14 @@ from __future__ import annotations
 
 
 def monthly_price(item: dict) -> float | None:
-    """Treat best Cost Plus match as one monthly fill estimate (not daily multiplier)."""
+    """Treat best Cost Plus match as one monthly fill estimate (not daily multiplier).
+
+    Prefer the catalog list price without shipping so estimates match what
+    costplusdrugs.com shows on product pages. Shipping is charged separately
+    (and may be waived with membership).
+    """
     match = item.get("best_match") or {}
-    price = match.get("price_with_shipping") or match.get("price_without_shipping")
+    price = match.get("price_without_shipping") or match.get("price_with_shipping")
     if price is None:
         return None
     return float(price)
@@ -317,7 +322,9 @@ def build_cost_optimization_report(
         "medications_checked": len(cost_items),
         "medication_prices": build_medication_price_list(cost_report),
         "coverage_note": (
-            "Estimates use Cost Plus cash pricing as a proxy, not insurance formulary tiers. "
+            "Estimates use Cost Plus cash list prices (medication + pharmacy fee, before shipping) "
+            "as a proxy, not insurance formulary tiers. Shipping is separate on Cost Plus checkout "
+            "and may be waived with membership. "
             "Recommendations prioritize clinical value over lowest acquisition cost."
         ),
         "opportunities": opportunities[:8],

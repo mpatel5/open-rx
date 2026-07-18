@@ -116,13 +116,28 @@ def _evaluate_med_triggers(packet: dict, patient: dict) -> list[dict[str, Any]]:
         )
 
     answered = set(patient.get("answered_question_ids") or [])
-    has_indication = bool((patient.get("med_follow_ups") or {}).get(medication, {}).get("indication"))
-    if signals.get("acute_therapy") and "indication" not in answered and not has_indication:
+    med_answers = (patient.get("med_follow_ups") or {}).get(medication, {}) or {}
+    if signals.get("acute_therapy") and not (
+        med_answers.get("duration") and med_answers.get("start_date")
+    ):
         fire(
             "acute_therapy_context",
             "medium",
-            f"Labeling for {medication} suggests time-limited therapy; indication and course details are needed.",
+            f"Labeling for {medication} suggests time-limited therapy; course details are needed.",
             {"knowledge": "acute_therapy"},
+        )
+
+    # Minimum Information Principle: ask indication only when it materially changes review.
+    if (
+        signals.get("indication_dependent")
+        and "indication" not in answered
+        and not med_answers.get("indication")
+    ):
+        fire(
+            "indication_dependent_therapy",
+            "medium",
+            f"Labeling for {medication} suggests dosing or course may depend on the treated condition.",
+            {"knowledge": "indication_dependent"},
         )
 
     return triggers
@@ -143,6 +158,23 @@ def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
         if reason not in panels[panel_id]["reasons"]:
             panels[panel_id]["reasons"].append(reason)
 
+    _LAB_WHY = {
+        "creatinine": "Helps determine whether medication doses should be adjusted.",
+        "ast": "Helps check whether liver monitoring is needed for these medicines.",
+        "alt": "Helps check whether liver monitoring is needed for these medicines.",
+        "wbc": "Helps check blood counts when a medicine can affect the bone marrow.",
+        "hemoglobin": "Helps check blood counts when a medicine can affect the bone marrow.",
+        "platelets": "Helps check blood counts when a medicine can affect the bone marrow.",
+    }
+
+    def with_why(labs: list[dict]) -> list[dict]:
+        out = []
+        for lab in labs:
+            row = dict(lab)
+            row["why"] = row.get("why") or _LAB_WHY.get(row.get("key"), "Helps review this medication more accurately.")
+            out.append(row)
+        return out
+
     for packet in packets:
         signals = packet.get("signals") or {}
         med = packet["medication"]
@@ -150,30 +182,36 @@ def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
             add(
                 "kidney",
                 "Kidney Function",
-                [
-                    {"key": "creatinine", "label": "Creatinine", "unit": "mg/dL", "required": True},
-                ],
+                with_why(
+                    [
+                        {"key": "creatinine", "label": "Creatinine", "unit": "mg/dL", "required": True},
+                    ]
+                ),
                 f"{med}: renal dosing / impairment language on label",
             )
         if signals.get("hepatotoxicity"):
             add(
                 "liver",
                 "Liver Function",
-                [
-                    {"key": "ast", "label": "AST", "unit": "U/L", "required": True},
-                    {"key": "alt", "label": "ALT", "unit": "U/L", "required": True},
-                ],
+                with_why(
+                    [
+                        {"key": "ast", "label": "AST", "unit": "U/L", "required": True},
+                        {"key": "alt", "label": "ALT", "unit": "U/L", "required": True},
+                    ]
+                ),
                 f"{med}: hepatotoxicity / liver monitoring language on label",
             )
         if signals.get("myelosuppression"):
             add(
                 "blood_count",
                 "Blood Counts",
-                [
-                    {"key": "wbc", "label": "WBC", "unit": "×10³/µL", "required": False},
-                    {"key": "hemoglobin", "label": "Hemoglobin", "unit": "g/dL", "required": False},
-                    {"key": "platelets", "label": "Platelets", "unit": "×10³/µL", "required": False},
-                ],
+                with_why(
+                    [
+                        {"key": "wbc", "label": "WBC", "unit": "×10³/µL", "required": False},
+                        {"key": "hemoglobin", "label": "Hemoglobin", "unit": "g/dL", "required": False},
+                        {"key": "platelets", "label": "Platelets", "unit": "×10³/µL", "required": False},
+                    ]
+                ),
                 f"{med}: bone marrow suppression language on label",
             )
     return list(panels.values())

@@ -8,9 +8,20 @@ from backend.services.adaptive.signals import extract_label_signals
 from backend.services.safety.allergies import _get_label_sections_for_med, _normalize
 
 
-def _medication_dict(name: str) -> dict[str, str]:
-    raw = str(name or "").strip()
-    return {"raw_name": raw, "generic_name": raw.lower()}
+def _medication_dict(name: str) -> dict[str, Any]:
+    from backend.services.med_name_normalize import normalize_medication_name
+
+    norm = normalize_medication_name(name)
+    display = norm["display_name"] or str(name or "").strip()
+    med: dict[str, Any] = {
+        "raw_name": display,
+        "generic_name": display.lower(),
+    }
+    if norm["normalized"]:
+        med["source_name"] = norm["source_name"]
+        med["name_normalized"] = True
+        med["normalization_reason"] = norm["normalization_reason"]
+    return med
 
 
 def load_medication_knowledge(

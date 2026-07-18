@@ -648,10 +648,12 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         generic = item.get("generic_name")
         if generic:
             seen.add(str(generic).strip().lower())
+        price_source = item.get("price_source") or item.get("source")
         slim_prices.append({
             "medication": name,
             "estimated_monthly_cost": monthly,
             "has_price": bool(has_price),
+            "price_source": price_source or "Cost Plus Drugs",
         })
     # Backfill any entered meds missing from the price list (lookup failures).
     for med in result.get("medications") or []:
@@ -672,6 +674,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "medication": name,
             "estimated_monthly_cost": None,
             "has_price": False,
+            "price_source": "Cost Plus Drugs",
         })
     opportunities = []
     for item in (cost_report.get("opportunities") or [])[:6]:
@@ -688,6 +691,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
         "medication_prices": slim_prices,
         "opportunities": opportunities,
+        "source": cost_report.get("source") or "Cost Plus Drugs",
         "cost_note": patient_report.get("cost_note") or cost_report.get("coverage_note"),
         "pricing_basis": (
             "Cash/generic Cost Plus proxy estimates for discussion — not insurance copays."

@@ -212,6 +212,8 @@ def test_build_frontend_summary_includes_cost_estimates():
     assert summary["cost"]["estimated_monthly_regimen_cost"] == 12.5
     assert summary["cost"]["medication_prices"][0]["medication"] == "metformin"
     assert summary["cost"]["medication_prices"][0]["has_price"] is True
+    assert summary["cost"]["source"] == "Cost Plus Drugs"
+    assert summary["cost"]["medication_prices"][0]["price_source"] == "Cost Plus Drugs"
     assert "12.5" in (summary["patient_messages"]["cost_note"] or "")
 
     missing_price = build_frontend_summary(

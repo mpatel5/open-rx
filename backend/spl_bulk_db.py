@@ -3,6 +3,10 @@
 The SQLite file at data/db/openrx_spl_bulk.db is populated by the DailyMed
 full-release ingest (see scripts/ingest_dailymed_bulk.py when present). This
 module only reads it — used for medication autocomplete and label lookups.
+
+Patient-facing names go through ``backend.services.med_name_normalize`` at
+read time so SPL typos (e.g. ``potasium``) never surface in autocomplete.
+Ingest can later persist the same helper's fields without changing callers.
 """
 
 from __future__ import annotations
@@ -13,11 +17,17 @@ import threading
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from backend.services.med_name_normalize import (
+    canonical_medication_key,
+    normalize_medication_name,
+)
+
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = Path(os.environ.get("OPENRX_SPL_BULK_DB") or (_REPO_ROOT / "data" / "db" / "openrx_spl_bulk.db"))
 
 _names_lock = threading.Lock()
-_cached_names: list[str] | None = None
+# Cached suggestion rows: match_key + provenance-preserving display fields.
+_cached_names: list[dict] | None = None
 
 
 def spl_bulk_db_available() -> bool:
@@ -35,12 +45,25 @@ def _is_allergenic_extract_title(title: str | None) -> bool:
     return "allergenic extract" in (title or "").strip().lower()
 
 
-def _load_autocomplete_names() -> list[str]:
+def _prefer_source_name(candidates: list[str], display_key: str) -> str:
+    """Prefer a correctly spelled sibling when aliases collide."""
+    exact = [c for c in candidates if c.strip().lower() == display_key]
+    if exact:
+        # Prefer the candidate that already matches cleaned form (no spelling fix).
+        return sorted(exact, key=lambda c: (len(c), c.lower()))[0]
+    # Only misspellings remain — shortest stable original.
+    return sorted(candidates, key=lambda c: (len(c), c.lower()))[0]
+
+
+def _load_autocomplete_names() -> list[dict]:
     """Distinct short drug/vitamin names suitable for patient typeahead.
 
     Excludes names that only appear on allergenic-extract labels (foods, pollens,
     environmental allergens used for skin testing), while keeping vitamins,
     minerals, and real drug/OTC product names.
+
+    Spelling variants that canonicalize to the same display key are deduped;
+    the correctly spelled sibling is preferred when both exist.
     """
     global _cached_names
     with _names_lock:
@@ -68,23 +91,54 @@ def _load_autocomplete_names() -> list[str]:
         finally:
             conn.close()
 
-        names: list[str] = []
-        seen: set[str] = set()
+        by_key: dict[str, list[str]] = {}
         for row in rows:
-            name = (row["normalized_name"] or "").strip().lower()
-            if not name or name in seen:
+            raw = (row["normalized_name"] or "").strip()
+            if not raw:
                 continue
             # Prefer single-token or short ingredient/brand strings over long pack labels.
-            if name.count(" ") > 3:
+            if raw.count(" ") > 3:
                 continue
-            seen.add(name)
-            names.append(name)
+            key = canonical_medication_key(raw)
+            if not key:
+                continue
+            by_key.setdefault(key, []).append(raw)
+
+        names: list[dict] = []
+        for key in sorted(by_key.keys(), key=lambda k: (len(k), k)):
+            preferred = _prefer_source_name(by_key[key], key)
+            result = normalize_medication_name(preferred)
+            display = result["display_name"]
+            if not display:
+                continue
+            names.append(
+                {
+                    "match_key": key,
+                    "name": display,
+                    "source_name": result["source_name"],
+                    "display_name": display,
+                    "normalized": result["normalized"],
+                    "normalization_reason": result["normalization_reason"],
+                }
+            )
         _cached_names = names
         return _cached_names
 
 
 # Enough for any single-letter prefix from the SPL short-name index (~500 max).
 _AUTOCOMPLETE_MAX = 600
+
+
+def _suggestion_payload(entry: dict, *, score: float) -> dict:
+    return {
+        "name": entry["display_name"],
+        "display_name": entry["display_name"],
+        "source_name": entry["source_name"],
+        "normalized": entry["normalized"],
+        "normalization_reason": entry["normalization_reason"],
+        "score": round(score, 4) if isinstance(score, float) else score,
+        "source": "dailymed_spl",
+    }
 
 
 def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
@@ -94,8 +148,14 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
     Prefix matches rank highest and are returned in full (up to the request
     limit) so typing "m" can scroll every drug that starts with M. Close
     spellings (typos) still surface via similarity for longer tokens.
+
+    Returned ``name`` / ``display_name`` are cleaned for patient display;
+    misspelled SPL variants are never suggested when a correct sibling exists.
     """
-    token = (query or "").strip().lower()
+    token = canonical_medication_key(query) if (query or "").strip() else ""
+    # Fall back to simple lower strip when query is only punctuation/whitespace noise.
+    if not token:
+        token = (query or "").strip().lower()
     if len(token) < 1:
         return []
 
@@ -107,14 +167,15 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
 
     # Short queries: return every prefix match so the UI can scroll the full list.
     if len(token) <= 2:
-        prefix = sorted(n for n in names if n.startswith(token))
-        return [
-            {"name": name, "score": 1.0, "source": "dailymed_spl"}
-            for name in prefix[:limit]
-        ]
+        prefix = sorted(
+            (e for e in names if e["match_key"].startswith(token)),
+            key=lambda e: (len(e["match_key"]), e["match_key"]),
+        )
+        return [_suggestion_payload(entry, score=1.0) for entry in prefix[:limit]]
 
-    scored: list[tuple[float, str]] = []
-    for name in names:
+    scored: list[tuple[float, dict]] = []
+    for entry in names:
+        name = entry["match_key"]
         if name.startswith(token):
             score = 1.0 + min(len(token), 12) * 0.01
         elif token in name:
@@ -127,17 +188,18 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             if ratio < 0.58:
                 continue
             score = ratio
-        scored.append((score, name))
+        scored.append((score, entry))
 
-    scored.sort(key=lambda item: (-item[0], len(item[1]), item[1]))
+    scored.sort(key=lambda item: (-item[0], len(item[1]["match_key"]), item[1]["match_key"]))
 
     out: list[dict] = []
     seen: set[str] = set()
-    for score, name in scored:
-        if name in seen:
+    for score, entry in scored:
+        key = entry["match_key"]
+        if key in seen:
             continue
-        seen.add(name)
-        out.append({"name": name, "score": round(score, 4), "source": "dailymed_spl"})
+        seen.add(key)
+        out.append(_suggestion_payload(entry, score=score))
         if len(out) >= limit:
             break
     return out

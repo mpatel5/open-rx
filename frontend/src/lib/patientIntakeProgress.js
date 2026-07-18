@@ -82,6 +82,7 @@ function phaseIdForGatherStep(gatherStep) {
   if (gatherStep === "age") return "age";
   if (gatherStep === "sex") return "sex";
   if (gatherStep === "reproductive") return "reproductive";
+  if (gatherStep === "allergen_med_check") return "allergies";
   if (gatherStep === "allergies" || gatherStep === "allergy_other") return "allergies";
   if (ALLERGY_DETAIL_STEPS.has(gatherStep)) return "allergy_details";
   if (gatherStep === "labs" || gatherStep === "lab_enter") return "labs";
