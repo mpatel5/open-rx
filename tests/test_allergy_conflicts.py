@@ -235,8 +235,32 @@ def test_allergy_profile_reuses_medication_rxnorm():
 
 
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_sulfonamide_allergy_flags_sulfonamide_meds_not_warfarin(mock_sections):
-    mock_sections.return_value = {}
+def test_sulfonamide_allergy_via_dailymed_label_not_catalog(mock_sections):
+    """Sulfa allergy findings require DailyMed label language — no curated crosswalk."""
+    sulfamethoxazole_label = {
+        "contraindications": [
+            "Sulfamethoxazole and trimethoprim is contraindicated in patients with a known "
+            "hypersensitivity to trimethoprim or sulfonamides."
+        ],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+        "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-smx",
+    }
+    empty_label = {
+        "contraindications": [],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+    }
+
+    def _sections_for_med(med, *args, **kwargs):
+        name = (med.get("generic_name") or "").lower()
+        if name == "sulfamethoxazole":
+            return sulfamethoxazole_label
+        return empty_label
+
+    mock_sections.side_effect = _sections_for_med
     meds = [
         {
             "status": "found",
@@ -276,18 +300,17 @@ def test_sulfonamide_allergy_flags_sulfonamide_meds_not_warfarin(mock_sections):
     caution_meds = {c["medication"] for c in result["cautions"]}
     assert "warfarin" not in conflict_meds | caution_meds
     assert "metformin" not in conflict_meds | caution_meds
+    # HCTZ is not flagged without sulfonamide language on its DailyMed label.
+    assert "hydrochlorothiazide" not in conflict_meds | caution_meds
     assert "sulfamethoxazole" in conflict_meds
-    assert "hydrochlorothiazide" in caution_meds
     assert result["allergy_conflict_count"] == 1
-    assert result["allergy_caution_count"] == 1
-    assert result["conflicts"][0]["severity"] == "high"
-    assert result["conflicts"][0]["confidence"] == "high"
-    assert result["cautions"][0]["severity"] == "low"
-    assert result["cautions"][0]["confidence"] == "cautionary"
+    assert result["allergy_caution_count"] == 0
+    assert result["conflicts"][0]["match_type"] == "dailymed_label"
+    assert result["conflicts"][0]["source"] == "FDA DailyMed SPL"
 
 
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_specific_non_antimicrobial_allergy_is_high_confidence(mock_sections):
+def test_specific_ingredient_allergy_is_high_confidence(mock_sections):
     mock_sections.return_value = {}
     meds = [{
         "status": "found",
@@ -301,12 +324,15 @@ def test_specific_non_antimicrobial_allergy_is_high_confidence(mock_sections):
     assert result["allergy_conflict_count"] == 1
     assert result["allergy_caution_count"] == 0
     assert result["conflicts"][0]["confidence"] == "high"
+    assert result["conflicts"][0]["match_type"] == "ingredient"
 
 
-def test_sulfa_drugs_synonym_uses_catalog_profile():
+def test_sulfa_drugs_synonym_expands_label_search_terms():
     profile = _build_allergy_profile("Sulfa drugs (rash)")
-    assert profile.get("sulfonamide_mode") is True
-    assert "antimicrobial_sulfonamide" in profile.get("sulfonamide_groups", [])
-    assert "non_antimicrobial_sulfonamide" in profile.get("sulfonamide_groups", [])
-    assert "sulfamethoxazole" in profile.get("sulfonamide_ingredients", set())
-    assert "hydrochlorothiazide" in profile.get("sulfonamide_ingredients", set())
+    assert profile.get("sulfonamide_mode") is None
+    assert "sulfonamide" in profile["label_search_terms"]
+    assert "sulfonamides" in profile["label_search_terms"]
+    assert "sulfa" in profile["label_search_terms"]
+    # No curated ingredient roster injected into the allergy profile.
+    assert "sulfamethoxazole" not in profile["ingredients"]
+    assert "hydrochlorothiazide" not in profile["ingredients"]

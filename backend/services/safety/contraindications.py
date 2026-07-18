@@ -36,7 +36,6 @@ from backend.services.reports.clinical_text import truncate_excerpt
 from backend.reference_db import load_contraindication_critical_catalog
 from backend.services.safety.allergies import (
     _build_allergy_profile,
-    _get_drug_classes,
     _get_ingredients,
     _get_label_sections_for_med,
     _normalize,
@@ -410,6 +409,12 @@ def _ingredient_matches_keywords(med: dict, keywords: list[str]) -> str | None:
     return None
 
 
+def _get_drug_classes(med: dict) -> set[str]:
+    """RxNorm class tags for curated contraindication rule matching (not allergy)."""
+    classes = med.get("related_concepts") or med.get("drug_classes") or []
+    return {_normalize(item) for item in classes if item}
+
+
 def _class_matches_keywords(med: dict, keywords: list[str]) -> str | None:
     med_classes = _get_drug_classes(med)
     for keyword in keywords:
@@ -493,9 +498,6 @@ def _scan_allergy_contraindications(
     profiles = [_build_allergy_profile(allergy, medications) for allergy in allergies]
 
     for profile in profiles:
-        if profile.get("sulfonamide_mode"):
-            continue
-
         terms = _scan_terms(profile)
         if not terms:
             continue

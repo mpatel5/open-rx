@@ -8,7 +8,6 @@ CURATED (static JSON in data/reference/, editable in-repo)
 ---------------------------------------------------------
 • contraindications/critical_contraindication_rules.json
 • therapeutic_alternatives/therapeutic_alternatives.json
-• catalogs/sulfonamide_allergy.json
 
 SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 -----------------------------------------------------------
@@ -56,10 +55,7 @@ DB_PATH = resolve_db_path("OPENRX_REFERENCES_DB", "openrx_references.db")
 
 CPIC_CATALOG_ID = "cpic_pharmacogenomics"
 CLINICAL_OVERRIDE_CATALOG_ID = "clinical_dose_overrides"
-SULFONAMIDE_CATALOG_ID = "sulfonamide_allergy"
 CONTRAINDICATION_CATALOG_ID = "contraindication_critical"
-SULFONAMIDE_GROUP_ANTIMICROBIAL = "antimicrobial_sulfonamide"
-SULFONAMIDE_GROUP_NON_ANTIMICROBIAL = "non_antimicrobial_sulfonamide"
 
 API_ONLY_NOTE = (
     "Society guideline rules removed (no public API). "
@@ -564,11 +560,6 @@ def load_combination_seeds() -> list[dict]:
     return []
 
 
-def load_sulfonamide_allergy_catalog() -> dict:
-    """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
-    return _load_static_catalog("catalogs/sulfonamide_allergy.json")
-
-
 def load_contraindication_critical_catalog() -> dict:
     """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
     return _load_static_catalog("contraindications/critical_contraindication_rules.json")
@@ -659,15 +650,6 @@ def load_guideline_optimizer_rules_catalog() -> dict:
 def load_assessment_gaps_catalog() -> dict:
     """Curated assessment gaps requiring data beyond the medication list."""
     return _load_static_catalog("guideline_routes/assessment_gaps.json")
-
-
-def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    return [
-        group_id
-        for group_id in (catalog.get("groups") or {})
-        if group_id != "allergen_synonyms"
-    ]
 
 
 def load_statin_intensity_catalog() -> dict:

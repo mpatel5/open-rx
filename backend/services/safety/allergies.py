@@ -21,20 +21,15 @@ amoxicillin) still flags without requiring the word "allergy" on the label.
 
 HARDCODED
 ----------
-• CROSS_SENSITIVITY_PHRASES and recommendation prose templates
-• Sulfonamide severity / confidence heuristics
-• Clinical allergy abbreviations (PCN, Pen VK, …) for RxNorm lookup / search
+• Clinical allergy abbreviations (PCN, Pen VK, sulfa, …) for RxNorm lookup / label search
 • MED-RT disease-tag denylist (never used as label search terms)
-
-CURATED
--------
-• data/reference/catalogs/sulfonamide_allergy.json (antimicrobial vs non-antimicrobial)
 
 DYNAMIC
 -------
 • RxNorm allergy → ingredient + synonym resolution (search terms only)
 • DailyMed hypersensitivity / contraindication / warnings label scan
 • No MED-RT / RxNorm class-set intersection for allergy findings
+• No curated cross-reactivity tables (including sulfonamide catalogs)
 • No MedlinePlus / openFDA allergy matching
 """
 
@@ -45,12 +40,6 @@ import re
 from backend.services.normalization.rxnorm import lookup_drug_name
 from backend.pipeline.cache import get_label_sections
 from backend.services.findings.emitter import emit_allergy_finding
-from backend.reference_db import (
-    SULFONAMIDE_GROUP_ANTIMICROBIAL,
-    SULFONAMIDE_GROUP_NON_ANTIMICROBIAL,
-    load_sulfonamide_allergy_catalog,
-    sulfonamide_allergy_group_ids,
-)
 
 REACTION_SUFFIXES = [
     " rash", " hives", " anaphylaxis", " swelling", " itching",
@@ -85,6 +74,11 @@ ALLERGY_LOOKUP_ALIASES: dict[str, str] = {
     "penicillin v k": "penicillin v",
     "amox": "amoxicillin",
     "augmentin": "amoxicillin",
+    "sulfa": "sulfonamide",
+    "sulfa drugs": "sulfonamide",
+    "sulfa drug": "sulfonamide",
+    "sulfa antibiotic": "sulfonamide",
+    "sulfa antibiotics": "sulfonamide",
 }
 
 # Always-on label search expansions after alias / cleanup (not cross-reactivity tables).
@@ -97,6 +91,11 @@ ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
     "penicillins": frozenset({"penicillin", "penicillins"}),
     "amox": frozenset({"amoxicillin"}),
     "amoxicillin": frozenset({"amoxicillin"}),
+    "sulfa": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfa drugs": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfa drug": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfonamide": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfonamides": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
 }
 
 # MED-RT / RxClass disease and non-pharmacologic tags — never search labels for these.
@@ -183,12 +182,6 @@ def _get_ingredients(med: dict) -> set[str]:
     return _split_ingredient_tokens(med.get("generic_name") or med.get("raw_name"))
 
 
-def _get_drug_classes(med: dict) -> set[str]:
-    """Med class tags — used only by curated sulfonamide catalog matching."""
-    classes = med.get("related_concepts") or med.get("drug_classes") or []
-    return {_normalize(item) for item in classes if item}
-
-
 def _class_name_to_search_terms(class_name: str) -> set[str]:
     """Turn a pharmacologic class name into DailyMed search strings (not set-intersection)."""
     norm = _normalize(class_name)
@@ -219,6 +212,8 @@ def _static_label_expansions(cleaned: str) -> set[str]:
         terms |= set(ALLERGY_LABEL_EXPANSIONS.get(_normalize(alias), frozenset()))
     if "penicillin" in norm:
         terms.update({"penicillin", "penicillins"})
+    if "sulfa" in norm or "sulfonamide" in norm:
+        terms.update({"sulfonamide", "sulfonamides", "sulfa"})
     return terms
 
 
@@ -285,9 +280,6 @@ def _resolve_allergy_from_medications(
     cleaned: str,
     med_index: dict[str, dict],
 ) -> tuple[set[str], set[str], set[str]] | None:
-    if _is_sulfonamide_allergen_label(cleaned):
-        return None
-
     for query in _allergy_lookup_queries(cleaned):
         if len(query) < 2:
             continue
@@ -298,183 +290,6 @@ def _resolve_allergy_from_medications(
         for key, med in med_index.items():
             if query in key or key in query:
                 return _extract_profile_terms_from_med(med)
-    return None
-
-
-def _sulfonamide_allergen_synonyms(catalog: dict | None = None) -> set[str]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    groups = catalog.get("groups") or {}
-    return {_normalize(term) for term in groups.get("allergen_synonyms", {}).get("terms", [])}
-
-
-def _is_broad_sulfonamide_allergy(cleaned: str, catalog: dict | None = None) -> bool:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    norm = _normalize(cleaned)
-    if not norm:
-        return False
-
-    synonyms = _sulfonamide_allergen_synonyms(catalog)
-    if norm in synonyms:
-        return True
-
-    padded = f" {norm} "
-    for synonym in synonyms:
-        if len(synonym) < 4:
-            continue
-        if norm == synonym or norm.startswith(f"{synonym} ") or padded.find(f" {synonym} ") >= 0:
-            return True
-    return False
-
-
-def _resolve_sulfonamide_allergy_groups(cleaned: str, catalog: dict | None = None) -> tuple[bool, list[str]]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    groups = catalog.get("groups") or {}
-    norm = _normalize(cleaned)
-    if not norm:
-        return False, []
-
-    if _is_broad_sulfonamide_allergy(cleaned, catalog):
-        return True, sulfonamide_allergy_group_ids(catalog)
-
-    matched_groups: list[str] = []
-    for group_id in sulfonamide_allergy_group_ids(catalog):
-        for ingredient in groups[group_id].get("ingredient_keywords") or []:
-            ingredient_norm = _normalize(ingredient)
-            if norm == ingredient_norm or ingredient_norm in norm.split():
-                matched_groups.append(group_id)
-    if matched_groups:
-        return True, sorted(set(matched_groups))
-
-    return False, []
-
-
-def _is_sulfonamide_allergen_label(cleaned: str) -> bool:
-    is_sulfa, _ = _resolve_sulfonamide_allergy_groups(cleaned)
-    return is_sulfa
-
-
-def _try_build_sulfonamide_profile(allergy: str, cleaned: str) -> dict | None:
-    catalog = load_sulfonamide_allergy_catalog()
-    is_sulfa, active_groups = _resolve_sulfonamide_allergy_groups(cleaned, catalog)
-    if not is_sulfa:
-        return None
-
-    groups = catalog.get("groups") or {}
-    group_catalog: dict[str, dict] = {}
-    match_ingredients: set[str] = set()
-    match_rxclass: set[str] = set()
-    for group_id in active_groups:
-        group = groups.get(group_id) or {}
-        group_ings = {_normalize(ingredient) for ingredient in group.get("ingredient_keywords") or []}
-        group_rxclass = [_normalize(keyword) for keyword in group.get("rxclass_keywords") or []]
-        group_catalog[group_id] = {
-            "ingredients": group_ings,
-            "rxclass_keywords": group_rxclass,
-        }
-        match_ingredients.update(group_ings)
-        match_rxclass.update(group_rxclass)
-
-    label = _normalize(cleaned)
-    ingredients = set(match_ingredients) | ({label} if label else set())
-    return {
-        "original": allergy,
-        "label": label,
-        "ingredients": ingredients,
-        "label_search_terms": set(ingredients),
-        "sulfonamide_mode": True,
-        "sulfonamide_groups": active_groups,
-        "sulfonamide_group_catalog": group_catalog,
-        "sulfonamide_broad_allergy": _is_broad_sulfonamide_allergy(cleaned, catalog),
-        "sulfonamide_ingredients": match_ingredients,
-        "sulfonamide_rxclass_keywords": sorted(match_rxclass),
-        "sulfonamide_reference_url": catalog.get("reference_url"),
-    }
-
-
-def _match_ingredient_against_catalog(ingredient: str, catalog_terms: set[str]) -> str | None:
-    ingredient = _normalize(ingredient)
-    if ingredient in catalog_terms:
-        return ingredient
-    for term in catalog_terms:
-        if term == ingredient:
-            return term
-        if re.search(rf"\b{re.escape(term)}\b", ingredient):
-            return term
-    return None
-
-
-def _sulfonamide_match_severity(profile: dict, group_id: str) -> tuple[str, str]:
-    """Return (severity, confidence) for a sulfonamide catalog hit."""
-    if group_id == SULFONAMIDE_GROUP_ANTIMICROBIAL:
-        return "high", "high"
-    if profile.get("sulfonamide_broad_allergy"):
-        return "low", "cautionary"
-    return "high", "high"
-
-
-def _sulfonamide_recommendation(
-    profile: dict,
-    drug_name: str,
-    sulfa_hit: dict,
-) -> str:
-    group_id = sulfa_hit["sulfonamide_group"]
-    matched = sulfa_hit["matched_value"]
-    if sulfa_hit["confidence"] == "cautionary":
-        return (
-            f"Patient reports '{profile['original']}'. {drug_name} contains a non-antimicrobial "
-            f"sulfonamide moiety ({matched}). Immunologic cross-reactivity with sulfonamide "
-            "antibiotics is generally not expected — use caution, not automatic contraindication."
-        )
-    return (
-        f"Patient reports '{profile['original']}'. {drug_name} matches antimicrobial sulfonamide "
-        f"class ({matched}). Review for contraindication or alternative."
-    )
-
-
-def _class_match_keywords(med_classes: set[str], keywords: list[str]) -> str | None:
-    """Curated sulfonamide rxclass keyword helper (not MED-RT allergy intersection)."""
-    for keyword in keywords:
-        keyword = _normalize(keyword)
-        if not keyword:
-            continue
-        for med_class in med_classes:
-            if keyword in med_class or med_class in keyword:
-                return med_class
-    return None
-
-
-def _match_med_against_sulfonamide_profile(med: dict, profile: dict) -> dict | None:
-    group_catalog = profile.get("sulfonamide_group_catalog") or {}
-    check_order = [SULFONAMIDE_GROUP_ANTIMICROBIAL, SULFONAMIDE_GROUP_NON_ANTIMICROBIAL]
-    active_groups = [group_id for group_id in check_order if group_id in profile.get("sulfonamide_groups", [])]
-
-    for group_id in active_groups:
-        group_data = group_catalog.get(group_id) or {}
-        catalog_ings = group_data.get("ingredients") or set()
-        for ingredient in _get_ingredients(med):
-            hit = _match_ingredient_against_catalog(ingredient, catalog_ings)
-            if hit:
-                severity, confidence = _sulfonamide_match_severity(profile, group_id)
-                return {
-                    "match_type": "sulfonamide_ingredient",
-                    "matched_value": hit,
-                    "sulfonamide_group": group_id,
-                    "severity": severity,
-                    "confidence": confidence,
-                }
-
-        med_classes = _get_drug_classes(med)
-        for keyword in group_data.get("rxclass_keywords") or []:
-            class_hit = _class_match_keywords(med_classes, [keyword])
-            if class_hit:
-                severity, confidence = _sulfonamide_match_severity(profile, group_id)
-                return {
-                    "match_type": "sulfonamide_class",
-                    "matched_value": keyword,
-                    "sulfonamide_group": group_id,
-                    "severity": severity,
-                    "confidence": confidence,
-                }
     return None
 
 
@@ -543,10 +358,6 @@ def _expand_allergy_via_rxnorm(
 
 def _build_allergy_profile(allergy: str, medications: list[dict] | None = None) -> dict:
     cleaned = _clean_allergy_label(allergy)
-    sulfa_profile = _try_build_sulfonamide_profile(allergy, cleaned)
-    if sulfa_profile is not None:
-        return sulfa_profile
-
     rx_ings, search_terms, rx_rxcuis = _expand_allergy_via_rxnorm(allergy, medications)
     cleaned_norm = _normalize(cleaned)
     ingredients = rx_ings | ({cleaned_norm} if cleaned_norm else set())
@@ -804,7 +615,6 @@ def check_allergy_conflicts(
     conflicts: list[dict] = []
     cautions: list[dict] = []
     seen: set = set()
-    seen_cautions: set = set()
 
     dose_documents = None
     try:
@@ -818,7 +628,6 @@ def check_allergy_conflicts(
         if med.get("status") != "found":
             continue
 
-        drug_name = med.get("generic_name") or med.get("raw_name")
         label_sections = _get_label_sections_for_med(
             med,
             dose_documents,
@@ -826,33 +635,7 @@ def check_allergy_conflicts(
             label_sections_cache=label_sections_cache,
         )
 
-        for allergy, profile in zip(allergies, profiles):
-            if profile.get("sulfonamide_mode"):
-                sulfa_hit = _match_med_against_sulfonamide_profile(med, profile)
-                if not sulfa_hit:
-                    continue
-                label_hit = _scan_label_sections(profile, label_sections, med)
-                entry = {
-                    "allergy": profile["original"],
-                    "medication": drug_name,
-                    "raw_name": med.get("raw_name"),
-                    "rxcui": med.get("rxcui"),
-                    "match_type": sulfa_hit["match_type"],
-                    "matched_value": sulfa_hit["matched_value"],
-                    "sulfonamide_group": sulfa_hit["sulfonamide_group"],
-                    "severity": sulfa_hit["severity"],
-                    "confidence": sulfa_hit["confidence"],
-                    "source": "Sulfonamide allergy catalog",
-                    "reference_url": profile.get("sulfonamide_reference_url"),
-                    "label_excerpt": label_hit.get("label_excerpt") if label_hit else None,
-                    "recommendation": _sulfonamide_recommendation(profile, drug_name, sulfa_hit),
-                }
-                if sulfa_hit["confidence"] == "cautionary":
-                    _append_conflict(cautions, seen_cautions, entry, caution=True)
-                else:
-                    _append_conflict(conflicts, seen, entry)
-                continue
-
+        for profile in profiles:
             # 1) Same-ingredient identity (clinically obvious; no MED-RT class overlap)
             direct = _direct_ingredient_conflict(profile, med, label_sections)
             if direct:
@@ -872,8 +655,8 @@ def check_allergy_conflicts(
         "allergies_evaluated": len(profiles),
         "coverage_note": (
             "Allergies evaluated via RxNorm allergen normalization (search terms), "
-            "same-ingredient identity, curated sulfonamide crosswalk, and FDA DailyMed "
-            "hypersensitivity / contraindication / warnings sections. "
-            "No MED-RT class-overlap matching."
+            "same-ingredient identity, and FDA DailyMed hypersensitivity / "
+            "contraindication / warnings sections. "
+            "No MED-RT class-overlap matching or curated cross-reactivity catalogs."
         ),
     }

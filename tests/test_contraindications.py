@@ -273,10 +273,11 @@ def test_demo_hydrochlorothiazide_anuria_high(mock_sections):
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_demo_hydrochlorothiazide_sulfa_allergy_caution_not_contraindication(
+def test_demo_hydrochlorothiazide_sulfa_allergy_requires_dailymed_label(
     mock_allergy_sections,
     mock_contra_sections,
 ):
+    """Without sulfonamide language on the HCTZ label, sulfa allergy does not invent a finding."""
     mock_allergy_sections.return_value = {}
     mock_contra_sections.return_value = {}
     meds = [{
@@ -290,9 +291,25 @@ def test_demo_hydrochlorothiazide_sulfa_allergy_caution_not_contraindication(
 
     allergy_report = check_allergy_conflicts(meds, patient["allergies"])
     assert allergy_report["allergy_conflict_count"] == 0
-    assert allergy_report["allergy_caution_count"] == 1
-    assert allergy_report["cautions"][0]["medication"] == "hydrochlorothiazide"
-    assert allergy_report["cautions"][0]["confidence"] == "cautionary"
+    assert allergy_report["allergy_caution_count"] == 0
+    assert allergy_report["conflicts"] == []
+    assert allergy_report["cautions"] == []
+
+    # Label gated: same allergy + sulfonamide hypersensitivity language → finding.
+    mock_allergy_sections.return_value = {
+        "contraindications": [
+            "Hydrochlorothiazide is contraindicated in patients with hypersensitivity "
+            "to this product or other sulfonamide-derived drugs."
+        ],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+        "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-hctz",
+    }
+    allergy_with_label = check_allergy_conflicts(meds, patient["allergies"])
+    assert allergy_with_label["allergy_conflict_count"] == 1
+    assert allergy_with_label["conflicts"][0]["match_type"] == "dailymed_label"
+    assert allergy_with_label["conflicts"][0]["medication"] == "hydrochlorothiazide"
 
     contra_report = check_contraindications(meds, patient)
     assert contra_report["contraindication_count"] == 0

@@ -977,15 +977,12 @@ def test_formatter_includes_patient_context_header():
 
 
 def test_recommendation_truncation_is_console_only():
-    from backend.services.safety.allergies import _sulfonamide_recommendation
-
-    profile = {"original": "Sulfonamide (rash)"}
-    hit = {
-        "sulfonamide_group": "non_antimicrobial_sulfonamide",
-        "matched_value": "hydrochlorothiazide",
-        "confidence": "cautionary",
-    }
-    raw = _sulfonamide_recommendation(profile, "hydrochlorothiazide", hit)
+    raw = (
+        "Patient reports 'Sulfonamide (rash)'. hydrochlorothiazide label contraindications "
+        "mention hypersensitivity to sulfonamides. Review for contraindication or alternative "
+        "and document clinical rationale for continuing or switching therapy based on reaction "
+        "severity, indication urgency, and available non-sulfonamide options."
+    )
     assert len(raw) > MAX_RECOMMENDATION_CHARS
 
     pipeline = {
@@ -1001,7 +998,8 @@ def test_recommendation_truncation_is_console_only():
                 "allergy": "Sulfonamide (rash)",
                 "severity": "moderate",
                 "recommendation": raw,
-                "source": "Sulfonamide allergy catalog",
+                "source": "FDA DailyMed SPL",
+                "match_type": "dailymed_label",
             }],
         },
         "interaction_report": {"interactions": []},

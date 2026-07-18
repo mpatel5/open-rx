@@ -292,8 +292,6 @@ def finding_to_legacy_dict(
         payload["dialysis_type"] = finding.extra["dialysis_type"]
     if finding.extra.get("matched_ingredient"):
         payload["matched_ingredient"] = finding.extra["matched_ingredient"]
-    if finding.extra.get("sulfonamide_group"):
-        payload["sulfonamide_group"] = finding.extra["sulfonamide_group"]
     if finding.extra.get("resolved_allergen_terms"):
         payload["resolved_allergen_terms"] = finding.extra["resolved_allergen_terms"]
     if legacy_fields:
@@ -629,7 +627,6 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         extra={
             "allergy": entry.get("allergy"),
             "matched_value": entry.get("matched_value"),
-            "sulfonamide_group": entry.get("sulfonamide_group"),
             "resolved_allergen_terms": entry.get("resolved_allergen_terms"),
             "section": entry.get("section"),
             "label_excerpt": label_excerpt,

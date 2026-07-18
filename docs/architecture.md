@@ -16,7 +16,7 @@ Normalization (RxNorm)
 Clinical Engines
  ├─ Interactions          (openFDA / DailyMed labels)
  ├─ Contraindications     (curated rules + label scan)
- ├─ Allergies             (curated + label scan)
+ ├─ Allergies             (RxNorm normalize → DailyMed label scan)
  ├─ Renal dose            (FDA label bands + curated overrides)
  ├─ Hepatic dose          (Child-Pugh + label/consensus)
  ├─ Pregnancy             (curated rules + MotherToBaby)

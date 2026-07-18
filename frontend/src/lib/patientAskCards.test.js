@@ -54,7 +54,7 @@ describe("early allergen-med prompt", () => {
 
 describe("lab prompt why copy", () => {
   it("exposes trust-building why text for engine-requested labs", () => {
-    assert.match(labWhyForKey("creatinine"), /doses should be adjusted/i);
+    assert.match(labWhyForKey("creatinine"), /label recommends monitoring renal function/i);
     assert.deepEqual(recommendLabPanels(["lisinopril"]), []);
   });
 });

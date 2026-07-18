@@ -13,11 +13,6 @@
       "api_base": "https://api.cpicpgx.org/v1"
     },
     {
-      "catalog_id": "sulfonamide_allergy",
-      "file": "catalogs/sulfonamide_allergy.json",
-      "source_type": "static"
-    },
-    {
       "catalog_id": "contraindication_critical",
       "file": "contraindications/critical_contraindication_rules.json",
       "source_type": "static",
