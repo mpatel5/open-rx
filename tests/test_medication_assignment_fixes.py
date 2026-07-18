@@ -54,7 +54,7 @@ def test_bleeding_template_not_applied_to_glipizide_for_warfarin_pair():
     assert "bleeding" not in copy["why_it_matters"].lower() or "Review concurrent" in copy["problem"]
 
 
-def test_plan_deduplicates_duplicate_statin_and_class_overview():
+def test_plan_deduplicates_duplicate_statin_findings():
     med_report = build_medication_safety_report(
         None,
         None,

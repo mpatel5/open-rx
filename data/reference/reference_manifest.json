@@ -1,5 +1,5 @@
 {
-  "manifest_version": 9,
+  "manifest_version": 10,
   "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = future RAG/guideline retrieval. See backend/reference_db.py.",
   "db_path_env": "OPENRX_REFERENCES_DB",
   "default_db_path": "data/db/openrx_references.db",
@@ -16,45 +16,13 @@
       "catalog_id": "contraindication_critical",
       "file": "contraindications/critical_contraindication_rules.json",
       "source_type": "static",
-      "sync_script": "scripts/build_class_overview_rules.py",
-      "notes": "Seed rules merged with class overview safety topics"
+      "notes": "Curated high-yield seed rules; FDA DailyMed is the primary label source at runtime"
     },
     {
       "catalog_id": "curated_drug_interactions",
       "file": "interactions/curated_drug_interactions.json",
       "source_type": "static",
       "notes": "Pharmacist-curated DDI pairs; validate via UpToDate Lexicomp at Penn"
-    },
-    {
-      "catalog_id": "class_overview_interactions",
-      "file": "class_overviews/class_overview_interactions.json",
-      "source_type": "static",
-      "sync_script": "scripts/ingest_class_overview_pdfs.py",
-      "notes": "Interaction rules from Desktop ClinicalKey PDFs; rebuild with scripts/build_class_overview_rules.py"
-    },
-    {
-      "catalog_id": "class_overview_therapeutic_use",
-      "file": "class_overviews/class_overview_therapeutic_use.json",
-      "source_type": "static",
-      "sync_script": "scripts/ingest_class_overview_pdfs.py"
-    },
-    {
-      "catalog_id": "class_overview_safety",
-      "file": "class_overviews/class_overview_safety.json",
-      "source_type": "static",
-      "sync_script": "scripts/ingest_class_overview_pdfs.py"
-    },
-    {
-      "catalog_id": "class_overview_adverse_reactions",
-      "file": "class_overviews/class_overview_adverse_reactions.json",
-      "source_type": "static",
-      "sync_script": "scripts/ingest_class_overview_pdfs.py"
-    },
-    {
-      "catalog_id": "class_overview_dosing_rules",
-      "file": "class_overviews/class_overview_dosing_rules.json",
-      "source_type": "static",
-      "sync_script": "scripts/build_class_overview_rules.py"
     },
     {
       "catalog_id": "clinical_dose_overrides",

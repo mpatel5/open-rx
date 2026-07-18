@@ -5,7 +5,24 @@ from __future__ import annotations
 import re
 
 from backend.services.reports.clinical_recommendation import clinical_recommendation_text
-from backend.services.safety.class_overview_interaction_loader import is_boilerplate_text
+
+_BOILERPLATE_PATTERNS = (
+    re.compile(r"combined effects on hemostasis with", re.I),
+    re.compile(r"partners may have additive or opposing pharmacologic effects", re.I),
+    re.compile(r"may interact with .+ through additive or opposing", re.I),
+    re.compile(r"may interact with .+ through altered absorption, metabolism, or elimination", re.I),
+    re.compile(r"concurrent use with .+ may alter efficacy or toxicity of .+ therapy", re.I),
+    re.compile(r"concurrent use with .+ may alter efficacy or toxicity", re.I),
+    re.compile(r"review the need for concurrent therapy and monitor for interaction-related adverse effects\.?$", re.I),
+)
+
+
+def is_boilerplate_text(text: str | None) -> bool:
+    """True when interaction copy is generic template noise rather than clinical detail."""
+    cleaned = re.sub(r"\s+", " ", (text or "").strip())
+    if not cleaned:
+        return True
+    return any(pattern.search(cleaned) for pattern in _BOILERPLATE_PATTERNS)
 
 _BLEEDING_PARTNERS = frozenset({
     "aspirin", "ibuprofen", "naproxen", "warfarin", "clopidogrel", "apixaban",
@@ -147,11 +164,7 @@ def build_interaction_item_copy(finding: dict, med_display: str) -> dict[str, st
     )
 
     curated_id = finding.get("curated_pair_id") or ""
-    source = (finding.get("source") or "").lower()
-    class_curated = curated_id and (
-        "class overview" in source or "__" in curated_id
-    )
-    if class_curated:
+    if curated_id:
         clinical = (
             finding.get("clinical_reason")
             or finding.get("clinical_significance")

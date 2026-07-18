@@ -10,11 +10,6 @@ from functools import lru_cache
 
 from backend.reference_db import load_curated_drug_interactions_catalog
 from backend.services.normalization.rxcui_match import rxcui_intersects
-from backend.services.safety.class_overview_interaction_loader import (
-    is_boilerplate_text,
-    load_class_overview_interaction_pairs,
-    interaction_pair_quality_score,
-)
 from backend.services.reports.evidence_metadata import resolve_rule_evidence
 
 _SEVERITY_RANK = {"high": 3, "moderate": 2, "low": 1, "needs_review": 0}
@@ -128,26 +123,7 @@ def _pair_matches_entry(
 
 @lru_cache(maxsize=1)
 def _catalog_pairs() -> tuple[dict, ...]:
-    manual = load_curated_drug_interactions_catalog().get("pairs") or []
-    from_class = list(load_class_overview_interaction_pairs())
-    merged: dict[str, dict] = {}
-    for entry in manual:
-        merged[entry.get("pair_id") or ""] = entry
-    for entry in from_class:
-        pair_id = entry.get("pair_id") or ""
-        existing = merged.get(pair_id)
-        if existing is None or interaction_pair_quality_score(entry) >= interaction_pair_quality_score(existing):
-            merged[pair_id] = entry
-    return tuple(merged.values())
-
-
-def _resolve_catalog_for_entry(entry: dict) -> dict:
-    if entry.get("source_class_id") or entry.get("source_class"):
-        return {
-            "pairs": list(load_class_overview_interaction_pairs()),
-            "evidence_defaults": {},
-        }
-    return load_curated_drug_interactions_catalog()
+    return tuple(load_curated_drug_interactions_catalog().get("pairs") or [])
 
 
 def find_curated_pair(
@@ -158,24 +134,18 @@ def find_curated_pair(
 ) -> dict | None:
     best: dict | None = None
     best_rank = -1
-    best_quality = -999
     for entry in _catalog_pairs():
         if not _pair_matches_entry(ingredient_a, ingredient_b, med_a, med_b, entry):
             continue
-        if is_boilerplate_text(entry.get("clinical_effect")) and not entry.get("partner_ingredient_keywords"):
-            continue
         rank = _SEVERITY_RANK.get(entry.get("severity", "needs_review"), 0)
-        quality = interaction_pair_quality_score(entry)
-        if rank > best_rank or (rank == best_rank and quality > best_quality):
+        if rank > best_rank:
             best = entry
             best_rank = rank
-            best_quality = quality
     return best
 
 
 def resolve_curated_evidence(entry: dict) -> dict:
-    catalog = _resolve_catalog_for_entry(entry)
-    return resolve_rule_evidence(entry, catalog)
+    return resolve_rule_evidence(entry, load_curated_drug_interactions_catalog())
 
 
 def merge_severity(openrx_severity: str, curated_severity: str | None) -> str:

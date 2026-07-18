@@ -190,8 +190,6 @@ def _normalize_evidence_source(source: str) -> str:
         return "ACC/AHA"
     if "ada" in lower or "kdigo" in lower:
         return "ADA/KDIGO"
-    if "class overview" in lower:
-        return "ClinicalKey class overview"
     if "curated" in lower or "pharmacist" in lower:
         return "Reference-validated clinical rule"
     return source.split("(")[0].strip() or source

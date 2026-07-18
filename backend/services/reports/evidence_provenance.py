@@ -18,7 +18,6 @@ _AUTHORITY_WEIGHT: dict[str, float] = {
     "fda_dailymed": 1.00,
     "society_guideline": 1.00,
     "lexicomp_validated": 0.90,
-    "clinicalkey_class_overview": 0.85,
     "beers_deprescribing": 0.85,
     "clinical_dose_override": 0.75,
     "openrx_structured_rule": 0.72,
@@ -44,16 +43,8 @@ _EVIDENCE_KIND_META: dict[str, dict[str, Any]] = {
         "implementation": None,
         "clinician_visible": True,
     },
-    "clinicalkey_class_overview": {
-        "display_name": "ClinicalKey class overview",
-        "tier": "Clinical reference",
-        "stars": 4,
-        "implementation": "OpenRx structured clinical rule",
-        # Authoring provenance only — shippable UI must not cite ClinicalKey.
-        "clinician_visible": False,
-    },
     "lexicomp_validated": {
-        "display_name": "Lexicomp/ClinicalKey-validated clinical rule",
+        "display_name": "Lexicomp-validated clinical rule",
         "tier": "Reference-validated rule",
         "stars": 4,
         "implementation": "OpenRx structured clinical rule",
@@ -127,7 +118,6 @@ _REFERENCE_DERIVED_KINDS = frozenset({
     "fda_dailymed",
     "society_guideline",
     "lexicomp_validated",
-    "clinicalkey_class_overview",
     "beers_deprescribing",
 })
 
@@ -145,7 +135,6 @@ _CONFIDENCE_DIMENSION_WEIGHTS = {
 _EVIDENCE_STRENGTH_SCORES: dict[str, float] = {
     "fda_dailymed": 95,
     "society_guideline": 92,
-    "clinicalkey_class_overview": 82,
     "lexicomp_validated": 82,
     "beers_deprescribing": 78,
     "clinical_dose_override": 75,
@@ -282,7 +271,7 @@ def _format_freshness_date(value: str | None) -> str | None:
 def _freshness_label(kind: str) -> str:
     if kind == "fda_dailymed":
         return "Updated"
-    if kind in {"clinicalkey_class_overview", "lexicomp_validated", "beers_deprescribing"}:
+    if kind in {"lexicomp_validated", "beers_deprescribing"}:
         return "Reviewed"
     if kind == "society_guideline":
         return "Guideline"
@@ -302,8 +291,6 @@ def _reference_blob(item: dict) -> str:
 
 def _derive_reference_kind(item: dict) -> str | None:
     blob = _reference_blob(item)
-    if "class overview" in blob or "clinicalkey" in blob:
-        return "clinicalkey_class_overview"
     if any(token in blob for token in ("dailymed", "openfda", "fda label", "fda spl")):
         return "fda_dailymed"
     if any(token in blob for token in ("lexicomp", "uptodate", "pharmacist-curated")):
@@ -320,11 +307,6 @@ def _infer_evidence_kind(item: dict) -> str:
     source_type = (item.get("source_type") or "").lower()
     match_type = (item.get("type") or item.get("match_type") or "").lower()
     catalog_id = (item.get("catalog_id") or "").lower()
-
-    if match_type.startswith("class_overview") or "class_overview" in catalog_id:
-        return "clinicalkey_class_overview"
-    if "class overview" in source or "clinicalkey" in source:
-        return "clinicalkey_class_overview"
 
     if any(token in source for token in ("dailymed", "openfda", "fda label", "fda renal", "fda spl")):
         return "fda_dailymed"
@@ -355,8 +337,6 @@ def _infer_evidence_kind(item: dict) -> str:
         return "lexicomp_validated"
 
     if match_type == "duplicate_therapy":
-        if "statin" in _reference_blob(item) or "hmg-coa" in _reference_blob(item):
-            return "clinicalkey_class_overview"
         return "derived_clinical_logic"
 
     if any(token in source for token in ("acc", "aha", "kdigo", "ada", "standards of care", "anticoagulation")):
@@ -389,9 +369,6 @@ def _infer_evidence_kind(item: dict) -> str:
 
 _STRUCTURED_RULE_MARKERS = frozenset({
     "curated_rule",
-    "class_overview_safety",
-    "class_overview_dosing_flag",
-    "class_overview_therapeutic",
     "duplicate_therapy",
     "deprescribing_rule",
     "guideline_optimizer_rule",
@@ -422,19 +399,12 @@ def classify_evidence_item(item: dict) -> dict:
         meta["implementation"] = "OpenRx structured clinical rule"
 
     display = meta["display_name"]
-    if kind == "clinicalkey_class_overview":
-        if source.lower().startswith("class overview"):
-            class_name = source.split("(", 1)[-1].rstrip(")").strip()
-            if class_name and class_name != source:
-                display = f"ClinicalKey class overview ({class_name})"
-        elif "hmg-coa" in _reference_blob(item) or "statin" in _reference_blob(item):
-            display = "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)"
-    elif kind == "society_guideline" and source:
+    if kind == "society_guideline" and source:
         display = source
     elif kind == "fda_dailymed":
         display = "FDA DailyMed"
     elif kind == "lexicomp_validated" and "pharmacist" in source.lower():
-        display = "Lexicomp/ClinicalKey-validated clinical rule"
+        display = "Lexicomp-validated clinical rule"
 
     authority = _AUTHORITY_WEIGHT.get(kind, _AUTHORITY_WEIGHT["openrx_structured_rule"])
     stars = meta.get("stars") or evidence_hierarchy_label(meta["tier"]).get("weight", 3)
@@ -458,7 +428,7 @@ def classify_evidence_item(item: dict) -> dict:
 def _source_type_label(kind: str) -> str | None:
     if kind == "fda_dailymed":
         return "Official drug labeling"
-    if kind in {"clinicalkey_class_overview", "beers_deprescribing"}:
+    if kind == "beers_deprescribing":
         return "Licensed clinical reference"
     if kind == "lexicomp_validated":
         return "Reference-validated clinical rule"
@@ -539,7 +509,21 @@ def _collapse_evidence_items(evidence: list[dict] | None) -> dict:
 
 def _unique_classified(evidence: list[dict] | None) -> list[dict]:
     collapsed = _collapse_evidence_items(evidence)
-    return [entry for entry in collapsed["primary"]]
+    primary = [entry for entry in collapsed["primary"]]
+    if primary:
+        return primary
+    # Standalone derived findings (e.g. duplicate therapy) still need confidence scoring
+    # even when they are hidden as clinician-facing citation labels.
+    fallback: list[dict] = []
+    seen: set[str] = set()
+    for item in evidence or []:
+        classified = classify_evidence_item(item)
+        kind = classified["kind"]
+        if kind in seen:
+            continue
+        seen.add(kind)
+        fallback.append({**classified, "item": item})
+    return fallback
 
 
 def _build_source_quality_list(evidence: list[dict] | None) -> list[dict]:
@@ -737,7 +721,7 @@ def _dimension_evidence_strength(classified: list[dict]) -> tuple[float, list[st
         rationale.append("FDA labeling")
     if "society_guideline" in kinds:
         rationale.append("Society guideline")
-    if kinds & {"clinicalkey_class_overview", "lexicomp_validated"}:
+    if kinds & {"lexicomp_validated"}:
         rationale.append("Clinical reference validation")
     if "pubmed" in kinds and not rationale:
         rationale.append("Published literature")
@@ -793,7 +777,7 @@ def _dimension_patient_specificity(patient_context: dict | None) -> tuple[float,
 def _dimension_source_agreement(classified: list[dict]) -> tuple[float, list[str]]:
     kinds = {entry["kind"] for entry in classified}
     high_tier = kinds & {
-        "fda_dailymed", "society_guideline", "clinicalkey_class_overview", "lexicomp_validated",
+        "fda_dailymed", "society_guideline", "lexicomp_validated",
     }
     rationale: list[str] = []
 
@@ -1018,10 +1002,7 @@ def _excerpt_source_prefix(item: dict) -> str:
     kind = item.get("kind") or ""
     if "fda" in source or "dailymed" in source or kind == "fda_dailymed":
         return "FDA labeling: "
-    if "lexicomp" in source or "clinicalkey" in source or kind in {
-        "lexicomp_validated",
-        "clinicalkey_class_overview",
-    }:
+    if "lexicomp" in source or kind == "lexicomp_validated":
         # Authoring provenance only — never ship aggregator names in UI text.
         return "Clinical reference: "
     if item.get("source_type") == "guideline" or "guideline" in source:

@@ -228,11 +228,9 @@ def _entry_from_duplicate(
         "recommendation": dup.get("recommendation") or "",
         "severity": dup.get("severity") or "high",
         "evidence": [{
-            "source": "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)"
-            if "statin" in (dup.get("shared_therapeutic_classes") or [])
-            else "Derived clinical logic",
+            "source": "Derived clinical logic",
             "type": "duplicate_therapy",
-            "match_type": "class_overview_safety",
+            "match_type": "duplicate_therapy",
             "citation": reason,
             "last_reviewed": "2026-06-29",
         }],

@@ -8,7 +8,6 @@ import sys
 from backend.reference_db import (
     load_assessment_gaps_catalog,
     load_catalog_blob,
-    load_class_overview_interactions_catalog,
     load_contraindication_critical_catalog,
     load_curated_drug_interactions_catalog,
     load_deprescribing_rules_catalog,
@@ -60,7 +59,6 @@ def validate_curated_interaction_pairs(catalog: dict) -> list[str]:
 CATALOG_LOADERS = [
     ("critical_contraindications", load_contraindication_critical_catalog),
     ("curated_drug_interactions", load_curated_drug_interactions_catalog),
-    ("class_overview_interactions", load_class_overview_interactions_catalog),
     ("lactation_rules", load_lactation_rules_catalog),
     ("pregnancy_dose_rules", load_pregnancy_dose_rules_catalog),
     ("deprescribing_rules", load_deprescribing_rules_catalog),
@@ -77,7 +75,7 @@ def main() -> int:
         catalog = loader()
         if name == "assessment_gaps":
             errors = validate_assessment_gaps_catalog(catalog)
-        elif name in {"curated_drug_interactions", "class_overview_interactions"}:
+        elif name == "curated_drug_interactions":
             errors = validate_curated_interaction_pairs(catalog)
         else:
             errors = validate_curated_catalog_rules(catalog)

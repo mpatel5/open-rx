@@ -4,19 +4,10 @@ from __future__ import annotations
 
 from backend.services.reports.expected_clinical_outcomes import build_expected_clinical_outcomes
 from backend.services.reports.shared_decision_making import build_shared_decision_making_report
-from backend.services.safety.class_overview_interaction_loader import load_class_overview_interaction_pairs
 from backend.services.safety.curated_interactions import find_curated_pair
 
 
-def test_ppi_hiv_rule_not_usable_for_omeprazole_simvastatin():
-    load_class_overview_interaction_pairs.cache_clear()
-    pairs = load_class_overview_interaction_pairs()
-    bad = [
-        item for item in pairs
-        if item.get("pair_id") == "proton_pump_inhibitors_ppis__ppis_can_decrease_the_absorption_of_atazanavir_del"
-    ]
-    assert not bad
-
+def test_curated_catalog_does_not_match_omeprazole_simvastatin():
     med_a = {
         "raw_name": "Omeprazole",
         "drug_classes": ["Proton Pump Inhibitor", "Cytochrome P450 3A4 Inhibitors"],
