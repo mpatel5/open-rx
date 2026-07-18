@@ -2,6 +2,11 @@
 
 Signals are keyword/pattern detections against labeling sections — not
 medication-specific interview workflows.
+
+Lab extraction identifies monitoring / baseline / dose-adjustment laboratory
+mentions from FDA labeling. It does not invent reference ranges or interpret
+abnormal values. Runtime extraction from fetched sections is the current path;
+durable SPL-ingest indexing can be added later as an optimization.
 """
 
 from __future__ import annotations
@@ -114,29 +119,383 @@ _INDICATION_DEPENDENT = (
     "community-acquired pneumonia",
 )
 
+# Sections where monitoring / dosing lab guidance is commonly buried.
+_MONITORING_SECTION_KEYS = (
+    "boxed_warning",
+    "contraindications",
+    "warnings",
+    "warnings_and_precautions",
+    "hypersensitivity",
+    "lactation",
+    "dosage_and_administration",
+    "use_in_specific_populations",
+    "laboratory_tests",
+    "dosing_excerpt",
+)
 
-def _blob(sections: dict[str, Any] | None, extra_text: str | None = None) -> str:
-    parts: list[str] = []
-    for key in (
-        "boxed_warning",
-        "contraindications",
-        "warnings",
-        "hypersensitivity",
-        "lactation",
-        "dosing_excerpt",
-    ):
+# Language that makes a lab mention prescribing- or monitoring-relevant.
+_MONITORING_CONTEXT_RE = re.compile(
+    r"\b(?:"
+    r"monitor(?:ing|ed)?|baseline|periodically|regularly|"
+    r"laboratory|lab(?:oratory)?\s+tests?|obtain|check|"
+    r"before\s+(?:initiating|starting|treatment)|prior\s+to|"
+    r"dose\s+adjust(?:ment|ed)?|dosage\s+adjustment|adjust(?:ed|ment)?\s+(?:the\s+)?dose|"
+    r"based\s+on|depending\s+on|"
+    r"renal\s+(?:function|impairment|dosing|clearance)|"
+    r"hepatic\s+(?:function|impairment|dosing)|"
+    r"liver\s+function|kidney\s+function|"
+    r"creatinine\s+clearance|crcl|egfr|"
+    r"contraindicated|do\s+not\s+use|use\s+caution|"
+    r"severe\s+(?:renal|hepatic)|"
+    r"therapeutic\s+(?:range|monitoring)|inr\s+target"
+    r")\b",
+    re.I,
+)
+
+# Explicit lab / panel phrases → canonical intake keys (never ask for eGFR).
+_LAB_MENTION_SPECS: tuple[dict[str, Any], ...] = (
+    {
+        "keys": ("creatinine",),
+        "pattern": re.compile(
+            r"\b(?:serum\s+)?creatinine(?!\s+clearance)\b|\bscr\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring renal function / dose adjustment.",
+        "panel": "kidney",
+        "label": "Creatinine",
+        "unit": "mg/dL",
+        "required": True,
+    },
+    {
+        "keys": ("creatinine",),
+        "pattern": re.compile(
+            r"\b(?:creatinine\s+clearance|crcl|cr\s*cl|egfr|estimated\s+gfr)\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring renal function / dose adjustment.",
+        "panel": "kidney",
+        "label": "Creatinine",
+        "unit": "mg/dL",
+        "required": True,
+    },
+    {
+        "keys": ("creatinine",),
+        "pattern": re.compile(r"\b(?:renal|kidney)\s+function\b", re.I),
+        "why": "Label recommends monitoring renal function / dose adjustment.",
+        "panel": "kidney",
+        "label": "Creatinine",
+        "unit": "mg/dL",
+        "required": True,
+    },
+    {
+        "keys": ("potassium",),
+        "pattern": re.compile(
+            r"\b(?:serum\s+)?potassium\b|\bhyperkalemia\b|\bhypokalemia\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring electrolytes with this medicine.",
+        "panel": "kidney",
+        "label": "Potassium",
+        "unit": "mEq/L",
+        "required": True,
+    },
+    {
+        "keys": ("ast", "alt"),
+        "pattern": re.compile(
+            r"\b(?:ast|alt|sgot|sgpt|transaminases?|aminotransferases?|"
+            r"liver\s+function\s+tests?|lfts?|hepatic\s+enzymes?|"
+            r"liver\s+enzymes?|liver\s+function)\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring liver function.",
+        "panel": "liver",
+        "labels": {"ast": "AST", "alt": "ALT"},
+        "unit": "U/L",
+        "required": True,
+    },
+    {
+        "keys": ("bilirubin",),
+        "pattern": re.compile(r"\bbilirubin\b", re.I),
+        "why": "Label recommends monitoring liver function.",
+        "panel": "liver",
+        "label": "Bilirubin",
+        "unit": "mg/dL",
+        "required": False,
+    },
+    {
+        "keys": ("albumin",),
+        "pattern": re.compile(r"\balbumin\b", re.I),
+        "why": "Label recommends monitoring liver function.",
+        "panel": "liver",
+        "label": "Albumin",
+        "unit": "g/dL",
+        "required": False,
+    },
+    {
+        "keys": ("wbc", "hemoglobin", "platelets"),
+        "pattern": re.compile(
+            r"\b(?:complete\s+blood\s+count|cbc|blood\s+counts?|"
+            r"hematologic(?:al)?\s+(?:monitoring|parameters|toxicity)|"
+            r"bone\s+marrow\s+suppression|myelosuppression)\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring blood counts.",
+        "panel": "blood_count",
+        "labels": {
+            "wbc": "WBC",
+            "hemoglobin": "Hemoglobin",
+            "platelets": "Platelets",
+        },
+        "units": {
+            "wbc": "×10³/µL",
+            "hemoglobin": "g/dL",
+            "platelets": "×10³/µL",
+        },
+        "required": False,
+    },
+    {
+        "keys": ("wbc",),
+        "pattern": re.compile(r"\b(?:wbc|white\s+blood\s+cell|leukocyte)\b", re.I),
+        "why": "Label recommends monitoring blood counts.",
+        "panel": "blood_count",
+        "label": "WBC",
+        "unit": "×10³/µL",
+        "required": False,
+    },
+    {
+        "keys": ("hemoglobin",),
+        "pattern": re.compile(r"\b(?:hemoglobin|haemoglobin|hgb|hb)\b", re.I),
+        "why": "Label recommends monitoring blood counts.",
+        "panel": "blood_count",
+        "label": "Hemoglobin",
+        "unit": "g/dL",
+        "required": False,
+    },
+    {
+        "keys": ("platelets",),
+        "pattern": re.compile(r"\b(?:platelets?|thrombocytopenia|platelet\s+count)\b", re.I),
+        "why": "Label recommends monitoring blood counts.",
+        "panel": "blood_count",
+        "label": "Platelets",
+        "unit": "×10³/µL",
+        "required": False,
+    },
+    {
+        "keys": ("inr",),
+        "pattern": re.compile(
+            r"\b(?:inr|international\s+normalized\s+ratio|prothrombin\s+time|pt/inr)\b",
+            re.I,
+        ),
+        "why": "Label recommends monitoring anticoagulation (INR).",
+        "panel": "coagulation",
+        "label": "INR",
+        "unit": "",
+        "required": True,
+    },
+)
+
+# Domain language that implies baseline labs even without naming a specific test
+# (labs affect prescribing / monitoring is implied by impairment or toxicity risk).
+_DOMAIN_LAB_FALLBACKS: tuple[tuple[tuple[str, ...], tuple[str, ...], str], ...] = (
+    (
+        ("renal_dosing",),
+        ("creatinine",),
+        "Label includes renal dosing / impairment considerations.",
+    ),
+    (
+        ("hepatotoxicity",),
+        ("ast", "alt"),
+        "Label includes hepatotoxicity / hepatic impairment language.",
+    ),
+    (
+        ("myelosuppression",),
+        ("wbc", "hemoglobin", "platelets"),
+        "Label includes bone marrow suppression language.",
+    ),
+)
+
+_LAB_META: dict[str, dict[str, Any]] = {
+    "creatinine": {
+        "label": "Creatinine",
+        "unit": "mg/dL",
+        "panel": "kidney",
+        "panel_title": "Kidney Function",
+        "required": True,
+        "why": "Label recommends monitoring renal function / dose adjustment.",
+    },
+    "potassium": {
+        "label": "Potassium",
+        "unit": "mEq/L",
+        "panel": "kidney",
+        "panel_title": "Kidney Function",
+        "required": True,
+        "why": "Label recommends monitoring electrolytes with this medicine.",
+    },
+    "ast": {
+        "label": "AST",
+        "unit": "U/L",
+        "panel": "liver",
+        "panel_title": "Liver Function",
+        "required": True,
+        "why": "Label recommends monitoring liver function.",
+    },
+    "alt": {
+        "label": "ALT",
+        "unit": "U/L",
+        "panel": "liver",
+        "panel_title": "Liver Function",
+        "required": True,
+        "why": "Label recommends monitoring liver function.",
+    },
+    "bilirubin": {
+        "label": "Bilirubin",
+        "unit": "mg/dL",
+        "panel": "liver",
+        "panel_title": "Liver Function",
+        "required": False,
+        "why": "Label recommends monitoring liver function.",
+    },
+    "albumin": {
+        "label": "Albumin",
+        "unit": "g/dL",
+        "panel": "liver",
+        "panel_title": "Liver Function",
+        "required": False,
+        "why": "Label recommends monitoring liver function.",
+    },
+    "wbc": {
+        "label": "WBC",
+        "unit": "×10³/µL",
+        "panel": "blood_count",
+        "panel_title": "Blood Counts",
+        "required": False,
+        "why": "Label recommends monitoring blood counts.",
+    },
+    "hemoglobin": {
+        "label": "Hemoglobin",
+        "unit": "g/dL",
+        "panel": "blood_count",
+        "panel_title": "Blood Counts",
+        "required": False,
+        "why": "Label recommends monitoring blood counts.",
+    },
+    "platelets": {
+        "label": "Platelets",
+        "unit": "×10³/µL",
+        "panel": "blood_count",
+        "panel_title": "Blood Counts",
+        "required": False,
+        "why": "Label recommends monitoring blood counts.",
+    },
+    "inr": {
+        "label": "INR",
+        "unit": "",
+        "panel": "coagulation",
+        "panel_title": "Coagulation",
+        "required": True,
+        "why": "Label recommends monitoring anticoagulation (INR).",
+    },
+}
+
+
+def _section_texts(sections: dict[str, Any] | None, extra_text: str | None = None) -> list[tuple[str, str]]:
+    """Return (section_key, text) pairs used for monitoring extraction."""
+    out: list[tuple[str, str]] = []
+    for key in _MONITORING_SECTION_KEYS:
         value = (sections or {}).get(key)
         if isinstance(value, list):
-            parts.extend(str(item) for item in value if item)
+            for item in value:
+                if item:
+                    out.append((key, str(item)))
         elif value:
-            parts.append(str(value))
+            out.append((key, str(value)))
     if extra_text:
-        parts.append(extra_text)
+        out.append(("extra_text", str(extra_text)))
+    return out
+
+
+def _blob(sections: dict[str, Any] | None, extra_text: str | None = None) -> str:
+    parts = [text for _key, text in _section_texts(sections, extra_text)]
     return re.sub(r"\s+", " ", " ".join(parts)).lower()
 
 
 def _has_any(text: str, needles: tuple[str, ...]) -> bool:
     return any(n in text for n in needles)
+
+
+def _sentences(text: str) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned:
+        return []
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if s.strip()]
+
+
+def _lab_entry(key: str, *, why: str | None = None, source_section: str | None = None) -> dict[str, Any]:
+    meta = _LAB_META[key]
+    entry = {
+        "key": key,
+        "label": meta["label"],
+        "unit": meta["unit"],
+        "required": meta["required"],
+        "panel": meta["panel"],
+        "panel_title": meta["panel_title"],
+        "why": why or meta["why"],
+    }
+    if source_section:
+        entry["source_section"] = source_section
+    return entry
+
+
+def extract_monitoring_labs(
+    sections: dict[str, Any] | None,
+    *,
+    extra_text: str | None = None,
+    domain_signals: dict[str, bool] | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Identify recommended lab tests from DailyMed monitoring / baseline /
+    dose-adjustment language.
+
+    Prefers explicit lab mentions near monitoring or prescribing-relevant cues.
+    Falls back to coarse domain signals (renal / hepatic / myelosuppression)
+    only when those signals fired from labeling — never invents labs from empty
+    text. Does not parse monitoring frequency or interpret values.
+    """
+    found: dict[str, dict[str, Any]] = {}
+
+    def add_keys(keys: tuple[str, ...] | list[str], *, why: str, section: str | None):
+        for key in keys:
+            if key not in _LAB_META:
+                continue
+            if key not in found:
+                found[key] = _lab_entry(key, why=why, source_section=section)
+            elif why and why not in (found[key].get("why") or ""):
+                # Keep the more specific monitoring why when both apply.
+                if "recommends monitoring" in why and "includes" in (found[key].get("why") or ""):
+                    found[key]["why"] = why
+
+    for section_key, raw in _section_texts(sections, extra_text):
+        # Laboratory Tests section is inherently monitoring-relevant.
+        section_is_lab = section_key == "laboratory_tests"
+        for sentence in _sentences(raw):
+            lower = sentence.lower()
+            if not section_is_lab and not _MONITORING_CONTEXT_RE.search(lower):
+                continue
+            for spec in _LAB_MENTION_SPECS:
+                if spec["pattern"].search(sentence):
+                    add_keys(spec["keys"], why=spec["why"], section=section_key)
+
+    # Domain fallbacks: labs affect prescribing even when a specific assay is unnamed.
+    signals = domain_signals or {}
+    for signal_keys, lab_keys, why in _DOMAIN_LAB_FALLBACKS:
+        if any(signals.get(k) for k in signal_keys):
+            for key in lab_keys:
+                if key not in found:
+                    add_keys((key,), why=why, section=None)
+
+    # Stable order for panels / tests.
+    order = list(_LAB_META.keys())
+    return [found[k] for k in order if k in found]
 
 
 def extract_label_signals(
@@ -163,6 +522,17 @@ def extract_label_signals(
     acute_therapy = _has_any(text, _ACUTE_THERAPY)
     indication_dependent = _has_any(text, _INDICATION_DEPENDENT)
 
+    domain = {
+        "hepatotoxicity": hepatic,
+        "myelosuppression": myelosuppression,
+        "renal_dosing": renal,
+    }
+    monitoring_labs = extract_monitoring_labs(
+        sections,
+        extra_text=extra_text,
+        domain_signals=domain,
+    )
+
     return {
         "pregnancy_risk": pregnancy,
         "hepatotoxicity": hepatic,
@@ -172,6 +542,7 @@ def extract_label_signals(
         "boxed_warning": boxed,
         "acute_therapy": acute_therapy,
         "indication_dependent": indication_dependent,
+        "monitoring_labs": monitoring_labs,
         "has_label_text": bool(text.strip()),
         "curated_triggers": sorted(curated),
     }

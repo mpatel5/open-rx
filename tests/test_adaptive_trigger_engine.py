@@ -175,7 +175,7 @@ def test_chronic_combo_does_not_ask_indication_by_default():
         age=55,
         sex="male",
         label_sections_cache={
-            "lisinopril": {
+            "lisinopril/hctz": {
                 "warnings": [
                     "Monitor renal function. Adjust dose for renal impairment."
                 ],
@@ -190,3 +190,10 @@ def test_chronic_combo_does_not_ask_indication_by_default():
         for q in item.get("questions") or []
     }
     assert "indication" not in question_ids
+    # Monitoring language should still surface kidney labs.
+    labs = {
+        lab["key"]
+        for panel in result["lab_panels"]
+        for lab in panel["labs"]
+    }
+    assert "creatinine" in labs

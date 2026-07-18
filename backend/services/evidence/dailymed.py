@@ -237,12 +237,15 @@ def _element_text(element: ET.Element) -> str:
 
 def fetch_label_sections(setid: str) -> dict:
     """
-    Download SPL XML from DailyMed and extract allergy-relevant sections.
+    Download SPL XML from DailyMed and extract clinical label sections.
 
-    Returns contraindications, warnings, boxed warnings, and any section whose
-    title mentions hypersensitivity or anaphylaxis.
+    Always includes allergy-relevant sections (contraindications, warnings,
+    boxed warnings, hypersensitivity, lactation). Also captures monitoring-
+    relevant sections used by the adaptive intake engine: Dosage and
+    Administration, Use in Specific Populations, and Laboratory Tests.
     """
-    cache_key = f"dailymed:sections:{setid}"
+    # v2: includes dosage / specific populations / laboratory tests for monitoring.
+    cache_key = f"dailymed:sections:v2:{setid}"
     cached = get_cached(cache_key, source="DailyMed")
     if cached is not None:
         return cached
@@ -264,6 +267,9 @@ def fetch_label_sections(setid: str) -> dict:
         "boxed_warning": [],
         "hypersensitivity": [],
         "lactation": [],
+        "dosage_and_administration": [],
+        "use_in_specific_populations": [],
+        "laboratory_tests": [],
     }
 
     for section in root.findall(".//hl7:section", HL7_NS):
@@ -291,6 +297,12 @@ def fetch_label_sections(setid: str) -> dict:
             hint in title_lower for hint in ("lactation", "nursing mothers", "breastfeeding")
         ):
             sections["lactation"].append(text)
+        elif code == "34068-7" or "dosage" in title_lower or "administration" in title_lower:
+            sections["dosage_and_administration"].append(text)
+        elif code == "43684-0" or "specific population" in title_lower:
+            sections["use_in_specific_populations"].append(text)
+        elif code == "34075-2" or "laboratory test" in title_lower:
+            sections["laboratory_tests"].append(text)
 
         if any(hint in title_lower or hint in display_lower or hint in text[:200].lower()
                for hint in ALLERGY_SECTION_NAME_HINTS):

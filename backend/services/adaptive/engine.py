@@ -144,76 +144,54 @@ def _evaluate_med_triggers(packet: dict, patient: dict) -> list[dict[str, Any]]:
 
 
 def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
-    """Recommend lab panels from labeling signals (not hardcoded med lists)."""
+    """Recommend lab panels from DailyMed monitoring extraction (deduped across meds)."""
     panels: dict[str, dict] = {}
-
-    def add(panel_id: str, title: str, labs: list[dict], reason: str):
-        if panel_id not in panels:
-            panels[panel_id] = {
-                "id": panel_id,
-                "title": title,
-                "labs": [dict(lab) for lab in labs],
-                "reasons": [],
-            }
-        if reason not in panels[panel_id]["reasons"]:
-            panels[panel_id]["reasons"].append(reason)
-
-    _LAB_WHY = {
-        "creatinine": "Helps determine whether medication doses should be adjusted.",
-        "ast": "Helps check whether liver monitoring is needed for these medicines.",
-        "alt": "Helps check whether liver monitoring is needed for these medicines.",
-        "wbc": "Helps check blood counts when a medicine can affect the bone marrow.",
-        "hemoglobin": "Helps check blood counts when a medicine can affect the bone marrow.",
-        "platelets": "Helps check blood counts when a medicine can affect the bone marrow.",
-    }
-
-    def with_why(labs: list[dict]) -> list[dict]:
-        out = []
-        for lab in labs:
-            row = dict(lab)
-            row["why"] = row.get("why") or _LAB_WHY.get(row.get("key"), "Helps review this medication more accurately.")
-            out.append(row)
-        return out
+    lab_index: dict[str, dict[str, dict]] = {}  # panel_id -> lab_key -> lab row
 
     for packet in packets:
         signals = packet.get("signals") or {}
         med = packet["medication"]
-        if signals.get("renal_dosing"):
-            add(
-                "kidney",
-                "Kidney Function",
-                with_why(
-                    [
-                        {"key": "creatinine", "label": "Creatinine", "unit": "mg/dL", "required": True},
-                    ]
-                ),
-                f"{med}: renal dosing / impairment language on label",
-            )
-        if signals.get("hepatotoxicity"):
-            add(
-                "liver",
-                "Liver Function",
-                with_why(
-                    [
-                        {"key": "ast", "label": "AST", "unit": "U/L", "required": True},
-                        {"key": "alt", "label": "ALT", "unit": "U/L", "required": True},
-                    ]
-                ),
-                f"{med}: hepatotoxicity / liver monitoring language on label",
-            )
-        if signals.get("myelosuppression"):
-            add(
-                "blood_count",
-                "Blood Counts",
-                with_why(
-                    [
-                        {"key": "wbc", "label": "WBC", "unit": "×10³/µL", "required": False},
-                        {"key": "hemoglobin", "label": "Hemoglobin", "unit": "g/dL", "required": False},
-                        {"key": "platelets", "label": "Platelets", "unit": "×10³/µL", "required": False},
-                    ]
-                ),
-                f"{med}: bone marrow suppression language on label",
-            )
+        monitoring_labs = signals.get("monitoring_labs") or []
+        for lab in monitoring_labs:
+            key = lab.get("key")
+            if not key or key == "egfr":
+                # eGFR is derived from creatinine + age + sex — never asked.
+                continue
+            panel_id = lab.get("panel") or "other"
+            title = lab.get("panel_title") or panel_id.replace("_", " ").title()
+            why = lab.get("why") or "Label recommends laboratory monitoring for this medicine."
+            reason = f"{med}: {why}"
+
+            if panel_id not in panels:
+                panels[panel_id] = {
+                    "id": panel_id,
+                    "title": title,
+                    "labs": [],
+                    "reasons": [],
+                }
+                lab_index[panel_id] = {}
+            if reason not in panels[panel_id]["reasons"]:
+                panels[panel_id]["reasons"].append(reason)
+
+            existing = lab_index[panel_id].get(key)
+            if existing is None:
+                row = {
+                    "key": key,
+                    "label": lab.get("label") or key,
+                    "unit": lab.get("unit") or "",
+                    "required": bool(lab.get("required")),
+                    "why": why,
+                }
+                lab_index[panel_id][key] = row
+                panels[panel_id]["labs"].append(row)
+            else:
+                # Prefer required=True if any med marks it required.
+                if lab.get("required"):
+                    existing["required"] = True
+                if why and why not in (existing.get("why") or ""):
+                    if "recommends monitoring" in why:
+                        existing["why"] = why
+
     return list(panels.values())
 
 

@@ -24,20 +24,22 @@ export const LAB_PROMPT =
   "Some medications can be reviewed more accurately if recent laboratory results are available.\n\n"
   + "If you know any of these values, enter them now. Otherwise, choose Continue Without Labs.";
 
-/** Short trust-building reasons shown beside requested labs. */
+/** Fallback why-copy when the engine omits per-lab monitoring reasons. */
 export const LAB_WHY = {
-  creatinine: "Helps determine whether medication doses should be adjusted.",
-  potassium: "Helps check whether electrolytes are in a safe range with these medicines.",
+  creatinine: "Label recommends monitoring renal function / dose adjustment.",
+  potassium: "Label recommends monitoring electrolytes with this medicine.",
   hba1c: "Helps review how well diabetes medicines are working.",
-  ast: "Helps check whether liver monitoring is needed for these medicines.",
-  alt: "Helps check whether liver monitoring is needed for these medicines.",
+  ast: "Label recommends monitoring liver function.",
+  alt: "Label recommends monitoring liver function.",
+  bilirubin: "Label recommends monitoring liver function.",
+  albumin: "Label recommends monitoring liver function.",
   ldl: "Helps review cholesterol treatment goals.",
   hdl: "Helps review cholesterol treatment goals.",
   triglycerides: "Helps review cholesterol treatment goals.",
-  inr: "Helps check whether blood-thinner dosing is in a safe range.",
-  wbc: "Helps check blood counts when a medicine can affect the bone marrow.",
-  hemoglobin: "Helps check blood counts when a medicine can affect the bone marrow.",
-  platelets: "Helps check blood counts when a medicine can affect the bone marrow.",
+  inr: "Label recommends monitoring anticoagulation (INR).",
+  wbc: "Label recommends monitoring blood counts.",
+  hemoglobin: "Label recommends monitoring blood counts.",
+  platelets: "Label recommends monitoring blood counts.",
 };
 
 export const CONFIRM_PROMPT =

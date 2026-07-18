@@ -7,6 +7,77 @@ from typing import Any
 from backend.services.adaptive.signals import extract_label_signals
 from backend.services.safety.allergies import _get_label_sections_for_med, _normalize
 
+# Sections used for monitoring-lab extraction (beyond the allergy subset).
+_MONITORING_SECTION_KEYS = (
+    "boxed_warning",
+    "contraindications",
+    "warnings",
+    "warnings_and_precautions",
+    "dosage_and_administration",
+    "use_in_specific_populations",
+    "laboratory_tests",
+    "lactation",
+    "dosing_excerpt",
+)
+
+
+def _merge_section_value(sections: dict[str, Any], key: str, value: Any) -> None:
+    if value is None or value == "" or value == []:
+        return
+    existing = sections.get(key)
+    if not existing:
+        sections[key] = value
+        return
+    if isinstance(existing, list) and isinstance(value, list):
+        sections[key] = existing + [item for item in value if item not in existing]
+    elif isinstance(existing, list) and value not in existing:
+        sections[key] = existing + [value]
+    elif isinstance(value, list):
+        sections[key] = [existing, *[item for item in value if item != existing]]
+
+
+def _enrich_monitoring_sections(
+    sections: dict[str, Any],
+    *,
+    doc: dict[str, Any],
+    fetch_remote: bool,
+) -> dict[str, Any]:
+    """Fill monitoring-relevant sections from dose docs and/or DailyMed SPL."""
+    enriched = dict(sections or {})
+    raw = doc.get("label_sections") or {}
+    for key in _MONITORING_SECTION_KEYS:
+        if key in raw:
+            _merge_section_value(enriched, key, raw.get(key))
+
+    setid = doc.get("setid")
+    if fetch_remote and setid and not (
+        enriched.get("dosage_and_administration")
+        or enriched.get("laboratory_tests")
+        or enriched.get("use_in_specific_populations")
+    ):
+        try:
+            from backend.services.evidence.dailymed import fetch_label_sections
+
+            fetched = fetch_label_sections(setid) or {}
+            if not fetched.get("error"):
+                for key, value in fetched.items():
+                    if key.startswith("_"):
+                        continue
+                    _merge_section_value(enriched, key, value)
+                if not enriched.get("_reference_url"):
+                    enriched["_reference_url"] = (
+                        doc.get("reference_url")
+                        or f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+                    )
+        except Exception:
+            pass
+
+    dosing_excerpt = doc.get("dosing_excerpt") or ""
+    if dosing_excerpt:
+        _merge_section_value(enriched, "dosing_excerpt", dosing_excerpt)
+
+    return enriched
+
 
 def _medication_dict(name: str) -> dict[str, Any]:
     from backend.services.med_name_normalize import normalize_medication_name
@@ -35,8 +106,13 @@ def load_medication_knowledge(
     Build per-medication knowledge packets:
 
     DailyMed sections + dosing excerpt → structured signals for the adaptive
-    trigger engine. Pregnancy/lactation signals come from label text, not
-    curated catalogs.
+    trigger engine. Pregnancy/lactation signals and monitoring lab requests
+    come from label text, not curated med→lab catalogs.
+
+    Monitoring labs are extracted at adaptive-engine time from fetched label
+    sections (Warnings, Dosage & Administration, Specific Populations,
+    Laboratory Tests, dosing excerpt). Durable SPL-ingest indexing of
+    monitoring labs is a later optimization if latency becomes an issue.
     """
     if dose_documents is None:
         try:
@@ -81,13 +157,19 @@ def load_medication_knowledge(
                     except Exception:
                         pass
 
-        dosing_excerpt = doc.get("dosing_excerpt") or ""
-        if dosing_excerpt and "dosing_excerpt" not in sections:
-            sections = {**sections, "dosing_excerpt": dosing_excerpt}
+        sections = _enrich_monitoring_sections(
+            sections,
+            doc=doc,
+            fetch_remote=fetch_remote and label_sections_cache is None,
+        )
+
+        dosing_excerpt = doc.get("dosing_excerpt") or sections.get("dosing_excerpt") or ""
+        if isinstance(dosing_excerpt, list):
+            dosing_excerpt = " ".join(str(item) for item in dosing_excerpt if item)
 
         signals = extract_label_signals(
             sections,
-            extra_text=dosing_excerpt,
+            extra_text=dosing_excerpt or None,
             curated_triggers=set(),
         )
         reference_url = sections.get("_reference_url") or doc.get("reference_url")
