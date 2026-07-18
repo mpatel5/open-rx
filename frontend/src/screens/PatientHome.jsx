@@ -4,6 +4,7 @@ import {
   analyzeManual,
   autocompleteMedications,
   evaluateAdaptiveIntake,
+  resolveEarlyAllergyLabels,
   streamAssistant,
   streamMedicationQuestion,
 } from "../api";
@@ -21,20 +22,19 @@ import {
   LAB_PROMPT,
   MED_FOLLOWUP_INTRO,
   adaptiveIntakePayload,
-  allergenClassPrompt,
-  allergyClassIdFromLabel,
+  allergenIdFromLabel,
   allergyEmergencyPrompt,
   allergyReactionPrompt,
   allergyRechallengePrompt,
   allergyTimingPrompt,
   allergyWhenPrompt,
-  detectAllergenClassMedications,
+  buildEarlyAllergyChecks,
+  earlyAllergyPrompt,
   flattenLabFields,
   formatAllergyLabelWithSeverity,
   labWhyForKey,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
-  recommendLabPanels,
 } from "../lib/adaptiveIntake";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
@@ -263,29 +263,48 @@ function PatientHome({ onBack, onAnalyzed }) {
       ...prev,
       { id: `${Date.now()}-allergy-ask`, role: "system", text: ALLERGY_PROMPT },
     ]);
-    // Store exclusions on draft for chip filtering.
     setAnsweredAllergyClassIds(excluded);
   }
 
-  function beginAllergenMedChecksOrAllergy(profile) {
+  async function beginAllergenMedChecksOrAllergy(profile) {
     const medications = profile.medications || medicationsFromDraft();
     const next = { ...profile, medications };
     setProfileDraft(next);
-    const hits = detectAllergenClassMedications(medications);
+    setAnsweredAllergyClassIds([]);
+
+    let resolvedByMed = {};
+    try {
+      const result = await resolveEarlyAllergyLabels(medications);
+      for (const item of result?.items || []) {
+        const med = String(item.medication || "").trim();
+        if (!med) continue;
+        const entry = {
+          allergenLabel: item.allergen_label || med,
+          allergenId: item.allergen_id,
+          classLabel: item.allergen_label || med,
+          classId: item.allergen_id,
+        };
+        resolvedByMed[med] = entry;
+        resolvedByMed[med.toLowerCase()] = entry;
+      }
+    } catch {
+      // Offline / RxNorm unavailable → ask about each medication by name.
+    }
+
+    const hits = buildEarlyAllergyChecks(medications, { resolvedByMed });
     if (!hits.length) {
       beginAllergyStep(next, { excludeClassIds: [] });
       return;
     }
     setAllergenMedQueue(hits);
     setAllergenMedIndex(0);
-    setAnsweredAllergyClassIds([]);
     setGatherStep("allergen_med_check");
     setMessages((prev) => [
       ...prev,
       {
         id: `${Date.now()}-allergen-med`,
         role: "system",
-        text: allergenClassPrompt(hits[0]),
+        text: earlyAllergyPrompt(hits[0]),
       },
     ]);
   }
@@ -300,7 +319,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         {
           id: `${Date.now()}-allergen-med`,
           role: "system",
-          text: allergenClassPrompt(allergenMedQueue[nextIndex]),
+          text: earlyAllergyPrompt(allergenMedQueue[nextIndex]),
         },
       ]);
       return;
@@ -312,7 +331,10 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (busy || gatherStep !== "allergen_med_check") return;
     const current = allergenMedQueue[allergenMedIndex];
     if (!current) return;
-    const answeredIds = [...new Set([...answeredAllergyClassIds, current.classId])];
+    const answeredIds = [...new Set([
+      ...answeredAllergyClassIds,
+      current.allergenId || current.classId,
+    ])];
     setAnsweredAllergyClassIds(answeredIds);
     setMessages((prev) => [
       ...prev,
@@ -329,7 +351,8 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
-    const allergies = [...new Set([...(profileDraft.allergies || []), current.classLabel])];
+    const allergyLabel = current.allergenLabel || current.classLabel;
+    const allergies = [...new Set([...(profileDraft.allergies || []), allergyLabel])];
     const nextProfile = {
       ...profileDraft,
       allergies,
@@ -384,9 +407,9 @@ function PatientHome({ onBack, onAnalyzed }) {
         })).filter((panel) => panel.labs.length > 0);
       }
     } catch {
-      // Fall back to local heuristics if the engine is unreachable.
+      // No local med→lab pattern catalog — skip labs when the engine is unreachable.
     }
-    return recommendLabPanels(profile.medications || []);
+    return [];
   }
 
   async function beginLabsStep(profile) {
@@ -1585,11 +1608,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     setProfileDraft(nextProfile);
     if (resumeAfterSectionEdit(nextProfile)) return;
 
-    // If we arrived via an early allergen-med Yes, finish remaining class checks first.
+    // If we arrived via an early allergen-med Yes, finish remaining checks first.
     const answeredIds = [...answeredAllergyClassIds];
     for (const allergy of allergies) {
-      const classId = allergyClassIdFromLabel(allergy);
-      if (classId && !answeredIds.includes(classId)) answeredIds.push(classId);
+      const allergenId = allergenIdFromLabel(allergy);
+      if (allergenId && !answeredIds.includes(allergenId)) answeredIds.push(allergenId);
     }
     setAnsweredAllergyClassIds(answeredIds);
     if (allergenMedQueue.length && allergenMedIndex < allergenMedQueue.length - 1) {

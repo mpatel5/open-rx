@@ -164,6 +164,23 @@ def disambiguate_rxnorm(request: RxNormDisambiguateRequest):
     return disambiguate_medication(request.name, max_candidates=request.max_candidates)
 
 
+class EarlyAllergyLabelsRequest(BaseModel):
+    medications: list[str] = Field(default_factory=list)
+
+
+@app.post("/api/rxnorm/early-allergy-labels")
+def early_allergy_labels(request: EarlyAllergyLabelsRequest):
+    """
+    RxNorm pharmacologic class labels for early allergy intake prompts.
+
+    Not used for clinical allergy findings (those search DailyMed labels).
+    """
+    from backend.services.adaptive.allergy_intake import resolve_early_allergy_labels
+
+    meds = [m.strip() for m in (request.medications or []) if str(m).strip()]
+    return {"items": resolve_early_allergy_labels(meds)}
+
+
 @app.get("/api/medications/autocomplete")
 def medications_autocomplete(q: str = "", limit: int = 600):
     """DailyMed SPL-backed medication typeahead for patient intake."""

@@ -278,18 +278,7 @@ export function buildAskCards(analysis) {
   // Cost comes last among ask-cards (safety before economics).
   if (costQuestion) add(costQuestion);
 
-  const regimenBlob = meds.map((m) => m.name.toLowerCase()).join(" ");
-  const hasDiabetesMed = /\b(metformin|glipizide|glyburide|glimepiride|sitagliptin|empagliflozin|dapagliflozin|canagliflozin|semaglutide|liraglutide|dulaglutide|insulin|pioglitazone|jardiance|farxiga|ozempic)\b/.test(regimenBlob);
-  const hasAnticoagulant = /\b(warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|enoxaparin)\b/.test(regimenBlob);
-  const hasStatin = /\b(atorvastatin|rosuvastatin|simvastatin|pravastatin|lovastatin|pitavastatin|fluvastatin)\b/.test(regimenBlob);
-
-  let filtered = cards.filter((question) => {
-    const q = question.toLowerCase();
-    if (!hasDiabetesMed && /\bdiabetes medicine\b/.test(q)) return false;
-    if (!hasAnticoagulant && /\bblood thinner\b/.test(q)) return false;
-    if (!hasStatin && /\bcholesterol medicines?\b/.test(q)) return false;
-    return true;
-  });
+  let filtered = cards;
 
   // Keep a single cost card at the end if filtering dropped/reordered it.
   if (costQuestion) {

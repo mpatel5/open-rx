@@ -2,9 +2,10 @@
  * Adaptive patient intake helpers.
  *
  * Allergy reaction UX remains client-side. Lab panels and medication follow-ups
- * are preferably driven by the backend adaptive trigger engine
- * (`/api/intake/adaptive`) using DailyMed + patient context. The local lab
- * heuristics below are a fallback when the engine is unavailable.
+ * are driven by the backend adaptive trigger engine (`/api/intake/adaptive`)
+ * using DailyMed label signals — not OpenRx-curated drug-class / med-pattern
+ * tables. Early allergy prompts use RxNorm class names when resolved, else the
+ * entered medication name.
  */
 
 function normalizeMedName(name) {
@@ -15,286 +16,9 @@ function normalizeMedName(name) {
     .trim();
 }
 
-function medMatches(name, patterns) {
-  const n = normalizeMedName(name);
-  return patterns.some((p) => n === p || n.startsWith(`${p} `) || n.includes(` ${p}`) || n.includes(p));
-}
-
-const ALLERGY_CLASS_RULES = [
-  {
-    id: "fluoroquinolones",
-    label: "Fluoroquinolones",
-    patterns: [
-      "ciprofloxacin",
-      "levofloxacin",
-      "moxifloxacin",
-      "ofloxacin",
-      "delafloxacin",
-      "gemifloxacin",
-      "norfloxacin",
-    ],
-  },
-  {
-    id: "salicylates",
-    label: "Salicylates",
-    patterns: [
-      "aspirin",
-      "salicylic acid",
-      "salicylate",
-      "bismuth subsalicylate",
-      "salsalate",
-      "diflunisal",
-      "magnesium salicylate",
-    ],
-  },
-  {
-    id: "penicillins",
-    label: "Penicillins",
-    patterns: [
-      "amoxicillin",
-      "ampicillin",
-      "penicillin",
-      "piperacillin",
-      "oxacillin",
-      "dicloxacillin",
-      "nafcillin",
-      "amoxicillin-clavulanate",
-      "augmentin",
-    ],
-  },
-  {
-    id: "sulfonamides",
-    label: "Sulfonamides",
-    patterns: [
-      "sulfamethoxazole",
-      "trimethoprim",
-      "sulfadiazine",
-      "sulfasalazine",
-      "bactrim",
-      "septra",
-    ],
-  },
-  {
-    id: "cephalosporins",
-    label: "Cephalosporins",
-    patterns: [
-      "cephalexin",
-      "ceftriaxone",
-      "cefuroxime",
-      "cefdinir",
-      "cefepime",
-      "cefazolin",
-      "cefpodoxime",
-    ],
-  },
-  {
-    id: "nsaids",
-    label: "NSAIDs",
-    patterns: [
-      "ibuprofen",
-      "naproxen",
-      "meloxicam",
-      "diclofenac",
-      "ketorolac",
-      "celecoxib",
-      "indomethacin",
-    ],
-  },
-  {
-    id: "statins",
-    label: "Statins",
-    patterns: [
-      "atorvastatin",
-      "rosuvastatin",
-      "simvastatin",
-      "pravastatin",
-      "lovastatin",
-      "pitavastatin",
-      "fluvastatin",
-    ],
-  },
-];
-
-/** Fallback lab heuristics when the adaptive engine is unreachable. */
-const LAB_PANEL_RULES = [
-  {
-    id: "kidney",
-    title: "Kidney Function",
-    labs: [
-      {
-        key: "creatinine",
-        label: "Creatinine",
-        unit: "mg/dL",
-        required: true,
-        why: "Helps determine whether medication doses should be adjusted.",
-      },
-    ],
-    patterns: [
-      "metformin",
-      "lisinopril",
-      "enalapril",
-      "ramipril",
-      "captopril",
-      "losartan",
-      "valsartan",
-      "olmesartan",
-      "spironolactone",
-      "eplerenone",
-      "furosemide",
-      "bumetanide",
-      "hydrochlorothiazide",
-      "chlorthalidone",
-      "apixaban",
-      "rivaroxaban",
-      "gabapentin",
-      "pregabalin",
-      "lithium",
-      "digoxin",
-      "allopurinol",
-      "colchicine",
-      "sulfamethoxazole",
-      "trimethoprim",
-      "methotrexate",
-    ],
-  },
-  {
-    id: "electrolytes",
-    title: "Electrolytes",
-    labs: [{
-      key: "potassium",
-      label: "Potassium",
-      unit: "mEq/L",
-      required: true,
-      why: "Helps check whether electrolytes are in a safe range with these medicines.",
-    }],
-    patterns: [
-      "lisinopril",
-      "enalapril",
-      "ramipril",
-      "losartan",
-      "valsartan",
-      "spironolactone",
-      "eplerenone",
-      "furosemide",
-      "bumetanide",
-      "hydrochlorothiazide",
-      "chlorthalidone",
-      "potassium",
-    ],
-  },
-  {
-    id: "diabetes",
-    title: "Diabetes",
-    labs: [{
-      key: "hba1c",
-      label: "Hemoglobin A1c",
-      unit: "%",
-      required: true,
-      why: "Helps review how well diabetes medicines are working.",
-    }],
-    patterns: [
-      "metformin",
-      "insulin",
-      "glipizide",
-      "glyburide",
-      "sitagliptin",
-      "empagliflozin",
-      "dapagliflozin",
-      "canagliflozin",
-      "semaglutide",
-      "liraglutide",
-      "dulaglutide",
-      "pioglitazone",
-    ],
-  },
-  {
-    id: "liver",
-    title: "Liver Function",
-    labs: [
-      {
-        key: "ast",
-        label: "AST",
-        unit: "U/L",
-        required: true,
-        why: "Helps check whether liver monitoring is needed for these medicines.",
-      },
-      {
-        key: "alt",
-        label: "ALT",
-        unit: "U/L",
-        required: true,
-        why: "Helps check whether liver monitoring is needed for these medicines.",
-      },
-    ],
-    patterns: [
-      "atorvastatin",
-      "rosuvastatin",
-      "simvastatin",
-      "pravastatin",
-      "lovastatin",
-      "pitavastatin",
-      "methotrexate",
-      "amiodarone",
-      "isoniazid",
-      "valproate",
-      "valproic acid",
-    ],
-  },
-  {
-    id: "cholesterol",
-    title: "Cholesterol",
-    labs: [
-      {
-        key: "ldl",
-        label: "LDL",
-        unit: "mg/dL",
-        required: true,
-        why: "Helps review cholesterol treatment goals.",
-      },
-      {
-        key: "hdl",
-        label: "HDL",
-        unit: "mg/dL",
-        required: false,
-        why: "Helps review cholesterol treatment goals.",
-      },
-      {
-        key: "triglycerides",
-        label: "Triglycerides",
-        unit: "mg/dL",
-        required: false,
-        why: "Helps review cholesterol treatment goals.",
-      },
-    ],
-    patterns: [
-      "atorvastatin",
-      "rosuvastatin",
-      "simvastatin",
-      "pravastatin",
-      "lovastatin",
-      "pitavastatin",
-      "ezetimibe",
-      "evolocumab",
-      "alirocumab",
-    ],
-  },
-  {
-    id: "coagulation",
-    title: "Coagulation",
-    labs: [{
-      key: "inr",
-      label: "INR",
-      unit: "",
-      required: true,
-      why: "Helps check whether blood-thinner dosing is in a safe range.",
-    }],
-    patterns: ["warfarin", "coumadin"],
-  },
-];
-
 export const ALLERGY_PROMPT =
-  "Do you have allergies to any of these medications or medication classes?\n\n"
-  + "Select any that apply, or choose No known medication allergies.";
+  "Do you have any medication allergies?\n\n"
+  + "Choose No known medication allergies, or add another allergy.";
 
 export const LAB_PROMPT =
   "Some medications can be reviewed more accurately if recent laboratory results are available.\n\n"
@@ -380,7 +104,11 @@ export const ALLERGY_RECHALLENGE_OPTIONS = [
 export function recommendAllergyReactionOptions(allergies) {
   const labels = (allergies || []).map((item) => String(item).toLowerCase());
   const options = [...CORE_REACTION_OPTIONS];
-  if (labels.some((label) => label.includes("fluoroquinolone") || label.includes("ciprofloxacin") || label.includes("levofloxacin"))) {
+  if (labels.some((label) => (
+    label.includes("fluoroquinolone")
+    || label.includes("ciprofloxacin")
+    || label.includes("levofloxacin")
+  ))) {
     options.push(...FLUOROQUINOLONE_REACTION_OPTIONS);
   }
   options.push("Other");
@@ -422,90 +150,91 @@ export function allergyRechallengePrompt() {
   );
 }
 
+/** Stable id for an allergy label (RxNorm class or medication name). */
+export function allergenIdFromLabel(label) {
+  const normalized = normalizeMedName(label);
+  return normalized || null;
+}
+
 /**
- * Medications on the list that themselves belong to a common allergen class.
- * Used to ask about that class immediately instead of a generic later prompt.
+ * Early allergy checks for entered medications — no OpenRx-curated class catalog.
+ *
+ * Prefer RxNorm pharmacologic class labels from `resolvedByMed` when provided;
+ * otherwise ask about the medication name itself.
  */
-export function detectAllergenClassMedications(medications) {
+export function buildEarlyAllergyChecks(medications, { resolvedByMed = {} } = {}) {
   const meds = medications || [];
-  const seenClasses = new Set();
+  const seen = new Set();
   const hits = [];
   for (const med of meds) {
     const name = String(med || "").trim();
     if (!name) continue;
-    for (const rule of ALLERGY_CLASS_RULES) {
-      if (!medMatches(name, rule.patterns) || seenClasses.has(rule.id)) continue;
-      seenClasses.add(rule.id);
-      hits.push({
-        medication: name,
-        classId: rule.id,
-        classLabel: rule.label,
-      });
-    }
+    const key = normalizeMedName(name);
+    const resolved = resolvedByMed[key] || resolvedByMed[name] || null;
+    const allergenLabel = String(
+      resolved?.allergenLabel || resolved?.classLabel || name
+    ).trim() || name;
+    const allergenId = String(
+      resolved?.allergenId || resolved?.classId || allergenIdFromLabel(allergenLabel) || key
+    );
+    if (seen.has(allergenId)) continue;
+    seen.add(allergenId);
+    hits.push({
+      medication: name,
+      allergenId,
+      allergenLabel,
+      // Aliases for existing intake callers.
+      classId: allergenId,
+      classLabel: allergenLabel,
+    });
   }
   return hits;
 }
 
-export function allergenClassPrompt({ medication, classLabel }) {
+/** @deprecated Use buildEarlyAllergyChecks. */
+export function detectAllergenClassMedications(medications, options) {
+  return buildEarlyAllergyChecks(medications, options);
+}
+
+export function earlyAllergyPrompt({ medication, allergenLabel, classLabel }) {
   const med = String(medication || "this medication").trim();
-  const label = String(classLabel || "this medication class").trim().toLowerCase();
-  return (
-    `You entered ${med}. Before we continue, are you allergic to ${label}?`
-  );
+  const label = String(allergenLabel || classLabel || med).trim() || med;
+  const sameAsMed = normalizeMedName(label) === normalizeMedName(med);
+  const askAbout = sameAsMed ? `${label} (or related medicines)` : label;
+  return `You entered ${med}. Before we continue, are you allergic to ${askAbout}?`;
 }
 
-function allergyClassIdFromLabel(label) {
-  const normalized = String(label || "").toLowerCase();
-  for (const rule of ALLERGY_CLASS_RULES) {
-    if (normalized === rule.label.toLowerCase() || normalized.includes(rule.id)) {
-      return rule.id;
-    }
-  }
-  return null;
+/** @deprecated Use earlyAllergyPrompt. */
+export function allergenClassPrompt(hit) {
+  return earlyAllergyPrompt(hit);
 }
 
-/** Allergy class chips suggested for remaining (not already answered) classes. */
-export function recommendAllergyOptions(medications, { excludeClassIds = [] } = {}) {
-  const meds = medications || [];
-  const excluded = new Set(excludeClassIds || []);
-  const seen = new Set();
-  const options = [];
-  for (const rule of ALLERGY_CLASS_RULES) {
-    if (excluded.has(rule.id)) continue;
-    // Only suggest classes that are NOT already represented by a medication on the list
-    // when those were handled by the early allergen-med prompt. Other class suggestions
-    // from meds still help for cross-sensitivity (e.g. cephalosporins after penicillins).
-    if (meds.some((med) => medMatches(med, rule.patterns)) && !seen.has(rule.id)) {
-      seen.add(rule.id);
-      options.push({ id: rule.id, label: rule.label, kind: "class" });
-    }
-  }
-  options.push({ id: "nkda", label: "No known medication allergies", kind: "nkda" });
-  options.push({ id: "other", label: "Other medication allergy", kind: "other" });
-  return options;
+/** @deprecated Use allergenIdFromLabel. */
+export function allergyClassIdFromLabel(label) {
+  return allergenIdFromLabel(label);
+}
+
+/**
+ * Generic allergy chips — NKDA / Other only.
+ * Do not invent OpenRx-curated allergen classes from medication pattern tables.
+ */
+export function recommendAllergyOptions(_medications, _options = {}) {
+  return [
+    { id: "nkda", label: "No known medication allergies", kind: "nkda" },
+    { id: "other", label: "Other medication allergy", kind: "other" },
+  ];
 }
 
 export function labWhyForKey(key) {
   return LAB_WHY[key] || "Helps review this medication more accurately.";
 }
 
-/** Fallback lab panels when the adaptive engine is unavailable. */
-export function recommendLabPanels(medications) {
-  const meds = medications || [];
-  const panels = [];
-  for (const rule of LAB_PANEL_RULES) {
-    if (meds.some((med) => medMatches(med, rule.patterns))) {
-      panels.push({
-        id: rule.id,
-        title: rule.title,
-        labs: rule.labs.map((lab) => ({
-          ...lab,
-          why: lab.why || labWhyForKey(lab.key),
-        })),
-      });
-    }
-  }
-  return panels;
+/**
+ * Labs come from the DailyMed adaptive engine only.
+ * Kept as an empty stub so callers degrade gracefully when the engine is offline.
+ */
+export function recommendLabPanels(_medications) {
+  return [];
 }
 
 export function flattenLabFields(panels) {
@@ -540,8 +269,6 @@ export function formatAllergyLabelWithSeverity(allergy, allergyDetails) {
   }
   return base;
 }
-
-export { allergyClassIdFromLabel };
 
 /** Build API payload for the adaptive trigger engine. */
 export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {

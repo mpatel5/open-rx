@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   adaptiveIntakePayload,
-  detectAllergenClassMedications,
+  buildEarlyAllergyChecks,
+  earlyAllergyPrompt,
   flattenLabFields,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
@@ -10,18 +11,58 @@ import {
 } from "./adaptiveIntake.js";
 
 describe("adaptiveIntake", () => {
-  it("suggests fluoroquinolone allergy for ciprofloxacin", () => {
-    const options = recommendAllergyOptions(["ciprofloxacin", "salicylic acid"]);
+  it("allergy chips are NKDA/Other only — no curated class suggestions", () => {
+    const options = recommendAllergyOptions(["ciprofloxacin", "salicylic acid", "atorvastatin"]);
     const labels = options.map((o) => o.label);
-    assert.ok(labels.includes("Fluoroquinolones"));
-    assert.ok(labels.includes("Salicylates"));
-    assert.ok(labels.includes("No known medication allergies"));
-    assert.ok(labels.includes("Other medication allergy"));
+    assert.deepEqual(labels, [
+      "No known medication allergies",
+      "Other medication allergy",
+    ]);
+    assert.ok(!labels.includes("Fluoroquinolones"));
+    assert.ok(!labels.includes("Statins"));
+    assert.ok(!labels.includes("Salicylates"));
   });
 
-  it("detects allergen-class medications for early prompting", () => {
-    const hits = detectAllergenClassMedications(["Penicillin G Potassium"]);
-    assert.equal(hits[0].classId, "penicillins");
+  it("builds early allergy checks from entered meds without curated classes", () => {
+    const hits = buildEarlyAllergyChecks(["Penicillin G Potassium", "metformin"]);
+    assert.equal(hits.length, 2);
+    assert.equal(hits[0].medication, "Penicillin G Potassium");
+    assert.equal(hits[0].allergenLabel, "Penicillin G Potassium");
+    assert.match(
+      earlyAllergyPrompt(hits[0]),
+      /You entered Penicillin G Potassium\. Before we continue, are you allergic to Penicillin G Potassium \(or related medicines\)\?/
+    );
+  });
+
+  it("prefers RxNorm class labels when provided for early prompts", () => {
+    const hits = buildEarlyAllergyChecks(["Penicillin G Potassium"], {
+      resolvedByMed: {
+        "penicillin g potassium": {
+          allergenLabel: "Penicillins",
+          allergenId: "penicillins",
+        },
+      },
+    });
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].allergenLabel, "Penicillins");
+    assert.match(
+      earlyAllergyPrompt(hits[0]),
+      /You entered Penicillin G Potassium\. Before we continue, are you allergic to Penicillins\?/
+    );
+  });
+
+  it("dedupes early checks by resolved allergen id", () => {
+    const hits = buildEarlyAllergyChecks(
+      ["Penicillin G Potassium", "Amoxicillin"],
+      {
+        resolvedByMed: {
+          "penicillin g potassium": { allergenLabel: "Penicillins", allergenId: "penicillins" },
+          amoxicillin: { allergenLabel: "Penicillins", allergenId: "penicillins" },
+        },
+      }
+    );
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].medication, "Penicillin G Potassium");
   });
 
   it("adds tendon reaction for fluoroquinolone allergies", () => {
@@ -31,27 +72,9 @@ describe("adaptiveIntake", () => {
     assert.ok(reactions.includes("Other"));
   });
 
-  it("recommends kidney and electrolyte labs for metformin + lisinopril + spironolactone", () => {
-    const panels = recommendLabPanels(["metformin", "lisinopril", "spironolactone"]);
-    const ids = panels.map((p) => p.id);
-    assert.ok(ids.includes("kidney"));
-    assert.ok(ids.includes("electrolytes"));
-    assert.ok(ids.includes("diabetes"));
-    assert.ok(!ids.includes("cholesterol"));
-    assert.ok(!ids.includes("liver"));
-    const creatinine = flattenLabFields(panels).find((f) => f.key === "creatinine");
-    assert.match(creatinine.why, /doses should be adjusted/i);
-  });
-
-  it("recommends liver and cholesterol labs for statins", () => {
-    const panels = recommendLabPanels(["atorvastatin", "rosuvastatin"]);
-    const ids = panels.map((p) => p.id);
-    assert.ok(ids.includes("liver"));
-    assert.ok(ids.includes("cholesterol"));
-    assert.ok(!ids.includes("diabetes"));
-    const fields = flattenLabFields(panels).map((f) => f.key);
-    assert.ok(fields.includes("ast"));
-    assert.ok(fields.includes("ldl"));
+  it("does not invent local med→lab panels (DailyMed engine only)", () => {
+    assert.deepEqual(recommendLabPanels(["metformin", "lisinopril", "atorvastatin"]), []);
+    assert.deepEqual(flattenLabFields([]), []);
   });
 
   it("builds adaptive intake payload from profile", () => {

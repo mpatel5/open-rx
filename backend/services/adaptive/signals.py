@@ -145,8 +145,9 @@ def extract_label_signals(
     extra_text: str | None = None,
     curated_triggers: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Return structured signals inferred from labeling + curated trigger hits."""
+    """Return structured signals inferred from DailyMed labeling text."""
     text = _blob(sections, extra_text)
+    # curated_triggers retained for call-site compat; always empty in production.
     curated = curated_triggers or set()
 
     boxed = bool((sections or {}).get("boxed_warning"))

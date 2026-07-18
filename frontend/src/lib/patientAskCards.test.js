@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  allergenClassPrompt,
-  detectAllergenClassMedications,
+  buildEarlyAllergyChecks,
+  earlyAllergyPrompt,
   formatAllergyLabelWithSeverity,
   labWhyForKey,
   recommendAllergyOptions,
@@ -23,38 +23,39 @@ import {
 } from "./patientReviewPresentation.js";
 
 describe("early allergen-med prompt", () => {
-  it("detects penicillin-class medications on the list", () => {
-    const hits = detectAllergenClassMedications([
+  it("asks about entered medications without curated class detection", () => {
+    const hits = buildEarlyAllergyChecks([
       "Penicillin G Potassium",
       "metformin",
     ]);
-    assert.equal(hits.length, 1);
-    assert.equal(hits[0].classId, "penicillins");
-    assert.equal(hits[0].classLabel, "Penicillins");
+    assert.equal(hits.length, 2);
+    assert.equal(hits[0].allergenLabel, "Penicillin G Potassium");
     assert.match(hits[0].medication, /Penicillin G Potassium/i);
     assert.match(
-      allergenClassPrompt(hits[0]),
-      /You entered Penicillin G Potassium\. Before we continue, are you allergic to penicillins\?/i
+      earlyAllergyPrompt(hits[0]),
+      /You entered Penicillin G Potassium\. Before we continue, are you allergic to Penicillin G Potassium \(or related medicines\)\?/i
     );
   });
 
-  it("excludes already-answered allergen classes from later chips", () => {
+  it("allergy chips stay NKDA/Other even after early med checks", () => {
     const options = recommendAllergyOptions(["Penicillin G Potassium", "ciprofloxacin"], {
-      excludeClassIds: ["penicillins"],
+      excludeClassIds: ["penicillin g potassium"],
     });
     const labels = options.map((o) => o.label);
+    assert.deepEqual(labels, [
+      "No known medication allergies",
+      "Other medication allergy",
+    ]);
     assert.ok(!labels.includes("Penicillins"));
-    assert.ok(labels.includes("Fluoroquinolones"));
+    assert.ok(!labels.includes("Fluoroquinolones"));
+    assert.ok(!labels.includes("Statins"));
   });
 });
 
 describe("lab prompt why copy", () => {
-  it("attaches trust-building why text to creatinine", () => {
-    const panels = recommendLabPanels(["lisinopril"]);
-    const kidney = panels.find((p) => p.id === "kidney");
-    assert.ok(kidney);
-    assert.match(kidney.labs[0].why, /doses should be adjusted/i);
+  it("exposes trust-building why text for engine-requested labs", () => {
     assert.match(labWhyForKey("creatinine"), /doses should be adjusted/i);
+    assert.deepEqual(recommendLabPanels(["lisinopril"]), []);
   });
 });
 
