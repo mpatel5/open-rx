@@ -931,6 +931,11 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
                 or ((entry.get("evidence_sources") or [None])[0])
                 or "Source"
             ),
+            "evidence_domain": entry.get("evidence_domain"),
+            "evidence_source": entry.get("evidence_source"),
+            "evidence_document": entry.get("evidence_document"),
+            "evidence_version": entry.get("evidence_version"),
+            "evidence_url": entry.get("evidence_url") or meta_url,
             "confidence": None,
             "confidence_label": None,
             "status": "open",

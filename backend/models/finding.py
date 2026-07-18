@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from backend.models.evidence_domains import resolve_evidence_provenance
 from backend.services.reports.evidence_metadata import enrich_catalog_entry
 
 SEVERITY_RANK = {"none": 0, "low": 1, "moderate": 2, "high": 3, "major": 3, "critical": 4}
@@ -127,9 +128,45 @@ class Finding:
     legacy_finding_type: str | None = None
     match_type: str | None = None
     reference_url: str | None = None
+    # Authoritative evidence provenance (domain + source). Optional; inferred when missing.
+    evidence_domain: str | None = None
+    evidence_source: str | None = None
+    evidence_document: str | None = None
+    evidence_version: str | None = None
+    evidence_url: str | None = None
     therapeutic_alternatives: list[dict] = field(default_factory=list)
     audit: dict[str, Any] | None = None
     extra: dict[str, Any] = field(default_factory=dict)
+
+    def resolved_provenance(self) -> dict[str, str | None]:
+        return resolve_evidence_provenance(
+            category=self.category,
+            engine=self.engine,
+            match_type=self.match_type,
+            legacy_finding_type=self.legacy_finding_type,
+            evidence_items=self.evidence,
+            reference_url=self.reference_url,
+            evidence_domain=self.evidence_domain,
+            evidence_source=self.evidence_source,
+            evidence_document=self.evidence_document,
+            evidence_version=self.evidence_version,
+            evidence_url=self.evidence_url,
+        )
+
+    def apply_provenance_defaults(self) -> Finding:
+        """Fill empty provenance fields from category/evidence (mutates self)."""
+        resolved = self.resolved_provenance()
+        if not self.evidence_domain:
+            self.evidence_domain = resolved.get("evidence_domain")
+        if not self.evidence_source:
+            self.evidence_source = resolved.get("evidence_source")
+        if not self.evidence_document:
+            self.evidence_document = resolved.get("evidence_document")
+        if not self.evidence_version:
+            self.evidence_version = resolved.get("evidence_version")
+        if not self.evidence_url:
+            self.evidence_url = resolved.get("evidence_url")
+        return self
 
     def resolved_finding_id(self) -> str:
         if self.finding_id:
@@ -183,7 +220,8 @@ class Finding:
 
     def to_catalog_entry(self) -> dict[str, Any]:
         finding_id = self.resolved_finding_id()
-        reference_url = self.reference_url
+        provenance = self.resolved_provenance()
+        reference_url = self.reference_url or provenance.get("evidence_url")
         if not reference_url:
             for item in self.evidence:
                 if item.reference_url:
@@ -209,6 +247,11 @@ class Finding:
             "rule_id": self.rule_id,
             "match_type": self.match_type,
             "reference_url": reference_url,
+            "evidence_domain": provenance.get("evidence_domain"),
+            "evidence_source": provenance.get("evidence_source"),
+            "evidence_document": provenance.get("evidence_document"),
+            "evidence_version": provenance.get("evidence_version"),
+            "evidence_url": provenance.get("evidence_url") or reference_url,
             "rationale": self.rationale,
             "potential_consequence": self.potential_consequence,
             "monitoring": self.monitoring,
@@ -275,7 +318,7 @@ class Finding:
             )
             for item in (finding.get("evidence") or [{}])
         ]
-        return cls(
+        finding_obj = cls(
             category=category,
             severity=finding.get("severity") or "moderate",
             recommendation=finding.get("recommendation") or "",
@@ -288,6 +331,11 @@ class Finding:
             headline=finding.get("headline"),
             legacy_finding_type=finding_type,
             reference_url=finding.get("reference_url"),
+            evidence_domain=finding.get("evidence_domain"),
+            evidence_source=finding.get("evidence_source"),
+            evidence_document=finding.get("evidence_document"),
+            evidence_version=finding.get("evidence_version"),
+            evidence_url=finding.get("evidence_url"),
             therapeutic_alternatives=finding.get("therapeutic_alternatives") or finding.get("alternatives") or [],
             potential_consequence=finding.get("potential_consequence"),
             monitoring=finding.get("monitoring"),
@@ -300,3 +348,4 @@ class Finding:
                 "allergy_caution": finding_type == "allergy_caution",
             },
         )
+        return finding_obj.apply_provenance_defaults()

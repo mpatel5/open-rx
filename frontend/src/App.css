@@ -1708,6 +1708,14 @@ pre {
   font-style: italic;
 }
 
+.finding-provenance {
+  margin: 0.35rem 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+
 .finding-evidence {
   display: flex;
   flex-wrap: wrap;

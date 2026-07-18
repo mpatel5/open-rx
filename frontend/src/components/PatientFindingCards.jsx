@@ -1,4 +1,4 @@
-import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import {
   buildAskCards,
   COST_PLUS_DRUGS_URL,
@@ -124,6 +124,7 @@ function MedicationCostSection({ analysis }) {
 
 function FindingArticle({ action }) {
   const evidenceLinks = evidenceLinksForAction(action);
+  const provenance = evidenceProvenanceLabel(action);
   const isImmediate = String(action.urgency || "").toLowerCase() === "immediate"
     || String(action.priority || "").toLowerCase() === "critical";
   return (
@@ -142,6 +143,11 @@ function FindingArticle({ action }) {
         {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
       </p>
       <p className="inline-finding-plain">{patientLine(action)}</p>
+      {provenance && (
+        <p className="finding-provenance" aria-label="Evidence domain">
+          {provenance}
+        </p>
+      )}
       <EvidenceLinks links={evidenceLinks} />
     </article>
   );

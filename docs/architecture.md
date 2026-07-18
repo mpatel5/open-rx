@@ -2,9 +2,60 @@
 
 This document describes how OpenRx turns a patient medication list into ranked, auditable clinical findings and reports.
 
-## Clinical pipeline (canonical path)
+## Agreed principles
 
-Every safety and optimization engine converges on one presentation spine:
+1. **Authoritative evidence sources are plural, per domain** — not a single “source of truth.” Each clinical domain declares which external sources may ground findings.
+2. **JSON may trigger, route, normalize, score, and test** — curated catalogs are control-plane data. They must **not** be treated as authoritative clinical evidence. Authoritative text comes from labeled sources (DailyMed, MotherToBaby, LactMed, society guidelines, CPIC, etc.).
+3. **Every finding declares domain + provenance** — `evidence_domain`, `evidence_source`, and optional document/version/URL on the canonical `Finding` envelope (`backend/models/finding.py`, `backend/models/evidence_domains.py`).
+4. **Calculation Engine is foundational** — dosing calculators, scores, and lab-derived metrics are a shared service layer, not a clinical evidence domain.
+5. **Migrate in phases** — see [Migration phases](#migration-phases) below. Phase 0/2 plumbing (this document + finding provenance) lands first; catalog removal is later.
+
+## Target clinical architecture
+
+```
+Patient
+   │
+   ▼
+Clinical Orchestrator
+   │
+   ├── Calculation Engine          (foundational: eGFR, Child-Pugh, mg/kg, scores)
+   ├── Interview Engine            (foundational: intake / clarification)
+   └── Evidence Retrieval          (foundational: DailyMed, LactMed, RAG, …)
+          │
+          ▼
+   Domain Engines
+    ├─ Medication Safety
+    ├─ Reproductive Safety
+    ├─ Guideline Optimization
+    ├─ Pharmacogenomics
+    ├─ Cost
+    └─ Patient Education
+          │
+          ▼
+   Recommendation Orchestrator
+          │
+          ▼
+   LLM Communication               (explains engine findings; does not invent evidence)
+```
+
+### Domain → authoritative evidence sources
+
+| Domain | Authoritative sources |
+|--------|------------------------|
+| Medication Safety | DailyMed (initially) |
+| Reproductive Safety | DailyMed, MotherToBaby, LactMed, TERIS |
+| Guideline Optimization | Society guidelines via RAG |
+| Pharmacogenomics | CPIC |
+| Cost | Cost Plus, CMS, formularies |
+| Patient Education | MedlinePlus |
+
+Curated JSON (Beers, STOPP-inspired rules, DDI catalogs, contraindication catalogs, guideline optimizer rules) remains useful for **routing and scoring** until Phase 1+ migration replaces those triggers with retrieval against the sources above.
+
+---
+
+## Clinical pipeline today (canonical path)
+
+The live report path still converges engines onto one presentation spine. Engines below mix **label/retrieved evidence** with **curated JSON triggers** — that mix is intentional during migration, not the end state.
 
 ```
 Patient + medication list
@@ -13,20 +64,23 @@ Patient + medication list
 Normalization (RxNorm)
         │
         ▼
-Clinical Engines
- ├─ Interactions          (openFDA / DailyMed labels)
- ├─ Contraindications     (curated rules + label scan)
- ├─ Allergies             (RxNorm normalize → DailyMed label scan)
- ├─ Renal dose            (FDA label bands + curated overrides)
- ├─ Hepatic dose          (Child-Pugh + label/consensus)
- ├─ Pregnancy             (curated rules + MotherToBaby)
- ├─ Lactation             (curated rules + LactMed + labels)
- ├─ Pediatric dose        (label mg/kg rules; dose report path)
- ├─ Deprescribing         (Beers / STOPP-inspired catalog)
- └─ Guideline RAG          (condition routing → retrieval → topics → optimizer)
+Foundational services (partial today)
+ ├─ Calculation / labs     dosing calculators, eGFR, Child-Pugh components
+ └─ Evidence retrieval     DailyMed / openFDA caches, LactMed, MotherToBaby, guideline RAG index
+        │
+        ▼
+Domain-oriented engines (today’s modules)
+ ├─ Medication Safety      interactions, allergies, contraindications, renal/hepatic/geriatric,
+ │                         deprescribing (still largely catalog-triggered + DailyMed labels)
+ ├─ Reproductive Safety    pregnancy / lactation (curated rules + MotherToBaby / LactMed / labels)
+ ├─ Guideline Optimization condition router → RAG retriever → topics → optimizer (partial)
+ ├─ Cost                   Cost Plus loader + formulary helpers
+ ├─ Pharmacogenomics       not yet a first-class domain engine
+ └─ Patient Education      MedlinePlus links in conversational UI (not a full domain engine)
         │
         ▼
 emit_finding()             backend/services/findings/emitter.py
+  (+ evidence_domain / evidence_source provenance defaults)
         │
         ▼
 Canonical Finding          backend/models/finding.py
@@ -53,17 +107,27 @@ Reports / API              backend/services/reports/
 
 ### Design rules
 
-1. **Evidence at emit time** — Every `Finding` must carry traceable `Evidence` (source, URL, citation or excerpt) when created. Engines do not invent clinical text in Python; they copy from curated JSON, DailyMed/openFDA labels, or retrieved guideline chunks.
+1. **Evidence at emit time** — Every `Finding` must carry traceable `Evidence` (source, URL, citation or excerpt) when created. Engines copy clinical text from DailyMed/openFDA labels, retrieved guideline chunks, or (during migration) curated rule payloads that themselves cite an authoritative URL.
+2. **Domain + provenance on every finding** — Prefer explicit `evidence_domain` / `evidence_source`; otherwise infer from category, match type, evidence source text, and URL (e.g. DailyMed allergy/label → `Medication Safety · DailyMed`).
+3. **JSON is not clinical authority** — Catalogs may decide *whether* to fire and *how* to prioritize; the finding’s clinical claim should still point at an authoritative source URL whenever one exists.
+4. **One priority order** — `rank_findings()` runs once in the report generator. Executive summary, immediate actions, and detailed sections all slice the same ranked list (`backend/services/findings/presentation.py`).
+5. **Explainability from sources** — Optional fields (`monitoring`, `alternatives`, `potential_consequence`, `follow_up`) are extracted from rule payloads and attached catalogs, not generated ad hoc.
+6. **Audit at emit time** — Each finding records which rule/engine fired, which patient facts triggered it, a frozen evidence snapshot, and (for guideline RAG) retrieval metrics (`route`, `chunks_retrieved`, `chunks_used`, `similarity_scores`, `retriever`, `index_version`).
 
-2. **One priority order** — `rank_findings()` runs once in the report generator. Executive summary, immediate actions, and detailed sections all slice the same ranked list (`backend/services/findings/presentation.py`).
+### Migration phases
 
-3. **Explainability from sources** — Optional fields (`monitoring`, `alternatives`, `potential_consequence`, `follow_up`) are extracted from rule payloads and attached catalogs, not generated ad hoc.
+| Phase | Intent | Status |
+|-------|--------|--------|
+| **0 / 2** | Architecture contract + finding provenance fields + calm UI surfacing of domain · source | **In progress** (this plumbing) |
+| **1** | Stop treating curated DDI / Beers / similar catalogs as clinical evidence; keep them as triggers/tests only, or remove once DailyMed (and peers) cover the path | **Not executed** — catalogs still emit and display |
+| **3** | Expand domain engines onto their full source sets (Reproductive multi-source, Guideline RAG completeness, CPIC, Cost, MedlinePlus education) | Target |
+| **4** | Recommendation Orchestrator + LLM Communication fully separated from evidence retrieval; Calculation / Interview / Evidence Retrieval as explicit foundational services | Target |
 
-4. **Audit at emit time** — Each finding records which rule/engine fired, which patient facts triggered it, a frozen evidence snapshot, and (for guideline RAG) retrieval metrics (`route`, `chunks_retrieved`, `chunks_used`, `similarity_scores`, `retriever`, `index_version`).
+Do **not** strip curated DDI/Beers catalogs in Phase 0/2.
 
 ### Guideline RAG sub-pipeline
 
-Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack:
+Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack. **Partial today:** optimizer rules still drive many gaps; RAG enriches with retrieved chunks when the index and route match.
 
 ```
 Patient conditions + labs
@@ -93,6 +157,7 @@ Index build (offline): `scripts/build_guideline_index.py` → crawler → chunke
 | Orchestration | `backend/pipeline/orchestrator.py` |
 | Report assembly | `backend/services/reports/generator.py` |
 | Finding model | `backend/models/finding.py` |
+| Evidence domains | `backend/models/evidence_domains.py` |
 | Emit + adapters | `backend/services/findings/emitter.py`, `adapters.py` |
 | Catalog merge | `backend/services/reports/finding_catalog.py` |
 | Public API shape | `backend/services/reports/public_view.py` |
@@ -153,7 +218,8 @@ open-rx/
 │   ├── reference/                  # Curated JSON catalogs (contraindications, routes, …)
 │   └── generated/
 ├── backend/
-│   ├── models/finding.py           # Canonical Finding + Evidence
+│   ├── models/finding.py           # Canonical Finding + Evidence + provenance
+│   ├── models/evidence_domains.py  # Domain/source constants + inference
 │   ├── services/
 │   │   ├── normalization/          # RxNorm, matcher, sig_parser
 │   │   ├── evidence/               # DailyMed, openFDA, guideline RAG stack

@@ -12,6 +12,25 @@ from backend.services.reports.hepatic_dosing import _hepatic_adjustments
 DEFAULT_REFERENCE_URL = "https://dailymed.nlm.nih.gov/"
 
 
+def _provenance_from_entry(entry: dict) -> dict[str, Any]:
+    return {
+        "evidence_domain": entry.get("evidence_domain"),
+        "evidence_source": entry.get("evidence_source"),
+        "evidence_document": entry.get("evidence_document"),
+        "evidence_version": entry.get("evidence_version"),
+        "evidence_url": entry.get("evidence_url"),
+    }
+
+
+def _finalize_finding(finding: Finding, entry: dict | None = None) -> Finding:
+    """Attach explicit provenance from a legacy entry, then fill defaults."""
+    if entry:
+        for key, value in _provenance_from_entry(entry).items():
+            if value and not getattr(finding, key, None):
+                setattr(finding, key, value)
+    return finding.apply_provenance_defaults()
+
+
 def _source_type_from_match(match_type: str | None, fallback: str = "label") -> str:
     match = (match_type or "").lower()
     if match in {"lactmed_record", "mothertobaby_record", "guideline_rag"}:
@@ -104,7 +123,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
         ]
         matched = entry.get("matched_condition") or "contraindication"
         category = "pregnancy" if matched.startswith("pregnancy") or matched == "pregnancy" else "contraindication"
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category=category,
             severity=entry.get("severity") or "high",
             recommendation=entry.get("recommendation") or "",
@@ -122,7 +141,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
             extra={"evidence_metadata": entry.get("evidence_metadata")},
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="contraindications", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -141,7 +160,7 @@ def adapt_renal_dose_report(dose_adjustment_report: dict | None) -> list[Finding
             )
         ]
         rationale = f"eGFR {egfr:g}" if egfr is not None else "Renal impairment"
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="renal_dose",
             severity=adjustment.get("severity") or "moderate",
             recommendation=adjustment.get("how_to_adjust") or adjustment.get("recommendation") or adjustment.get("action") or "",
@@ -160,7 +179,7 @@ def adapt_renal_dose_report(dose_adjustment_report: dict | None) -> list[Finding
             else "renal_dose_adjustment",
             **explainability_kwargs(adjustment),
             audit=audit_from_legacy(adjustment, engine="renal_dosing", evidence=evidence_items),
-        ))
+        ), adjustment))
     return findings
 
 
@@ -176,7 +195,7 @@ def adapt_hepatic_dose_report(dose_adjustment_report: dict | None) -> list[Findi
             )
         ]
         rule_id = item.get("rule_id") or f"hepatic_{item.get('medication') or 'medication'}"
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="hepatic_dose",
             severity=item.get("severity") or "moderate",
             recommendation=item.get("how_to_adjust") or item.get("recommendation") or item.get("action") or "",
@@ -193,7 +212,7 @@ def adapt_hepatic_dose_report(dose_adjustment_report: dict | None) -> list[Findi
             extra={"child_pugh_class": item.get("child_pugh_class")},
             **explainability_kwargs(item),
             audit=audit_from_legacy(item, engine="hepatic_dosing", evidence=evidence_items),
-        ))
+        ), item))
     return findings
 
 
@@ -226,7 +245,7 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
             extra["dailymed"] = entry["dailymed"]
         if entry.get("mothertobaby"):
             extra["mothertobaby"] = entry["mothertobaby"]
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="pregnancy",
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or "",
@@ -244,7 +263,7 @@ def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
             extra=extra,
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="pregnancy_dosing", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -276,7 +295,7 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             extra["lactmed"] = entry["lactmed"]
         if entry.get("mothertobaby"):
             extra["mothertobaby"] = entry["mothertobaby"]
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="lactation",
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or "",
@@ -294,7 +313,7 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             extra=extra,
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="lactation", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -312,7 +331,7 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
         ]
         rule_id = entry.get("rule_id") or "deprescribing"
         meds = entry.get("matched_medications") or []
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="deprescribing",
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or "",
@@ -333,7 +352,7 @@ def adapt_deprescribing_report(report: dict | None) -> list[Finding]:
             },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="deprescribing", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -351,7 +370,7 @@ def adapt_geriatric_safety_report(report: dict | None) -> list[Finding]:
         ]
         rule_id = entry.get("rule_id") or "geriatric_safety"
         meds = entry.get("matched_medications") or []
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="geriatric_safety",
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or entry.get("how_to_adjust") or "",
@@ -373,7 +392,7 @@ def adapt_geriatric_safety_report(report: dict | None) -> list[Finding]:
             },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="geriatric_safety", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -395,7 +414,7 @@ def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
         ]
         rule_id = entry.get("rule_id") or "guideline"
         meds = entry.get("matched_medications") or []
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category=category,
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or "",
@@ -420,7 +439,7 @@ def adapt_guideline_gap_report(report: dict | None) -> list[Finding]:
             },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="guidelines", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -442,7 +461,7 @@ def adapt_interaction_report(report: dict | None) -> list[Finding]:
                 fallback_url=entry.get("reference_url"),
             )
         ]
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="interaction",
             severity=entry.get("severity") or "moderate",
             recommendation=entry.get("recommendation") or entry.get("summary") or "Review the interaction.",
@@ -463,7 +482,7 @@ def adapt_interaction_report(report: dict | None) -> list[Finding]:
             },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="interactions", evidence=evidence_items),
-        ))
+        ), entry))
     return findings
 
 
@@ -479,7 +498,7 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
                 fallback_url=entry.get("reference_url"),
             )
         ]
-        findings.append(Finding(
+        findings.append(_finalize_finding(Finding(
             category="allergy",
             severity=entry.get("severity") or ("moderate" if caution else "high"),
             recommendation=entry.get("recommendation") or ("Use with caution." if caution else "Review allergy cross-reactivity."),
@@ -496,7 +515,7 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
             extra={"allergy_caution": caution},
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="allergies", evidence=evidence_items),
-        ))
+        ), entry))
 
     for entry in (report or {}).get("conflicts") or []:
         _append(entry, caution=False)

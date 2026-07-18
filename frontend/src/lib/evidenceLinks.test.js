@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evidenceLinksForAction } from "./evidenceLinks.js";
+import { evidenceLinksForAction, evidenceProvenanceLabel } from "./evidenceLinks.js";
 
 describe("evidenceLinksForAction", () => {
   it("prefers DailyMed drugInfo links", () => {
@@ -56,5 +56,21 @@ describe("evidenceLinksForAction", () => {
     assert.equal(links.length, 1);
     assert.equal(links[0].label, "MedlinePlus · Ibuprofen · Patient drug information");
     assert.match(links[0].url, /medlineplus\.gov\/druginfo\/meds\//);
+  });
+});
+
+describe("evidenceProvenanceLabel", () => {
+  it("formats domain and source", () => {
+    assert.equal(
+      evidenceProvenanceLabel({
+        evidence_domain: "Medication Safety",
+        evidence_source: "DailyMed",
+      }),
+      "Medication Safety · DailyMed"
+    );
+  });
+
+  it("returns null when provenance is absent", () => {
+    assert.equal(evidenceProvenanceLabel({}), null);
   });
 });

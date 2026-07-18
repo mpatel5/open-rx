@@ -41,6 +41,20 @@ function shortDocumentTitle(title) {
 }
 
 /**
+ * Calm domain · source line for finding cards when provenance is present.
+ * @param {object} action
+ * @returns {string|null}
+ */
+export function evidenceProvenanceLabel(action) {
+  const domain = String(action?.evidence_domain || "").trim();
+  const source = String(action?.evidence_source || "").trim();
+  if (domain && source) return `${domain} · ${source}`;
+  if (domain) return domain;
+  if (source) return source;
+  return null;
+}
+
+/**
  * Build a patient-facing label that names the source and, for DailyMed,
  * the specific section (and label title when available).
  */
@@ -98,12 +112,12 @@ export function evidenceLinksForAction(action) {
     add(meta);
   }
 
-  if (action?.reference_url) {
+  if (action?.reference_url || action?.evidence_url) {
     add({
-      source: action.source_label || action.source || "View source",
+      source: action.source_label || action.evidence_source || action.source || "View source",
       section: action.section,
-      document_title: action.document_title || action.label_title,
-      reference_url: action.reference_url,
+      document_title: action.document_title || action.label_title || action.evidence_document,
+      reference_url: action.reference_url || action.evidence_url,
     });
   }
 

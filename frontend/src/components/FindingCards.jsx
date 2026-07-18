@@ -1,4 +1,4 @@
-import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import {
   COST_PLUS_DRUGS_URL,
   costPriceSource,
@@ -57,6 +57,7 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
         <div className="inline-finding-list">
           {actions.map((action) => {
             const evidenceLinks = evidenceLinksForAction(action);
+            const provenance = evidenceProvenanceLabel(action);
             return (
               <article
                 key={action.id}
@@ -72,6 +73,11 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
                 <p className="inline-finding-reason">{action.reason}</p>
                 {action.plain_language && (
                   <p className="inline-finding-plain">{action.plain_language}</p>
+                )}
+                {provenance && (
+                  <p className="finding-provenance" aria-label="Evidence domain">
+                    {provenance}
+                  </p>
                 )}
                 {evidenceLinks.length > 0 && (
                   <div className="finding-evidence" aria-label="Evidence sources">

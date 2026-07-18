@@ -55,7 +55,60 @@ def test_valid_finding_emits():
         match_type="deprescribing_rule",
     )
     assert finding.category == "deprescribing"
+    assert finding.evidence_domain == "Medication Safety"
+    assert finding.evidence_source == "AGS Beers Criteria"
     assert not validate_finding(finding)
+
+
+def test_emit_finding_accepts_explicit_provenance():
+    finding = emit_finding(
+        category="guideline_gap",
+        severity="moderate",
+        recommendation="Add ACE inhibitor for HFrEF.",
+        rationale="Guideline-directed therapy gap.",
+        evidence=[_valid_evidence(source="ACC/AHA HF guideline")],
+        confidence="moderate",
+        medications=["carvedilol"],
+        rule_id="hf_ace_inhibitor_gap",
+        engine="guidelines",
+        match_type="guideline_optimizer_rule",
+        evidence_domain="Guideline Optimization",
+        evidence_source="ACC/AHA",
+        evidence_document="2022 AHA/ACC/HFSA Heart Failure Guideline",
+        evidence_version="2022",
+        evidence_url="https://example.com/hf-guideline",
+    )
+    assert finding.evidence_domain == "Guideline Optimization"
+    assert finding.evidence_source == "ACC/AHA"
+    assert finding.evidence_document == "2022 AHA/ACC/HFSA Heart Failure Guideline"
+    assert finding.evidence_version == "2022"
+    assert finding.evidence_url == "https://example.com/hf-guideline"
+    entry = finding.to_catalog_entry()
+    assert entry["evidence_domain"] == "Guideline Optimization"
+    assert entry["evidence_source"] == "ACC/AHA"
+
+
+def test_allergy_emit_infers_dailymed_provenance():
+    legacy = emit_allergy_finding({
+        "allergy": "penicillin",
+        "medication": "amoxicillin",
+        "match_type": "ingredient",
+        "matched_value": "amoxicillin",
+        "severity": "high",
+        "confidence": "high",
+        "source": "RxNorm + FDA label",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-amox",
+        "recommendation": "Patient reports 'penicillin'. RxNorm ingredient match on 'amoxicillin'.",
+        "label_excerpt": "Contraindicated in patients with a history of hypersensitivity to penicillins.",
+    })
+    assert legacy["evidence_domain"] == "Medication Safety"
+    assert legacy["evidence_source"] == "DailyMed"
+    assert legacy["evidence_url"].startswith("https://dailymed")
+    findings = adapt_allergy_report({"conflicts": [legacy], "cautions": []})
+    assert findings[0].evidence_domain == "Medication Safety"
+    assert findings[0].evidence_source == "DailyMed"
+    assert not validate_finding(findings[0])
+
 
 
 def test_missing_evidence_fails():
@@ -222,6 +275,8 @@ def test_allergy_conflict_emits():
     })
     findings = adapt_allergy_report({"conflicts": [legacy], "cautions": []})
     assert findings[0].category == "allergy"
+    assert findings[0].evidence_domain == "Medication Safety"
+    assert findings[0].evidence_source == "DailyMed"
     assert not validate_finding(findings[0])
 
 
@@ -243,6 +298,8 @@ def test_interaction_pair_emits():
     }])
     findings = adapt_interaction_report({"interactions": [legacy]})
     assert findings[0].category == "interaction"
+    assert findings[0].evidence_domain == "Medication Safety"
+    assert findings[0].evidence_source == "DailyMed"
     assert not validate_finding(findings[0])
 
 

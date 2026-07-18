@@ -1,5 +1,6 @@
 """Tests for canonical Finding model, adapters, ranking, and catalog merge."""
 
+from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
 from backend.models.finding import Evidence, Finding, normalize_confidence
 from backend.services.findings.adapters import (
     adapt_allergy_report,
@@ -52,8 +53,36 @@ def test_finding_to_catalog_entry_preserves_legacy_fields():
     assert entry["finding_type"] == "contraindication"
     assert entry["clinical_reason"] == "eGFR 28"
     assert entry["evidence_metadata"]["reference_url"].startswith("http")
+    assert entry["evidence_domain"] == EvidenceDomain.MEDICATION_SAFETY
+    assert entry["evidence_source"] == EvidenceSource.DAILYMED
+    assert entry["evidence_url"].startswith("https://dailymed")
     errors = validate_finding(finding)
     assert not errors, errors
+
+
+def test_finding_provenance_explicit_overrides_inference():
+    finding = Finding(
+        category="pregnancy",
+        severity="high",
+        recommendation="Avoid ACE inhibitors in pregnancy.",
+        rationale="Pregnancy",
+        evidence=[_sample_evidence(source="MotherToBaby")],
+        confidence="high",
+        medication="lisinopril",
+        engine="pregnancy_dosing",
+        match_type="mothertobaby_record",
+        evidence_domain="Reproductive Safety",
+        evidence_source="TERIS",
+        evidence_document="TERIS monograph",
+        evidence_version="2024",
+        evidence_url="https://example.com/teris",
+    )
+    entry = finding.to_catalog_entry()
+    assert entry["evidence_domain"] == "Reproductive Safety"
+    assert entry["evidence_source"] == "TERIS"
+    assert entry["evidence_document"] == "TERIS monograph"
+    assert entry["evidence_version"] == "2024"
+    assert entry["evidence_url"] == "https://example.com/teris"
 
 
 def test_adapt_contraindication_report():

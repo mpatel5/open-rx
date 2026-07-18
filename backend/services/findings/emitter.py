@@ -138,6 +138,11 @@ def emit_finding(
     catalog: dict[str, Any] | None = None,
     legacy_fields: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
+    evidence_domain: str | None = None,
+    evidence_source: str | None = None,
+    evidence_document: str | None = None,
+    evidence_version: str | None = None,
+    evidence_url: str | None = None,
 ) -> Finding:
     extra_payload = extra or {}
     audit_payload = audit or build_audit_metadata(
@@ -174,7 +179,13 @@ def emit_finding(
         therapeutic_alternatives=therapeutic_alternatives or [],
         audit=audit_payload,
         extra=extra_payload,
+        evidence_domain=evidence_domain,
+        evidence_source=evidence_source,
+        evidence_document=evidence_document,
+        evidence_version=evidence_version,
+        evidence_url=evidence_url,
     )
+    finding.apply_provenance_defaults()
     errors = validate_finding(finding)
     if errors:
         raise EvidenceValidationError("; ".join(errors))
@@ -294,6 +305,17 @@ def finding_to_legacy_dict(
         payload["matched_ingredient"] = finding.extra["matched_ingredient"]
     if finding.extra.get("resolved_allergen_terms"):
         payload["resolved_allergen_terms"] = finding.extra["resolved_allergen_terms"]
+    provenance = finding.resolved_provenance()
+    for key in (
+        "evidence_domain",
+        "evidence_source",
+        "evidence_document",
+        "evidence_version",
+        "evidence_url",
+    ):
+        value = provenance.get(key)
+        if value:
+            payload[key] = value
     if legacy_fields:
         payload.update(legacy_fields)
 
