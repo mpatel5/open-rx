@@ -156,4 +156,58 @@ describe("patientIntakeProgress", () => {
     assert.equal(progress.total, 2);
     assert.equal(progress.percent, 50);
   });
+
+  it("tracks short side-effect path phases", () => {
+    const med = computePatientIntakeProgress({
+      helpIntent: "side_effect",
+      gatherStep: "se_medication",
+    });
+    assert.equal(med.mode, "side_effect");
+    assert.equal(med.label, "Medication");
+    assert.equal(med.current, 1);
+    assert.equal(med.total, 4);
+
+    const symptom = computePatientIntakeProgress({
+      helpIntent: "side_effect",
+      gatherStep: "se_symptom",
+    });
+    assert.equal(symptom.label, "What you're noticing");
+    assert.equal(symptom.current, 2);
+
+    const answer = computePatientIntakeProgress({
+      helpIntent: "side_effect",
+      gatherStep: "se_after",
+    });
+    assert.equal(answer.label, "Answer");
+    assert.equal(answer.percent, 100);
+  });
+
+  it("tracks short lower-cost path phases", () => {
+    const meds = computePatientIntakeProgress({
+      helpIntent: "lower_cost",
+      gatherStep: "intent",
+    });
+    assert.equal(meds.mode, "cost");
+    assert.equal(meds.label, "Medications");
+    assert.equal(meds.current, 1);
+    assert.equal(meds.total, 2);
+
+    const reviewing = computePatientIntakeProgress({
+      helpIntent: "lower_cost",
+      gatherStep: "reviewing",
+    });
+    assert.equal(reviewing.label, "Looking up costs");
+    assert.equal(reviewing.percent, 100);
+  });
+
+  it("keeps new_med on structured intake including nm_medication", () => {
+    const progress = computePatientIntakeProgress({
+      helpIntent: "new_med",
+      gatherStep: "nm_medication",
+      profile: {},
+    });
+    assert.equal(progress.mode, "structured");
+    assert.equal(progress.label, "Medications");
+    assert.equal(progress.current, 1);
+  });
 });

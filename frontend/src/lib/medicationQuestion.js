@@ -230,6 +230,7 @@ export function questionTextForSuggestion(suggestion, medication) {
  * @param {string | null} questionId
  */
 export function classifyMedicationQuestion(questionText, questionId = null) {
+  if (questionId === "experiencing_side_effect") return "side_effect";
   if (questionId && questionId !== "other") {
     const hit = findSuggestedQuestion(questionId);
     if (hit?.category) return hit.category;

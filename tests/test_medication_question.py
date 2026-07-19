@@ -151,6 +151,23 @@ def test_preferred_sections_map_food_to_administration():
     assert "dosage_and_administration" in preferred
 
 
+def test_experiencing_side_effect_question_id_prefers_adverse_warnings():
+    preferred = _preferred_sections_for_question(
+        "I'm noticing something while taking lisinopril.",
+        question_id="experiencing_side_effect",
+    )
+    assert preferred[0] == "adverse_reactions"
+    assert "warnings" in preferred
+
+
+def test_preferred_sections_map_experiential_side_effect_text():
+    preferred = _preferred_sections_for_question(
+        "I'm experiencing dizziness while taking lisinopril. "
+        "According to the medication label, is this a known side effect?"
+    )
+    assert preferred[0] == "adverse_reactions"
+
+
 def test_missed_dose_not_gap_when_patient_label_has_instructions():
     from backend.services.medication_question import detect_label_gap
 

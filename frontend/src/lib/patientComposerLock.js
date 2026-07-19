@@ -5,15 +5,20 @@
  *   null (intent chips), sex, reproductive, ob_care, allergies, allergy_list_pick,
  *   labs, lab_enter, confirm, reviewing, mq_answering, mq_gate (option chips),
  *   med_followup (all adaptive follow-ups: allergy reaction/timing/emergency,
- *   currently taking, start_date chips, duration, etc.)
+ *   currently taking, start_date chips, duration, etc.),
+ *   se_symptom / se_timing / se_answering / se_after (side-effect chips)
  *
  * Typing allowed:
- *   age, intent/mq_medication (med search), allergy_other (search),
+ *   age, intent/mq_medication/se_medication/nm_medication (med search),
+ *   allergy_other (search),
  *   med_followup + followUpNeedsOtherText (free-text reaction / indication Other),
+ *   se_symptom_other (free-text “Something else…” symptom),
  *   mq_question, mq_gate.freeText, post-analysis Q&A
  *
  * Exact dates use a separate <input type="date"> — composer stays locked.
  */
+
+import { SIDE_EFFECT_CHIP_STEPS } from "./sideEffectFlow.js";
 
 /** Steps answered only via option chips (composer locked). */
 export const COMPOSER_CHIP_STEPS = new Set([
@@ -24,6 +29,7 @@ export const COMPOSER_CHIP_STEPS = new Set([
   "allergy_list_pick",
   "labs",
   "confirm",
+  ...SIDE_EFFECT_CHIP_STEPS,
 ]);
 
 /** Adaptive follow-up question ids that are chip-driven (composer locked). */
@@ -75,6 +81,7 @@ export function isPatientComposerLocked({
     gatherStep === "lab_enter"
     || gatherStep === "reviewing"
     || gatherStep === "mq_answering"
+    || gatherStep === "se_answering"
   ) {
     return true;
   }

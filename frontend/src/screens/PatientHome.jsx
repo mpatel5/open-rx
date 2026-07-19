@@ -54,6 +54,17 @@ import {
   requiredGatesForMedicationQuestion,
 } from "../lib/medicationQuestion";
 import {
+  SIDE_EFFECT_AFTER_OPTIONS,
+  SIDE_EFFECT_AFTER_PROMPT,
+  SIDE_EFFECT_MEDICATION_FOLLOW_UP,
+  SIDE_EFFECT_QUESTION_ID,
+  SIDE_EFFECT_SYMPTOM_OPTIONS,
+  SIDE_EFFECT_SYMPTOM_PROMPT,
+  SIDE_EFFECT_TIMING_OPTIONS,
+  SIDE_EFFECT_TIMING_PROMPT,
+  buildSideEffectQuestion,
+} from "../lib/sideEffectFlow";
+import {
   currentMedToken,
   filterMedicationsByPrefix,
   filterMedicationsPreservingOrder,
@@ -81,24 +92,34 @@ const HELP_INTENTS = [
   {
     id: "side_effect",
     label: "I'm experiencing a side effect",
-    followUp:
-      "Which medicine and what are you noticing? Type to search and pick medicines from the "
-      + "suggestions — or upload a photo or PDF of your bottles.",
+    followUp: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
   },
   {
     id: "new_med",
     label: "I recently started a new medication",
     followUp:
-      "Which medication did you start, and when? Type to search and pick medicines from the "
-      + "suggestions — or upload a photo or PDF — so we can check interactions and dosing.",
+      "Which medication did you recently start?\n\n"
+      + "Type to search and pick it from the suggestions — or upload a photo or PDF — "
+      + "so we can check how it fits with your other medicines.",
   },
   {
     id: "lower_cost",
     label: "I'm looking for a lower-cost medication or alternative",
     followUp:
-      "Which medicine are you hoping to lower the cost of or replace? Type to search and pick "
-      + "medicines from the suggestions — or upload a photo or PDF.",
+      "Which medicine are you hoping to lower the cost of or replace?\n\n"
+      + "Type to search and pick medicines from the suggestions — or upload a photo or PDF. "
+      + "When your list is ready, tap Finished entering my medications.",
   },
+];
+
+const NEW_MED_OTHERS_FOLLOW_UP =
+  "Got it. Now add any other medicines you take (search and pick each one), "
+  + "then tap Finished entering my medications so we can check the new one with the rest of your regimen.";
+
+const COST_AFTER_PROMPT =
+  "Want a full safety review of these medicines too?";
+const COST_AFTER_OPTIONS = [
+  { id: "review_all", label: "Review all of my medications for safety too" },
 ];
 
 const AGE_FOLLOW_UP = "How old are you?";
@@ -230,6 +251,8 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [mqQuestionMenu, setMqQuestionMenu] = useState("topics");
   const [mqFacts, setMqFacts] = useState({});
   const [mqGate, setMqGate] = useState(null);
+  const [seMedication, setSeMedication] = useState(null);
+  const [seSymptom, setSeSymptom] = useState(null);
   const [caseDraft, setCaseDraft] = useState("");
   const [profileDraft, setProfileDraft] = useState({});
   const [selectedAllergies, setSelectedAllergies] = useState([]);
@@ -267,11 +290,17 @@ function PatientHome({ onBack, onAnalyzed }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, error, running, asking, gatherStep, reviewTick]);
 
-  function pushAnalysis(analysis, lead) {
+  function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {
     setLatestAnalysis(analysis);
     setMessages((prev) => [
       ...prev,
-      { id: `${Date.now()}-analysis`, role: "system", text: lead, analysis },
+      {
+        id: `${Date.now()}-analysis`,
+        role: "system",
+        text: lead,
+        analysis,
+        findingsVariant,
+      },
     ]);
     onAnalyzed?.(analysis);
   }
@@ -286,10 +315,106 @@ function PatientHome({ onBack, onAnalyzed }) {
   function beginAgeStep(profile) {
     setProfileDraft(profile);
     setGatherStep("age");
+    const newMed = profile?.newMedication;
+    const ageLead = newMed
+      ? `Next we’ll check how ${newMed} fits with your other medicines.\n\n${AGE_FOLLOW_UP}`
+      : AGE_FOLLOW_UP;
     setMessages((prev) => [
       ...prev,
-      { id: `${Date.now()}-age-ask`, role: "system", text: AGE_FOLLOW_UP },
+      { id: `${Date.now()}-age-ask`, role: "system", text: ageLead },
     ]);
+  }
+
+  function medicationsForNewMedProfile(others = medicationsFromDraft()) {
+    const newMed = String(profileDraft.newMedication || "").trim();
+    const list = [];
+    if (newMed) list.push(newMed);
+    for (const name of others) {
+      if (!list.some((item) => item.toLowerCase() === name.toLowerCase())) {
+        list.push(name);
+      }
+    }
+    return list;
+  }
+
+  async function runCostLookup(profile) {
+    const medications = profile?.medications || [];
+    if (!medications.length || running) return;
+    setRunning(true);
+    setReviewTick(0);
+    setGatherStep("reviewing");
+    setError(null);
+    const started = Date.now();
+    const tickTimer = setInterval(() => {
+      const elapsed = Date.now() - started;
+      const nextTick = Math.min(REVIEW_STEPS.length, Math.floor(elapsed / 300) + 1);
+      setReviewTick(nextTick);
+    }, 300);
+    try {
+      const analysis = await analyzeManual(
+        intakeFromExtracted({
+          medications,
+          age: null,
+          sex: null,
+          allergies: [],
+          labs: {},
+        })
+      );
+      const enriched = enrichAnalysisWithIntake(analysis, profile);
+      setReviewTick(REVIEW_STEPS.length);
+      setGatherStep(null);
+      pushAnalysis(
+        enriched,
+        "Here are cash price estimates and lower-cost alternatives to discuss with your doctor or pharmacist.",
+        { findingsVariant: "cost" }
+      );
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-cost-after`,
+          role: "system",
+          text: COST_AFTER_PROMPT,
+        },
+      ]);
+    } catch (err) {
+      setError(err.message);
+      setGatherStep("intent");
+    } finally {
+      clearInterval(tickTimer);
+      setRunning(false);
+    }
+  }
+
+  async function runConfirmed(profile) {
+    const extracted = profileToExtracted(profile);
+    if (!extracted.medications?.length || running) return;
+    setRunning(true);
+    setReviewTick(0);
+    setGatherStep("reviewing");
+    setError(null);
+    const started = Date.now();
+    const tickTimer = setInterval(() => {
+      const elapsed = Date.now() - started;
+      const nextTick = Math.min(REVIEW_STEPS.length, Math.floor(elapsed / 300) + 1);
+      setReviewTick(nextTick);
+    }, 300);
+    try {
+      const analysis = await analyzeManual(intakeFromExtracted(extracted));
+      const enriched = enrichAnalysisWithIntake(analysis, profile);
+      setReviewTick(REVIEW_STEPS.length);
+      setGatherStep(null);
+      const newMed = profile?.newMedication;
+      const lead = newMed
+        ? `I reviewed ${newMed} with the rest of your regimen and the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.`
+        : "I reviewed your medications with the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.";
+      pushAnalysis(enriched, lead, newMed ? { findingsVariant: "new_med" } : {});
+    } catch (err) {
+      setError(err.message);
+      setGatherStep("confirm");
+    } finally {
+      clearInterval(tickTimer);
+      setRunning(false);
+    }
   }
 
   function continueAfterAllergyIntake(profile) {
@@ -561,37 +686,6 @@ function PatientHome({ onBack, onAnalyzed }) {
     };
   }
 
-  async function runConfirmed(profile) {
-    const extracted = profileToExtracted(profile);
-    if (!extracted.medications?.length || running) return;
-    setRunning(true);
-    setReviewTick(0);
-    setGatherStep("reviewing");
-    setError(null);
-    const started = Date.now();
-    const tickTimer = setInterval(() => {
-      const elapsed = Date.now() - started;
-      const nextTick = Math.min(REVIEW_STEPS.length, Math.floor(elapsed / 300) + 1);
-      setReviewTick(nextTick);
-    }, 300);
-    try {
-      const analysis = await analyzeManual(intakeFromExtracted(extracted));
-      const enriched = enrichAnalysisWithIntake(analysis, profile);
-      setReviewTick(REVIEW_STEPS.length);
-      setGatherStep(null);
-      pushAnalysis(
-        enriched,
-        "I reviewed your medications with the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist."
-      );
-    } catch (err) {
-      setError(err.message);
-      setGatherStep("confirm");
-    } finally {
-      clearInterval(tickTimer);
-      setRunning(false);
-    }
-  }
-
   async function askAboutReview(question) {
     if (!latestAnalysis?.summary) return;
     setAsking(true);
@@ -677,7 +771,8 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
-    if (gatherStep === "intent" || gatherStep === "mq_medication") {
+    if (gatherStep === "intent" || gatherStep === "mq_medication"
+      || gatherStep === "se_medication" || gatherStep === "nm_medication") {
       // Medications are added only by picking a suggestion — not by free-typing Send.
       if (medSuggestions[activeSuggestion]) {
         addPickedMedication(medSuggestions[activeSuggestion]);
@@ -691,6 +786,11 @@ function PatientHome({ onBack, onAnalyzed }) {
           text: "Type to search, then tap a medication from the suggestions list to add it.",
         },
       ]);
+      return;
+    }
+
+    if (gatherStep === "se_symptom_other") {
+      submitSeSymptomOther(trimmed);
       return;
     }
 
@@ -893,7 +993,12 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   const busy = extracting || running || asking;
   const showHelpIntents = !helpIntent && !latestAnalysis && !gatherStep;
-  const showMedUpload = (gatherStep === "intent" || gatherStep === "mq_medication") && !latestAnalysis;
+  const showMedUpload = (
+    gatherStep === "intent"
+    || gatherStep === "mq_medication"
+    || gatherStep === "se_medication"
+    || gatherStep === "nm_medication"
+  ) && !latestAnalysis;
   const showMqTopics =
     Boolean(mqMedication)
     && !latestAnalysis
@@ -904,8 +1009,19 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMqGate = gatherStep === "mq_gate" && !latestAnalysis && Boolean(mqGate);
   const showDoneMeds =
     gatherStep === "intent"
-    && Boolean(caseDraft.trim())
-    && !latestAnalysis;
+    && !latestAnalysis
+    && (
+      Boolean(caseDraft.trim())
+      || (helpIntent === "new_med" && Boolean(profileDraft.newMedication))
+    );
+  const showSeSymptoms = gatherStep === "se_symptom" && !latestAnalysis;
+  const showSeTiming = gatherStep === "se_timing" && !latestAnalysis;
+  const showSeAfter = gatherStep === "se_after" && !latestAnalysis && !asking;
+  const showCostAfter =
+    Boolean(latestAnalysis)
+    && helpIntent === "lower_cost"
+    && !asking
+    && !running;
   const showSexPrompts = gatherStep === "sex" && !latestAnalysis;
   const showReproductivePrompts = gatherStep === "reproductive" && !latestAnalysis;
   const showObCarePrompts = gatherStep === "ob_care" && !latestAnalysis;
@@ -971,6 +1087,8 @@ function PatientHome({ onBack, onAnalyzed }) {
     && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
+      || gatherStep === "se_medication"
+      || gatherStep === "nm_medication"
       || mqOtherMedGate
       || gatherStep === "age"
       || gatherStep === "allergy_other"
@@ -1003,6 +1121,46 @@ function PatientHome({ onBack, onAnalyzed }) {
           id: `${Date.now()}-mq-ask`,
           role: "system",
           text: medicationQuestionAsk(canonical),
+        },
+      ]);
+      return;
+    }
+
+    if (gatherStep === "se_medication") {
+      rememberMedicationNames(medCatalogRef.current, [canonical]);
+      setInput("");
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+      setSeMedication(canonical);
+      setSeSymptom(null);
+      setGatherStep("se_symptom");
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: canonical },
+        {
+          id: `${Date.now()}-se-symptom`,
+          role: "system",
+          text: SIDE_EFFECT_SYMPTOM_PROMPT,
+        },
+      ]);
+      return;
+    }
+
+    if (gatherStep === "nm_medication") {
+      rememberMedicationNames(medCatalogRef.current, [canonical]);
+      setInput("");
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+      setProfileDraft((prev) => ({ ...prev, newMedication: canonical }));
+      setCaseDraft("");
+      setGatherStep("intent");
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: canonical },
+        {
+          id: `${Date.now()}-nm-others`,
+          role: "system",
+          text: NEW_MED_OTHERS_FOLLOW_UP,
         },
       ]);
       return;
@@ -1354,6 +1512,8 @@ function PatientHome({ onBack, onAnalyzed }) {
     const show = !busy && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
+      || gatherStep === "se_medication"
+      || gatherStep === "nm_medication"
       || (gatherStep === "mq_gate" && mqGate?.id === "other_medication")
     );
     if (!show) {
@@ -1470,10 +1630,16 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMqQuestionMenu("topics");
     setMqFacts({});
     setMqGate(null);
+    setSeMedication(null);
+    setSeSymptom(null);
     medCatalogRef.current = new Map();
     setError(null);
     if (intent.id === "questions") {
       setGatherStep("mq_medication");
+    } else if (intent.id === "side_effect") {
+      setGatherStep("se_medication");
+    } else if (intent.id === "new_med") {
+      setGatherStep("nm_medication");
     } else {
       setGatherStep("intent");
     }
@@ -1481,6 +1647,230 @@ function PatientHome({ onBack, onAnalyzed }) {
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: intent.label },
       { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
+    ]);
+  }
+
+  function chooseSeSymptom(option) {
+    if (busy || gatherStep !== "se_symptom" || !seMedication) return;
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+    if (option.freeText || option.id === "other") {
+      setSeSymptom(option);
+      setGatherStep("se_symptom_other");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-se-other`,
+          role: "system",
+          text: "Describe what you’re noticing in a few words.",
+        },
+      ]);
+      return;
+    }
+    setSeSymptom(option);
+    setGatherStep("se_timing");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-se-timing`,
+        role: "system",
+        text: SIDE_EFFECT_TIMING_PROMPT,
+      },
+    ]);
+  }
+
+  function submitSeSymptomOther(text) {
+    const trimmed = String(text || "").trim();
+    if (busy || gatherStep !== "se_symptom_other" || !trimmed || !seMedication) return;
+    setSeSymptom({ id: "other", label: trimmed, freeText: true });
+    setInput("");
+    setGatherStep("se_timing");
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: trimmed },
+      {
+        id: `${Date.now()}-se-timing`,
+        role: "system",
+        text: SIDE_EFFECT_TIMING_PROMPT,
+      },
+    ]);
+  }
+
+  function chooseSeTiming(option) {
+    if (busy || gatherStep !== "se_timing" || !seMedication || !seSymptom) return;
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+    const otherText = seSymptom.id === "other" || seSymptom.freeText
+      ? seSymptom.label
+      : "";
+    const questionText = buildSideEffectQuestion({
+      medication: seMedication,
+      symptom: seSymptom,
+      timing: option,
+      otherText,
+    });
+    void answerSideEffectQuestion(seMedication, questionText);
+  }
+
+  async function answerSideEffectQuestion(medication, questionText) {
+    setGatherStep("se_answering");
+    setAsking(true);
+    const answerId = `${Date.now()}-se-answer`;
+    setMessages((prev) => [
+      ...prev,
+      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+    ]);
+    let evidence = [];
+    try {
+      const full = await streamMedicationQuestion(
+        {
+          medication,
+          question: questionText,
+          facts: {},
+          questionId: SIDE_EFFECT_QUESTION_ID,
+        },
+        {
+          onDelta: (_delta, soFar) => {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === answerId ? { ...m, text: soFar } : m))
+            );
+          },
+          onDone: (payload) => {
+            evidence = evidenceLinksForAction({
+              evidence: payload?.evidence || payload?.context?.evidence || [],
+              reference_url: payload?.context?.reference_url,
+            });
+            setMessages((prev) =>
+              prev.map((m) => (m.id === answerId ? { ...m, evidence } : m))
+            );
+          },
+        }
+      );
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId
+            ? {
+                ...m,
+                text:
+                  full
+                  || "I couldn’t find enough label information to answer that safely. "
+                    + "A pharmacist or doctor can help with this question.",
+                streaming: false,
+                evidence,
+              }
+            : m
+        )
+      );
+      setGatherStep("se_after");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-se-after`,
+          role: "system",
+          text: SIDE_EFFECT_AFTER_PROMPT,
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+        )
+      );
+      setGatherStep("se_after");
+    } finally {
+      setAsking(false);
+    }
+  }
+
+  function restartSideEffectFlow() {
+    if (busy) return;
+    setSeMedication(null);
+    setSeSymptom(null);
+    setGatherStep("se_medication");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-se-restart`,
+        role: "system",
+        text: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
+      },
+    ]);
+  }
+
+  function handoffToReviewAllFromSideEffect() {
+    if (busy) return;
+    setHelpIntent("review_all");
+    setSeMedication(null);
+    setSeSymptom(null);
+    setCaseDraft("");
+    setProfileDraft({});
+    setLatestAnalysis(null);
+    setGatherStep("intent");
+    const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-user`,
+        role: "user",
+        text: "Review all of my medications",
+      },
+      {
+        id: `${Date.now()}-review-handoff`,
+        role: "system",
+        text: reviewIntent?.followUp
+          || "Let’s review your medications together.",
+      },
+    ]);
+  }
+
+  function chooseSeAfterOption(option) {
+    if (busy || gatherStep !== "se_after") return;
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+    if (option.id === "another") {
+      restartSideEffectFlow();
+      return;
+    }
+    if (option.id === "review_all") {
+      handoffToReviewAllFromSideEffect();
+    }
+  }
+
+  function handoffToReviewAllFromCost() {
+    if (busy || !latestAnalysis) return;
+    const fromProfile = latestAnalysis?.summary?.intake_profile?.medications;
+    const medications = (Array.isArray(fromProfile) && fromProfile.length)
+      ? fromProfile
+      : medicationsFromDraft();
+    setHelpIntent("review_all");
+    setLatestAnalysis(null);
+    setCaseDraft(medications.join("\n"));
+    setProfileDraft(medications.length ? { medications } : {});
+    setGatherStep("intent");
+    const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-user`,
+        role: "user",
+        text: "Review all of my medications for safety too",
+      },
+      {
+        id: `${Date.now()}-cost-review`,
+        role: "system",
+        text: medications.length
+          ? (
+            `We’ll review ${medications.join(", ")} for safety.\n\n`
+            + "Add or remove medicines if needed, then tap Finished entering my medications."
+          )
+          : (reviewIntent?.followUp || "Let’s review your medications together."),
+      },
     ]);
   }
 
@@ -2099,10 +2489,12 @@ function PatientHome({ onBack, onAnalyzed }) {
   }
 
   function finishMedicationList() {
-    if (busy || gatherStep !== "intent" || !caseDraft.trim()) return;
+    if (busy || gatherStep !== "intent") return;
+    const others = medicationsFromDraft();
+    const canFinishNewMed = helpIntent === "new_med" && Boolean(profileDraft.newMedication);
+    if (!others.length && !canFinishNewMed) return;
     setError(null);
     setMedSuggestions([]);
-    const medications = medicationsFromDraft();
     setMessages((prev) => [
       ...prev,
       {
@@ -2112,20 +2504,48 @@ function PatientHome({ onBack, onAnalyzed }) {
       },
     ]);
 
-    if (editReturnToConfirmRef.current) {
-      const nextProfile = { ...profileDraft, medications };
+    if (helpIntent === "new_med") {
+      const medications = medicationsForNewMedProfile(others);
+      const nextProfile = {
+        ...profileDraft,
+        medications,
+        newMedication: profileDraft.newMedication || medications[0] || null,
+      };
+      if (editReturnToConfirmRef.current) {
+        setCaseDraft(medications.join("\n"));
+        setInput("");
+        setActiveSuggestion(0);
+        resumeAfterSectionEdit(nextProfile);
+        return;
+      }
       setCaseDraft(medications.join("\n"));
+      setInput("");
+      setMedSuggestions([]);
+      setActiveSuggestion(0);
+      beginAgeStep(nextProfile);
+      return;
+    }
+
+    if (editReturnToConfirmRef.current) {
+      const nextProfile = { ...profileDraft, medications: others };
+      setCaseDraft(others.join("\n"));
       setInput("");
       setActiveSuggestion(0);
       resumeAfterSectionEdit(nextProfile);
       return;
     }
 
-    setCaseDraft(medications.join("\n"));
+    setCaseDraft(others.join("\n"));
     setInput("");
     setMedSuggestions([]);
     setActiveSuggestion(0);
-    beginAgeStep({ medications });
+
+    if (helpIntent === "lower_cost") {
+      void runCostLookup({ medications: others });
+      return;
+    }
+
+    beginAgeStep({ medications: others });
   }
 
   function handlePrintForProvider() {
@@ -2211,6 +2631,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                 <h2 className="patient-print-section-title print-only">Medication review report</h2>
                 <PatientFindingCards
                   analysis={message.analysis}
+                  variant={message.findingsVariant || "full"}
                   asking={asking}
                   onPrint={handlePrintForProvider}
                   onAskQuestion={(question) => {
@@ -2253,6 +2674,70 @@ function PatientHome({ onBack, onAnalyzed }) {
             >
               Finished entering my medications
             </button>
+          </div>
+        )}
+
+        {showSeSymptoms && (
+          <div className="intent-prompts" role="group" aria-label="What are you noticing">
+            {SIDE_EFFECT_SYMPTOM_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseSeSymptom(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showSeTiming && (
+          <div className="intent-prompts" role="group" aria-label="When did this start">
+            {SIDE_EFFECT_TIMING_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseSeTiming(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showSeAfter && (
+          <div className="intent-prompts" role="group" aria-label="After side effect answer">
+            {SIDE_EFFECT_AFTER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseSeAfterOption(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showCostAfter && (
+          <div className="intent-prompts" role="group" aria-label="After cost lookup">
+            {COST_AFTER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={handoffToReviewAllFromCost}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         )}
 
@@ -2671,7 +3156,9 @@ function PatientHome({ onBack, onAnalyzed }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (composerInputLocked) return;
-            if (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate) {
+            if (gatherStep === "intent" || gatherStep === "mq_medication"
+              || gatherStep === "se_medication" || gatherStep === "nm_medication"
+              || mqOtherMedGate) {
               if (medSuggestions[activeSuggestion]) {
                 addPickedMedication(medSuggestions[activeSuggestion]);
               }
@@ -2721,7 +3208,9 @@ function PatientHome({ onBack, onAnalyzed }) {
                 if (e.key === "Enter") e.preventDefault();
                 return;
               }
-              if ((gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
+              if ((gatherStep === "intent" || gatherStep === "mq_medication"
+                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   setActiveSuggestion((i) => (i + 1) % medSuggestions.length);
@@ -2783,7 +3272,9 @@ function PatientHome({ onBack, onAnalyzed }) {
               }
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                if (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other") return;
+                if (gatherStep === "intent" || gatherStep === "mq_medication"
+                  || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                  || mqOtherMedGate || gatherStep === "allergy_other") return;
                 setMedSuggestions([]);
                 submitText(input);
               }
@@ -2795,6 +3286,8 @@ function PatientHome({ onBack, onAnalyzed }) {
                   ? "Type to search, then pick a suggestion…"
                   : followUpNeedsOtherText
                     ? "Describe your reaction…"
+                  : gatherStep === "se_symptom_other"
+                    ? "Describe what you’re noticing…"
                   : gatherStep === "mq_question"
                     ? "Or type your own question…"
                   : mqOtherMedGate
@@ -2802,10 +3295,12 @@ function PatientHome({ onBack, onAnalyzed }) {
                   : gatherStep === "mq_gate" && mqGate?.freeText
                     ? (mqGate.placeholder || "Type your answer…")
                   : gatherStep === "mq_gate" || gatherStep === "mq_answering"
+                    || gatherStep === "se_answering"
                     ? "Choose an option above…"
                   : composerInputLocked || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
                     : gatherStep === "intent" || gatherStep === "mq_medication"
+                      || gatherStep === "se_medication" || gatherStep === "nm_medication"
                       ? "Type to search, then pick a medication…"
                       : gatherStep === "age"
                         ? AGE_PLACEHOLDER
@@ -2820,11 +3315,13 @@ function PatientHome({ onBack, onAnalyzed }) {
             type="submit"
             disabled={
               composerInputLocked
-              || (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other"
+              || (gatherStep === "intent" || gatherStep === "mq_medication"
+                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || mqOtherMedGate || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null
-                  : followUpNeedsOtherText
+                  : followUpNeedsOtherText || gatherStep === "se_symptom_other"
                     ? !input.trim()
                     : !input.trim())
             }

@@ -122,6 +122,18 @@ describe("medicationQuestion minimum information", () => {
     assert.equal(gates.length, 0);
   });
 
+  it("classifies experiencing_side_effect without MIP gates", () => {
+    const gates = requiredGatesForMedicationQuestion({
+      medication: "lisinopril",
+      questionText:
+        "I'm experiencing dizziness while taking lisinopril. "
+        + "According to the medication label, is this a known side effect?",
+      questionId: "experiencing_side_effect",
+      facts: {},
+    });
+    assert.equal(gates.length, 0);
+  });
+
   it("does not collect labs or indication for monitoring questions", () => {
     const gates = requiredGatesForMedicationQuestion({
       medication: "methotrexate",

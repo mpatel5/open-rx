@@ -220,44 +220,87 @@ function FindingArticle({ action }) {
   );
 }
 
-function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
+function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant = "full" }) {
+  const costOnly = variant === "cost";
+  const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
-  const actions = sortActions(summary?.actions).slice(0, 8);
-  const sections = buildPatientFindingSections(actions);
-  const keyMessages = asTextList(
-    patientMessages.key_messages?.length ? patientMessages.key_messages : patientReport.key_messages
-  ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
-  const askCards = buildAskCards(analysis);
+  const actions = costOnly ? [] : sortActions(summary?.actions).slice(0, 8);
+  const sections = costOnly ? [] : buildPatientFindingSections(actions);
+  const keyMessages = costOnly
+    ? []
+    : asTextList(
+      patientMessages.key_messages?.length ? patientMessages.key_messages : patientReport.key_messages
+    ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
+  const askCards = costOnly ? [] : buildAskCards(analysis);
   const prices = medicationPricesForDisplay(analysis);
   const cheaper = cheaperAlternativesForDisplay(analysis);
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
-  const sourceLinks = discussionLinks(actions);
-  const completeness = computeReviewCompleteness({
-    profile: summary?.intake_profile || {},
-    analysis,
-  });
+  const sourceLinks = costOnly ? [] : discussionLinks(actions);
+  const completeness = costOnly
+    ? null
+    : computeReviewCompleteness({
+      profile: summary?.intake_profile || {},
+      analysis,
+    });
+  const newMedication = summary?.intake_profile?.newMedication
+    || analysis?.result?.intake_profile?.newMedication;
 
   // Cost section is rendered once at the end via MedicationCostSection;
   // omit a duplicate cost bucket of actions when prices are shown separately.
   const findingSections = sections.filter((section) => section.id !== "cost");
+  const hasCostContent = prices.length > 0 || Boolean(cheaper?.suggestions?.length);
 
   return (
-    <div className="inline-findings patient-findings">
+    <div className={`inline-findings patient-findings${costOnly ? " patient-findings--cost" : ""}`}>
       <div className="inline-findings-header">
         <div>
-          <p className="inline-findings-kicker">Your medication review</p>
+          <p className="inline-findings-kicker">
+            {costOnly
+              ? "Lower-cost options"
+              : newMedFocus || newMedication
+                ? "New medication check"
+                : "Your medication review"}
+          </p>
           <h3>
-            {medCount} {medCount === 1 ? "medicine" : "medicines"} reviewed
-            {age != null ? ` · age ${age}` : ""}
+            {costOnly
+              ? (
+                <>
+                  {medCount} {medCount === 1 ? "medicine" : "medicines"}
+                  {" · cash price estimates"}
+                </>
+              )
+              : newMedication
+                ? (
+                  <>
+                    {newMedication} with your regimen
+                    {age != null ? ` · age ${age}` : ""}
+                  </>
+                )
+                : (
+                  <>
+                    {medCount} {medCount === 1 ? "medicine" : "medicines"} reviewed
+                    {age != null ? ` · age ${age}` : ""}
+                  </>
+                )}
           </h3>
           <p className="muted">
-            {hasFindings
-              ? "Here is what stood out from the information you shared."
-              : "Use these notes to talk through your medicines with your doctor or pharmacist."}
+            {costOnly
+              ? (
+                hasCostContent
+                  ? "Cash estimates and cheaper alternatives to discuss with your doctor or pharmacist."
+                  : "We could not find cash price estimates for these medicines. A pharmacist can help compare options."
+              )
+              : newMedication
+                ? `Focused on how ${newMedication} fits with the rest of your medicines.`
+                : (
+                  hasFindings
+                    ? "Here is what stood out from the information you shared."
+                    : "Use these notes to talk through your medicines with your doctor or pharmacist."
+                )}
           </p>
           {completeness && (
             <div className="review-completeness" aria-label="Medication review completeness">
@@ -291,7 +334,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
         )}
       </div>
 
-      {findingSections.map((section) => (
+      {!costOnly && findingSections.map((section) => (
         <section
           key={section.id}
           className="patient-summary-section"
@@ -306,7 +349,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
         </section>
       ))}
 
-      {actions.length === 0 && keyMessages.length > 0 && (
+      {!costOnly && actions.length === 0 && keyMessages.length > 0 && (
         <section className="patient-summary-section" aria-label="Medication Review">
           <p className="patient-summary-section-title">Medication Review</p>
           <ul className="patient-finding-notes">
@@ -317,7 +360,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
         </section>
       )}
 
-      {actions.length > 0 && keyMessages.length > 0 && (() => {
+      {!costOnly && actions.length > 0 && keyMessages.length > 0 && (() => {
         const notes = keyMessages
           .filter((message) => !actions.some((action) => (
             String(action.plain_language || "").trim() === message
@@ -338,7 +381,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
 
       <MedicationCostSection analysis={analysis} />
 
-      {!hasFindings && askCards.length === 0 && prices.length === 0 && !cheaper?.suggestions?.length && (
+      {!hasFindings && askCards.length === 0 && !hasCostContent && (
         <p className="muted">
           Bring this medicine list to your next visit so your doctor or pharmacist can review it
           with you.
@@ -380,7 +423,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
           These notes are for discussion with your doctor or pharmacist — not instructions to change
           doses on your own.
         </p>
-        <EvidenceLinks links={sourceLinks} label="Links to discuss" />
+        {!costOnly && <EvidenceLinks links={sourceLinks} label="Links to discuss" />}
       </div>
     </div>
   );

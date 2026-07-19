@@ -60,7 +60,14 @@ def _question_needs_reproductive_sources(question: str) -> bool:
     return bool(_REPRODUCTIVE_QUESTION_RE.search(str(question or "")))
 
 
-def _preferred_sections_for_question(question: str) -> list[str]:
+def _preferred_sections_for_question(
+    question: str,
+    question_id: str | None = None,
+) -> list[str]:
+    qid = str(question_id or "").strip().lower()
+    # Experiential side-effect flow: always prefer adverse / warnings label sections.
+    if qid in {"experiencing_side_effect", "side_effects", "serious_warnings", "symptoms_monitor"}:
+        return ["adverse_reactions", "warnings", "boxed_warning", "contraindications"]
     q = str(question or "")
     for pattern, sections in _QUESTION_SECTION_PREFERENCES:
         if pattern.search(q):
@@ -112,6 +119,7 @@ def _collect_evidence_links(
     packet: dict[str, Any],
     doc: dict[str, Any],
     label_excerpts: dict[str, str],
+    question_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Patient-facing Source links for the answer.
@@ -135,7 +143,7 @@ def _collect_evidence_links(
 
     setid = _resolve_setid(packet, doc)
     title = _label_title(packet, doc, medication, setid)
-    preferred = _preferred_sections_for_question(question)
+    preferred = _preferred_sections_for_question(question, question_id)
 
     # Only link sections whose excerpts actually grounded the answer.
     section_keys: list[str] = []
@@ -229,6 +237,7 @@ def _collect_source_excerpts_for_medication_question(
     label_excerpts: dict[str, str],
     evidence: list[dict[str, Any]],
     reference_url: str | None,
+    question_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Equal-footing text excerpts for LLM answer grounding (any/all sources).
@@ -244,7 +253,7 @@ def _collect_source_excerpts_for_medication_question(
     )
 
     buckets: dict[str, dict[str, Any]] = {}
-    preferred = _preferred_sections_for_question(question)
+    preferred = _preferred_sections_for_question(question, question_id)
     for key in preferred:
         text = label_excerpts.get(key)
         if text:
@@ -739,6 +748,7 @@ def build_medication_question_context(
         packet={**packet, "setid": setid, "title": label_title},
         doc={**doc, "setid": setid, "title": label_title},
         label_excerpts=label_bits,
+        question_id=question_id,
     )
     primary_url = (
         (evidence[0].get("reference_url") if evidence else None)
@@ -755,6 +765,7 @@ def build_medication_question_context(
         label_excerpts=label_bits,
         evidence=evidence,
         reference_url=primary_url,
+        question_id=question_id,
     )
 
     return {

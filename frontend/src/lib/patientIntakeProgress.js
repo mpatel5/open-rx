@@ -4,14 +4,19 @@
  * Structured medication review uses fixed major phases (optional branches are
  * reserved, then skipped forward). Open-ended medication Q&A only surfaces
  * progress while MIP gates are active — never a false finite total for free-form chat.
+ * Side-effect and lower-cost intents use short finite paths.
  *
- * Locked gather order:
+ * Locked gather order (structured):
  * medications → age → sex → reproductive → ob_care (if pregnant or
  * breastfeeding) → allergies (chips) → per-med follow-ups (incl. allergy
  * deep-dive) → labs → confirm → review
  */
 
 import { requiredGatesForMedicationQuestion } from "./medicationQuestion.js";
+import {
+  buildSideEffectIntakePhases,
+  sideEffectPhaseIdForGatherStep,
+} from "./sideEffectFlow.js";
 
 function countFollowUpQuestions(queue) {
   return (queue || []).reduce((sum, item) => sum + (item?.questions?.length || 0), 0);
@@ -60,8 +65,16 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   return phases;
 }
 
+/** Short cost-lookup path: medications → looking up prices. */
+export function buildCostIntakePhases() {
+  return [
+    { id: "medications", label: "Medications" },
+    { id: "reviewing", label: "Looking up costs" },
+  ];
+}
+
 function phaseIdForGatherStep(gatherStep) {
-  if (gatherStep === "intent") return "medications";
+  if (gatherStep === "intent" || gatherStep === "nm_medication") return "medications";
   if (gatherStep === "age") return "age";
   if (gatherStep === "sex") return "sex";
   if (gatherStep === "reproductive" || gatherStep === "ob_care") return "reproductive";
@@ -94,10 +107,56 @@ function phaseFraction({
   return 0;
 }
 
+function computeSideEffectProgress(gatherStep) {
+  const phaseId = sideEffectPhaseIdForGatherStep(gatherStep);
+  if (!phaseId) return null;
+  const phases = buildSideEffectIntakePhases();
+  const index = phases.findIndex((phase) => phase.id === phaseId);
+  if (index < 0) return null;
+  const total = phases.length;
+  const current = Math.min(index + 1, total);
+  const phase = phases[index];
+  const fraction = phaseId === "answer" ? 1 : 0;
+  const rawPercent = phaseId === "answer"
+    ? 100
+    : ((index + fraction) / total) * 100;
+  return {
+    visible: true,
+    mode: "side_effect",
+    label: phase.label,
+    current,
+    total,
+    percent: Math.round(Math.max(0, Math.min(100, rawPercent))),
+    detail: null,
+  };
+}
+
+function computeCostProgress(gatherStep) {
+  const phases = buildCostIntakePhases();
+  const phaseId = gatherStep === "reviewing" ? "reviewing" : "medications";
+  const index = phases.findIndex((phase) => phase.id === phaseId);
+  if (index < 0) return null;
+  const total = phases.length;
+  const current = Math.min(index + 1, total);
+  const phase = phases[index];
+  const percent = phaseId === "reviewing"
+    ? 100
+    : Math.round((index / total) * 100);
+  return {
+    visible: true,
+    mode: "cost",
+    label: phase.label,
+    current,
+    total,
+    percent: Math.max(0, Math.min(100, percent)),
+    detail: null,
+  };
+}
+
 /**
  * @returns {{
  *   visible: boolean,
- *   mode: "structured" | "medication_qa_gate" | null,
+ *   mode: "structured" | "medication_qa_gate" | "side_effect" | "cost" | null,
  *   label: string,
  *   current: number,
  *   total: number,
@@ -131,7 +190,15 @@ export function computePatientIntakeProgress({
     });
   }
 
-  // Structured intake: full review and other non–open-ended intents.
+  if (helpIntent === "side_effect") {
+    return computeSideEffectProgress(gatherStep);
+  }
+
+  if (helpIntent === "lower_cost") {
+    return computeCostProgress(gatherStep);
+  }
+
+  // Structured intake: full review, new_med, and other non–open-ended intents.
   const phaseId = phaseIdForGatherStep(gatherStep);
   if (!phaseId) return null;
 
