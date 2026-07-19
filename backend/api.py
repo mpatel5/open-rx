@@ -134,7 +134,8 @@ class ManualIntake(BaseModel):
     breastfeeding: bool | None = None
     menopausal: bool | None = None
     conditions: list[str] = []
-    allergies: list[str] = []
+    # Display strings and/or structured allergy records (chip / RxNorm / free-text).
+    allergies: list[str | dict] = []
     allergies_reviewed: bool = False
     labs: dict[str, float] = {}
     weight_kg: float | None = None
@@ -171,8 +172,9 @@ class EarlyAllergyLabelsRequest(BaseModel):
 @app.post("/api/rxnorm/early-allergy-labels")
 def early_allergy_labels(request: EarlyAllergyLabelsRequest):
     """
-    RxNorm pharmacologic class labels for early allergy intake prompts.
+    Legacy per-medication RxNorm class labels.
 
+    Prefer POST /api/intake/allergy-options for the post–med-list questionnaire.
     Not used for clinical allergy findings (those search DailyMed labels).
     """
     from backend.services.adaptive.allergy_intake import resolve_early_allergy_labels
@@ -180,6 +182,36 @@ def early_allergy_labels(request: EarlyAllergyLabelsRequest):
     meds = [m.strip() for m in (request.medications or []) if str(m).strip()]
     return {"items": resolve_early_allergy_labels(meds)}
 
+
+class AllergyOptionsRequest(BaseModel):
+    medications: list[str] = Field(default_factory=list)
+
+
+@app.post("/api/intake/allergy-options")
+def intake_allergy_options(request: AllergyOptionsRequest):
+    """
+    One regimen-level allergy questionnaire built from DailyMed labels only.
+
+    Intake UX only — clinical allergy findings still scan DailyMed separately.
+    RxNorm is not used to decide which chips appear.
+    """
+    from backend.services.adaptive.allergy_intake import resolve_allergy_options
+
+    meds = [m.strip() for m in (request.medications or []) if str(m).strip()]
+    return resolve_allergy_options(meds)
+
+
+@app.get("/api/rxnorm/allergy-autocomplete")
+def allergy_autocomplete(q: str = "", limit: int = 8):
+    """
+    RxNorm autocomplete for the Other allergy path only.
+
+    Prefers ingredient and brand concepts; collapses dose/strength forms.
+    """
+    from backend.services.adaptive.allergy_intake import suggest_allergy_allergens
+
+    capped = max(1, min(int(limit or 8), 20))
+    return suggest_allergy_allergens(q, limit=capped)
 
 @app.get("/api/medications/autocomplete")
 def medications_autocomplete(q: str = "", limit: int = 600):
@@ -206,7 +238,7 @@ class AdaptiveIntakeRequest(BaseModel):
     pregnant: bool | None = None
     breastfeeding: bool | None = None
     menopausal: bool | None = None
-    allergies: list[str] = []
+    allergies: list[str | dict] = []
     labs: dict[str, float] = {}
     conditions: list[str] = []
     answered_question_ids: list[str] = []
@@ -223,6 +255,15 @@ def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
     """
     from backend.services.adaptive import evaluate_adaptive_intake
 
+    allergy_items = []
+    for item in request.allergies or []:
+        if isinstance(item, dict):
+            allergy_items.append(item)
+        else:
+            text = str(item or "").strip()
+            if text:
+                allergy_items.append(text)
+
     return evaluate_adaptive_intake(
         medications=[m.strip() for m in request.medications if m.strip()],
         age=request.age,
@@ -230,7 +271,7 @@ def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
         pregnant=request.pregnant,
         breastfeeding=request.breastfeeding,
         menopausal=request.menopausal,
-        allergies=[a.strip() for a in request.allergies if a.strip()],
+        allergies=allergy_items,
         labs={k: v for k, v in request.labs.items() if v is not None},
         conditions=[c.strip() for c in request.conditions if c.strip()],
         answered_question_ids=list(request.answered_question_ids or []),
@@ -267,7 +308,14 @@ def analyze_manual_entry(intake: ManualIntake):
         patient["breastfeeding"] = intake.breastfeeding
     if intake.menopausal is not None:
         patient["menopausal"] = intake.menopausal
-    allergies = [a.strip() for a in intake.allergies if a.strip()]
+    allergies = []
+    for item in intake.allergies or []:
+        if isinstance(item, dict):
+            allergies.append(item)
+        else:
+            text = str(item or "").strip()
+            if text:
+                allergies.append(text)
     if allergies or intake.allergies_reviewed:
         patient["allergies"] = allergies
         patient["allergies_reviewed"] = True
@@ -902,6 +950,17 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         for ref in entry.get("references") or []:
             if isinstance(ref, dict):
                 _push_evidence(ref.get("url") or ref.get("reference_url"), ref.get("source"))
+        for ref in entry.get("supporting_references") or []:
+            if isinstance(ref, dict):
+                evidence.append({
+                    "source": ref.get("source") or "MedlinePlus",
+                    "reference_url": ref.get("url") or ref.get("reference_url"),
+                    "url": ref.get("url") or ref.get("reference_url"),
+                    "section": ref.get("section") or "Patient drug information",
+                    "document_title": ref.get("title"),
+                    "evidence_excerpt": ref.get("excerpt"),
+                    "role": ref.get("role") or "patient_education",
+                })
         dailymed = entry.get("dailymed") if isinstance(entry.get("dailymed"), dict) else {}
         _push_evidence(dailymed.get("database_url") or dailymed.get("reference_url"), "FDA DailyMed")
         mothertobaby = entry.get("mothertobaby") if isinstance(entry.get("mothertobaby"), dict) else {}
@@ -936,6 +995,12 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "evidence_document": entry.get("evidence_document"),
             "evidence_version": entry.get("evidence_version"),
             "evidence_url": entry.get("evidence_url") or meta_url,
+            "supporting_references": entry.get("supporting_references") or [],
+            "medlineplus_status": entry.get("medlineplus_status"),
+            "section": entry.get("section") or (
+                (entry.get("evidence") or [{}])[0].get("section")
+                if entry.get("evidence") else None
+            ),
             "confidence": None,
             "confidence_label": None,
             "status": "open",

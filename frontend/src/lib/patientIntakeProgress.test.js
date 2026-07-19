@@ -16,10 +16,10 @@ describe("patientIntakeProgress", () => {
       phases.map((p) => p.id),
       [
         "medications",
-        "age",
-        "sex",
         "allergies",
         "allergy_details",
+        "age",
+        "sex",
         "labs",
         "followups",
         "confirm",
@@ -57,9 +57,9 @@ describe("patientIntakeProgress", () => {
       profile: { sex: "male", allergies: ["Penicillins"] },
     });
     assert.equal(progress.label, "Allergy details");
-    assert.equal(progress.current, 5);
-    assert.ok(progress.percent > 40);
-    assert.ok(progress.percent < 60);
+    assert.equal(progress.current, 3);
+    assert.ok(progress.percent > 10);
+    assert.ok(progress.percent < 40);
   });
 
   it("shows follow-up question detail within the followups phase", () => {

@@ -8,6 +8,7 @@ from backend.services.safety.allergies import (
     _find_allergy_sentence,
     _scan_label_sections,
     check_allergy_conflicts,
+    enrich_allergy_finding_with_medlineplus,
 )
 
 
@@ -48,6 +49,27 @@ LABETALOL_LABEL = {
     "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-labetalol",
 }
 
+AMOXICILLIN_MEDLINEPLUS = {
+    "found": True,
+    "title": "Amoxicillin",
+    "document_title": "Amoxicillin",
+    "reference_url": "https://medlineplus.gov/druginfo/meds/a685001.html",
+    "summary_excerpt": (
+        "Amoxicillin is used to treat certain infections caused by bacteria. "
+        "Tell your doctor if you are allergic to penicillin or cephalosporin antibiotics."
+    ),
+    "is_drug_page": True,
+}
+
+AMOXICILLIN_MEDLINEPLUS_UNCLEAR = {
+    "found": True,
+    "title": "Amoxicillin",
+    "document_title": "Amoxicillin",
+    "reference_url": "https://medlineplus.gov/druginfo/meds/a685001.html",
+    "summary_excerpt": "Amoxicillin is used to treat bacterial infections.",
+    "is_drug_page": True,
+}
+
 
 def test_find_allergy_sentence_in_label_excerpt():
     text = (
@@ -81,9 +103,10 @@ def test_drug_hypersensitivity_class_name_not_a_search_term():
     assert "penicillin" in _class_name_to_search_terms("Penicillin Antibacterial")
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_penicillin_allergy_cephalexin_via_label(mock_sections, mock_openfda):
+def test_penicillin_allergy_cephalexin_via_label(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = CEPHALEXIN_LABEL
     mock_openfda.return_value = {}
     meds = [{
@@ -102,11 +125,13 @@ def test_penicillin_allergy_cephalexin_via_label(mock_sections, mock_openfda):
     assert result["allergy_conflict_count"] >= 1
     assert any(c["match_type"] == "dailymed_label" for c in result["conflicts"])
     assert not any(c.get("match_type") == "drug_class" for c in result["conflicts"])
+    assert result["conflicts"][0]["medlineplus_status"] == "unavailable"
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_labetalol_penicillin_no_finding_despite_shared_medrt_tag(mock_sections, mock_openfda):
+def test_labetalol_penicillin_no_finding_despite_shared_medrt_tag(mock_sections, mock_openfda, _mock_mp):
     """Regression: shared MED-RT 'Drug Hypersensitivity' must not create an allergy finding."""
     mock_sections.return_value = LABETALOL_LABEL
     mock_openfda.return_value = {}
@@ -139,9 +164,13 @@ def test_labetalol_penicillin_no_finding_despite_shared_medrt_tag(mock_sections,
     assert result2["allergy_conflict_count"] == 0
 
 
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=AMOXICILLIN_MEDLINEPLUS,
+)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_penicillin_allergy_amoxicillin_via_label(mock_sections, mock_openfda):
+def test_penicillin_allergy_amoxicillin_via_label(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = AMOXICILLIN_LABEL
     mock_openfda.return_value = {}
     meds = [{
@@ -158,12 +187,23 @@ def test_penicillin_allergy_amoxicillin_via_label(mock_sections, mock_openfda):
     ):
         result = check_allergy_conflicts(meds, ["Penicillin"])
     assert result["allergy_conflict_count"] >= 1
-    assert any(c["match_type"] == "dailymed_label" for c in result["conflicts"])
+    conflict = next(c for c in result["conflicts"] if c["match_type"] == "dailymed_label")
+    assert conflict["medlineplus_status"] == "supports"
+    assert conflict["supporting_references"]
+    assert conflict["supporting_references"][0]["source"] == "MedlinePlus"
+    assert conflict["supporting_references"][0]["role"] == "patient_education"
+    assert conflict["evidence_source"] == "DailyMed"
+    assert any("medlineplus" in (e.get("source") or "").lower() for e in conflict["evidence"])
+    assert any(
+        "dailymed" in (e.get("source") or "").lower() or e.get("source_type") == "label"
+        for e in conflict["evidence"]
+    )
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_direct_ingredient_match(mock_sections, mock_openfda):
+def test_direct_ingredient_match(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = {}
     mock_openfda.return_value = {}
     meds = [{
@@ -183,9 +223,10 @@ def test_direct_ingredient_match(mock_sections, mock_openfda):
     assert any(c["match_type"] == "ingredient" for c in result["conflicts"])
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_pcn_and_pen_vk_normalize_to_penicillin_label_terms(mock_sections, mock_openfda):
+def test_pcn_and_pen_vk_normalize_to_penicillin_label_terms(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = CEPHALEXIN_LABEL
     mock_openfda.return_value = {}
     meds = [{
@@ -236,8 +277,9 @@ def test_allergy_profile_reuses_medication_rxnorm():
     assert "drug hypersensitivity" not in profile["label_search_terms"]
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_sulfonamide_allergy_via_dailymed_label_not_catalog(mock_sections):
+def test_sulfonamide_allergy_via_dailymed_label_not_catalog(mock_sections, _mock_mp):
     """Sulfa allergy findings require DailyMed label language — no curated crosswalk."""
     sulfamethoxazole_label = {
         "contraindications": [
@@ -311,8 +353,9 @@ def test_sulfonamide_allergy_via_dailymed_label_not_catalog(mock_sections):
     assert result["conflicts"][0]["source"] == "FDA DailyMed SPL"
 
 
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_specific_ingredient_allergy_is_high_confidence(mock_sections):
+def test_specific_ingredient_allergy_is_high_confidence(mock_sections, _mock_mp):
     mock_sections.return_value = {}
     meds = [{
         "status": "found",
@@ -338,3 +381,144 @@ def test_sulfa_drugs_synonym_expands_label_search_terms():
     # No curated ingredient roster injected into the allergy profile.
     assert "sulfamethoxazole" not in profile["ingredients"]
     assert "hydrochlorothiazide" not in profile["ingredients"]
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=AMOXICILLIN_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_dailymed_hit_medlineplus_supports_enrichment(mock_sections, mock_openfda, mock_mp):
+    """DailyMed hit + MedlinePlus available → primary DailyMed + supporting MedlinePlus."""
+    mock_sections.return_value = AMOXICILLIN_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["medlineplus_status"] == "supports"
+    assert len(conflict["supporting_references"]) == 1
+    assert conflict["supporting_references"][0]["url"].endswith("/a685001.html")
+    assert conflict["evidence_source"] == "DailyMed"
+    mock_mp.assert_called()
+
+
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_dailymed_hit_medlineplus_unavailable_still_finds(mock_sections, mock_openfda, _mock_mp):
+    """DailyMed hit + MedlinePlus missing → finding still generated with unavailable status."""
+    mock_sections.return_value = AMOXICILLIN_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["medlineplus_status"] == "unavailable"
+    assert conflict["supporting_references"] == []
+    assert conflict["match_type"] == "dailymed_label"
+    assert conflict["label_excerpt"]
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=AMOXICILLIN_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_dailymed_miss_no_finding_even_if_medlineplus_mentions_allergy(
+    mock_sections, mock_openfda, mock_mp,
+):
+    """DailyMed miss → no finding even when MedlinePlus would mention allergy."""
+    mock_sections.return_value = LABETALOL_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "labetalol",
+        "raw_name": "Labetalol",
+        "rxcui": "6185",
+        "related": {"IN": ["labetalol"]},
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 0
+    assert result["conflicts"] == []
+    mock_mp.assert_not_called()
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=AMOXICILLIN_MEDLINEPLUS_UNCLEAR,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_medlineplus_unclear_never_suppresses_finding(mock_sections, mock_openfda, _mock_mp):
+    """MedlinePlus mismatch / unclear must not hide a DailyMed-backed finding."""
+    mock_sections.return_value = AMOXICILLIN_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["medlineplus_status"] == "unclear"
+    assert conflict["supporting_references"]
+    assert conflict["label_excerpt"]
+
+
+def test_enrich_allergy_finding_with_medlineplus_direct():
+    conflict = {
+        "allergy": "Penicillin",
+        "medication": "amoxicillin",
+        "rxcui": "723",
+        "match_type": "dailymed_label",
+        "source": "FDA DailyMed SPL",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test",
+        "label_excerpt": "Hypersensitivity to penicillins.",
+    }
+    profile = {
+        "original": "Penicillin",
+        "label": "penicillin",
+        "ingredients": {"penicillin"},
+        "label_search_terms": {"penicillin", "penicillins"},
+    }
+    with patch(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        return_value=AMOXICILLIN_MEDLINEPLUS,
+    ):
+        enriched = enrich_allergy_finding_with_medlineplus(conflict, profile)
+    assert enriched["medlineplus_status"] == "supports"
+    assert enriched["supporting_references"][0]["role"] == "patient_education"

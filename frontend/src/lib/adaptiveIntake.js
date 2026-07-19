@@ -4,8 +4,9 @@
  * Allergy reaction UX remains client-side. Lab panels and medication follow-ups
  * are driven by the backend adaptive trigger engine (`/api/intake/adaptive`)
  * using DailyMed label signals — not OpenRx-curated drug-class / med-pattern
- * tables. Early allergy prompts use RxNorm class names when resolved, else the
- * entered medication name.
+ * tables. Allergy questionnaire chips come from `/api/intake/allergy-options`
+ * (DailyMed labels for the full regimen only — never RxNorm MED-RT classes).
+ * The "Other medication" path uses `/api/rxnorm/allergy-autocomplete`.
  */
 
 function normalizeMedName(name) {
@@ -16,9 +17,99 @@ function normalizeMedName(name) {
     .trim();
 }
 
+/** Patient-facing label for a string or structured allergy record. */
+export function allergyDisplayLabel(entry) {
+  if (entry == null) return "";
+  if (typeof entry === "string") return entry.trim();
+  return String(
+    entry.allergy
+    || entry.reported_allergen
+    || entry.normalized_name
+    || ""
+  ).trim();
+}
+
+/** Stable identity for selection / dedupe. */
+export function allergyRecordKey(entry) {
+  if (entry == null) return "";
+  if (typeof entry === "string") return normalizeMedName(entry);
+  if (entry.concept_id) return `concept:${normalizeMedName(entry.concept_id)}`;
+  if (entry.rxcui) return `rxcui:${String(entry.rxcui)}`;
+  if (entry.input_method === "patient_reported_text") {
+    return `text:${normalizeMedName(entry.reported_allergen || entry.original_typed_text)}`;
+  }
+  return normalizeMedName(allergyDisplayLabel(entry));
+}
+
+/** Store chip selection as-is — no RxNorm normalize of label-derived text. */
+export function buildLabelDerivedAllergyRecord(option) {
+  const label = String(option?.label || "").trim();
+  if (!label) return null;
+  const conceptId = String(option?.id || normalizeMedName(label) || "").trim();
+  return {
+    allergy: label,
+    source: "DailyMed",
+    input_method: "label_derived_option",
+    concept_id: conceptId || undefined,
+  };
+}
+
+/** Other path: patient picked an RxNorm suggestion. */
+export function buildRxNormAllergyRecord(suggestion, { typedText = "" } = {}) {
+  const reported = String(
+    suggestion?.reported_allergen
+    || suggestion?.name
+    || suggestion?.normalized_name
+    || ""
+  ).trim();
+  if (!reported) return null;
+  return {
+    reported_allergen: reported,
+    normalized_name: String(suggestion?.normalized_name || reported).trim() || null,
+    rxcui: suggestion?.rxcui != null ? String(suggestion.rxcui) : null,
+    input_method: "rxnorm_autocomplete",
+    original_typed_text: String(typedText || "").trim() || undefined,
+    term_type: suggestion?.term_type || undefined,
+  };
+}
+
+/** Other path: explicit can't-find-it confirmation (never auto-accept typed text). */
+export function buildPatientReportedAllergyRecord(text) {
+  const reported = String(text || "").trim();
+  if (!reported) return null;
+  return {
+    reported_allergen: reported,
+    input_method: "patient_reported_text",
+    normalized_name: null,
+    rxcui: null,
+    original_typed_text: reported,
+  };
+}
+
+export function allergyRecordsEqual(a, b) {
+  return allergyRecordKey(a) === allergyRecordKey(b);
+}
+
+export function mergeAllergyRecords(existing, next) {
+  const out = [];
+  const seen = new Set();
+  for (const entry of [...(existing || []), ...(next || [])]) {
+    const key = allergyRecordKey(entry);
+    if (!key || seen.has(key)) continue;
+    const label = allergyDisplayLabel(entry).toLowerCase();
+    if (label === "no known medication allergies" || label === "no known drug allergies") {
+      continue;
+    }
+    seen.add(key);
+    out.push(entry);
+  }
+  return out;
+}
+
 export const ALLERGY_PROMPT =
-  "Do you have any medication allergies?\n\n"
-  + "Choose No known medication allergies, or add another allergy.";
+  "Before we review your medications, have you ever had an allergic or serious "
+  + "adverse reaction to any of the following?\n\n"
+  + "Select all that apply.";
 
 export const LAB_PROMPT =
   "Some medications can be reviewed more accurately if recent laboratory results are available.\n\n"
@@ -104,7 +195,7 @@ export const ALLERGY_RECHALLENGE_OPTIONS = [
 
 /** Adaptive reaction choices based on selected allergy labels. */
 export function recommendAllergyReactionOptions(allergies) {
-  const labels = (allergies || []).map((item) => String(item).toLowerCase());
+  const labels = (allergies || []).map((item) => allergyDisplayLabel(item).toLowerCase());
   const options = [...CORE_REACTION_OPTIONS];
   if (labels.some((label) => (
     label.includes("fluoroquinolone")
@@ -159,10 +250,8 @@ export function allergenIdFromLabel(label) {
 }
 
 /**
- * Early allergy checks for entered medications — no OpenRx-curated class catalog.
- *
- * Prefer RxNorm pharmacologic class labels from `resolvedByMed` when provided;
- * otherwise ask about the medication name itself.
+ * @deprecated Per-medication interrupt prompts were removed. Prefer API options.
+ * Kept for tests that assert label resolution helpers.
  */
 export function buildEarlyAllergyChecks(medications, { resolvedByMed = {} } = {}) {
   const meds = medications || [];
@@ -185,7 +274,6 @@ export function buildEarlyAllergyChecks(medications, { resolvedByMed = {} } = {}
       medication: name,
       allergenId,
       allergenLabel,
-      // Aliases for existing intake callers.
       classId: allergenId,
       classLabel: allergenLabel,
     });
@@ -198,6 +286,9 @@ export function detectAllergenClassMedications(medications, options) {
   return buildEarlyAllergyChecks(medications, options);
 }
 
+/**
+ * @deprecated Per-medication Yes/No prompts removed from PatientHome.
+ */
 export function earlyAllergyPrompt({ medication, allergenLabel, classLabel }) {
   const med = String(medication || "this medication").trim();
   const label = String(allergenLabel || classLabel || med).trim() || med;
@@ -217,14 +308,41 @@ export function allergyClassIdFromLabel(label) {
 }
 
 /**
- * Generic allergy chips — NKDA / Other only.
+ * Fallback allergy chips when the allergy-options API is unavailable.
  * Do not invent OpenRx-curated allergen classes from medication pattern tables.
  */
 export function recommendAllergyOptions(_medications, _options = {}) {
   return [
-    { id: "nkda", label: "No known medication allergies", kind: "nkda" },
-    { id: "other", label: "Other medication allergy", kind: "other" },
+    {
+      id: "current_list",
+      label: "Any medication in your current list",
+      kind: "medication",
+    },
+    { id: "other", label: "Another medication", kind: "other" },
+    { id: "nkda", label: "No known drug allergies", kind: "nkda" },
   ];
+}
+
+/**
+ * Normalize API / fallback allergy option objects for UI chips.
+ */
+export function normalizeAllergyOptions(options) {
+  return (options || [])
+    .map((option) => {
+      if (!option || typeof option !== "object") return null;
+      const id = String(option.id || "").trim();
+      const label = String(option.label || "").trim();
+      const kind = String(option.kind || "").trim() || "class";
+      if (!id || !label) return null;
+      return {
+        id,
+        label,
+        kind,
+        source: option.source || null,
+        medications: Array.isArray(option.medications) ? option.medications : [],
+      };
+    })
+    .filter(Boolean);
 }
 
 export function labWhyForKey(key) {
@@ -257,7 +375,7 @@ export function flattenLabFields(panels) {
 }
 
 export function formatAllergyLabelWithSeverity(allergy, allergyDetails) {
-  const base = String(allergy || "").trim();
+  const base = allergyDisplayLabel(allergy);
   if (!base) return base;
   const reactions = (allergyDetails?.reactions || []).map((r) => String(r).toLowerCase());
   const severe = reactions.some((r) => (
@@ -270,6 +388,27 @@ export function formatAllergyLabelWithSeverity(allergy, allergyDetails) {
     return `${base} (anaphylaxis)`;
   }
   return base;
+}
+
+/**
+ * Annotate structured allergy records (or plain strings) before analysis.
+ * Chip concepts stay label-derived; only the display field gains severity.
+ */
+export function annotateAllergiesForAnalysis(allergies, allergyDetails) {
+  return (allergies || []).map((entry) => {
+    if (entry == null) return entry;
+    if (typeof entry === "string") {
+      return formatAllergyLabelWithSeverity(entry, allergyDetails);
+    }
+    const labeled = formatAllergyLabelWithSeverity(entry, allergyDetails);
+    if (entry.allergy) {
+      return { ...entry, allergy: labeled };
+    }
+    if (entry.reported_allergen) {
+      return { ...entry, reported_allergen: entry.reported_allergen, allergy: labeled };
+    }
+    return { ...entry, allergy: labeled };
+  });
 }
 
 /** Build API payload for the adaptive trigger engine. */

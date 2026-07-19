@@ -51,9 +51,23 @@ export function disambiguateMedication(name, maxCandidates = 5) {
   return postJson("/api/rxnorm/disambiguate", { name, max_candidates: maxCandidates });
 }
 
-/** RxNorm class labels for early allergy prompts (intake UX only). */
+/** RxNorm class labels for legacy early allergy prompts (intake UX only). */
 export function resolveEarlyAllergyLabels(medications) {
   return postJson("/api/rxnorm/early-allergy-labels", { medications: medications || [] });
+}
+
+/** Regimen-level allergy questionnaire chips from DailyMed labels only. */
+export function fetchAllergyOptions(medications) {
+  return postJson("/api/intake/allergy-options", { medications: medications || [] });
+}
+
+/** RxNorm autocomplete for Other allergy — prefer ingredient/brand concepts. */
+export function autocompleteAllergyAllergens(query, limit = 8) {
+  const params = new URLSearchParams({
+    q: query || "",
+    limit: String(limit),
+  });
+  return request(`/api/rxnorm/allergy-autocomplete?${params.toString()}`);
 }
 
 export function autocompleteMedications(query, limit = 600) {

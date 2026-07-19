@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evidenceLinksForAction, evidenceProvenanceLabel } from "./evidenceLinks.js";
+import {
+  evidenceLinksForAction,
+  evidenceProvenanceLabel,
+  medlineplusConsistencyNote,
+} from "./evidenceLinks.js";
 
 describe("evidenceLinksForAction", () => {
   it("prefers DailyMed drugInfo links", () => {
@@ -51,11 +55,33 @@ describe("evidenceLinksForAction", () => {
         section: "Patient drug information",
         document_title: "Ibuprofen",
         reference_url: "https://medlineplus.gov/druginfo/meds/a682159.html",
+        role: "patient_education",
       }],
     });
     assert.equal(links.length, 1);
-    assert.equal(links[0].label, "MedlinePlus · Ibuprofen · Patient drug information");
+    assert.equal(links[0].label, "Supporting · MedlinePlus · Ibuprofen · Patient drug information");
     assert.match(links[0].url, /medlineplus\.gov\/druginfo\/meds\//);
+  });
+
+  it("includes supporting_references without duplicating evidence URLs", () => {
+    const links = evidenceLinksForAction({
+      evidence: [{
+        source: "FDA DailyMed",
+        section: "contraindications",
+        reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=amox",
+      }],
+      supporting_references: [{
+        source: "MedlinePlus",
+        title: "Amoxicillin",
+        url: "https://medlineplus.gov/druginfo/meds/a685001.html",
+        role: "patient_education",
+        section: "Patient drug information",
+      }],
+      medlineplus_status: "supports",
+    });
+    assert.equal(links.length, 2);
+    assert.match(links[0].label, /FDA DailyMed/);
+    assert.match(links[1].label, /Supporting · MedlinePlus/);
   });
 });
 
@@ -72,5 +98,25 @@ describe("evidenceProvenanceLabel", () => {
 
   it("returns null when provenance is absent", () => {
     assert.equal(evidenceProvenanceLabel({}), null);
+  });
+});
+
+describe("medlineplusConsistencyNote", () => {
+  it("is silent when MedlinePlus supports the finding", () => {
+    assert.equal(medlineplusConsistencyNote({ medlineplus_status: "supports" }), null);
+  });
+
+  it("notes unavailable without hiding the alert", () => {
+    assert.match(
+      medlineplusConsistencyNote({ medlineplus_status: "unavailable" }),
+      /FDA label evidence still applies/i
+    );
+  });
+
+  it("notes unclear phrasing without hiding the alert", () => {
+    assert.match(
+      medlineplusConsistencyNote({ medlineplus_status: "unclear" }),
+      /not clearly matched/i
+    );
   });
 });

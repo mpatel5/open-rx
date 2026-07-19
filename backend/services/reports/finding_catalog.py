@@ -82,6 +82,10 @@ def normalize_catalog_entry(finding: dict, med: dict) -> dict:
         entry["match_type"] = finding["match_type"]
     if finding.get("rule_id"):
         entry["rule_id"] = finding["rule_id"]
+    if finding.get("supporting_references"):
+        entry["supporting_references"] = finding["supporting_references"]
+    if finding.get("medlineplus_status"):
+        entry["medlineplus_status"] = finding["medlineplus_status"]
     return enrich_catalog_entry(entry)
 
 

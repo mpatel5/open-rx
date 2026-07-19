@@ -481,7 +481,7 @@ def _scan_label_contraindications(
 def _scan_allergy_contraindications(
     med: dict,
     sections: dict,
-    allergies: list[str],
+    allergies: list[str | dict],
     medications: list[dict],
     catalog: dict,
 ) -> list[dict]:

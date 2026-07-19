@@ -1,4 +1,4 @@
-import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
+import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
   buildAskCards,
   COST_PLUS_DRUGS_URL,
@@ -125,6 +125,7 @@ function MedicationCostSection({ analysis }) {
 function FindingArticle({ action }) {
   const evidenceLinks = evidenceLinksForAction(action);
   const provenance = evidenceProvenanceLabel(action);
+  const mpNote = medlineplusConsistencyNote(action);
   const isImmediate = String(action.urgency || "").toLowerCase() === "immediate"
     || String(action.priority || "").toLowerCase() === "critical";
   return (
@@ -149,6 +150,9 @@ function FindingArticle({ action }) {
         </p>
       )}
       <EvidenceLinks links={evidenceLinks} />
+      {mpNote && (
+        <p className="muted finding-medlineplus-note">{mpNote}</p>
+      )}
     </article>
   );
 }

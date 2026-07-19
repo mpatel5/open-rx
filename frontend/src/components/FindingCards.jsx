@@ -1,4 +1,4 @@
-import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
+import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
   COST_PLUS_DRUGS_URL,
   costPriceSource,
@@ -58,6 +58,7 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
           {actions.map((action) => {
             const evidenceLinks = evidenceLinksForAction(action);
             const provenance = evidenceProvenanceLabel(action);
+            const mpNote = medlineplusConsistencyNote(action);
             return (
               <article
                 key={action.id}
@@ -94,6 +95,9 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
                       </a>
                     ))}
                   </div>
+                )}
+                {mpNote && (
+                  <p className="muted finding-medlineplus-note">{mpNote}</p>
                 )}
               </article>
             );

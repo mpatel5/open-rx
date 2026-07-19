@@ -21,7 +21,11 @@ function chipEntries(extracted) {
     chips.push({ key: `dx:${condition}`, label: "Dx", value: condition, kind: "dx" });
   }
   for (const allergy of extracted.allergies || []) {
-    chips.push({ key: `allergy:${allergy}`, label: "Allergy", value: allergy, kind: "allergy" });
+    const label = typeof allergy === "string"
+      ? allergy
+      : (allergy?.allergy || allergy?.reported_allergen || allergy?.normalized_name || "");
+    if (!label) continue;
+    chips.push({ key: `allergy:${label}`, label: "Allergy", value: label, kind: "allergy" });
   }
   for (const [lab, value] of Object.entries(extracted.labs || {})) {
     chips.push({ key: `lab:${lab}`, label: lab.toUpperCase(), value: String(value), kind: "lab" });

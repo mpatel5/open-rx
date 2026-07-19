@@ -40,6 +40,13 @@ function shortDocumentTitle(title) {
   return `${clipped.slice(0, 45).trim()}…`;
 }
 
+function isSupportingReference(item) {
+  const role = String(item?.role || "").toLowerCase();
+  if (role === "patient_education" || role === "supporting") return true;
+  const source = String(item?.source || "").toLowerCase();
+  return source.includes("medlineplus") || source.includes("medline plus");
+}
+
 /**
  * Calm domain · source line for finding cards when provenance is present.
  * @param {object} action
@@ -51,6 +58,23 @@ export function evidenceProvenanceLabel(action) {
   if (domain && source) return `${domain} · ${source}`;
   if (domain) return domain;
   if (source) return source;
+  return null;
+}
+
+/**
+ * Soft MedlinePlus consistency note for allergy findings (never hides the alert).
+ * @param {object} action
+ * @returns {string|null}
+ */
+export function medlineplusConsistencyNote(action) {
+  const status = String(action?.medlineplus_status || "").toLowerCase();
+  if (!status || status === "supports") return null;
+  if (status === "unavailable") {
+    return "Patient education link unavailable — FDA label evidence still applies.";
+  }
+  if (status === "unclear") {
+    return "Patient education page available; allergy language not clearly matched.";
+  }
   return null;
 }
 
@@ -69,42 +93,60 @@ export function evidenceDisplayLabel(item) {
   const section = String(item?.section || item?.section_name || "").trim();
   const docTitle = shortDocumentTitle(item?.document_title || item?.label_title || "");
   const isDailyMed = /dailymed|fda label/i.test(source) || /dailymed/i.test(String(item?.reference_url || item?.url || ""));
+  const supporting = isSupportingReference(item);
 
+  let base;
   if (isDailyMed && section && docTitle) {
-    return `${source} · ${docTitle} · ${section}`;
+    base = `${source} · ${docTitle} · ${section}`;
+  } else if (section && docTitle) {
+    base = `${source} · ${docTitle} · ${section}`;
+  } else if (section) {
+    base = `${source} · ${section}`;
+  } else if (isDailyMed && docTitle) {
+    base = `${source} · ${docTitle}`;
+  } else {
+    base = source;
   }
-  if (section && docTitle) {
-    return `${source} · ${docTitle} · ${section}`;
+
+  // MedlinePlus is supporting patient education — never implied as the alert source.
+  if (supporting && /medlineplus/i.test(source)) {
+    return `Supporting · ${base}`;
   }
-  if (section) return `${source} · ${section}`;
-  if (isDailyMed && docTitle) return `${source} · ${docTitle}`;
-  return source;
+  return base;
 }
 
 /**
  * @param {object} action
- * @returns {{ label: string, url: string, section?: string, documentTitle?: string }[]}
+ * @returns {{ label: string, url: string, section?: string, documentTitle?: string, role?: string }[]}
  */
 export function evidenceLinksForAction(action) {
   const links = [];
   const seen = new Set();
 
-  function add(item) {
+  function add(item, { forceSupporting = false } = {}) {
     const url = evidenceUrl(item);
     if (!url) return;
     const key = url.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
+    const payload = forceSupporting
+      ? { ...item, role: item.role || "patient_education" }
+      : item;
     links.push({
-      label: evidenceDisplayLabel(item),
+      label: evidenceDisplayLabel(payload),
       url,
       section: item.section || item.section_name || undefined,
       documentTitle: item.document_title || item.label_title || undefined,
+      role: payload.role || (isSupportingReference(payload) ? "patient_education" : "primary"),
     });
   }
 
   for (const item of action?.evidence || []) {
     add(item);
+  }
+
+  for (const item of action?.supporting_references || []) {
+    add(item, { forceSupporting: true });
   }
 
   const meta = action?.evidence_metadata;
@@ -118,6 +160,7 @@ export function evidenceLinksForAction(action) {
       section: action.section,
       document_title: action.document_title || action.label_title || action.evidence_document,
       reference_url: action.reference_url || action.evidence_url,
+      role: "primary",
     });
   }
 

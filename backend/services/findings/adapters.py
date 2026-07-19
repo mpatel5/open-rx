@@ -87,6 +87,7 @@ def _evidence_from_dict(
         retrieved_at=item.get("retrieved_at") or metadata.get("retrieved_at"),
         last_updated=item.get("last_updated") or metadata.get("last_updated") or metadata.get("last_reviewed"),
         confidence=item.get("confidence") or metadata.get("confidence") or "unknown",
+        section=item.get("section") or metadata.get("section"),
     )
 
 
@@ -498,6 +499,23 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
                 fallback_url=entry.get("reference_url"),
             )
         ]
+        for ref in entry.get("supporting_references") or []:
+            if not isinstance(ref, dict):
+                continue
+            ref_url = ref.get("url") or ref.get("reference_url")
+            if not ref_url:
+                continue
+            evidence_items.append(
+                Evidence(
+                    source=ref.get("source") or "MedlinePlus",
+                    source_type="retrieved",
+                    reference_url=ref_url,
+                    citation=ref.get("title") or "Patient drug information",
+                    evidence_excerpt=ref.get("excerpt"),
+                    confidence="moderate",
+                    section=ref.get("section") or "Patient drug information",
+                )
+            )
         findings.append(_finalize_finding(Finding(
             category="allergy",
             severity=entry.get("severity") or ("moderate" if caution else "high"),
@@ -512,7 +530,18 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
             reference_url=entry.get("reference_url"),
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
-            extra={"allergy_caution": caution},
+            evidence_domain=entry.get("evidence_domain"),
+            evidence_source=entry.get("evidence_source"),
+            evidence_document=entry.get("evidence_document"),
+            evidence_version=entry.get("evidence_version"),
+            evidence_url=entry.get("evidence_url"),
+            extra={
+                "allergy_caution": caution,
+                "supporting_references": entry.get("supporting_references") or [],
+                "medlineplus_status": entry.get("medlineplus_status"),
+                "section": entry.get("section"),
+                "label_excerpt": entry.get("label_excerpt"),
+            },
             **explainability_kwargs(entry),
             audit=audit_from_legacy(entry, engine="allergies", evidence=evidence_items),
         ), entry))

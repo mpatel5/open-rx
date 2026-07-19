@@ -610,6 +610,8 @@ def emit_renal_adjustment(
 
 def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any]:
     """Validate an allergy conflict/caution at emit time."""
+    from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
+
     reference_url = entry.get("reference_url") or DEFAULT_REFERENCE_URL
     recommendation = entry.get("recommendation") or ""
     label_excerpt = entry.get("label_excerpt") or entry.get("evidence")
@@ -618,21 +620,47 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
     source_type = "curated" if "catalog" in source.lower() else "label"
     if match_type == "openfda_label":
         source_type = "label"
+    section = entry.get("section")
+    # Primary evidence is always DailyMed / label (or ingredient identity with label URL).
+    evidence_items = [
+        Evidence(
+            source=source,
+            source_type=source_type,
+            reference_url=reference_url,
+            citation=recommendation,
+            evidence_excerpt=label_excerpt,
+            confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
+            section=section,
+        )
+    ]
+    # MedlinePlus is supporting patient education only — never primary provenance.
+    supporting_references = list(entry.get("supporting_references") or [])
+    for ref in supporting_references:
+        if not isinstance(ref, dict):
+            continue
+        ref_url = ref.get("url") or ref.get("reference_url")
+        if not ref_url:
+            continue
+        evidence_items.append(
+            Evidence(
+                source=ref.get("source") or "MedlinePlus",
+                source_type="retrieved",
+                reference_url=ref_url,
+                citation=ref.get("title") or "Patient drug information",
+                evidence_excerpt=ref.get("excerpt"),
+                confidence="moderate",
+                section=ref.get("section") or "Patient drug information",
+            )
+        )
+    medlineplus_status = entry.get("medlineplus_status") or (
+        "supports" if supporting_references else "unavailable"
+    )
     finding = emit_finding(
         category="allergy",
         severity=entry.get("severity") or ("moderate" if caution else "high"),
         recommendation=recommendation,
         rationale=entry.get("allergy") or "Documented allergy",
-        evidence=[
-            Evidence(
-                source=source,
-                source_type=source_type,
-                reference_url=reference_url,
-                citation=recommendation,
-                evidence_excerpt=label_excerpt,
-                confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
-            )
-        ],
+        evidence=evidence_items,
         confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
         medication=entry.get("medication"),
         display_name=entry.get("raw_name") or entry.get("medication"),
@@ -640,6 +668,9 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         engine="allergies",
         match_type=match_type,
         reference_url=reference_url,
+        evidence_domain=entry.get("evidence_domain") or EvidenceDomain.MEDICATION_SAFETY,
+        evidence_source=entry.get("evidence_source") or EvidenceSource.DAILYMED,
+        evidence_url=entry.get("evidence_url") or reference_url,
         legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
         **{
             key: value
@@ -650,9 +681,11 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
             "allergy": entry.get("allergy"),
             "matched_value": entry.get("matched_value"),
             "resolved_allergen_terms": entry.get("resolved_allergen_terms"),
-            "section": entry.get("section"),
+            "section": section,
             "label_excerpt": label_excerpt,
             "allergy_caution": caution,
+            "supporting_references": supporting_references,
+            "medlineplus_status": medlineplus_status,
         },
         legacy_fields=dict(entry),
     )
@@ -660,6 +693,8 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
     legacy.update({key: value for key, value in entry.items() if key not in {"evidence_metadata"}})
     legacy["evidence"] = finding.evidence_dicts()
     legacy["evidence_metadata"] = build_evidence_metadata(legacy)
+    legacy["supporting_references"] = supporting_references
+    legacy["medlineplus_status"] = medlineplus_status
     return legacy
 
 

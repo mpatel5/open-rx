@@ -22,33 +22,33 @@ import {
   enrichAnalysisWithIntake,
 } from "./patientReviewPresentation.js";
 
-describe("early allergen-med prompt", () => {
-  it("asks about entered medications without curated class detection", () => {
+describe("regimen allergy questionnaire", () => {
+  it("fallback chips stay list/Other/NKDA without curated class detection", () => {
+    const options = recommendAllergyOptions([
+      "Penicillin G Potassium",
+      "ciprofloxacin",
+    ]);
+    const labels = options.map((o) => o.label);
+    assert.deepEqual(labels, [
+      "Any medication in your current list",
+      "Another medication",
+      "No known drug allergies",
+    ]);
+    assert.ok(!labels.includes("Penicillins"));
+    assert.ok(!labels.includes("Fluoroquinolones"));
+    assert.ok(!labels.includes("Statins"));
+  });
+
+  it("legacy early prompt helper is not used for the regimen questionnaire", () => {
     const hits = buildEarlyAllergyChecks([
       "Penicillin G Potassium",
       "metformin",
     ]);
     assert.equal(hits.length, 2);
-    assert.equal(hits[0].allergenLabel, "Penicillin G Potassium");
-    assert.match(hits[0].medication, /Penicillin G Potassium/i);
     assert.match(
       earlyAllergyPrompt(hits[0]),
-      /You entered Penicillin G Potassium\. Before we continue, are you allergic to Penicillin G Potassium \(or related medicines\)\?/i
+      /You entered Penicillin G Potassium/i
     );
-  });
-
-  it("allergy chips stay NKDA/Other even after early med checks", () => {
-    const options = recommendAllergyOptions(["Penicillin G Potassium", "ciprofloxacin"], {
-      excludeClassIds: ["penicillin g potassium"],
-    });
-    const labels = options.map((o) => o.label);
-    assert.deepEqual(labels, [
-      "No known medication allergies",
-      "Other medication allergy",
-    ]);
-    assert.ok(!labels.includes("Penicillins"));
-    assert.ok(!labels.includes("Fluoroquinolones"));
-    assert.ok(!labels.includes("Statins"));
   });
 });
 

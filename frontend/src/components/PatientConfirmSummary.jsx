@@ -1,4 +1,4 @@
-import { reproductiveLabel } from "../lib/adaptiveIntake";
+import { allergyDisplayLabel, reproductiveLabel } from "../lib/adaptiveIntake";
 
 function formatLabValue(key, value) {
   if (value == null || value === "") return null;
@@ -129,7 +129,7 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
         ) : (
           <ul className="confirm-summary-list">
             {allergies.map((item) => (
-              <li key={item}>✓ {item}</li>
+              <li key={allergyDisplayLabel(item)}>✓ {allergyDisplayLabel(item)}</li>
             ))}
           </ul>
         )}

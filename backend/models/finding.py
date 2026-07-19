@@ -286,6 +286,10 @@ class Finding:
             entry["mothertobaby"] = self.extra["mothertobaby"]
         if self.extra.get("lactmed"):
             entry["lactmed"] = self.extra["lactmed"]
+        if self.extra.get("supporting_references"):
+            entry["supporting_references"] = self.extra["supporting_references"]
+        if self.extra.get("medlineplus_status"):
+            entry["medlineplus_status"] = self.extra["medlineplus_status"]
         if self.audit:
             entry["audit"] = self.audit
 
@@ -346,6 +350,8 @@ class Finding:
                 "priority": finding.get("priority"),
                 "pair_label": finding.get("pair_label"),
                 "allergy_caution": finding_type == "allergy_caution",
+                "supporting_references": finding.get("supporting_references") or [],
+                "medlineplus_status": finding.get("medlineplus_status"),
             },
         )
         return finding_obj.apply_provenance_defaults()

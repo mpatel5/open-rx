@@ -378,6 +378,10 @@ def _public_finding(finding: dict) -> dict:
         public["pair_label"] = finding["pair_label"]
     if finding.get("therapeutic_alternatives"):
         public["therapeutic_alternatives"] = finding["therapeutic_alternatives"]
+    if finding.get("supporting_references"):
+        public["supporting_references"] = finding["supporting_references"]
+    if finding.get("medlineplus_status"):
+        public["medlineplus_status"] = finding["medlineplus_status"]
     public["evidence_summary"] = clinical_evidence_summary(public)
     return public
 
@@ -656,6 +660,9 @@ def build_medication_safety_report(
     for entry in (allergy_report or {}).get("conflicts") or []:
         medication = entry.get("medication") or ""
         bucket = _get_bucket(buckets, medication, lookup, meta, entry.get("raw_name"))
+        primary_source = entry.get("source") or "FDA DailyMed SPL"
+        if "openfda" in primary_source.lower():
+            primary_source = "FDA DailyMed"
         bucket.upsert_finding(
             "allergy_conflict",
             finding_type="allergy_conflict",
@@ -663,13 +670,40 @@ def build_medication_safety_report(
             recommendation=entry.get("recommendation") or "Review allergy cross-reactivity.",
             severity=entry.get("severity", "high"),
             evidence_item={
-                "source": entry.get("source") or "Allergy screen",
+                "source": primary_source,
+                "source_type": "label",
                 "type": entry.get("match_type") or "allergy",
                 "reference_url": entry.get("reference_url"),
                 "citation": entry.get("label_excerpt") or entry.get("recommendation"),
+                "section": entry.get("section"),
+                "evidence_excerpt": entry.get("label_excerpt") or entry.get("evidence"),
+                "role": "primary",
             },
             raw_excerpt=entry.get("label_excerpt"),
         )
+        finding = bucket.findings_map["allergy_conflict"]
+        if entry.get("medlineplus_status"):
+            finding["medlineplus_status"] = entry["medlineplus_status"]
+        supporting = list(entry.get("supporting_references") or [])
+        if supporting:
+            finding["supporting_references"] = supporting
+        for ref in supporting:
+            if not isinstance(ref, dict):
+                continue
+            ref_url = ref.get("url") or ref.get("reference_url")
+            if not ref_url:
+                continue
+            _append_evidence(finding["evidence"], {
+                "source": ref.get("source") or "MedlinePlus",
+                "source_type": "retrieved",
+                "type": "patient_education",
+                "reference_url": ref_url,
+                "citation": ref.get("title") or "Patient drug information",
+                "section": ref.get("section") or "Patient drug information",
+                "evidence_excerpt": ref.get("excerpt"),
+                "document_title": ref.get("title"),
+                "role": ref.get("role") or "patient_education",
+            })
 
     for entry in (allergy_report or {}).get("cautions") or []:
         medication = entry.get("medication") or ""
@@ -681,10 +715,14 @@ def build_medication_safety_report(
             recommendation=entry.get("recommendation") or "Use with caution.",
             severity=entry.get("severity", "moderate"),
             evidence_item={
-                "source": entry.get("source") or "Allergy screen",
+                "source": entry.get("source") or "FDA DailyMed SPL",
+                "source_type": "label",
                 "type": entry.get("match_type") or "allergy_caution",
                 "reference_url": entry.get("reference_url"),
                 "citation": entry.get("label_excerpt") or entry.get("recommendation"),
+                "section": entry.get("section"),
+                "evidence_excerpt": entry.get("label_excerpt") or entry.get("evidence"),
+                "role": "primary",
             },
             raw_excerpt=entry.get("label_excerpt"),
             allergy_caution=True,
@@ -692,6 +730,28 @@ def build_medication_safety_report(
         finding = bucket.findings_map["allergy_caution"]
         finding["severity"] = "low"
         finding["priority"] = "low"
+        if entry.get("medlineplus_status"):
+            finding["medlineplus_status"] = entry["medlineplus_status"]
+        supporting = list(entry.get("supporting_references") or [])
+        if supporting:
+            finding["supporting_references"] = supporting
+        for ref in supporting:
+            if not isinstance(ref, dict):
+                continue
+            ref_url = ref.get("url") or ref.get("reference_url")
+            if not ref_url:
+                continue
+            _append_evidence(finding["evidence"], {
+                "source": ref.get("source") or "MedlinePlus",
+                "source_type": "retrieved",
+                "type": "patient_education",
+                "reference_url": ref_url,
+                "citation": ref.get("title") or "Patient drug information",
+                "section": ref.get("section") or "Patient drug information",
+                "evidence_excerpt": ref.get("excerpt"),
+                "document_title": ref.get("title"),
+                "role": ref.get("role") or "patient_education",
+            })
 
     seen_interaction_pairs: set[tuple[str, str]] = set()
     for entry in (interaction_report or {}).get("interactions") or []:
