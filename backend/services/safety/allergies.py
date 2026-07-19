@@ -7,7 +7,8 @@ Do not compare two labels. Compare the patient's allergy against the
 medication's DailyMed label.
 
 Intake role split (see allergy_intake.py):
-- DailyMed = chip concepts + label evidence for findings
+- DailyMed = primary chip concepts + label evidence for findings
+- MedlinePlus = secondary chip double-check / gap-fill (intake) + finding enrichment
 - RxNorm = ingredient identity / Other autocomplete / optional free-text normalize
 - Never use MED-RT class-set intersection for findings or chip generation
 
