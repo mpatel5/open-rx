@@ -127,6 +127,7 @@ def _rule_matches(
             is_pregnancy_retrieved = match_type in {
                 "mothertobaby_record",
                 "dailymed_pregnancy",
+                "medlineplus_pregnancy",
             } or (
                 match_type == "guideline_rag"
                 and (

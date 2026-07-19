@@ -8,6 +8,10 @@ Pillow==10.3.0
 # HTTP requests (for RxNorm API)
 requests==2.31.0
 
+# Guideline HTML/PDF crawl helpers (guidelines_crawler)
+beautifulsoup4>=4.12.0
+pdfplumber>=0.11.0
+
 # LLM extraction (Groq free tier) — >=0.13 required for httpx 0.28 compat
 groq>=0.13.0
 python-dotenv>=1.0.0

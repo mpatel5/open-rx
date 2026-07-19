@@ -138,6 +138,13 @@ def test_pregnancy_hypertension_structured_dose():
     ), patch(
         "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
         return_value=mtb,
+    ), patch(
+        # Keep this unit test offline and MotherToBaby-primary (no live NLM).
+        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+        return_value=None,
     ):
         report = check_pregnancy_dosing(meds, patient)
     finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
