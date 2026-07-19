@@ -787,43 +787,65 @@ def _get_drug_classes(rxcui: str) -> list[str]:
         return []
 
 
+def _fetch_related_single_tty(rxcui: str, tty: str) -> dict | None:
+    """Fetch one TTY from /related.json. None = network/HTTP failure (do not cache)."""
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
+    try:
+        response = requests.get(url, params={"tty": tty}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException:
+        return None
+
+    related: dict = {}
+    groups = data.get("relatedGroup", {}).get("conceptGroup", [])
+    for group in groups:
+        group_tty = group.get("tty")
+        concepts = group.get("conceptProperties", [])
+        if concepts:
+            related[group_tty] = [c.get("name") for c in concepts if c.get("name")]
+    return related
+
+
 def _get_related(rxcui: str, tty: str = "IN+BN+SCD+SBD") -> dict:
     """
     Step 4: Get related drug concepts — brand names, ingredients, clinical forms.
     This tells us if a brand-name drug was entered and what its generic form is.
+
+    RxNav rejects multi-TTY ``tty`` query values (HTTP 400). Request each TTY
+    separately and merge; per-TTY results are cached to avoid repeat round-trips.
     """
     cache_key = f"rxnorm:related:{rxcui}:{tty}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return cached
 
-    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
-    params = {
-        "tty": tty
-        # IN  = ingredient (pure generic)
-        # BN  = brand name
-        # SCD = semantic clinical drug (e.g. "Metformin 500 MG Oral Tablet")
-        # SBD = semantic branded drug (e.g. "Glucophage 500 MG Oral Tablet")
-    }
-
-    try:
-        response = requests.get(url, params=params, timeout=10)
-        response.raise_for_status()
-        data = response.json()
-
-        related = {}
-        groups = data.get("relatedGroup", {}).get("conceptGroup", [])
-
-        for group in groups:
-            group_tty = group.get("tty")
-            concepts = group.get("conceptProperties", [])
-            if concepts:
-                related[group_tty] = [c.get("name") for c in concepts if c.get("name")]
-
-        set_cached(cache_key, "rxnorm", related)
-        return related
-    except requests.RequestException:
+    ttys = [part.strip() for part in (tty or "").split("+") if part.strip()]
+    if not ttys:
         return {}
+
+    related: dict = {}
+    any_success = False
+    for single_tty in ttys:
+        single_key = f"rxnorm:related:{rxcui}:{single_tty}"
+        single_cached = get_cached(single_key, source="rxnorm")
+        if single_cached is not None:
+            part = single_cached
+            any_success = True
+        else:
+            part = _fetch_related_single_tty(rxcui, single_tty)
+            if part is None:
+                continue
+            set_cached(single_key, "rxnorm", part)
+            any_success = True
+        for group_tty, names in part.items():
+            related[group_tty] = names
+
+    # Only cache the combined key when at least one TTY fetch succeeded so
+    # transient failures can be retried.
+    if any_success:
+        set_cached(cache_key, "rxnorm", related)
+    return related
 
 
 def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:

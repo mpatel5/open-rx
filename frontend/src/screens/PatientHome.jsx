@@ -35,6 +35,7 @@ import {
 } from "../lib/adaptiveIntake";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { isPatientComposerLocked, COMPOSER_CHIP_STEPS } from "../lib/patientComposerLock";
 import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
 import {
@@ -49,8 +50,11 @@ import {
 import {
   currentMedToken,
   filterMedicationsByPrefix,
+  filterMedicationsPreservingOrder,
   isMedicationPrefix,
   rememberMedicationNames,
+  suggestionDisplay,
+  suggestionName,
 } from "../lib/medAutocomplete";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
@@ -138,14 +142,7 @@ const REPRODUCTIVE_OPTIONS = [
 
 const DEMOGRAPHIC_STEPS = new Set(["sex", "reproductive"]);
 /** Steps where option chips drive the answer — composer must stay locked. */
-const CHOICE_STEPS = new Set([
-  "sex",
-  "reproductive",
-  "allergies",
-  "allergy_list_pick",
-  "labs",
-  "confirm",
-]);
+const CHOICE_STEPS = COMPOSER_CHIP_STEPS;
 const ALLERGY_DETAIL_FOLLOWUP_IDS = new Set([
   "allergy_reaction",
   "allergy_timing",
@@ -570,6 +567,20 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (!trimmed || extracting || running || asking) return;
     setError(null);
 
+    // Chip-only screens: ignore typed Enter/Send even if the textarea is somehow enabled.
+    if (
+      isPatientComposerLocked({
+        busy: false,
+        gatherStep,
+        helpIntent,
+        latestAnalysis,
+        mqGate,
+        followUpNeedsOtherText,
+      })
+    ) {
+      return;
+    }
+
     if (gatherStep === "intent" || gatherStep === "mq_medication") {
       // Medications are added only by picking a suggestion — not by free-typing Send.
       if (medSuggestions[activeSuggestion]) {
@@ -818,25 +829,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     && allergyReactionOptions.length
     ? allergyReactionOptions
     : (currentFollowUpQuestion?.options || []);
-  const followUpChipDriven = Boolean(
-    showMedFollowUp
-    && !followUpNeedsOtherText
-    && (
-      currentFollowUpQuestion?.options
-      || currentFollowUpQuestion?.type === "date"
-      || followUpNeedsExactDate
-    )
-  );
-  const composerInputLocked = Boolean(
-    busy
-    || gatherStep === "lab_enter"
-    || gatherStep === "reviewing"
-    || gatherStep === "mq_answering"
-    || (gatherStep === "mq_gate" && !mqGate?.freeText)
-    || CHOICE_STEPS.has(gatherStep)
-    || DEMOGRAPHIC_STEPS.has(gatherStep)
-    || followUpChipDriven
-  );
+  const composerInputLocked = isPatientComposerLocked({
+    busy,
+    gatherStep,
+    helpIntent,
+    latestAnalysis,
+    mqGate,
+    followUpNeedsOtherText,
+  });
   const intakeProgressRaw = computePatientIntakeProgress({
     helpIntent,
     gatherStep: latestAnalysis ? null : gatherStep,
@@ -882,13 +882,13 @@ function PatientHome({ onBack, onAnalyzed }) {
   const allergyAutocomplete = gatherStep === "allergy_other";
   const catalogNames = () => [...medCatalogRef.current.values()];
 
-  function setMedSuggestionList(names) {
-    rememberMedicationNames(medCatalogRef.current, names);
-    setMedSuggestions(names);
+  function setMedSuggestionList(suggestions) {
+    rememberMedicationNames(medCatalogRef.current, suggestions);
+    setMedSuggestions(suggestions);
   }
 
-  function addPickedMedication(name) {
-    const canonical = String(name || "").trim();
+  function addPickedMedication(item) {
+    const canonical = suggestionName(item);
     if (!canonical || busy) return;
 
     if (gatherStep === "mq_medication") {
@@ -1215,6 +1215,8 @@ function PatientHome({ onBack, onAnalyzed }) {
   }
 
   function updateInput(next) {
+    if (composerInputLocked) return;
+
     if (ageAutocomplete) {
       const cleaned = sanitizeAgeInput(next);
       setInput(cleaned);
@@ -1267,15 +1269,15 @@ function PatientHome({ onBack, onAnalyzed }) {
     const token = currentMedToken(next);
     const extraNames = catalogNames();
     const suggestionLimit = token.length <= 2 ? 600 : 24;
+    // Prefer previously shown API suggestions (name-match order) when still matching.
+    const fromShown = filterMedicationsPreservingOrder(token, medSuggestions, {
+      limit: suggestionLimit,
+    });
     const matches = filterMedicationsByPrefix(token, {
       limit: suggestionLimit,
       extraNames,
     });
-    // Keep narrowing the open list while DailyMed results catch up.
-    const fromShown = medSuggestions.filter((name) =>
-      name.toLowerCase().startsWith(token.toLowerCase())
-    );
-    const nextSuggestions = matches.length ? matches : fromShown;
+    const nextSuggestions = fromShown.length ? fromShown : matches;
     if (token && nextSuggestions.length === 0 && !isMedicationPrefix(token, extraNames)) {
       return;
     }
@@ -1295,15 +1297,27 @@ function PatientHome({ onBack, onAnalyzed }) {
       try {
         const response = await autocompleteMedications(token, suggestionLimit);
         if (requestId !== autocompleteRequestRef.current) return;
-        const names = (response?.suggestions || [])
-          .map((item) => item.name || item)
+        const rows = (response?.suggestions || [])
+          .map((item) => {
+            if (!item || typeof item === "string") {
+              const name = String(item || "").trim();
+              return name ? { name, display_name: name } : null;
+            }
+            const name = String(item.name || "").trim();
+            if (!name) return null;
+            return {
+              name,
+              display_name: String(item.display_name || item.label || name).trim() || name,
+              ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
+            };
+          })
           .filter(Boolean);
-        if (names.length) {
-          rememberMedicationNames(medCatalogRef.current, names);
+        if (rows.length) {
+          rememberMedicationNames(medCatalogRef.current, rows);
+          // Preserve server name-match order — do not re-sort alphabetically.
           setMedSuggestionList(
-            filterMedicationsByPrefix(token, {
+            filterMedicationsPreservingOrder(token, rows, {
               limit: suggestionLimit,
-              extraNames: [...medCatalogRef.current.values()],
             })
           );
           setActiveSuggestion(0);
@@ -1314,21 +1328,22 @@ function PatientHome({ onBack, onAnalyzed }) {
     }, AUTOCOMPLETE_DEBOUNCE_MS);
   }
 
-  function chooseSuggestion(name) {
+  function chooseSuggestion(item) {
     if (ageAutocomplete) {
-      setInput(String(name));
+      setInput(String(suggestionDisplay(item) || suggestionName(item)));
       setMedSuggestions([]);
       setActiveSuggestion(0);
       return;
     }
     if (allergyAutocomplete) {
+      const label = suggestionDisplay(item) || suggestionName(item);
       const match = allergySuggestions[activeSuggestion]
-        || allergySuggestions.find((row) => allergyDisplayLabel(row) === name)
-        || { name, reported_allergen: name, normalized_name: name };
+        || allergySuggestions.find((row) => allergyDisplayLabel(row) === label)
+        || { name: label, reported_allergen: label, normalized_name: label };
       addAllergyFromRxNormSuggestion(match);
       return;
     }
-    addPickedMedication(name);
+    addPickedMedication(item);
   }
 
   function handleComposerFocus() {
@@ -2417,9 +2432,12 @@ function PatientHome({ onBack, onAnalyzed }) {
             role="listbox"
             aria-label={ageAutocomplete ? "Age suggestions" : "Medication suggestions"}
           >
-            {medSuggestions.map((name, index) => (
+            {medSuggestions.map((item, index) => {
+              const label = suggestionDisplay(item) || suggestionName(item);
+              const pickKey = suggestionName(item) || label;
+              return (
               <button
-                key={name}
+                key={`${pickKey}::${label}`}
                 type="button"
                 role="option"
                 aria-selected={index === activeSuggestion}
@@ -2430,18 +2448,20 @@ function PatientHome({ onBack, onAnalyzed }) {
                 }
                 onMouseDown={(event) => {
                   event.preventDefault();
-                  chooseSuggestion(name);
+                  chooseSuggestion(item);
                 }}
               >
-                {name}
+                {label}
               </button>
-            ))}
+              );
+            })}
           </div>
         )}
         <form
           className="composer"
           onSubmit={(e) => {
             e.preventDefault();
+            if (composerInputLocked) return;
             if (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate) {
               if (medSuggestions[activeSuggestion]) {
                 addPickedMedication(medSuggestions[activeSuggestion]);
@@ -2488,6 +2508,10 @@ function PatientHome({ onBack, onAnalyzed }) {
             onFocus={handleComposerFocus}
             onBlur={handleComposerBlur}
             onKeyDown={(e) => {
+              if (composerInputLocked) {
+                if (e.key === "Enter") e.preventDefault();
+                return;
+              }
               if ((gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();

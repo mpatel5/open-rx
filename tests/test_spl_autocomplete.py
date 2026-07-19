@@ -103,7 +103,7 @@ def test_autocomplete_single_letter_returns_all_prefix():
     names = [h["name"] for h in hits]
     assert set(names) == expected
     assert len(names) > 100
-    # Soft-rank may reorder, but must not drop candidates.
+    # Label annotation must not drop candidates.
     assert len(names) == len(expected)
 
 
@@ -129,6 +129,54 @@ def test_autocomplete_query_with_potasium_typo_resolves(monkeypatch):
     names = [h["name"].lower() for h in hits]
     assert "penicillin v potasium" not in names
     assert "penicillin v potassium" in names
+
+
+@requires_spl_bulk
+def test_autocomplete_penicillin_labels_keep_name_order(monkeypatch):
+    """Name-match order preserved; labels on display_name; clean name for pick."""
+    monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
+    # Avoid live RxNorm / stale cache so labels come from name heuristics.
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.get_cached",
+        lambda *args, **kwargs: None,
+    )
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.set_cached",
+        lambda *args, **kwargs: None,
+    )
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.resolve_name_dose_forms",
+        lambda name, *, allow_network=True: {
+            "forms": [],
+            "dose_form_label": {
+                "Penicillin G Sodium": "IV injection",
+                "Penicillin G Potassium": "oral tablet",
+                "Penicillin V Potassium": "oral tablet",
+            }.get(name),
+            "route_hint": None,
+        },
+    )
+    hits = autocomplete_medication_names("penicillin", limit=20)
+    by_name = {h["name"]: h for h in hits}
+    required = [
+        "Penicillamine",
+        "Penicillin G Potassium",
+        "Penicillin G Sodium",
+        "Penicillin V Potassium",
+    ]
+    for name in required:
+        assert name in by_name, f"missing {name} in {[h['name'] for h in hits]}"
+
+    # Scores/order unchanged by labels — soft-rank must not demote IV below oral.
+    assert "form_preference" not in by_name["Penicillin G Sodium"]
+    assert by_name["Penicillin G Sodium"]["name"] == "Penicillin G Sodium"
+    assert by_name["Penicillin G Sodium"]["display_name"] == "Penicillin G Sodium (IV injection)"
+    assert by_name["Penicillin G Potassium"]["display_name"] == "Penicillin G Potassium (oral tablet)"
+    assert by_name["Penicillin V Potassium"]["display_name"] == "Penicillin V Potassium (oral tablet)"
+    assert by_name["Penicillamine"]["display_name"] == "Penicillamine"
+    # Clean name never includes parentheses.
+    assert all("(" not in h["name"] for h in hits)
+    assert all(h["name"] in h["display_name"] for h in hits if h["name"] in required)
 
 
 @requires_spl_bulk

@@ -4,8 +4,12 @@ import {
   applyMedSuggestion,
   currentMedToken,
   filterMedicationsByPrefix,
+  filterMedicationsPreservingOrder,
   isMedicationPrefix,
+  rememberMedicationNames,
   suggestMedications,
+  suggestionDisplay,
+  suggestionName,
 } from "./medAutocomplete.js";
 
 describe("medAutocomplete", () => {
@@ -59,5 +63,56 @@ describe("medAutocomplete", () => {
     assert.ok(
       filterMedicationsByPrefix("cal", { extraNames: ["calcium"] }).includes("calcium")
     );
+  });
+
+  it("preserves server order instead of alphabetizing", () => {
+    const ranked = [
+      "Penicillin G Potassium",
+      "Penicillin V Potassium",
+      "Penicillamine",
+      "Penicillin G Sodium",
+    ];
+    assert.deepEqual(
+      filterMedicationsPreservingOrder("penicillin", ranked, { limit: 10 }),
+      [
+        "Penicillin G Potassium",
+        "Penicillin V Potassium",
+        "Penicillin G Sodium",
+      ]
+    );
+    // Alphabetical local filter would put Penicillamine first — must not when preserving.
+    const alpha = filterMedicationsByPrefix("peni", {
+      limit: 10,
+      extraNames: ranked,
+    });
+    assert.equal(alpha[0], "Penicillamine");
+  });
+
+  it("keeps clean name for pick and labeled display for UI", () => {
+    const rows = [
+      {
+        name: "Penicillin G Sodium",
+        display_name: "Penicillin G Sodium (IV injection)",
+        dose_form_label: "IV injection",
+      },
+      {
+        name: "Penicillin V Potassium",
+        display_name: "Penicillin V Potassium (oral tablet)",
+        dose_form_label: "oral tablet",
+      },
+      { name: "Penicillamine", display_name: "Penicillamine" },
+    ];
+    assert.equal(suggestionName(rows[0]), "Penicillin G Sodium");
+    assert.equal(suggestionDisplay(rows[0]), "Penicillin G Sodium (IV injection)");
+    assert.equal(suggestionDisplay(rows[2]), "Penicillamine");
+
+    const filtered = filterMedicationsPreservingOrder("penicillin", rows, { limit: 10 });
+    assert.equal(filtered.length, 2);
+    assert.equal(suggestionName(filtered[0]), "Penicillin G Sodium");
+    assert.equal(suggestionDisplay(filtered[0]), "Penicillin G Sodium (IV injection)");
+
+    const catalog = rememberMedicationNames(new Map(), rows);
+    assert.equal(catalog.get("penicillin g sodium"), "Penicillin G Sodium");
+    assert.ok(![...catalog.keys()].some((k) => k.includes("(")));
   });
 });

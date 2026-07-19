@@ -196,6 +196,51 @@ export function filterMedicationsByPrefix(token, { limit = 600, extraNames = [] 
   return out.slice(0, Math.max(1, limit));
 }
 
+/** Clean medication name used for pick / storage. */
+export function suggestionName(item) {
+  if (item == null) return "";
+  if (typeof item === "string") return String(item).trim();
+  return String(item.name || "").trim();
+}
+
+/** Labeled display string for suggestion UI (may include form parentheses). */
+export function suggestionDisplay(item) {
+  if (item == null) return "";
+  if (typeof item === "string") return String(item).trim();
+  return String(item.display_name || item.label || item.name || "").trim();
+}
+
+/**
+ * Keep suggestions that match the typed prefix, preserving server order.
+ * Accepts clean name strings or `{ name, display_name }` objects.
+ */
+export function filterMedicationsPreservingOrder(token, suggestions, { limit = 600 } = {}) {
+  const t = String(token || "").trim().toLowerCase();
+  if (!t) return [];
+
+  const seen = new Set();
+  const out = [];
+  for (const item of suggestions || []) {
+    const name = suggestionName(item);
+    const display = suggestionDisplay(item);
+    const matchKey = (name || display).toLowerCase();
+    if (!matchKey || seen.has(matchKey) || NON_MEDICATION_NAMES.has(matchKey)) continue;
+    if (!matchKey.startsWith(t) && !display.toLowerCase().startsWith(t)) continue;
+    seen.add(matchKey);
+    if (typeof item === "string") {
+      out.push(item);
+    } else {
+      out.push({
+        name: name || display,
+        display_name: display || name,
+        ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
+      });
+    }
+    if (out.length >= Math.max(1, limit)) break;
+  }
+  return out;
+}
+
 /** True when token is empty or a prefix of at least one known medication name. */
 export function isMedicationPrefix(token, extraNames = []) {
   if (!String(token || "").trim()) return true;
@@ -215,10 +260,11 @@ export function suggestMedications(text, { limit = 6, extraNames = [] } = {}) {
 /** Add suggestion names to a lowercase → canonical map. */
 export function rememberMedicationNames(catalog, names) {
   const map = catalog instanceof Map ? catalog : new Map();
-  for (const name of names || []) {
-    const trimmed = String(name || "").trim();
-    if (!trimmed) continue;
-    map.set(trimmed.toLowerCase(), trimmed);
+  for (const entry of names || []) {
+    const trimmed = suggestionName(entry) || (typeof entry === "string" ? entry : "");
+    const clean = String(trimmed || "").trim();
+    if (!clean) continue;
+    map.set(clean.toLowerCase(), clean);
   }
   return map;
 }

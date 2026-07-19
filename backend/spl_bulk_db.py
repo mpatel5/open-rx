@@ -12,6 +12,7 @@ Ingest can later persist the same helper's fields without changing callers.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import threading
 from difflib import SequenceMatcher
@@ -21,6 +22,9 @@ from backend.services.med_name_normalize import (
     canonical_medication_key,
     normalize_medication_name,
 )
+
+# Prefer whole-word query hits (penicillin …) over near-prefix cousins (penicillamine).
+_WHOLE_WORD_BONUS = 0.18
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = Path(os.environ.get("OPENRX_SPL_BULK_DB") or (_REPO_ROOT / "data" / "db" / "openrx_spl_bulk.db"))
@@ -141,6 +145,29 @@ def _suggestion_payload(entry: dict, *, score: float) -> dict:
     }
 
 
+def _query_token_bonus(token: str, name: str) -> float:
+    """Nudge name scores when the query is a whole word vs a shared stem only.
+
+    ``penicillin`` as a word in ``penicillin g potassium`` beats fuzzy
+    ``penicillamine``. For shorter stems like ``penicill``, prefer first tokens
+    that need fewer extra letters (``penicillin`` +2 over ``penicillamine`` +5).
+    """
+    if len(token) < 5 or not name:
+        return 0.0
+    if re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", name):
+        return _WHOLE_WORD_BONUS
+    if not name.startswith(token):
+        return 0.0
+    first = name.split()[0]
+    if first == token:
+        return _WHOLE_WORD_BONUS
+    if len(first) <= len(token):
+        return 0.0
+    extra = len(first) - len(token)
+    # Fewer leftover letters in the first token → closer true match.
+    return 0.16 - 0.04 * extra
+
+
 def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
     """
     Ranked medication name suggestions from the local DailyMed SPL index.
@@ -149,15 +176,12 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
     limit) so typing "m" can scroll every drug that starts with M. Close
     spellings (typos) still surface via similarity for longer tokens.
 
-    Returned ``name`` / ``display_name`` are cleaned for patient display;
-    misspelled SPL variants are never suggested when a correct sibling exists.
-
-    After name scoring, outpatient dose-form soft-rank nudges oral / IM / SC
-    above clear IV products without removing any candidates.
+    Returned ``name`` is the clean medication name for pick/storage.
+    ``display_name`` may include a long route/form label in parentheses when
+    known from RxNorm SCD/SBD/DF (e.g. ``Penicillin G Sodium (IV injection)``).
+    Misspelled SPL variants are never suggested when a correct sibling exists.
     """
-    from backend.services.normalization.outpatient_form_rank import (
-        apply_outpatient_soft_rank,
-    )
+    from backend.services.normalization.dose_form_labels import annotate_dose_form_labels
 
     token = canonical_medication_key(query) if (query or "").strip() else ""
     # Fall back to simple lower strip when query is only punctuation/whitespace noise.
@@ -178,8 +202,8 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             (e for e in names if e["match_key"].startswith(token)),
             key=lambda e: (len(e["match_key"]), e["match_key"]),
         )
-        # Name-only soft-rank (no live RxNorm) — short queries can return hundreds.
-        return apply_outpatient_soft_rank(
+        # Name-only labels (no live RxNorm) — short queries can return hundreds.
+        return annotate_dose_form_labels(
             [_suggestion_payload(entry, score=1.0) for entry in prefix[:limit]],
             allow_network=False,
         )
@@ -199,11 +223,12 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             if ratio < 0.58:
                 continue
             score = ratio
+        score += _query_token_bonus(token, name)
         scored.append((score, entry))
 
     scored.sort(key=lambda item: (-item[0], len(item[1]["match_key"]), item[1]["match_key"]))
 
-    # Pull a slightly larger name pool, soft-rank, then truncate to limit.
+    # Pull a slightly larger name pool, annotate labels, then truncate to limit.
     pool_limit = min(len(scored), max(limit * 2, limit + 16))
     out: list[dict] = []
     seen: set[str] = set()
@@ -215,5 +240,5 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
         out.append(_suggestion_payload(entry, score=score))
         if len(out) >= pool_limit:
             break
-    ranked = apply_outpatient_soft_rank(out, allow_network=True)
-    return ranked[:limit]
+    annotated = annotate_dose_form_labels(out, allow_network=True)
+    return annotated[:limit]

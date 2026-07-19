@@ -245,3 +245,42 @@ def test_scd_display_prefers_ingredient_name():
     assert result["rxcui"] == WARFARIN_SCD
     assert result["generic_name"] == "warfarin"
     assert result["term_type"] == "SCD"
+
+
+def test_get_related_splits_multi_tty(monkeypatch):
+    """RxNav rejects tty=SCD+SBD+DF; fetch each TTY and merge."""
+    calls = []
+
+    class _Resp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            tty = calls[-1]
+            return {
+                "relatedGroup": {
+                    "conceptGroup": [
+                        {
+                            "tty": tty,
+                            "conceptProperties": [
+                                {"name": f"penicillin V potassium 250 MG Oral Tablet"}
+                                if tty == "SCD"
+                                else {"name": "Oral Tablet"}
+                            ],
+                        }
+                    ]
+                }
+            }
+
+    def fake_get(url, params=None, timeout=None):
+        calls.append(params.get("tty"))
+        return _Resp()
+
+    monkeypatch.setattr(rxnorm, "get_cached", lambda *a, **k: None)
+    monkeypatch.setattr(rxnorm, "set_cached", lambda *a, **k: None)
+    monkeypatch.setattr(rxnorm.requests, "get", fake_get)
+
+    related = rxnorm._get_related("203195", tty="SCD+SBD+DF")
+    assert calls == ["SCD", "SBD", "DF"]
+    assert related["SCD"] == ["penicillin V potassium 250 MG Oral Tablet"]
+    assert related["DF"] == ["Oral Tablet"]

@@ -1398,6 +1398,12 @@ pre {
   outline: none;
 }
 
+.composer textarea:disabled {
+  opacity: 0.55;
+  cursor: default;
+  color: var(--muted, #6b7280);
+}
+
 .composer textarea:focus-visible {
   outline: none;
 }
