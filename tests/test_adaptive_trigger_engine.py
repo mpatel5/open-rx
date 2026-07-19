@@ -287,11 +287,26 @@ def test_allergy_followups_for_penicillin_and_sulfa_class_chip(_mock_mp):
     assert "pregnancy_contraindication" in triggers_by_med["lisinopril"]
 
     pen_ids = {q["id"] for q in penicillin["questions"]}
-    assert pen_ids == {"currently_taking", "allergy_clinician_aware", "last_dose"}
+    assert {
+        "allergy_reaction",
+        "allergy_timing",
+        "allergy_emergency",
+        "allergy_when",
+        "allergy_rechallenge",
+        "currently_taking",
+        "allergy_clinician_aware",
+        "last_dose",
+    } <= pen_ids
     assert any("allergy related to" in q["prompt"].lower() for q in penicillin["questions"])
+    assert any(q.get("multi") for q in penicillin["questions"] if q["id"] == "allergy_reaction")
 
     bactrim_ids = {q["id"] for q in bactrim["questions"]}
     assert {
+        "allergy_reaction",
+        "allergy_timing",
+        "allergy_emergency",
+        "allergy_when",
+        "allergy_rechallenge",
         "currently_taking",
         "allergy_clinician_aware",
         "last_dose",
@@ -305,6 +320,7 @@ def test_allergy_followups_for_penicillin_and_sulfa_class_chip(_mock_mp):
     assert "currently_taking" in lisinopril_ids
     assert "ob_care" in lisinopril_ids
     assert "allergy_clinician_aware" not in lisinopril_ids
+    assert "allergy_reaction" not in lisinopril_ids
 
 
 def test_allergy_and_pregnancy_questions_dedupe_currently_taking():
@@ -320,4 +336,26 @@ def test_allergy_and_pregnancy_questions_dedupe_currently_taking():
     # Allergy framing is higher urgency and should win the shared prompt.
     assert "allergy related to" in currently["prompt"].lower()
     assert "allergy_clinician_aware" in ids
+    assert "allergy_reaction" in ids
     assert "ob_care" in ids
+    # Deep-dive precedes the still-taking trio.
+    assert ids.index("allergy_reaction") < ids.index("currently_taking")
+
+
+def test_allergy_deep_dive_skipped_when_already_answered_for_med():
+    questions = questions_for_triggers(
+        "Penicillin G",
+        ["severe_allergy_conflict"],
+        answered_ids={
+            "allergy_reaction",
+            "allergy_timing",
+            "allergy_emergency",
+            "allergy_when",
+            "allergy_rechallenge",
+        },
+    )
+    ids = {q["id"] for q in questions}
+    assert "allergy_reaction" not in ids
+    assert "currently_taking" in ids
+    assert "allergy_clinician_aware" in ids
+    assert "last_dose" in ids

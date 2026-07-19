@@ -4,26 +4,13 @@
  * Structured medication review uses fixed major phases (optional branches are
  * reserved, then skipped forward). Open-ended medication Q&A only surfaces
  * progress while MIP gates are active — never a false finite total for free-form chat.
+ *
+ * Locked gather order:
+ * medications → age → sex → reproductive → allergies (chips) →
+ * per-med follow-ups (incl. allergy deep-dive) → labs → confirm → review
  */
 
 import { requiredGatesForMedicationQuestion } from "./medicationQuestion.js";
-
-const ALLERGY_DETAIL_STEPS = new Set([
-  "allergy_reaction",
-  "allergy_reaction_other",
-  "allergy_timing",
-  "allergy_emergency",
-  "allergy_when",
-  "allergy_rechallenge",
-]);
-
-const ALLERGY_DETAIL_ORDER = [
-  "allergy_reaction",
-  "allergy_timing",
-  "allergy_emergency",
-  "allergy_when",
-  "allergy_rechallenge",
-];
 
 function countFollowUpQuestions(queue) {
   return (queue || []).reduce((sum, item) => sum + (item?.questions?.length || 0), 0);
@@ -42,14 +29,6 @@ function answeredFollowUpCount(queue, medIndex, questionIndex) {
   return answered;
 }
 
-function allergyDetailFraction(gatherStep) {
-  if (!ALLERGY_DETAIL_STEPS.has(gatherStep)) return 0;
-  const normalized = gatherStep === "allergy_reaction_other" ? "allergy_reaction" : gatherStep;
-  const index = ALLERGY_DETAIL_ORDER.indexOf(normalized);
-  if (index < 0) return 0;
-  return index / ALLERGY_DETAIL_ORDER.length;
-}
-
 /**
  * Build ordered major phases for a structured (non–med-Q&A) intake.
  * Optional branches stay reserved until skipped so progress only jumps forward.
@@ -57,8 +36,6 @@ function allergyDetailFraction(gatherStep) {
 export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   const phases = [
     { id: "medications", label: "Medications" },
-    { id: "allergies", label: "Allergies" },
-    { id: "allergy_details", label: "Allergy details" },
     { id: "age", label: "Age" },
     { id: "sex", label: "Sex" },
   ];
@@ -68,8 +45,9 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   }
 
   phases.push(
-    { id: "labs", label: "Labs" },
+    { id: "allergies", label: "Allergies" },
     { id: "followups", label: "A few more questions" },
+    { id: "labs", label: "Labs" },
     { id: "confirm", label: "Confirm" },
     { id: "reviewing", label: "Review" },
   );
@@ -79,15 +57,14 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
 
 function phaseIdForGatherStep(gatherStep) {
   if (gatherStep === "intent") return "medications";
-  if (gatherStep === "allergies" || gatherStep === "allergy_other" || gatherStep === "allergy_list_pick") {
-    return "allergies";
-  }
-  if (ALLERGY_DETAIL_STEPS.has(gatherStep)) return "allergy_details";
   if (gatherStep === "age") return "age";
   if (gatherStep === "sex") return "sex";
   if (gatherStep === "reproductive") return "reproductive";
-  if (gatherStep === "labs" || gatherStep === "lab_enter") return "labs";
+  if (gatherStep === "allergies" || gatherStep === "allergy_other" || gatherStep === "allergy_list_pick") {
+    return "allergies";
+  }
   if (gatherStep === "med_followup") return "followups";
+  if (gatherStep === "labs" || gatherStep === "lab_enter") return "labs";
   if (gatherStep === "confirm") return "confirm";
   if (gatherStep === "reviewing") return "reviewing";
   return null;
@@ -100,9 +77,6 @@ function phaseFraction({
   followUpMedIndex,
   followUpQuestionIndex,
 }) {
-  if (phaseId === "allergy_details") {
-    return allergyDetailFraction(gatherStep);
-  }
   if (phaseId === "labs") {
     if (gatherStep === "lab_enter") return 0.5;
     return 0;

@@ -22,6 +22,7 @@ describe("adaptiveIntake", () => {
     assert.match(ALLERGY_PROMPT, /allergic or serious adverse reaction/i);
     assert.match(ALLERGY_PROMPT, /select all that apply/i);
     assert.ok(!/you entered/i.test(ALLERGY_PROMPT));
+    assert.ok(!/before we review your medications/i.test(ALLERGY_PROMPT));
   });
 
   it("fallback allergy chips are list/Other/NKDA — no curated class suggestions", () => {

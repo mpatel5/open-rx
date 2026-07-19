@@ -15,6 +15,23 @@ _EGFR_LOW = 30.0
 _CREATININE_HIGH = 2.0
 
 
+# Allergy reaction deep-dive ids stay per-medication so each conflicted med
+# still receives the full interview block (unless that med already answered them).
+_PER_MED_ALLERGY_DETAIL_IDS = frozenset(
+    {
+        "allergy_reaction",
+        "allergy_timing",
+        "allergy_emergency",
+        "allergy_when",
+        "allergy_rechallenge",
+        "allergy_reaction_other",
+        "currently_taking",
+        "allergy_clinician_aware",
+        "last_dose",
+    }
+)
+
+
 def _lab_float(labs: dict, *keys: str) -> float | None:
     for key in keys:
         value = labs.get(key)
@@ -309,10 +326,16 @@ def evaluate_adaptive_intake(
             continue
         all_triggers.extend(triggers)
         trigger_types = [t["type"] for t in triggers]
+        # Prefer per-medication answered ids so each conflicted med still gets the
+        # full allergy deep-dive + trio (predictable per-med interview blocks).
+        med_answers = (med_follow_ups or {}).get(packet["medication"], {}) or {}
+        answered_for_med = set(med_answers.keys()) | {
+            qid for qid in answered if qid not in _PER_MED_ALLERGY_DETAIL_IDS
+        }
         questions = questions_for_triggers(
             packet["medication"],
             trigger_types,
-            answered_ids=answered,
+            answered_ids=answered_for_med,
         )
         if questions:
             follow_ups.append(

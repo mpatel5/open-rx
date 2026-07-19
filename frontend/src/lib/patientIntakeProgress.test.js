@@ -7,7 +7,7 @@ import {
 } from "./patientIntakeProgress.js";
 
 describe("patientIntakeProgress", () => {
-  it("builds male structured phases without reproductive", () => {
+  it("builds male structured phases without reproductive; demographics before allergies", () => {
     const phases = buildStructuredIntakePhases({
       gatherStep: "age",
       profile: { sex: "male" },
@@ -16,24 +16,36 @@ describe("patientIntakeProgress", () => {
       phases.map((p) => p.id),
       [
         "medications",
-        "allergies",
-        "allergy_details",
         "age",
         "sex",
-        "labs",
+        "allergies",
         "followups",
+        "labs",
         "confirm",
         "reviewing",
       ]
     );
   });
 
-  it("includes reproductive for female profiles", () => {
+  it("includes reproductive for female profiles between sex and allergies", () => {
     const phases = buildStructuredIntakePhases({
       gatherStep: "allergies",
       profile: { sex: "female" },
     });
-    assert.ok(phases.some((p) => p.id === "reproductive"));
+    assert.deepEqual(
+      phases.map((p) => p.id),
+      [
+        "medications",
+        "age",
+        "sex",
+        "reproductive",
+        "allergies",
+        "followups",
+        "labs",
+        "confirm",
+        "reviewing",
+      ]
+    );
   });
 
   it("reports medications as step 1 during intent gathering", () => {
@@ -46,23 +58,22 @@ describe("patientIntakeProgress", () => {
     assert.equal(progress.mode, "structured");
     assert.equal(progress.label, "Medications");
     assert.equal(progress.current, 1);
-    assert.equal(progress.total, 9);
+    assert.equal(progress.total, 8);
     assert.equal(progress.percent, 0);
   });
 
-  it("advances through allergy details with sub-progress", () => {
+  it("places age before allergies in progress", () => {
     const progress = computePatientIntakeProgress({
       helpIntent: "review_all",
-      gatherStep: "allergy_timing",
-      profile: { sex: "male", allergies: ["Penicillins"] },
+      gatherStep: "age",
+      profile: {},
     });
-    assert.equal(progress.label, "Allergy details");
-    assert.equal(progress.current, 3);
-    assert.ok(progress.percent > 10);
-    assert.ok(progress.percent < 40);
+    assert.equal(progress.label, "Age");
+    assert.equal(progress.current, 2);
+    assert.ok(progress.percent < 30);
   });
 
-  it("shows follow-up question detail within the followups phase", () => {
+  it("shows follow-up question detail within the followups phase (before labs)", () => {
     const progress = computePatientIntakeProgress({
       helpIntent: "review_all",
       gatherStep: "med_followup",
@@ -78,9 +89,9 @@ describe("patientIntakeProgress", () => {
     });
     assert.equal(progress.label, "A few more questions");
     assert.equal(progress.detail, "Question 2 of 3");
-    assert.equal(progress.current, 7);
-    assert.ok(progress.percent >= 70);
-    assert.ok(progress.percent < 85);
+    assert.equal(progress.current, 5);
+    assert.ok(progress.percent >= 40);
+    assert.ok(progress.percent < 70);
   });
 
   it("hides open-ended medication Q&A progress outside gates", () => {

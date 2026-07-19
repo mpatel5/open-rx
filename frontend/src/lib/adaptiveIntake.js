@@ -107,8 +107,8 @@ export function mergeAllergyRecords(existing, next) {
 }
 
 export const ALLERGY_PROMPT =
-  "Before we review your medications, have you ever had an allergic or serious "
-  + "adverse reaction to any of the following?\n\n"
+  "Have you ever had an allergic or serious adverse reaction to any of the "
+  + "following?\n\n"
   + "Select all that apply.";
 
 export const LAB_PROMPT =

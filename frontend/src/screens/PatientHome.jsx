@@ -15,22 +15,13 @@ import PatientFindingCards from "../components/PatientFindingCards";
 import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
 import {
   ALLERGY_PROMPT,
-  ALLERGY_EMERGENCY_OPTIONS,
-  ALLERGY_REACTION_TIMING_OPTIONS,
-  ALLERGY_RECHALLENGE_OPTIONS,
-  ALLERGY_WHEN_OPTIONS,
   CONFIRM_PROMPT,
   LAB_PROMPT,
   MED_FOLLOWUP_INTRO,
   adaptiveIntakePayload,
   allergyDisplayLabel,
-  allergyEmergencyPrompt,
-  allergyReactionPrompt,
-  allergyRechallengePrompt,
   allergyRecordKey,
   allergyRecordsEqual,
-  allergyTimingPrompt,
-  allergyWhenPrompt,
   annotateAllergiesForAnalysis,
   buildLabelDerivedAllergyRecord,
   buildPatientReportedAllergyRecord,
@@ -146,19 +137,22 @@ const REPRODUCTIVE_OPTIONS = [
 ];
 
 const DEMOGRAPHIC_STEPS = new Set(["sex", "reproductive"]);
+/** Steps where option chips drive the answer — composer must stay locked. */
 const CHOICE_STEPS = new Set([
   "sex",
   "reproductive",
   "allergies",
   "allergy_list_pick",
+  "labs",
+  "confirm",
+]);
+const ALLERGY_DETAIL_FOLLOWUP_IDS = new Set([
   "allergy_reaction",
   "allergy_timing",
   "allergy_emergency",
   "allergy_when",
   "allergy_rechallenge",
-  "labs",
-  "med_followup",
-  "confirm",
+  "allergy_reaction_other",
 ]);
 
 function sanitizeAgeInput(value) {
@@ -212,8 +206,9 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [profileDraft, setProfileDraft] = useState({});
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [selectedReactions, setSelectedReactions] = useState([]);
-  const [selectedEmergency, setSelectedEmergency] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
+  const [followUpNeedsOtherText, setFollowUpNeedsOtherText] = useState(false);
+  const [selectedFollowUpMulti, setSelectedFollowUpMulti] = useState([]);
   const [labDraft, setLabDraft] = useState({});
   const [labPanels, setLabPanels] = useState([]);
   const [followUpQueue, setFollowUpQueue] = useState([]);
@@ -270,37 +265,7 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function continueAfterAllergyIntake(profile) {
     if (resumeAfterSectionEdit(profile)) return;
-    if (profile?.age == null) {
-      beginAgeStep(profile);
-      return;
-    }
-    if (!profile?.sex) {
-      setProfileDraft(profile);
-      setGatherStep("sex");
-      setMessages((prev) => [
-        ...prev,
-        { id: `${Date.now()}-sex-ask`, role: "system", text: SEX_FOLLOW_UP },
-      ]);
-      return;
-    }
-    if (
-      profile.sex === "female"
-      && profile.pregnant == null
-      && profile.menopausal == null
-    ) {
-      setProfileDraft(profile);
-      setGatherStep("reproductive");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-reproductive-ask`,
-          role: "system",
-          text: REPRODUCTIVE_FOLLOW_UP,
-        },
-      ]);
-      return;
-    }
-    beginLabsStep(profile);
+    beginMedFollowUpOrConfirm(profile);
   }
 
   async function beginAllergyStep(profile) {
@@ -326,22 +291,6 @@ function PatientHome({ onBack, onAnalyzed }) {
     } catch {
       // Offline → keep fallback chips (list / other / NKDA).
     }
-  }
-
-  function beginAllergyReactionStep(profile) {
-    const options = recommendAllergyReactionOptions(profile.allergies || []);
-    setAllergyReactionOptions(options);
-    setSelectedReactions([]);
-    setSelectedEmergency([]);
-    setGatherStep("allergy_reaction");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-allergy-reaction`,
-        role: "system",
-        text: allergyReactionPrompt(options),
-      },
-    ]);
   }
 
   function answeredQuestionIdsFromProfile(profile) {
@@ -392,7 +341,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setLabPanels(panels);
     if (!panels.length) {
       if (resumeAfterSectionEdit(profile)) return;
-      await beginMedFollowUpOrConfirm(profile);
+      beginConfirmStep(profile);
       return;
     }
     const detail = panels
@@ -455,7 +404,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       queue = [];
     }
     if (!queue.length) {
-      beginConfirmStep(nextProfile);
+      beginLabsStep(nextProfile);
       return;
     }
     setFollowUpQueue(queue);
@@ -463,6 +412,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     setFollowUpQuestionIndex(0);
     const first = queue[0];
     const question = first.questions[0];
+    setFollowUpNeedsOtherText(false);
+    setSelectedFollowUpMulti([]);
+    if (question.id === "allergy_reaction") {
+      setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
+    }
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-followup-intro`, role: "system", text: MED_FOLLOWUP_INTRO },
@@ -499,7 +453,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMedSuggestions([]);
     setComposerFocused(false);
     if (resumeAfterSectionEdit(next)) return;
-    beginLabsStep(next);
+    beginAllergyStep(next);
   }
 
   function profileToExtracted(profile) {
@@ -716,19 +670,39 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
-    if (gatherStep === "allergy_reaction_other") {
+    if (gatherStep === "med_followup" && followUpNeedsOtherText) {
       const details = {
         ...(profileDraft.allergyDetails || {}),
         otherDescription: trimmed,
       };
-      const nextProfile = { ...profileDraft, allergyDetails: details };
+      const nextProfile = {
+        ...profileDraft,
+        allergyDetails: details,
+        medFollowUps: {
+          ...(profileDraft.medFollowUps || {}),
+          [currentFollowUp?.medication]: {
+            ...((profileDraft.medFollowUps || {})[currentFollowUp?.medication] || {}),
+            allergy_reaction_other: trimmed,
+          },
+        },
+      };
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: trimmed },
       ]);
       setInput("");
+      setFollowUpNeedsOtherText(false);
       setProfileDraft(nextProfile);
-      beginAllergyTimingStep(nextProfile);
+      advanceFollowUpQueue(nextProfile);
+      return;
+    }
+
+    // Chip-driven steps: ignore typed submit (composer should be locked).
+    if (
+      CHOICE_STEPS.has(gatherStep)
+      || DEMOGRAPHIC_STEPS.has(gatherStep)
+      || (gatherStep === "med_followup" && !followUpNeedsOtherText)
+    ) {
       return;
     }
 
@@ -757,9 +731,9 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (!helpIntent) setHelpIntent("free_text");
 
     if (!latestAnalysis || looksLikeCaseUpdate(trimmed)) {
-      // Free-text case updates after analysis — restart a simple review path.
+      // Free-text case updates after analysis — restart the locked intake path.
       setCaseDraft(trimmed);
-      beginAllergyStep({ medications: medicationsFromDraft(trimmed) });
+      beginAgeStep({ medications: medicationsFromDraft(trimmed) });
       return;
     }
     await askAboutReview(trimmed);
@@ -826,11 +800,6 @@ function PatientHome({ onBack, onAnalyzed }) {
   );
   const showAllergyPrompts = gatherStep === "allergies" && !latestAnalysis;
   const showAllergyListPick = gatherStep === "allergy_list_pick" && !latestAnalysis;
-  const showAllergyReactionPrompts = gatherStep === "allergy_reaction" && !latestAnalysis;
-  const showAllergyTimingPrompts = gatherStep === "allergy_timing" && !latestAnalysis;
-  const showAllergyEmergencyPrompts = gatherStep === "allergy_emergency" && !latestAnalysis;
-  const showAllergyWhenPrompts = gatherStep === "allergy_when" && !latestAnalysis;
-  const showAllergyRechallengePrompts = gatherStep === "allergy_rechallenge" && !latestAnalysis;
   const showLabPrompts = gatherStep === "labs" && labPanels.length > 0 && !latestAnalysis;
   const showLabEnter = gatherStep === "lab_enter" && !latestAnalysis;
   const currentFollowUp = followUpQueue[followUpMedIndex] || null;
@@ -838,7 +807,25 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
-  const choiceStep = CHOICE_STEPS.has(gatherStep);
+  const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
+    && allergyReactionOptions.length
+    ? allergyReactionOptions
+    : (currentFollowUpQuestion?.options || []);
+  const followUpChipDriven = Boolean(
+    showMedFollowUp
+    && !followUpNeedsOtherText
+    && (currentFollowUpQuestion?.options || currentFollowUpQuestion?.type === "date")
+  );
+  const composerInputLocked = Boolean(
+    busy
+    || gatherStep === "lab_enter"
+    || gatherStep === "reviewing"
+    || gatherStep === "mq_answering"
+    || (gatherStep === "mq_gate" && !mqGate?.freeText)
+    || CHOICE_STEPS.has(gatherStep)
+    || DEMOGRAPHIC_STEPS.has(gatherStep)
+    || followUpChipDriven
+  );
   const intakeProgressRaw = computePatientIntakeProgress({
     helpIntent,
     gatherStep: latestAnalysis ? null : gatherStep,
@@ -1595,7 +1582,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setSelectedOtherAllergyRecords([]);
     setAllergySuggestions([]);
     setProfileDraft(nextProfile);
-    beginAllergyReactionStep(nextProfile);
+    continueAfterAllergyIntake(nextProfile);
   }
 
   function toggleListMedAllergy(name) {
@@ -1632,165 +1619,34 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
     setPendingListMedAllergies([]);
     setProfileDraft(nextProfile);
-    beginAllergyReactionStep(nextProfile);
-  }
-
-  function toggleReactionOption(label) {
-    if (busy || gatherStep !== "allergy_reaction") return;
-    setSelectedReactions((prev) => (
-      prev.includes(label) ? prev.filter((item) => item !== label) : [...prev, label]
-    ));
-  }
-
-  function continueReactionSelection() {
-    if (busy || gatherStep !== "allergy_reaction" || !selectedReactions.length) return;
-    const details = {
-      ...(profileDraft.allergyDetails || {}),
-      reactions: selectedReactions,
-    };
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-user`,
-        role: "user",
-        text: selectedReactions.join(", "),
-      },
-    ]);
-    const nextProfile = { ...profileDraft, allergyDetails: details };
-    setProfileDraft(nextProfile);
-
-    if (selectedReactions.includes("Other")) {
-      setGatherStep("allergy_reaction_other");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-reaction-other`,
-          role: "system",
-          text: "Please describe your reaction.",
-        },
-      ]);
-      return;
-    }
-
-    beginAllergyTimingStep(nextProfile);
-  }
-
-  function beginAllergyTimingStep(profile) {
-    setGatherStep("allergy_timing");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-allergy-timing`,
-        role: "system",
-        text: allergyTimingPrompt(),
-      },
-    ]);
-    setProfileDraft(profile);
-  }
-
-  function chooseAllergyTiming(option) {
-    if (busy || gatherStep !== "allergy_timing") return;
-    const details = {
-      ...(profileDraft.allergyDetails || {}),
-      timing: option,
-    };
-    const nextProfile = { ...profileDraft, allergyDetails: details };
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option },
-    ]);
-    setProfileDraft(nextProfile);
-    setSelectedEmergency([]);
-    setGatherStep("allergy_emergency");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-allergy-emergency`,
-        role: "system",
-        text: allergyEmergencyPrompt(),
-      },
-    ]);
-  }
-
-  function toggleEmergencyOption(label) {
-    if (busy || gatherStep !== "allergy_emergency") return;
-    if (label === "No emergency treatment") {
-      setSelectedEmergency(["No emergency treatment"]);
-      return;
-    }
-    setSelectedEmergency((prev) => {
-      const withoutNone = prev.filter((item) => item !== "No emergency treatment");
-      return withoutNone.includes(label)
-        ? withoutNone.filter((item) => item !== label)
-        : [...withoutNone, label];
-    });
-  }
-
-  function continueEmergencySelection() {
-    if (busy || gatherStep !== "allergy_emergency" || !selectedEmergency.length) return;
-    const details = {
-      ...(profileDraft.allergyDetails || {}),
-      emergency: selectedEmergency,
-    };
-    const nextProfile = { ...profileDraft, allergyDetails: details };
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-user`,
-        role: "user",
-        text: selectedEmergency.join(", "),
-      },
-      {
-        id: `${Date.now()}-allergy-when`,
-        role: "system",
-        text: allergyWhenPrompt(),
-      },
-    ]);
-    setProfileDraft(nextProfile);
-    setGatherStep("allergy_when");
-  }
-
-  function chooseAllergyWhen(option) {
-    if (busy || gatherStep !== "allergy_when") return;
-    const details = {
-      ...(profileDraft.allergyDetails || {}),
-      when: option,
-    };
-    const nextProfile = { ...profileDraft, allergyDetails: details };
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option },
-      {
-        id: `${Date.now()}-allergy-rechallenge`,
-        role: "system",
-        text: allergyRechallengePrompt(),
-      },
-    ]);
-    setProfileDraft(nextProfile);
-    setGatherStep("allergy_rechallenge");
-  }
-
-  function chooseAllergyRechallenge(option) {
-    if (busy || gatherStep !== "allergy_rechallenge") return;
-    const details = {
-      ...(profileDraft.allergyDetails || {}),
-      rechallenge: option,
-    };
-    const nextProfile = {
-      ...profileDraft,
-      allergyDetails: details,
-      allergies_reviewed: true,
-    };
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option },
-    ]);
-    setProfileDraft(nextProfile);
-    if (resumeAfterSectionEdit(nextProfile)) return;
     continueAfterAllergyIntake(nextProfile);
   }
 
-  function chooseLabAction(action) {    if (busy || gatherStep !== "labs") return;
+  function syncAllergyDetailsFromAnswer(profile, questionId, value) {
+    if (!ALLERGY_DETAIL_FOLLOWUP_IDS.has(questionId)) return profile;
+    const details = { ...(profile.allergyDetails || {}) };
+    if (questionId === "allergy_reaction") {
+      details.reactions = Array.isArray(value)
+        ? value
+        : String(value || "").split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (questionId === "allergy_reaction_other") {
+      details.otherDescription = value;
+    } else if (questionId === "allergy_timing") {
+      details.timing = value;
+    } else if (questionId === "allergy_emergency") {
+      details.emergency = Array.isArray(value)
+        ? value
+        : String(value || "").split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (questionId === "allergy_when") {
+      details.when = value;
+    } else if (questionId === "allergy_rechallenge") {
+      details.rechallenge = value;
+    }
+    return { ...profile, allergyDetails: details };
+  }
+
+  function chooseLabAction(action) {
+    if (busy || gatherStep !== "labs") return;
     if (action === "enter") {
       setGatherStep("lab_enter");
       setLabDraft({});
@@ -1819,7 +1675,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
     const nextProfile = { ...profileDraft, labs: {} };
     if (resumeAfterSectionEdit(nextProfile)) return;
-    beginMedFollowUpOrConfirm(nextProfile);
+    beginConfirmStep(nextProfile);
   }
 
   function saveLabResults() {
@@ -1842,29 +1698,21 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
     setProfileDraft(nextProfile);
     if (resumeAfterSectionEdit(nextProfile)) return;
-    beginMedFollowUpOrConfirm(nextProfile);
+    beginConfirmStep(nextProfile);
   }
 
-  function answerFollowUp(value) {
-    if (busy || gatherStep !== "med_followup" || !currentFollowUp || !currentFollowUpQuestion) return;
-    const medName = currentFollowUp.medication;
-    const questionId = currentFollowUpQuestion.id;
-    const prior = profileDraft.medFollowUps || {};
-    const medAnswers = { ...(prior[medName] || {}), [questionId]: value };
-    const nextFollowUps = { ...prior, [medName]: medAnswers };
-    const nextProfile = { ...profileDraft, medFollowUps: nextFollowUps };
-
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: String(value) },
-    ]);
-    setProfileDraft(nextProfile);
-    setInput("");
+  function advanceFollowUpQueue(nextProfile) {
+    setFollowUpNeedsOtherText(false);
+    setSelectedFollowUpMulti([]);
+    setSelectedReactions([]);
 
     const nextQ = followUpQuestionIndex + 1;
-    if (nextQ < currentFollowUp.questions.length) {
+    if (nextQ < (currentFollowUp?.questions?.length || 0)) {
       setFollowUpQuestionIndex(nextQ);
       const question = currentFollowUp.questions[nextQ];
+      if (question.id === "allergy_reaction") {
+        setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -1882,6 +1730,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       setFollowUpQuestionIndex(0);
       const item = followUpQueue[nextMed];
       const question = item.questions[0];
+      if (question.id === "allergy_reaction") {
+        setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -1893,7 +1744,94 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
-    beginConfirmStep(nextProfile);
+    beginLabsStep(nextProfile);
+  }
+
+  function answerFollowUp(value) {
+    if (busy || gatherStep !== "med_followup" || !currentFollowUp || !currentFollowUpQuestion) return;
+    const medName = currentFollowUp.medication;
+    const questionId = currentFollowUpQuestion.id;
+    const prior = profileDraft.medFollowUps || {};
+    const medAnswers = { ...(prior[medName] || {}), [questionId]: value };
+    const nextFollowUps = { ...prior, [medName]: medAnswers };
+    let nextProfile = { ...profileDraft, medFollowUps: nextFollowUps };
+    nextProfile = syncAllergyDetailsFromAnswer(nextProfile, questionId, value);
+
+    const display = Array.isArray(value) ? value.join(", ") : String(value);
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: display },
+    ]);
+    setProfileDraft(nextProfile);
+    setInput("");
+    advanceFollowUpQueue(nextProfile);
+  }
+
+  function toggleFollowUpMultiOption(option) {
+    if (busy || gatherStep !== "med_followup" || !currentFollowUpQuestion?.multi) return;
+    const isEmergency = currentFollowUpQuestion.id === "allergy_emergency";
+    if (isEmergency && option === "No emergency treatment") {
+      setSelectedFollowUpMulti(["No emergency treatment"]);
+      return;
+    }
+    setSelectedFollowUpMulti((prev) => {
+      const withoutNone = isEmergency
+        ? prev.filter((item) => item !== "No emergency treatment")
+        : prev;
+      return withoutNone.includes(option)
+        ? withoutNone.filter((item) => item !== option)
+        : [...withoutNone, option];
+    });
+  }
+
+  function continueFollowUpMultiSelection() {
+    if (
+      busy
+      || gatherStep !== "med_followup"
+      || !currentFollowUpQuestion?.multi
+      || !selectedFollowUpMulti.length
+    ) {
+      return;
+    }
+    if (
+      currentFollowUpQuestion.id === "allergy_reaction"
+      && selectedFollowUpMulti.includes("Other")
+    ) {
+      setSelectedReactions(selectedFollowUpMulti);
+      const details = {
+        ...(profileDraft.allergyDetails || {}),
+        reactions: selectedFollowUpMulti,
+      };
+      const medName = currentFollowUp.medication;
+      const prior = profileDraft.medFollowUps || {};
+      const medAnswers = {
+        ...(prior[medName] || {}),
+        allergy_reaction: selectedFollowUpMulti,
+      };
+      const nextProfile = {
+        ...profileDraft,
+        allergyDetails: details,
+        medFollowUps: { ...prior, [medName]: medAnswers },
+      };
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-user`,
+          role: "user",
+          text: selectedFollowUpMulti.join(", "),
+        },
+        {
+          id: `${Date.now()}-reaction-other`,
+          role: "system",
+          text: "Please describe your reaction.",
+        },
+      ]);
+      setProfileDraft(nextProfile);
+      setFollowUpNeedsOtherText(true);
+      setInput("");
+      return;
+    }
+    answerFollowUp(selectedFollowUpMulti);
   }
 
   function editConfirmedSection(section) {
@@ -1988,7 +1926,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setInput("");
     setMedSuggestions([]);
     setActiveSuggestion(0);
-    beginAllergyStep({ medications });
+    beginAgeStep({ medications });
   }
 
   return (
@@ -2295,122 +2233,6 @@ function PatientHome({ onBack, onAnalyzed }) {
           </>
         )}
 
-        {showAllergyReactionPrompts && (
-          <>
-            <div className="intent-prompts" role="group" aria-label="Allergy reaction">
-              {allergyReactionOptions.map((label) => (
-                <button
-                  key={label}
-                  type="button"
-                  className={
-                    selectedReactions.includes(label)
-                      ? "intent-prompt intent-prompt--selected"
-                      : "intent-prompt"
-                  }
-                  disabled={busy}
-                  onClick={() => toggleReactionOption(label)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {selectedReactions.length > 0 && (
-              <div className="intent-prompts">
-                <button
-                  type="button"
-                  className="intent-prompt"
-                  disabled={busy}
-                  onClick={continueReactionSelection}
-                >
-                  Continue
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        {showAllergyTimingPrompts && (
-          <div className="intent-prompts" role="group" aria-label="Reaction timing">
-            {ALLERGY_REACTION_TIMING_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseAllergyTiming(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showAllergyEmergencyPrompts && (
-          <>
-            <div className="intent-prompts" role="group" aria-label="Emergency treatment">
-              {ALLERGY_EMERGENCY_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={
-                    selectedEmergency.includes(option)
-                      ? "intent-prompt intent-prompt--selected"
-                      : "intent-prompt"
-                  }
-                  disabled={busy}
-                  onClick={() => toggleEmergencyOption(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-            {selectedEmergency.length > 0 && (
-              <div className="intent-prompts">
-                <button
-                  type="button"
-                  className="intent-prompt"
-                  disabled={busy}
-                  onClick={continueEmergencySelection}
-                >
-                  Continue
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        {showAllergyWhenPrompts && (
-          <div className="intent-prompts" role="group" aria-label="When reaction occurred">
-            {ALLERGY_WHEN_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseAllergyWhen(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showAllergyRechallengePrompts && (
-          <div className="intent-prompts" role="group" aria-label="Rechallenge">
-            {ALLERGY_RECHALLENGE_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseAllergyRechallenge(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        )}
-
         {showLabPrompts && (
           <div className="intent-prompts" role="group" aria-label="Lab results">
             <button type="button" className="intent-prompt" disabled={busy} onClick={() => chooseLabAction("enter")}>
@@ -2453,23 +2275,46 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {showMedFollowUp && currentFollowUpQuestion?.options && (
-          <div className="intent-prompts" role="group" aria-label="Medication follow-up">
-            {currentFollowUpQuestion.options.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => answerFollowUp(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
+        {showMedFollowUp && followUpOptions.length > 0 && !followUpNeedsOtherText && (
+          <>
+            <div className="intent-prompts" role="group" aria-label="Medication follow-up">
+              {followUpOptions.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={
+                    currentFollowUpQuestion?.multi
+                      && selectedFollowUpMulti.includes(option)
+                      ? "intent-prompt intent-prompt--selected"
+                      : "intent-prompt"
+                  }
+                  disabled={busy}
+                  onClick={() => (
+                    currentFollowUpQuestion?.multi
+                      ? toggleFollowUpMultiOption(option)
+                      : answerFollowUp(option)
+                  )}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            {currentFollowUpQuestion?.multi && selectedFollowUpMulti.length > 0 && (
+              <div className="intent-prompts">
+                <button
+                  type="button"
+                  className="intent-prompt"
+                  disabled={busy}
+                  onClick={continueFollowUpMultiSelection}
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+          </>
         )}
 
-        {showMedFollowUp && currentFollowUpQuestion?.type === "date" && (
+        {showMedFollowUp && currentFollowUpQuestion?.type === "date" && !followUpNeedsOtherText && (
           <div className="lab-enter-form" role="group" aria-label="Start date">
             <label className="lab-enter-field">
               <span>Pick a start date</span>
@@ -2672,7 +2517,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                 ? "Ask a follow-up, or update your medicines…"
                 : gatherStep === "allergy_other"
                   ? "Type to search, then pick a suggestion…"
-                  : gatherStep === "allergy_reaction_other"
+                  : followUpNeedsOtherText
                     ? "Describe your reaction…"
                   : gatherStep === "mq_question"
                     ? "Or type your own question…"
@@ -2682,7 +2527,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                     ? (mqGate.placeholder || "Type your answer…")
                   : gatherStep === "mq_gate" || gatherStep === "mq_answering"
                     ? "Choose an option above…"
-                  : choiceStep || gatherStep === "lab_enter" || gatherStep === "reviewing"
+                  : composerInputLocked || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
                     : gatherStep === "intent" || gatherStep === "mq_medication"
                       ? "Type to search, then pick a medication…"
@@ -2692,30 +2537,18 @@ function PatientHome({ onBack, onAnalyzed }) {
                           ? "Type your reply…"
                           : "Or describe what you need…"
             }
-            disabled={
-              busy
-              || gatherStep === "lab_enter"
-              || gatherStep === "reviewing"
-              || gatherStep === "mq_answering"
-              || (gatherStep === "mq_gate" && !mqGate?.freeText)
-              || choiceStep
-            }
+            disabled={composerInputLocked}
           />
           <button
             className="primary-button"
             type="submit"
             disabled={
-              busy
-              || gatherStep === "lab_enter"
-              || gatherStep === "reviewing"
-              || gatherStep === "mq_answering"
-              || (gatherStep === "mq_gate" && !mqGate?.freeText)
-              || choiceStep
+              composerInputLocked
               || (gatherStep === "intent" || gatherStep === "mq_medication" || mqOtherMedGate || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null
-                  : gatherStep === "allergy_reaction_other"
+                  : followUpNeedsOtherText
                     ? !input.trim()
                     : !input.trim())
             }

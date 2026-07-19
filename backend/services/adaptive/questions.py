@@ -95,6 +95,83 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
         },
     ],
     "severe_allergy_conflict": [
+        # Reaction deep-dive first, then the still-taking / clinician / last-dose trio.
+        # Ids are shared across conflicted meds so answered_ids can skip duplicates when
+        # already collected; each med still receives the full set unless skipped.
+        {
+            "id": "allergy_reaction",
+            "prompt": (
+                "You reported an allergy related to {medication}. "
+                "What reaction did you have? (Select all that apply.)"
+            ),
+            "options": [
+                "Hives",
+                "Rash",
+                "Itching",
+                "Swelling of the face, lips, tongue, or throat",
+                "Trouble breathing or wheezing",
+                "Anaphylaxis",
+                "Nausea or vomiting",
+                "Diarrhea",
+                "Other",
+            ],
+            "multi": True,
+            "priority": 1,
+        },
+        {
+            "id": "allergy_timing",
+            "prompt": (
+                "About how long after taking the medication did the reaction occur?"
+            ),
+            "options": [
+                "Within 1 hour",
+                "1–24 hours",
+                "More than 24 hours",
+                "I don't remember",
+            ],
+            "priority": 2,
+        },
+        {
+            "id": "allergy_emergency",
+            "prompt": (
+                "Did you receive emergency treatment because of this reaction? "
+                "(Select all that apply.)"
+            ),
+            "options": [
+                "I used an EpiPen®",
+                "I went to the emergency department",
+                "I was admitted to the hospital",
+                "I called 911 or arrived by ambulance",
+                "No emergency treatment",
+            ],
+            "multi": True,
+            "priority": 3,
+        },
+        {
+            "id": "allergy_when",
+            "prompt": "About how old were you when this reaction occurred?",
+            "options": [
+                "Within the past year",
+                "1–5 years ago",
+                "More than 5 years ago",
+                "During childhood",
+                "I don't remember",
+            ],
+            "priority": 4,
+        },
+        {
+            "id": "allergy_rechallenge",
+            "prompt": (
+                "Have you taken this medication or a similar medication since then?"
+            ),
+            "options": [
+                "Yes, without problems",
+                "Yes, and the reaction happened again",
+                "No",
+                "I'm not sure",
+            ],
+            "priority": 4.5,
+        },
         {
             # Share currently_taking / last_dose ids with pregnancy (and other)
             # triggers so overlapping prompts merge when several fire for one med.
@@ -198,6 +275,8 @@ def questions_for_triggers(
                 rendered["options"] = list(template["options"])
             if template.get("type"):
                 rendered["type"] = template["type"]
+            if template.get("multi"):
+                rendered["multi"] = True
             existing = merged.get(qid)
             if existing:
                 # Prefer the more urgent (lower priority) prompt when ids collide
@@ -208,6 +287,8 @@ def questions_for_triggers(
                         existing["options"] = list(rendered["options"])
                     if "type" in rendered:
                         existing["type"] = rendered["type"]
+                    if rendered.get("multi"):
+                        existing["multi"] = True
                 existing["priority"] = min(existing["priority"], rendered["priority"])
                 existing["trigger_types"] = sorted(
                     set(existing["trigger_types"]) | set(rendered["trigger_types"])
