@@ -51,11 +51,6 @@ export function disambiguateMedication(name, maxCandidates = 5) {
   return postJson("/api/rxnorm/disambiguate", { name, max_candidates: maxCandidates });
 }
 
-/** RxNorm class labels for legacy early allergy prompts (intake UX only). */
-export function resolveEarlyAllergyLabels(medications) {
-  return postJson("/api/rxnorm/early-allergy-labels", { medications: medications || [] });
-}
-
 /** Regimen-level allergy questionnaire chips from DailyMed labels only. */
 export function fetchAllergyOptions(medications) {
   return postJson("/api/intake/allergy-options", { medications: medications || [] });

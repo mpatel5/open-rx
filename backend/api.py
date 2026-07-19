@@ -165,24 +165,6 @@ def disambiguate_rxnorm(request: RxNormDisambiguateRequest):
     return disambiguate_medication(request.name, max_candidates=request.max_candidates)
 
 
-class EarlyAllergyLabelsRequest(BaseModel):
-    medications: list[str] = Field(default_factory=list)
-
-
-@app.post("/api/rxnorm/early-allergy-labels")
-def early_allergy_labels(request: EarlyAllergyLabelsRequest):
-    """
-    Legacy per-medication RxNorm class labels.
-
-    Prefer POST /api/intake/allergy-options for the post–med-list questionnaire.
-    Not used for clinical allergy findings (those search DailyMed labels).
-    """
-    from backend.services.adaptive.allergy_intake import resolve_early_allergy_labels
-
-    meds = [m.strip() for m in (request.medications or []) if str(m).strip()]
-    return {"items": resolve_early_allergy_labels(meds)}
-
-
 class AllergyOptionsRequest(BaseModel):
     medications: list[str] = Field(default_factory=list)
 

@@ -83,7 +83,7 @@ NON_ALLERGEN_TERMS = frozenset({
     "rash", "hives", "anaphylaxis", "swelling", "itching", "intolerance",
     "nausea", "vomiting", "dizziness", "shock", "urticaria", "angioedema",
     # MED-RT DISEASE / PE tags must never become patient allergy entries
-    # (e.g. early-allergy bug prompting "allergic to Pregnancy").
+    # (e.g. stored "Pregnancy" or "Drug Hypersensitivity" as an allergen).
     "drug hypersensitivity", "hypersensitivity", "adverse reaction",
     "adverse reactions", "drug allergy", "indication", "indications",
     "contraindication", "contraindications", "immunologic", "immune system",
@@ -135,7 +135,7 @@ ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
 # MED-RT / RxClass disease and non-pharmacologic tags — never search labels for these.
 # (Shared "Drug Hypersensitivity" tags previously caused labetalol + penicillin FPs.
 #  Pregnancy / lactation / indication-style DISEASE tags leak via MED-RT ci_with /
-#  may_treat and must never become early-allergy class prompts either.)
+#  may_treat and must never be stored or matched as allergen classes.)
 NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
     "drug hypersensitivity",
     "hypersensitivity",
@@ -160,7 +160,7 @@ NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
 })
 
 # Substring cues for MED-RT disease / reproductive / hypersensitivity noise.
-# Shared with early-allergy intake so denylists do not drift.
+# Shared with allergy intake chips / Other autocomplete so denylists do not drift.
 NON_DRUG_CLASS_SUBSTRINGS = (
     "hypersensitivity",
     "anaphylaxis",

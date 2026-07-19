@@ -8,7 +8,7 @@ Role split (intake + findings):
 
 Clinical allergy *findings* still scan DailyMed in allergies.py.
 This module builds patient-facing questionnaire chips after the full
-medication list is entered — not per-medication interrupt prompts.
+medication list is entered.
 """
 
 from __future__ import annotations
@@ -22,40 +22,6 @@ from backend.services.safety.allergies import (
     NON_DRUG_CLASS_SUBSTRINGS,
     _get_label_sections_for_med,
     _is_plausible_allergen,
-)
-
-# Strip only verbosity suffixes for patient-facing labels. Keep inhibitors /
-# agonists / antagonists — those are the recognizable class identity (e.g. ACE Inhibitors).
-_CLASS_NAME_SUFFIXES = (
-    " antibacterial",
-    " antibiotic",
-    " antibiotics",
-    " agents",
-    " agent",
-    " derivatives",
-    " derivative",
-)
-
-_PAREN_CLASS = re.compile(r"\(([^)]+)\)\s*$")
-
-# Morphological cues that a label is a pharmacologic / therapeutic class.
-_CLASS_MORPHOLOGY = (
-    "inhibitor",
-    "agonist",
-    "antagonist",
-    "antibiotic",
-    "antibacterial",
-    "blocker",
-    "diuretic",
-    "statin",
-    "penicillin",
-    "cephalosporin",
-    "sulfonamide",
-    "biguanide",
-    "retinoid",
-    "derivative",
-    " agent",
-    " agents",
 )
 
 # Label-language → friendly chip. Patterns must appear in DailyMed text for the
@@ -146,128 +112,10 @@ def _normalize(value: str | None) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
-def _allergen_id(label: str) -> str:
-    return _normalize(label)
-
-
 def _is_non_drug_class_label(norm: str) -> bool:
     if not norm or norm in NON_DRUG_CLASS_SEARCH_TERMS:
         return True
     return any(bad in norm for bad in NON_DRUG_CLASS_SUBSTRINGS)
-
-
-def _looks_like_drug_class(raw: str, cleaned: str) -> bool:
-    """True when the label is morphologically a drug class (not a disease tag)."""
-    if _PAREN_CLASS.search(str(raw or "")):
-        return True
-    blob = f"{_normalize(raw)} {_normalize(cleaned)}"
-    if any(token in blob for token in _CLASS_MORPHOLOGY):
-        return True
-    # Chemical class plurals / stems like "Penicillins", "Biguanides", "Retinoids".
-    lower = cleaned.lower()
-    if (
-        lower.endswith("ins")
-        or lower.endswith("ides")
-        or lower.endswith("ines")
-        or lower.endswith("oids")
-    ):
-        return True
-    return False
-
-
-def _clean_class_display(raw: str) -> str | None:
-    """Turn a MED-RT / RxClass name into a short patient-facing allergen label."""
-    text = str(raw or "").strip()
-    if not text:
-        return None
-    norm = _normalize(text)
-    if _is_non_drug_class_label(norm):
-        return None
-
-    paren = _PAREN_CLASS.search(text)
-    if paren:
-        short = paren.group(1).strip()
-        if len(short) >= 3 and not _is_non_drug_class_label(_normalize(short)):
-            return short
-
-    display = text
-    lower = display.lower()
-    for suffix in _CLASS_NAME_SUFFIXES:
-        if lower.endswith(suffix):
-            display = display[: -len(suffix)].strip()
-            break
-    display = display.strip(" ,;-")
-    if not display or len(display) < 3:
-        return None
-    if _is_non_drug_class_label(_normalize(display)):
-        return None
-    return display
-
-
-def pharmacologic_allergy_label(related_concepts: list[str] | None) -> str | None:
-    """
-    Prefer a real RxNorm/MED-RT pharmacologic class name for allergy UX.
-
-    Returns None when no suitable class is available (caller should use med name).
-    """
-    candidates: list[tuple[int, int, int, str]] = []
-    for item in related_concepts or []:
-        cleaned = _clean_class_display(item)
-        if not cleaned:
-            continue
-        if not _looks_like_drug_class(str(item or ""), cleaned):
-            continue
-        # Prefer parenthetical short names, then morphologically class-like, then shorter.
-        priority = 0 if _PAREN_CLASS.search(str(item or "")) else 1
-        candidates.append((priority, len(cleaned), cleaned.lower(), cleaned))
-    if not candidates:
-        return None
-    candidates.sort(key=lambda row: (row[0], row[1], row[2]))
-    return candidates[0][3]
-
-
-def resolve_early_allergy_labels(medications: list[str]) -> list[dict[str, Any]]:
-    """
-    Per-medication RxNorm class labels (legacy helper / tests).
-
-    Prefer resolve_allergy_options() for the post–med-list questionnaire.
-    """
-    from backend.services.normalization.rxnorm import lookup_drug_name
-
-    items: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-
-    for raw in medications or []:
-        name = str(raw or "").strip()
-        if not name:
-            continue
-
-        allergen_label = name
-        source = "medication"
-        try:
-            hit = lookup_drug_name(name, log_label="early allergy", full_metadata=True)
-        except Exception:
-            hit = {"status": "not_found"}
-
-        if hit.get("status") == "found":
-            class_label = pharmacologic_allergy_label(hit.get("related_concepts") or [])
-            if class_label:
-                allergen_label = class_label
-                source = "rxnorm"
-
-        allergen_id = _allergen_id(allergen_label) or _allergen_id(name)
-        if not allergen_id or allergen_id in seen_ids:
-            continue
-        seen_ids.add(allergen_id)
-        items.append(
-            {
-                "medication": name,
-                "allergen_label": allergen_label,
-                "allergen_id": allergen_id,
-                "source": source,
-            }
-        )
-    return items
 
 
 def _section_blob(sections: dict[str, Any] | None) -> str:

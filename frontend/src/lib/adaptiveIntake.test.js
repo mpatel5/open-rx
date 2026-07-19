@@ -6,11 +6,9 @@ import {
   allergyDisplayLabel,
   allergyRecordKey,
   annotateAllergiesForAnalysis,
-  buildEarlyAllergyChecks,
   buildLabelDerivedAllergyRecord,
   buildPatientReportedAllergyRecord,
   buildRxNormAllergyRecord,
-  earlyAllergyPrompt,
   flattenLabFields,
   mergeAllergyRecords,
   normalizeAllergyOptions,
@@ -123,16 +121,6 @@ describe("adaptiveIntake", () => {
     );
     assert.equal(annotated[0].input_method, "label_derived_option");
     assert.match(annotated[0].allergy, /anaphylaxis/i);
-  });
-
-  it("legacy early allergy helpers still resolve labels without curated classes", () => {
-    const hits = buildEarlyAllergyChecks(["Penicillin G Potassium", "metformin"]);
-    assert.equal(hits.length, 2);
-    assert.equal(hits[0].allergenLabel, "Penicillin G Potassium");
-    assert.match(
-      earlyAllergyPrompt(hits[0]),
-      /You entered Penicillin G Potassium/
-    );
   });
 
   it("adds tendon reaction for fluoroquinolone allergies", () => {

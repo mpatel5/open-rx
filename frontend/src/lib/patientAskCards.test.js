@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  buildEarlyAllergyChecks,
-  earlyAllergyPrompt,
   formatAllergyLabelWithSeverity,
   labWhyForKey,
   recommendAllergyOptions,
@@ -37,18 +35,6 @@ describe("regimen allergy questionnaire", () => {
     assert.ok(!labels.includes("Penicillins"));
     assert.ok(!labels.includes("Fluoroquinolones"));
     assert.ok(!labels.includes("Statins"));
-  });
-
-  it("legacy early prompt helper is not used for the regimen questionnaire", () => {
-    const hits = buildEarlyAllergyChecks([
-      "Penicillin G Potassium",
-      "metformin",
-    ]);
-    assert.equal(hits.length, 2);
-    assert.match(
-      earlyAllergyPrompt(hits[0]),
-      /You entered Penicillin G Potassium/i
-    );
   });
 });
 
