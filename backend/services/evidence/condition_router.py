@@ -40,8 +40,13 @@ def _lab_triggers_match(route: dict, patient: dict | None) -> bool:
 
 
 def _route_matches(route: dict, conditions: list[str], patient: dict | None) -> str | None:
+    patient = patient or {}
+    for flag in route.get("patient_flags") or []:
+        if patient.get(flag) is True:
+            return flag.replace("_", " ").title()
+
     blob = _conditions_blob(conditions)
-    if not blob and not (patient or {}).get("labs"):
+    if not blob and not patient.get("labs"):
         return None
 
     groups = route.get("requires_all_keyword_groups") or []

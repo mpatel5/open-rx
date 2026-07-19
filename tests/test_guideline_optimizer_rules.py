@@ -71,6 +71,13 @@ def _demo_meds() -> list[dict]:
             "raw_name": "Metformin 1000 mg",
             "related": {"IN": ["metformin"]},
         },
+        {
+            "status": "found",
+            "generic_name": "tiotropium",
+            "raw_name": "Tiotropium 18 mcg",
+            "related": {"IN": ["tiotropium"]},
+            "related_concepts": ["Long-Acting Muscarinic Antagonist"],
+        },
     ]
 
 
@@ -89,8 +96,112 @@ def test_af_triple_antithrombotic_rule_fires():
     )
     rule_ids = {item["rule_id"] for item in findings}
     assert "af_triple_antithrombotic" in rule_ids
+    assert "af_anticoagulant_antiplatelet_nsaid_triple" in rule_ids
     assert "af_anticoagulation_gap" not in rule_ids
 
+
+def test_hyperkalemia_raas_triple_fires_with_elevated_k():
+    conditions = ["Hypertension", "Chronic kidney disease stage 3"]
+    patient = {
+        "age": 71,
+        "conditions": conditions,
+        "labs": {"potassium": 5.2, "egfr": 34},
+    }
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "raw_name": "Lisinopril 10 mg",
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "spironolactone",
+            "raw_name": "Spironolactone 25 mg",
+            "related_concepts": ["Aldosterone Antagonist"],
+        },
+    ]
+    findings = evaluate_guideline_optimizer_rules(
+        meds,
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+    )
+    triple = next(item for item in findings if item["rule_id"] == "hyperkalemia_raas_triple")
+    assert triple["severity"] == "high"
+    assert "5.2" in (triple.get("rationale") or triple.get("reason") or "")
+
+
+def test_hyperkalemia_raas_triple_skips_when_k_normal():
+    conditions = ["Hypertension"]
+    patient = {"age": 71, "conditions": conditions, "labs": {"potassium": 4.2}}
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "spironolactone",
+            "related_concepts": ["Aldosterone Antagonist"],
+        },
+    ]
+    findings = evaluate_guideline_optimizer_rules(
+        meds,
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+    )
+    assert "hyperkalemia_raas_triple" not in {item["rule_id"] for item in findings}
+
+
+def test_copd_lama_monotherapy_gap_fires():
+    conditions = ["Chronic obstructive pulmonary disease (COPD)"]
+    patient = {"age": 71, "conditions": conditions}
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "tiotropium",
+            "raw_name": "Tiotropium 18 mcg",
+            "related_concepts": ["Long-Acting Muscarinic Antagonist"],
+        },
+    ]
+    findings = evaluate_guideline_optimizer_rules(
+        meds,
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+    )
+    assert "copd_bronchodilator_monotherapy_gap" in {item["rule_id"] for item in findings}
+
+
+def test_copd_lama_monotherapy_gap_skips_with_laba():
+    conditions = ["Chronic obstructive pulmonary disease (COPD)"]
+    patient = {"age": 71, "conditions": conditions}
+    route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+    meds = [
+        {
+            "status": "found",
+            "generic_name": "tiotropium",
+            "related_concepts": ["Long-Acting Muscarinic Antagonist"],
+        },
+        {
+            "status": "found",
+            "generic_name": "formoterol",
+            "related_concepts": ["Long-Acting Beta Adrenergic Agonist"],
+        },
+    ]
+    findings = evaluate_guideline_optimizer_rules(
+        meds,
+        patient,
+        conditions=conditions,
+        active_route_ids=route_ids,
+    )
+    assert "copd_bronchodilator_monotherapy_gap" not in {item["rule_id"] for item in findings}
 
 def test_af_anticoagulation_gap_does_not_fire_with_rxnorm_warfarin_class():
     conditions = ["Atrial fibrillation (persistent)"]

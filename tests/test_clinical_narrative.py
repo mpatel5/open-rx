@@ -75,4 +75,7 @@ def test_evidence_source_labels_normalize_fda():
         ],
     })
     assert "FDA" in labels
-    assert "Lexicomp-validated" in labels
+    # Pharmacist-curated / Lexicomp must not ship as a citation label.
+    assert "Lexicomp-validated" not in labels
+    assert not any("pharmacist" in (label or "").lower() for label in labels)
+    assert not any("lexicomp" in (label or "").lower() for label in labels)

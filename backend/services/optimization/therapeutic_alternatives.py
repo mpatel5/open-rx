@@ -105,11 +105,39 @@ def _rule_matches(
         if finding.get("rule_id") not in optimizer_rule_ids:
             return False
     elif lactation_rule_ids:
+        # Legacy catalog rule ids, or retrieved lactation findings.
         if finding.get("rule_id") not in lactation_rule_ids:
-            return False
+            match_type = finding.get("match_type")
+            is_lactation_retrieved = match_type in {
+                "lactmed_record",
+                "mothertobaby_record",
+                "label_lactation",
+                "guideline_rag",
+            } and (
+                finding.get("matched_condition") in {None, "", "breastfeeding", "lactation"}
+                or finding.get("rationale") in {None, "", "breastfeeding", "lactation"}
+                or finding.get("category") == "lactation"
+            )
+            if not is_lactation_retrieved:
+                return False
     elif pregnancy_dose_rule_ids:
+        # Legacy catalog rule ids, or retrieved pregnancy findings.
         if finding.get("rule_id") not in pregnancy_dose_rule_ids:
-            return False
+            match_type = finding.get("match_type")
+            is_pregnancy_retrieved = match_type in {
+                "mothertobaby_record",
+                "dailymed_pregnancy",
+                "medlineplus_pregnancy",
+            } or (
+                match_type == "guideline_rag"
+                and (
+                    finding.get("matched_condition") == "pregnancy"
+                    or finding.get("rationale") == "pregnancy"
+                    or finding.get("category") == "pregnancy"
+                )
+            )
+            if not is_pregnancy_retrieved:
+                return False
     else:
         allowed_types = rule.get("finding_types") or []
         if allowed_types and finding_type not in allowed_types:

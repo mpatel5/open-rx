@@ -19,6 +19,10 @@ CACHE_DB_PATHS: dict[str, str] = {
         "OPENRX_MOTHERTOBABY_CACHE_DB",
         "openrx_mothertobaby_cache.db",
     ),
+    "MedlinePlus": resolve_db_path(
+        "OPENRX_MEDLINEPLUS_CACHE_DB",
+        "openrx_medlineplus_cache.db",
+    ),
 }
 
 # Per-source TTL defaults (seconds). Override with OPENRX_TTL_<SOURCE>_HOURS env vars.
@@ -28,6 +32,8 @@ SOURCE_TTL_HOURS = {
     "openFDA": 14 * 24,     # 14 days — label sections
     "LactMed": 30 * 24,     # 30 days — LactMed monographs update periodically
     "MotherToBaby": 30 * 24,  # 30 days — MotherToBaby fact sheets update periodically
+    # NLM Connect acceptable use: cache 12–24 hours.
+    "MedlinePlus": 20,
     "costplus": 12,         # 12 hours — used by costplus_loader (openrx_costplus.db)
 }
 DEFAULT_TTL_HOURS = 7 * 24
@@ -50,6 +56,8 @@ def infer_source_from_cache_key(cache_key: str) -> str | None:
         return "DailyMed"
     if key.startswith("openfda:") or key.startswith("openfda_label:"):
         return "openFDA"
+    if key.startswith("medlineplus:"):
+        return "MedlinePlus"
     return None
 
 

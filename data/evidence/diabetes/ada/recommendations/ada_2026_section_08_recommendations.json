@@ -1,0 +1,774 @@
+[
+  {
+    "id": "ada-2026-8-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.1",
+    "recommendation_text": "8.1 Use person-centered, nonjudgmental language that fosters collaboration between individuals and health care professionals, including person-first language (e.g., “person with obesity” rather than “obese person” and “person with diabetes” rather than “diabetic person”).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-2a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.2a",
+    "recommendation_text": "8.2a Screen for overweight and obesity using BMI annually. To confirm excess adiposity, additional assessments of body fat using anthropometric assessments (e.g., waist-to-hip ratio) or direct measurements (e.g., dual-energy X-ray absorptiometry, bioelectrical impedance analysis) could be considered where available/feasible.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-2b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.2b",
+    "recommendation_text": "8.2b Monitor obesity-related anthropometric measurements at least annually to inform treatment considerations. During active weight management treatment, increase monitoring to at least every 3 months.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.3",
+    "recommendation_text": "8.3 Accommodations should be made to provide privacy during anthropometric measurements.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.4",
+    "recommendation_text": "8.4 In people with type 2 diabetes and overweight or obesity, weight management should represent a primary goal of treatment along with glycemic management.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.5",
+    "recommendation_text": "8.5 Provide weight management treatment, aiming for any magnitude of weight loss. Weight loss of 5–7% of baseline weight improves glycemia and other intermediate cardiovascular risk factors. Sustained loss of >10% of body weight usually confers greater benefits, including disease-modifying effects and possible remission of type 2 diabetes and may improve long-term cardiovascular outcomes and mortality.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.6",
+    "recommendation_text": "8.6 Individualize initial treatment approaches for obesity (i.e., lifestyle and nutritional therapy, pharmacologic therapy, or metabolic surgery) A based on the person’s medical history, life circumstances, and preferences. Consider combining treatment approaches if appropriate.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Overweight Or Obesity"
+    ],
+    "page": 1,
+    "journal_page": "S166",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Obesity is defined by the World Health Organization as an abnormal or excessive fat accumulation that presents a risk to health (24). BMI (calculated as weight in kilograms divided by the square of height in meters [kg/m2]) has been used widely to diagnose and stage obesity (overweight: BMI 25–29.9 kg/m2; obesity class 1: BMI 30–34.9 kg/m2; obesity class 2: BMI 35–39.9 kg/m2; obesity class 3: BMI ≥40 kg/m2). Despite its ease of measurement, BMI is not a perfect measure of adipose tissue mass and does not measure adipose tissue distribution or function, and it does not factor in the presence of weight-related health or well-being consequences (25,26). BMI is especially prone to misclassification in individuals who are very muscular (athletes) or in those with low muscle mass and in populations with different body composition and cardiometabolic risk (27). It is recommended that excess adiposity be confirmed by either direct measurement of body fat, where available, or at least one anthropometric criterion (e.g., waist circumference, waist-to-hip ratio, or waist-to-height ratio) in addition to BMI, using validated methods and cutoff points appropriate to age, sex, and ethnicity and particularly in individuals with BMI 25–34.9 kg/m2 and in certain populations (South Asian individuals), as these measurements better reflect metabolic disease (28). However, confirming excess adiposity in routine clinical practice may be both challenging and unnecessary in the U.S. adult population aged 20–59 years, in whom the prevalence of obesity by BMI is nearly identical to the obesity prevalence after confirmation of excess adiposity in the vast majority (29). Thus, although BMI is not a perfect measure of adiposity, it remains an acceptable measure for use by clinicians who may not have the resources to obtain additional measures of adiposity on all individuals. Obesity is a key pathophysiologic driver of diabetes, other cardiovascular risk factors (e.g., hypertension, hyperlipidemia, metabolic dysfunction–associated steatotic liver disease [MASLD], and inflammatory state), and ultimately cardiovascular and kidney disease (30). Diabetes can further exacerbate obesity, including through the use of glucose-lowering therapies that lead to weight gain (e.g., insulin, sulfonylurea, and pioglitazone), and obesity can exacerbate hyperglycemia and diabetes, thereby setting up a vicious cycle that contributes to disease progression and occurrence of microvascular and macrovascular complications. As such, treatment goals for both glycemia and weight are recommended in people with diabetes to address both hyperglycemia and its underlying pathophysiologic driver (obesity) and therefore benefit the person holistically. Weight stigma, fat bias, and antifat bias are ways to describe the bias toward people living in larger bodies. Fat bias is prevalent among health care professionals and the general public. Health care professionals are strongly encouraged to increase their awareness of implicit and explicit weight-biased attitudes (31,32). Increasing empathy and understanding about the complexity of weight management among health care professionals is a useful avenue to help reduce weight bias (33). The Obesity Association, a subdivision of the American Diabetes Association, has recently developed guidelines on recognizing and addressing weight bias and stigma (32) and encourages adopting these guidelines to reduce weight bias and stigma. A person-centered…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-8-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.7",
+    "recommendation_text": "8.7 Nutrition, physical activity, and behavioral therapy are recommended for people with type 2 diabetes and overweight or obesity to achieve both weight and health outcome goals.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-8a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.8a",
+    "recommendation_text": "8.8a Interventions including high frequency of counseling (≥16 sessions in 6 months) with focus on nutrition changes, physical activity, and behavioral strategies to achieve a 500–750 kcal/day energy deficit (irrespective of macronutrient composition) should be recommended for weight loss when available.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-8b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.8b",
+    "recommendation_text": "8.8b If access to such interventions is limited, consider alternative structured programs delivering nutrition changes, physical activity, and behavioral counseling (e.g., remote, telehealth, mobile app).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.9",
+    "recommendation_text": "8.9 Nutrition recommendations should be individualized to the person’s preferences and nutritional needs. Use nutritional plans that create an energy deficit, while still following general nutritional guidance, to achieve weight loss.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.10",
+    "recommendation_text": "8.10 When developing a plan of care, consider systemic, structural, cultural, and socioeconomic factors that may impact nutrition patterns and food choices, such as food insecurity and hunger, access to healthful food options, and other social determinants of health.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.11",
+    "recommendation_text": "8.11 For those who achieve weight loss goals, continue to monitor progress, provide ongoing support, and recommend continuing interventions to maintain weight goals long term. Effective long-term (≥1 year) weight maintenance programs provide monthly contact and support, include frequent self-monitoring of body weight (weekly or more frequently) and other self-monitoring strategies (e.g., food diaries or wearables), and encourage regular physical activity (200–300 min/week).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E",
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.12",
+    "recommendation_text": "8.12 Short-term nutrition intervention using structured, very-low-calorie meals (800–1,000 kcal/day) should be prescribed only to carefully selected individuals by trained practitioners in medical settings with close monitoring. Long-term, comprehensive weight maintenance strategies and counseling should be integrated to maintain weight loss.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.13",
+    "recommendation_text": "8.13 Nutritional supplements are not recommended, as they have not been shown to be effective for weight loss.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.14",
+    "recommendation_text": "8.14 Counsel and regularly monitor individuals pursuing intentional weight loss to ensure adequate nutritional intake, with particular attention to preventing protein insufficiency and micronutrient deficiencies.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Therapy for Adults With Diabetes or Pre"
+    ],
+    "page": 2,
+    "journal_page": "S167",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Behavioral Interventions Numerous behavioral interventions have demonstrated positive effects from reducing energy intake, increasing physical activity, or some combination of these key lifestyle behaviors (61). The Look AHEAD (Action for Health in Diabetes) randomized controlled trial (RCT) demonstrated that people with obesity and type 2 diabetes could achieve and maintain long-term (up to 8 years after trial conclusion) weight loss by participating in a prospective intensive lifestyle intervention (ILI). Approximately half of ILI participants lost and maintained ≥5% of their initial body weight (46). Additionally, compared with the diabetes support and education group, ILI participants who lost ≥10% at 1 year had a 21% reduced risk of mortality (hazard ratio 0.79 [95% CI 0.67, 0.94]; P = 0.007) (62). Culturally tailoring behavioral interventions could be an additional useful tool for improving the impact of interventions (63–65). To achieve significant weight loss with lifestyle behavior change programs, creating a 500–750 kcal/day energy deficit is recommended. For most women, this is equal to consuming approximately 1,200–1,500 kcal/day, and for most men, this is equal to consuming approximately 1,500–1,800 kcal/day, with adjustment for the individual’s baseline body weight. Some RCTs report less than 5% weight loss in adults with diabetes and overweight or obesity following a lifestyle behavioral intervention, but this limited amount of weight loss has not been shown to improve glycemia, lipids, or blood pressure – rather, a minimum weight loss of 5% or more seems necessary to achieve metabolic improvements (66). Weight loss benefits are progressive; more intensive Obesity and Weight Management weight loss goals (>7%, >10%, >15%) can achieve further health improvements if these goals can be feasibly and safely attained. Almost one-third of the Look AHEAD intensive lifestyle group participants lost and maintained ≥10% of their initial body weight at 8 years and required fewer glucose-, blood pressure-, and lipid-lowering medications than those randomly assigned to standard care (46). Nutrition interventions can create the necessary energy deficit to promote weight loss in many ways, and no single way is best (19,67–69). Altering macronutrient content and using meal replacement plans prescribed by trained professionals are two commonly used approaches (70). Reducing processed and ultraprocessed food intake is also an encouraging area of ongoing weight loss research. The Preventing Overweight Using Novel Dietary Strategies (POUNDS) Lost trial reported small but significant improvements when ultra-processed foods were replaced isocalorically by less processed foods, with improved trunk fat loss (β = 3.9 [95% CI −7.01 to −0.70]; P = 0.02) (71). The specific nutrition and lifestyle choices should be based on the individual’s health status, maintaining or improving nutrition status and overall wellness, clinical considerations, social determinants of health, overall preferences, and other cultural and personal circumstances that affect eating and activity patterns (72) (see section 5, “Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes,” for more discussion on processed and ultraprocessed foods). There continues to be debate on the physiological basis of obesity (73,74), and low carbohydrate eating patterns continue to be of interest for people with diabetes and health care professionals. A 2022…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-8-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.15",
+    "recommendation_text": "8.15 Whenever clinically appropriate, engage other care team members to minimize use of weight-promoting medications for treatment of other conditions among adults with diabetes and obesity.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.16",
+    "recommendation_text": "8.16 When choosing glucose-lowering medications for people with type 2 diabetes and overweight or obesity, prioritize medications with beneficial effect on weight.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.17",
+    "recommendation_text": "8.17 Obesity pharmacotherapy should be considered for people with diabetes and overweight or obesity along with lifestyle changes. Potential benefits and risks must be considered.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.18",
+    "recommendation_text": "8.18 In people with diabetes and overweight or obesity, the preferred pharmacotherapy should be a glucagon-like peptide 1 receptor agonist or dual glucose-dependent insulinotropic polypeptide and glucagon-like peptide 1 receptor agonist with greater weight loss efficacy (i.e., semaglutide or tirzepatide), especially considering their added weight-independent benefits.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.19",
+    "recommendation_text": "8.19 Obesity pharmacotherapy indicated for chronic therapy should be continued beyond reaching weight loss goals to maintain the health benefits, as discontinuation often results in recurrence of weight gain and worsening or reemergence of cardiometabolic risk factors.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.20",
+    "recommendation_text": "8.20 Individualize the dose and the dose titration approach of obesity pharmacotherapy to balance effectiveness, health benefits, and tolerability; the optimal treatment dose may not be the maximum approved dose.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.21",
+    "recommendation_text": "8.21 In people with diabetes not reaching weight treatment goals, modify or intensify treatment with additional approaches, including structured lifestyle management programs, metabolic surgery, and additional or alternative pharmacologic agents.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Pharmacotherapy",
+      "Numerous effective glucose-lowering med"
+    ],
+    "page": 4,
+    "journal_page": "S169",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Concomitant Medications Health care professionals should carefully review the individual’s concomitant medications and, whenever clinically appropriate, engage other care team members to minimize or provide alternatives for medications that promote weight gain (103–106). Examples of medications associated with weight gain include antipsychotics (e.g., clozapine, olanzapine, and risperidone), some antidepressants (e.g., tricyclic antidepressants, some selective Obesity and Weight Management serotonin reuptake inhibitors, and monoamine oxidase inhibitors), glucocorticoids, injectable progestins, some anticonvulsants (e.g., gabapentin and pregabalin), β-blockers (e.g., atenolol, metoprolol, and propranolol), and possibly sedating antihistamines and anticholinergics (103). The use of weight promoting medication can hinder the effectiveness of lifestyle interventions for weight loss in people with diabetes. Notably, a post hoc analysis of the Look AHEAD study showed a negative association between the use of weight-promoting or obesogenic medications and weight loss outcomes. The association was dose-dependent— participants using two or more obesogenic medications were less likely to achieve the 5% and 10% weight loss benchmarks than those using one medication (106). Approved Obesity Pharmacotherapy The U.S. Food and Drug Administration (FDA) has approved several medications for obesity as adjuncts to a reduced-calorie eating pattern and increased physical activity in individuals with BMI ≥30 kg/m2 or ≥27 kg/m2 with one or more obesity-associated comorbid conditions (e.g., type 2 diabetes, hypertension, and/or dyslipidemia). Nearly all FDA-approved obesity pharmacotherapies have been shown to improve glycemia in people with type 2 diabetes and delay progression to type 2 diabetes in at-risk individuals (4,5,11–14,54,107–111) and some of these agents (e.g., liraglutide, semaglutide, and tirzepatide) have a dual indication for glucose lowering as well as weight management. Phentermine and other older adrenergic agents are approved for short-term treatment (112), while all others are approved for long-term treatment (Tables 8.1 and 8.2). Refer to section 14, “Children and Adolescents,” for medications approved for adolescents with obesity. In addition, setmelanotide, a melanocortin 4 receptor agonist, is approved for use in cases of rare genetic mutations resulting in severe hyperphagia and extreme obesity, such as leptin receptor deficiency and proopiomelanocortin deficiency. In people with type 2 diabetes and overweight or obesity, agents with both glucose-lowering and weight loss effects are preferred (refer to section 9, “Pharmacologic Approaches to Diabetes Treatment”) and include agents from the GLP-1 RA class and the dual GIP and GLP-1 RA class (collectively referred to as nutrient-stimulated hormone-based therapeutics, a class that also includes other investigational agents that act on various nutrient-stimulated hormonal pathways, like glucagon and amylin). Should use of these medications not result in achievement of weight management goals, or if they are not tolerated or are contraindicated, other obesity treatment approaches should be considered. In the Effect and Safety of Semaglutide 2.4 mg Once-Weekly in Subjects With Overweight or Obesity and Type 2 Diabetes (STEP 2) trial, semaglutide 2.4 mg resulted in a body weight loss of 6.2% more than placebo and A1C lowering of 1.2% more than placebo after 68 weeks (54). In the Efficacy…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-8-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.22",
+    "recommendation_text": "8.22 Consider metabolic surgery as a weight and glycemic management approach in people with type 2 diabetes with BMI ≥30.0 kg/m2 (or ≥27.5 kg/m2 in Asian American individuals) who are otherwise good surgical candidates.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-23",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.23",
+    "recommendation_text": "8.23 Metabolic surgery should be performed in high-volume centers with interprofessional teams knowledgeable about and experienced in managing obesity, diabetes, and gastrointestinal surgery.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-24",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.24",
+    "recommendation_text": "8.24 People being considered for metabolic surgery should be evaluated for comorbid psychological conditions and social and situational circumstances that have the potential to interfere with surgery outcomes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-25",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.25",
+    "recommendation_text": "8.25 People who undergo metabolic surgery should receive long-term medical and behavioral support and routine micronutrient, nutritional, and metabolic status monitoring.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-26",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.26",
+    "recommendation_text": "8.26 If post–metabolic surgery hypoglycemia is suspected, clinical evaluation should exclude other potential disorders contributing to hypoglycemia, and management should include education, medical nutrition therapy with a registered dietitian nutritionist experienced in post–metabolic surgery hypoglycemia, and medication treatment, as needed. In individuals with post–metabolic surgery hypoglycemia, use continuous glucose monitoring to improve safety.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "C"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-27",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.27",
+    "recommendation_text": "8.27 In people who undergo metabolic surgery, routinely screen for psychosocial and behavioral health changes and refer to a qualified behavioral health professional as needed.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-8-28",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.28",
+    "recommendation_text": "8.28 Monitor individuals who have undergone metabolic surgery for insufficient weight loss or weight recurrence at least every 6–12 months. In those who have insufficient weight loss or experience weight recurrence, assess for potential predisposing factors and, if appropriate, consider additional weight loss interventions (e.g., obesity pharmacotherapy).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E",
+      "C"
+    ],
+    "subsection_path": [
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S174",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Surgical procedures for obesity treatment— often referred to interchangeably as bariatric surgery, weight loss surgery, metabolic surgery, or metabolic/bariatric surgery— can promote significant and durable weight loss and improve glycemic management and long-term outcomes in those with type 2 diabetes. Given the magnitude and rapidity of improvement of hyperglycemia and glucose homeostasis, these procedures have been suggested as treatments for type 2 diabetes even in the absence of severe obesity, hence the current preferred terminology of “metabolic surgery” (128). A substantial body of evidence, including data from large cohort studies and randomized controlled (nonblinded) clinical trials, demonstrates that metabolic surgery achieves superior glycemic management and reduction of cardiovascular risk in people with type 2 diabetes and obesity compared with nonsurgical intervention (51). In addition to improving glycemia, metabolic surgery reduces the incidence of microvascular disease (129), improves quality of life (51,130,131), decreases cancer risk, improves cardiovascular disease risk factors and long-term cardiovascular events (131–137), and decreases all-cause mortality (138). Cohort studies that match surgical and nonsurgical subjects strongly suggest that metabolic surgery reduces all-cause mortality (139). Studies have also shown that metabolic surgery can improve liver outcomes among individuals with MASH, including biopsy-proven disease (140,141). The overwhelming majority of procedures performed in the U.S. are vertical sleeve gastrectomy (VSG) and Roux-en-Y gastric bypass (RYGB). Both procedures result in a smaller stomach pouch and often robust changes in enteroendocrine hormones. In VSG, ∼80% of the stomach is removed, leaving behind a long, thin sleeve-shaped pouch. RYGB creates a much smaller stomach pouch (roughly the size of a walnut), which is then attached to the distal small intestine, thereby bypassing the duodenum and jejunum. Metabolic surgery has been demonstrated to have beneficial effects on type 2 diabetes irrespective of the presurgical BMI (142). The American Society for Metabolic and Bariatric Surgery recommends metabolic surgery for people with type 2 diabetes and a BMI ≥30 kg/m2 (or ≥27.5 kg/m2for Asian American individuals) in surgically eligible individuals. A real-world data analysis through the National Patient-Centered Outcomes Research Network (PCORnet) in the U.S. compared surgical outcomes between 6,233 individuals with type 2 diabetes who underwent RYGB and 3,477 who underwent VSG. At 1 year after surgery, those who had RYGB lost on average 29.1% of their total body weight, while those who had VSG lost on average 22.8% of their total body weight. At 5 years after surgery, the total body weight loss was 24.1% for those who had RYGB and 16.1% for those who had VSG, with 86.1% of individuals experiencing type 2 diabetes remission after RYGB and 83.5% of individuals experiencing type 2 diabetes remission after VSG. Among the 6,141 individuals who experienced type 2 diabetes remission, Obesity and Weight Management the subsequent type 2 diabetes relapse rate was lower for those who had RYGB than for those who had VSG (hazard ratio 0.75 [95% CI 0.67–0.84]). Estimated relapse rates for those who had RYGB and VSG were 33.1% and 41.6%, respectively, at 5 years after surgery. At 5 years, compared with baseline, A1C was reduced, on average, 0.4 percentage points more for individuals who had RYGB than…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-8-29",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "8",
+    "section_title": "Obesity and Weight Management for the Prevention and Treatment of Type 2 Diabetes",
+    "recommendation_number": "8.29",
+    "recommendation_text": "8.29 Apply obesity management strategies used in the general adult population, including GLP-1 RA–based therapy and metabolic surgery, C to adults with type 1 diabetes who have obesity (BMI ≥30.0 kg/m2, or ≥27.5 kg/m2 in Asian American individuals). Shared decision-making should inform individualized care. The prevalence of overweight (30–40%) and obesity (15–30%) for people with type 1 diabetes is comparable to that for the general adult population (168– 170). In people with type 1 diabetes, obesity portends a higher burden of cardiovascular disease and microvascular complications, when compared with people without obesity (170). In this context, establishing evidence-based interventions for obesity management specifically in type 1 diabetes remains an unmet need. Though preliminary, cross-sectional work and trials (171–178) thus far have shown positive results for people with type 1 diabetes and obesity who are treated with GLP-1 RA–based therapy or metabolic surgery. A large electronic health record– based cross-sectional study showed a significant increase in the prescription pattern of GLP-1 RAs and dual GIP and GLP-1 RAs over time, which were prescribed in approximately 6.5% of people with type 1 diabetes in 2023 (179). While people with type 1 diabetes were excluded in most large RCTs testing the efficacy of GLP-1 RA–based therapy on weight loss in people with obesity or type 2 diabetes, real-world data suggest benefits for weight reduction and improvement in A1C in association with lower insulin requirements (172). The ADJUNCT ONE and ADJUNCT TWO randomized placebo-controlled trials investigated safety and efficacy of varying doses of liraglutide for 52 and 26 weeks, respectively, in people with longstanding type 1 diabetes (173,174). While the highest dose of liraglutide (1.8 mg daily) was associated with a ∼6% weight reduction in both RCTs, the rates of hypoglycemia increased by 20–30% at all doses and the risk of hyperglycemia with ketosis doubled with liraglutide 1.8 mg when compared with placebo. The appetite suppression and reduction in caloric intake combined with lower insulin requirements appear to be key factors underlying the risk of ketosis associated with GLP-1 RA–based therapy. For treatment of obesity in people with type 1 diabetes, initiation of GLP-1 RA or dual GIP and GLP-1 RA should follow a detailed review of the drug side effect profiles and a person-centered dialogue about goals and expectations. Thus, it is essential to counsel people with type 1 diabetes who start treatment with a GLP-1 RA or a dual GIP and GLP-1 RA on anticipating an increased risk of hypoglycemia and a reduction in insulin requirements, on maintaining a critical carbohydrate intake, and on testing for excess ketone body production. Notably, dose escalation protocols validated in people with type 2 diabetes should not be extrapolated to people with type 1 diabetes, for whom titration of GLP-1 RA–based therapy should be particularly cautious and accompanied by close monitoring of changes in insulin requirements and in the frequency of episodes of hypoglycemia. In the absence of robust data specific to people with type 1 diabetes regarding therapy discontinuation, the paradigm of maintaining long-term treatment should be applied to prevent weight recurrence. Also, people with type 1 diabetes who discontinue GLP-1 RA-based treatment, which occurs in >50% of people with obesity at 1 year (180), should expect a variable increase in insulin requirements. In this context, the presence of comorbidities such as obstructive sleep apnea, MASH, or coronary artery disease may further guide the selection of people with type 1 diabetes and obesity who would particularly benefit from GLP-1 RA or dual GIP and GLP-1 RA treatment for obesity. Conversely, preexisting gastroparesis, hypoglycemia unawareness, or a recent episode of diabetic ketoacidosis or euglycemic ketoacidosis should generally dissuade from initiating treatment with these medications. Adjunctive therapy with a GLP-1 RA or a dual GIP and GLP-1 RA in people with type 1 diabetes using automated insulin delivery (AID) systems requires periodic assessment of AID settings, primarily to reduce the risk of hypoglycemia and avoid prolonged insulin delivery suspensions that may predispose to ketosis. As suggested in a recent consensus report (175), deintensification of insulin-to-carbohydrate ratios and sensitivity factor should be expected through the titration process of GLP-1 RA–based therapy. In addition, delayed gastric emptying may require a modification of mealtime insulin dosing to the beginning of or just after the meal to optimally match insulin delivery with food absorption. In summary, the decision to initiate GLP-1 RA–based therapy in type 1 diabetes should be informed by a detailed conversation of risks and benefits, including the anticipated reduction in insulin requirements, the importance of ketone monitoring and implementation of sick-day rules, and modifications of AID settings, if applicable. Metabolic surgery represents a highly individualized option for management of obesity in people with type 1 diabetes. In a retrospective analysis of 17 bariatric surgery studies that included 107 individuals with type 1 diabetes (176), 65% of whom underwent RYGB, the average achieved postoperative BMI was 31 kg/m2 (reduced from an average preoperative BMI of 41 kg/m2) over the observation period of 1.5–5 years. Other cohort studies have shown similar BMI reductions (177). In contrast, the effects of metabolic surgery on A1C have been inconsistent (177), with Obesity and Weight Management one study noting an increase at 5 years postoperatively (178). Also, a frequency of diabetic ketoacidosis ranging between 15% and 20% (181,182)—often in the first days after surgery and concomitantly with reduced carbohydrate intake and insulin doses— and enhanced risk of hypoglycemia (182) are key safety issues that should be discussed in detail with people with type 1 diabetes considering metabolic surgery. In addition, long-term surgical complications like dumping syndrome are particularly challenging to manage in people with type 1 diabetes. In conclusion, using a multidisciplinary approach a careful evaluation and extensive counseling is required to select people with type 1 diabetes who would benefit the most from metabolic surgery while individualizing goals and setting realistic expectations.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Type 1 Diabetes"
+    ],
+    "page": 11,
+    "journal_page": "S176",
+    "source_package": "soc_2026_dc26s008_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  }
+]

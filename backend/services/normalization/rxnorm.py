@@ -44,15 +44,28 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             name = (item.get("name") or _clean_lookup_name(item.get("raw_line", ""))).strip()
             raw_line = item.get("raw_line") or name
             sig = item.get("sig") or parse_medication_sig(raw_line)
+            source_name = item.get("source_name")
+            name_normalized = item.get("name_normalized")
+            normalization_reason = item.get("normalization_reason")
         else:
             name = item.strip()
             raw_line = name
             sig = parse_medication_sig(name)
+            source_name = None
+            name_normalized = None
+            normalization_reason = None
 
         if not name or _should_skip_candidate(name):
             continue
 
-        parsed.append({"name": name, "raw_line": raw_line, "sig": sig})
+        parsed.append({
+            "name": name,
+            "raw_line": raw_line,
+            "sig": sig,
+            "source_name": source_name,
+            "name_normalized": name_normalized,
+            "normalization_reason": normalization_reason,
+        })
 
     lookup_by_name = _parallel_rxnorm_lookups([entry["name"] for entry in parsed])
 
@@ -65,6 +78,11 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             "status": "not_found",
         }))
         result["raw_name"] = entry["raw_line"]
+        if entry.get("source_name"):
+            result["source_name"] = entry["source_name"]
+        if entry.get("name_normalized"):
+            result["name_normalized"] = True
+            result["normalization_reason"] = entry.get("normalization_reason")
         if entry["sig"]:
             result["sig"] = entry["sig"]
 
@@ -128,6 +146,39 @@ def _clean_lookup_name(line: str) -> str:
     return re.sub(r"[^a-zA-Z\s\-]", "", name).strip()
 
 
+def _is_usable_rxnorm_result(result: dict | None, *, full_metadata: bool) -> bool:
+    """Reject truncated/poisoned cache entries (e.g. {'status': 'found'} alone).
+
+    A 'found' hit must carry an RxCUI and a usable name. Incomplete rows would
+    otherwise surface as status=found with a blank generic in the UI — exactly
+    the metformin failure mode.
+    """
+    if not isinstance(result, dict):
+        return False
+    status = result.get("status")
+    if status == "not_found":
+        return True
+    if status != "found":
+        return False
+    if not result.get("rxcui"):
+        return False
+    if not (result.get("generic_name") or result.get("raw_name")):
+        return False
+    if full_metadata:
+        # Full lookups must carry ingredient identity for RxCUI-keyed matching.
+        # Legacy rows with empty related{} and no ingredient_rxcuis force a refetch.
+        if result.get("ingredient_rxcuis"):
+            return True
+        related_in = (result.get("related") or {}).get("IN") or []
+        if related_in:
+            return True
+        # Ingredient concepts are themselves the identity.
+        if result.get("term_type") == "IN":
+            return True
+        return False
+    return True
+
+
 def lookup_drug_name(
     name: str,
     log_label: str = "RxNorm",
@@ -142,16 +193,17 @@ def lookup_drug_name(
         return {"raw_name": name, "status": "not_found"}
 
     in_request = get_rxnorm(name, full_metadata=full_metadata)
-    if in_request is not None:
+    if in_request is not None and _is_usable_rxnorm_result(in_request, full_metadata=full_metadata):
         return in_request
 
     cache_key = f"rxnorm:lookup:{'full' if full_metadata else 'lite'}:{name.lower()}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is None and full_metadata:
         cached = get_cached(f"rxnorm:lookup:{name.lower()}", source="rxnorm")
-    if cached is not None:
+    if cached is not None and _is_usable_rxnorm_result(cached, full_metadata=full_metadata):
         store_rxnorm(name, cached, full_metadata=full_metadata)
         return cached
+    # Incomplete cache hit — fall through and refetch rather than trust it.
 
     print(f"  [{log_label}] Looking up: {name}")
     result = _lookup_single_drug(name, full_metadata=full_metadata)
@@ -200,6 +252,224 @@ def lookup_drug_names(
                 results[key] = {"raw_name": key, "status": "not_found", "error": str(exc)}
 
     return [results[name.lower()] for name in cleaned if name.lower() in results]
+
+
+def disambiguate_medication(name: str, max_candidates: int = 5) -> dict:
+    """
+    Ranked RxNorm candidates for patient confirmation (typo-tolerant).
+
+    Strategy:
+    1. RxNorm approximateTerm (handles Flaggyl → Flagyl, lisopril → lisinopril)
+    2. RxNorm spelling suggestions, then re-resolve
+    3. Local fuzzy match against common outpatient names (handles harder
+       typos like mehotrate → methotrexate that RxNorm misses)
+    4. Exact/approximate single lookup as last resort
+
+    Never auto-confirms — callers must ask the patient.
+    """
+    query = (name or "").strip()
+    if not query:
+        return {"query": name or "", "tier": "unresolved", "candidates": []}
+
+    cache_key = f"rxnorm:disambiguate:v2:{max_candidates}:{query.lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached
+
+    match_term = _match_term(query)
+    candidates = _approximate_term_candidates(match_term, max_entries=max(max_candidates * 3, 10))
+
+    if not candidates:
+        for suggestion in _spelling_suggestions(match_term):
+            candidates.extend(
+                _approximate_term_candidates(suggestion, max_entries=max_candidates)
+            )
+            if candidates:
+                break
+
+    if not candidates:
+        for local_name, score in _local_fuzzy_med_names(match_term, n=max_candidates):
+            hit = lookup_drug_name(local_name, log_label="RxNorm fuzzy", full_metadata=False)
+            if hit.get("status") == "found" and hit.get("rxcui"):
+                candidates.append({
+                    "rxcui": hit["rxcui"],
+                    "normalized_name": hit.get("generic_name") or local_name,
+                    "score": score,
+                    "term_type": hit.get("term_type"),
+                })
+
+    if not candidates:
+        hit = lookup_drug_name(match_term, log_label="RxNorm disambiguate", full_metadata=False)
+        if hit.get("status") == "found" and hit.get("rxcui"):
+            candidates = [{
+                "rxcui": hit["rxcui"],
+                "normalized_name": hit.get("generic_name") or hit.get("synonym") or query,
+                "score": 1.0,
+                "term_type": hit.get("term_type"),
+            }]
+
+    # Prefer ingredient / brand display names; drop empty / duplicate RxCUIs.
+    seen: set[str] = set()
+    ranked: list[dict] = []
+    for item in candidates:
+        rxcui = str(item.get("rxcui") or "")
+        if not rxcui or rxcui in seen:
+            continue
+        seen.add(rxcui)
+        props = _get_properties(rxcui)
+        display = (props.get("name") or item.get("normalized_name") or "").strip()
+        if not display or _should_skip_candidate(display):
+            continue
+        ranked.append({
+            "rxcui": rxcui,
+            "normalized_name": display,
+            "score": float(item.get("score") or 0),
+            "term_type": props.get("tty") or item.get("term_type"),
+        })
+        if len(ranked) >= max_candidates:
+            break
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+
+    if not ranked:
+        result = {"query": query, "tier": "unresolved", "candidates": []}
+    else:
+        top = ranked[0]
+        query_l = match_term.lower()
+        top_l = top["normalized_name"].lower()
+        if top_l == query_l:
+            tier = "needs_confirmation"
+        else:
+            tier = "disambiguation"
+        result = {"query": query, "tier": tier, "candidates": ranked}
+
+    set_cached(cache_key, "rxnorm", result)
+    return result
+
+
+def _match_term(name: str) -> str:
+    """Strip trailing dose/sig so matching focuses on the drug token(s)."""
+    cleaned = re.sub(
+        r"\b\d+(?:\.\d+)?\s*(mg|mcg|g|ml|units?|iu)\b.*$",
+        "",
+        name.strip(),
+        flags=re.I,
+    ).strip(" ,;-")
+    return cleaned or name.strip()
+
+
+def _spelling_suggestions(term: str) -> list[str]:
+    cache_key = f"rxnorm:spell:{term.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("suggestions") or []
+
+    url = f"{RXNORM_BASE}/spellingsuggestions.json"
+    try:
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+        response = requests.get(url, params={"name": term}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as exc:
+        print(f"    Warning: spelling suggestions failed for '{term}': {exc}")
+        set_cached(cache_key, "rxnorm", {"suggestions": []})
+        return []
+
+    raw = ((data.get("suggestionGroup") or {}).get("suggestionList") or {}).get("suggestion") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    suggestions = [s.strip() for s in raw if isinstance(s, str) and s.strip()]
+    set_cached(cache_key, "rxnorm", {"suggestions": suggestions})
+    return suggestions
+
+
+# Common outpatient / specialty names for last-resort fuzzy rescue when RxNorm
+# approximateTerm and spelling APIs both miss (e.g. mehotrate → methotrexate).
+_COMMON_MED_NAMES = (
+    "acetaminophen", "albuterol", "allopurinol", "alprazolam", "amiodarone",
+    "amlodipine", "amoxicillin", "apixaban", "aspirin", "atenolol", "atorvastatin",
+    "azithromycin", "baclofen", "budesonide", "bumetanide", "buspirone",
+    "canagliflozin", "captopril", "carbamazepine", "carvedilol", "celecoxib",
+    "cetirizine", "chlorthalidone", "citalopram", "clopidogrel", "cyclobenzaprine",
+    "dapagliflozin", "diazepam", "digoxin", "diltiazem", "doxycycline", "duloxetine",
+    "empagliflozin", "enalapril", "escitalopram", "esomeprazole", "estradiol",
+    "ezetimibe", "famotidine", "fentanyl", "fexofenadine", "finasteride", "fluoxetine",
+    "fluticasone", "furosemide", "gabapentin", "glipizide", "hydrochlorothiazide",
+    "hydrocodone", "hydroxyzine", "ibuprofen", "insulin", "isosorbide", "ketorolac",
+    "labetalol", "lansoprazole", "levothyroxine", "lisinopril", "lithium", "loratadine",
+    "lorazepam", "losartan", "meloxicam", "metformin", "methotrexate", "metoprolol",
+    "montelukast", "morphine", "naproxen", "nifedipine", "nitrofurantoin", "nitroglycerin",
+    "omeprazole", "ondansetron", "oxycodone", "pantoprazole", "paroxetine", "phentermine",
+    "phenytoin", "pioglitazone", "potassium", "pravastatin", "prednisone", "pregabalin",
+    "propranolol", "quetiapine", "ramipril", "ranitidine", "risperidone", "rivaroxaban",
+    "rosuvastatin", "sertraline", "sildenafil", "simvastatin", "sitagliptin", "spironolactone",
+    "sumatriptan", "tamsulosin", "tramadol", "trazodone", "valsartan", "venlafaxine",
+    "verapamil", "warfarin", "zolpidem", "flagyl", "metronidazole", "sulfamethoxazole",
+    "trimethoprim", "augmentin", "amoxicillin-clavulanate",
+)
+
+
+def _local_fuzzy_med_names(term: str, n: int = 5) -> list[tuple[str, float]]:
+    import difflib
+
+    query = term.strip().lower()
+    if len(query) < 4:
+        return []
+    # Prefer close spelling matches; cutoff 0.55 catches mehotrate→methotrexate (~0.7).
+    matches = difflib.get_close_matches(query, _COMMON_MED_NAMES, n=n, cutoff=0.55)
+    scored: list[tuple[str, float]] = []
+    for name in matches:
+        ratio = difflib.SequenceMatcher(None, query, name).ratio()
+        scored.append((name, round(ratio, 4)))
+    scored.sort(key=lambda item: item[1], reverse=True)
+    return scored
+
+
+def _approximate_term_candidates(term: str, max_entries: int = 10) -> list[dict]:
+    """Call RxNorm approximateTerm and return scored unique RxCUI rows."""
+    cache_key = f"rxnorm:approxTerm:{max_entries}:{term.strip().lower()}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return cached.get("candidates") or []
+
+    url = f"{RXNORM_BASE}/approximateTerm.json"
+    params = {"term": term, "maxEntries": max_entries}
+    try:
+        wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as exc:
+        print(f"    Warning: approximateTerm failed for '{term}': {exc}")
+        set_cached(cache_key, "rxnorm", {"candidates": []})
+        return []
+
+    raw = (data.get("approximateGroup") or {}).get("candidate") or []
+    if isinstance(raw, dict):
+        raw = [raw]
+
+    # approximateTerm scores are larger = better; normalize to 0–1 relative to top.
+    parsed: list[dict] = []
+    for row in raw:
+        rxcui = row.get("rxcui")
+        if not rxcui:
+            continue
+        try:
+            score = float(row.get("score") or 0)
+        except (TypeError, ValueError):
+            score = 0.0
+        parsed.append({
+            "rxcui": str(rxcui),
+            "normalized_name": row.get("name"),
+            "score": score,
+        })
+
+    if parsed:
+        top_score = max(item["score"] for item in parsed) or 1.0
+        for item in parsed:
+            item["score"] = round(item["score"] / top_score, 4)
+
+    set_cached(cache_key, "rxnorm", {"candidates": parsed})
+    return parsed
 
 
 BAD_CANDIDATES = {
@@ -252,15 +522,36 @@ def _lookup_single_drug(raw_name: str, *, full_metadata: bool = True) -> dict:
         drug_classes = []
         related_drugs = _get_related(rxcui, tty="IN")
 
+    ingredient_rxcuis = _get_ingredient_rxcuis(rxcui)
+    concept_name = properties.get("name")
+    # Prefer the ingredient name for display when RxNorm resolved a clinical
+    # drug / pack (SCD/SCDC/SBD) — clinicians expect "metformin", not the
+    # strength-qualified concept string. Fall back to concept name, then raw.
+    ingredient_names = related_drugs.get("IN") or []
+    tty = properties.get("tty")
+    if tty in {"SCD", "SCDC", "SBD", "BPCK", "GPCK"} and ingredient_names:
+        display_generic = ingredient_names[0]
+    else:
+        display_generic = concept_name or (ingredient_names[0] if ingredient_names else None)
+
+    # Ingredient concepts are their own identity when related.IN is empty.
+    if not ingredient_rxcuis and tty == "IN" and rxcui:
+        ingredient_rxcuis = [rxcui]
+    if tty == "IN" and not ingredient_names and display_generic:
+        related_drugs = {**related_drugs, "IN": [display_generic]}
+
     return {
         "raw_name": raw_name,
         "rxcui": rxcui,
         "status": "found",
-        "generic_name": properties.get("name"),
+        "generic_name": display_generic,
         "synonym": properties.get("synonym"),
-        "term_type": properties.get("tty"),       # e.g. "IN" = ingredient, "BN" = brand name
+        "term_type": tty,       # e.g. "IN" = ingredient, "BN" = brand name
         "related_concepts": drug_classes,             # e.g. ["Biguanides", "Antidiabetic Agents"]
         "related": related_drugs,                 # brand names, ingredients, clinical forms
+        # Canonical ingredient identity (TTY=IN RxCUIs) — what constraint
+        # stores should key on instead of normalized name strings.
+        "ingredient_rxcuis": ingredient_rxcuis,
     }
 
 
@@ -402,7 +693,7 @@ def prefetch_rxnorm_metadata(
         return
 
     for rxcui in unique:
-        cache_key = f"rxnorm:classes:{rxcui}"
+        cache_key = f"rxnorm:classes:v2:{rxcui}"
         if get_cached(cache_key, source="rxnorm") is None:
             _get_drug_classes(rxcui)
             wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
@@ -444,13 +735,32 @@ def _get_properties(rxcui: str) -> dict:
         return {}
 
 
+# Pharmacologic / chemical / therapeutic class types only.
+# DISEASE (Pregnancy, Hypertension, Drug Hypersensitivity), PE, and PK are not drug classes.
+_DRUG_CLASS_TYPES = frozenset({"MOA", "EPC", "CHEM", "TC", "VA"})
+# CHEM has_ingredient is the drug itself, not a class patients should be asked about.
+_CHEM_INGREDIENT_RELAS = frozenset({"has_ingredient", "has_active_moiety"})
+
+
+def _is_pharmacologic_class_entry(entry: dict) -> bool:
+    """Keep MED-RT rows that look like drug classes, not disease/PE tags."""
+    item = entry.get("rxclassMinConceptItem") or {}
+    class_type = str(item.get("classType") or "").strip().upper()
+    if class_type not in _DRUG_CLASS_TYPES:
+        return False
+    rela = str(entry.get("rela") or "").strip().lower()
+    if class_type == "CHEM" and rela in _CHEM_INGREDIENT_RELAS:
+        return False
+    return bool(item.get("className"))
+
+
 def _get_drug_classes(rxcui: str) -> list[str]:
     """
     Step 3: Get the drug class(es) for this medication.
-    Example: Metformin → ["Biguanides", "Antidiabetic Agents"]
-    Uses the NDF-RT / MeSH class system via RxClass API.
+    Example: Lisinopril → ["Angiotensin-converting Enzyme Inhibitors"]
+    Uses MED-RT via RxClass API. Excludes DISEASE / PE / PK tags and CHEM ingredients.
     """
-    cache_key = f"rxnorm:classes:{rxcui}"
+    cache_key = f"rxnorm:classes:v2:{rxcui}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return cached
@@ -466,10 +776,10 @@ def _get_drug_classes(rxcui: str) -> list[str]:
         response.raise_for_status()
         data = response.json()
         classes = data.get("rxclassDrugInfoList", {}).get("rxclassDrugInfo", [])
-        result = list({
+        result = sorted({
             c["rxclassMinConceptItem"]["className"]
             for c in classes
-            if "rxclassMinConceptItem" in c
+            if _is_pharmacologic_class_entry(c)
         })
         set_cached(cache_key, "rxnorm", result)
         return result
@@ -477,43 +787,65 @@ def _get_drug_classes(rxcui: str) -> list[str]:
         return []
 
 
+def _fetch_related_single_tty(rxcui: str, tty: str) -> dict | None:
+    """Fetch one TTY from /related.json. None = network/HTTP failure (do not cache)."""
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
+    try:
+        response = requests.get(url, params={"tty": tty}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException:
+        return None
+
+    related: dict = {}
+    groups = data.get("relatedGroup", {}).get("conceptGroup", [])
+    for group in groups:
+        group_tty = group.get("tty")
+        concepts = group.get("conceptProperties", [])
+        if concepts:
+            related[group_tty] = [c.get("name") for c in concepts if c.get("name")]
+    return related
+
+
 def _get_related(rxcui: str, tty: str = "IN+BN+SCD+SBD") -> dict:
     """
     Step 4: Get related drug concepts — brand names, ingredients, clinical forms.
     This tells us if a brand-name drug was entered and what its generic form is.
+
+    RxNav rejects multi-TTY ``tty`` query values (HTTP 400). Request each TTY
+    separately and merge; per-TTY results are cached to avoid repeat round-trips.
     """
     cache_key = f"rxnorm:related:{rxcui}:{tty}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return cached
 
-    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
-    params = {
-        "tty": tty
-        # IN  = ingredient (pure generic)
-        # BN  = brand name
-        # SCD = semantic clinical drug (e.g. "Metformin 500 MG Oral Tablet")
-        # SBD = semantic branded drug (e.g. "Glucophage 500 MG Oral Tablet")
-    }
-
-    try:
-        response = requests.get(url, params=params, timeout=10)
-        response.raise_for_status()
-        data = response.json()
-
-        related = {}
-        groups = data.get("relatedGroup", {}).get("conceptGroup", [])
-
-        for group in groups:
-            group_tty = group.get("tty")
-            concepts = group.get("conceptProperties", [])
-            if concepts:
-                related[group_tty] = [c.get("name") for c in concepts if c.get("name")]
-
-        set_cached(cache_key, "rxnorm", related)
-        return related
-    except requests.RequestException:
+    ttys = [part.strip() for part in (tty or "").split("+") if part.strip()]
+    if not ttys:
         return {}
+
+    related: dict = {}
+    any_success = False
+    for single_tty in ttys:
+        single_key = f"rxnorm:related:{rxcui}:{single_tty}"
+        single_cached = get_cached(single_key, source="rxnorm")
+        if single_cached is not None:
+            part = single_cached
+            any_success = True
+        else:
+            part = _fetch_related_single_tty(rxcui, single_tty)
+            if part is None:
+                continue
+            set_cached(single_key, "rxnorm", part)
+            any_success = True
+        for group_tty, names in part.items():
+            related[group_tty] = names
+
+    # Only cache the combined key when at least one TTY fetch succeeded so
+    # transient failures can be retried.
+    if any_success:
+        set_cached(cache_key, "rxnorm", related)
+    return related
 
 
 def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
@@ -552,6 +884,75 @@ def get_allrelated_concepts(rxcui: str, tty: str = "MIN+SCD+SBD") -> list[dict]:
     set_cached(cache_key, "rxnorm", concepts)
     wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
     return concepts
+
+
+def resolve_to_ingredient(name: str) -> str | None:
+    """Resolve a medication name to its ingredient-level RxCUI (TTY = IN).
+
+    Constraint stores key on ingredient RxCUIs, but raw names resolve to
+    whatever concept matches — "Coumadin" hits a brand (BN), "warfarin 5 mg
+    tablet" a clinical drug (SCD). This always walks the resolved concept up
+    to its ingredient so patient med entries and label-derived constraints
+    key on the same RxCUI; otherwise findings silently never fire.
+
+    Returns None (never raises) on no-match, network failure, or malformed
+    response. Definitive no-matches are cached; transient failures are not.
+
+    For med-list entry and knowledge-base ingestion only — never call in bulk
+    at request time (each uncached name costs up to two network round-trips).
+    """
+    name = (name or "").strip()
+    if not name:
+        return None
+    try:
+        rxcui = _get_rxcui(name)
+        if not rxcui:
+            return None
+        return _get_ingredient_rxcui(rxcui)
+    except Exception:
+        return None
+
+
+def _get_ingredient_rxcui(rxcui: str) -> str | None:
+    """Return the first ingredient (TTY=IN) RxCUI related to a concept."""
+    rxcuis = _get_ingredient_rxcuis(rxcui)
+    return rxcuis[0] if rxcuis else None
+
+
+def _get_ingredient_rxcuis(rxcui: str) -> list[str]:
+    """Return ALL ingredient (TTY=IN) RxCUIs related to any RxNorm concept.
+
+    Combination products (e.g. lisinopril/HCTZ) relate to multiple
+    ingredients; single-ingredient drugs return one. Unlike _get_related,
+    this keeps the RxCUIs instead of just concept names. Successful
+    responses (including 'no IN relation') are cached; network failures
+    are not, so they can be retried.
+    """
+    cache_key = f"rxnorm:ingredient_rxcuis:{rxcui}"
+    cached = get_cached(cache_key, source="rxnorm")
+    if cached is not None:
+        return list(cached.get("rxcuis") or [])
+
+    url = f"{RXNORM_BASE}/rxcui/{rxcui}/related.json"
+    try:
+        response = requests.get(url, params={"tty": "IN"}, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException:
+        return []
+
+    ingredients: list[str] = []
+    for group in data.get("relatedGroup", {}).get("conceptGroup", []) or []:
+        if group.get("tty") != "IN":
+            continue
+        for concept in group.get("conceptProperties", []) or []:
+            value = concept.get("rxcui")
+            if value and str(value) not in ingredients:
+                ingredients.append(str(value))
+
+    set_cached(cache_key, "rxnorm", {"rxcuis": ingredients})
+    wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
+    return ingredients
 
 
 def get_ingredients_for_rxcui(rxcui: str) -> set[str]:

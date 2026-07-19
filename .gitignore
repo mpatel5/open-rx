@@ -43,3 +43,17 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Local reference material (not for GitHub)
+ISMP/
+Licenses/
+
+# Evidence acquisition binaries (keep meta.json + extracted.txt in git)
+data/evidence/**/*.pdf
+data/evidence/uploads/processed/
+data/evidence/uploads/failed/
+# Allow tiny fixture PDFs used by tests
+!tests/fixtures/evidence/**/*.pdf
+
+# Operator-downloaded society guideline PDFs (licensed; Tier 6 source)
+Guidelines/

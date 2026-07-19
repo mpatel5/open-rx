@@ -1,0 +1,49 @@
+{
+  "organization": "American Diabetes Association",
+  "organization_id": "ada",
+  "domain": "diabetes",
+  "title": "5. Facilitating Positive Health Behaviors and Well-being",
+  "version": "2026",
+  "rag_partition": "diabetes/ada",
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_upload",
+    "acquired_at": "2026-07-18T18:56:32Z",
+    "source_url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
+    "source_filename": "dc26s005.pdf"
+  },
+  "license": {
+    "status": "operator_attested",
+    "notes": "Operator uploaded from authorized access (ADA Standards of Care 2026)."
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 43,
+    "char_count": 343297,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.evidence.acquisition",
+  "local_source": "guidelines/Diabetes/dc26s005.pdf",
+  "guideline_series": "ADA Standards of Care in Diabetes",
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  },
+  "document_role": "clinical_guideline",
+  "retrieval_enabled": true,
+  "retrieval_priority": 100,
+  "supports_patient_recommendations": true,
+  "section_number": "5",
+  "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+  "classification_notes": "ADA Standards of Care section 5 clinical recommendations.",
+  "sha256": "5e1d56156b02e617c72e9f0ee375538b5531b4ce91dfca1e9311da46e7e017e5",
+  "downloaded_at": "2026-07-18",
+  "effective_year": 2026,
+  "status": "active",
+  "supersedes_version": "2025",
+  "official_source": true,
+  "permission_status": "internal_research_only"
+}

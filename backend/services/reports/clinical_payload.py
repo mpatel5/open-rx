@@ -14,6 +14,14 @@ def _normalize_token(name: str | None) -> str:
     return (name or "").strip().lower().split()[0] if name else ""
 
 
+def _build_arbitration(registry: dict) -> dict:
+    from backend.services.findings.arbitration import build_arbitration_report
+
+    return build_arbitration_report(
+        medication_dispositions=registry.get("medication_dispositions") or [],
+    )
+
+
 def _slim_patient(patient: dict | None) -> dict:
     patient = patient or {}
     labs = patient.get("labs") or {}
@@ -233,6 +241,7 @@ def build_clinical_payload(
         "mos": mos,
         "data_completeness": data_completeness,
         "data_consistency": data_consistency,
+        "arbitration": _build_arbitration(registry),
         "task_management": (recommendation_registry or {}).get("task_management")
         or build_task_management(recommendation_registry),
     }

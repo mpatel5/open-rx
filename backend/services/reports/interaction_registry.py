@@ -159,8 +159,15 @@ def _entry_from_report_row(
         potassium = labs.get("potassium")
         if potassium is not None and float(potassium) >= 5.0:
             outcome = "Hyperkalemia"
-            clinical_effect = f"Dual RAAS blockade with serum potassium {float(potassium):g}"
+            clinical_effect = (
+                f"Hyperkalemia triple threat: dual RAAS blockade with serum potassium "
+                f"{float(potassium):g}"
+            )
             severity_group = "Critical"
+            pair_label = (
+                f"Hyperkalemia triple: {_display_name(drug1)} + {_display_name(drug2)} "
+                f"(K+ {float(potassium):g})"
+            )
     evidence = enrich_evidence_for_display(finding_stub["evidence"])
     patient_ctx = build_confidence_patient_context(
         patient,
@@ -221,11 +228,9 @@ def _entry_from_duplicate(
         "recommendation": dup.get("recommendation") or "",
         "severity": dup.get("severity") or "high",
         "evidence": [{
-            "source": "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)"
-            if "statin" in (dup.get("shared_therapeutic_classes") or [])
-            else "Derived clinical logic",
+            "source": "Derived clinical logic",
             "type": "duplicate_therapy",
-            "match_type": "class_overview_safety",
+            "match_type": "duplicate_therapy",
             "citation": reason,
             "last_reviewed": "2026-06-29",
         }],

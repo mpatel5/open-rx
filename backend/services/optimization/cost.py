@@ -183,7 +183,9 @@ def lookup_costplus_price(
         key=lambda item: (
             -item["match_score"],
             -(item.get("in_stock") or 0),
-            item.get("patient_price_with_shipping") or 999999,
+            item.get("patient_price_no_shipping")
+            or item.get("patient_price_with_shipping")
+            or 999999,
         )
     )
 
@@ -218,19 +220,22 @@ def build_cost_report(normalized_result: dict) -> dict:
     cost_items = []
 
     for med in normalized_result.get("medications", []):
-        if med.get("status") != "found":
+        # Price every entered medication so full reviews can show a cash
+        # estimate or an explicit unavailable state — not only RxNorm hits.
+        generic_name = med.get("generic_name") or med.get("raw_name")
+        raw_name = med.get("raw_name")
+        if not (str(generic_name or "").strip() or str(raw_name or "").strip()):
             continue
 
-        generic_name = med.get("generic_name") or med.get("raw_name")
         matches = lookup_costplus_price(
-            generic_name,
-            raw_name=med.get("raw_name"),
+            generic_name or raw_name,
+            raw_name=raw_name,
         )
 
         best_match = matches[0] if matches else None
 
         cost_items.append({
-            "raw_name": med.get("raw_name"),
+            "raw_name": raw_name,
             "generic_name": generic_name,
             "rxcui": med.get("rxcui"),
             "source": "Cost Plus Drugs",

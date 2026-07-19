@@ -125,12 +125,13 @@ def test_duplicate_statin_moderate_high_confidence():
     )
     result = compute_recommendation_confidence([
         {
-            "source": "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)",
+            "source": "Derived clinical logic",
             "type": "duplicate_therapy",
-            "match_type": "class_overview_safety",
+            "match_type": "duplicate_therapy",
         },
     ], patient_context=ctx)
-    assert 78 <= result["percent"] <= 92
+    # Duplicate therapy is RxNorm/pattern-derived (not a licensed monograph).
+    assert 55 <= result["percent"] <= 80
     assert result.get("clinical_urgency") == "Soon"
 
 

@@ -4,30 +4,38 @@ from __future__ import annotations
 
 from backend.services.reports.expected_clinical_outcomes import build_expected_clinical_outcomes
 from backend.services.reports.shared_decision_making import build_shared_decision_making_report
-from backend.services.safety.class_overview_interaction_loader import load_class_overview_interaction_pairs
-from backend.services.safety.curated_interactions import find_curated_pair
+from backend.services.safety.interactions import check_interactions
 
 
-def test_ppi_hiv_rule_not_usable_for_omeprazole_simvastatin():
-    load_class_overview_interaction_pairs.cache_clear()
-    pairs = load_class_overview_interaction_pairs()
-    bad = [
-        item for item in pairs
-        if item.get("pair_id") == "proton_pump_inhibitors_ppis__ppis_can_decrease_the_absorption_of_atazanavir_del"
+def test_omeprazole_simvastatin_not_forced_by_curated_catalog():
+    """CYP3A4 class false-positive: must not invent a finding without label evidence."""
+    medications = [
+        {
+            "status": "found",
+            "raw_name": "Omeprazole",
+            "generic_name": "omeprazole",
+            "related": {"IN": ["omeprazole"]},
+            "related_concepts": ["Proton Pump Inhibitor", "Cytochrome P450 3A4 Inhibitors"],
+        },
+        {
+            "status": "found",
+            "raw_name": "Simvastatin",
+            "generic_name": "simvastatin",
+            "related": {"IN": ["simvastatin"]},
+            "related_concepts": ["HMG-CoA Reductase Inhibitors"],
+        },
     ]
-    assert not bad
-
-    med_a = {
-        "raw_name": "Omeprazole",
-        "drug_classes": ["Proton Pump Inhibitor", "Cytochrome P450 3A4 Inhibitors"],
-        "related": {"IN": ["omeprazole"]},
-    }
-    med_b = {
-        "raw_name": "Simvastatin",
-        "drug_classes": ["Cytochrome P450 3A4 Inhibitors", "HMG-CoA Reductase Inhibitors"],
-        "related": {"IN": ["simvastatin"]},
-    }
-    assert find_curated_pair("omeprazole", "simvastatin", med_a, med_b) is None
+    result = check_interactions(medications)
+    assert not any(item.get("curated_pair_id") for item in result["interactions"])
+    for item in result["interactions"]:
+        blob = " ".join(
+            [
+                str(item.get("source") or ""),
+                str((item.get("evidence_metadata") or {}).get("source") or ""),
+            ]
+        ).lower()
+        assert "pharmacist" not in blob
+        assert "lexicomp" not in blob
 
 
 def test_shared_decision_making_includes_glipizide_switch():

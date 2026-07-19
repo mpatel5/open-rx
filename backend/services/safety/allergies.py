@@ -1,20 +1,47 @@
 """
 OpenRx Module: Allergies
 
+Philosophy
+----------
+Do not compare two labels. Compare the patient's allergy against the
+medication via DailyMed OR MedlinePlus (agreement not required).
+
+Intake role split (see allergy_intake.py):
+- DailyMed = primary chip concepts + preferred label evidence for findings
+- MedlinePlus = chip double-check / gap-fill (intake) + OR finding source
+  when DailyMed sections miss but patient pages clearly warn for the allergen
+- RxNorm = ingredient identity / Other autocomplete / optional free-text normalize
+- Never use MED-RT class-set intersection for findings or chip generation
+
+Flow:
+    1. Patient allergy (string or structured intake record)
+    2. Resolve search terms by input_method:
+       - label_derived_option → stored concept + DailyMed expansions (no RxNorm rename)
+       - rxnorm_autocomplete → rxcui / normalized_name / ingredients
+       - patient_reported_text → raw text; best-effort RxNorm only if needed for matching
+    3. Check DailyMed CI / hypersensitivity / warnings (+ same-ingredient identity)
+    4. Check MedlinePlus for allergen × medication allergy/hypersensitivity concern
+    5. Either source alone → Medication Safety allergy finding
+    6. Prefer DailyMed as primary when present; MedlinePlus-only → primary MedlinePlus
+    7. When both hit → DailyMed primary, MedlinePlus supporting (both evidence links)
+
+Same-ingredient identity (patient allergic to amoxicillin and the med IS
+amoxicillin) still flags without requiring the word "allergy" on the label.
+
 HARDCODED
 ----------
-• CROSS_SENSITIVITY_PHRASES and recommendation prose templates
-• Sulfonamide severity / confidence heuristics
-
-CURATED
--------
-• data/reference/catalogs/sulfonamide_allergy.json (antimicrobial vs non-antimicrobial)
+• Clinical allergy abbreviations (PCN, Pen VK, sulfa, …) for RxNorm lookup / label search
+• MED-RT disease-tag denylist (never used as label search terms)
 
 DYNAMIC
 -------
-• RxNorm allergy → ingredient and drug-class resolution
-• DailyMed / openFDA hypersensitivity and contraindication label scan
-• No general penicillin/cephalosporin cross-reactivity list — uses RxNorm + labels
+• RxNorm allergy → ingredient + synonym resolution (search terms only)
+• DailyMed hypersensitivity / contraindication / warnings label scan
+• MedlinePlus Connect — OR finding source when allergen + allergy cues co-occur
+  on the med's patient page; also attaches as supporting when DailyMed already hit
+• No MED-RT / RxNorm class-set intersection for allergy findings
+• No curated cross-reactivity tables (including sulfonamide catalogs)
+• No openFDA allergy matching
 """
 
 from __future__ import annotations
@@ -22,13 +49,24 @@ from __future__ import annotations
 import re
 
 from backend.services.normalization.rxnorm import lookup_drug_name
-from backend.pipeline.cache import get_label_sections, get_openfda_label_sections
+from backend.pipeline.cache import get_label_sections
 from backend.services.findings.emitter import emit_allergy_finding
-from backend.reference_db import (
-    SULFONAMIDE_GROUP_ANTIMICROBIAL,
-    SULFONAMIDE_GROUP_NON_ANTIMICROBIAL,
-    load_sulfonamide_allergy_catalog,
-    sulfonamide_allergy_group_ids,
+
+# Allergy / hypersensitivity cues on MedlinePlus patient pages.
+MEDLINEPLUS_ALLERGY_CUES = (
+    "hypersensitivity",
+    "allergic",
+    "allergy",
+    "allergies",
+    "anaphylaxis",
+    "rash",
+    "hives",
+    "swelling",
+    "itching",
+    "urticaria",
+    "angioedema",
+    "allergic reaction",
+    "serious allergic",
 )
 
 REACTION_SUFFIXES = [
@@ -37,12 +75,18 @@ REACTION_SUFFIXES = [
 ]
 
 NON_ALLERGEN_TERMS = frozenset({
-    "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
+    "labs", "lab", "weight", "wt", "kg", "pregnant", "pregnancy",
+    "lactation", "lactating", "breastfeeding", "breast feeding",
     "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
     "allergen", "reaction", "allergy", "allergies", "drug", "drugs",
     "medication", "medications", "condition", "conditions",
     "rash", "hives", "anaphylaxis", "swelling", "itching", "intolerance",
     "nausea", "vomiting", "dizziness", "shock", "urticaria", "angioedema",
+    # MED-RT DISEASE / PE tags must never become patient allergy entries
+    # (e.g. stored "Pregnancy" or "Drug Hypersensitivity" as an allergen).
+    "drug hypersensitivity", "hypersensitivity", "adverse reaction",
+    "adverse reactions", "drug allergy", "indication", "indications",
+    "contraindication", "contraindications", "immunologic", "immune system",
 })
 
 MIN_SUBSTRING_ALLERGEN_LEN = 4
@@ -55,6 +99,99 @@ HYPERSENSITIVITY_CONTEXT = (
     "history of allergy", "serious skin reaction",
 )
 
+# Messy clinical allergy strings → preferred RxNorm / label query.
+ALLERGY_LOOKUP_ALIASES: dict[str, str] = {
+    "pcn": "penicillin",
+    "pen vk": "penicillin v",
+    "pen-vk": "penicillin v",
+    "penicillin vk": "penicillin v",
+    "penicillin v k": "penicillin v",
+    "amox": "amoxicillin",
+    "augmentin": "amoxicillin",
+    "sulfa": "sulfonamide",
+    "sulfa drugs": "sulfonamide",
+    "sulfa drug": "sulfonamide",
+    "sulfa antibiotic": "sulfonamide",
+    "sulfa antibiotics": "sulfonamide",
+}
+
+# Always-on label search expansions after alias / cleanup (not cross-reactivity tables).
+ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
+    "pcn": frozenset({"penicillin", "penicillins"}),
+    "pen vk": frozenset({"penicillin", "penicillins", "penicillin v"}),
+    "pen-vk": frozenset({"penicillin", "penicillins", "penicillin v"}),
+    "penicillin vk": frozenset({"penicillin", "penicillins", "penicillin v"}),
+    "penicillin": frozenset({"penicillin", "penicillins"}),
+    "penicillins": frozenset({"penicillin", "penicillins"}),
+    "amox": frozenset({"amoxicillin"}),
+    "amoxicillin": frozenset({"amoxicillin"}),
+    "sulfa": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfa drugs": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfa drug": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfonamide": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "sulfonamides": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+}
+
+# MED-RT / RxClass disease and non-pharmacologic tags — never search labels for these.
+# (Shared "Drug Hypersensitivity" tags previously caused labetalol + penicillin FPs.
+#  Pregnancy / lactation / indication-style DISEASE tags leak via MED-RT ci_with /
+#  may_treat and must never be stored or matched as allergen classes.)
+NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
+    "drug hypersensitivity",
+    "hypersensitivity",
+    "anaphylaxis",
+    "adverse reaction",
+    "adverse reactions",
+    "drug allergy",
+    "allergy",
+    "allergies",
+    "immunologic",
+    "immune system",
+    "pregnancy",
+    "pregnant",
+    "lactation",
+    "lactating",
+    "breastfeeding",
+    "breast feeding",
+    "indication",
+    "indications",
+    "contraindication",
+    "contraindications",
+})
+
+# Substring cues for MED-RT disease / reproductive / hypersensitivity noise.
+# Shared with allergy intake chips / Other autocomplete so denylists do not drift.
+NON_DRUG_CLASS_SUBSTRINGS = (
+    "hypersensitivity",
+    "anaphylaxis",
+    "adverse reaction",
+    "allergy",
+    "pregnancy",
+    "pregnant",
+    "lactation",
+    "lactating",
+    "breastfeed",
+    "breast feed",
+    "contraindication",
+    "indication",
+)
+
+_CLASS_NAME_SUFFIXES = (
+    " antibacterial",
+    " antibiotic",
+    " antibiotics",
+    " agents",
+    " agent",
+    " inhibitors",
+    " inhibitor",
+    " agonists",
+    " agonist",
+    " antagonists",
+    " antagonist",
+    " derivatives",
+    " derivative",
+)
+
 
 def _normalize(value: str | None) -> str:
     if not value:
@@ -65,7 +202,8 @@ def _normalize(value: str | None) -> str:
 def _clean_allergy_label(allergy: str) -> str:
     cleaned = allergy.strip()
     cleaned = cleaned.split("(")[0].strip()
-    if cleaned.count("-") == 1:
+    # Preserve known hyphenated aliases (e.g. Pen-VK) before reaction stripping.
+    if _normalize(cleaned) not in ALLERGY_LOOKUP_ALIASES and cleaned.count("-") == 1:
         cleaned = cleaned.split("-")[0].strip()
     lower = cleaned.lower()
     for suffix in REACTION_SUFFIXES:
@@ -74,9 +212,26 @@ def _clean_allergy_label(allergy: str) -> str:
     return cleaned
 
 
+def _is_non_drug_class_term(norm: str) -> bool:
+    """True for MED-RT disease / PE / hypersensitivity tags, not drug classes."""
+    if not norm:
+        return True
+    if norm in NON_DRUG_CLASS_SEARCH_TERMS or norm in NON_ALLERGEN_TERMS:
+        return True
+    return any(bad in norm for bad in NON_DRUG_CLASS_SUBSTRINGS)
+
+
 def _is_plausible_allergen(allergy: str) -> bool:
     cleaned = _normalize(_clean_allergy_label(allergy))
     if not cleaned or cleaned in NON_ALLERGEN_TERMS:
+        return False
+    # Reject MED-RT disease tags if they were stored as allergies (e.g. "Pregnancy").
+    if cleaned in NON_DRUG_CLASS_SEARCH_TERMS:
+        return False
+    if any(bad in cleaned for bad in (
+        "pregnancy", "pregnant", "lactation", "lactating",
+        "breastfeed", "breast feed", "hypersensitivity",
+    )):
         return False
     if len(cleaned) < 3:
         return False
@@ -107,24 +262,86 @@ def _get_ingredients(med: dict) -> set[str]:
     return _split_ingredient_tokens(med.get("generic_name") or med.get("raw_name"))
 
 
-def _get_drug_classes(med: dict) -> set[str]:
-    classes = med.get("related_concepts") or med.get("drug_classes") or []
-    return {_normalize(item) for item in classes if item}
+def _class_name_to_search_terms(class_name: str) -> set[str]:
+    """Turn a pharmacologic class name into DailyMed search strings (not set-intersection)."""
+    norm = _normalize(class_name)
+    if _is_non_drug_class_term(norm):
+        return set()
+
+    terms = {norm}
+    stem = norm
+    for suffix in _CLASS_NAME_SUFFIXES:
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)].strip()
+            break
+    if stem and not _is_non_drug_class_term(stem) and len(stem) >= 3:
+        terms.add(stem)
+        if not stem.endswith("s") and len(stem) >= 4:
+            terms.add(f"{stem}s")
+    return {
+        term for term in terms
+        if term and len(term) >= 3 and not _is_non_drug_class_term(term)
+    }
 
 
-def _extract_profile_terms_from_med(med: dict) -> tuple[set[str], set[str]]:
+def _static_label_expansions(cleaned: str) -> set[str]:
+    norm = _normalize(cleaned)
+    terms: set[str] = set(ALLERGY_LABEL_EXPANSIONS.get(norm, frozenset()))
+    alias = ALLERGY_LOOKUP_ALIASES.get(norm)
+    if alias:
+        terms.add(_normalize(alias))
+        terms |= set(ALLERGY_LABEL_EXPANSIONS.get(_normalize(alias), frozenset()))
+    if "penicillin" in norm:
+        terms.update({"penicillin", "penicillins"})
+    if "sulfa" in norm or "sulfonamide" in norm:
+        terms.update({"sulfonamide", "sulfonamides", "sulfa"})
+    return terms
+
+
+def _allergy_lookup_queries(cleaned: str) -> list[str]:
+    norm = _normalize(cleaned)
+    queries: list[str] = []
+    seen: set[str] = set()
+
+    def _add(query: str) -> None:
+        key = _normalize(query)
+        if not key or key in seen:
+            return
+        seen.add(key)
+        queries.append(key)
+
+    _add(norm)
+    alias = ALLERGY_LOOKUP_ALIASES.get(norm)
+    if alias:
+        _add(alias)
+    first = cleaned.split()[0] if cleaned.split() else ""
+    if len(first) >= 2:
+        _add(first)
+        first_alias = ALLERGY_LOOKUP_ALIASES.get(_normalize(first))
+        if first_alias:
+            _add(first_alias)
+    return queries
+
+
+def _extract_profile_terms_from_med(med: dict) -> tuple[set[str], set[str], set[str]]:
+    """Reuse regimen RxNorm row: ingredients for identity, class names → label search only."""
     ingredients: set[str] = set()
-    classes: set[str] = set()
+    search_terms: set[str] = set()
     generic = _normalize(med.get("generic_name"))
     if generic:
         ingredients.add(generic)
+        search_terms.add(generic)
+    synonym = _normalize(med.get("synonym"))
+    if synonym:
+        search_terms.add(synonym)
     for item in med.get("related", {}).get("IN", []):
         if item:
             ingredients.add(_normalize(item))
+            search_terms.add(_normalize(item))
     for item in med.get("related_concepts") or med.get("drug_classes") or []:
-        if item:
-            classes.add(_normalize(item))
-    return ingredients, classes
+        search_terms |= _class_name_to_search_terms(item)
+    rxcuis = {str(item) for item in med.get("ingredient_rxcuis") or [] if item}
+    return ingredients, search_terms, rxcuis
 
 
 def _build_med_ingredient_index(medications: list[dict]) -> dict[str, dict]:
@@ -143,16 +360,8 @@ def _build_med_ingredient_index(medications: list[dict]) -> dict[str, dict]:
 def _resolve_allergy_from_medications(
     cleaned: str,
     med_index: dict[str, dict],
-) -> tuple[set[str], set[str]] | None:
-    if _is_sulfonamide_allergen_label(cleaned):
-        return None
-
-    queries = {_normalize(cleaned)}
-    first = cleaned.split()[0] if cleaned.split() else ""
-    if len(first) >= 2:
-        queries.add(_normalize(first))
-
-    for query in queries:
+) -> tuple[set[str], set[str], set[str]] | None:
+    for query in _allergy_lookup_queries(cleaned):
         if len(query) < 2:
             continue
         if query in med_index:
@@ -165,188 +374,41 @@ def _resolve_allergy_from_medications(
     return None
 
 
-def _sulfonamide_allergen_synonyms(catalog: dict | None = None) -> set[str]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    groups = catalog.get("groups") or {}
-    return {_normalize(term) for term in groups.get("allergen_synonyms", {}).get("terms", [])}
-
-
-def _is_broad_sulfonamide_allergy(cleaned: str, catalog: dict | None = None) -> bool:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    norm = _normalize(cleaned)
-    if not norm:
-        return False
-
-    synonyms = _sulfonamide_allergen_synonyms(catalog)
-    if norm in synonyms:
-        return True
-
-    padded = f" {norm} "
-    for synonym in synonyms:
-        if len(synonym) < 4:
-            continue
-        if norm == synonym or norm.startswith(f"{synonym} ") or padded.find(f" {synonym} ") >= 0:
-            return True
-    return False
-
-
-def _resolve_sulfonamide_allergy_groups(cleaned: str, catalog: dict | None = None) -> tuple[bool, list[str]]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    groups = catalog.get("groups") or {}
-    norm = _normalize(cleaned)
-    if not norm:
-        return False, []
-
-    if _is_broad_sulfonamide_allergy(cleaned, catalog):
-        return True, sulfonamide_allergy_group_ids(catalog)
-
-    matched_groups: list[str] = []
-    for group_id in sulfonamide_allergy_group_ids(catalog):
-        for ingredient in groups[group_id].get("ingredient_keywords") or []:
-            ingredient_norm = _normalize(ingredient)
-            if norm == ingredient_norm or ingredient_norm in norm.split():
-                matched_groups.append(group_id)
-    if matched_groups:
-        return True, sorted(set(matched_groups))
-
-    return False, []
-
-
-def _is_sulfonamide_allergen_label(cleaned: str) -> bool:
-    is_sulfa, _ = _resolve_sulfonamide_allergy_groups(cleaned)
-    return is_sulfa
-
-
-def _try_build_sulfonamide_profile(allergy: str, cleaned: str) -> dict | None:
-    catalog = load_sulfonamide_allergy_catalog()
-    is_sulfa, active_groups = _resolve_sulfonamide_allergy_groups(cleaned, catalog)
-    if not is_sulfa:
-        return None
-
-    groups = catalog.get("groups") or {}
-    group_catalog: dict[str, dict] = {}
-    match_ingredients: set[str] = set()
-    match_rxclass: set[str] = set()
-    for group_id in active_groups:
-        group = groups.get(group_id) or {}
-        group_ings = {_normalize(ingredient) for ingredient in group.get("ingredient_keywords") or []}
-        group_rxclass = [_normalize(keyword) for keyword in group.get("rxclass_keywords") or []]
-        group_catalog[group_id] = {
-            "ingredients": group_ings,
-            "rxclass_keywords": group_rxclass,
-        }
-        match_ingredients.update(group_ings)
-        match_rxclass.update(group_rxclass)
-
-    label = _normalize(cleaned)
-    return {
-        "original": allergy,
-        "label": label,
-        "ingredients": set(match_ingredients) | ({label} if label else set()),
-        "classes": set(),
-        "sulfonamide_mode": True,
-        "sulfonamide_groups": active_groups,
-        "sulfonamide_group_catalog": group_catalog,
-        "sulfonamide_broad_allergy": _is_broad_sulfonamide_allergy(cleaned, catalog),
-        "sulfonamide_ingredients": match_ingredients,
-        "sulfonamide_rxclass_keywords": sorted(match_rxclass),
-        "sulfonamide_reference_url": catalog.get("reference_url"),
-    }
-
-
-def _match_ingredient_against_catalog(ingredient: str, catalog_terms: set[str]) -> str | None:
-    ingredient = _normalize(ingredient)
-    if ingredient in catalog_terms:
-        return ingredient
-    for term in catalog_terms:
-        if term == ingredient:
-            return term
-        if re.search(rf"\b{re.escape(term)}\b", ingredient):
-            return term
-    return None
-
-
-def _sulfonamide_match_severity(profile: dict, group_id: str) -> tuple[str, str]:
-    """Return (severity, confidence) for a sulfonamide catalog hit."""
-    if group_id == SULFONAMIDE_GROUP_ANTIMICROBIAL:
-        return "high", "high"
-    if profile.get("sulfonamide_broad_allergy"):
-        return "low", "cautionary"
-    return "high", "high"
-
-
-def _sulfonamide_recommendation(
-    profile: dict,
-    drug_name: str,
-    sulfa_hit: dict,
-) -> str:
-    group_id = sulfa_hit["sulfonamide_group"]
-    matched = sulfa_hit["matched_value"]
-    if sulfa_hit["confidence"] == "cautionary":
-        return (
-            f"Patient reports '{profile['original']}'. {drug_name} contains a non-antimicrobial "
-            f"sulfonamide moiety ({matched}). Immunologic cross-reactivity with sulfonamide "
-            "antibiotics is generally not expected — use caution, not automatic contraindication."
-        )
-    return (
-        f"Patient reports '{profile['original']}'. {drug_name} matches antimicrobial sulfonamide "
-        f"class ({matched}). Review for contraindication or alternative."
-    )
-
-
-def _match_med_against_sulfonamide_profile(med: dict, profile: dict) -> dict | None:
-    group_catalog = profile.get("sulfonamide_group_catalog") or {}
-    check_order = [SULFONAMIDE_GROUP_ANTIMICROBIAL, SULFONAMIDE_GROUP_NON_ANTIMICROBIAL]
-    active_groups = [group_id for group_id in check_order if group_id in profile.get("sulfonamide_groups", [])]
-
-    for group_id in active_groups:
-        group_data = group_catalog.get(group_id) or {}
-        catalog_ings = group_data.get("ingredients") or set()
-        for ingredient in _get_ingredients(med):
-            hit = _match_ingredient_against_catalog(ingredient, catalog_ings)
-            if hit:
-                severity, confidence = _sulfonamide_match_severity(profile, group_id)
-                return {
-                    "match_type": "sulfonamide_ingredient",
-                    "matched_value": hit,
-                    "sulfonamide_group": group_id,
-                    "severity": severity,
-                    "confidence": confidence,
-                }
-
-        med_classes = _get_drug_classes(med)
-        for keyword in group_data.get("rxclass_keywords") or []:
-            class_hit = _class_match_keywords(med_classes, [keyword])
-            if class_hit:
-                severity, confidence = _sulfonamide_match_severity(profile, group_id)
-                return {
-                    "match_type": "sulfonamide_class",
-                    "matched_value": keyword,
-                    "sulfonamide_group": group_id,
-                    "severity": severity,
-                    "confidence": confidence,
-                }
-    return None
-
-
 def _expand_allergy_via_rxnorm(
     allergy: str,
     medications: list[dict] | None = None,
-) -> tuple[set[str], set[str]]:
+) -> tuple[set[str], set[str], set[str]]:
+    """
+    Resolve allergy → (ingredients, label_search_terms, ingredient_rxcuis).
+
+    Class / related_concept names become label search strings only — never used
+    for MED-RT class-set intersection against the medication.
+    """
     cleaned = _clean_allergy_label(allergy)
     if not _is_plausible_allergen(cleaned):
-        return set(), set()
+        return set(), set(), set()
 
     if medications:
         from_meds = _resolve_allergy_from_medications(cleaned, _build_med_ingredient_index(medications))
         if from_meds is not None:
-            return from_meds
+            ingredients, search_terms, rxcuis = from_meds
+            search_terms |= _static_label_expansions(cleaned)
+            return ingredients, search_terms, rxcuis
 
     ingredients: set[str] = set()
-    classes: set[str] = set()
+    search_terms: set[str] = set()
+    rxcuis: set[str] = set()
 
-    for query in {_normalize(cleaned), _normalize(cleaned.split()[0])}:
-        if len(query) < MIN_SUBSTRING_ALLERGEN_LEN:
+    alias_targets = {_normalize(v) for v in ALLERGY_LOOKUP_ALIASES.values()}
+    for query in _allergy_lookup_queries(cleaned):
+        if len(query) < 2:
+            continue
+        # Allow short clinical aliases (PCN) and their expansions through RxNorm.
+        if (
+            len(query) < MIN_SUBSTRING_ALLERGEN_LEN
+            and query not in ALLERGY_LOOKUP_ALIASES
+            and query not in alias_targets
+        ):
             continue
         result = lookup_drug_name(query, log_label="allergy RxNorm")
         if result.get("status") != "found":
@@ -354,29 +416,220 @@ def _expand_allergy_via_rxnorm(
         generic = _normalize(result.get("generic_name"))
         if generic:
             ingredients.add(generic)
+            search_terms.add(generic)
+        synonym = _normalize(result.get("synonym"))
+        if synonym:
+            search_terms.add(synonym)
         for item in result.get("related", {}).get("IN", []):
             if item:
                 ingredients.add(_normalize(item))
-        for item in result.get("related_concepts", []):
+                search_terms.add(_normalize(item))
+        for item in result.get("related", {}).get("BN", []) or []:
             if item:
-                classes.add(_normalize(item))
+                search_terms.add(_normalize(item))
+        for item in result.get("related_concepts", []):
+            search_terms |= _class_name_to_search_terms(item)
+        for item in result.get("ingredient_rxcuis") or []:
+            if item:
+                rxcuis.add(str(item))
 
-    return ingredients, classes
+    search_terms |= _static_label_expansions(cleaned)
+    return ingredients, search_terms, rxcuis
 
 
-def _build_allergy_profile(allergy: str, medications: list[dict] | None = None) -> dict:
-    cleaned = _clean_allergy_label(allergy)
-    sulfa_profile = _try_build_sulfonamide_profile(allergy, cleaned)
-    if sulfa_profile is not None:
-        return sulfa_profile
+def _allergy_display_label(allergy: str | dict | None) -> str:
+    """Patient-facing / matching label from a string or structured allergy record."""
+    if isinstance(allergy, dict):
+        for key in ("allergy", "reported_allergen", "normalized_name"):
+            value = allergy.get(key)
+            if value:
+                return str(value).strip()
+        return ""
+    return str(allergy or "").strip()
 
-    rx_ings, rx_classes = _expand_allergy_via_rxnorm(allergy, medications)
+
+def _allergy_input_method(allergy: str | dict | None) -> str:
+    if not isinstance(allergy, dict):
+        return "legacy_string"
+    method = str(allergy.get("input_method") or "").strip().lower()
+    if method:
+        return method
+    source = str(allergy.get("source") or "").strip().lower()
+    if source in {"dailymed", "daily med"}:
+        return "label_derived_option"
+    if allergy.get("rxcui") or allergy.get("normalized_name"):
+        return "rxnorm_autocomplete"
+    return "legacy_string"
+
+
+def _is_plausible_allergen_entry(allergy: str | dict | None) -> bool:
+    return _is_plausible_allergen(_allergy_display_label(allergy))
+
+
+def _build_allergy_profile_from_label_chip(
+    allergy: dict,
+    medications: list[dict] | None = None,
+) -> dict:
+    """
+    Label-derived chips: store/match the concept as-is. No RxNorm rename of chip text.
+    DailyMed expansions + optional regimen med identity still apply.
+    """
+    cleaned = _clean_allergy_label(_allergy_display_label(allergy))
     cleaned_norm = _normalize(cleaned)
+    ingredients: set[str] = {cleaned_norm} if cleaned_norm else set()
+    search_terms: set[str] = set(ingredients) | _static_label_expansions(cleaned)
+    rxcuis: set[str] = set()
+
+    # If the chip text matches a regimen med ingredient, reuse that identity.
+    if medications:
+        from_meds = _resolve_allergy_from_medications(
+            cleaned,
+            _build_med_ingredient_index(medications),
+        )
+        if from_meds is not None:
+            med_ings, med_terms, med_rxcuis = from_meds
+            ingredients |= med_ings
+            search_terms |= med_terms
+            rxcuis |= med_rxcuis
+
     return {
-        "original": allergy,
+        "original": cleaned or _allergy_display_label(allergy),
         "label": cleaned_norm,
-        "ingredients": rx_ings | ({cleaned_norm} if cleaned_norm else set()),
-        "classes": rx_classes,
+        "ingredients": ingredients,
+        "label_search_terms": {
+            term for term in search_terms
+            if term and not _is_non_drug_class_term(_normalize(term))
+        },
+        "ingredient_rxcuis": rxcuis,
+        "input_method": "label_derived_option",
+        "source": allergy.get("source") or "DailyMed",
+    }
+
+
+def _build_allergy_profile_from_rxnorm_entry(
+    allergy: dict,
+    medications: list[dict] | None = None,
+) -> dict:
+    """Other path with explicit RxNorm selection — use rxcui / normalized name."""
+    reported = str(allergy.get("reported_allergen") or "").strip()
+    normalized = str(allergy.get("normalized_name") or "").strip()
+    rxcui = str(allergy.get("rxcui") or "").strip()
+    cleaned = _clean_allergy_label(normalized or reported)
+    cleaned_norm = _normalize(cleaned)
+
+    ingredients: set[str] = set()
+    search_terms: set[str] = set()
+    rxcuis: set[str] = set()
+    if cleaned_norm:
+        ingredients.add(cleaned_norm)
+        search_terms.add(cleaned_norm)
+    if reported:
+        search_terms.add(_normalize(reported))
+    if rxcui:
+        rxcuis.add(rxcui)
+        result = lookup_drug_name(
+            normalized or reported or rxcui,
+            log_label="allergy RxNorm entry",
+        )
+        if result.get("status") == "found":
+            generic = _normalize(result.get("generic_name"))
+            if generic:
+                ingredients.add(generic)
+                search_terms.add(generic)
+            for item in result.get("related", {}).get("IN", []) or []:
+                if item:
+                    ingredients.add(_normalize(item))
+                    search_terms.add(_normalize(item))
+            for item in result.get("related", {}).get("BN", []) or []:
+                if item:
+                    search_terms.add(_normalize(item))
+            for item in result.get("ingredient_rxcuis") or []:
+                if item:
+                    rxcuis.add(str(item))
+
+    search_terms |= _static_label_expansions(cleaned)
+    if medications:
+        from_meds = _resolve_allergy_from_medications(
+            cleaned,
+            _build_med_ingredient_index(medications),
+        )
+        if from_meds is not None:
+            med_ings, med_terms, med_rxcuis = from_meds
+            ingredients |= med_ings
+            search_terms |= med_terms
+            rxcuis |= med_rxcuis
+
+    return {
+        "original": reported or cleaned or normalized,
+        "label": cleaned_norm,
+        "ingredients": ingredients,
+        "label_search_terms": {
+            term for term in (ingredients | search_terms)
+            if term and not _is_non_drug_class_term(_normalize(term))
+        },
+        "ingredient_rxcuis": rxcuis,
+        "input_method": "rxnorm_autocomplete",
+        "source": "RxNorm",
+    }
+
+
+def _build_allergy_profile_from_patient_text(
+    allergy: dict,
+    medications: list[dict] | None = None,
+) -> dict:
+    """
+    Explicit can't-find-it free text: match cautiously with raw text first;
+    best-effort RxNorm only when needed for ingredient identity.
+    """
+    reported = str(
+        allergy.get("reported_allergen")
+        or allergy.get("original_typed_text")
+        or allergy.get("allergy")
+        or ""
+    ).strip()
+    cleaned = _clean_allergy_label(reported)
+    # Prefer regimen / RxNorm expansion for matching, but keep original text
+    # as a primary label search term.
+    profile = _build_allergy_profile(cleaned, medications)
+    profile["original"] = reported or cleaned
+    profile["input_method"] = "patient_reported_text"
+    profile["source"] = "patient"
+    if cleaned:
+        profile["label_search_terms"] = set(profile.get("label_search_terms") or set())
+        profile["label_search_terms"].add(_normalize(cleaned))
+    return profile
+
+
+def _build_allergy_profile(allergy: str | dict, medications: list[dict] | None = None) -> dict:
+    method = _allergy_input_method(allergy)
+    if isinstance(allergy, dict):
+        if method == "label_derived_option":
+            return _build_allergy_profile_from_label_chip(allergy, medications)
+        if method == "rxnorm_autocomplete":
+            return _build_allergy_profile_from_rxnorm_entry(allergy, medications)
+        if method == "patient_reported_text":
+            return _build_allergy_profile_from_patient_text(allergy, medications)
+
+    cleaned = _clean_allergy_label(_allergy_display_label(allergy))
+    rx_ings, search_terms, rx_rxcuis = _expand_allergy_via_rxnorm(
+        cleaned,
+        medications,
+    )
+    cleaned_norm = _normalize(cleaned)
+    ingredients = rx_ings | ({cleaned_norm} if cleaned_norm else set())
+    label_search_terms = (
+        set(ingredients)
+        | set(search_terms)
+        | _static_label_expansions(cleaned)
+    )
+    return {
+        "original": _allergy_display_label(allergy) or cleaned,
+        "label": cleaned_norm,
+        "ingredients": ingredients,
+        "label_search_terms": label_search_terms,
+        "ingredient_rxcuis": rx_rxcuis,
+        "input_method": method,
+        "source": "legacy",
     }
 
 
@@ -394,32 +647,16 @@ def _ingredient_match(profile: dict, ingredient: str) -> str | None:
     return None
 
 
-def _class_match(profile: dict, med_classes: set[str]) -> str | None:
-    if not profile["classes"]:
-        return None
-    for class_keyword in profile["classes"]:
-        if len(class_keyword) < MIN_SUBSTRING_ALLERGEN_LEN:
-            continue
-        for med_class in med_classes:
-            if class_keyword in med_class or med_class in class_keyword:
-                return class_keyword
-    return None
-
-
-def _class_match_keywords(med_classes: set[str], keywords: list[str]) -> str | None:
-    for keyword in keywords:
-        keyword = _normalize(keyword)
-        if not keyword:
-            continue
-        for med_class in med_classes:
-            if keyword in med_class or med_class in keyword:
-                return med_class
-    return None
-
-
 def _scan_terms(profile: dict) -> list[str]:
-    terms = set(profile.get("ingredients", set())) | {profile.get("label", "")}
-    return sorted(term for term in terms if term and len(term) >= 3)
+    terms = set(profile.get("label_search_terms") or set())
+    if not terms:
+        terms = set(profile.get("ingredients", set())) | {profile.get("label", "")}
+    # Never scan labels for disease-tag noise even if it slipped into a profile.
+    terms = {
+        term for term in terms
+        if term and len(term) >= 3 and not _is_non_drug_class_term(_normalize(term))
+    }
+    return sorted(terms)
 
 
 def _find_allergy_sentence(text: str, terms: list[str]) -> str | None:
@@ -474,29 +711,48 @@ def _get_label_sections_for_med(
     if cached and any(cached.get(k) for k in ALLERGY_SECTION_KEYS):
         return cached
 
+    doc: dict = {}
     try:
         if dose_documents is None:
             from backend.dose_rule_db import load_dose_documents
 
             dose_documents = load_dose_documents()
 
-        doc = dose_documents.get(ingredient)
+        from backend.dose_rule_db import resolve_dose_document
+
+        _resolved_key, doc = resolve_dose_document(ingredient, dose_documents)
+        if not doc and dose_documents:
+            doc = dose_documents.get(ingredient) or {}
         if doc and (doc.get("label_sections") or doc.get("dosing_excerpt")):
             sections = _sections_from_dose_document(doc)
             if any(sections.values()):
                 sections["_reference_url"] = doc.get("reference_url")
                 return sections
     except Exception:
-        pass
+        doc = {}
 
     from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
+
+    # Prefer the local dose-catalog setid over DailyMed search ranking. Search
+    # can return older SPLs that omit current Use-in-Pregnancy language.
+    setid = str((doc or {}).get("setid") or "").strip()
+    if setid and not setid.startswith("fixture"):
+        sections = get_label_sections(setid)
+        if not sections or sections.get("error"):
+            sections = fetch_label_sections(setid) or {}
+        if sections and not sections.get("error"):
+            sections["_reference_url"] = (
+                (doc or {}).get("reference_url")
+                or f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+            )
+            return sections
 
     dailymed_result = None
     if dailymed_cache:
         dailymed_result = dailymed_cache.get(ingredient)
     if dailymed_result is None:
         dailymed_result = search_dailymed(drug_name)
-    label = dailymed_result.get("primary_match")
+    label = (dailymed_result or {}).get("primary_match")
     if not label:
         return {}
     setid = label.get("setid")
@@ -545,7 +801,9 @@ def _scan_label_sections(
                     "severity": "high",
                     "confidence": "high",
                     "source": source,
+                    "evidence_source": "DailyMed",
                     "reference_url": reference_url,
+                    "resolved_allergen_terms": sorted(_scan_terms(profile))[:10],
                     "recommendation": (
                         f"FDA label for {drug_name} mentions '{profile['original']}' "
                         f"in the {section_name} section."
@@ -554,65 +812,313 @@ def _scan_label_sections(
     return None
 
 
-def _scan_openfda(profile: dict, sections: dict, med: dict, ingredient: str) -> dict | None:
-    if not sections:
+def _allergen_terms_for_medlineplus(profile: dict | None) -> set[str]:
+    allergen_terms: set[str] = set()
+    if not profile:
+        return allergen_terms
+    allergen_terms |= {
+        _normalize(term)
+        for term in (profile.get("label_search_terms") or set())
+        if term
+    }
+    allergen_terms |= {
+        _normalize(term)
+        for term in (profile.get("ingredients") or set())
+        if term
+    }
+    for key in ("original", "label"):
+        value = profile.get(key)
+        if value:
+            allergen_terms.add(_normalize(str(value)))
+    return {
+        term for term in allergen_terms
+        if term and len(term) >= 3 and not _is_non_drug_class_term(term)
+    }
+
+
+def _medlineplus_text_blob(record: dict | None) -> str:
+    if not record:
+        return ""
+    return _normalize(
+        " ".join(
+            str(record.get(key) or "")
+            for key in ("summary_excerpt", "title", "document_title")
+        )
+    )
+
+
+def _medlineplus_status_for_allergy(
+    record: dict | None,
+    profile: dict | None = None,
+) -> str:
+    """
+    Soft consistency flag for UI — never used to suppress findings.
+
+    supports   — MedlinePlus text mentions allergen terms or allergy cues
+    unclear    — page exists but does not clearly discuss allergy
+    unavailable — fetch failed / no page
+    """
+    if not record or not (record.get("reference_url") or record.get("database_url")):
+        return "unavailable"
+
+    text = _medlineplus_text_blob(record)
+    if not text:
+        return "unclear"
+
+    allergen_terms = _allergen_terms_for_medlineplus(profile)
+    has_allergen = any(term in text for term in allergen_terms)
+    has_allergy_cue = any(cue in text for cue in MEDLINEPLUS_ALLERGY_CUES)
+    if has_allergen or has_allergy_cue:
+        return "supports"
+    return "unclear"
+
+
+def medlineplus_indicates_allergy_concern(
+    record: dict | None,
+    profile: dict | None = None,
+) -> bool:
+    """
+    True when MedlinePlus clearly supports an allergen warning for this
+    allergen × medication pair.
+
+    Requires BOTH a patient-allergen term and an allergy/hypersensitivity cue
+    so unrelated pages (generic allergy boilerplate, wrong drug) do not invent
+    findings. Soft UI status may still be "supports" on weaker cues alone.
+    """
+    if not record or not (record.get("reference_url") or record.get("database_url")):
+        return False
+    text = _medlineplus_text_blob(record)
+    if not text:
+        return False
+    allergen_terms = _allergen_terms_for_medlineplus(profile)
+    if not allergen_terms:
+        return False
+    has_allergen = any(term in text for term in allergen_terms)
+    has_allergy_cue = any(cue in text for cue in MEDLINEPLUS_ALLERGY_CUES)
+    return bool(has_allergen and has_allergy_cue)
+
+
+def _fetch_medlineplus_record(med: dict) -> dict | None:
+    med_name = med.get("generic_name") or med.get("raw_name") or ""
+    rxcui = med.get("rxcui")
+    try:
+        from backend.services.evidence.medlineplus import fetch_medlineplus_drug
+
+        return fetch_medlineplus_drug(
+            str(med_name),
+            rxcui=str(rxcui) if rxcui else None,
+        )
+    except Exception:
         return None
+
+
+def _finding_from_medlineplus(
+    profile: dict,
+    med: dict,
+    record: dict,
+) -> dict:
+    """Build an allergy conflict when only MedlinePlus supports the concern."""
     drug_name = med.get("generic_name") or med.get("raw_name")
-    terms = _scan_terms(profile)
-    for section_name, values in sections.items():
-        if section_name not in {"contraindications", "warnings", "boxed_warning"}:
-            continue
-        for value in values or []:
-            text = value if isinstance(value, str) else " ".join(value)
-            sentence = _find_allergy_sentence(text, terms)
-            if sentence:
-                return {
-                    "allergy": profile["original"],
-                    "medication": drug_name,
-                    "raw_name": med.get("raw_name"),
-                    "rxcui": med.get("rxcui"),
-                    "match_type": "openfda_label",
-                    "matched_value": ingredient,
-                    "section": section_name,
-                    "evidence": sentence,
-                    "label_excerpt": sentence,
-                    "severity": "high",
-                    "confidence": "high",
-                    "source": "openFDA drug label",
-                    "reference_url": (
-                        f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="
-                        f"{ingredient.replace(' ', '+')}"
-                    ),
-                    "recommendation": (
-                        f"FDA label {section_name} for {drug_name} mentions "
-                        f"'{profile['original']}' in a hypersensitivity context."
-                    ),
-                }
-    return None
+    url = record.get("reference_url") or record.get("database_url")
+    excerpt = (
+        record.get("summary_excerpt")
+        or record.get("title")
+        or record.get("document_title")
+        or ""
+    )
+    return {
+        "allergy": profile["original"],
+        "medication": drug_name,
+        "raw_name": med.get("raw_name"),
+        "rxcui": med.get("rxcui"),
+        "match_type": "medlineplus_allergy",
+        "matched_value": "medlineplus",
+        "section": "Patient drug information",
+        "evidence": excerpt,
+        "label_excerpt": excerpt,
+        "severity": "high",
+        "confidence": "moderate",
+        "source": "MedlinePlus",
+        "evidence_source": "MedlinePlus",
+        "reference_url": url,
+        "resolved_allergen_terms": sorted(_scan_terms(profile))[:10],
+        "recommendation": (
+            f"MedlinePlus patient information for {drug_name} warns about "
+            f"allergy / hypersensitivity related to '{profile['original']}'."
+        ),
+        "medlineplus_status": "supports",
+        "supporting_references": [],
+    }
 
 
-def _append_conflict(conflicts: list[dict], seen: set, conflict: dict, *, caution: bool = False) -> None:
+def enrich_allergy_finding_with_medlineplus(
+    conflict: dict,
+    profile: dict | None = None,
+    *,
+    record: dict | None = None,
+) -> dict:
+    """
+    Attach MedlinePlus as supporting patient-education evidence when DailyMed
+    (or ingredient identity) already established a finding. Failure or mismatch
+    never drops the finding. Skips re-attaching when MedlinePlus is already
+    primary.
+    """
+    enriched = dict(conflict)
+    if str(enriched.get("evidence_source") or "").lower() == "medlineplus":
+        enriched.setdefault("medlineplus_status", "supports")
+        enriched.setdefault("supporting_references", [])
+        return enriched
+
+    if record is None:
+        record = _fetch_medlineplus_record({
+            "generic_name": conflict.get("medication"),
+            "raw_name": conflict.get("raw_name"),
+            "rxcui": conflict.get("rxcui"),
+        })
+
+    status = _medlineplus_status_for_allergy(record, profile)
+    enriched["medlineplus_status"] = status
+
+    url = None
+    if record:
+        url = record.get("reference_url") or record.get("database_url")
+    if url:
+        enriched["supporting_references"] = [{
+            "source": "MedlinePlus",
+            "title": (
+                record.get("title")
+                or record.get("document_title")
+                or "Patient drug information"
+            ),
+            "url": url,
+            "reference_url": url,
+            "excerpt": record.get("summary_excerpt"),
+            "role": "patient_education",
+            "section": "Patient drug information",
+        }]
+    else:
+        enriched["supporting_references"] = []
+        enriched["medlineplus_status"] = "unavailable"
+
+    return enriched
+
+
+def _append_conflict(
+    conflicts: list[dict],
+    seen: set,
+    conflict: dict,
+    *,
+    caution: bool = False,
+    profile: dict | None = None,
+    medlineplus_record: dict | None = None,
+) -> None:
+    # One allergy × one medication (rxcui / name) — never twin by match_type.
     key = (
-        conflict.get("allergy", "").lower(),
-        conflict.get("rxcui"),
-        conflict.get("match_type"),
-        conflict.get("matched_value"),
-        conflict.get("rule_id"),
+        (conflict.get("allergy") or "").lower(),
+        conflict.get("rxcui") or (conflict.get("medication") or "").lower(),
     )
     if key in seen:
         return
     seen.add(key)
-    conflicts.append(emit_allergy_finding(conflict, caution=caution))
+    conflict = dict(conflict)
+    # Preserve explicit MedlinePlus-only provenance; otherwise prefer DailyMed.
+    if str(conflict.get("evidence_source") or "").lower() != "medlineplus":
+        conflict["evidence_source"] = conflict.get("evidence_source") or "DailyMed"
+    enriched = enrich_allergy_finding_with_medlineplus(
+        conflict,
+        profile,
+        record=medlineplus_record,
+    )
+    conflicts.append(emit_allergy_finding(enriched, caution=caution))
+
+
+def _direct_ingredient_conflict(
+    profile: dict,
+    med: dict,
+    label_sections: dict,
+) -> dict | None:
+    """Same-drug identity: patient allergen ingredient is the medication itself.
+
+    When DailyMed hypersensitivity / CI text exists, that excerpt is primary
+    clinical evidence. RxNorm identity is the matching mechanism — never the
+    sole provenance label when a label section hit is available.
+    """
+    drug_name = med.get("generic_name") or med.get("raw_name")
+    matched_ingredient = None
+    matched_rxcui = False
+    profile_rxcuis = {str(item) for item in profile.get("ingredient_rxcuis") or [] if item}
+    med_rxcuis = {str(item) for item in med.get("ingredient_rxcuis") or [] if item}
+    if profile_rxcuis and med_rxcuis and (profile_rxcuis & med_rxcuis):
+        matched_ingredient = sorted(profile_rxcuis & med_rxcuis)[0]
+        matched_rxcui = True
+    if not matched_ingredient:
+        for ingredient in _get_ingredients(med):
+            hit = _ingredient_match(profile, ingredient)
+            if hit:
+                matched_ingredient = hit
+                break
+    if not matched_ingredient:
+        return None
+
+    label_hit = _scan_label_sections(profile, label_sections, med)
+    match_type = "ingredient_rxcui" if matched_rxcui else "ingredient"
+    identity_note = (
+        f"Patient reports '{profile['original']}'. "
+        f"Medication ingredient matches allergen '{matched_ingredient}'."
+    )
+    if label_hit:
+        return {
+            "allergy": profile["original"],
+            "medication": drug_name,
+            "raw_name": med.get("raw_name"),
+            "rxcui": med.get("rxcui"),
+            "match_type": match_type,
+            "matched_value": matched_ingredient,
+            "resolved_allergen_terms": sorted(profile["ingredients"])[:10],
+            "severity": "high",
+            "confidence": "high",
+            # DailyMed label is primary clinical evidence; identity is mechanism.
+            "source": "FDA DailyMed SPL",
+            "evidence_source": "DailyMed",
+            "section": label_hit.get("section"),
+            "reference_url": (
+                label_hit.get("reference_url")
+                or label_sections.get("_reference_url")
+            ),
+            "label_excerpt": label_hit.get("label_excerpt"),
+            "identity_mechanism": matched_ingredient,
+            "recommendation": (
+                f"{identity_note} FDA label: {label_hit['evidence']}"
+            ),
+        }
+    return {
+        "allergy": profile["original"],
+        "medication": drug_name,
+        "raw_name": med.get("raw_name"),
+        "rxcui": med.get("rxcui"),
+        "match_type": match_type,
+        "matched_value": matched_ingredient,
+        "resolved_allergen_terms": sorted(profile["ingredients"])[:10],
+        "severity": "high",
+        "confidence": "high",
+        # Keep finding even without label text; provenance stays DailyMed domain.
+        "source": "RxNorm ingredient identity",
+        "evidence_source": "DailyMed",
+        "reference_url": label_sections.get("_reference_url"),
+        "label_excerpt": None,
+        "identity_mechanism": matched_ingredient,
+        "recommendation": identity_note,
+    }
 
 
 def check_allergy_conflicts(
     medications: list[dict],
-    allergies: list[str],
+    allergies: list[str | dict],
     *,
     dailymed_cache: dict[str, dict] | None = None,
     label_sections_cache: dict[str, dict] | None = None,
 ) -> dict:
-    allergies = [item for item in allergies if _is_plausible_allergen(item)]
+    allergies = [item for item in allergies if _is_plausible_allergen_entry(item)]
     if not allergies:
         return {
             "allergy_conflict_count": 0,
@@ -626,7 +1132,6 @@ def check_allergy_conflicts(
     conflicts: list[dict] = []
     cautions: list[dict] = []
     seen: set = set()
-    seen_cautions: set = set()
 
     dose_documents = None
     try:
@@ -640,92 +1145,54 @@ def check_allergy_conflicts(
         if med.get("status") != "found":
             continue
 
-        drug_name = med.get("generic_name") or med.get("raw_name")
         label_sections = _get_label_sections_for_med(
             med,
             dose_documents,
             dailymed_cache=dailymed_cache,
             label_sections_cache=label_sections_cache,
         )
-
-        for allergy, profile in zip(allergies, profiles):
-            if profile.get("sulfonamide_mode"):
-                sulfa_hit = _match_med_against_sulfonamide_profile(med, profile)
-                if not sulfa_hit:
-                    continue
-                label_hit = _scan_label_sections(profile, label_sections, med)
-                entry = {
-                    "allergy": profile["original"],
-                    "medication": drug_name,
-                    "raw_name": med.get("raw_name"),
-                    "rxcui": med.get("rxcui"),
-                    "match_type": sulfa_hit["match_type"],
-                    "matched_value": sulfa_hit["matched_value"],
-                    "sulfonamide_group": sulfa_hit["sulfonamide_group"],
-                    "severity": sulfa_hit["severity"],
-                    "confidence": sulfa_hit["confidence"],
-                    "source": "Sulfonamide allergy catalog",
-                    "reference_url": profile.get("sulfonamide_reference_url"),
-                    "label_excerpt": label_hit.get("label_excerpt") if label_hit else None,
-                    "recommendation": _sulfonamide_recommendation(profile, drug_name, sulfa_hit),
-                }
-                if sulfa_hit["confidence"] == "cautionary":
-                    _append_conflict(cautions, seen_cautions, entry, caution=True)
-                else:
-                    _append_conflict(conflicts, seen, entry)
-                continue
-
-            # FDA label cross-check for direct allergy overlap
-            matched_ingredient = None
-            for ingredient in _get_ingredients(med):
-                hit = _ingredient_match(profile, ingredient)
-                if hit:
-                    matched_ingredient = hit
-                    break
-
-            matched_class = None if matched_ingredient else _class_match(profile, _get_drug_classes(med))
-
-            if matched_ingredient or matched_class:
-                label_hit = _scan_label_sections(profile, label_sections, med)
-                match_type = "ingredient" if matched_ingredient else "drug_class"
-                matched_value = matched_ingredient or matched_class
-                _append_conflict(conflicts, seen, {
-                    "allergy": profile["original"],
-                    "medication": drug_name,
-                    "raw_name": med.get("raw_name"),
-                    "rxcui": med.get("rxcui"),
-                    "match_type": match_type,
-                    "matched_value": matched_value,
-                    "resolved_allergen_terms": sorted(profile["ingredients"])[:10],
-                    "severity": "high",
-                    "confidence": "high",
-                    "source": "RxNorm + FDA label",
-                    "reference_url": label_sections.get("_reference_url"),
-                    "label_excerpt": label_hit.get("label_excerpt") if label_hit else None,
-                    "recommendation": (
-                        f"Patient reports '{profile['original']}'. "
-                        f"RxNorm {match_type} match on '{matched_value}'"
-                        + (f"; label: {label_hit['evidence']}" if label_hit else " — review FDA label.")
-                    ),
-                })
-            else:
-                label_only = _scan_label_sections(profile, label_sections, med)
-                if label_only:
-                    _append_conflict(conflicts, seen, label_only)
+        # Fetch once per med; reused for DailyMed enrichment and MP-only findings.
+        mp_record = _fetch_medlineplus_record(med)
 
         for profile in profiles:
-            if profile.get("sulfonamide_mode"):
-                continue
-            for ingredient in _get_ingredients(med):
-                openfda_hit = _scan_openfda(
-                    profile,
-                    get_openfda_label_sections(ingredient),
-                    med,
-                    ingredient,
+            # Dual check: DailyMed OR MedlinePlus can fire (agreement not required).
+            # Prefer DailyMed as primary when present; MedlinePlus-only keeps
+            # Medication Safety domain with evidence_source MedlinePlus.
+
+            # 1) Same-ingredient identity (clinically obvious; no MED-RT class overlap)
+            direct = _direct_ingredient_conflict(profile, med, label_sections)
+            if direct:
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    direct,
+                    profile=profile,
+                    medlineplus_record=mp_record,
                 )
-                if openfda_hit:
-                    _append_conflict(conflicts, seen, openfda_hit)
-                    break
+                continue
+
+            # 2) DailyMed label mention of normalized allergen / synonyms
+            label_only = _scan_label_sections(profile, label_sections, med)
+            if label_only:
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    label_only,
+                    profile=profile,
+                    medlineplus_record=mp_record,
+                )
+                continue
+
+            # 3) MedlinePlus-only: allergen term + allergy cue on the med page
+            if medlineplus_indicates_allergy_concern(mp_record, profile) and mp_record:
+                mp_finding = _finding_from_medlineplus(profile, med, mp_record)
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    mp_finding,
+                    profile=profile,
+                    medlineplus_record=mp_record,
+                )
 
     return {
         "allergy_conflict_count": len(conflicts),
@@ -734,8 +1201,11 @@ def check_allergy_conflicts(
         "cautions": cautions,
         "allergies_evaluated": len(profiles),
         "coverage_note": (
-            "Allergies evaluated via RxNorm ingredient/class resolution, curated sulfonamide "
-            "crosswalk (antimicrobial conflicts vs non-antimicrobial cautions), and FDA "
-            "DailyMed/openFDA hypersensitivity sections."
+            "Allergies evaluated via stored intake concept / RxNorm allergen "
+            "identity when selected, same-ingredient identity, FDA DailyMed "
+            "hypersensitivity / contraindication / warnings sections, and/or "
+            "MedlinePlus allergen warnings (either DailyMed or MedlinePlus can "
+            "fire; DailyMed preferred as primary when both hit). "
+            "No MED-RT class-overlap matching or curated cross-reactivity catalogs."
         ),
     }

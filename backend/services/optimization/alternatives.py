@@ -350,11 +350,23 @@ def _discover_rxnorm_graph_combinations(
 def _combination_search_names(ingredients: list[str], brands: list[str] | None = None) -> list[str]:
     brands = brands or []
     names = list(brands)
-    names.extend([
-        " / ".join(ingredients),
-        " / ".join(reversed(ingredients)),
-        " and ".join(ingredients),
-    ])
+
+    # Catalog / RxNorm often use HCTZ instead of hydrochlorothiazide.
+    alias_map = {
+        "hydrochlorothiazide": "hctz",
+        "hctz": "hydrochlorothiazide",
+    }
+    expanded = [list(ingredients)]
+    aliased = [alias_map.get(_normalize(i), i) for i in ingredients]
+    if aliased != list(ingredients):
+        expanded.append(aliased)
+
+    for ing_list in expanded:
+        names.extend([
+            " / ".join(ing_list),
+            " / ".join(reversed(ing_list)),
+            " and ".join(ing_list),
+        ])
 
     seen = set()
     unique = []
@@ -397,8 +409,19 @@ def _is_strong_combination_match(result: dict, required: set[str]) -> bool:
     Require evidence that RxNorm returned a true multi-ingredient product,
     not a loose partial match on a single-ingredient concept.
     """
-    product_ings = _rxnorm_product_ingredients(result)
-    if len(required.intersection(product_ings)) < 2:
+    # HCTZ ↔ hydrochlorothiazide for ingredient intersection checks.
+    alias_map = {
+        "hctz": "hydrochlorothiazide",
+        "hydrochlorothiazide": "hydrochlorothiazide",
+    }
+
+    def _canon(value: str) -> str:
+        token = _normalize(value)
+        return alias_map.get(token, token)
+
+    required_canon = {_canon(item) for item in required}
+    product_ings = {_canon(item) for item in _rxnorm_product_ingredients(result)}
+    if len(required_canon.intersection(product_ings)) < 2:
         return False
 
     tty = (result.get("term_type") or "").upper()
@@ -435,8 +458,17 @@ def _lookup_combination_rxnorm(
 
         if require_strong_match and not _is_strong_combination_match(result, required):
             continue
-        elif not require_strong_match and len(_rxnorm_product_ingredients(result).intersection(required)) < 2:
-            continue
+        elif not require_strong_match:
+            alias_map = {"hctz": "hydrochlorothiazide"}
+            product_canon = {
+                alias_map.get(_normalize(i), _normalize(i))
+                for i in _rxnorm_product_ingredients(result)
+            }
+            required_canon = {
+                alias_map.get(_normalize(i), _normalize(i)) for i in required
+            }
+            if len(product_canon.intersection(required_canon)) < 2:
+                continue
 
         rxcui = result.get("rxcui")
         if rxcui in seen_rxcui:

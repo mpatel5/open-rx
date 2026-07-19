@@ -138,6 +138,11 @@ def emit_finding(
     catalog: dict[str, Any] | None = None,
     legacy_fields: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
+    evidence_domain: str | None = None,
+    evidence_source: str | None = None,
+    evidence_document: str | None = None,
+    evidence_version: str | None = None,
+    evidence_url: str | None = None,
 ) -> Finding:
     extra_payload = extra or {}
     audit_payload = audit or build_audit_metadata(
@@ -174,7 +179,13 @@ def emit_finding(
         therapeutic_alternatives=therapeutic_alternatives or [],
         audit=audit_payload,
         extra=extra_payload,
+        evidence_domain=evidence_domain,
+        evidence_source=evidence_source,
+        evidence_document=evidence_document,
+        evidence_version=evidence_version,
+        evidence_url=evidence_url,
     )
+    finding.apply_provenance_defaults()
     errors = validate_finding(finding)
     if errors:
         raise EvidenceValidationError("; ".join(errors))
@@ -216,6 +227,8 @@ def finding_to_legacy_dict(
         payload["audit"] = finding.audit
     if finding.engine:
         payload["engine"] = finding.engine
+    if finding.headline:
+        payload["headline"] = finding.headline
     if finding.extra.get("action"):
         payload["action"] = finding.extra["action"]
     if finding.extra.get("rule_type"):
@@ -240,6 +253,10 @@ def finding_to_legacy_dict(
         payload["lactmed"] = finding.extra["lactmed"]
     if finding.extra.get("mothertobaby"):
         payload["mothertobaby"] = finding.extra["mothertobaby"]
+    if finding.extra.get("supporting_references"):
+        payload["supporting_references"] = finding.extra["supporting_references"]
+    if finding.extra.get("medlineplus_status"):
+        payload["medlineplus_status"] = finding.extra["medlineplus_status"]
     if finding.extra.get("recommendation_ref"):
         payload["recommendation_ref"] = finding.extra["recommendation_ref"]
     if finding.extra.get("child_pugh_class"):
@@ -290,10 +307,19 @@ def finding_to_legacy_dict(
         payload["dialysis_type"] = finding.extra["dialysis_type"]
     if finding.extra.get("matched_ingredient"):
         payload["matched_ingredient"] = finding.extra["matched_ingredient"]
-    if finding.extra.get("sulfonamide_group"):
-        payload["sulfonamide_group"] = finding.extra["sulfonamide_group"]
     if finding.extra.get("resolved_allergen_terms"):
         payload["resolved_allergen_terms"] = finding.extra["resolved_allergen_terms"]
+    provenance = finding.resolved_provenance()
+    for key in (
+        "evidence_domain",
+        "evidence_source",
+        "evidence_document",
+        "evidence_version",
+        "evidence_url",
+    ):
+        value = provenance.get(key)
+        if value:
+            payload[key] = value
     if legacy_fields:
         payload.update(legacy_fields)
 
@@ -350,6 +376,9 @@ def emit_catalog_rule_finding(
                 if key not in explainability or not explainability.get(key)
             },
         }
+    merged_extra = dict(extra or {})
+    if rule.get("headline") and "headline" not in merged_extra:
+        merged_extra["headline"] = rule.get("headline")
     finding = emit_finding(
         category=category,
         severity=severity or rule.get("severity", "moderate"),
@@ -364,6 +393,7 @@ def emit_catalog_rule_finding(
         match_type=match_type,
         reference_url=resolved.get("reference_url"),
         display_name=display_name,
+        headline=(legacy_fields or {}).get("headline") or rule.get("headline"),
         legacy_finding_type=legacy_finding_type,
         therapeutic_alternatives=explainability.get("therapeutic_alternatives"),
         potential_consequence=explainability.get("potential_consequence"),
@@ -372,7 +402,7 @@ def emit_catalog_rule_finding(
         patient_context=patient_context,
         catalog=catalog,
         legacy_fields=legacy_fields,
-        extra=extra or {},
+        extra=merged_extra,
         retrieval=retrieval_audit,
     )
     return finding_to_legacy_dict(finding, legacy_fields=legacy_fields)
@@ -584,29 +614,116 @@ def emit_renal_adjustment(
 
 def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any]:
     """Validate an allergy conflict/caution at emit time."""
+    from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
+
     reference_url = entry.get("reference_url") or DEFAULT_REFERENCE_URL
     recommendation = entry.get("recommendation") or ""
-    label_excerpt = entry.get("label_excerpt") or entry.get("evidence")
+    label_excerpt = entry.get("label_excerpt")
+    if not isinstance(label_excerpt, str) or not label_excerpt.strip():
+        evidence_field = entry.get("evidence")
+        label_excerpt = evidence_field if isinstance(evidence_field, str) else None
     source = entry.get("source") or "Allergy screen"
     match_type = entry.get("match_type") or ("allergy_caution" if caution else "allergy_conflict")
     source_type = "curated" if "catalog" in source.lower() else "label"
     if match_type == "openfda_label":
         source_type = "label"
+    if match_type == "medlineplus_allergy" or "medlineplus" in source.lower():
+        source_type = "retrieved"
+    section = entry.get("section")
+    identity_mechanism = entry.get("identity_mechanism") or (
+        entry.get("matched_value")
+        if match_type in {"ingredient", "ingredient_rxcui"} and label_excerpt
+        else None
+    )
+    explicit_source = str(entry.get("evidence_source") or "").strip()
+    medlineplus_primary = (
+        explicit_source.lower() == "medlineplus"
+        or match_type == "medlineplus_allergy"
+        or (
+            "medlineplus" in source.lower()
+            and match_type == "medlineplus_allergy"
+        )
+    )
+    # Primary: DailyMed when present; MedlinePlus-only findings keep MedlinePlus primary.
+    if medlineplus_primary:
+        primary_source = "MedlinePlus"
+        primary_source_type = "retrieved"
+        provenance_source = EvidenceSource.MEDLINEPLUS
+    elif label_excerpt and (
+        "dailymed" in source.lower()
+        or "fda" in source.lower()
+        or match_type in {"ingredient", "ingredient_rxcui", "dailymed_label"}
+    ):
+        primary_source = "FDA DailyMed SPL"
+        primary_source_type = "label"
+        provenance_source = EvidenceSource.DAILYMED
+    else:
+        primary_source = source
+        primary_source_type = source_type
+        provenance_source = (
+            EvidenceSource.MEDLINEPLUS
+            if "medlineplus" in primary_source.lower()
+            else EvidenceSource.DAILYMED
+        )
+    evidence_items = [
+        Evidence(
+            source=primary_source,
+            source_type=primary_source_type,
+            reference_url=reference_url,
+            citation=recommendation,
+            evidence_excerpt=label_excerpt,
+            confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
+            section=section,
+            role="primary" if medlineplus_primary else None,
+        )
+    ]
+    if identity_mechanism and primary_source != "RxNorm ingredient identity":
+        evidence_items.append(
+            Evidence(
+                source="RxNorm ingredient identity",
+                source_type="curated",
+                reference_url=reference_url,
+                citation=(
+                    f"Same-ingredient identity: allergen matches medication "
+                    f"ingredient '{identity_mechanism}'."
+                ),
+                evidence_excerpt=None,
+                confidence="high",
+                section="Ingredient identity",
+            )
+        )
+    # MedlinePlus supporting patient education when DailyMed (or identity) is primary.
+    supporting_references = list(entry.get("supporting_references") or [])
+    if medlineplus_primary:
+        supporting_references = []
+    for ref in supporting_references:
+        if not isinstance(ref, dict):
+            continue
+        ref_url = ref.get("url") or ref.get("reference_url")
+        if not ref_url:
+            continue
+        evidence_items.append(
+            Evidence(
+                source=ref.get("source") or "MedlinePlus",
+                source_type="retrieved",
+                reference_url=ref_url,
+                citation=ref.get("title") or "Patient drug information",
+                evidence_excerpt=ref.get("excerpt"),
+                confidence="moderate",
+                section=ref.get("section") or "Patient drug information",
+                role=ref.get("role") or "patient_education",
+                document_title=ref.get("title") or ref.get("document_title"),
+            )
+        )
+    medlineplus_status = entry.get("medlineplus_status") or (
+        "supports" if supporting_references or medlineplus_primary else "unavailable"
+    )
     finding = emit_finding(
         category="allergy",
         severity=entry.get("severity") or ("moderate" if caution else "high"),
         recommendation=recommendation,
         rationale=entry.get("allergy") or "Documented allergy",
-        evidence=[
-            Evidence(
-                source=source,
-                source_type=source_type,
-                reference_url=reference_url,
-                citation=recommendation,
-                evidence_excerpt=label_excerpt,
-                confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
-            )
-        ],
+        evidence=evidence_items,
         confidence=normalize_confidence(entry.get("confidence") or ("moderate" if caution else "high")),
         medication=entry.get("medication"),
         display_name=entry.get("raw_name") or entry.get("medication"),
@@ -614,6 +731,9 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         engine="allergies",
         match_type=match_type,
         reference_url=reference_url,
+        evidence_domain=entry.get("evidence_domain") or EvidenceDomain.MEDICATION_SAFETY,
+        evidence_source=provenance_source,
+        evidence_url=entry.get("evidence_url") or reference_url,
         legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
         **{
             key: value
@@ -623,11 +743,13 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         extra={
             "allergy": entry.get("allergy"),
             "matched_value": entry.get("matched_value"),
-            "sulfonamide_group": entry.get("sulfonamide_group"),
             "resolved_allergen_terms": entry.get("resolved_allergen_terms"),
-            "section": entry.get("section"),
+            "section": section,
             "label_excerpt": label_excerpt,
             "allergy_caution": caution,
+            "identity_mechanism": identity_mechanism,
+            "supporting_references": supporting_references,
+            "medlineplus_status": medlineplus_status,
         },
         legacy_fields=dict(entry),
     )
@@ -635,6 +757,11 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
     legacy.update({key: value for key, value in entry.items() if key not in {"evidence_metadata"}})
     legacy["evidence"] = finding.evidence_dicts()
     legacy["evidence_metadata"] = build_evidence_metadata(legacy)
+    legacy["supporting_references"] = supporting_references
+    legacy["medlineplus_status"] = medlineplus_status
+    # Domain stays Medication Safety; primary source is DailyMed or MedlinePlus (OR path).
+    legacy["evidence_source"] = provenance_source
+    legacy["evidence_domain"] = EvidenceDomain.MEDICATION_SAFETY
     return legacy
 
 
@@ -652,7 +779,21 @@ def emit_interaction_finding(
     summary = interaction.get("evidence_summary") or top_match.get("evidence_summary")
     section = top_match.get("section")
     source = interaction.get("source") or "FDA DailyMed"
-    if "openfda" in source.lower() or "fda label" in source.lower():
+    lower = source.lower()
+    if any(
+        token in lower
+        for token in (
+            "openfda",
+            "fda label",
+            "pharmacist-curated",
+            "pharmacist curated",
+            "lexicomp",
+            "uptodate",
+            "curated interaction",
+        )
+    ):
+        source = "FDA DailyMed"
+    elif "dailymed" in (reference_url or "").lower():
         source = "FDA DailyMed"
     finding = emit_finding(
         category="interaction",

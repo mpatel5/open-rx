@@ -71,7 +71,7 @@ _EVIDENCE_TIER_ALIASES = {
     "clinicalkey": "Clinical reference",
     "class overview": "Clinical reference",
     "reference-validated rule": "Reference-validated rule",
-    "lexicomp-validated": "Reference-validated rule",
+    "lexicomp-validated": "FDA labeling",
     "curated": "OpenRx structured clinical rule",
     "openrx clinical rule": "OpenRx structured clinical rule",
     "openrx structured clinical rule": "OpenRx structured clinical rule",
@@ -114,7 +114,7 @@ def infer_source_type(
         return explicit
 
     match_type = (finding.get("match_type") or "").lower()
-    if match_type in {"lactmed_record", "mothertobaby_record"}:
+    if match_type in {"lactmed_record", "mothertobaby_record", "guideline_rag"}:
         return "retrieved"
     if match_type in {"deprescribing_rule", "guideline_optimizer_rule"}:
         return "guideline"
@@ -272,6 +272,7 @@ def _first_excerpt(finding: dict) -> str | None:
     if recommendation and finding.get("match_type") in {
         "lactmed_record",
         "mothertobaby_record",
+        "guideline_rag",
         "label_lactation",
         "label_contraindication",
     }:
@@ -319,6 +320,9 @@ def build_evidence_metadata(
         existing.setdefault("evidence_level", "retrieved")
         mothertobaby = finding.get("mothertobaby") or {}
         existing.setdefault("last_updated", mothertobaby.get("last_modified"))
+    elif finding.get("match_type") == "guideline_rag":
+        existing.setdefault("source_type", "retrieved")
+        existing.setdefault("evidence_level", "retrieved")
 
     existing.setdefault("source_type", infer_source_type(finding, existing))
     existing.setdefault("confidence", infer_confidence(existing))

@@ -422,19 +422,13 @@ def _duplicate_findings_for_med(
             "severity": dup.get("severity") or "high",
             "priority": "high",
             "evidence": [{
-                "source": "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)"
-                if "statin" in (dup.get("shared_therapeutic_classes") or [])
-                else "Derived clinical logic",
+                "source": "Derived clinical logic",
                 "type": "duplicate_therapy",
-                "match_type": "class_overview_safety" if "statin" in (dup.get("shared_therapeutic_classes") or []) else "duplicate_therapy",
+                "match_type": "duplicate_therapy",
                 "citation": dup.get("clinical_effect") or dup.get("recommendation") or "",
                 "last_reviewed": "2026-06-29",
             }],
-            "evidence_sources": [
-                "ClinicalKey class overview (HMG-CoA Reductase Inhibitors)"
-                if "statin" in (dup.get("shared_therapeutic_classes") or [])
-                else "Derived clinical logic"
-            ],
+            "evidence_sources": ["Derived clinical logic"],
         }
         regimen_key = _regimen_finding_key(finding)
         if regimen_key:

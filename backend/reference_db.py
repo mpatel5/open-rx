@@ -8,7 +8,6 @@ CURATED (static JSON in data/reference/, editable in-repo)
 ---------------------------------------------------------
 • contraindications/critical_contraindication_rules.json
 • therapeutic_alternatives/therapeutic_alternatives.json
-• catalogs/sulfonamide_allergy.json
 
 SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 -----------------------------------------------------------
@@ -17,6 +16,7 @@ SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 • contraindications/lactation_rules.json
 • Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
 • Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
+• Curated MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (RAG + drug-specific links)
 • contraindications/pregnancy_dose_rules.json
 • deprescribing/deprescribing_rules.json
 
@@ -55,10 +55,7 @@ DB_PATH = resolve_db_path("OPENRX_REFERENCES_DB", "openrx_references.db")
 
 CPIC_CATALOG_ID = "cpic_pharmacogenomics"
 CLINICAL_OVERRIDE_CATALOG_ID = "clinical_dose_overrides"
-SULFONAMIDE_CATALOG_ID = "sulfonamide_allergy"
 CONTRAINDICATION_CATALOG_ID = "contraindication_critical"
-SULFONAMIDE_GROUP_ANTIMICROBIAL = "antimicrobial_sulfonamide"
-SULFONAMIDE_GROUP_NON_ANTIMICROBIAL = "non_antimicrobial_sulfonamide"
 
 API_ONLY_NOTE = (
     "Society guideline rules removed (no public API). "
@@ -563,56 +560,14 @@ def load_combination_seeds() -> list[dict]:
     return []
 
 
-def load_sulfonamide_allergy_catalog() -> dict:
-    """Static sulfonamide allergy crosswalk (antimicrobial + non-antimicrobial groups)."""
-    return _load_static_catalog("catalogs/sulfonamide_allergy.json")
-
-
 def load_contraindication_critical_catalog() -> dict:
     """Static high-yield contraindication rules (pregnancy, severe renal, anuria, etc.)."""
     return _load_static_catalog("contraindications/critical_contraindication_rules.json")
 
 
 def load_curated_drug_interactions_catalog() -> dict:
-    """Pharmacist-curated DDI pairs (Lexicomp/UpToDate-validated); supplements openFDA label scan."""
+    """Internal curated DDI trigger pairs; supplements openFDA label scan. Shipped citations use DailyMed."""
     return _load_static_catalog("interactions/curated_drug_interactions.json")
-
-
-def load_class_overview_interactions_catalog() -> dict:
-    """Interaction rules from ClinicalKey class overview ingest.
-
-    Runtime matching prefers ``load_class_overview_interaction_pairs()`` which reads
-    per-class JSON in ``class_overviews/classes/`` with boilerplate filtering.
-    This consolidated file is kept for tooling/export compatibility.
-    """
-    path = DATA_DIR / "class_overviews" / "class_overview_interactions.json"
-    if not path.exists():
-        return {"pairs": [], "evidence_defaults": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def load_class_overview_therapeutic_catalog() -> dict:
-    """Therapeutic use and off-label entries from class overview ingest."""
-    path = DATA_DIR / "class_overviews" / "class_overview_therapeutic_use.json"
-    if not path.exists():
-        return {"entries": [], "evidence_defaults": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def load_class_overview_safety_catalog() -> dict:
-    """Safety issue topics from class overview ingest."""
-    path = DATA_DIR / "class_overviews" / "class_overview_safety.json"
-    if not path.exists():
-        return {"entries": [], "evidence_defaults": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def load_class_overview_dosing_rules_catalog() -> dict:
-    """Dosing adjustment rules derived from class overview therapeutic tables."""
-    path = DATA_DIR / "class_overviews" / "class_overview_dosing_rules.json"
-    if not path.exists():
-        return {"rules": [], "evidence_defaults": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_lactation_rules_catalog() -> dict:
@@ -655,18 +610,34 @@ def load_guideline_optimizer_rules_catalog() -> dict:
     return _load_static_catalog("guideline_routes/guideline_optimizer_rules.json")
 
 
+def load_guideline_society_portals_catalog() -> dict:
+    """Society guideline portal registry (discovery / connector config — not scrape targets)."""
+    return _load_static_catalog("guideline_routes/guideline_society_portals.json")
+
+
+def iter_guideline_society_portals() -> list[dict]:
+    """Flatten portal registry into society rows with specialty + evidence_domain."""
+    catalog = load_guideline_society_portals_catalog()
+    rows: list[dict] = []
+    for domain in catalog.get("domains") or []:
+        if not isinstance(domain, dict):
+            continue
+        specialty = domain.get("specialty")
+        evidence_domain = domain.get("evidence_domain")
+        for society in domain.get("societies") or []:
+            if not isinstance(society, dict) or not society.get("portal_url"):
+                continue
+            rows.append({
+                **society,
+                "specialty": specialty,
+                "evidence_domain": society.get("evidence_domain") or evidence_domain,
+            })
+    return rows
+
+
 def load_assessment_gaps_catalog() -> dict:
     """Curated assessment gaps requiring data beyond the medication list."""
     return _load_static_catalog("guideline_routes/assessment_gaps.json")
-
-
-def sulfonamide_allergy_group_ids(catalog: dict | None = None) -> list[str]:
-    catalog = catalog or load_sulfonamide_allergy_catalog()
-    return [
-        group_id
-        for group_id in (catalog.get("groups") or {})
-        if group_id != "allergen_synonyms"
-    ]
 
 
 def load_statin_intensity_catalog() -> dict:

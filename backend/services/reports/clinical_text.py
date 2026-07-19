@@ -24,9 +24,32 @@ _SECTION_HEADER_RE = re.compile(
 _BRACKET_SECTION_RE = re.compile(r"\[[^\]]+\]\s*")
 
 
+def _coerce_clinical_text(text: str | None) -> str:
+    """Normalize excerpt-like values to a single string before display cleanup.
+
+    Allergy emit paths sometimes leave ``evidence`` as a list of evidence dicts;
+    callers historically fell back to that field as an excerpt. Coerce safely so
+    report serialization never crashes on non-string fragments.
+    """
+    if text is None:
+        return ""
+    if isinstance(text, str):
+        return text
+    if isinstance(text, dict):
+        for key in ("evidence_excerpt", "citation", "excerpt", "text"):
+            value = text.get(key)
+            if isinstance(value, str) and value.strip():
+                return value
+        return ""
+    if isinstance(text, (list, tuple)):
+        parts = [_coerce_clinical_text(item) for item in text]
+        return " ".join(part for part in parts if part)
+    return str(text)
+
+
 def clean_clinical_text(text: str | None) -> str:
     """Strip FDA section headers and bracket tags for clinician-facing recommendations."""
-    cleaned = re.sub(r"\s+", " ", (text or "").strip())
+    cleaned = re.sub(r"\s+", " ", _coerce_clinical_text(text).strip())
     cleaned = _BRACKET_SECTION_RE.sub("", cleaned)
     cleaned = _SECTION_HEADER_RE.sub("", cleaned).strip()
     return cleaned

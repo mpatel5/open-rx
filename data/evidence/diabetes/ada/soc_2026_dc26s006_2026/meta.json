@@ -1,0 +1,49 @@
+{
+  "organization": "American Diabetes Association",
+  "organization_id": "ada",
+  "domain": "diabetes",
+  "title": "6. Glycemic Goals and Hypoglycemia",
+  "version": "2026",
+  "rag_partition": "diabetes/ada",
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_upload",
+    "acquired_at": "2026-07-18T18:56:32Z",
+    "source_url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
+    "source_filename": "dc26s006.pdf"
+  },
+  "license": {
+    "status": "operator_attested",
+    "notes": "Operator uploaded from authorized access (ADA Standards of Care 2026)."
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 18,
+    "char_count": 126115,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.evidence.acquisition",
+  "local_source": "guidelines/Diabetes/dc26s006.pdf",
+  "guideline_series": "ADA Standards of Care in Diabetes",
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  },
+  "document_role": "clinical_guideline",
+  "retrieval_enabled": true,
+  "retrieval_priority": 100,
+  "supports_patient_recommendations": true,
+  "section_number": "6",
+  "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+  "classification_notes": "ADA Standards of Care section 6 clinical recommendations.",
+  "sha256": "dae5cb8016cb485700725030f80564bcb662e1c772bc3ac5f010ee09efb39c85",
+  "downloaded_at": "2026-07-18",
+  "effective_year": 2026,
+  "status": "active",
+  "supersedes_version": "2025",
+  "official_source": true,
+  "permission_status": "internal_research_only"
+}

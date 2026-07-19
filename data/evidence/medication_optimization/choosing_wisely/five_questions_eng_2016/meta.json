@@ -1,0 +1,35 @@
+{
+  "organization": "Choosing Wisely / ABIM Foundation",
+  "organization_id": "choosing_wisely",
+  "domain": "medication_optimization",
+  "title": "Choosing Wisely — 5 Questions to Ask Your Doctor (English)",
+  "version": "2016",
+  "rag_partition": "medication_optimization/choosing_wisely",
+  "acquisition": {
+    "tier": 4,
+    "method": "pdf",
+    "acquired_at": "2026-07-18T02:28:26Z",
+    "source_url": "https://www.choosingwisely.org/files/5-Questions_ENG.pdf",
+    "source_filename": "five_questions_eng.pdf"
+  },
+  "license": {
+    "status": "open",
+    "notes": "Open patient-education PDF hosted on choosingwisely.org."
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 3,
+    "char_count": 1591,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.evidence.acquisition",
+  "connector_id": "society_portal_choosing_wisely",
+  "catalog_id": "choosing_wisely_five_questions",
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  }
+}

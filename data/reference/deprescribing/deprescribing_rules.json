@@ -1,93 +1,16 @@
 {
   "catalog_version": 12,
-  "documentation": "CURATED — deprescribing rules inspired by AGS Beers Criteria, STOPP/START, and geriatric medication optimization. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics. Beers-oriented rules appended from class overview safety topics.",
+  "documentation": "CURATED \u2014 deprescribing rules inspired by AGS Beers Criteria, STOPP/START, and geriatric medication optimization.",
   "title": "Deprescribing rules",
   "source_type": "static",
   "evidence_defaults": {
     "source": "American Geriatrics Society Beers Criteria",
-    "reference_url": "https://www.americangeriatrics.org/practice-center/clinical-practice/clinical-guidelines-recommendations/american-geriatrics-2023-updated-ags-beers-criteria",
+    "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
     "citation": "AGS Beers Criteria for potentially inappropriate medication use in older adults.",
     "last_reviewed": "2026-06-27",
     "evidence_level": "guideline"
   },
   "rules": [
-    {
-      "rule_id": "alpha_blockers__geriatric_adults",
-      "source_class_id": "alpha_blockers",
-      "source_class": "Alpha Blockers",
-      "criterion": "beers",
-      "source": "Class overview (Alpha Blockers)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "non-allergic",
-        "allhat",
-        "ifis",
-        "tamsulosin",
-        "silodosin",
-        "avanafil",
-        "doxazosin",
-        "prazosin",
-        "tadalafil",
-        "vardenafil"
-      ],
-      "rxclass_keywords": [
-        "alpha blockers"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "Geriatric adults (65 years of age and older) may be more likely to experience exaggerated hypotensive effects (e.g., first dose effects), orthostatic hypotension, prolonged hypotension and/or syncope. Monitor and adjust dosage based on clinical response. The Beers Criteria consider prazosin and other cardiovascular/non",
-      "recommendation": "Review Alpha Blockers use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
-    },
-    {
-      "rule_id": "atypical_antipsychotics__according_to_the_beers_criteria",
-      "source_class_id": "atypical_antipsychotics",
-      "source_class": "Atypical Antipsychotics",
-      "criterion": "beers",
-      "source": "Class overview (Atypical Antipsychotics)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "fgas",
-        "aacap",
-        "saps-pd",
-        "aristada",
-        "rykindo",
-        "perseris",
-        "uzedy",
-        "adrs",
-        "bpsd",
-        "pims",
-        "clozapine",
-        "paliperidone",
-        "asenapine",
-        "lurasidone",
-        "aripiprazole",
-        "eufest",
-        "teoss",
-        "zodiac",
-        "promethazine",
-        "metoclopramide",
-        "brexpiprazole",
-        "pimavanserin",
-        "ismp",
-        "lumateperone"
-      ],
-      "rxclass_keywords": [
-        "atypical antipsychotic",
-        "antipsychotic"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "antipsychotics are considered potentially inappropriate medications (PIMs) in geriatric patients with dementia, and use for BPSD should be avoided if possible; some products are FDA approved for selected circumstances associated with BPSD. Pimavanserin is for the treatment of...",
-      "recommendation": "Review Atypical Antipsychotics use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
-    },
     {
       "rule_id": "beers_amitriptyline_elderly",
       "source": "AGS Beers Criteria",
@@ -101,7 +24,13 @@
       "severity": "high",
       "action": "deprescribe",
       "reason": "Tricyclic antidepressants are highly anticholinergic and increase fall, sedation, and orthostatic hypotension risk.",
-      "recommendation": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated."
+      "recommendation": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated.",
+      "ingredient_rxcuis": [
+        "704",
+        "7531",
+        "3638",
+        "5691"
+      ]
     },
     {
       "rule_id": "beers_benzodiazepine_elderly",
@@ -130,7 +59,12 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "Skeletal muscle relaxants increase sedation and fall risk with limited long-term benefit.",
-      "recommendation": "Discontinue when possible; use physical therapy and non-opioid analgesia."
+      "recommendation": "Discontinue when possible; use physical therapy and non-opioid analgesia.",
+      "ingredient_rxcuis": [
+        "21949",
+        "6845",
+        "2101"
+      ]
     },
     {
       "rule_id": "beers_diphenhydramine_elderly",
@@ -144,7 +78,12 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "First-generation antihistamines are highly anticholinergic and worsen cognition, constipation, and urinary retention.",
-      "recommendation": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep."
+      "recommendation": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep.",
+      "ingredient_rxcuis": [
+        "3498",
+        "5553",
+        "8745"
+      ]
     },
     {
       "rule_id": "beers_glyburide_elderly",
@@ -157,7 +96,10 @@
       "severity": "high",
       "action": "switch_therapy",
       "reason": "Glyburide causes prolonged hypoglycemia in older adults with reduced renal clearance.",
-      "recommendation": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows)."
+      "recommendation": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows).",
+      "ingredient_rxcuis": [
+        "4815"
+      ]
     },
     {
       "rule_id": "beers_nsaids_elderly_chronic",
@@ -198,7 +140,12 @@
       "severity": "moderate",
       "action": "switch_therapy",
       "reason": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
-      "recommendation": "Add basal insulin and structured meal-time dosing rather than reactive correction alone."
+      "recommendation": "Add basal insulin and structured meal-time dosing rather than reactive correction alone.",
+      "ingredient_rxcuis": [
+        "253182",
+        "51428",
+        "86009"
+      ]
     },
     {
       "rule_id": "beers_zolpidem_elderly",
@@ -212,165 +159,17 @@
       "severity": "moderate",
       "action": "deprescribe",
       "reason": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
-      "recommendation": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions."
-    },
-    {
-      "rule_id": "benzodiazepines__geriatric_adults",
-      "source_class_id": "benzodiazepines",
-      "source_class": "Benzodiazepines",
-      "criterion": "beers",
-      "source": "Class overview (Benzodiazepines)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "primary",
-        "ssris",
-        "snris",
-        "adults",
-        "geriatric",
-        "nice",
-        "pims",
-        "clonazepam",
-        "diazepam",
-        "lorazepam",
-        "triazolam",
-        "clobazam",
-        "alcohol",
-        "lactmed",
-        "lausanne"
-      ],
-      "rxclass_keywords": [
-        "benzodiazepine"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "Older adults have an increased sensitivity to benzodiazepines. Geriatric adults may have a decreased elimination of some benzodiazepines by 50% or more, which may intensify or prolong the actions and adverse effects of these agents. Benzodiazepines may increase the risk of cognitive impairment, delirium, falls, fractur",
-      "recommendation": "Review Benzodiazepines use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
-    },
-    {
-      "rule_id": "h2_blockers__geriatric",
-      "source_class_id": "h2_blockers",
-      "source_class": "H2-Blockers",
-      "criterion": "beers",
-      "source": "Class overview (H2-Blockers)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "heartburn",
-        "gerd",
-        "ppis",
-        "pyrosis",
-        "non-ulcer",
-        "nsaid",
-        "eaaci",
-        "adults",
-        "gastroprotectant",
-        "control",
-        "pims",
-        "cimetidine",
-        "nifedipine",
-        "nicardipine",
-        "nonulcer",
-        "famotidine",
-        "nizatidine"
-      ],
-      "rxclass_keywords": [
-        "h2-blockers"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "Advancing age (50 years of age and older) and renal dysfunction are risk factors for CNS adverse effects and confusional states from H2-blockers. According to the Beers Criteria, H2-receptor antagonists are considered potentially inappropriate medications (PIMs) in geriatric a...",
-      "recommendation": "Review H2-Blockers use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
-    },
-    {
-      "rule_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders__per_the_beers",
-      "source_class_id": "nonbenzodiazepine_sedative_hypnotics_for_sleep_disorders",
-      "source_class": "Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders",
-      "criterion": "beers",
-      "source": "Class overview (Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "h1-blockers",
-        "aasm",
-        "cbt-i",
-        "nbras",
-        "pims",
-        "zaleplon",
-        "eszopiclone",
-        "ramelteon",
-        "doxepin",
-        "doxylamine",
-        "tasimelteon",
-        "suvorexant",
-        "aswpd",
-        "dswpd",
-        "iswrd",
-        "lemborexant",
-        "acog",
-        "daridorexant"
-      ],
-      "rxclass_keywords": [
-        "benzodiazepine",
-        "sedative",
-        "hypnotic"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "Criteria, nonbenzodiazepine benzodiazepine-receptor agonists (NBRAs)- including zolpidem, zaleplon, and eszopiclone- are potentially inappropriate medications (PIMs) in geriatric adults and should generally be avoided. In older adults, they can cause benzodiazepine-like advers...",
-      "recommendation": "Review Nonbenzodiazepine Sedative-Hypnotics for Sleep Disorders use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
-    },
-    {
-      "rule_id": "oral_anticoagulants__geriatric_patients",
-      "source_class_id": "oral_anticoagulants",
-      "source_class": "Oral Anticoagulants",
-      "criterion": "beers",
-      "source": "Class overview (Oral Anticoagulants)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "p-gp",
-        "vkorc1",
-        "lmwh",
-        "years",
-        "mean",
-        "ssris",
-        "snris",
-        "nsaids",
-        "raps",
-        "traps",
-        "dabigatran",
-        "rivaroxaban",
-        "apixaban",
-        "edoxaban",
-        "idarucizumab",
-        "eacts"
-      ],
-      "rxclass_keywords": [
-        "anticoagulant",
-        "vitamin k antagonist"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "For individuals 80 years and older, the dose of apixaban should be reduced if they also have a serum creatinine of 1.5 mg/dL or more and/or weigh 60 kg or less.[52739] According to the Beers Criteria, apixaban should be avoided in geriatric patients with a creatinine clearance...",
-      "recommendation": "Review Oral Anticoagulants use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
+      "recommendation": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+      "ingredient_rxcuis": [
+        "39993",
+        "74667",
+        "461016"
+      ]
     },
     {
       "rule_id": "start_anticoag_af",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_condition_keywords": [
         "atrial fibrillation",
         "afib",
@@ -386,13 +185,13 @@
       ],
       "severity": "moderate",
       "action": "start_therapy",
-      "reason": "Atrial fibrillation with CHA₂DS₂-VASc ≥2 and no oral anticoagulant identified.",
+      "reason": "Atrial fibrillation with CHA\u2082DS\u2082-VASc \u22652 and no oral anticoagulant identified.",
       "recommendation": "Initiate oral anticoagulation unless bleeding risk clearly outweighs stroke prevention benefit."
     },
     {
       "rule_id": "start_statin_ascvd",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 40,
       "requires_condition_keywords": [
         "coronary artery disease",
@@ -413,7 +212,7 @@
     {
       "rule_id": "start_vitamin_d_falls",
       "source": "START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_condition_keywords": [
         "osteoporosis",
@@ -434,7 +233,7 @@
     {
       "rule_id": "stopp_anticholinergic_burden",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_anticholinergic_burden_gte": 2,
       "severity": "moderate",
@@ -445,7 +244,7 @@
     {
       "rule_id": "stopp_duplicate_opioid",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_multiple_opioids": true,
       "severity": "high",
       "action": "deprescribe",
@@ -455,50 +254,13 @@
     {
       "rule_id": "stopp_duplicate_sedating_prn",
       "source": "STOPP/START criteria",
-      "reference_url": "https://www.acponline.org/clinical-information/clinical-guidelines-products/stopp-start-criteria-for-potentially-inappropriate-medications-use-in-older-adults",
+      "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
       "requires_age_gte": 65,
       "requires_duplicate_sedating_prn": true,
       "severity": "high",
       "action": "deprescribe",
       "reason": "Multiple sedating PRN agents increase fall, delirium, and respiratory depression risk.",
       "recommendation": "Consolidate to one PRN sedating agent or replace with non-sedating alternatives."
-    },
-    {
-      "rule_id": "sulfonylureas__geriatrics",
-      "source_class_id": "sulfonylureas",
-      "source_class": "Sulfonylureas",
-      "criterion": "beers",
-      "source": "Class overview (Sulfonylureas)",
-      "requires_age_gte": 65,
-      "ingredient_keywords": [
-        "sglt2",
-        "weak",
-        "ascvd",
-        "mace",
-        "siadh",
-        "liraglutide",
-        "glyburide",
-        "acog",
-        "easd",
-        "glipizide",
-        "dulaglutide",
-        "lixisenatide",
-        "semaglutide",
-        "tirzepatide",
-        "kdigo"
-      ],
-      "rxclass_keywords": [
-        "sulfonylurea"
-      ],
-      "severity": "moderate",
-      "action": "review_continuation",
-      "reason": "The Beers Criteria recommend avoidance of sulfonylureas as first or second-line monotherapy or add-on therapy in the geriatric adult unless there are substantial barriers to the use of safer and more effective agents. If a sulfonylurea is used, choose a short-acting agent (e.g...",
-      "recommendation": "Review Sulfonylureas use in older adults per Beers guidance documented in class overview.",
-      "validation": {
-        "status": "paraphrased_pending_lexicomp",
-        "generated_at": "2026-06-30"
-      }
     }
-  ],
-  "generated_from_class_overviews": 7
+  ]
 }

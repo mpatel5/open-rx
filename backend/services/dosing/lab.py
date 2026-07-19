@@ -1,13 +1,15 @@
 """Lab enrichment helpers for dose adjustment reports."""
 
-from backend.clinical_config import payne_calcium_config
+from backend.services.calculations import compute
 
 
 def corrected_calcium(total_calcium_mg_dl: float, albumin_g_dl: float) -> float:
-    cfg = payne_calcium_config()
-    normal = float(cfg["normal_albumin_g_dl"])
-    factor = float(cfg["correction_factor"])
-    return round(total_calcium_mg_dl + factor * (normal - albumin_g_dl), 2)
+    """Albumin-corrected calcium via the calculation engine (Payne-type)."""
+    result = compute(
+        "corrected_calcium",
+        {"calcium_mg_dl": total_calcium_mg_dl, "albumin_g_dl": albumin_g_dl},
+    )
+    return float(result["value"])
 
 
 def enrich_electrolyte_labs(patient: dict) -> dict:

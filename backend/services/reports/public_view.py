@@ -301,6 +301,7 @@ def public_guideline_report(guideline_report: dict) -> dict:
                 "rule_type": item.get("rule_type"),
                 "match_type": item.get("match_type"),
                 "severity": item.get("severity"),
+                "headline": item.get("headline"),
                 "route_id": item.get("route_id"),
                 "matched_condition": item.get("matched_condition"),
                 "matched_medications": item.get("matched_medications") or [],

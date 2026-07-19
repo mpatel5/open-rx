@@ -36,7 +36,6 @@ from backend.services.reports.clinical_text import truncate_excerpt
 from backend.reference_db import load_contraindication_critical_catalog
 from backend.services.safety.allergies import (
     _build_allergy_profile,
-    _get_drug_classes,
     _get_ingredients,
     _get_label_sections_for_med,
     _normalize,
@@ -203,13 +202,12 @@ def _recommendation_for_trigger(
 
 def _evidence_source_label(source: str, match_type: str) -> str:
     lower = (source or "").lower()
-    if "class overview" in lower or match_type.startswith("class_overview"):
-        if source.strip():
-            return source.replace("Class overview", "ClinicalKey class overview", 1)
-        return "ClinicalKey class overview"
     if match_type == "curated_rule":
-        if "lexicomp" in lower or "pharmacist" in lower:
-            return "Lexicomp/ClinicalKey-validated clinical rule"
+        # Never attribute curated catalog rules to Lexicomp / pharmacist-curated.
+        if "dailymed" in lower or "fda" in lower:
+            return "FDA DailyMed"
+        if any(token in lower for token in ("lexicomp", "pharmacist", "uptodate")):
+            return "FDA DailyMed"
         return source or "OpenRx structured clinical rule"
     if match_type == "label_hypersensitivity":
         return "FDA DailyMed (hypersensitivity)"
@@ -410,6 +408,12 @@ def _ingredient_matches_keywords(med: dict, keywords: list[str]) -> str | None:
     return None
 
 
+def _get_drug_classes(med: dict) -> set[str]:
+    """RxNorm class tags for curated contraindication rule matching (not allergy)."""
+    classes = med.get("related_concepts") or med.get("drug_classes") or []
+    return {_normalize(item) for item in classes if item}
+
+
 def _class_matches_keywords(med: dict, keywords: list[str]) -> str | None:
     med_classes = _get_drug_classes(med)
     for keyword in keywords:
@@ -423,6 +427,12 @@ def _class_matches_keywords(med: dict, keywords: list[str]) -> str | None:
 
 
 def _med_matches_curated_rule(med: dict, rule: dict) -> str | None:
+    from backend.services.normalization.rxcui_match import rxcui_intersects
+
+    # RxCUI-first: definitive ingredient-identity match on enriched rules;
+    # falls through to keyword/class matching when RxCUI data is absent.
+    if rxcui_intersects(rule.get("ingredient_rxcuis"), med):
+        return _normalize(med.get("generic_name") or med.get("raw_name") or "") or "ingredient rxcui"
     ingredient_hit = _ingredient_matches_keywords(med, rule.get("ingredient_keywords") or [])
     if ingredient_hit:
         return ingredient_hit
@@ -474,7 +484,7 @@ def _scan_label_contraindications(
 def _scan_allergy_contraindications(
     med: dict,
     sections: dict,
-    allergies: list[str],
+    allergies: list[str | dict],
     medications: list[dict],
     catalog: dict,
 ) -> list[dict]:
@@ -487,9 +497,6 @@ def _scan_allergy_contraindications(
     profiles = [_build_allergy_profile(allergy, medications) for allergy in allergies]
 
     for profile in profiles:
-        if profile.get("sulfonamide_mode"):
-            continue
-
         terms = _scan_terms(profile)
         if not terms:
             continue
@@ -607,14 +614,9 @@ def check_contraindications(
         ):
             _append_finding(findings, seen, entry)
 
-        for entry in _scan_allergy_contraindications(
-            med,
-            label_sections,
-            allergies,
-            medications,
-            catalog,
-        ):
-            _append_finding(findings, seen, entry)
+        # Allergy × medication findings are owned by allergies.check_allergy_conflicts
+        # (DailyMed primary + MedlinePlus supporting). Do not twin them here as
+        # label_hypersensitivity contraindications.
 
         for entry in _evaluate_curated_rules(med, active_triggers, catalog):
             _append_finding(findings, seen, entry)
@@ -628,6 +630,7 @@ def check_contraindications(
         "patient_triggers_evaluated": sorted(active_triggers),
         "coverage_note": (
             "Contraindications evaluated via FDA DailyMed contraindication sections, "
-            "patient pregnancy/labs/conditions, documented allergies, and curated critical rules."
+            "patient pregnancy/labs/conditions, and curated critical rules. "
+            "Documented allergy conflicts are evaluated separately by the allergy module."
         ),
     }

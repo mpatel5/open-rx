@@ -1,0 +1,369 @@
+[
+  {
+    "id": "ada-2026-4-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.1",
+    "recommendation_text": "4.1 A communication style that uses person-centered, culturally sensitive, and strength-based language and active listening; elicits individual preferences and beliefs; and assesses literacy, numeracy, and potential barriers to care should be used to optimize health outcomes and health-related quality of life.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Person-Centered Collaborative Care"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.2",
+    "recommendation_text": "4.2 People with diabetes can benefit from a coordinated interprofessional team that may include but is not limited to diabetes care and education specialists, primary care and subspecialty clinicians, nurses, registered dietitian nutritionists, exercise specialists, pharmacists, dentists, podiatrists, and behavioral health professionals.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Person-Centered Collaborative Care"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "A successful medical evaluation and care plan depends on the beneficial interactions and care coordination between the person with diabetes and the care team. The Chronic Care Model (1) and other evidence-based care delivery models (see section 1, “Improving Care and Promoting Health in Populations”) can support a person-centered approach to care that requires a close working relationship between the person with diabetes, their clinicians, and the broader health care team involved in treatment planning and implementation. People with diabetes should receive health care from a coordinated interprofessional team that may include but is not limited to diabetes care and education specialists, primary care and subspecialty clinicians, nurses, registered dietitian nutritionists, exercise specialists, pharmacists, dentists, podiatrists, behavioral health professionals, and community partners such as community health workers and community paramedics. Individuals with diabetes and their care partners or caregivers must assume an active role in their care. Based on the preferences and values of the person with diabetes, elicited by the care team, the person with diabetes, their family or support group, and the health care team together formulate the management plan, which includes lifestyle management (see section 5, “Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes”) and pharmacotherapy, as appropriate. The goals of treatment for diabetes are to prevent or delay complications and optimize quality of life (Fig. 4.1). Treatment goals and plans should be cocreated by the care team and people with diabetes based on their individual preferences, values, and goals. This individualized management plan should take into account the person’s age, cognitive abilities, school/work schedule and conditions, health beliefs, support systems, eating patterns, physical activity, social situation, financial concerns, cultural factors, literacy and numeracy (mathematical literacy), diabetes history (duration, complications, and current use of medications), comorbidities, disabilities, health priorities, other medical conditions, preferences for care, access to health care services, and life expectancy. People living with diabetes should be engaged in conversation about these aspects of their lives and diabetes management, with routine reassessment as necessary given their changing circumstances across the life span. Various strategies and techniques should be used to support the person’s self-management efforts, including providing education on problem-solving and coping skills for all aspects of diabetes management. GOALS OF CARE s REVIEW AND AGREE ON MANAGEMENT PLAN • Review management plan • Mutually agree on changes • Ensure agreed modification of therapy is implemented in a timely fashion to avoid therapeutic inertia • Undertake decision cycle regularly (at least once or twice a year) • Operate in an integrated system of care • Ensure access to DSMES • Involve an educated and informed person (and the individual’s family or caregiver) • Explore personal preferences • Language matters (include person-first, strengths-based, empowering language) • Include motivational interviewing, goal setting, and shared decision-making AND MONITORING OF: • Emotional well-being • Lifestyle and health behaviors • Tolerability of medications • Surrogate measures of treatment, including BGM and CGM, weight, step count, A1C, BP, and lipids • Specify…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 4.1"
+    ],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-4-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.3",
+    "recommendation_text": "4.3 A complete medical evaluation should be performed at the initial visit and follow-up, as appropriate, to: • Confirm the diagnosis and classify diabetes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Comprehensive Medical",
+      "EVALUATION"
+    ],
+    "page": 2,
+    "journal_page": "S62",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "• Assess glycemic status and previous and current treatment. A • Evaluate for diabetes complications, potential comorbid conditions, and overall health status. A • Identify care partners, support systems, and available resources. E • Assess social determinants of health and structural barriers to optimal health and health care. A • Review risk factor management in the person with diabetes. A • Begin engagement with the person with diabetes in the formulation of a care management plan including goals of care. A • Develop a plan for continuing care. A",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.4",
+    "recommendation_text": "4.4 Ongoing management should be guided by the assessment of overall health and functional status, diabetes complications, cardiovascular risk, hypoglycemia risk, and shared decision making to set therapeutic goals.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Comprehensive Medical",
+      "EVALUATION"
+    ],
+    "page": 2,
+    "journal_page": "S62",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "The comprehensive medical evaluation includes the initial and follow-up evaluations, which comprise assessment of complications, psychosocial assessment, management of comorbid conditions, overall health, functional and cognitive status, and engagement of the person with diabetes throughout the process. While a comprehensive list is provided in Table 4.1, in clinical practice the health care professional may need to prioritize select components of the medical evaluation given the available resources and time. Engaging other members of the health care team can also support comprehensive diabetes care. The goal of these recommendations is to provide the health care team with guidance and information so it can optimally support people with diabetes and their care partners. In addition to the medical history, physical examination, and laboratory tests, health care professionals should assess diabetes self-management behaviors, nutrition, social determinants of health, and psychosocial health (see section 5, “Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes”) and give guidance on routine immunizations. The assessment of sleep pattern and duration, bone health, and sexual health should also be considered as an important part of the comprehensive evaluation of a person with diabetes. Follow-up visits should occur at least every 3–6 months individualized to the person and then at least annually. Lifestyle management and behavioral health care are cornerstones of diabetes management. People with diabetes should be referred for diabetes self-management education and support, medical nutrition therapy, and assessment of behavioral health concerns as appropriate. People with diabetes should receive recommended preventive care services (e.g., immunizations and age- and sex-appropriate cancer screening); tobacco use cessation counseling; and ophthalmological, dental, podiatric, and other referrals, as needed. The assessment of risk of acute and chronic diabetes complications and treatment planning are key components of initial and follow-up visits (Table 4.2). The risk of atherosclerotic cardiovascular disease (CVD) and heart failure (see section 10, “Cardiovascular Disease and Risk Management”), chronic kidney disease (CKD) staging (see section 11, “Chronic Kidney Disease and Risk Management”), presence of retinopathy and neuropathy (see section 12, “Retinopathy, Neuropathy, and Foot Care”), and risk of treatment-associated hypoglycemia should be used to individualize goals for glycemia (see section 6, “Glycemic Goals, Hypoglycemia, and Hy-perglycemic Crises”), blood pressure, and lipids and to select specific glucose-lowering medication(s) (see section 9, “Pharmacologic Approaches to Glycemic Treatment”), antihypertension medications, and lipid lowering treatment intensity. Additional referrals should be arranged as necessary (Table 4.2). Clinicians should ensure that people with diabetes are appropriately screened for complications, comorbidities, and treatment burden. Glycemic management is a part, not the sole goal, of the clinical encounter. Comprehensive Medical Evaluation and Assessment of Comorbidities Table 4.1—Components of the comprehensive diabetes medical evaluation at initial, follow-up, and annual visits Visit Initial Every follow-up Annual Past medical and family history - - - Diabetes history - - - • Characteristics at onset (e.g., age and symptoms and/or signs) ✓ - - • Review of previous treatment…",
+    "table_refs": [
+      "Table 4.1",
+      "Table 4.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-4-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.5",
+    "recommendation_text": "4.5 Provide routinely recommended vaccinations for children, adolescents, and adults with diabetes as indicated by age (see COVID-19 People with underlying medical conditions, including diabetes, are more likely to become severely ill with coronavirus disease 2019 (COVID-19). COVID-19 vaccination using an appropriate number of doses of updated vaccines is recommended for everyone aged 6 months and older in the U.S. (6,7). Hepatitis B Compared with the general population, people with type 1 or type 2 diabetes have higher rates of hepatitis. Because of the higher likelihood of transmission of the disease, hepatitis B vaccine is recommended for adults with diabetes aged <60 years. For adults aged ≥60 years, hepatitis B vaccine may be administered at the discretion of the treating clinician based on the person’s likelihood of acquiring hepatitis B infection (6,7). Influenza Influenza is a common, preventable infectious disease associated with high mortality and morbidity in vulnerable populations, including youth, older adults, and people with chronic diseases. Influenza vaccination Continued on p. S65 Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Immunizations",
+      "ACIP evidence review has evolved over"
+    ],
+    "page": 3,
+    "journal_page": "S63",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 4.1—Continued Visit Initial Every follow-up Annual • Assess daily routine and environment, including school or work schedules and ability to engage in diabetes self-management ✓ ✓ ✓ Physical examination - - - • Height, weight, and BMI; growth and pubertal development in children and adolescents ✓ ✓ ✓ • Blood pressure determination ✓ ✓ ✓ • Orthostatic blood pressure measures (when indicated) ✓ - ✓ • Fundoscopic examination (refer to eye specialist) ✓ - ✓ • Thyroid palpation ✓ - ✓ • Skin examination (e.g., acanthosis nigricans, insulin injection or insertion sites, and lipodystrophy) ✓ ✓ ✓ • Comprehensive foot examination, determination of temperature, vibration or pinprick sensation, and 10-g monofilament exam ✓ - ✓ • Visual inspection (e.g., skin integrity, callous formation, foot deformity or ulcer, and toenails)* ✓ ✓ ✓ • Check pedal pulses and screen for PAD with ABI testing if a PAD diagnosis would change management ✓ - ✓ • Screen for depression, anxiety, diabetes distress, fear of hypoglycemia, and disordered eating ✓ - ✓ • Assessment for cognitive performance if indicated ✓ - ✓ • Assessment for functional performance if indicated ✓ - ✓ • Assessment for bone health (e.g., loss of height and kyphosis) ✓ - ✓ Laboratory evaluation - - - • A1C, if the results are not available within the past 3 months or if earlier assessment is necessary ✓ ✓ ✓ • Lipid profile, including total, LDL, and HDL cholesterol and triglycerides‡ ✓ - - • Liver function tests (i.e., FIB-4)‡ ✓ - ✓ • Spot urinary albumin-to-creatinine ratio ✓ - ✓ • Serum creatinine and estimated glomerular filtration rate§ ✓ - ✓ • Thyroid-stimulating hormone in people with type 1 diabetes‡ ✓ - ✓ • Celiac disease screening in people with type 1 diabetesjj ✓ - - • Vitamin B12 if taking metformin for >5 years ✓ - ✓ • CBC with platelets ✓ - ✓ • Serum potassium levels in people treated with ACE inhibitors, ARBs, or diuretics§ ✓ - ✓ • Calcium, vitamin D, and phosphorous as appropriate ✓ - ✓ ABI, ankle brachial index; ARBs, angiotensin receptor blockers; CBC, complete blood count; CGM, continuous glucose monitor; FIB-4, fibrosis-4 index; MASLD, metabolic-associated steatotic liver disease; MDI, multiple daily injections; OSA, obstructive sleep apnea; PAD, peripheral arterial disease. *Should be performed at every visit in people with diabetes with sensory loss, previous foot ulcers, or amputations. †At 65 years of age or older. ‡May also need to be checked after initiation or dose changes of medications that affect these laboratory values (i.e., diabetes medications, blood pressure medications, cholesterol medications, or thyroid medications). §May be needed more frequently in people with diabetes with known chronic kidney disease or with changes in medications that affect kidney function and serum potassium (see Table 11.2). jjIn people with presence of gastrointestinal symptoms, signs, laboratory manifestations, or clinical suspicion suggestive of celiac disease. in people with diabetes has been found to significantly reduce influenza and diabetes-related hospital admissions (9). In people with diabetes, the influenza vaccine has been associated with lower risk of all-cause mortality, cardiovascular mortality, and cardiovascular events (10). Given the benefits of the annual influenza vaccination, it is recommended for all individuals ≥6 months of age who do not have a contraindication. The live attenuated influenza vaccine, which is delivered by nasal spray, is an option for…",
+    "table_refs": [
+      "Table 4.1",
+      "Table 11.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-4-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.6",
+    "recommendation_text": "4.6 Screen people with type 1 diabetes for autoimmune thyroid disease soon after diagnosis and thereafter at repeated intervals if clinically indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.7",
+    "recommendation_text": "4.7 Adults with type 1 diabetes should be screened for celiac disease in the presence of gastrointestinal symptoms, signs, laboratory manifestations, or clinical suspicion suggestive of celiac disease.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Bone Health",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.8",
+    "recommendation_text": "4.8 Assess fracture risk in older adults with diabetes as a part of routine care in diabetes clinical practice, according to risk factors and comorbidities.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.9",
+    "recommendation_text": "4.9 Monitor bone mineral density using dual-energy X-ray absorptiometry in older adults with diabetes (aged ≥65 years) and younger individuals with diabetes and multiple risk factors every 2–3 years (Table 4.4).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [
+      "Table 4.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.10",
+    "recommendation_text": "4.10 Consider the potential adverse impact on skeletal health when selecting pharmacological options to lower glucose levels in people with diabetes. Avoiding medications with a known association with higher fracture risk (e.g., thiazolidinediones and sulfonylureas) is recommended, particularly for those at elevated risk for fractures.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.11",
+    "recommendation_text": "4.11 To reduce the risk of falls and fractures, glycemic management goals should be individualized for people with diabetes at a higher risk of fracture. Prioritize use of glucose-lowering medications that are associated with low risk for hypoglycemia to avoid falls.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C",
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.12",
+    "recommendation_text": "4.12 Advise people with diabetes on their intake of calcium (1,000–1,200 mg/day) and vitamin D to ensure it meets the recommended daily allowance for those at risk for fracture, either through their food choices or supplemental means.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-13a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.13a",
+    "recommendation_text": "4.13a Consider osteoporosis drug therapy in older adults with diabetes who are at increased risk of fracture, including those with low bone mineral density (T-score ≤−2.5), history of fragility fracture, or elevated Fracture Risk Assessment Tool score (≥3% for hip fracture or ≥20% for major osteoporotic fracture).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-4-13b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "4",
+    "section_title": "Comprehensive Medical Evaluation and Assessment of Comorbidities",
+    "recommendation_number": "4.13b",
+    "recommendation_text": "4.13b Treatment may be considered for adults with diabetes with a T-score between −2.0 and −2.5 in the presence of additional risk factors for fracture.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Assessment Of Comorbidities",
+      "B12 deficiency) being among the most"
+    ],
+    "page": 5,
+    "journal_page": "S65",
+    "source_package": "soc_2026_dc26s004_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Comprehensive Medical Evaluation and Assessment of Comorbidities Table 4.3—Highly recommended immunizations for people with diabetes (from the Advisory Committee on Immunization Practices and Centers for Disease Control and Prevention) Vaccine Recommended ages Schedule GRADE evidence type*",
+    "table_refs": [
+      "Table 4.3"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  }
+]

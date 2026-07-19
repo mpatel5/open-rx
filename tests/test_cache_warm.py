@@ -136,7 +136,7 @@ def test_prefetch_properties_fills_cache(monkeypatch):
 def test_prefetch_rxnorm_metadata_skips_cached_related(monkeypatch):
     set_cached("rxnorm:properties:55", "rxnorm", {"name": "x", "tty": "IN"})
     set_cached("rxnorm:related:55:IN+BN+SCD+SBD", "rxnorm", {"IN": ["x"]})
-    set_cached("rxnorm:classes:55", "rxnorm", ["Class A"])
+    set_cached("rxnorm:classes:v2:55", "rxnorm", ["Class A"])
 
     with patch("backend.services.normalization.rxnorm._get_related") as mock_related, patch(
         "backend.services.normalization.rxnorm._get_drug_classes"

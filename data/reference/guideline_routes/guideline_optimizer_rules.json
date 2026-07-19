@@ -1,5 +1,5 @@
 {
-  "catalog_version": 2,
+  "catalog_version": 3,
   "documentation": "CURATED — medication-list guideline optimization rules keyed by condition route. Fires gaps/opportunities; evidence links to structured guideline recommendations when available.",
   "title": "Guideline optimizer rules",
   "source_type": "static",
@@ -61,6 +61,51 @@
       "reason": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
       "recommendation": "Avoid chronic NSAID use with anticoagulation when possible; prefer non-pharmacologic or acetaminophen-based analgesia.",
       "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    },
+    {
+      "rule_id": "af_anticoagulant_antiplatelet_nsaid_triple",
+      "route_id": "atrial_fibrillation",
+      "rule_type": "guideline_optimization",
+      "severity": "high",
+      "headline": "Triple antithrombotic bleeding risk",
+      "guideline": "ACC/AHA 2023 Atrial Fibrillation",
+      "document_id": "acc_aha_af_2023",
+      "topic_id": "bleeding_risk",
+      "requires_all_rxclass_groups": [
+        ["vitamin k antagonist", "direct factor xa inhibitor", "direct thrombin inhibitor"],
+        ["antiplatelet", "platelet aggregation inhibitor"],
+        ["nonsteroidal anti-inflammatory"]
+      ],
+      "reason": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+      "recommendation": "Stop the NSAID when possible (prefer acetaminophen); reassess whether aspirin is still indicated with anticoagulation; monitor for bleeding and educate on warning signs.",
+      "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    },
+    {
+      "rule_id": "hyperkalemia_raas_triple",
+      "route_id": "hypertension",
+      "rule_type": "guideline_optimization",
+      "severity": "high",
+      "headline": "Hyperkalemia triple threat",
+      "guideline": "FDA labeling / ACC-AHA potassium monitoring",
+      "document_id": "fda_raas_hyperkalemia",
+      "topic_id": "hyperkalemia_monitoring",
+      "requires_all_rxclass_groups": [
+        [
+          "ace inhibitor",
+          "angiotensin converting enzyme",
+          "angiotensin receptor antagonist",
+          "angiotensin ii receptor"
+        ],
+        [
+          "aldosterone antagonist",
+          "potassium-sparing diuretic",
+          "mineralocorticoid"
+        ]
+      ],
+      "requires_labs": {"potassium_gte": 5.0},
+      "reason": "Serum potassium {potassium} mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
+      "recommendation": "Hold or reduce the MRA (e.g., spironolactone) until potassium normalizes; recheck potassium and creatinine within 3–7 days; review NSAIDs and potassium supplements.",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone"
     },
     {
       "rule_id": "hf_missing_sglt2i",
@@ -149,7 +194,7 @@
       ],
       "reason": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
       "recommendation": "Review COPD maintenance regimen and step up to LAMA and/or LABA based on symptoms and exacerbation history.",
-      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+      "reference_url": "https://goldcopd.org/2025-gold-report/"
     },
     {
       "rule_id": "hf_missing_beta_blocker",
@@ -218,20 +263,31 @@
       "reference_url": "https://ginasthma.org/gina-reports/"
     },
     {
-      "rule_id": "copd_dual_bronchodilator_gap",
+      "rule_id": "copd_bronchodilator_monotherapy_gap",
       "route_id": "copd",
       "rule_type": "guideline_optimization",
-      "severity": "low",
+      "severity": "moderate",
+      "headline": "COPD LABA/LAMA gap",
       "guideline": "GOLD COPD",
       "document_id": "gold_copd",
       "topic_id": "copd_dual_therapy",
       "requires_all_rxclass_groups": [
-        ["long-acting beta adrenergic", "long acting beta"],
-        ["long-acting muscarinic", "long acting muscarinic"]
+        ["long-acting muscarinic", "long acting muscarinic", "antimuscarinic"]
       ],
-      "reason": "Symptomatic COPD may benefit from dual long-acting bronchodilator therapy (LABA + LAMA).",
-      "recommendation": "If symptoms persist on monotherapy, consider LABA/LAMA combination per GOLD.",
-      "reference_url": "https://goldcopd.org/2024-gold-report-executive-summary/"
+      "absent_rxclass_keywords": [
+        "long-acting beta adrenergic",
+        "long acting beta"
+      ],
+      "absent_ingredients": [
+        "salmeterol",
+        "formoterol",
+        "vilanterol",
+        "indacaterol",
+        "olodaterol"
+      ],
+      "reason": "COPD on LAMA monotherapy without a LABA; dual long-acting bronchodilation (LABA/LAMA) is preferred for many symptomatic patients.",
+      "recommendation": "If dyspnea or exacerbations persist on LAMA alone, escalate to LABA/LAMA combination per GOLD; add ICS only when eosinophil/exacerbation criteria are met.",
+      "reference_url": "https://goldcopd.org/2025-gold-report/"
     },
     {
       "rule_id": "lipid_ascvd_statin_gap",

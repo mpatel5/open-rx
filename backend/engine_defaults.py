@@ -19,8 +19,8 @@ from __future__ import annotations
 CALCULATORS: dict[str, dict] = {
     "ckd_epi_2021": {
         "title": "CKD-EPI eGFR (2021, race-free)",
-        "reference_url": "https://www.mdcalc.com/calc/3939/mdrd-gfr-equation-glomerular-filtration-rate",
-        "source": "NKF CKD-EPI 2021 creatinine equation",
+        "reference_url": "https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021",
+        "source": "NKF CKD-EPI 2021 creatinine equation (Inker et al., NEJM 2021)",
         "female": {"kappa": 0.7, "alpha": -0.241, "sex_factor": 1.012},
         "male": {"kappa": 0.9, "alpha": -0.302, "sex_factor": 1.0},
         "base": 142,
@@ -37,8 +37,8 @@ CALCULATORS: dict[str, dict] = {
     },
     "cockcroft_gault": {
         "title": "Cockcroft-Gault creatinine clearance",
-        "reference_url": "https://www.mdcalc.com/calc/38/creatinine-clearance-cockcroft-gault-equation",
-        "source": "Cockcroft-Gault",
+        "reference_url": "https://pubmed.ncbi.nlm.nih.gov/1244564/",
+        "source": "Cockcroft DW, Gault MH. Nephron. 1976 (PMID 1244564)",
         "numerator_base": 140,
         "denominator": 72,
         "female_factor": 0.85,
@@ -176,8 +176,8 @@ CALCULATORS: dict[str, dict] = {
     },
     "meld_na": {
         "title": "MELD-Na score",
-        "reference_url": "https://www.mdcalc.com/calc/535/meld-score-model-end-stage-liver-disease",
-        "source": "MELD-Na (UNOS)",
+        "reference_url": "https://optn.transplant.hrsa.gov/",
+        "source": "MELD / MELD-Na (OPTN/HRSA)",
         "requires_condition_keywords": [
             "cirrhosis", "liver failure", "hepatic failure", "portal hypertension",
             "ascites", "variceal bleed", "esld", "end stage liver disease",
@@ -186,8 +186,8 @@ CALCULATORS: dict[str, dict] = {
     },
     "child_pugh": {
         "title": "Child-Pugh score",
-        "reference_url": "https://www.mdcalc.com/calc/340/child-pugh-score-cirrhosis-mortality",
-        "source": "Child-Pugh classification",
+        "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK542308/",
+        "source": "Child-Pugh classification (Pugh et al., Br J Surg 1973)",
         "requires_condition_keywords": [
             "cirrhosis", "liver failure", "hepatic failure", "portal hypertension",
             "ascites", "variceal bleed", "esld", "end stage liver disease",

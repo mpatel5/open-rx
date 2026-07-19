@@ -129,6 +129,23 @@ def test_conflicting_lab_detected_and_graded():
     assert conflict["type"] == "conflicting_lab"
     assert conflict["severity"] == "high"  # 44-point eGFR spread crosses threshold
     assert conflict["values"] == [28.0, 72.0]
+    assert "conflicting values" in conflict["issue"]
+
+
+def test_dated_lab_discordance_includes_dates_in_issue():
+    patient = {
+        "lab_observations": [
+            {"lab": "creatinine", "label": "Creatinine", "value": 2.1, "date": "03/2026"},
+            {"lab": "creatinine", "label": "Creatinine", "value": 0.9, "date": "06/2026"},
+        ],
+    }
+    report = build_consistency_report([], patient)
+    conflict = report["conflicts"][0]
+    assert conflict["type"] == "conflicting_lab"
+    assert "discordant values over time" in conflict["issue"]
+    assert "2.1 on 03/2026" in conflict["issue"]
+    assert "0.9 on 06/2026" in conflict["issue"]
+    assert "different dates" in conflict["recommendation"]
 
 
 def test_unindicated_medication_detected():

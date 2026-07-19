@@ -111,6 +111,19 @@ def _plain_priority(action: dict) -> str | None:
     med = action.get("medication") or ""
     if not text:
         return None
+    lower = text.lower()
+    med_l = (med or "").lower()
+    if "allerg" in lower or "allerg" in med_l:
+        label = med or "this medicine"
+        if "anaphylaxis" in lower or "anaphylaxis" in med_l:
+            return (
+                f"You reported a severe allergy and are taking {label}. "
+                "This needs immediate discussion with your clinician."
+            )
+        return (
+            f"One of your medicines may conflict with a reported allergy ({label}). "
+            "Ask your doctor or pharmacist to review this before the next dose when possible."
+        )
     if "duplicate" in text.lower() or "duplicate" in med.lower():
         return (
             "You are taking two cholesterol medicines in the same class. "
@@ -151,62 +164,135 @@ def _plain_priority(action: dict) -> str | None:
     return None
 
 
+def _display_med_name(value: str | None) -> str | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    primary = text.split("+")[0].split(",")[0].split("/")[0].strip()
+    if not primary:
+        return None
+    if primary.isupper() and len(primary) <= 6:
+        return primary
+    return primary[:1].upper() + primary[1:]
+
+
+def _question_from_review_finding(item: dict) -> str | None:
+    """Turn an engine finding/action into a patient question about that medicine."""
+    med = _display_med_name(item.get("medication") or item.get("display_name"))
+    if not med:
+        return None
+    blob = " ".join(
+        str(item.get(key) or "")
+        for key in ("action", "reason", "recommendation", "headline", "category", "finding_type")
+    ).lower()
+
+    if "allerg" in blob and ("anaphylaxis" in blob or "severe" in blob or "hypersensitiv" in blob):
+        return (
+            f"Should I still be taking {med} if I previously experienced anaphylaxis "
+            "to this medication class?"
+        )
+    if "pregnan" in blob:
+        return f"Why is {med} a concern in pregnancy?"
+    if "breastfeed" in blob or "lactation" in blob:
+        return f"Is {med} safe while breastfeeding?"
+    if "interaction" in blob or "+" in str(item.get("medication") or ""):
+        return f"Should I keep taking {med} with my other medicines?"
+    if "allerg" in blob:
+        return f"What should I know about the allergy concern with {med}?"
+    if any(token in blob for token in ("egfr", "renal", "kidney", "creatinine")):
+        return f"Does my kidney function change how I should take {med}?"
+    if any(token in blob for token in ("hepatic", "liver", "ast", "alt", "transaminase")):
+        return f"Do my liver tests change how I should take {med}?"
+    if any(token in blob for token in ("stop", "avoid", "discontinue", "hold", "do not use")):
+        return f"Should I ask about stopping or changing {med}?"
+    if "duplicate" in blob:
+        return f"Do I still need more than one medicine like {med}?"
+    return f"What should I ask my doctor about {med}?"
+
+
 def _personalized_doctor_questions(
     *,
     patient: dict | None,
     executive_summary: dict | None,
     medication_optimization_plan: dict | None,
     recommended_regimen: dict | None = None,
+    recommendation_registry: dict | None = None,
+    cost_optimization_report: dict | None = None,
 ) -> list[str]:
+    """
+    Build doctor questions from this review's findings, medicines, and costs.
+
+    Does not use hardcoded drug-pair questionnaires. DailyMed/engine findings
+    already on the case are the source of truth for what to ask about.
+    """
     questions: list[str] = []
     seen: set[str] = set()
 
-    def add(question: str) -> None:
+    def add(question: str | None) -> None:
+        if not question:
+            return
         normalized = question.strip().lower()
         if normalized and normalized not in seen:
             seen.add(normalized)
-            questions.append(question)
+            questions.append(question.strip())
 
+    finding_items: list[dict] = []
+
+    exec_summary = executive_summary or {}
     plan = medication_optimization_plan or {}
-    catalog = plan.get("interaction_catalog") or {}
-    for interaction in catalog.get("interactions") or []:
-        pair = (interaction.get("pair_label") or "").lower()
-        outcome = (interaction.get("outcome") or "").lower()
-        if "warfarin" in pair and "aspirin" in pair:
-            add("Should I still be taking aspirin with warfarin?")
-        if "warfarin" in pair and "ibuprofen" in pair:
-            add("Is ibuprofen safe with my blood thinner?")
-        if "duplicate statin" in outcome or (
-            interaction.get("finding_type") == "duplicate_therapy"
-            and "statin" in pair
-        ):
-            add("Can one of my cholesterol medicines be stopped?")
+    for item in exec_summary.get("top_priorities") or []:
+        if isinstance(item, dict):
+            finding_items.append(item)
+    for item in plan.get("action_plan") or []:
+        if isinstance(item, dict):
+            finding_items.append(item)
+    for item in (recommended_regimen or {}).get("changes") or []:
+        if isinstance(item, dict):
+            finding_items.append(item)
+    for item in (recommendation_registry or {}).get("recommendations") or []:
+        if not isinstance(item, dict):
+            continue
+        action = item.get("action") if isinstance(item.get("action"), dict) else {}
+        finding_items.append({
+            "medication": item.get("medication"),
+            "action": action.get("display") or item.get("title") or item.get("action"),
+            "reason": item.get("reason"),
+            "category": item.get("category") or item.get("finding_type"),
+        })
+    for item in (plan.get("interaction_catalog") or {}).get("interactions") or []:
+        if not isinstance(item, dict):
+            continue
+        finding_items.append({
+            "medication": item.get("pair_label") or item.get("medication"),
+            "action": item.get("outcome") or item.get("summary") or "interaction",
+            "reason": item.get("clinical_effect") or item.get("management"),
+            "category": "interaction",
+            "finding_type": item.get("finding_type") or "interaction",
+        })
 
-    for change in (recommended_regimen or {}).get("changes") or []:
-        med = (change.get("medication") or "").lower()
-        if "ibuprofen" in med:
-            add("Is ibuprofen safe with my blood thinner?")
-        if "simvastatin" in med:
-            add("Can one of my cholesterol medicines be stopped?")
-        if "glipizide" in med:
-            add("Should my kidney function change my diabetes medicine?")
+    for item in finding_items:
+        if len(questions) >= 4:
+            break
+        add(_question_from_review_finding(item))
 
-    labs = (patient or {}).get("labs") or {}
-    egfr = labs.get("egfr")
-    if egfr is not None and float(egfr) < 45:
-        add("Should my kidney function change my diabetes medicine?")
+    cost_report = cost_optimization_report or {}
+    prices = [
+        item for item in (cost_report.get("medication_prices") or [])
+        if isinstance(item, dict) and item.get("estimated_monthly_cost") is not None
+    ]
+    prices.sort(key=lambda item: float(item.get("estimated_monthly_cost") or 0), reverse=True)
+    if prices:
+        top = _display_med_name(prices[0].get("medication"))
+        if top and len(prices) > 1:
+            add(f"How much does {top} cost compared with my other medicines?")
+        elif top:
+            add(f"How much does {top} cost each month?")
+        else:
+            add("How much do my medicines cost each month?")
+    elif cost_report.get("estimated_monthly_regimen_cost") is not None:
+        add("How much do my medicines cost each month?")
 
-    for action in (executive_summary or {}).get("top_priorities") or plan.get("action_plan") or []:
-        text = f"{action.get('medication') or ''} {action.get('action') or ''}".lower()
-        if "warfarin" in text and "aspirin" in text:
-            add("Should I still be taking aspirin with warfarin?")
-        if "ibuprofen" in text:
-            add("Is ibuprofen safe with my blood thinner?")
-        if "duplicate" in text and "statin" in text:
-            add("Can one of my cholesterol medicines be stopped?")
-        if "metformin" in text and ("egfr" in text or "renal" in text or "kidney" in text):
-            add("Should my kidney function change my diabetes medicine?")
-
+    # Neutral fallbacks — no assumed drug class (diabetes, blood thinner, etc.).
     defaults = [
         "Are all of my medicines still necessary?",
         "Should any doses be lower because of my kidneys or liver?",
@@ -425,9 +511,11 @@ def build_patient_report(
     cost_note = None
     monthly = (cost_optimization_report or {}).get("estimated_monthly_regimen_cost")
     medication_prices = (cost_optimization_report or {}).get("medication_prices") or []
+    cheaper_alternatives = (cost_optimization_report or {}).get("cheaper_alternatives") or {}
     if monthly is not None:
         cost_note = (
-            f"Estimated cash-price medicine cost: about ${monthly:g}/month. "
+            f"Estimated cash-price medicine cost: about ${monthly:g}/month "
+            "(Cost Plus list price before shipping). "
             "Your actual insurance copay may differ."
         )
 
@@ -438,6 +526,7 @@ def build_patient_report(
         "score_note": score_note,
         "cost_note": cost_note,
         "medication_prices": medication_prices,
+        "cheaper_alternatives": cheaper_alternatives or None,
         "improvement_note": improvement_note,
         "key_messages": key_messages,
         "top_priorities_today": _top_priorities_today(
@@ -455,6 +544,8 @@ def build_patient_report(
             executive_summary=exec_summary,
             medication_optimization_plan=plan,
             recommended_regimen=recommended_regimen,
+            recommendation_registry=recommendation_registry,
+            cost_optimization_report=cost_optimization_report,
         ),
     }
 

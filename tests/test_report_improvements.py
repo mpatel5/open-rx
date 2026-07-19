@@ -248,6 +248,17 @@ def test_truncate_excerpt_limits_public_label_text():
     assert not truncated.startswith("OVERDOSAGE")
 
 
+def test_truncate_excerpt_tolerates_evidence_list_fragments():
+    """Allergy emit can leave evidence lists where excerpts were expected."""
+    nested = [{
+        "source": "RxNorm ingredient identity",
+        "citation": "Patient reports penicillin allergy.",
+        "evidence_excerpt": None,
+    }]
+    assert "penicillin" in truncate_excerpt(nested).lower()
+    assert truncate_excerpt([nested])  # nested list also safe
+
+
 def test_public_finding_uses_excerpt_display_not_raw():
     report = build_medication_safety_report(
         {
@@ -977,15 +988,12 @@ def test_formatter_includes_patient_context_header():
 
 
 def test_recommendation_truncation_is_console_only():
-    from backend.services.safety.allergies import _sulfonamide_recommendation
-
-    profile = {"original": "Sulfonamide (rash)"}
-    hit = {
-        "sulfonamide_group": "non_antimicrobial_sulfonamide",
-        "matched_value": "hydrochlorothiazide",
-        "confidence": "cautionary",
-    }
-    raw = _sulfonamide_recommendation(profile, "hydrochlorothiazide", hit)
+    raw = (
+        "Patient reports 'Sulfonamide (rash)'. hydrochlorothiazide label contraindications "
+        "mention hypersensitivity to sulfonamides. Review for contraindication or alternative "
+        "and document clinical rationale for continuing or switching therapy based on reaction "
+        "severity, indication urgency, and available non-sulfonamide options."
+    )
     assert len(raw) > MAX_RECOMMENDATION_CHARS
 
     pipeline = {
@@ -1001,7 +1009,8 @@ def test_recommendation_truncation_is_console_only():
                 "allergy": "Sulfonamide (rash)",
                 "severity": "moderate",
                 "recommendation": raw,
-                "source": "Sulfonamide allergy catalog",
+                "source": "FDA DailyMed SPL",
+                "match_type": "dailymed_label",
             }],
         },
         "interaction_report": {"interactions": []},

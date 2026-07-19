@@ -170,6 +170,13 @@ _NON_RESULT_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# "Labs (03/2026)" / "Labs (03/15/2026)" section headers carry the draw date
+# for subsequent result lines until the next dated Labs header.
+_LAB_HEADER_DATE_RE = re.compile(
+    r"\blabs?\b[^\n]{0,60}?\((\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2,4})\)",
+    re.IGNORECASE,
+)
+
 
 def _collect_lab_observations(text: str) -> list[dict]:
     """Collect ALL occurrences of key labs so conflicting values are detectable.
@@ -183,9 +190,16 @@ def _collect_lab_observations(text: str) -> list[dict]:
     observation would fabricate a conflict against the real reading. Skipping
     is deliberately conservative: a dropped genuine reading only means one
     fewer observation, while a fabricated one creates a false conflict.
+
+    When a dated Labs header is present, each observation inherits that date
+    so discordant serial labs are labeled with when they were drawn.
     """
     observations: list[dict] = []
+    current_date: str | None = None
     for line in text.splitlines():
+        header = _LAB_HEADER_DATE_RE.search(line)
+        if header:
+            current_date = header.group(1)
         if _NON_RESULT_LINE_RE.search(line):
             continue
         for lab, (pattern, label) in _LAB_OBSERVATION_PATTERNS.items():
@@ -194,7 +208,10 @@ def _collect_lab_observations(text: str) -> list[dict]:
                     value = float(match.group(1))
                 except (TypeError, ValueError):
                     continue
-                observations.append({"lab": lab, "label": label, "value": value})
+                obs = {"lab": lab, "label": label, "value": value}
+                if current_date:
+                    obs["date"] = current_date
+                observations.append(obs)
     return observations
 
 
@@ -841,16 +858,26 @@ def _extract_medication_blocks(raw_text: str) -> list[dict]:
 
 
 def _wrap_medication_entries(items: list[str]) -> list[dict]:
+    from backend.services.med_name_normalize import normalize_medication_name
+
     wrapped = []
     for item in items:
         item = item.strip()
         if not item:
             continue
-        wrapped.append({
-            "name": _clean_drug_lookup_name(item),
-            "raw_line": item,
+        # Clean SPL/intake typos for patient-facing raw_line; keep source for provenance.
+        norm = normalize_medication_name(item)
+        display = norm["display_name"] or item
+        entry = {
+            "name": _clean_drug_lookup_name(display),
+            "raw_line": display,
             "sig": parse_medication_sig(item),
-        })
+        }
+        if norm["normalized"]:
+            entry["source_name"] = norm["source_name"]
+            entry["name_normalized"] = True
+            entry["normalization_reason"] = norm["normalization_reason"]
+        wrapped.append(entry)
     return wrapped
 
 

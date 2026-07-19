@@ -1,0 +1,2126 @@
+[
+  {
+    "id": "ada-2026-14-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.1",
+    "recommendation_text": "14.1 Children and adolescents with diabetes, and their parents or caregivers (for individuals aged <18 years), should receive comprehensive, culturally sensitive, and developmentally appropriate individualized diabetes self-management education and support according to reference standards at diagnosis and routinely thereafter.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "It is essential that DSMES, medical nutri"
+    ],
+    "page": 1,
+    "journal_page": "S297",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Pediatric DSMES, whether for type 1 or type 2 diabetes, involves both children and adolescents and their parents or caregivers. Family involvement is a vital component of optimal diabetes management throughout childhood and adolescence. However, no matter how sound the medical plan is, self-management will only be effective if the affected individuals and/or family can implement it. In a 2024 meta-analysis of 42 randomized controlled trials (RCTs) conducted across the globe, in children and adolescents with type 1 diabetes, both educational DSMES and psychological support were found to improve A1C (19). While there are no DSMES meta-analyses on children or adolescents with type 2 diabetes, a 2024 systematic review and meta-analysis of 55 family-based type 2 diabetes prevention studies reported that lifestyle behaviors, body weight, and body fat percentage all improved following family participation in prevention-focused programs (20). Diabetes care requires an approach that places the child or adolescent with diabetes and their parents or caregivers at the center of the care model. The care team must be capable of evaluating the educational, behavioral, emotional, and psychosocial factors that affect treatment plan implementation and must work with the children, adolescents, and family members to overcome barriers or redefine goals as appropriate. As the child with diabetes enters the Children and Adolescents adolescent years, part of the clinical visit should include time for the health care professional to meet alone with the adolescent to begin the process of increasing autonomy. As a child or adolescent with diabetes grows, develops, and acquires the need and desire for greater independent self-care skills, DSMES requires periodic and routine (e.g., at each follow-up visit) reassessment. The pediatric diabetes care team should work with children and adolescents with diabetes and their parents or caregivers to ensure there is not a premature transfer of self-management tasks to children and adolescents during this time. In addition, it is important to assess the educational needs and skills of, and provide training to, daycare workers, school nurses, and school personnel who are responsible for the care and supervision of the child with diabetes (21). An interprofessional diabetes team, including a physician or advanced practice health care professional (e.g., nurse practitioner, physician assistant), certified diabetes care and education specialist (CDCES), registered dietitian nutritionist, and behavioral health specialist or social worker, is essential. For children and adolescents with type 2 diabetes, initial treatment must include management of comorbidities such as obesity, dyslipidemia, hypertension, and microvascular complications along with assessment of social needs. For children and adolescents with all types of diabetes, providing education on healthy lifestyle behaviors is critically important, and typically this is done through DSMES. For those with type 1 diabetes, insulin therapy is paramount, alongside DSMES. For treatment of type 2 diabetes in children and adolescents, lifestyle management, also taught through DSMES, is foundational, and pharmacologic treatment with or without insulin is necessary. For children and adolescents with obesity and diabetes, it should be noted that diabetes type is often uncertain in the first few weeks of treatment due to overlap in presentation and that a substantial percentage will…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.2",
+    "recommendation_text": "14.2 Provide individualized medical nutrition therapy for children and adolescents with prediabetes or diabetes, emphasizing key nutrition principles (i.e., more nonstarchy vegetables, whole fruits, legumes, whole grains, nuts and seeds, and low-fat dairy products and less sugar-sweetened beverages, sweets, meat, refined grains, and processed or ultraprocessed foods), B as an essential component of the overall treatment plan.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.3",
+    "recommendation_text": "14.3 Monitor carbohydrate intake, whether by carbohydrate counting or experience-based estimation, as a key component to optimizing glycemic and weight management for children and adolescents with diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.4",
+    "recommendation_text": "14.4 Educate children and adolescents and their caregivers on the potential need to adjust insulin with high-fat and high-protein meals. Meal composition affects postprandial glucose excursions.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.5",
+    "recommendation_text": "14.5 In children and adolescents with diabetes, provide comprehensive nutrition education at diagnosis, and at least annually and ideally more frequently, by an experienced registered dietitian nutritionist to assess the eating pattern in relation to weight status, age-appropriate growth, risk for disordered eating behaviors, and cardiovascular disease risk factors.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Physical Activity and Exercise",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.6",
+    "recommendation_text": "14.6 Physical activity is recommended for all children and adolescents with diabetes with the goal of 60 min of moderate- to vigorous-intensity aerobic activity daily, with vigorous muscle-strengthening and bone-strengthening activities at least 3 days per week.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.7",
+    "recommendation_text": "14.7 Children and adolescents with diabetes using insulin therapy and their parents should monitor glucose levels before, during, and after physical activity and receive education about personalized glycemic goals Children and Adolescents Like for all children and adolescents, physical activity and structured exercise positively impact metabolic and psychological health in children with type 1 diabetes (23,29–31), prediabetes, and type 2 diabetes (25,32–34). Exercise can have positive effects on insulin sensitivity, strength, cardiorespiratory fitness, weight management, social interaction, mood, self-esteem building, and perhaps most importantly, the creation of healthful habits for adulthood. However, for children and adolescents using insulin, exercise also has the potential to cause both hypoglycemia and hyperglycemia, so providing education on those effects is warranted. For new-onset diabetes in children and adolescents with overweight or obesity with clinical suspicion of type 2 diabetes, initiate lifestyle management and diabetes education • Metformin ◦Titrate up to 2,000 mg per day as tolerated • Long-acting insulin: start at 0.5 units/kg/day • Manage DKA or HHS • Intravenous insulin until acidosis resolves, then subcutaneous, as for type 1 diabetes until results of antibody are testing known Pancreatic autoantibodies NEGATIVE A1C goals not met • Continue or start metformin • If on insulin, titrate guided by glucose values • Continue or initiate MDI insulin or pump therapy, as for type 1 diabetes • Consider discontinuing metformin • Continue metformin • Consider adding GLP-1 receptor agonist or SGLT2 inhibitor approved for youth with type 2 diabetes • Consider prioritizing and maximizing noninsulin medications to minimize weight gain before escalating insulin doses • Titrate or initiate insulin therapy; if using long-acting insulin only and glycemic goal is not met with escalating doses, add prandial insulin; total daily insulin dose may exceed 1 unit/kg/day POSITIVE • Metformin A1C <8.5% No acidosis or ketosis A1C ≥8.5% No acidosis with or without ketosis Acidosis and/or DKA and/or HHS ◦Titrate up to 2,000 mg per day as tolerated and titrate every 2–3 days based on BGM",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents With",
+      "Given the complex social and environ"
+    ],
+    "page": 2,
+    "journal_page": "S298",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Figure 14.1—Management of new-onset diabetes in youth with overweight or obesity with clinical suspicion of type 2 diabetes. A1C 8.5% = 69 mmol/mol. BGM, blood glucose monitoring; CGM, continuous glucose monitoring; DKA, diabetic ketoacidosis; GLP-1, glucagon-like peptide 1; HHS, hyperosmolar hyperglycemic state; MDI, multiple daily injections; SGLT2, sodium–glucose cotransporter 2. Adapted from the ADA position statement “Evaluation and Management of Youth-Onset Type 2 Diabetes” (3). See below for strategies to mitigate hypoglycemia risk and minimize hyperglycemia associated with exercise in children and adolescents with type 1 diabetes or those using insulin. For an in-depth discussion, see previously published reviews and guidelines (35–37). Overall, it is recommended that all children and adolescents, including those with prediabetes and diabetes, should participate in 60 min of moderate-intensity (e.g., brisk walking, dancing) to vigorous-intensity (e.g., running, jumping rope, soccer) aerobic activity daily, including resistance and flexibility training (34). Although uncommon in the pediatric population, they should be evaluated for comorbid conditions or diabetes complications that may restrict participation in an exercise program. according to the type and intensity of the planned physical activity. C",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 14.1"
+    ],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.8",
+    "recommendation_text": "14.8 Children and adolescents with diabetes and their parents or caregivers should be educated on strategies to prevent hypoglycemia during, after, and overnight following physical activity or exercise. Treatment for hypoglycemia should be accessible before, during, and after engaging in activity.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Overall, it is recommended that all chil"
+    ],
+    "page": 3,
+    "journal_page": "S299",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "School and Child Care As the majority of waking hours for most children and adolescents can be spent in school and/or daycare, training of school or daycare personnel as well as athletic coaches to provide care in accordance with the individualized diabetes medical management plan is essential for optimal diabetes management and safe access to all school- or daycare-sponsored opportunities (38–40). This is of particular importance for those children and adolescents who require insulin. In addition, federal and state laws require schools, daycare facilities, and other entities to provide needed diabetes care to enable the child Children and Adolescents to safely access the school or daycare environment. Refer to the ADA position statements “Diabetes Care in the School Setting” (38) and “Care of Young Children with Diabetes in the Childcare and Community Setting” (40) and the ADA’s Safe at School website (diabetes.org/resources/know-your-rights/safe-at-school-state-laws) for additional details. Psychosocial Care",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.9",
+    "recommendation_text": "14.9 At diagnosis and during routine follow-up care, screen children and adolescents with type 1 diabetes, B type 2 diabetes, and other forms of diabetes E for psychosocial concerns (e.g., diabetes distress, depressive symptoms, anxiety, disordered eating behaviors), family factors, and behavioral health concerns that could affect diabetes management with age-appropriate standardized and validated tools. Refer to a qualified behavioral health professional, preferably experienced in childhood diabetes, when indicated.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.10",
+    "recommendation_text": "14.10 Behavioral health professionals should be considered integral members of the pediatric diabetes interprofessional team.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.11",
+    "recommendation_text": "14.11 Encourage developmentally appropriate family involvement in diabetes management tasks for children and adolescents with type 1 diabetes, type 2 diabetes, and other forms of diabetes, E recognizing that premature or unsupportive transfer of diabetes care responsibility to children and adolescents can contribute to diabetes distress, lower engagement in diabetes self-management behaviors, and deterioration in glycemia.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.12",
+    "recommendation_text": "14.12 Health care professionals should screen for food insecurity, housing stability, health literacy, financial barriers, and social or community support and apply that information to treatment decisions.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.13",
+    "recommendation_text": "14.13 Health care professionals should consider asking school-aged children and adolescents with type 1 diabetes, B type 2 diabetes, and other forms of diabetes, E along with their parents or caregivers, about social adjustment (peer relationships) and school performance to determine whether further intervention is needed.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.14",
+    "recommendation_text": "14.14 Offer adolescents with diabetes time by themselves with their health care professional(s) at a developmentally appropriate age.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.15",
+    "recommendation_text": "14.15 During adolescence, generally during the stage of pubertal growth and development, incorporate reproductive health and preconception counseling into routine diabetes clinic visits for all individuals of childbearing potential because of the risk of adverse pregnancy outcomes in this population.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Psychosocial Care"
+    ],
+    "page": 4,
+    "journal_page": "S300",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Rapid and dynamic cognitive, developmental, and emotional changes occur during childhood, adolescence, and emerging adulthood. Diabetes management places substantial burdens on the child, adolescent, and family, necessitating ongoing assessment of psychosocial status and social determinants of health during routine diabetes visits (41,42). Consider the impact of diabetes on quality of life as well as the development of behavioral health problems related to diabetes distress, symptoms of depression, symptoms of anxiety, fear of hypoglycemia and hyperglycemia, disordered eating behaviors, and eating disorders (41,43). Further, consideration of the sociocultural context and efforts to personalize diabetes management are of critical importance to minimize barriers to care, enhance participation, and maximize response to treatment. Screening for food insecurity, housing instability, and other barriers related to the social determinants of health should be part of routine pediatric diabetes care (44). Children and adolescents with type 1 diabetes, type 2 diabetes, and other forms of diabetes experience high rates of diabetes distress, depression, anxiety disorders, disordered eating behaviors, and eating disorders (45–50). For this reason, routine psychosocial screening is recommended for children and adolescents with type 1, type 2, and other forms of diabetes. Diabetes distress is the emotional response to living with and managing a demanding chronic condition. Approximately 30% of children and adolescents with type 1 diabetes (45) and 24% of children and adolescents with type 2 diabetes (51) report clinically significant levels of diabetes distress. Screening for diabetes distress may begin as early as 7 or 8 years of age (43), using validated tools for children, adolescents, and their parents or caregivers (52). The pooled prevalence of depression is 22.2% in children and adolescents with type 1 and type 2 diabetes (53). This high rate highlights the importance of routine depression screening in this population, beginning at age 12 years and continuing thereafter (54), particularly when treatment goals are not being met or when there are significant changes in medical status or life circumstances. The pooled prevalence of anxiety is 17.7% in children and adolescents with type 1 and type 2 diabetes (53), supporting routine screening for anxiety in children and adolescents aged 8 years and above (54). For children and adolescents experiencing severe and/or frequent hypoglycemia as well as substantial hyperglycemia, it is important to screen both their parents or caregivers and the individual with diabetes for fear of hypoglycemia (55). Children as young as 6 years old can provide reliable self-reports for fear of hypoglycemia (55). Lastly, screening for disordered eating behaviors is recommended when signs and symptoms (e.g., unexplained weight loss, hyperglycemia, and DKA) and/or behavioral and emotional indicators (e.g., secrecy around eating and excessive concern about weight) are present using validated screening tools (56). Children and adolescents with type 1 diabetes are at increased risk for disordered eating behaviors and clinical eating disorders, which can lead to serious short- and long-term complications affecting diabetes outcomes and overall health. A particularly dangerous behavior in this population is insulin omission for weight loss (57). In the SEARCH study, disordered eating behaviors and insulin omission were also…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.16",
+    "recommendation_text": "14.16 Continuous glucose monitoring (CGM) should be offered for diabetes management at diagnosis or as soon as possible in children and adolescents with diabetes who are capable of using the device safely (either by themselves or with caregivers). The choice of device should be made based on the individual’s and family’s circumstances, desires, and needs.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.17",
+    "recommendation_text": "14.17 Offer automated insulin delivery (AID) systems for diabetes management to children and adolescents with type 1 diabetes who are capable of using the device safely (either by themselves or with caregivers). Choice of device should be made based on the individual’s and family’s circumstances, desires, and needs.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.18",
+    "recommendation_text": "14.18 Offer open-loop insulin pump therapy for type 1 diabetes management to children and adolescents on multiple daily injections who are capable of using the device safely (either by themselves or with caregivers) if unable to use AID systems. Choice of device should be made based on the individual’s and family’s circumstances, desires, and needs.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.19",
+    "recommendation_text": "14.19 Students with diabetes must be supported at school in the use of diabetes technology, including CGM, insulin pumps, connected insulin pens, and AID systems, as prescribed by their diabetes care team.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.20",
+    "recommendation_text": "14.20 A1C goals must be individualized and reassessed over time. An A1C of <7% (<53 mmol/mol) is appropriate for most children and adolescents with diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.21",
+    "recommendation_text": "14.21 Less stringent A1C goals (such as <7% [<53 mmol/mol] or <7.5% [<58 mmol/mol]) may be appropriate for children and adolescents with diabetes who cannot articulate symptoms of hypoglycemia; have hypoglycemia unawareness; cannot access advanced insulin delivery technology and/or CGM; cannot check blood glucose regularly; or have nonglycemic factors that increase A1C.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.22",
+    "recommendation_text": "14.22 Even less stringent A1C goals may be appropriate for children and adolescents with diabetes and a history of severe hypoglycemia or limited life expectancy or where the harms of Children and Adolescents Current standards for diabetes management reflect the need to minimize hyperglycemia as safely as possible. The Diabetes Control and Complications Trial (DCCT) (79), which did not enroll children <13 years of age, demonstrated that near normalization of blood glucose levels was more difficult to achieve in adolescents than in adults. Nevertheless, the increased use of continuous glucose monitoring (CGM) and AID systems, goal setting, and improved education have been associated with more children and adolescents reaching the blood glucose goals recommended by the ADA (80–82), particularly in families in which the parents or caregivers as well as the child or adolescent with diabetes participate jointly to perform the required diabetes-related tasks. treatment are greater than the benefits.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 5,
+    "journal_page": "S301",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-23",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.23",
+    "recommendation_text": "14.23 Health care professionals may reasonably suggest more stringent A1C goals (such as <6.5% [<48 mmol/mol]) for selected children and adolescents with diabetes if they can be achieved without significant hypoglycemia, excessive weight gain, negative impacts on well-being or mental health, or undue burden of care or in those who have nonglycemic factors that decrease A1C (e.g., lower erythrocyte life span). Lower goals may also be appropriate during the honeymoon phase.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 6,
+    "journal_page": "S302",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-24",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.24",
+    "recommendation_text": "14.24 For children and adolescents with diabetes, CGM metrics derived from CGM use over the most recent 14 days (or longer) are recommended to be used in conjunction with or without A1C whenever possible.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents With",
+      "Delivery, and Goals"
+    ],
+    "page": 6,
+    "journal_page": "S302",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "AND ADOLESCENTS Lower A1C in adolescence and young adulthood is associated with a lower risk and rate of microvascular and macrovascular complications (83–85) and demonstrates the effects of metabolic memory (86–89). While an A1C goal of <7% (<53 mmol/mol) is appropriate for most children and adolescents with type 1 diabetes, as AID algorithms continue to improve and access to these systems expands, children and adolescents who can attain a goal of <6.5% (<48 mmol/mol) without adverse effects should be encouraged to do so. In addition, achieving lower A1C levels is likely facilitated by setting lower A1C goals (80,90). Lower goals may be possible during the honeymoon phase of type 1 diabetes and in those with access to CGM and AID. The honeymoon phase, also referred to as partial remission, refers to a transient period of increased endogenous insulin secretion shortly after diagnosis when initiation of insulin therapy resolves glucotoxicity and allows for improved insulin secretion from residual β-cells. Recent data with newer devices indicate that the risk of hypoglycemia at lower A1C is less than it was before (81,82,91–94). However, special consideration should be given to the risk of hypoglycemia in young children (aged <6 years) who are often unable to recognize, articulate, and/or manage hypoglycemia. Registry data indicate that lower A1C goals can be achieved in children, including those aged <6 years, without increased risk of severe hypoglycemia (91). Please refer to section 6, “Glycemic Goals, Hypoglycemia, and Hyperglycemic Crisis,” for more information on glycemic assessment. A strong relationship exists between the frequency of glucose monitoring and glycemic outcomes (95,96). Glucose levels for all children and adolescents with type 1 diabetes should be monitored multiple times daily using CGM whenever possible. For those who cannot access CGM and in case of inaccurate CGM readings, access to finger-stick blood glucose monitoring remains essential. Use of CGM soon after type 1 diabetes diagnosis is associated with improved A1C (97–99). Parents, caregivers, and children and adolescents should be offered initial and ongoing education and support for CGM use. Behavioral support may further improve ongoing CGM use (100). Metrics derived from CGM include percent time in range (TIR), time below target range (<70 mg/dL and <54 mg/dL), and time above target range (>180 mg/dL and >250 mg/dL) (101). While studies indicate a relationship between TIR and A1C (102,103), it is still uncertain what the ideal goal TIR should be for children, and further studies are needed. Though 14 days of CGM data has long been considered the gold standard, recent data indicate that 10 or more days of CGM data provides a reliable assessment of glycemia and that ≥7 days of data may be sufficient for children and adolescents attaining TIR goals (104,105). Please refer to section 7, “Diabetes Technology,” for more information on the use of blood glucose meters, CGM, and insulin pumps. More information on insulin injection technique can be found in section 9, “Pharmacologic Approaches to Glycemic Treatment.” In addition, type 1 diabetes and chronic hyperglycemia are associated with adverse effects on cognition during childhood and adolescence (7,106,107). Several factors, including young age, severe hypoglycemia at <6 years of age, DKA, and chronic hyperglycemia (106,108,109), may contribute to adverse effects on brain development and function. Attaining…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-25",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.25",
+    "recommendation_text": "14.25 Consider risk-based screening for prediabetes and/or type 2 diabetes after the onset of puberty or after 10 years of age, whichever occurs earlier, in children with overweight (BMI ≥85th to <95th percentile) or obesity (BMI ≥95th percentile) and who have one or more additional risk factor for diabetes (see Table 2.5 for evidence grading of other risk factors).",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents",
+      "A1C assays without interference are ap"
+    ],
+    "page": 7,
+    "journal_page": "S303",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [
+      "Table 2.5"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-26",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.26",
+    "recommendation_text": "14.26 If screening is normal, repeat screening at a minimum of 2-year intervals or more frequently if BMI is increasing.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "A1C assays without interference are ap"
+    ],
+    "page": 7,
+    "journal_page": "S303",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-27",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.27",
+    "recommendation_text": "14.27 Fasting plasma glucose, 2-h plasma glucose during a 75-g oral glucose tolerance test, elevated random glucose with symptoms of hyperglycemia, and/or A1C can be used to test for prediabetes or type 2 diabetes in children and adolescents.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "A1C assays without interference are ap"
+    ],
+    "page": 7,
+    "journal_page": "S303",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-28",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.28",
+    "recommendation_text": "14.28 Children and adolescents with overweight or obesity with hyperglycemia in whom the diagnosis of type 2 diabetes is being considered should have a panel of pancreatic autoantibodies tested to exclude the possibility of autoimmune type 1 diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "A1C assays without interference are ap"
+    ],
+    "page": 7,
+    "journal_page": "S303",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diagnostic Challenges: Overlap of Type 1 and Type 2 Diabetes Given the current obesity epidemic, distinguishing between type 1 and type 2 diabetes in children can be difficult. Overweight and obesity are common in children with type 1 diabetes (126), and diabetes-associated autoantibodies and ketosis may be present in pediatric individuals with clinical features of type 2 diabetes (including obesity and acanthosis nigricans) (122). The presence of islet autoantibodies has been associated with faster progression to insulin deficiency (122). At the onset of diabetes, DKA occurs in ∼11% of children and adolescents aged 10–19 years with type 2 diabetes (127). Although uncommon, type 2 diabetes has been observed in prepubertal children under the age of 10 years, thus it should be part of the differential in children with suggestive symptoms (128). Finally, obesity contributes to the development of type 1 diabetes in some individuals (129), which further blurs Children and Adolescents the lines between diabetes types. We must acknowledge that people with type 1 diabetes can also experience weight gain and insulin resistance. However, accurate diagnosis is critical, as treatment plans, educational approaches, nutrition advice, and outcomes differ markedly between individuals with predominantly insulin resistance versus absolute insulinopenia phenotypes. It must also be acknowledged that overlap between type 1 and type 2 diabetes can exist, and both insulin resistance and absolute insulinopenia should be treated appropriately (130). The significant diagnostic difficulties posed by maturity-onset diabetes of the young are discussed in section 2, “Diagnosis and Classification of Diabetes.” In addition, there are rare and atypical diabetes cases that represent a challenge for clinicians and researchers. Management Lifestyle Management",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-29",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.29",
+    "recommendation_text": "14.29 Provide children and adolescents with overweight or obesity and type 2 diabetes and their families with developmentally and culturally appropriate comprehensive lifestyle programs integrated with diabetes management to achieve at least a 7–10% decrease in excess weight.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Lifestyle Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-30",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.30",
+    "recommendation_text": "14.30 Given the necessity of long-term weight management for children and adolescents with diabetes, lifestyle intervention should be based on a chronic care model and offered in the context of diabetes care.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Lifestyle Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glycemic Goals",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-31",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.31",
+    "recommendation_text": "14.31 For children and adolescents with type 2 diabetes, glycemic status should be assessed at least every 3 months or as frequently as clinically indicated.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Lifestyle Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-32",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.32",
+    "recommendation_text": "14.32 Consider setting an A1C goal of <6.5% (<48 mmol/mol) for most children and adolescents with type 2 diabetes who have a low risk of hypoglycemia. For those at higher risk of hypoglycemia, A1C goals should be individualized as clinically appropriate.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Lifestyle Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Exercise Needs Specific to Children and Adolescents With Type 2 Diabetes Children and adolescents with type 2 diabetes and their families should receive education and support for physical activity, including achieving and maintaining a healthy weight (34). Family-based interventions have been reported to be effective on physical activity behavior (25,131). A family-centered approach to lifestyle modification, including those aspects focused on physical activity, is essential in children and adolescents with type 2 diabetes, and recommendations should be culturally appropriate and sensitive to family resources (see section 5, “Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes”). Pharmacologic Management",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-33",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.33",
+    "recommendation_text": "14.33 Initiate pharmacologic therapy with consideration of multiple add-on therapies early on, in addition to behavioral counseling for healthful nutrition and physical activity changes, at diagnosis of type 2 diabetes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-34",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.34",
+    "recommendation_text": "14.34 In individuals with incidentally diagnosed type 2 diabetes (A1C <8.5% [<69 mmol/mol] and asymptomatic), metformin is the initial pharmacologic treatment of choice unless contraindicated by kidney function.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-35",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.35",
+    "recommendation_text": "14.35 Children and adolescents with marked hyperglycemia (A1C ≥8.5% [≥69 mmol/mol]) without acidosis at diagnosis should be treated initially with long-acting insulin while metformin is initiated and titrated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-36",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.36",
+    "recommendation_text": "14.36 Initiate subcutaneous or intravenous insulin treatment in individuals with ketoacidosis to rapidly correct the hyperglycemia and the metabolic derangement. Once acidosis is resolved, metformin should be initiated while subcutaneous insulin therapy is continued.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-37",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.37",
+    "recommendation_text": "14.37 In individuals presenting with severe hyperglycemia (blood glucose ≥600 mg/dL [≥33.3 mmol/L]), consider assessment and treatment as needed for hyperglycemic hyperosmolar state.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-38",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.38",
+    "recommendation_text": "14.38 If individualized glycemic goals are not achieved or maintained with metformin (with or without long-acting insulin), glucagon-like peptide 1 receptor agonist (GLP-1 RA) and/or sodium–glucose cotransporter 2 inhibitor (SGLT2i) should be considered in children and adolescents with type 2 diabetes of approved ages.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-39",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.39",
+    "recommendation_text": "14.39 For children and adolescents with type 2 diabetes not meeting individualized glycemic goals, consider maximizing noninsulin therapies (metformin, GLP-1 RA, and SGLT2i) before initiating and/or intensifying the insulin therapy plan.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-40",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.40",
+    "recommendation_text": "14.40 In individuals with type 2 diabetes initially treated with insulin and metformin and/or other glucose-lowering medications who are meeting glucose goals based on blood glucose monitoring or CGM, reducing or discontinuing insulin should be considered.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Pharmacologic Management"
+    ],
+    "page": 8,
+    "journal_page": "S304",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glycemic goals should be individualized, taking into consideration the long-term health benefits of more stringent goals and risk for adverse effects, such as hypoglycemia. A lower A1C goal of <6.5% in children and adolescents with type 2 diabetes compared with <7% recommended in type 1 diabetes is justified by a lower risk of hypoglycemia and higher risk of complications in children and adolescents with type 2 diabetes (13,132–136). Blood glucose monitoring plans should be individualized, taking into consideration the pharmacologic treatment of the person. Although data on CGM in children and adolescents with type 2 diabetes are sparse (137,138), CGM could be considered in individuals requiring frequent blood glucose monitoring for diabetes management as well as for those on insulin who are capable of using the device safely (either by themselves or with caregivers). Current pharmacologic treatment options for children and adolescents with type 2 diabetes are limited to four approved drug classes: insulin, metformin, glucagon-like peptide 1 (GLP-1) receptor agonists, and sodium–glucose cotransporter 2 inhibitors (SGLT2is). Presentation with ketoacidosis or marked ketosis requires a period of insulin therapy until fasting and postprandial glycemia have been restored to normal or near-normal levels. Insulin pump therapy should be considered for those on long-term multiple daily injections who are able to safely manage the device. Initial treatment should also be with insulin when the distinction Children and Adolescents between type 1 diabetes and type 2 diabetes is unclear and in individuals who have random blood glucose concentrations ≥250 mg/dL (≥13.9 mmol/L) and/or A1C ≥8.5% (≥69 mmol/mol) (139). Metformin therapy should be added after resolution of ketosis or ketoacidosis. When initial insulin treatment is not required, initiation of metformin is recommended as first-line therapy. The TODAY study found that metformin alone provided durable glycemic management (A1C <8% [<64 mmol/mol] for 6 months) only in approximately half of the participants (140). The Restoring Insulin Secretion (RISE) Consortium study did not demonstrate differences in measures of glucose or β-cell function preservation between metformin and insulin, but there was more weight gain with insulin (141). To date, the TODAY study is the only trial combining lifestyle and metformin therapy in children and adolescents with type 2 diabetes; the combination did not perform better than metformin alone in achieving durable glycemic levels (139). RCTs in children and adolescents have shown that GLP-1 receptor agonists are safe and effective for decreasing A1C (142–146) and promoting weight loss at higher doses approved for obesity (147). Use of GLP-1 receptor agonists can increase the frequency of gastrointestinal side effects and should not be used in individuals with a family history of medullary thyroid cancer. A recently published RCT of the dual glucose-dependent insulinotropic polypeptide (GIP) and GLP-1 receptor agonist tirzepatide at doses of 5 mg and 10 mg weekly demonstrated clinically meaningful and statistically significant improvements in both A1C and weight at 30 weeks in the pooled tirzepatide group versus placebo with benefits sustained at 52 weeks (148). The most common adverse events were gastrointestinal, as seen in adult trials (148). There is no regulatory approval to date for pediatric use of tirzepatide. In addition to GLP-1 receptor agonists, SGLT2is…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-41",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.41",
+    "recommendation_text": "14.41 Consider metabolic surgery for the treatment of adolescents with type 2 diabetes who have class 2 obesity or higher (BMI 35 to <40 kg/m2 or 120% to <140% percentile for age and sex, whichever is lower) and who have elevated A1C and/or serious comorbidities despite lifestyle and pharmacologic intervention.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S305",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-42",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.42",
+    "recommendation_text": "14.42 Metabolic surgery for adolescents with type 2 diabetes should be performed only by an experienced surgeon working as part of a well-organized and engaged interprofessional team, including a surgeon, endocrinologist, registered dietitian nutritionist, behavioral health specialist, and nurse.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Metabolic Surgery"
+    ],
+    "page": 9,
+    "journal_page": "S305",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "The results of weight loss and lifestyle interventions for obesity in children and adolescents have been modest, and treatment options as adjuncts to lifestyle therapy are limited, although these findings do not include a more recently available dual GIP and GLP-1 receptor agonist. Recent U.S. Food and Drug Administration– approved medications for individuals age 12 years and older include phentermine and topiramate extended-release capsules and GLP-1 receptor agonists (147,153–155), with no pediatric regulatory approval of the dual GIP and GLP-1 receptor agonist. Metabolic surgery is now increasingly performed in adolescents with obesity. Small retrospective analyses and a prospective multicenter, nonrandomized study suggest that bariatric or metabolic surgery have benefits in adolescents with obesity and type 2 diabetes like those observed in adults. Early follow-up studies indicate that adolescents experience similar degrees of weight loss compared with adults and even higher rates of type 2 diabetes and hypertension remission (156). A secondary data analysis from the Teen-Longitudinal Assessment of Bariatric Surgery (Teen-LABS) and TODAY studies suggests surgical treatment of adolescents with severe obesity and type 2 diabetes is associated with improved glycemia compared with the agents used in the TODAY study (157); however, no randomized trials have compared the effectiveness and safety of surgery with those of current treatment options in adolescents and particularly with the vertical sleeve gastrectomy, which is the most widely performed metabolic surgery in adolescents (158). The guidelines used as an indication for metabolic surgery in adolescents generally include class 2 obesity or higher (BMI 35 to <40 kg/m2 or 120% to <140% of the 95th percentile for age and sex, whichever is lower), with comorbidities or BMI 40 kg/m2 or higher with or without comorbidities (159–163). A number of groups, including the Pediatric Bariatric Study Group and Teen-LABS study, have Children and Adolescents demonstrated the effectiveness of metabolic surgery in adolescents (159–163). The 10-year follow up data from Teen-LABS also demonstrates long-term durability of weight loss and comorbidity remission in adolescents (164). Additional long-term data on the rates of complications, reoperations, nutritional deficiencies, and diabetes recurrence are still needed. Furthermore, newer obesity pharmacotherapy trials are being performed in children and adolescents with the anticipation that positive results for weight loss in association with safety, including the recently published trial of tirzepatide (148), may supplant the need for metabolic surgery. Prevention and Management of Diabetes Complications Among All Children and Adolescents With Diabetes Recommendations 14.43–14.79, regarding type 1 and type 2 diabetes complications, are presented in Table 14.1 to facilitate direct comparison. Autoimmune Conditions Because of the increased frequency of other autoimmune diseases in type 1 diabetes, screening for thyroid dysfunction and celiac disease should be considered (165–169). Periodic screening in asymptomatic individuals has been recommended, but the optimal frequency of screening is unclear. Although much less common than thyroid dysfunction and celiac disease, other autoimmune conditions, such as Addison disease (primary adrenal insufficiency), autoimmune hepatitis, autoimmune gastritis, dermatomyositis, premature ovarian failure, and myasthenia…",
+    "table_refs": [
+      "Table 14.1"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-43",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.43",
+    "recommendation_text": "14.43 For children and adolescents with type 1 diabetes, lipid screening should be performed soon after diagnosis, preferably after glycemia has improved and age is ≥2 years. If initial LDL cholesterol is ≤100 mg/dL (≤2.6 mmol/L), subsequent testing should be performed at 9–11 years of age and repeated every 3 years.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-44",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.44",
+    "recommendation_text": "14.44 In children and adolescents with type 2 diabetes, lipid screening should be performed soon after diagnosis, preferably after glycemia has improved and annually thereafter.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-45",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.45",
+    "recommendation_text": "14.45 The LDL cholesterol goal is <100 mg/dL (<2.6 mmol/L).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-46",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.46",
+    "recommendation_text": "14.46 In children and adolescents with diabetes, if lipids are abnormal, initial therapy should consist of optimizing glycemia and medical nutritional therapy to limit calories from fat to 25–30% and saturated fat to <7%, limit cholesterol to <200 mg/day, avoid trans fats, and aim for ∼10% calories from monounsaturated fats for elevated LDL. For elevated triglycerides, MNT should also focus on decreasing carbohydrate intake and increasing foods rich in n-3 fatty acids in addition to the above changes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-47",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.47",
+    "recommendation_text": "14.47 In children and adolescents with diabetes, if LDL cholesterol remains >130 mg/dL (>3.4 mmol/L) after 6 months of nutrition intervention, initiate therapy with a statin, with a goal of LDL <100 mg/dL (<2.6 mmol/L). Due to the potential teratogenic effects, individuals of childbearing potential should receive reproductive counseling, and statins should be avoided in individuals of childbearing potential who are not using reliable contraception.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-48",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.48",
+    "recommendation_text": "14.48 In children and adolescents with diabetes, if triglycerides are >400 mg/dL (>4.7 mmol/L) fasting or >1,000 mg/dL (>11.6 mmol/L) nonfasting, optimize glycemia and begin fibrate, with a goal of <400 mg/dL (<4.7 mmol/L) fasting to reduce risk for pancreatitis.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Hypertension - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-49",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.49",
+    "recommendation_text": "14.49 In children and adolescents with diabetes, BP should be measured at every clinic visit. In children and adolescents with high BP (BP ≥90th percentile for age, sex, and height or, in adolescents aged ≥13 years, ≥120/80 mmHg) on three separate measurements, ambulatory BP monitoring should be strongly considered.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "-",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-50",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.50",
+    "recommendation_text": "14.50 Excess weight increases cardiovascular event rates among people with diabetes and should be addressed with MNT, intensive lifestyle interventions focusing on dyslipidemia, hypertension, hyperglycemia along with adjunct pharmacotherapy, and/or bariatric surgery as appropriate.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-51",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.51",
+    "recommendation_text": "14.51 In children and adolescents with diabetes, after excluding secondary hypertension, treatment of elevated BP (defined as 90th to <95th percentile for age, sex, and height or, in adolescents aged ≥13 years, 120–129/<80 mmHg) is lifestyle modification focused on healthy nutrition, physical activity, sleep, and, if appropriate, weight management.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-52",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.52",
+    "recommendation_text": "14.52 For children and adolescents with diabetes, after excluding other causes, in addition to lifestyle modification, ACE inhibitors or ARBs should be started for treatment of Continued on p. S309 Children and Adolescents",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "And Adolescents",
+      "Dyslipidemia"
+    ],
+    "page": 11,
+    "journal_page": "S307",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 14.1—Continued Type 1 diabetes recommendations Type 2 diabetes recommendations Type 1 and 2 diabetes recommendations confirmed hypertension (defined as BP consistently ≥95th percentile for age, sex, and height or, in adolescents aged ≥13 years, BP ≥130/80 mmHg). Due to the potential teratogenic effects, individuals of childbearing potential should receive reproductive counseling, and ACE inhibitors and ARBs should be avoided in individuals of childbearing potential who are not using reliable contraception. B - -",
+    "table_refs": [
+      "Table 14.1"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-14-53",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.53",
+    "recommendation_text": "14.53 For children and adolescents the goal of hypertension treatment is BP <90th percentile for age, sex, and height or, in adolescents aged ≥13 years, BP <130/80 mmHg.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Nephropathy",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-54",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.54",
+    "recommendation_text": "14.54 For children and adolescents with type 1 diabetes, nephropathy screening should be obtained at puberty or at age ≥11 years, whichever is earlier, once the youth have had diabetes for 5 years and annually thereafter.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-55",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.55",
+    "recommendation_text": "14.55 In children and adolescents with type 2 diabetes, nephropathy screening should be performed at the time of diagnosis and annually thereafter. An elevated UACR (>30 mg/g creatinine) should be confirmed on two of three samples.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-56",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.56",
+    "recommendation_text": "14.56 In children and adolescents with diabetes, nephropathy screening should be performed with a random spot urine sample. Consider obtaining a morning sample if there are effects of exercise or orthostatic changes. An elevated UACR (>30 mg/g creatinine) should be confirmed on two of three samples over a 6-month period.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-57",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.57",
+    "recommendation_text": "14.57 Determine eGFR at the time of diagnosis and annually thereafter.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-58",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.58",
+    "recommendation_text": "14.58 In nonpregnant children and adolescents with diabetes, either an ACE inhibitor or an ARB is recommended for those with moderately increased albuminuria (UACR 30–299 mg/g creatinine) and is strongly recommended for those with severely increased albuminuria (UACR ≥300 mg/g creatinine) and/or eGFR <60 mL/min/1.73 m2 to maximally tolerated dose to prevent the progression of kidney disease and reduce cardiovascular events. If one class is not tolerated, the other should be substituted.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Due to the potential teratogenic effects, individuals of childbearing potential should receive reproductive counseling, and ACE inhibitors and ARBs should be avoided in individuals of childbearing potential who are not using reliable contraception. B",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-59",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.59",
+    "recommendation_text": "14.59 For children and adolescents with nephropathy, continue monitoring (every 3–6 months and/or as indicated by UACR and eGFR) to detect disease progression.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-60",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.60",
+    "recommendation_text": "14.60 Refer to nephrology in case of uncertainty of etiology, worsening UACR, or decrease in eGFR.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Retinopathy",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-61",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.61",
+    "recommendation_text": "14.61 An initial dilated and comprehensive diabetes eye examination is recommended once youth have had type 1 diabetes for 3–5 years, provided they are aged ≥11 years or puberty has started, whichever is earlier.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-62",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.62",
+    "recommendation_text": "14.62 Retinopathy screening in children and adolescents with type 2 diabetes should be performed at or soon after diagnosis and annually thereafter.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-63",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.63",
+    "recommendation_text": "14.63 Optimizing glycemia is recommended to decrease the risk or slow the progression of retinopathy. Continued on p. S310 Children and Adolescents",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 12,
+    "journal_page": "S308",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 14.1—Continued Type 1 diabetes recommendations Type 2 diabetes recommendations Type 1 and 2 diabetes recommendations",
+    "table_refs": [
+      "Table 14.1"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-64",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.64",
+    "recommendation_text": "14.64 For children and adolescents with type 1 diabetes, after the initial examination, repeat dilated and comprehensive eye examination or retinal photography is recommended every 2 years. Less frequent examinations, every 4 years, may be acceptable on the advice of an eye care professional and based on risk factor assessment, including a history of A1C <8% (<64 mmol/mol).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-65",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.65",
+    "recommendation_text": "14.65 Less frequent examination (every 2 years) using dilated eye examination or retinal photography may be considered if achieving glycemic goals and a normal eye exam.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-66",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.66",
+    "recommendation_text": "14.66 Programs that use nondilated retinal photography (with remote reading or use of a validated assessment tool) can be appropriate screening strategies for diabetic retinopathy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Neuropathy",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-67",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.67",
+    "recommendation_text": "14.67 For children and adolescents with type 1 diabetes, consider an annual comprehensive foot exam at the start of puberty or at age ≥11 years, whichever is earlier, once the youth have had type 1 diabetes for 5 years. The examination should include inspection, assessment of foot pulses, pinprick, 10-g monofilament sensation tests, testing of vibration sensation using a 128-Hz tuning fork, and ankle reflex tests.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-68",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.68",
+    "recommendation_text": "14.68 Screen children and adolescents with type 2 diabetes for the presence of neuropathy by foot examination at diagnosis and annually. The examination could include inspection, assessment of foot pulses, pinprick, 10-g monofilament sensation tests, testing of vibration sensation using a 128-Hz tuning fork, and ankle reflex tests.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- MASLD -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-69",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.69",
+    "recommendation_text": "14.69 Evaluate children and adolescents with type 2 diabetes for MASLD (by measuring AST and ALT) at diagnosis and annually thereafter.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-70",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.70",
+    "recommendation_text": "14.70 Consider referral to gastroenterology for persistently elevated or worsening transaminases.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Type 1 and 2 diabetes recommendations"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- Obstructive sleep apnea - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-71",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.71",
+    "recommendation_text": "14.71 In children and adolescents with diabetes, screening for symptoms of sleep apnea should be done at least annually, and referral to a pediatric sleep specialist is recommended for evaluation and a polysomnogram, if indicated. Obstructive sleep apnea should be treated when documented.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Obstructive sleep apnea"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Polycystic ovary syndrome - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-72",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.72",
+    "recommendation_text": "14.72 Evaluate for polycystic ovary syndrome in adolescent girls with diabetes, including laboratory studies, when clinically indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Obstructive sleep apnea"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-73",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.73",
+    "recommendation_text": "14.73 Metformin, in addition to lifestyle modification, is likely to improve the menstrual cyclicity and hyperandrogenism in adolescent girls with diabetes.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Obstructive sleep apnea"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Cardiovascular disease - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-74",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.74",
+    "recommendation_text": "14.74 Excessive weight gain increases cardiovascular event rates among children and adolescents with diabetes and should be addressed with lifestyle and obesity pharmacotherapy as appropriate. Continued on p. S311 Children and Adolescents",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Obstructive sleep apnea"
+    ],
+    "page": 13,
+    "journal_page": "S309",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 14.1—Continued Type 1 diabetes recommendations Type 2 diabetes recommendations Type 1 and 2 diabetes recommendations Autoimmune conditions",
+    "table_refs": [
+      "Table 14.1"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-75",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.75",
+    "recommendation_text": "14.75 In children and adolescents with type 1 diabetes, assess for autoimmune conditions outside of critical illness if clinically indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Autoimmune conditions"
+    ],
+    "page": 14,
+    "journal_page": "S310",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- - Thyroid disease",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-76",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.76",
+    "recommendation_text": "14.76 In children and adolescents with type 1 diabetes, measure thyroid-stimulating hormone concentrations at diagnosis when clinically stable or soon after optimizing glycemia. If normal, suggest rechecking every 1–2 years or sooner if the individual has positive thyroid antibodies or develops symptoms or signs suggestive of thyroid dysfunction, thyromegaly, an abnormal growth rate, or unexplained glycemic variability.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Thyroid disease"
+    ],
+    "page": 14,
+    "journal_page": "S310",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- - Celiac disease",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-77",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.77",
+    "recommendation_text": "14.77 Screen children and adolescents with type 1 diabetes outside of critical illness for celiac disease by measuring IgA tissue tTG antibodies, with documentation of acceptable serum IgA levels for the local assay, soon after the diagnosis of diabetes, or IgG tTG and deamidated gliadin antibodies if IgA is deficient.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Celiac disease"
+    ],
+    "page": 14,
+    "journal_page": "S310",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-78",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.78",
+    "recommendation_text": "14.78 Repeat screening for celiac disease within 2 years of type 1 diabetes diagnosis and then again after 5 years and consider more frequent screening in children and adolescents who have symptoms or a first-degree relative with celiac disease.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Celiac disease"
+    ],
+    "page": 14,
+    "journal_page": "S310",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- - -",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-79",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.79",
+    "recommendation_text": "14.79 Prescribe a gluten-free eating pattern for children and adolescents with confirmed celiac disease to avoid nutritional complications. Refer children and adolescents and their caregivers to a registered dietitian nutritionist experienced in managing both diabetes and celiac disease.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "And Adolescents",
+      "Celiac disease"
+    ],
+    "page": 14,
+    "journal_page": "S310",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "- - ARB, angiotensin receptor blocker; BP, blood pressure; eGFR, estimated glomerular filtration rate; MASLD, metabolic dysfunction–associated steatotic liver disease; MNT, medical nutrition therapy; tTG, tissue transglutaminase; UACR, urinary albumin-to-creatinine ratio. Children and Adolescents Pathophysiology. The atherosclerotic process begins in childhood, and although atherosclerotic CVD events are not expected to occur during childhood, observations using a variety of methodologies show that children and adolescents with type 1 diabetes may have subclinical CVD within the first decade of diagnosis (195–197). Studies of carotid intima media thickness have yielded inconsistent results (190,191). Screening. Diabetes predisposes the individual to the development of accelerated arteriosclerosis. Lipid evaluation for these individuals contributes to risk assessment and identifies an important proportion of those with dyslipidemia. Therefore, initial screening should be done soon after diagnosis. If the initial screen is normal, subsequent screening may be done at 9–11 years of age, which is a stable time for lipid assessment in children (198). Children and adolescents with a primary lipid disorder (e.g., familial hyperlipidemia) should be referred to a lipid specialist. Non-HDL cholesterol level has been identified as a significant predictor of the presence of atherosclerosis—as powerful as any other lipoprotein cholesterol measure in children and adolescents. For people with diabetes, non-HDL cholesterol level seems to be more predictive of persistent dyslipidemia and, therefore, atherosclerosis and future events than total cholesterol, LDL cholesterol, or HDL cholesterol level alone. A major advantage (199) of non-HDL cholesterol is that it can be accurately calculated in a nonfasting state and therefore is practical to obtain in clinical practice as a screening test (200). Youth with type 1 diabetes have a high prevalence of lipid abnormalities (192,199). Even if normal, screening should be repeated within 3 years, as A1C and other cardiovascular risk factors can change dramatically during adolescence (201). Treatment. Pediatric lipid guidelines provide some guidance relevant to children and adolescents with type 1 diabetes and secondary dyslipidemia (190,191,202); however, there are few studies on modifying lipid levels in children and adolescents with type 1 diabetes. A 6-month trial of nutritional counseling produced a significant improvement in lipid levels (203); likewise, a lifestyle intervention trial with 6 months of exercise in adolescents demonstrated improvement in lipid levels (204). Data from the SEARCH study show that improved glucose over a 2-year period is associated with a more favorable lipid profile; however, improved glycemia alone will not normalize lipids in children and adolescents with type 1 diabetes and dyslipidemia (205,206). Although intervention data are sparse, the American Heart Association categorizes children and adolescents with type 1 diabetes in the highest tier for cardiovascular risk and recommends both lifestyle and pharmacologic treatment for those with elevated LDL cholesterol levels (207,208). Initial therapy should include a nutrition plan that restricts saturated fat to 7% of total calories and dietary cholesterol to 200 mg/day (198). Data from randomized clinical trials in children as young as 7 months of age indicate that this nutrition plan is safe and does not interfere with normal…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-14-80",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.80",
+    "recommendation_text": "14.80 Screen children and adolescents with diabetes for tobacco/nicotine vaping, substance use, and alcohol use at diagnosis and regularly thereafter, C discourage use and provide appropriate referrals to cessation programs as needed.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "With Diabetes",
+      "Behaviors and Well-being to Improve"
+    ],
+    "page": 16,
+    "journal_page": "S312",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-81",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.81",
+    "recommendation_text": "14.81 Advise all children, adolescents, and young adults with diabetes not to use cannabis recreationally in any form.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "With Diabetes",
+      "Behaviors and Well-being to Improve"
+    ],
+    "page": 16,
+    "journal_page": "S312",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "AND ADOLESCENTS WITH DIABETES",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-82",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.82",
+    "recommendation_text": "14.82 Diabetes care teams should implement transition preparation programs beginning in early adolescence and, at the latest, at least 1 year before the anticipated transfer from pediatric to adult health care.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With"
+    ],
+    "page": 16,
+    "journal_page": "S312",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-83",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.83",
+    "recommendation_text": "14.83 Interprofessional adult and pediatric health care teams should provide support and resources for adolescents, young adults, and their families prior to and during the transfer process from pediatric to adult health care.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "And Adolescents With"
+    ],
+    "page": 16,
+    "journal_page": "S312",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-14-84",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "14",
+    "section_title": "Children and Adolescents",
+    "recommendation_number": "14.84",
+    "recommendation_text": "14.84 Pediatric diabetes specialists should partner with adolescents with diabetes and their caregivers to engage in shared decision-making for the timing of transfer to an adult diabetes specialist. There is no age-specific cutoff for young people with diabetes to transfer to an adult diabetes specialist.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "And Adolescents With"
+    ],
+    "page": 16,
+    "journal_page": "S312",
+    "source_package": "soc_2026_dc26s014_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Children and Adolescents Care and close supervision of diabetes management are increasingly shifted from parents and other adults to the young people with type 1 or type 2 diabetes throughout childhood and adolescence. The shift from pediatric to adult health care professionals, however, often occurs abruptly as the older teen enters the next developmental stage, referred to as emerging adulthood (237), which is a critical period for young people who have diabetes. During this period of major life transitions, adolescents and young adults may begin to move out of their parents’ or caregivers’ homes and become increasingly responsible for their diabetes care. Their new responsibilities include self-management of their diabetes, scheduling and attending medical appointments, ensuring timely prescription refills, and financing health care once they are no longer covered by their parents’ health insurance plans (ongoing coverage until age 26 years is currently available under provisions of the U.S. Affordable Care Act). In addition to lapses in health care, this is also a period associated with deterioration in glycemic stability; increased occurrence of acute complications; psychosocial, emotional, and behavioral challenges; and the emergence of chronic complications (238,239). The transfer period from pediatric to adult care is prone to fragmentation in health care delivery, which may adversely impact health care quality, cost, and outcomes (240). Worsening diabetes health outcomes during the transition to adult care and early adulthood have been documented (241,242). Comprehensive and coordinated planning that begins in early adolescence is necessary to facilitate a seamless transition from pediatric to adult health care (238). Research on effective interventions to promote successful transition to adult care is limited, although there are promising developments that may improve attendance at follow-up appointments and lower hospitalizations (243,244). Use of transition coordinators, technology to support communication with young adults, and other interventions may be useful in addressing the identified needs and preferences of young adults for transition (245) and in supporting successful establishment in adult care settings (246–249). Given the behavioral, psychosocial, and developmental factors that relate to this transition, diabetes care teams addressing transition should include clinicians certified diabetes care and education specialists, nurses, behavioral health professionals, registered dietitian nutritionists, and social workers (64,250). Resources to enhance social and peer support during the transition process may also be valuable (251). A comprehensive discussion regarding the challenges faced during this period, including specific recommendations, is found in the ADA position statement “Diabetes Care for Emerging Adults: Recommendations for Transition From Pediatric to Adult Diabetes Care Systems” (238). Ultimately, there is no age cutoff for adolescents and young adults with diabetes to transfer to adult diabetes care. The decision to transfer should be a collaborative process in which the young person with diabetes, their caregivers, and pediatric diabetes specialists discuss readiness, preferences, and concerns to ensure that the transfer aligns with the young person’s needs and circumstances (244). The Endocrine Society, in collaboration with the ADA and other organizations, has developed transition tools for…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

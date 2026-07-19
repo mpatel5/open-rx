@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "ada-2026-9-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.1",
+    "recommendation_text": "9.1 Treat most adults with type 1 diabetes with continuous subcutaneous insulin infusion or multiple daily doses of prandial (injected or inhaled) and basal insulin.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Pharmacologic Therapy For Adults With Type 1 Diabetes"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.2",
+    "recommendation_text": "9.2 For most adults with type 1 diabetes, insulin analogs (or inhaled insulin) are preferred over injectable human insulins to minimize hypoglycemia risk.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Pharmacologic Therapy For Adults With Type 1 Diabetes"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.3",
+    "recommendation_text": "9.3 To improve glycemic outcomes and quality of life and to minimize hypoglycemia risk, most adults with type 1 diabetes should receive education on how to match mealtime insulin doses to carbohydrate intake and fat and protein intake depending on the person’s or caregiver’s needs or preferences. They should also be taught how to modify the insulin dose (correction dose) based on concurrent glycemia, glycemic trends (if available), sick-day management, and anticipated physical activity.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Pharmacologic Therapy For Adults With Type 1 Diabetes"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.4",
+    "recommendation_text": "9.4 Insulin treatment plans and insulin-taking behaviors should be reevaluated at regular intervals (e.g., every 3–6 months) and adjusted to incorporate specific factors that affect choice of treatment and ensure achievement of individualized glycemic goals.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Pharmacologic Therapy For Adults With Type 1 Diabetes"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Insulin Therapy Insulin treatment is essential for individuals with type 1 diabetes because the hallmark of type 1 diabetes is absent or near-absent β-cell function. In addition to hyperglycemia, insulinopenia can contribute to other metabolic disturbances like hypertriglyceridemia and ketoacidosis as well as tissue catabolism that can be life threatening. Severe metabolic decompensation can be, and was, mostly prevented with once- or twice-daily insulin injections for the six or seven decades after the discovery of insulin. Over the past four decades, evidence has accumulated supporting more intensive insulin replacement, using multiple daily injections of insulin or continuous subcutaneous administration through an insulin pump, as providing the best combination of effectiveness and safety for people with type 1 diabetes. The Diabetes Control and Complications Trial (DCCT) demonstrated that intensive therapy with multiple daily injections or continuous subcutaneous insulin infusion (CSII) reduced A1C and was associated with improved long-term outcomes (1–3). The study was carried out with short-acting (regular) and intermediate-acting (NPH) human insulins. In this landmark trial, lower A1C with intensive management (7.3%) led to ∼50% reductions in microvascular complications compared with 9.1% mean A1C in the conventional treatment arm over 6 years of treatment. However, intensive therapy was associated with a higher rate of severe hypoglycemia than conventional treatment (62 compared with 19 episodes per 100 person-years of therapy) (1). Follow-up of participants from the DCCT demonstrated fewer macrovascular and microvascular complications in the group that received intensive treatment. Achieving intensive glycemic goals during the active treatment period of the study had a persistent beneficial impact over the 20 years after the active treatment component of the study ended (1–3). Insulin replacement plans typically consist of basal insulin, mealtime insulin, and correction insulin (Fig. 9.1) (4). Basal insulin includes NPH insulin, long-acting insulin analogs, and continuous delivery of rapid-acting insulin via an insulin pump. Basal insulin analogs have longer duration of action with flatter, more constant and consistent plasma concentrations and activity profiles than NPH insulin; rapid-acting analogs (RAA) have a quicker onset and peak and shorter duration of action than regular human insulin. In people with type 1 diabetes, treatment with analog insulins is associated with less hypoglycemia and weight gain and lower A1C compared with injectable human insulins (5–7). Two injectable ultra-rapid-acting analog (URAA) insulin formulations are available that contain excipients that accelerate absorption and provide more activity in the first portion of their profile compared with the other RAA (8,9). Inhaled human insulin has a rapid peak and shortened duration of action compared with RAA (10) (see also subsection ALTERNAADULTS WITH TYPE 2 DIABETES). These newer formulations may cause less hypoglycemia while improving postprandial glucose excursions and administration flexibility (in relation to prandial intake) compared with RAA (10–12). In addition, longer-acting basal analogs (U-300 glargine or degludec) may confer a lower hypoglycemia risk compared with U-100 glargine in individuals with type 1 diabetes (13,14). Representative relative attributes of insulin delivery approaches in people with type 1 diabetes Insulin plans…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 9.1"
+    ],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-9-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.5",
+    "recommendation_text": "9.5 A person-centered shared decision-making approach should guide the choice of glucose-lowering medications for adults with type 2 diabetes. Use medications that provide sufficient effectiveness to achieve and maintain intended treatment goals with consideration of the effects on cardiovascular, kidney, weight, and other relevant comorbidities; hypoglycemia risk; cost and access; risk for adverse reactions and tolerability; and individual preferences (Fig. 9.4 and",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 6,
+    "journal_page": "S188",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 9.2). E Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/ 1.",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": [
+      "missing_evidence_grade",
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-9-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.6",
+    "recommendation_text": "9.6 Consider combination therapy in adults with type 2 diabetes for initial treatment to shorten time to attainment of individualized glycemic goals.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.7",
+    "recommendation_text": "9.7 In adults with type 2 diabetes and established or high risk of atherosclerotic cardiovascular disease, the treatment plan should include medications with demonstrated benefits to reduce cardiovascular events (e.g., glucagon-like peptide 1 receptor agonist [GLP-1 RA] and/or sodium–glucose cotransporter 2 [SGLT2] inhibitor) for glycemic management and comprehensive cardiovascular risk reduction (irrespective of A1C) (Fig. 9.4 and Table 9.2).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.8",
+    "recommendation_text": "9.8 In adults with type 2 diabetes who have heart failure (HF) (with either reduced or preserved ejection fraction), an SGLT2 inhibitor is recommended for both glycemic management and prevention of HF hospitalizations (irrespective of A1C) (Fig. 9.4).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-9a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.9a",
+    "recommendation_text": "9.9a In adults with type 2 diabetes, obesity, and symptomatic heart failure with preserved ejection fraction (HFpEF), the glucose-lowering treatment plan should include a dual glucose-dependent insulinotropic polypeptide (GIP) and GLP-1 RA with demonstrated benefits for HF-related symptoms and reduction in HF events (irrespective of A1C).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-9b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.9b",
+    "recommendation_text": "9.9b In adults with type 2 diabetes, obesity, and symptomatic HFpEF, the glucose-lowering treatment plan should include a GLP-1 RA with demonstrated benefits for HF-related symptoms and/or reduction in HF events (irrespective of A1C).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.10",
+    "recommendation_text": "9.10 In adults with type 2 diabetes who have chronic kidney disease (CKD) (with confirmed estimated glomerular filtration rate [eGFR] 20–60 mL/min/1.73 m2 and/or albuminuria), an SGLT2 inhibitor or GLP-1 RA with demonstrated benefit in this population should be used for both glycemic management and for slowing progression of CKD and reduction in cardiovascular events (irrespective of A1C) (Fig. 9.4). The glycemic benefits of SGLT2 inhibitors are reduced at eGFR <45 mL/min/1.73 m2.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/ 1.",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-9-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.11",
+    "recommendation_text": "9.11 In adults with type 2 diabetes and advanced CKD (eGFR <30 mL/min/1.73 m2), a GLP-1 RA is preferred for glycemic management due to lower risk of hypoglycemia and for cardiovascular event reduction. Individuals on dialysis can be safely initiated or continued on GLP-1–based therapy (that is not dependent on kidney clearance) to reduce cardiovascular risk and mortality.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B",
+      "C"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/ 1.",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-9-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.12",
+    "recommendation_text": "9.12 In adults with type 2 diabetes, metabolic dysfunction–associated steatotic liver disease (MASLD), and overweight or obesity, consider using a GLP-1 RA with demonstrated benefits in metabolic dysfunction–associated steatohepatitis (MASH) or a dual Simplified overview of indications for β-cell replacement therapy in people with type 1 diabetes Pancreas after kidney Islet after kidney Simultaneous islet and kidney Pancreas transplantation alone Simultaneous pancreas and kidney Islet transplantation alone Balancing surgical risk, metabolic need, and the choice of the individual with diabetes Severe chronic kidney disease 73 m2) Severe metabolic complications • Hypoglycemia • Hypoglycemia unawareness • Ketoacidosis • Incapacitating problems with exogenous insulin therapy • Failure of insulin-based management to prevent acute complications Living donor kidney Simultaneous transplantation Impaired kidney function Intact/stable kidney function",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes"
+    ],
+    "page": 7,
+    "journal_page": "S189",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Figure 9.3—Simplified overview of indications for β-cell replacement therapy in people with type 1 diabetes. The two main forms of β-cell replacement therapy are whole-pancreas transplantation and islet cell transplantation. β-Cell replacement therapy can be combined with kidney transplantation if the individual has kidney failure, which may be performed simultaneously or after kidney transplantation. All decisions about transplantation must consider the surgical risk, metabolic need, and the choices of the individual with diabetes. GFR, glomerular filtration rate. Adapted from Holt et al. (4). Efficacy for glucose lowering Very high: Dulaglutide (high dose), semaglutide, tirzepatide, insulin Combination oral, combination High: pioglitazone, SGLT2i, sulfonylurea Intermediate: ≈ • SGLT2i with proven CVD benefit or vice versa • Pioglitazone^ • Refer to DSMES to support self-efficacy in achievement of treatment goal • identify therapeutic gaps and tailor therapy • Identify and address SDOH that affect achievement of treatment goals with proven CVD benefit If glycemia is above goal If additional cardiovascular and kidney risk reduction, management of other metabolic comorbidities, and/or glycemic lowering is needed If glycemia is above goal or significant hypoglycemia or hyperglycemia or barriers to care are identified SGLT2i‡ with proven CVD benefit measurement is required to confirm CKD SGLT2i‡ with proven HF benefit in current or prior symptom s of HFrEF or HFpEF SGLT2i and/or either proven benefit in symptomatic HFpEF and obesity Efficacy for weight loss Very high: Semaglutide, tirzepatide High: Dulaglutide, liraglutide Intermediate: listed above), SGLT2i Neutral: Metformin, Agents with proven or potential benefit in MASLD or MASH Use insulin in the setting of decompensated cirrhosis Metformin or other agent (including combination therapy) that provides adequate efficacy to achieve and maintain glycemic treatment goals. Prioritize avoidance of hypoglycemia in high risk individuals Goal: cardiovascular and kidney risk reduction* Goal: achievement and maintenance of weight and glycemic goals To avoid therapeutic inertia, reassess and modify treatment regularly If glycemia is above goal, for individuals on SGLT2i, consider incorporating SGLT2i‡ with primary evidence of reducing CKD progression • SGLT2i can be started wit h eGFR ≥20 mL/min/1.73 m • Glucose-lowering efficacy is reduced GLP-1 RA# with proven CKD benefit OR † ≈ # ‡ ^ Low-dose pioglitazone may be better tolerated and similarly effective as higher doses. ischemic attack, unstable angina, amputation, and symptomatic or asymptomatic coronary artery disease. Indicators of high risk: While definitions vary, most comprise ≥55 years of age with two or more additional risk factors (including obesity, hypertension, smoking, dyslipidemia, or albuminuria). A strong recommendation is warranted for people with CVD and a weaker recommendation for those with indicators of high risk CVD. Moreover, a higher absolute risk reduction and thus lower numbers needed to treat are seen at higher levels of baseline risk and should be factored into the shared decision-making process. See text for details. For SGLT2is, CV and kidney outcomes trials demonstrate their efficacy in reducing the risks of composite MACE, CV death, all-cause mortality, MI, HHF, and kidney outcomes in individuals with T2D and established or high risk of CVD. (For recommendations for specific conditions, including…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 9.3"
+    ],
+    "extraction_notes": [
+      "missing_evidence_grade",
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-9-13a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.13a",
+    "recommendation_text": "9.13a In adults with type 2 diabetes and biopsy-proven MASH or those at high risk for liver fibrosis (based on noninvasive tests), a GLP-1 RA is preferred for glycemic management due to beneficial effects on MASH. Pioglitazone or a dual GIP and GLP-1 RA B can be considered for glycemic management due to potential beneficial effects on MASH.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-13b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.13b",
+    "recommendation_text": "9.13b Combination therapy with pioglitazone plus a GLP-1 RA can be considered for the treatment of hyperglycemia in adults with type 2 diabetes with biopsy-proven MASH or those at high risk of liver fibrosis (identified with noninvasive tests) due to potential beneficial effects on MASH.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.14",
+    "recommendation_text": "9.14 Medication plan and medication-taking behavior should be reevaluated at regular intervals (e.g., every 3–6 months) and adjusted as needed to incorporate specific factors that affect choice of treatment and ensure achievement of individualized glycemic goals (Fig. 4.1 and Table 9.2).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [
+      "Figure 4.1"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.15",
+    "recommendation_text": "9.15 Treatment modification (including intensification or deintensification) for adults not meeting individualized treatment goals should not be delayed.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.16",
+    "recommendation_text": "9.16 Choice of glucose-lowering therapy modification should take into consideration individualized glycemic and weight goals, presence of comorbidities (cardiovascular, kidney, liver, and other metabolic comorbidities), and the risk of hypoglycemia.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/ 1.",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-9-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.17",
+    "recommendation_text": "9.17 When initiating a new glucose-lowering medication, reassess the need for and/or dose of medications with higher hypoglycemia risk (i.e., sulfonylureas, meglitinides, and insulin) to minimize the risk of hypoglycemia and treatment burden.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.18",
+    "recommendation_text": "9.18 Concurrent use of dipeptidyl peptidase 4 (DPP-4) inhibitors with a GLP-1 RA or a dual GIP and GLP-1 RA is not recommended due to lack of additional glucose lowering beyond that of a GLP-1–based therapy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.19",
+    "recommendation_text": "9.19 In adults with type 2 diabetes who have not achieved their individualized weight goals, additional weight management interventions (e.g., intensification of lifestyle modifications, structured weight management programs, pharmacologic agents, or metabolic surgery, as appropriate) are recommended.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.20",
+    "recommendation_text": "9.20 In adults with type 2 diabetes, initiation of insulin should be considered regardless of background glucose-lowering therapy or disease duration if symptoms of hyperglycemia are present or when A1C or blood glucose levels are very high (i.e., A1C >10% [>86 mmol/mol] or blood glucose ≥300 mg/dL [≥16.7 mmol/L]).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.21",
+    "recommendation_text": "9.21 In adults with type 2 diabetes without severe hyperglycemia or hyperglycemic crisis, GLP-1–based therapy is preferred to insulin for initial or add-on glucose-lowering therapy (Fig. 9.4).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.22",
+    "recommendation_text": "9.22 If insulin is used, combination therapy with a GLP-1 RA, including a dual GIP and GLP-1 RA, is recommended for greater glycemic effectiveness as well as beneficial effects on weight and hypoglycemia risk for adults with type 2 diabetes. Insulin dosing should be reassessed upon addition or dose escalation of a GLP-1 RA or dual GIP and GLP-1 RA.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-23",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.23",
+    "recommendation_text": "9.23 In adults with type 2 diabetes who are initiating insulin therapy, continue glucose-lowering agents (unless contraindicated or not tolerated) for ongoing glycemic and metabolic benefits (i.e., weight, cardiometabolic, or kidney benefits).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Adults With Type 2 Diabetes",
+      "GIP and GLP-1 RA with potential ben"
+    ],
+    "page": 9,
+    "journal_page": "S191",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Choice of Glucose-Lowering Therapy Healthy lifestyle behaviors, diabetes self-management education and support (DSMES), avoidance of therapeutic inertia, and social determinants of health should be considered in the glucose-lowering management of type 2 diabetes. Pharmacologic therapy should be guided by person-centered treatment factors, including comorbidities, considerations of adverse effects (including hypoglycemia), treatment burden, and treatment goals and preferences. Shared decision-making can be facilitated during clinical encounters through use of decision aides and has been shown to improve A1C in adults with type 2 diabetes, though in clinical trials the benefits of shared decision-making were limited to face-to-face discussions (not online encounters) and to individuals with elevated A1C (>8%) (89). Pharmacotherapy should be started at the time type 2 diabetes is diagnosed, without delay, unless there are contraindications. Medication plans should have adequate efficacy to achieve and maintain individualized treatment goals with respect to glucose lowering, reduction of cardiovascular and kidney disease risks, weight management, and effects on other health conditions and treatment burden. In adults with type 2 diabetes and established or high risk of atherosclerotic cardiovascular disease (ASCVD), HF, and/or CKD, the Table 9.2—Features of medications for lowering glucose in type 2 diabetes Medication (route of administration) Glucose-lowering efficacy1 Hypoglycemia risk Weight effects2 CV effects Kidney effects MASH effects Clinical considerations and adverse effects Effect on MACE Effect on HF Progression of CKD Dosing/use considerations* Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/1.73 m2 Neutral • GI side effects: mitigate with slow dose titration, extended-release formulations, and administration with food • Potential for vitamin B12 deficiency: monitor and replete as appropriate SGLT2 inhibitors (oral) Intermediate to high No Loss (intermediate) Benefit: canagliflozin, empagliflozin Benefit: canagliflozin, dapagliflozin, empagliflozin, ertugliflozin Benefit: canagliflozin, empagliflozin, dapagliflozin • See labels of individual agents for dosage considerations for kidney function • Glucose-lowering effect is minimal at eGFR <45 mL/min/1.73 m2 and lower; continue or start for cardiovascular and kidney benefit if eGFR >20 mL/min/1.73 m2. May continue until dialysis or transplantation Unknown • DKA risk in individuals with insulin deficiency (rare in T2D): discontinue, evaluate, and treat promptly if suspected; be aware of predisposing risk factors and clinical presentations (including euglycemic DKA); mitigate risk with sick-day planning; discontinue before scheduled surgery (e.g., 3–4 days), during critical illness, or during prolonged fasting • Genital mycotic infections: mitigate risk with genital hygiene and avoid use in high-risk individuals • Urosepsis and pyelonephritis: evaluate individuals for signs and symptoms of urinary tract infections and treat promptly • Necrotizing fasciitis in the perineum (Fournier gangrene): rare; prompt treatment if suspected • Intravascular volume depletion: attention to volume status and blood pressure, particularly when ill or fasting; adjust other volume-contracting agents as applicable; monitor kidney function upon initiation Continued on p. S194 Table 9.2—Continued Medication (route of…",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-9-24",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.24",
+    "recommendation_text": "9.24 Include healthy behaviors, diabetes self-management education and support, avoidance of therapeutic inertia, and social determinants of health as essential components of the glucose-lowering management of diabetes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-25",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.25",
+    "recommendation_text": "9.25 Use of continuous glucose monitoring (CGM) is recommended at diabetes onset and anytime thereafter for adults with diabetes who are on insulin therapy, A on noninsulin therapies that can cause hypoglycemia, and on any diabetes treatment where CGM aids in management. The choice of CGM device and method for use should be made based on the individual’s circumstances, preferences, and needs.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-26",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.26",
+    "recommendation_text": "9.26 Monitor for signs of overbasalization during insulin therapy, such as significant bedtime-to-morning or postprandial-to-preprandial glucose differential, occurrences of hypoglycemia (aware or unaware), and high glycemic variability. When overbasalization is suspected, a thorough reevaluation should occur promptly to further tailor therapy to the individual’s needs.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-27",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.27",
+    "recommendation_text": "9.27 Automated insulin delivery systems should be offered to all adults with type 1 and 2 diabetes on insulin depending on the person’s or caregiver’s needs and preferences.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-28",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.28",
+    "recommendation_text": "9.28 Glucagon should be prescribed for all individuals taking insulin or at high risk for hypoglycemia. Family, caregivers, school personnel, and others providing support to these individuals should know its location and be educated on how to administer it. Glucagon preparations that do not require reconstitution are preferred.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-29",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.29",
+    "recommendation_text": "9.29 Routinely assess all people with diabetes for financial obstacles that could impede their diabetes management. Clinicians, members of the diabetes care team, and social services professionals should work collaboratively, as appropriate and feasible, to support these individuals by implementing strategies to reduce costs, thereby improving their access to evidence-based care.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-30",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.30",
+    "recommendation_text": "9.30 In adults with diabetes and cost-related barriers, consider use of lower-cost medications for glycemic management (i.e., metformin, sulfonylureas, thiazolidinediones, and human insulin) within the context of their risks for hypoglycemia, weight gain, cardiovascular and kidney events, and other adverse effects.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Health Behaviors and Well-being to Improve"
+    ],
+    "page": 19,
+    "journal_page": "S201",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetes Technology and Glycemic Management The use of continuous glucose monitoring (CGM) in adults with diabetes improves glycemic outcomes (e.g., A1C, time in range) and reduces episodes of hypoglycemia in adults with diabetes who are on insulin therapy or other noninsulin therapies that can induce hypoglycemia (193–209). In addition, the use of AID systems should be offered to adults with type 1 or type 2 diabetes who are on insulin therapy to improve glycemic management and glycemic outcomes (26,28–32,35–37,210–215). The decision of which CGM and/or AID system to use should be based on the preference of the individual with diabetes and their caregivers, availability of resources to provide the needed training and education, and available support. As the diabetes technology landscape is rapidly evolving and individuals require a tailored approach, health care teams may encounter challenges with determining the best technology for people with diabetes. An ADA resource, which can be found at diabetes.org/living-with-diabetes/treatment-care/diabetes-technology-guide, can provide helpful information for health care professionals and individuals with diabetes in making decisions regarding technology. For more information on diabetes technology, see section 7, “Diabetes Technology.” Glucagon Due to the risk of hypoglycemia with insulin treatment, all individuals treated with insulin or who are at high risk for hypoglycemia should be prescribed glucagon. Individuals with diabetes who are prescribed glucagon and those in close contact with them should be educated on the use and administration of the individual’s prescribed glucagon product. The glucagon product available to individuals may differ based on coverage and cost; however, products that do not require reconstitution are preferred for ease of administration (216,217). Clinicians should routinely review the individual’s access to glucagon, as appropriate glucagon prescribing is low (218–220). See section 6, “Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises,” for additional information on hypoglycemia and glucagon in individuals with diabetes. Medication Costs and Affordability Costs for noninsulin and insulin diabetes medications have increased dramatically over the past two decades, and an increasing proportion of cost is now passed on to people with diabetes and their families (221). Table 9.3 provides cost information for currently approved noninsulin therapies, while Table 9.4 provides these data for insulin. Of note, prices listed are average wholesale prices (AWP) (222) and National Average Drug Acquisition Costs (NADAC) (223); these estimates allow for a comparison of drug prices but do not represent the actual costs to people with diabetes because they do not account for various discounts, rebates, and other price adjustments often involved in prescription sales that affect the actual cost incurred by the individual. Medication costs can be a major source of stress for people with diabetes and contribute to worse medication-taking behavior (224); cost-reducing strategies may improve medication-taking behavior in some cases (225). Table 9.3—Median monthly (30-day) AWP and NADAC of maximum approved daily dose of noninsulin glucose-lowering agents in the U.S. Class Compound Dosage strength/product (if applicable) Maximum approved daily dose† Median AWP (min, max)* Median NADAC (min, max)* Biguanides • Metformin 500 mg (IR) 2,000 mg $85 ($3, $216) $2 500 mg (ER) 2,000 mg…",
+    "table_refs": [
+      "Table 9.3",
+      "Table 9.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-9-31a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.31a",
+    "recommendation_text": "9.31a Use of compounded products that are not approved by the U.S. Food and Drug Administration (FDA) is not recommended due to uncertainty about their content and resulting concerns about safety, quality, and effectiveness.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "For All Individuals With",
+      "Caps on out-of-pocket costs for insulin"
+    ],
+    "page": 21,
+    "journal_page": "S203",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-31b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.31b",
+    "recommendation_text": "9.31b If a glucose-lowering medication is unavailable (e.g., in shortage), it is",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "For All Individuals With",
+      "Caps on out-of-pocket costs for insulin"
+    ],
+    "page": 21,
+    "journal_page": "S203",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 9.4—Median cost of insulin products in the U.S. calculated as AWP and NADAC per 1,000 units of specified dosage form/product Insulins Compounds Dosage form/product Median AWP (min, max)* Median NADAC (min, max)* Rapid-acting • Aspart U-100 vial $87† $70† U-100 cartridge $107† $86† U-100 prefilled pen $112† $90† • Aspart biosimilars# U-100 vial $83 NA U-100 prefilled pen $107 NA • Aspart (“faster acting product”) U-100 vial $347 $278 U-100 cartridge $430 $344 U-100 prefilled pen $447 $358 • Glulisine U-100 vial $102 $82 U-100 prefilled pen $132 $105 • Inhaled insulin Inhalation cartridges $1,578 $1,265 • Lispro U-100 vial $30† $24† U-100 cartridge $123 $98 U-100 prefilled pen $127† $102† U-200 prefilled pen $424 $339 • Lispro-aabc U-100 vial $330 $263 U-100 prefilled pen $424 $339 U-200 prefilled pen $424 $339 • Lispro follow-on product U-100 vial $118 $110 U-100 prefilled pen $151 $121 Short-acting • Human regular U-100 vial $56 ($54, $58)‡ $44 ($43, $46)‡ U-100 prefilled pen $73 $58 Intermediate-acting • Human NPH U-100 vial $58 ($54, $58)‡ $45 ($43, $46)‡ U-100 prefilled pen $93 ($73, $113) $74 ($58, $91) Concentrated human regular insulin • U-500 human regular insulin U-500 vial $178 $143 U-500 prefilled pen $230 $183 Long-acting • Degludec U-100 vial $142† $114† U-100 prefilled pen $142† $114† U-200 prefilled pen $142† $114† • Glargine U-100 vial U-100 prefilled pen $77 $77 $62 $62 U-300 prefilled pen $152 $122† • Glargine biosimilar/follow-on products U-100 vial $76† $61† U-100 prefilled pen $74 ($74,† $261) $59 ($59,† $209) Premixed insulin products • Aspart 70/30 U-100 vial $87†‡ $69†‡ U-100 prefilled pen $112†‡ $90†‡ • Lispro 50/50 U-100 vial $102 NA U-100 prefilled pen $127 $102 • Lispro 75/25 U-100 vial $102 $82 U-100 prefilled pen $127† $102† • NPH/regular 70/30 U-100 vial $56 ($54, $58) $45 ($43, $46) U-100 prefilled pen $93 ($73, $113)‡ $74 ($58, $90)‡ Premixed insulin/GLP-1 RA products • Degludec/liraglutide 100/3.6 mg prefilled pen $1,073 $859 • Glargine/lixisenatide 100/33 mg prefilled pen $713 $571 AWP, average wholesale price; GLP-1 RA, glucagon-like peptide 1 receptor agonist; NA, data not available; NADAC, National Average Drug Acquisition Cost. AWP (222) and NADAC (223) prices as of 15 July 2025. *AWP or NADAC calculated as in Table 9.3. †Unbranded product prices used when available. ‡AWP and NADAC data presented do not include human insulins (approximately $25/vial or $43/box of 5 pens) or select analog insulins (approximately $73/vial or $86/box of 5 pens) available at Walmart; median listed alone when only one product and/or price. #Pricing for aspart-xjhz not available on 15 July 2025. POPULATIONS",
+    "table_refs": [
+      "Table 9.4",
+      "Table 9.3"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-9-31c",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.31c",
+    "recommendation_text": "9.31c Upon resolution of the unavailability (e.g., shortage), reassess the appropriateness of resuming the original FDA-approved medication.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-32a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.32a",
+    "recommendation_text": "9.32a Individuals of childbearing potential with diabetes should be counseled on contraception options and the impact of some glucose-lowering medications on contraception efficacy.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-32b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.32b",
+    "recommendation_text": "9.32b A person-centered shared decision-making approach to preconception planning is essential for all individuals of childbearing potential with diabetes. Preconception planning should address attainment of glycemic goals, A the time frame for discontinuing noninsulin glucose-lowering medications, and optimal glycemic management in preparation for pregnancy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-33",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.33",
+    "recommendation_text": "9.33 Individuals who develop hyperglycemia during treatment with immunotherapy (including anti-PD-1 or anti-PD-L1 therapy, e.g., nivolumab, pembrolizumab, or avelumab) should be assessed for the immediate need for initiation of insulin therapy due to the potential risk of diabetic ketoacidosis while additional testing is completed to determine if the hyperglycemia is related to immunotherapy-associated diabetes. Close monitoring, education, and dose adjustment are needed if insulin is started.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-34",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.34",
+    "recommendation_text": "9.34 Consider metformin as the first-line treatment of hyperglycemia due to mTOR inhibitors.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-35a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.35a",
+    "recommendation_text": "9.35a Consider metformin as the first-line treatment of hyperglycemia due to phosphoinositide 3-kinase (PI3K) inhibitors that affect the α isoform (e.g., alpelisib and inavolisib).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-35b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.35b",
+    "recommendation_text": "9.35b Use of insulin should be reserved for severe hyperglycemia and hyperglycemic crises due to its potential impact on the efficacy of PI3K inhibitors.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-36",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.36",
+    "recommendation_text": "9.36 Adjust or initiate additional glucose-lowering therapies to maintain individualized glycemic goals based on the specific glucocorticoid treatment plan, with frequent reassessment of glucose levels and glucocorticoid treatment plans.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-37",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.37",
+    "recommendation_text": "9.37 In adults with posttransplantation diabetes mellitus (PTDM) or preexisting type 2 diabetes, insulin is preferred for the management of hyperglycemia in the postoperative setting. A DPP-4 inhibitor can be considered for mild hyperglycemia.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-38a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.38a",
+    "recommendation_text": "9.38a In adults with PTDM or preexisting type 2 diabetes, noninsulin pharmacotherapy can be used for long-term glycemic management, and medication selection may differ depending on the transplanted organ(s).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-38b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.38b",
+    "recommendation_text": "9.38b In adults with PTDM or preexisting type 2 diabetes, a GLP-1 RA can be considered for long-term glycemic management due to additional cardiometabolic benefits (e.g., cardiovascular, kidney, weight, and liver benefits).",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Metformin (oral) High No Neutral (potential for modest loss) Potential benefit Neutral Neutral • Contraindicated with eGFR <30 mL/min/ 1.",
+    "table_refs": [
+      "Table 9.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-9-38c",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.38c",
+    "recommendation_text": "9.38c If long-term individualized glycemic goals cannot be achieved or maintained with noninsulin pharmacotherapy in adults with PTDM or preexisting type 2 diabetes, consider adding insulin.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-9-39",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "9",
+    "section_title": "Pharmacologic Approaches to Glycemic Treatment",
+    "recommendation_number": "9.39",
+    "recommendation_text": "9.39 Educate individuals with diabetes who are at risk for developing diabetic ketoacidosis and who are treated with SGLT inhibition on the risks and signs of ketoacidosis and methods of risk mitigation management, provide them with appropriate tools for ketone measurement (i.e., serum β-hydroxybutyrate), and discourage a ketogenic eating pattern.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Populations",
+      "FDA-approved medication with similar"
+    ],
+    "page": 22,
+    "journal_page": "S204",
+    "source_package": "soc_2026_dc26s009_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Care Considerations for Individuals of Childbearing Potential The impact of glycemia during pregnancy is well understood; however, evidence for the safe use of noninsulin glucose-lowering medications is limited (see section 15, “Management of Diabetes in Pregnancy”). Studies on the efficacy and safety of glucose-lowering medications exclude individuals who are pregnant and require individuals of childbearing potential to use one or two forms of contraception. It is recommended that individuals of childbearing potential use a form of contraception when also taking glucose-lowering medications with unknown risks, limited evidence on safety, or known risks during pregnancy, regardless of the individual’s intention to become pregnant, as many pregnancies are unplanned. The options for contraception should be discussed with all individuals of childbearing potential with diabetes and should include information regarding the potential impact of glucose-lowering medications on the effectiveness of contraception. Medications that affect gastrointestinal emptying time (e.g., GLP-1 RAs or dual GIP and GLP-1 RA) may affect the absorption of orally administered medications, including oral contraception. The impact on gastric emptying with GLP-1 RAs and the dual GIP and GLP-1 RA is highest at initiation and with dosage increases and then diminishes with continued administration (239). Tirzepatide, the dual GIP and GLP-1 RA, was shown to affect the levels of oral contraception during the time of its highest impact on gastric emptying; the GLP-1 RAs may affect the levels of oral contraception as well but to a lesser extent than tirzepatide (240,241). Thus, individuals starting or increasing doses of tirzepatide who also take oral contraception should use a second form of contraception until the maintenance dose of tirzepatide is achieved and used for at least 4 weeks (242). Preconception counseling should be part of the routine care of individuals with diabetes who have childbearing potential. Counseling should include the known benefits and risks of glucose-lowering medications as well as other medications (e.g., lipid-lowering and antihypertensive therapies) during pregnancy and recommendations for when changes in medications should occur prior to pregnancy. Individuals planning pregnancy should be counseled that a period of several months is usually needed and adjustment of therapy approved for use in pregnancy to achieve preconception glycemic goals prior to pregnancy (see section 15, “Management of Diabetes in Pregnancy,” for more information on preconception counseling and glucose-lowering treatment during pregnancy). Therapeutic Strategies for Individuals Receiving Cancer Treatment Hyperglycemia due to chemotherapy may either be transient (improving upon treatment cessation) or represent permanent diabetes. Immune checkpoint inhibitors (ICIs) impair regulatory components of the immune system, allowing for immunogenic response against cancer cells, which can result in autoimmune toxicities, including an autoimmune form of diabetes that results in β-cell destruction (incidence approximately ≤1%) (243–246). This form of diabetes is most common after exposure to ICIs that target programmed cell death protein 1 (PD-1) (i.e., nivolumab and pembrolizumab) and those that target programmed cell death protein ligand 1 (PD-L1) (i.e., durvalumab and avelumab). ICIs that target cytotoxic T-lymphocyte–associated protein 4 (CTLA-4) (i.e., ipilimumab) have…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

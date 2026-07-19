@@ -214,6 +214,7 @@
     {
       "rule_id": "lactation_codeine_alternative",
       "lactation_rule_ids": ["codeine_lactation"],
+      "ingredient_keywords": ["codeine"],
       "requires_breastfeeding": true,
       "alternatives": [
         {
@@ -254,6 +255,8 @@
     {
       "rule_id": "pregnancy_warfarin_lmwH",
       "pregnancy_dose_rule_ids": ["pregnancy_warfarin_first_trimester"],
+      "ingredient_keywords": ["warfarin"],
+      "finding_types": ["pregnancy_safety"],
       "requires_pregnant": true,
       "alternatives": [
         {
@@ -275,6 +278,8 @@
     {
       "rule_id": "pregnancy_hypertension_labetalol",
       "pregnancy_dose_rule_ids": ["pregnancy_chronic_hypertension"],
+      "ingredient_keywords": ["lisinopril", "enalapril", "ramipril", "captopril", "benazepril", "losartan", "valsartan", "olmesartan", "irbesartan", "candesartan"],
+      "finding_types": ["pregnancy_safety"],
       "requires_pregnant": true,
       "alternatives": [
         {

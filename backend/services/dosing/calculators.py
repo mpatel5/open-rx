@@ -9,10 +9,12 @@ HARDCODED
 DYNAMIC
 -------
 • Patient labs, demographics, conditions, and medication list at runtime
+• Clinical math (eGFR, CrCl, BSA, Child-Pugh, MELD) via
+  ``backend.services.calculations`` engine
 
 NOT ENABLED
 -----------
-• Wells, MELD, NIHSS scoring (scaffolds only — missing structured inputs)
+• Wells / NIHSS scoring (scaffolds only — missing structured exam inputs)
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ import math
 
 from backend.clinical_config import diabetes_condition_keywords, get_calculator
 from backend.engine_defaults import rxclass_keyword_group
+from backend.services.calculations import citations_for, compute, try_compute
+from backend.services.calculations.formulas.hepatic import child_pugh_class_from_score
 from backend.services.safety.allergies import _normalize
 from backend.services.normalization.matcher import class_keyword_match, regimen_classes
 
@@ -87,28 +91,43 @@ def calculate_bsa_mosteller(patient: dict) -> dict | None:
     vitals = patient.get("vitals") or {}
     weight_kg = vitals.get("weight_kg")
     height_cm = vitals.get("height_cm")
-    if weight_kg is None or height_cm is None:
-        missing = []
-        if weight_kg is None:
-            missing.append("weight")
-        if height_cm is None:
-            missing.append("height")
+    result = try_compute(
+        "bsa_mosteller",
+        {"height_cm": height_cm, "weight_kg": weight_kg},
+    )
+    if not result.get("ok"):
+        missing = (result.get("error") or {}).get("missing") or []
+        labels = []
+        for key in missing:
+            if key == "weight_kg":
+                labels.append("weight")
+            elif key == "height_cm":
+                labels.append("height")
+            else:
+                labels.append(key)
+        if weight_kg is None and "weight" not in labels:
+            labels.append("weight")
+        if height_cm is None and "height" not in labels:
+            labels.append("height")
         return {
             "calculator": "Body surface area (Mosteller)",
             "bsa_m2": None,
-            "missing_inputs": missing,
-            "reference_url": "https://www.mdcalc.com/calc/3916/body-surface-area-bsa-mosteller",
-            "note": f"Cannot calculate BSA without: {', '.join(missing)}.",
+            "missing_inputs": labels or ["height", "weight"],
+            "reference_url": (result.get("citations") or [{}])[0].get("url"),
+            "note": result.get("notes") or "Cannot calculate BSA.",
+            "formula_id": "bsa_mosteller",
+            "citations": result.get("citations"),
         }
 
-    bsa = round(math.sqrt((height_cm * weight_kg) / 3600.0), 2)
     return {
-        "calculator": "Body surface area (Mosteller)",
-        "bsa_m2": bsa,
-        "inputs": {"height_cm": height_cm, "weight_kg": weight_kg},
+        "calculator": result["name"],
+        "bsa_m2": result["value"],
+        "inputs": result["inputs_used"],
         "formula": "sqrt((height_cm × weight_kg) / 3600)",
-        "reference_url": "https://www.mdcalc.com/calc/3916/body-surface-area-bsa-mosteller",
-        "source": "Mosteller formula",
+        "reference_url": (result.get("citations") or [{}])[0].get("url"),
+        "source": "Mosteller RD. N Engl J Med. 1987",
+        "formula_id": result["formula_id"],
+        "citations": result.get("citations"),
     }
 
 
@@ -129,54 +148,21 @@ def enrich_patient_bsa(patient: dict) -> dict:
 
 
 def _child_pugh_points(bilirubin: float, albumin: float, inr: float, ascites_grade: str, encephalopathy_grade: str) -> tuple[int, dict]:
-    components: dict[str, int] = {}
-
-    if bilirubin < 2.0:
-        components["bilirubin"] = 1
-    elif bilirubin <= 3.0:
-        components["bilirubin"] = 2
-    else:
-        components["bilirubin"] = 3
-
-    if albumin > 3.5:
-        components["albumin"] = 1
-    elif albumin >= 2.8:
-        components["albumin"] = 2
-    else:
-        components["albumin"] = 3
-
-    if inr < 1.7:
-        components["inr"] = 1
-    elif inr <= 2.3:
-        components["inr"] = 2
-    else:
-        components["inr"] = 3
-
-    ascites = (ascites_grade or "none").lower()
-    if ascites in {"none", "absent", "0"}:
-        components["ascites"] = 1
-    elif ascites in {"mild", "slight", "1", "controlled"}:
-        components["ascites"] = 2
-    else:
-        components["ascites"] = 3
-
-    enceph = (encephalopathy_grade or "none").lower()
-    if enceph in {"none", "absent", "0"}:
-        components["encephalopathy"] = 1
-    elif enceph in {"grade 1", "grade 2", "1", "2", "mild", "moderate"}:
-        components["encephalopathy"] = 2
-    else:
-        components["encephalopathy"] = 3
-
-    return sum(components.values()), components
+    result = compute(
+        "child_pugh",
+        {
+            "bilirubin_mg_dl": bilirubin,
+            "albumin_g_dl": albumin,
+            "inr": inr,
+            "ascites_grade": ascites_grade,
+            "encephalopathy_grade": encephalopathy_grade,
+        },
+    )
+    components = dict((result.get("extras") or {}).get("components") or {})
+    return int(result["value"]), components
 
 
-def child_pugh_class_from_score(score: int) -> str:
-    if score <= 6:
-        return "A"
-    if score <= 9:
-        return "B"
-    return "C"
+# child_pugh_class_from_score is imported from the calculation engine above.
 
 
 def child_pugh_severity_from_class(child_pugh_class: str | None) -> str | None:
@@ -206,64 +192,60 @@ def resolve_hepatic_severity(patient: dict) -> tuple[str | None, dict]:
 
 
 def calculate_ckd_epi_egfr(patient: dict) -> dict | None:
-    cfg = get_calculator("ckd_epi_2021")
+    cfg = get_calculator("ckd_epi_2021") or {}
     labs = patient.get("labs") or {}
-    scr = labs.get("creatinine")
-    age = patient.get("age")
-    sex = (patient.get("sex") or "").lower()
-
-    if scr is None or age is None or not sex:
-        missing = []
-        if scr is None:
-            missing.append("serum creatinine")
-        if age is None:
-            missing.append("age")
-        if not sex:
-            missing.append("sex")
+    result = try_compute(
+        "ckd_epi_2021_egfr",
+        {
+            "creatinine_mg_dl": labs.get("creatinine"),
+            "age": patient.get("age"),
+            "sex": patient.get("sex"),
+        },
+    )
+    if not result.get("ok"):
+        missing = (result.get("error") or {}).get("missing") or []
+        label_map = {
+            "creatinine_mg_dl": "serum creatinine",
+            "age": "age",
+            "sex": "sex",
+        }
+        missing_labels = [label_map.get(m, m) for m in missing]
+        if labs.get("creatinine") is None and "serum creatinine" not in missing_labels:
+            missing_labels.append("serum creatinine")
+        if patient.get("age") is None and "age" not in missing_labels:
+            missing_labels.append("age")
+        if not (patient.get("sex") or "").strip() and "sex" not in missing_labels:
+            missing_labels.append("sex")
         return {
             "calculator": cfg.get("title", "CKD-EPI eGFR (2021)"),
             "egfr_ml_min_1_73m2": None,
-            "missing_inputs": missing,
-            "reference_url": cfg.get("reference_url"),
-            "note": f"Cannot calculate eGFR without: {', '.join(missing)}.",
+            "missing_inputs": missing_labels,
+            "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
+            "note": f"Cannot calculate eGFR without: {', '.join(missing_labels)}.",
+            "formula_id": "ckd_epi_2021_egfr",
+            "citations": result.get("citations"),
         }
 
-    sex_cfg = cfg["female"] if sex == "female" else cfg["male"]
-    ratio = scr / sex_cfg["kappa"]
-    egfr = round(
-        cfg["base"]
-        * (min(ratio, 1) ** sex_cfg["alpha"])
-        * (max(ratio, 1) ** cfg["ratio_high_power"])
-        * (cfg["age_factor"] ** age)
-        * sex_cfg["sex_factor"],
-        1,
-    )
-
-    stage = "G1"
-    for band in cfg.get("ckd_stages") or []:
-        limit = band.get("max_exclusive")
-        if limit is not None and egfr < limit:
-            stage = band["stage"]
-            break
-
     return {
-        "calculator": cfg.get("title", "CKD-EPI eGFR (2021)"),
-        "egfr_ml_min_1_73m2": egfr,
-        "ckd_stage": stage,
-        "inputs": {"creatinine_mg_dl": scr, "age": age, "sex": sex},
-        "reference_url": cfg.get("reference_url"),
+        "calculator": cfg.get("title", result["name"]),
+        "egfr_ml_min_1_73m2": result["value"],
+        "ckd_stage": (result.get("extras") or {}).get("ckd_stage"),
+        "inputs": result["inputs_used"],
+        "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
         "source": cfg.get("source"),
+        "formula_id": result["formula_id"],
+        "citations": result.get("citations"),
     }
 
 
 def calculate_cockcroft_gault_crcl(patient: dict) -> dict | None:
-    cfg = get_calculator("cockcroft_gault")
+    cfg = get_calculator("cockcroft_gault") or {}
     labs = patient.get("labs") or {}
     vitals = patient.get("vitals") or {}
     scr = labs.get("creatinine")
     age = patient.get("age")
-    sex = (patient.get("sex") or "").lower()
     weight_kg = vitals.get("weight_kg")
+    sex_raw = (patient.get("sex") or "").lower()
 
     if scr is None or age is None or weight_kg is None:
         missing = []
@@ -273,32 +255,42 @@ def calculate_cockcroft_gault_crcl(patient: dict) -> dict | None:
             missing.append("age")
         if weight_kg is None:
             missing.append("weight")
+        citations = citations_for("cockcroft_gault_crcl")
         return {
             "calculator": cfg.get("title", "Cockcroft-Gault CrCl"),
             "crcl_ml_min": None,
             "missing_inputs": missing,
             "reference_url": cfg.get("reference_url"),
             "note": f"Cannot calculate CrCl without: {', '.join(missing)}.",
+            "formula_id": "cockcroft_gault_crcl",
+            "citations": citations,
         }
 
-    sex_factor = cfg["female_factor"] if sex == "female" else cfg["male_factor"]
-    crcl = round(
-        ((cfg["numerator_base"] - age) * weight_kg * sex_factor) / (cfg["denominator"] * scr),
-        1,
+    # Historical dosing behavior: missing sex uses male factor (document as unknown).
+    result = compute(
+        "cockcroft_gault_crcl",
+        {
+            "creatinine_mg_dl": scr,
+            "age": age,
+            "weight_kg": weight_kg,
+            "sex": sex_raw or "male",
+        },
     )
+    crcl = result["value"]
     threshold = cfg.get("crcl_review_threshold")
-
     return {
-        "calculator": cfg.get("title", "Cockcroft-Gault CrCl"),
+        "calculator": cfg.get("title", result["name"]),
         "crcl_ml_min": crcl,
         "inputs": {
             "creatinine_mg_dl": scr,
             "age": age,
             "weight_kg": weight_kg,
-            "sex": sex or "unknown",
+            "sex": sex_raw or "unknown",
         },
-        "reference_url": cfg.get("reference_url"),
+        "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
         "source": cfg.get("source"),
+        "formula_id": result["formula_id"],
+        "citations": result.get("citations"),
         "recommendation": (
             f"CrCl <{threshold}: review renally cleared drugs; cross-check eGFR for comprehensive renal review."
             if threshold is not None and crcl < threshold
@@ -648,20 +640,74 @@ def calculate_wells_dvt(patient: dict) -> dict | None:
 
 
 def calculate_meld_na(patient: dict) -> dict | None:
-    return _scaffold_calculator(
-        "meld_na",
-        patient,
-        input_labels={
-            "bilirubin": "Total bilirubin",
-            "inr": "INR",
-            "creatinine": "Serum creatinine",
-            "sodium": "Serum sodium",
+    cfg = get_calculator("meld_na") or {}
+    if not _has_condition(cfg.get("requires_condition_keywords") or [], patient):
+        return None
+
+    labs = patient.get("labs") or {}
+    result = try_compute(
+        "meld",
+        {
+            "bilirubin_mg_dl": labs.get("bilirubin"),
+            "inr": labs.get("inr"),
+            "creatinine_mg_dl": labs.get("creatinine"),
+            "sodium_meq_l": labs.get("sodium"),
+            "dialysis": patient.get("on_dialysis") or labs.get("dialysis"),
         },
     )
+    if not result.get("ok"):
+        missing = (result.get("error") or {}).get("missing") or []
+        label_map = {
+            "bilirubin_mg_dl": "Total bilirubin",
+            "inr": "INR",
+            "creatinine_mg_dl": "Serum creatinine",
+            "sodium_meq_l": "Serum sodium",
+        }
+        # Sodium is optional for MELD; only report core missing labs.
+        missing_labels = [
+            label_map.get(m, m)
+            for m in missing
+            if m in {"bilirubin_mg_dl", "inr", "creatinine_mg_dl"}
+        ]
+        for key, label in (
+            ("bilirubin", "Total bilirubin"),
+            ("inr", "INR"),
+            ("creatinine", "Serum creatinine"),
+        ):
+            if labs.get(key) is None and label not in missing_labels:
+                missing_labels.append(label)
+        return {
+            "calculator": cfg.get("title", "MELD-Na score"),
+            "score": None,
+            "missing_inputs": missing_labels,
+            "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
+            "source": cfg.get("source"),
+            "note": (
+                f"Cannot calculate MELD — missing: {', '.join(missing_labels)}."
+                if missing_labels
+                else result.get("notes")
+            ),
+            "formula_id": "meld",
+            "citations": result.get("citations"),
+        }
+
+    extras = result.get("extras") or {}
+    return {
+        "calculator": cfg.get("title", result["name"]),
+        "score": result["value"],
+        "meld": extras.get("meld"),
+        "meld_na": extras.get("meld_na", result["value"]),
+        "inputs": result["inputs_used"],
+        "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
+        "source": cfg.get("source"),
+        "formula_id": result["formula_id"],
+        "citations": result.get("citations"),
+        "note": result.get("notes"),
+    }
 
 
 def calculate_child_pugh(patient: dict) -> dict | None:
-    cfg = get_calculator("child_pugh")
+    cfg = get_calculator("child_pugh") or {}
     if not _has_condition(cfg.get("requires_condition_keywords") or [], patient):
         return None
 
@@ -672,58 +718,59 @@ def calculate_child_pugh(patient: dict) -> dict | None:
     ascites_grade = labs.get("ascites_grade") or patient.get("ascites_grade")
     encephalopathy_grade = labs.get("encephalopathy_grade") or patient.get("encephalopathy_grade")
 
-    missing = []
-    if bilirubin is None:
-        missing.append("bilirubin")
-    if albumin is None:
-        missing.append("albumin")
-    if inr is None:
-        missing.append("inr")
-    if ascites_grade is None:
-        missing.append("ascites_grade")
-    if encephalopathy_grade is None:
-        missing.append("encephalopathy_grade")
-
-    if missing:
-        return {
-            "calculator": cfg.get("title", "Child-Pugh score"),
-            "score": None,
-            "class": None,
-            "missing_inputs": missing,
-            "reference_url": cfg.get("reference_url"),
-            "source": cfg.get("source"),
-            "note": f"Cannot calculate Child-Pugh without: {', '.join(missing)}.",
-        }
-
-    score, components = _child_pugh_points(
-        float(bilirubin),
-        float(albumin),
-        float(inr),
-        str(ascites_grade),
-        str(encephalopathy_grade),
-    )
-    child_class = child_pugh_class_from_score(score)
-    mortality = {
-        "A": "1-year mortality ~10%; 2-year ~15%",
-        "B": "1-year mortality ~20%; 2-year ~40%",
-        "C": "1-year mortality ~40%; 2-year ~60%",
-    }.get(child_class, "")
-
-    return {
-        "calculator": cfg.get("title", "Child-Pugh score"),
-        "score": score,
-        "class": child_class,
-        "components": components,
-        "inputs": {
+    result = try_compute(
+        "child_pugh",
+        {
             "bilirubin_mg_dl": bilirubin,
             "albumin_g_dl": albumin,
             "inr": inr,
             "ascites_grade": ascites_grade,
             "encephalopathy_grade": encephalopathy_grade,
         },
-        "mortality_note": mortality,
-        "reference_url": cfg.get("reference_url"),
+    )
+    if not result.get("ok"):
+        missing = (result.get("error") or {}).get("missing") or []
+        label_map = {
+            "bilirubin_mg_dl": "bilirubin",
+            "albumin_g_dl": "albumin",
+            "inr": "inr",
+            "ascites_grade": "ascites_grade",
+            "encephalopathy_grade": "encephalopathy_grade",
+        }
+        missing_labels = [label_map.get(m, m) for m in missing]
+        for key, label in (
+            (bilirubin, "bilirubin"),
+            (albumin, "albumin"),
+            (inr, "inr"),
+            (ascites_grade, "ascites_grade"),
+            (encephalopathy_grade, "encephalopathy_grade"),
+        ):
+            if key is None and label not in missing_labels:
+                missing_labels.append(label)
+        return {
+            "calculator": cfg.get("title", "Child-Pugh score"),
+            "score": None,
+            "class": None,
+            "missing_inputs": missing_labels,
+            "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
+            "source": cfg.get("source"),
+            "note": f"Cannot calculate Child-Pugh without: {', '.join(missing_labels)}.",
+            "formula_id": "child_pugh",
+            "citations": result.get("citations"),
+        }
+
+    extras = result.get("extras") or {}
+    child_class = extras.get("class")
+    return {
+        "calculator": cfg.get("title", result["name"]),
+        "score": result["value"],
+        "class": child_class,
+        "components": extras.get("components"),
+        "inputs": result["inputs_used"],
+        "reference_url": cfg.get("reference_url") or (result.get("citations") or [{}])[0].get("url"),
         "source": cfg.get("source"),
+        "formula_id": result["formula_id"],
+        "citations": result.get("citations"),
     }
 
 

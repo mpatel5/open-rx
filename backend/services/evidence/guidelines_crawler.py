@@ -56,18 +56,86 @@ SOURCES = [
         "guideline_id": "idsa_uti",
     },
     {
-        "url": "https://goldcopd.org/2024-gold-report-executive-summary/",
+        "url": "https://goldcopd.org/2025-gold-report/",
         "title": "GOLD COPD Executive Summary",
         "category": "Pulmonology",
         "guideline_id": "gold_copd",
     },
     {
-        "url": "https://ginasthma.org/2024-gina-strategy-report/",
+        "url": "https://ginasthma.org/gina-reports/",
         "title": "GINA Asthma Strategy Overview",
         "category": "Pulmonology",
         "guideline_id": "gina_asthma",
     },
 ]
+
+
+def mothertobaby_sources() -> list[dict]:
+    """Load MotherToBaby fact-sheet URL seed list for RAG indexing."""
+    try:
+        from backend.services.evidence.mothertobaby import mothertobaby_rag_sources
+        return mothertobaby_rag_sources()
+    except Exception as exc:  # pragma: no cover - catalog optional at import time
+        print(f"  WARNING: MotherToBaby RAG sources unavailable: {exc}")
+        return []
+
+
+def dailymed_sources() -> list[dict]:
+    """Load local DailyMed SPL documents for RAG indexing (setid drugInfo URLs)."""
+    try:
+        from backend.services.evidence.dailymed import dailymed_rag_sources
+        return dailymed_rag_sources()
+    except Exception as exc:  # pragma: no cover
+        print(f"  WARNING: DailyMed RAG sources unavailable: {exc}")
+        return []
+
+
+def society_portal_sources() -> list[dict]:
+    """Expose society portal registry rows as opt-in discovery seeds.
+
+    These are **connector-discovery URLs**, not an authorization to scrape hub HTML.
+    Prefer ``acquisition_method`` hints on each portal (api / pdf / licensed /
+    manual_upload) via the Evidence Acquisition Engine.
+    """
+    try:
+        from backend.reference_db import iter_guideline_society_portals
+        sources: list[dict] = []
+        for portal in iter_guideline_society_portals():
+            society_id = portal.get("id") or "society"
+            abbr = portal.get("abbreviation") or portal.get("name") or society_id
+            sources.append({
+                "url": portal["portal_url"],
+                "title": f"{abbr} Guideline Portal",
+                "category": portal.get("specialty") or "Guideline",
+                "guideline_id": f"portal_{society_id}",
+                "society_id": society_id,
+                "evidence_domain": portal.get("evidence_domain"),
+                "acquisition_tier": portal.get("acquisition_tier"),
+                "acquisition_method": portal.get("acquisition_method"),
+                "seed_kind": "society_portal",
+            })
+        return sources
+    except Exception as exc:  # pragma: no cover - catalog optional at import time
+        print(f"  WARNING: Society portal RAG sources unavailable: {exc}")
+        return []
+
+
+def all_sources(
+    *,
+    include_mothertobaby: bool = True,
+    include_dailymed: bool = True,
+    include_society_portals: bool = False,
+) -> list[dict]:
+    sources = list(SOURCES)
+    if include_mothertobaby:
+        sources.extend(mothertobaby_sources())
+    if include_dailymed:
+        sources.extend(dailymed_sources())
+    # Opt-in: portal registry rows for authorized connector discovery only.
+    # Default off so existing MotherToBaby / DailyMed / curated SOURCES paths stay unchanged.
+    if include_society_portals:
+        sources.extend(society_portal_sources())
+    return sources
 
 _HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -100,6 +168,9 @@ def fetch_pdf(url: str) -> str:
 
 
 def fetch_source(source_dict: dict) -> dict:
+    # Local corpora (DailyMed dose docs) may already include raw_text.
+    if source_dict.get("raw_text"):
+        return dict(source_dict)
     url = source_dict["url"]
     try:
         if url.lower().endswith(".pdf"):
@@ -112,19 +183,34 @@ def fetch_source(source_dict: dict) -> dict:
         return {**source_dict, "raw_text": "", "error": str(e)}
 
 
-def crawl_all(sources: Optional[list] = None) -> list:
+def crawl_all(
+    sources: Optional[list] = None,
+    *,
+    include_mothertobaby: bool = True,
+    include_dailymed: bool = True,
+    include_society_portals: bool = False,
+) -> list:
     if sources is None:
-        sources = SOURCES
+        sources = all_sources(
+            include_mothertobaby=include_mothertobaby,
+            include_dailymed=include_dailymed,
+            include_society_portals=include_society_portals,
+        )
     results = []
     for i, source in enumerate(sources):
-        if i > 0:
+        if i > 0 and not source.get("raw_text"):
             time.sleep(1)
         results.append(fetch_source(source))
     return results
 
 
 if __name__ == "__main__":
-    results = crawl_all()
+    import sys
+    results = crawl_all(
+        include_mothertobaby="--mothertobaby" in sys.argv,
+        include_dailymed="--dailymed" in sys.argv,
+        include_society_portals="--society-portals" in sys.argv,
+    )
 
     failed = [r["title"] for r in results if not r["raw_text"]]
     success_count = len(results) - len(failed)

@@ -75,8 +75,40 @@ def test_contraindication_demo_parses_medications():
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
 def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra_sections):
-    mock_allergy_sections.return_value = {}
     mock_contra_sections.return_value = {}
+
+    def _allergy_sections(med, *args, **kwargs):
+        name = (med.get("generic_name") or "").lower()
+        if name == "sulfamethoxazole":
+            return {
+                "contraindications": [
+                    "Contraindicated in patients with a known hypersensitivity to "
+                    "trimethoprim or sulfonamides."
+                ],
+                "warnings": [],
+                "boxed_warning": [],
+                "hypersensitivity": [],
+                "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-smx",
+            }
+        if name == "cephalexin":
+            return {
+                "contraindications": [
+                    "Hypersensitivity to cephalexin or other beta-lactam antibiotics "
+                    "(penicillins and cephalosporins)."
+                ],
+                "warnings": [],
+                "boxed_warning": [],
+                "hypersensitivity": [],
+                "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-cephalexin",
+            }
+        return {
+            "contraindications": [],
+            "warnings": [],
+            "boxed_warning": [],
+            "hypersensitivity": [],
+        }
+
+    mock_allergy_sections.side_effect = _allergy_sections
     patient = extract_patient_context(DEMO_PATH.read_text())
     meds = _demo_medications()
 
@@ -88,14 +120,17 @@ def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra
     }
     assert ("metformin", "severe_renal_impairment") in curated
     assert ("lisinopril", "pregnancy") in curated
-    assert ("lisinopril", "severe_renal_impairment") in curated
     assert ("hydrochlorothiazide", "anuria") in curated
-    assert contra["contraindication_count"] == 4
+    # ACE-inhibitor severe renal was previously a ClinicalKey class-overview rule;
+    # seed catalog keeps pregnancy only — DailyMed label parsing covers renal when present.
+    assert ("lisinopril", "severe_renal_impairment") not in curated
+    assert contra["contraindication_count"] == 3
 
     allergy = check_allergy_conflicts(meds, patient["allergies"])
     conflict_meds = {item["medication"] for item in allergy["conflicts"]}
     caution_meds = {item["medication"] for item in allergy["cautions"]}
+    # SMX is flagged from DailyMed sulfonamide hypersensitivity language.
+    # HCTZ is not flagged without sulfonamide language on its label (no curated crosswalk).
     assert "sulfamethoxazole" in conflict_meds
-    assert "hydrochlorothiazide" in caution_meds
-    assert "hydrochlorothiazide" not in conflict_meds
+    assert "hydrochlorothiazide" not in conflict_meds | caution_meds
     assert ("hydrochlorothiazide", "anuria") in curated

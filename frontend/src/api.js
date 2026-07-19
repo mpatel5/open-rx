@@ -1,0 +1,192 @@
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+async function request(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, options);
+  } catch {
+    throw new Error(
+      "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
+    );
+  }
+
+  let json = null;
+  try {
+    json = await response.json();
+  } catch {
+    // Non-JSON body; fall through to the status-based error below.
+  }
+
+  if (!response.ok) {
+    const detail = json?.detail || `Request failed with status ${response.status}`;
+    throw new Error(detail);
+  }
+
+  return json;
+}
+
+function postJson(path, body) {
+  return request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function analyzeFile(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return request("/api/analyze", { method: "POST", body: formData });
+}
+
+export function analyzeManual(intake) {
+  return postJson("/api/analyze/manual", intake);
+}
+
+export function extractCase(text) {
+  return postJson("/api/extract/case", { text });
+}
+
+export function disambiguateMedication(name, maxCandidates = 5) {
+  return postJson("/api/rxnorm/disambiguate", { name, max_candidates: maxCandidates });
+}
+
+/** Regimen-level allergy questionnaire chips from DailyMed labels only. */
+export function fetchAllergyOptions(medications) {
+  return postJson("/api/intake/allergy-options", { medications: medications || [] });
+}
+
+/** RxNorm autocomplete for Other allergy — prefer ingredient/brand concepts. */
+export function autocompleteAllergyAllergens(query, limit = 8) {
+  const params = new URLSearchParams({
+    q: query || "",
+    limit: String(limit),
+  });
+  return request(`/api/rxnorm/allergy-autocomplete?${params.toString()}`);
+}
+
+export function autocompleteMedications(query, limit = 600) {
+  const params = new URLSearchParams({
+    q: query || "",
+    limit: String(limit),
+  });
+  return request(`/api/medications/autocomplete?${params.toString()}`);
+}
+
+/** DailyMed-driven adaptive interview branches (labs + follow-ups). */
+export function evaluateAdaptiveIntake(snapshot) {
+  return postJson("/api/intake/adaptive", snapshot);
+}
+
+export function verifyNpi(npi) {
+  return postJson("/api/npi/verify", { npi });
+}
+
+export function fetchDemoCases() {
+  return request("/api/demo-cases");
+}
+
+export function analyzeDemo(caseId) {
+  return request(`/api/analyze/demo/${caseId}`, { method: "POST" });
+}
+
+export function draftNote({ result, noteType, selectedMedications, polish, draft }) {
+  return postJson("/api/note", {
+    result,
+    note_type: noteType,
+    selected_medications: selectedMedications,
+    polish: Boolean(polish),
+    draft: draft || null,
+  });
+}
+
+/** Shared SSE reader for polish / assistant streams. */
+async function readSseStream(response, { onDelta, onDone } = {}) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let full = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop() || "";
+    for (const part of parts) {
+      const line = part.split("\n").find((l) => l.startsWith("data: "));
+      if (!line) continue;
+      const payload = JSON.parse(line.slice(6));
+      if (payload.error) throw new Error(payload.error);
+      if (payload.delta) {
+        full += payload.delta;
+        onDelta?.(payload.delta, full);
+      }
+      if (payload.done) {
+        onDone?.(payload);
+      }
+    }
+  }
+  return full;
+}
+
+async function postSse(path, body, { onDelta, onDone, signal } = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch {
+    throw new Error(
+      "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
+    );
+  }
+  if (!response.ok) {
+    let detail = `Request failed with status ${response.status}`;
+    try {
+      const json = await response.json();
+      detail = json?.detail || detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return readSseStream(response, { onDelta, onDone });
+}
+
+/** Stream AI polish deltas over a deterministic draft (SSE). */
+export async function streamPolishNote(draft, { onDelta, signal } = {}) {
+  return postSse("/api/note/polish/stream", { draft }, { onDelta, signal });
+}
+
+export function askAssistant({ question, context, audience }) {
+  return postJson("/api/assistant", { question, context, audience });
+}
+
+/** Stream assistant answer grounded only in review context. */
+export async function streamAssistant({ question, context, audience }, { onDelta, onDone, signal } = {}) {
+  return postSse(
+    "/api/assistant/stream",
+    { question, context, audience },
+    { onDelta, onDone, signal }
+  );
+}
+
+/** Stream a question-driven single-medication answer (not a full review). */
+export async function streamMedicationQuestion(
+  { medication, question, facts, questionId },
+  { onDelta, onDone, signal } = {}
+) {
+  return postSse(
+    "/api/medication/question/stream",
+    {
+      medication,
+      question,
+      facts: facts || {},
+      question_id: questionId || null,
+    },
+    { onDelta, onDone, signal }
+  );
+}

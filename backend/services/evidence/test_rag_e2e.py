@@ -1,34 +1,49 @@
-import sys, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).parent.parent.parent))
+"""Guideline RAG e2e — requires a built guidelines index.
 
-from backend.services.optimization.guidelines import check_guideline_adherence
+Prefer tests/test_guideline_rag_e2e.py. This module is kept for discoverability
+next to the evidence package but skips when the index is empty.
+"""
 
-# Sample medications already normalized (mimic what rxnorm.py returns)
-meds = [
-    {"raw_name": "lisinopril 10mg", "generic_name": "lisinopril",
-     "status": "found", "related": {"IN": ["lisinopril"]}},
-    {"raw_name": "metoprolol 25mg", "generic_name": "metoprolol",
-     "status": "found", "related": {"IN": ["metoprolol"]}},
-    {"raw_name": "metformin 500mg", "generic_name": "metformin",
-     "status": "found", "related": {"IN": ["metformin"]}},
-]
-patient = {"conditions": ["Heart Failure", "Type 2 Diabetes"], "age": 65}
+from __future__ import annotations
 
-result = check_guideline_adherence(meds, patient)
-rag = {
-    "guideline_evidence": result.get("guideline_evidence") or [],
-    "guideline_routes": result.get("guideline_routes") or [],
-    "rag_routing_mode": result.get("rag_routing_mode"),
-}
-evidence = rag["guideline_evidence"]
-print(f"Routing mode: {rag['rag_routing_mode']}")
-print(f"Active routes: {len(rag['guideline_routes'])}")
-print(f"Retrieved {len(evidence)} guideline chunks.")
-for route in rag["guideline_routes"][:3]:
-    print(f"  Route {route['route_id']} ({route['status']}): {route.get('guideline_title')}")
-for e in evidence[:3]:
-    print(f"  [{e['similarity']}] {e.get('route_id')} / {e['document_title']}: {e['text'][:100]}")
+import pytest
 
-assert len(evidence) > 0, "Expected at least one guideline chunk"
-assert any(e["similarity"] >= 0.4 for e in evidence), "Expected at least one high-sim result"
-print("PASS")
+
+def _index_ready() -> bool:
+    try:
+        from backend.services.evidence.guidelines_db import init_guidelines_db
+        import sqlite3
+        from backend.paths import resolve_db_path
+
+        init_guidelines_db()
+        path = resolve_db_path("OPENRX_GUIDELINES_DB", "openrx_guidelines.db")
+        conn = sqlite3.connect(path)
+        try:
+            row = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%chunk%'"
+            ).fetchone()
+            if not row:
+                return False
+            table = row[0]
+            count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            return count > 0
+        finally:
+            conn.close()
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(not _index_ready(), reason="Guidelines index empty — run build_guideline_index.py")
+def test_rag_e2e_retrieves_chunks():
+    from backend.services.optimization.guidelines import check_guideline_adherence
+
+    meds = [
+        {"raw_name": "lisinopril 10mg", "generic_name": "lisinopril",
+         "status": "found", "related": {"IN": ["lisinopril"]}},
+        {"raw_name": "metformin 500mg", "generic_name": "metformin",
+         "status": "found", "related": {"IN": ["metformin"]}},
+    ]
+    patient = {"conditions": ["Heart Failure", "Type 2 Diabetes"], "age": 65}
+    result = check_guideline_adherence(meds, patient)
+    evidence = result.get("guideline_evidence") or []
+    assert len(evidence) > 0

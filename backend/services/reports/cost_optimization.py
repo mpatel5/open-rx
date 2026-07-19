@@ -4,9 +4,14 @@ from __future__ import annotations
 
 
 def monthly_price(item: dict) -> float | None:
-    """Treat best Cost Plus match as one monthly fill estimate (not daily multiplier)."""
+    """Treat best Cost Plus match as one monthly fill estimate (not daily multiplier).
+
+    Prefer the catalog list price without shipping so estimates match what
+    costplusdrugs.com shows on product pages. Shipping is charged separately
+    (and may be waived with membership).
+    """
     match = item.get("best_match") or {}
-    price = match.get("price_with_shipping") or match.get("price_without_shipping")
+    price = match.get("price_without_shipping") or match.get("price_with_shipping")
     if price is None:
         return None
     return float(price)
@@ -84,6 +89,7 @@ def build_cost_optimization_report(
     guideline_report: dict | None = None,
     patient: dict | None = None,
     deprescribing_report: dict | None = None,
+    combination_report: dict | None = None,
 ) -> dict:
     cost_items = (cost_report or {}).get("cost_items") or []
     patient = patient or {}
@@ -302,6 +308,14 @@ def build_cost_optimization_report(
         "rows": [],
     }
 
+    from backend.services.reports.cheaper_alternatives import build_cheaper_alternatives
+
+    cheaper_alternatives = build_cheaper_alternatives(
+        medications=medications,
+        cost_report=cost_report,
+        combination_report=combination_report,
+    )
+
     return {
         "title": "Cost Optimization Findings",
         "source": (cost_report or {}).get("source") or "Cost Plus Drugs",
@@ -316,8 +330,11 @@ def build_cost_optimization_report(
         "medications_priced": priced_count,
         "medications_checked": len(cost_items),
         "medication_prices": build_medication_price_list(cost_report),
+        "cheaper_alternatives": cheaper_alternatives,
         "coverage_note": (
-            "Estimates use Cost Plus cash pricing as a proxy, not insurance formulary tiers. "
+            "Estimates use Cost Plus cash list prices (medication + pharmacy fee, before shipping) "
+            "as a proxy, not insurance formulary tiers. Shipping is separate on Cost Plus checkout "
+            "and may be waived with membership. "
             "Recommendations prioritize clinical value over lowest acquisition cost."
         ),
         "opportunities": opportunities[:8],

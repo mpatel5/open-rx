@@ -21,6 +21,7 @@ REPRODUCTIVE_FINDING_TYPES = frozenset({
 MATCH_TYPE_CONTEXT = {
     "lactmed_record": "lactation",
     "mothertobaby_record": None,
+    "guideline_rag": None,
     "lactation_rule": "lactation",
     "label_lactation": "lactation",
     "pregnancy_dose_rule": "pregnancy",
@@ -41,12 +42,17 @@ def _priority_for_severity(severity: str) -> str:
 
 def _context_for_finding(finding: dict, *, default: str) -> str:
     match_type = finding.get("match_type") or ""
-    if match_type == "mothertobaby_record":
+    if match_type in {"mothertobaby_record", "guideline_rag"}:
         condition = finding.get("matched_condition") or default
         if condition == "breastfeeding":
             return "lactation"
         if condition == "pregnancy":
             return "pregnancy"
+        # RAG pregnancy engine findings default to pregnancy when condition absent.
+        if match_type == "guideline_rag" and finding.get("category") == "pregnancy":
+            return "pregnancy"
+        if match_type == "guideline_rag" and finding.get("category") == "lactation":
+            return "lactation"
     mapped = MATCH_TYPE_CONTEXT.get(match_type)
     if mapped:
         return mapped
@@ -66,10 +72,21 @@ def _headline_for_finding(finding: dict, *, context: str) -> str:
     match_type = finding.get("match_type") or ""
     if match_type == "lactmed_record":
         return "Breastfeeding safety (LactMed)"
-    if match_type == "mothertobaby_record":
+    if match_type == "medlineplus_pregnancy":
+        return "Pregnancy safety (MedlinePlus)"
+    if match_type == "dailymed_pregnancy":
+        return "Pregnancy safety (DailyMed)"
+    if match_type in {"mothertobaby_record", "guideline_rag"}:
+        source = str(finding.get("source") or "")
+        if "dailymed" in source.lower():
+            label = "DailyMed"
+        elif "mothertobaby" in source.lower() or match_type == "mothertobaby_record":
+            label = "MotherToBaby"
+        else:
+            label = "evidence"
         if context == "lactation":
-            return "Breastfeeding safety (MotherToBaby)"
-        return "Pregnancy safety (MotherToBaby)"
+            return f"Breastfeeding safety ({label})"
+        return f"Pregnancy safety ({label})"
     if match_type == "lactation_rule":
         return "Breastfeeding caution"
     if match_type == "label_lactation":
