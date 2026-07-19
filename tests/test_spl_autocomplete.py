@@ -92,19 +92,19 @@ def test_autocomplete_keeps_vitamins_and_drugs():
 
 @requires_spl_bulk
 def test_autocomplete_single_letter_returns_all_prefix():
-    from backend.spl_bulk_db import _load_autocomplete_names
+    from backend.spl_bulk_db import _AUTOCOMPLETE_MAX, _load_autocomplete_names
 
-    expected = [
-        e["name"]
-        for e in sorted(
-            (e for e in _load_autocomplete_names() if e["match_key"].startswith("m")),
-            key=lambda e: (len(e["match_key"]), e["match_key"]),
-        )
-    ]
+    prefix = sorted(
+        (e for e in _load_autocomplete_names() if e["match_key"].startswith("m")),
+        key=lambda e: (len(e["match_key"]), e["match_key"]),
+    )
+    expected = {e["name"] for e in prefix[:_AUTOCOMPLETE_MAX]}
     hits = autocomplete_medication_names("m", limit=600)
     names = [h["name"] for h in hits]
-    assert names == expected
+    assert set(names) == expected
     assert len(names) > 100
+    # Soft-rank may reorder, but must not drop candidates.
+    assert len(names) == len(expected)
 
 
 @requires_spl_bulk
@@ -129,3 +129,14 @@ def test_autocomplete_query_with_potasium_typo_resolves(monkeypatch):
     names = [h["name"].lower() for h in hits]
     assert "penicillin v potasium" not in names
     assert "penicillin v potassium" in names
+
+
+@requires_spl_bulk
+def test_autocomplete_lisinoril_typo_resolves_to_lisinopril(monkeypatch):
+    monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
+    hits = autocomplete_medication_names("Lisinoril", limit=10)
+    names = [h["name"] for h in hits]
+    lower = [n.lower() for n in names]
+    assert "lisinoril" not in lower
+    assert "Lisinopril" in names
+    assert lower.count("lisinopril") == 1

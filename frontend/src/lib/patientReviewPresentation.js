@@ -33,6 +33,31 @@ export function isSevereAllergyReaction(allergyDetails) {
   return reactions.some((item) => SEVERE_REACTION_RE.test(String(item || "")));
 }
 
+export function collectAllergyDetailBags(profile) {
+  const bags = [];
+  for (const details of Object.values(profile?.allergyDetailsByMed || {})) {
+    if (details) bags.push(details);
+  }
+  for (const answers of Object.values(profile?.medFollowUps || {})) {
+    const reactions = Array.isArray(answers?.allergy_reaction) ? answers.allergy_reaction : [];
+    if (!reactions.length) continue;
+    bags.push({
+      reactions,
+      timing: answers.allergy_timing,
+      emergency: answers.allergy_emergency,
+      when: answers.allergy_when,
+      rechallenge: answers.allergy_rechallenge,
+      otherDescription: answers.allergy_reaction_other,
+    });
+  }
+  if (profile?.allergyDetails) bags.push(profile.allergyDetails);
+  return bags;
+}
+
+export function profileHasSevereAllergyReaction(profile) {
+  return collectAllergyDetailBags(profile).some((details) => isSevereAllergyReaction(details));
+}
+
 export function clinicianUnawareOfAllergy(medFollowUps) {
   for (const answers of Object.values(medFollowUps || {})) {
     const value = answers?.allergy_clinician_aware;
@@ -58,13 +83,16 @@ export function medicationsWithClinicianUnaware(medFollowUps) {
  * Elevate severe allergy + clinician-unaware answers into an Immediate Action.
  */
 export function buildImmediateAllergyAction(profile) {
-  if (!isSevereAllergyReaction(profile?.allergyDetails)) return null;
+  if (!profileHasSevereAllergyReaction(profile)) return null;
   const unawareMeds = medicationsWithClinicianUnaware(profile?.medFollowUps);
   if (!unawareMeds.length) return null;
 
   const allergy = (profile?.allergies || [])[0] || "this allergy";
   const med = titleCaseMed(unawareMeds[0]) || unawareMeds[0];
-  const reaction = (profile.allergyDetails.reactions || []).find((r) => (
+  const reactionBag = collectAllergyDetailBags(profile).find((details) => (
+    isSevereAllergyReaction(details)
+  ));
+  const reaction = (reactionBag?.reactions || []).find((r) => (
     SEVERE_REACTION_RE.test(String(r || ""))
   )) || "a severe allergic reaction";
 
@@ -196,6 +224,7 @@ export function computeReviewCompleteness({ profile = {}, analysis = null } = {}
     profile.allergies_reviewed
     || (profile.allergies && profile.allergies.length)
     || profile.allergyDetails
+    || (profile.allergyDetailsByMed && Object.keys(profile.allergyDetailsByMed).length)
   );
   checklist.push({
     id: "allergies",

@@ -151,7 +151,14 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
 
     Returned ``name`` / ``display_name`` are cleaned for patient display;
     misspelled SPL variants are never suggested when a correct sibling exists.
+
+    After name scoring, outpatient dose-form soft-rank nudges oral / IM / SC
+    above clear IV products without removing any candidates.
     """
+    from backend.services.normalization.outpatient_form_rank import (
+        apply_outpatient_soft_rank,
+    )
+
     token = canonical_medication_key(query) if (query or "").strip() else ""
     # Fall back to simple lower strip when query is only punctuation/whitespace noise.
     if not token:
@@ -171,7 +178,11 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             (e for e in names if e["match_key"].startswith(token)),
             key=lambda e: (len(e["match_key"]), e["match_key"]),
         )
-        return [_suggestion_payload(entry, score=1.0) for entry in prefix[:limit]]
+        # Name-only soft-rank (no live RxNorm) — short queries can return hundreds.
+        return apply_outpatient_soft_rank(
+            [_suggestion_payload(entry, score=1.0) for entry in prefix[:limit]],
+            allow_network=False,
+        )
 
     scored: list[tuple[float, dict]] = []
     for entry in names:
@@ -192,6 +203,8 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
 
     scored.sort(key=lambda item: (-item[0], len(item[1]["match_key"]), item[1]["match_key"]))
 
+    # Pull a slightly larger name pool, soft-rank, then truncate to limit.
+    pool_limit = min(len(scored), max(limit * 2, limit + 16))
     out: list[dict] = []
     seen: set[str] = set()
     for score, entry in scored:
@@ -200,6 +213,7 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             continue
         seen.add(key)
         out.append(_suggestion_payload(entry, score=score))
-        if len(out) >= limit:
+        if len(out) >= pool_limit:
             break
-    return out
+    ranked = apply_outpatient_soft_rank(out, allow_network=True)
+    return ranked[:limit]

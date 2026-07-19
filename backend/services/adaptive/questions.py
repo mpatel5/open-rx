@@ -43,7 +43,7 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "ob_care",
-            "prompt": "Are you currently under the care of an obstetrician?",
+            "prompt": "Are you currently under the care of an obstetrician (OB/GYN)?",
             "options": ["Yes", "No", "Not sure"],
             "priority": 40,
         },
@@ -149,7 +149,7 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "allergy_when",
-            "prompt": "About how old were you when this reaction occurred?",
+            "prompt": "About when did this reaction occur?",
             "options": [
                 "Within the past year",
                 "1–5 years ago",
@@ -175,11 +175,9 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
         {
             # Share currently_taking / last_dose ids with pregnancy (and other)
             # triggers so overlapping prompts merge when several fire for one med.
+            # Use the short form so allergy + pregnancy merges stay concise.
             "id": "currently_taking",
-            "prompt": (
-                "You reported an allergy related to {medication}. "
-                "Are you currently taking this medication?"
-            ),
+            "prompt": "Are you currently taking {medication}?",
             "options": ["Yes", "No", "Not sure"],
             "priority": 5,
         },
@@ -205,8 +203,15 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
     "acute_therapy_context": [
         {
             "id": "start_date",
-            "prompt": "When did you start taking {medication}?\n\n(Pick a date from the calendar)",
-            "type": "date",
+            "prompt": "When did you start taking {medication}?",
+            "options": [
+                "Today",
+                "Yesterday",
+                "Within the past week",
+                "More than a week ago",
+                "I don't remember",
+                "Pick an exact date",
+            ],
             "priority": 55,
         },
         {
@@ -279,9 +284,19 @@ def questions_for_triggers(
                 rendered["multi"] = True
             existing = merged.get(qid)
             if existing:
-                # Prefer the more urgent (lower priority) prompt when ids collide
-                # (e.g. allergy "currently taking" vs pregnancy wording).
-                if rendered["priority"] < existing["priority"]:
+                # Prefer the more urgent (lower priority) prompt when ids collide.
+                # For currently_taking, prefer the short "Are you currently taking {med}?"
+                # form when allergy + pregnancy (or similar) both fire.
+                take_prompt = rendered["priority"] < existing["priority"]
+                if qid == "currently_taking":
+                    short = "are you currently taking "
+                    rendered_short = short in rendered["prompt"].lower()
+                    existing_short = short in existing["prompt"].lower()
+                    if rendered_short and not existing_short:
+                        take_prompt = True
+                    elif existing_short and not rendered_short:
+                        take_prompt = False
+                if take_prompt:
                     existing["prompt"] = rendered["prompt"]
                     if "options" in rendered:
                         existing["options"] = list(rendered["options"])

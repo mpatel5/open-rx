@@ -231,7 +231,7 @@ export function allergyTimingPrompt() {
 
 export function allergyWhenPrompt() {
   return (
-    "About how old were you when this reaction occurred?\n\n"
+    "About when did this reaction occur?\n\n"
     + `(${ALLERGY_WHEN_OPTIONS.join(" / ")})`
   );
 }
@@ -326,17 +326,95 @@ export function formatAllergyLabelWithSeverity(allergy, allergyDetails) {
   return base;
 }
 
+/** Build allergy detail shape from a med follow-up answer bag. */
+export function allergyDetailsFromFollowUpAnswers(answers) {
+  if (!answers || typeof answers !== "object") return null;
+  const reactions = Array.isArray(answers.allergy_reaction) ? answers.allergy_reaction : [];
+  if (
+    !reactions.length
+    && !answers.allergy_timing
+    && !answers.allergy_when
+    && !answers.allergy_rechallenge
+    && !answers.allergy_reaction_other
+  ) {
+    return null;
+  }
+  return {
+    reactions,
+    otherDescription: answers.allergy_reaction_other || undefined,
+    timing: answers.allergy_timing || undefined,
+    emergency: Array.isArray(answers.allergy_emergency) ? answers.allergy_emergency : undefined,
+    when: answers.allergy_when || undefined,
+    rechallenge: answers.allergy_rechallenge || undefined,
+  };
+}
+
+function detailsForAllergyAnnotation(allergy, allergyDetails, options = {}) {
+  const byMed = options.allergyDetailsByMed || {};
+  const followUps = options.medFollowUps || {};
+  const label = normalizeMedName(allergyDisplayLabel(allergy));
+  const conceptId = normalizeMedName(
+    (typeof allergy === "object" && allergy?.concept_id) || ""
+  );
+
+  const bagsByMed = {};
+  for (const [med, details] of Object.entries(byMed)) {
+    if (details) bagsByMed[med] = details;
+  }
+  for (const [med, answers] of Object.entries(followUps)) {
+    if (bagsByMed[med]) continue;
+    const fromAnswers = allergyDetailsFromFollowUpAnswers(answers);
+    if (fromAnswers) bagsByMed[med] = fromAnswers;
+  }
+
+  const medEntries = Object.entries(bagsByMed);
+  if (!medEntries.length) return allergyDetails;
+
+  const matchMed = (predicate) => {
+    const hit = medEntries.find(([med]) => predicate(normalizeMedName(med)));
+    return hit ? hit[1] : null;
+  };
+
+  if (
+    conceptId === "penicillin"
+    || conceptId.includes("penicillin")
+    || label.includes("penicillin")
+  ) {
+    const hit = matchMed((med) => /penicillin|amoxicillin|ampicillin|augmentin/.test(med));
+    if (hit) return hit;
+  }
+  if (conceptId === "sulfa" || label.includes("sulfa")) {
+    const hit = matchMed((med) => /sulfa|sulfamethoxazole|trimethoprim|bactrim|septra/.test(med));
+    if (hit) return hit;
+  }
+  if (conceptId.includes("ace") || label.includes("ace inhibitor")) {
+    const hit = matchMed((med) => /pril\b|lisinopril|enalapril|ramipril/.test(med));
+    if (hit) return hit;
+  }
+
+  if (label) {
+    const hit = matchMed((med) => med.includes(label) || label.includes(med));
+    if (hit) return hit;
+  }
+
+  if (medEntries.length === 1) return medEntries[0][1];
+  return allergyDetails;
+}
+
 /**
  * Annotate structured allergy records (or plain strings) before analysis.
  * Chip concepts stay label-derived; only the display field gains severity.
+ * Prefer per-medication deep-dive details when available so multi-allergy
+ * interviews do not overwrite one shared reaction blob.
  */
-export function annotateAllergiesForAnalysis(allergies, allergyDetails) {
+export function annotateAllergiesForAnalysis(allergies, allergyDetails, options = {}) {
   return (allergies || []).map((entry) => {
     if (entry == null) return entry;
+    const details = detailsForAllergyAnnotation(entry, allergyDetails, options);
     if (typeof entry === "string") {
-      return formatAllergyLabelWithSeverity(entry, allergyDetails);
+      return formatAllergyLabelWithSeverity(entry, details);
     }
-    const labeled = formatAllergyLabelWithSeverity(entry, allergyDetails);
+    const labeled = formatAllergyLabelWithSeverity(entry, details);
     if (entry.allergy) {
       return { ...entry, allergy: labeled };
     }

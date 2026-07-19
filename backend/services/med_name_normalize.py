@@ -20,6 +20,8 @@ from typing import Any
 # Word-boundary token swaps (lowercase). Order matters for multi-word tokens.
 _SPELLING_FIXES: tuple[tuple[re.Pattern[str], str, str], ...] = (
     (re.compile(r"\bpotasium\b"), "potassium", "Corrected common spelling error"),
+    # DailyMed SPL index contains this manufacturer misspelling as its own product name.
+    (re.compile(r"\blisinoril\b"), "lisinopril", "Corrected common spelling error"),
     (re.compile(r"\bbisulphate\b"), "bisulfate", "Standardized US spelling (sulfate)"),
     (re.compile(r"\bsulphate\b"), "sulfate", "Standardized US spelling (sulfate)"),
 )

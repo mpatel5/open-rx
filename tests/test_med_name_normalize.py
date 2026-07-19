@@ -15,6 +15,13 @@ def test_potasium_spelling_fix():
     assert "spelling" in (result["normalization_reason"] or "").lower()
 
 
+def test_lisinoril_spelling_fix():
+    result = normalize_medication_name("Lisinoril")
+    assert result["source_name"] == "Lisinoril"
+    assert result["display_name"] == "Lisinopril"
+    assert result["normalized"] is True
+    assert canonical_medication_key("Lisinoril") == "lisinopril"
+
 def test_idempotent_on_clean_name():
     once = normalize_medication_name("Penicillin V Potassium")
     twice = normalize_medication_name(once["display_name"])

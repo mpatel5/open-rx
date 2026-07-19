@@ -208,6 +208,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [selectedReactions, setSelectedReactions] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
   const [followUpNeedsOtherText, setFollowUpNeedsOtherText] = useState(false);
+  const [followUpNeedsExactDate, setFollowUpNeedsExactDate] = useState(false);
   const [selectedFollowUpMulti, setSelectedFollowUpMulti] = useState([]);
   const [labDraft, setLabDraft] = useState({});
   const [labPanels, setLabPanels] = useState([]);
@@ -413,6 +414,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     const first = queue[0];
     const question = first.questions[0];
     setFollowUpNeedsOtherText(false);
+    setFollowUpNeedsExactDate(false);
     setSelectedFollowUpMulti([]);
     if (question.id === "allergy_reaction") {
       setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
@@ -466,7 +468,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     const allergyDetails = profile.allergyDetails || {};
     const allergies = annotateAllergiesForAnalysis(
       profile.allergies || [],
-      allergyDetails
+      allergyDetails,
+      {
+        allergyDetailsByMed: profile.allergyDetailsByMed,
+        medFollowUps: profile.medFollowUps,
+      }
     );
     return {
       medications: profile.medications || [],
@@ -671,21 +677,22 @@ function PatientHome({ onBack, onAnalyzed }) {
     }
 
     if (gatherStep === "med_followup" && followUpNeedsOtherText) {
-      const details = {
-        ...(profileDraft.allergyDetails || {}),
-        otherDescription: trimmed,
-      };
-      const nextProfile = {
-        ...profileDraft,
-        allergyDetails: details,
-        medFollowUps: {
-          ...(profileDraft.medFollowUps || {}),
-          [currentFollowUp?.medication]: {
-            ...((profileDraft.medFollowUps || {})[currentFollowUp?.medication] || {}),
-            allergy_reaction_other: trimmed,
+      const medName = currentFollowUp?.medication;
+      const nextProfile = syncAllergyDetailsFromAnswer(
+        {
+          ...profileDraft,
+          medFollowUps: {
+            ...(profileDraft.medFollowUps || {}),
+            [medName]: {
+              ...((profileDraft.medFollowUps || {})[medName] || {}),
+              allergy_reaction_other: trimmed,
+            },
           },
         },
-      };
+        "allergy_reaction_other",
+        trimmed,
+        medName
+      );
       setMessages((prev) => [
         ...prev,
         { id: `${Date.now()}-user`, role: "user", text: trimmed },
@@ -814,7 +821,11 @@ function PatientHome({ onBack, onAnalyzed }) {
   const followUpChipDriven = Boolean(
     showMedFollowUp
     && !followUpNeedsOtherText
-    && (currentFollowUpQuestion?.options || currentFollowUpQuestion?.type === "date")
+    && (
+      currentFollowUpQuestion?.options
+      || currentFollowUpQuestion?.type === "date"
+      || followUpNeedsExactDate
+    )
   );
   const composerInputLocked = Boolean(
     busy
@@ -1415,6 +1426,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         allergies: [],
         allergies_reviewed: true,
         allergyDetails: undefined,
+        allergyDetailsByMed: undefined,
       };
       setSelectedAllergies([]);
       setSelectedAllergyOptionIds([]);
@@ -1622,27 +1634,39 @@ function PatientHome({ onBack, onAnalyzed }) {
     continueAfterAllergyIntake(nextProfile);
   }
 
-  function syncAllergyDetailsFromAnswer(profile, questionId, value) {
+  function syncAllergyDetailsFromAnswer(profile, questionId, value, medication = null) {
     if (!ALLERGY_DETAIL_FOLLOWUP_IDS.has(questionId)) return profile;
-    const details = { ...(profile.allergyDetails || {}) };
+    const medName = String(medication || "").trim();
+    const priorByMed = profile.allergyDetailsByMed || {};
+    const base = medName
+      ? { ...(priorByMed[medName] || {}) }
+      : { ...(profile.allergyDetails || {}) };
     if (questionId === "allergy_reaction") {
-      details.reactions = Array.isArray(value)
+      base.reactions = Array.isArray(value)
         ? value
         : String(value || "").split(",").map((s) => s.trim()).filter(Boolean);
     } else if (questionId === "allergy_reaction_other") {
-      details.otherDescription = value;
+      base.otherDescription = value;
     } else if (questionId === "allergy_timing") {
-      details.timing = value;
+      base.timing = value;
     } else if (questionId === "allergy_emergency") {
-      details.emergency = Array.isArray(value)
+      base.emergency = Array.isArray(value)
         ? value
         : String(value || "").split(",").map((s) => s.trim()).filter(Boolean);
     } else if (questionId === "allergy_when") {
-      details.when = value;
+      base.when = value;
     } else if (questionId === "allergy_rechallenge") {
-      details.rechallenge = value;
+      base.rechallenge = value;
     }
-    return { ...profile, allergyDetails: details };
+    if (!medName) {
+      return { ...profile, allergyDetails: base };
+    }
+    return {
+      ...profile,
+      // Keep last-written blob for older review helpers; confirm uses by-med / follow-ups.
+      allergyDetails: base,
+      allergyDetailsByMed: { ...priorByMed, [medName]: base },
+    };
   }
 
   function chooseLabAction(action) {
@@ -1703,6 +1727,7 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function advanceFollowUpQueue(nextProfile) {
     setFollowUpNeedsOtherText(false);
+    setFollowUpNeedsExactDate(false);
     setSelectedFollowUpMulti([]);
     setSelectedReactions([]);
 
@@ -1747,7 +1772,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     beginLabsStep(nextProfile);
   }
 
-  function answerFollowUp(value) {
+  function answerFollowUp(value, { display } = {}) {
     if (busy || gatherStep !== "med_followup" || !currentFollowUp || !currentFollowUpQuestion) return;
     const medName = currentFollowUp.medication;
     const questionId = currentFollowUpQuestion.id;
@@ -1755,16 +1780,30 @@ function PatientHome({ onBack, onAnalyzed }) {
     const medAnswers = { ...(prior[medName] || {}), [questionId]: value };
     const nextFollowUps = { ...prior, [medName]: medAnswers };
     let nextProfile = { ...profileDraft, medFollowUps: nextFollowUps };
-    nextProfile = syncAllergyDetailsFromAnswer(nextProfile, questionId, value);
+    nextProfile = syncAllergyDetailsFromAnswer(nextProfile, questionId, value, medName);
 
-    const display = Array.isArray(value) ? value.join(", ") : String(value);
+    const displayText = display
+      ?? (Array.isArray(value) ? value.join(", ") : String(value));
     setMessages((prev) => [
       ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: display },
+      { id: `${Date.now()}-user`, role: "user", text: displayText },
     ]);
     setProfileDraft(nextProfile);
     setInput("");
+    setFollowUpNeedsExactDate(false);
     advanceFollowUpQueue(nextProfile);
+  }
+
+  function chooseFollowUpOption(option) {
+    if (
+      currentFollowUpQuestion?.id === "start_date"
+      && option === "Pick an exact date"
+    ) {
+      setFollowUpNeedsExactDate(true);
+      setInput("");
+      return;
+    }
+    answerFollowUp(option);
   }
 
   function toggleFollowUpMultiOption(option) {
@@ -1798,21 +1837,22 @@ function PatientHome({ onBack, onAnalyzed }) {
       && selectedFollowUpMulti.includes("Other")
     ) {
       setSelectedReactions(selectedFollowUpMulti);
-      const details = {
-        ...(profileDraft.allergyDetails || {}),
-        reactions: selectedFollowUpMulti,
-      };
       const medName = currentFollowUp.medication;
       const prior = profileDraft.medFollowUps || {};
       const medAnswers = {
         ...(prior[medName] || {}),
         allergy_reaction: selectedFollowUpMulti,
       };
-      const nextProfile = {
+      let nextProfile = {
         ...profileDraft,
-        allergyDetails: details,
         medFollowUps: { ...prior, [medName]: medAnswers },
       };
+      nextProfile = syncAllergyDetailsFromAnswer(
+        nextProfile,
+        "allergy_reaction",
+        selectedFollowUpMulti,
+        medName
+      );
       setMessages((prev) => [
         ...prev,
         {
@@ -2275,7 +2315,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {showMedFollowUp && followUpOptions.length > 0 && !followUpNeedsOtherText && (
+        {showMedFollowUp && followUpOptions.length > 0 && !followUpNeedsOtherText && !followUpNeedsExactDate && (
           <>
             <div className="intent-prompts" role="group" aria-label="Medication follow-up">
               {followUpOptions.map((option) => (
@@ -2292,7 +2332,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                   onClick={() => (
                     currentFollowUpQuestion?.multi
                       ? toggleFollowUpMultiOption(option)
-                      : answerFollowUp(option)
+                      : chooseFollowUpOption(option)
                   )}
                 >
                   {option}
@@ -2314,7 +2354,10 @@ function PatientHome({ onBack, onAnalyzed }) {
           </>
         )}
 
-        {showMedFollowUp && currentFollowUpQuestion?.type === "date" && !followUpNeedsOtherText && (
+        {showMedFollowUp
+          && !followUpNeedsOtherText
+          && (followUpNeedsExactDate || currentFollowUpQuestion?.type === "date")
+          && (
           <div className="lab-enter-form" role="group" aria-label="Start date">
             <label className="lab-enter-field">
               <span>Pick a start date</span>
@@ -2340,7 +2383,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                     month: "long",
                     day: "numeric",
                   });
-                answerFollowUp(label);
+                answerFollowUp(iso, { display: label });
               }}
             >
               Continue

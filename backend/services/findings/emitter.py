@@ -614,7 +614,10 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
 
     reference_url = entry.get("reference_url") or DEFAULT_REFERENCE_URL
     recommendation = entry.get("recommendation") or ""
-    label_excerpt = entry.get("label_excerpt") or entry.get("evidence")
+    label_excerpt = entry.get("label_excerpt")
+    if not isinstance(label_excerpt, str) or not label_excerpt.strip():
+        evidence_field = entry.get("evidence")
+        label_excerpt = evidence_field if isinstance(evidence_field, str) else None
     source = entry.get("source") or "Allergy screen"
     match_type = entry.get("match_type") or ("allergy_caution" if caution else "allergy_conflict")
     source_type = "curated" if "catalog" in source.lower() else "label"

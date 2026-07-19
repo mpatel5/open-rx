@@ -315,6 +315,14 @@ def test_allergy_followups_for_penicillin_and_sulfa_class_chip(_mock_mp):
         "duration",
     } <= bactrim_ids
     assert any("allergy related to" in q["prompt"].lower() for q in bactrim["questions"])
+    # Course continues immediately after allergy last_dose for the same med.
+    bactrim_order = [q["id"] for q in bactrim["questions"]]
+    assert (
+        bactrim_order.index("last_dose")
+        < bactrim_order.index("indication")
+        < bactrim_order.index("start_date")
+        < bactrim_order.index("duration")
+    )
 
     lisinopril_ids = {q["id"] for q in lisinopril["questions"]}
     assert "currently_taking" in lisinopril_ids
@@ -333,13 +341,41 @@ def test_allergy_and_pregnancy_questions_dedupe_currently_taking():
     assert ids.count("currently_taking") == 1
     assert ids.count("last_dose") == 1
     currently = next(q for q in questions if q["id"] == "currently_taking")
-    # Allergy framing is higher urgency and should win the shared prompt.
-    assert "allergy related to" in currently["prompt"].lower()
+    # Shared still-taking prompt stays short when allergy + pregnancy both fire.
+    assert currently["prompt"] == "Are you currently taking Methotrexate?"
+    assert "allergy related to" not in currently["prompt"].lower()
+    assert "this medication" not in currently["prompt"].lower()
     assert "allergy_clinician_aware" in ids
     assert "allergy_reaction" in ids
     assert "ob_care" in ids
+    ob = next(q for q in questions if q["id"] == "ob_care")
+    assert ob["prompt"] == "Are you currently under the care of an obstetrician (OB/GYN)?"
     # Deep-dive precedes the still-taking trio.
     assert ids.index("allergy_reaction") < ids.index("currently_taking")
+
+
+def test_allergy_when_and_start_date_wording():
+    questions = questions_for_triggers(
+        "Bactrim",
+        ["severe_allergy_conflict", "acute_therapy_context"],
+    )
+    when = next(q for q in questions if q["id"] == "allergy_when")
+    assert when["prompt"] == "About when did this reaction occur?"
+    currently = next(q for q in questions if q["id"] == "currently_taking")
+    assert currently["prompt"] == "Are you currently taking Bactrim?"
+    start = next(q for q in questions if q["id"] == "start_date")
+    assert start["prompt"] == "When did you start taking Bactrim?"
+    assert start.get("type") != "date"
+    assert start["options"] == [
+        "Today",
+        "Yesterday",
+        "Within the past week",
+        "More than a week ago",
+        "I don't remember",
+        "Pick an exact date",
+    ]
+    ids = [q["id"] for q in questions]
+    assert ids.index("last_dose") < ids.index("start_date")
 
 
 def test_allergy_deep_dive_skipped_when_already_answered_for_med():
@@ -359,3 +395,22 @@ def test_allergy_deep_dive_skipped_when_already_answered_for_med():
     assert "currently_taking" in ids
     assert "allergy_clinician_aware" in ids
     assert "last_dose" in ids
+
+
+def test_course_questions_follow_allergy_last_dose():
+    """When allergy + acute + indication fire, course continues after #8 last_dose."""
+    questions = questions_for_triggers(
+        "Bactrim",
+        [
+            "severe_allergy_conflict",
+            "indication_dependent_therapy",
+            "acute_therapy_context",
+        ],
+    )
+    ids = [q["id"] for q in questions]
+    assert ids.index("allergy_reaction") < ids.index("currently_taking")
+    assert ids.index("currently_taking") < ids.index("allergy_clinician_aware")
+    assert ids.index("allergy_clinician_aware") < ids.index("last_dose")
+    assert ids.index("last_dose") < ids.index("indication")
+    assert ids.index("indication") < ids.index("start_date")
+    assert ids.index("start_date") < ids.index("duration")

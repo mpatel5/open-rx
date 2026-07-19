@@ -248,6 +248,17 @@ def test_truncate_excerpt_limits_public_label_text():
     assert not truncated.startswith("OVERDOSAGE")
 
 
+def test_truncate_excerpt_tolerates_evidence_list_fragments():
+    """Allergy emit can leave evidence lists where excerpts were expected."""
+    nested = [{
+        "source": "RxNorm ingredient identity",
+        "citation": "Patient reports penicillin allergy.",
+        "evidence_excerpt": None,
+    }]
+    assert "penicillin" in truncate_excerpt(nested).lower()
+    assert truncate_excerpt([nested])  # nested list also safe
+
+
 def test_public_finding_uses_excerpt_display_not_raw():
     report = build_medication_safety_report(
         {

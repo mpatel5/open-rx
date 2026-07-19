@@ -30,6 +30,29 @@ function formatLabValue(key, value) {
   return `${labels[key] || key} — ${value}${unit ? ` ${unit}` : ""}`;
 }
 
+/** Per-med allergy deep-dive answers collected during high-risk follow-ups. */
+function allergyDetailBlocksFromFollowUps(medFollowUps) {
+  const blocks = [];
+  for (const [medication, answers] of Object.entries(medFollowUps || {})) {
+    const reactions = Array.isArray(answers?.allergy_reaction)
+      ? answers.allergy_reaction
+      : [];
+    if (!reactions.length && !answers?.allergy_timing && !answers?.allergy_when) {
+      continue;
+    }
+    blocks.push({
+      medication,
+      reactions,
+      otherDescription: answers?.allergy_reaction_other || null,
+      timing: answers?.allergy_timing || null,
+      emergency: Array.isArray(answers?.allergy_emergency) ? answers.allergy_emergency : [],
+      when: answers?.allergy_when || null,
+      rechallenge: answers?.allergy_rechallenge || null,
+    });
+  }
+  return blocks;
+}
+
 function EditableSection({ title, section, onEditSection, disabled, children }) {
   return (
     <button
@@ -58,6 +81,8 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
     .filter(Boolean);
   const pregnancy = reproductiveLabel(profile);
   const followUps = profile?.medFollowUps || {};
+  const allergyDetailBlocks = allergyDetailBlocksFromFollowUps(followUps);
+  const legacyAllergyDetails = profile?.allergyDetails || {};
   const hasAllergyReview = nkda || allergies.length > 0 || profile?.allergies_reviewed;
 
   return (
@@ -133,21 +158,45 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
             ))}
           </ul>
         )}
-        {profile?.allergyDetails?.reactions?.length > 0 && (
-          <p>
-            Reaction: {profile.allergyDetails.reactions.join(", ")}
-            {profile.allergyDetails.otherDescription
-              ? ` (${profile.allergyDetails.otherDescription})`
-              : ""}
-          </p>
-        )}
-        {profile?.allergyDetails?.timing && <p>Onset: {profile.allergyDetails.timing}</p>}
-        {profile?.allergyDetails?.emergency?.length > 0 && (
-          <p>Emergency care: {profile.allergyDetails.emergency.join(", ")}</p>
-        )}
-        {profile?.allergyDetails?.when && <p>When: {profile.allergyDetails.when}</p>}
-        {profile?.allergyDetails?.rechallenge && (
-          <p>Taken since: {profile.allergyDetails.rechallenge}</p>
+        {allergyDetailBlocks.length > 0 ? (
+          allergyDetailBlocks.map((block) => (
+            <div key={block.medication} className="confirm-summary-allergy-detail">
+              <p>
+                <strong>{block.medication}</strong>
+              </p>
+              {block.reactions.length > 0 && (
+                <p>
+                  Reaction: {block.reactions.join(", ")}
+                  {block.otherDescription ? ` (${block.otherDescription})` : ""}
+                </p>
+              )}
+              {block.timing && <p>Onset: {block.timing}</p>}
+              {block.emergency.length > 0 && (
+                <p>Emergency care: {block.emergency.join(", ")}</p>
+              )}
+              {block.when && <p>When: {block.when}</p>}
+              {block.rechallenge && <p>Taken since: {block.rechallenge}</p>}
+            </div>
+          ))
+        ) : (
+          <>
+            {legacyAllergyDetails?.reactions?.length > 0 && (
+              <p>
+                Reaction: {legacyAllergyDetails.reactions.join(", ")}
+                {legacyAllergyDetails.otherDescription
+                  ? ` (${legacyAllergyDetails.otherDescription})`
+                  : ""}
+              </p>
+            )}
+            {legacyAllergyDetails?.timing && <p>Onset: {legacyAllergyDetails.timing}</p>}
+            {legacyAllergyDetails?.emergency?.length > 0 && (
+              <p>Emergency care: {legacyAllergyDetails.emergency.join(", ")}</p>
+            )}
+            {legacyAllergyDetails?.when && <p>When: {legacyAllergyDetails.when}</p>}
+            {legacyAllergyDetails?.rechallenge && (
+              <p>Taken since: {legacyAllergyDetails.rechallenge}</p>
+            )}
+          </>
         )}
       </EditableSection>
 

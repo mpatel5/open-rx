@@ -682,8 +682,12 @@ def build_medication_safety_report(
         if "openfda" in primary_source.lower():
             primary_source = "FDA DailyMed"
         # Prefer DailyMed label excerpt as primary when identity matched but
-        # hypersensitivity / CI text is also available.
-        primary_excerpt = entry.get("label_excerpt") or entry.get("evidence")
+        # hypersensitivity / CI text is also available. Never treat the
+        # post-emit evidence list as an excerpt string.
+        primary_excerpt = entry.get("label_excerpt")
+        if not isinstance(primary_excerpt, str) or not primary_excerpt.strip():
+            evidence_field = entry.get("evidence")
+            primary_excerpt = evidence_field if isinstance(evidence_field, str) else None
         if primary_excerpt and "rxnorm" in primary_source.lower():
             primary_source = "FDA DailyMed SPL"
         bucket.upsert_finding(

@@ -124,6 +124,36 @@ describe("adaptiveIntake", () => {
     assert.match(annotated[0].allergy, /anaphylaxis/i);
   });
 
+  it("annotates each allergy from its own med follow-up details", () => {
+    const annotated = annotateAllergiesForAnalysis(
+      [
+        {
+          allergy: "Penicillin or related antibiotics",
+          concept_id: "penicillin",
+          input_method: "label_derived_option",
+        },
+        {
+          allergy: "Sulfa antibiotics",
+          concept_id: "sulfa",
+          input_method: "label_derived_option",
+        },
+      ],
+      { reactions: ["Swelling of the face, lips, tongue, or throat"] },
+      {
+        medFollowUps: {
+          "Penicillin G Sodium": {
+            allergy_reaction: ["Hives", "Itching"],
+          },
+          "Sulfamethoxazole And Trimethoprim DS": {
+            allergy_reaction: ["Trouble breathing or wheezing"],
+          },
+        },
+      }
+    );
+    assert.equal(annotated[0].allergy, "Penicillin or related antibiotics");
+    assert.match(annotated[1].allergy, /anaphylaxis/i);
+  });
+
   it("adds tendon reaction for fluoroquinolone allergies", () => {
     const reactions = recommendAllergyReactionOptions(["Fluoroquinolones"]);
     assert.ok(reactions.includes("Tendon pain or rupture"));
