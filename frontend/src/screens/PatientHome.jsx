@@ -40,6 +40,7 @@ import {
 } from "../lib/adaptiveIntake";
 import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
+import { askAnswerEvidenceLinks } from "../lib/patientAskCards";
 import { isPatientComposerLocked, COMPOSER_CHIP_STEPS } from "../lib/patientComposerLock";
 import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
@@ -595,7 +596,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (!latestAnalysis?.summary) return;
     setAsking(true);
     const answerId = `${Date.now()}-answer`;
-    setMessages((prev) => [...prev, { id: answerId, role: "system", text: "", streaming: true }]);
+    setMessages((prev) => [
+      ...prev,
+      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+    ]);
+    let evidence = askAnswerEvidenceLinks(question, latestAnalysis);
     try {
       const full = await streamAssistant(
         {
@@ -609,6 +614,16 @@ function PatientHome({ onBack, onAnalyzed }) {
               prev.map((m) => (m.id === answerId ? { ...m, text: soFar } : m))
             );
           },
+          onDone: (payload) => {
+            evidence = askAnswerEvidenceLinks(
+              question,
+              latestAnalysis,
+              payload?.evidence
+            );
+            setMessages((prev) =>
+              prev.map((m) => (m.id === answerId ? { ...m, evidence } : m))
+            );
+          },
         }
       );
       setMessages((prev) =>
@@ -620,6 +635,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                   full
                   || "I can only talk about what’s in this review. Ask your doctor or pharmacist for anything else.",
                 streaming: false,
+                evidence,
               }
             : m
         )
@@ -627,7 +643,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+          m.id === answerId
+            ? {
+                ...m,
+                text: err.message,
+                streaming: false,
+                evidence: askAnswerEvidenceLinks(question, latestAnalysis),
+              }
+            : m
         )
       );
     } finally {
@@ -2166,7 +2189,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             )}
             {Array.isArray(message.evidence) && message.evidence.length > 0 && (
               <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
-                <span className="finding-evidence-label">Evidence</span>
+                <span className="finding-evidence-label">Source</span>
                 <ul className="mq-evidence-list">
                   {message.evidence.map((link) => (
                     <li key={link.url} className="mq-evidence-item">

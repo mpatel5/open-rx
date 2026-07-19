@@ -1,3 +1,8 @@
+import { evidenceLinksForAction } from "./evidenceLinks.js";
+
+const REPRODUCTIVE_RE = /pregnan|pregnant|trimester|breastfeed|nursing|lactat|birth defect|fertil/i;
+const ALLERGY_RE = /allerg|anaphyla|hypersensitiv/i;
+
 function asTextList(items) {
   return (items || [])
     .map((item) => {
@@ -8,6 +13,175 @@ function asTextList(items) {
       return "";
     })
     .filter(Boolean);
+}
+
+/** Plain question text from a string or ask-card object. */
+export function askCardText(card) {
+  if (typeof card === "string") return card.trim();
+  return String(card?.question || "").trim();
+}
+
+/** Evidence links on an ask-card object — used for answer Source matching, not card UI. */
+export function askCardLinks(card) {
+  if (!card || typeof card === "string") return [];
+  return Array.isArray(card.links) ? card.links : [];
+}
+
+/** Ask topic used to filter answer Source links (pregnancy vs allergy, etc.). */
+export function askQuestionTopic(question) {
+  const q = String(question || "");
+  if (REPRODUCTIVE_RE.test(q)) return "reproductive";
+  if (ALLERGY_RE.test(q)) return "allergy";
+  return null;
+}
+
+function linkFamily(link) {
+  const blob = `${link?.label || ""} ${link?.url || ""} ${link?.section || ""}`.toLowerCase();
+  if (/mothertobaby|mother to baby/.test(blob)) return "MotherToBaby";
+  if (/medlineplus|medline plus/.test(blob)) return "MedlinePlus";
+  if (/dailymed|fda label|\bfda\b/.test(blob)) return "FDA DailyMed";
+  return null;
+}
+
+function linkRelevantToAskTopic(link, topic) {
+  if (!topic || !link) return true;
+  const family = linkFamily(link);
+  const blob = `${link.label || ""} ${link.url || ""} ${link.section || ""}`.toLowerCase();
+
+  if (topic === "allergy") {
+    if (family === "MotherToBaby") return false;
+    if (REPRODUCTIVE_RE.test(blob) && !ALLERGY_RE.test(blob) && !/contraindic/.test(blob)) {
+      return false;
+    }
+    return true;
+  }
+
+  if (topic === "reproductive") {
+    if (family === "MotherToBaby") return true;
+    if (ALLERGY_RE.test(blob) && !REPRODUCTIVE_RE.test(blob)) return false;
+    if (
+      /contraindic|hypersensitiv|adverse.?reaction/.test(blob)
+      && !REPRODUCTIVE_RE.test(blob)
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  return true;
+}
+
+/**
+ * Filter answer Source links to those relevant to the question topic.
+ * Returns [] when nothing qualifies (omit the Source block).
+ */
+export function filterEvidenceLinksForAsk(question, links) {
+  if (!Array.isArray(links) || !links.length) return [];
+  const topic = askQuestionTopic(question);
+  return links.filter((link) => linkRelevantToAskTopic(link, topic));
+}
+
+/**
+ * Normalize backend ask_evidence / evidence rows into equal Source link objects
+ * for display under an answer (no "Supporting ·" hierarchy).
+ */
+export function formatAskAnswerEvidence(items) {
+  if (!Array.isArray(items) || !items.length) return [];
+  return evidenceLinksForAction({ evidence: items });
+}
+
+/**
+ * Source links for a clicked Questions to Ask answer.
+ * Prefers server-returned ask_evidence; falls back to the matching ask card / finding.
+ * Always topic-filters so unrelated finding links are not dumped on the answer.
+ */
+export function askAnswerEvidenceLinks(question, analysis, serverEvidence) {
+  const fromServer = formatAskAnswerEvidence(serverEvidence);
+  if (fromServer.length) {
+    return filterEvidenceLinksForAsk(question, fromServer);
+  }
+
+  const cards = buildAskCards(analysis);
+  const q = String(question || "").trim().toLowerCase();
+  const card = cards.find((item) => askCardText(item).toLowerCase() === q);
+  const cardLinks = askCardLinks(card);
+  if (cardLinks.length) {
+    return filterEvidenceLinksForAsk(question, cardLinks);
+  }
+
+  const actions = analysis?.summary?.actions || [];
+  const matched = matchingActionForQuestion(question, actions);
+  const fallback = matched ? clinicalEvidenceLinks(matched) : [];
+  return filterEvidenceLinksForAsk(question, fallback);
+}
+
+/**
+ * Prefer co-decision clinical sources when present; keep equal labels (no "Supporting ·").
+ * Falls back to the full link set when none of the three families appear.
+ */
+function clinicalEvidenceLinks(action) {
+  const links = evidenceLinksForAction(action);
+  if (!links.length) return [];
+  const preferred = links.filter((link) => (
+    /dailymed|medlineplus|mothertobaby|mother to baby/i.test(
+      `${link.label || ""} ${link.url || ""}`
+    )
+  ));
+  return preferred.length ? preferred : links;
+}
+
+/**
+ * Match a free-text doctor question back to a finding so we can reuse its
+ * multi-source evidence path (OR across DailyMed / MotherToBaby / MedlinePlus).
+ */
+function matchingActionForQuestion(question, actions) {
+  const q = String(question || "").toLowerCase();
+  if (!q || !actions?.length) return null;
+
+  const topic = askQuestionTopic(question);
+  let best = null;
+  let bestScore = 0;
+  for (const action of actions) {
+    const med = firstMedName(action.medication);
+    if (!med) continue;
+    const medLower = med.toLowerCase();
+    const medToken = medLower.split(/\s+/)[0];
+    if (!q.includes(medLower) && !(medToken.length >= 4 && q.includes(medToken))) {
+      continue;
+    }
+    const blob = `${actionCategory(action)} ${action.action || ""} ${action.reason || ""} ${action.plain_language || ""} ${action.finding_type || ""}`.toLowerCase();
+    // Same-med pregnancy↔allergy findings must not cross-contaminate Source links.
+    if (topic === "reproductive" && !REPRODUCTIVE_RE.test(blob)) continue;
+    if (topic === "allergy" && !/allerg/.test(blob)) continue;
+
+    let score = 1;
+    if (/pregnan/.test(q) && /pregnan/.test(blob)) score += 3;
+    if (/breastfeed|lactation/.test(q) && /breastfeed|lactation/.test(blob)) score += 3;
+    if (/allerg|anaphyla/.test(q) && /allerg/.test(blob)) score += 3;
+    if (/interaction|together|with my other/.test(q) && /interaction/.test(blob)) score += 2;
+    if (/kidney|renal/.test(q) && /renal|kidney|egfr|creatinine/.test(blob)) score += 2;
+    if (/liver|hepatic/.test(q) && /hepatic|liver|ast|alt/.test(blob)) score += 2;
+    if (score > bestScore) {
+      bestScore = score;
+      best = action;
+    }
+  }
+  return best;
+}
+
+function actionForMedTopic(actions, medName, topicRe) {
+  if (!medName) return null;
+  const medLower = String(medName).toLowerCase();
+  const medToken = medLower.split(/\s+/)[0];
+  for (const action of actions || []) {
+    const actionMed = String(action.medication || "").toLowerCase();
+    if (!actionMed.includes(medLower) && !(medToken.length >= 4 && actionMed.includes(medToken))) {
+      continue;
+    }
+    const blob = `${actionCategory(action)} ${action.action || ""} ${action.reason || ""} ${action.plain_language || ""} ${action.finding_type || ""}`.toLowerCase();
+    if (topicRe.test(blob)) return action;
+  }
+  return null;
 }
 
 function titleCaseMed(name) {
@@ -202,6 +376,10 @@ function questionFromAction(action) {
 /**
  * Suggested follow-up questions adapted to this review's medicines,
  * findings, labs, and cost — finding-derived first, generics only as fallback.
+ *
+ * Each card is `{ question, links }` where `links` may include any/all of
+ * DailyMed, MotherToBaby, and MedlinePlus from the matching finding (same OR
+ * model as finding cards — equal labels, no "Supporting ·").
  */
 export function buildAskCards(analysis) {
   const summary = analysis?.summary;
@@ -220,11 +398,18 @@ export function buildAskCards(analysis) {
   const seen = new Set();
   const coveredMeds = new Set();
 
-  function add(question, medName = null) {
-    const normalized = String(question || "").trim().toLowerCase();
+  function add(question, { medName = null, action = null, links = null } = {}) {
+    const text = String(question || "").trim();
+    const normalized = text.toLowerCase();
     if (!normalized || seen.has(normalized)) return false;
     seen.add(normalized);
-    cards.push(String(question).trim());
+    const resolvedLinks = Array.isArray(links)
+      ? links
+      : (action ? clinicalEvidenceLinks(action) : []);
+    cards.push({
+      question: text,
+      links: resolvedLinks,
+    });
     if (medName) coveredMeds.add(String(medName).toLowerCase());
     return true;
   }
@@ -234,7 +419,7 @@ export function buildAskCards(analysis) {
     if (cards.length >= 5) break;
     const med = firstMedName(action.medication);
     const question = questionFromAction(action);
-    if (question) add(question, med);
+    if (question) add(question, { medName: med, action });
   }
 
   // Engine-personalized doctor questions for this regimen.
@@ -251,16 +436,22 @@ export function buildAskCards(analysis) {
     ) {
       continue;
     }
-    add(question);
+    const matched = matchingActionForQuestion(question, actions);
+    add(question, { action: matched });
   }
 
   for (const med of meds) {
     if (cards.length >= 5) break;
     if (coveredMeds.has(med.name.toLowerCase())) continue;
     if (med.disposition === "stop" || med.disposition === "hold") {
+      const matched = actionForMedTopic(
+        actions,
+        med.name,
+        /stop|avoid|hold|discontinue/
+      ) || matchingActionForQuestion(med.name, actions);
       add(
         `Why does the review suggest ${med.disposition === "hold" ? "holding" : "stopping"} ${med.name}?`,
-        med.name
+        { medName: med.name, action: matched }
       );
     }
   }
@@ -269,7 +460,11 @@ export function buildAskCards(analysis) {
     for (const med of meds) {
       if (cards.length >= 5) break;
       if (coveredMeds.has(med.name.toLowerCase())) continue;
-      add(`Is ${med.name} safe for me to take while pregnant?`, med.name);
+      const matched = actionForMedTopic(actions, med.name, /pregnan/);
+      add(`Is ${med.name} safe for me to take while pregnant?`, {
+        medName: med.name,
+        action: matched,
+      });
       break;
     }
   }
@@ -277,7 +472,11 @@ export function buildAskCards(analysis) {
     for (const med of meds) {
       if (cards.length >= 5) break;
       if (coveredMeds.has(med.name.toLowerCase())) continue;
-      add(`Is ${med.name} safe while breastfeeding?`, med.name);
+      const matched = actionForMedTopic(actions, med.name, /breastfeed|lactation/);
+      add(`Is ${med.name} safe while breastfeeding?`, {
+        medName: med.name,
+        action: matched,
+      });
       break;
     }
   }
@@ -288,7 +487,14 @@ export function buildAskCards(analysis) {
   );
   if (missingLabs && meds.length && cards.length < 5) {
     const focus = meds.find((m) => !coveredMeds.has(m.name.toLowerCase())) || meds[0];
-    add(`What lab results would help review ${focus.name} more carefully?`);
+    const matched = actionForMedTopic(
+      actions,
+      focus.name,
+      /renal|kidney|hepatic|liver|lab|monitor/
+    );
+    add(`What lab results would help review ${focus.name} more carefully?`, {
+      action: matched,
+    });
   }
 
   // Generic fallbacks only when findings did not fill the list.
@@ -309,8 +515,11 @@ export function buildAskCards(analysis) {
 
   // Keep a single cost card at the end if filtering dropped/reordered it.
   if (costQuestion) {
-    filtered = filtered.filter((q) => q !== costQuestion && !/^how much does .+ cost/i.test(q));
-    if (filtered.length < 6) filtered.push(costQuestion);
+    filtered = filtered.filter((card) => {
+      const q = askCardText(card);
+      return q !== costQuestion && !/^how much does .+ cost/i.test(q);
+    });
+    if (filtered.length < 6) filtered.push({ question: costQuestion, links: [] });
   }
 
   return filtered.slice(0, 6);

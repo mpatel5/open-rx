@@ -452,6 +452,16 @@ class MedicationQuestionRequest(BaseModel):
     facts: dict = {}
 
 
+def _prepare_assistant_context(question: str, context: dict | None, *, audience: str) -> dict:
+    """Enrich patient ask answers with multi-source excerpts + equal Source links."""
+    ctx = dict(context or {})
+    if audience != "patient":
+        return ctx
+    from backend.services.ask_answer_grounding import enrich_review_ask_context
+
+    return enrich_review_ask_context(question, ctx)
+
+
 @app.post("/api/assistant")
 def assistant(request: AssistantRequest):
     if not llm_available():
@@ -460,14 +470,21 @@ def assistant(request: AssistantRequest):
             "llm_available": False,
             "message": "Assistant is unavailable — GROQ_API_KEY is not configured.",
         }
-    answer = answer_question(
+    audience = "patient" if request.audience == "patient" else "clinician"
+    context = _prepare_assistant_context(
         request.question,
         request.context,
-        audience="patient" if request.audience == "patient" else "clinician",
+        audience=audience,
+    )
+    answer = answer_question(
+        request.question,
+        context,
+        audience=audience,
     )
     return {
         "answer": answer,
         "llm_available": True,
+        "evidence": context.get("ask_evidence") or [],
         "message": None if answer else "The assistant could not produce an answer. Try rephrasing.",
     }
 
@@ -482,19 +499,24 @@ def assistant_stream(request: AssistantRequest):
         )
 
     audience = "patient" if request.audience == "patient" else "clinician"
+    context = _prepare_assistant_context(
+        request.question.strip(),
+        request.context,
+        audience=audience,
+    )
 
     def events():
         produced = False
         for delta in iter_answer_question(
-            request.question,
-            request.context,
+            request.question.strip(),
+            context,
             audience=audience,
         ):
             produced = True
             yield f"data: {json.dumps({'delta': delta})}\n\n"
         if not produced:
             yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
-        yield "data: {\"done\": true}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('ask_evidence') or []})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
 
@@ -1001,10 +1023,38 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         dailymed = entry.get("dailymed") if isinstance(entry.get("dailymed"), dict) else {}
         _push_evidence(dailymed.get("database_url") or dailymed.get("reference_url"), "FDA DailyMed")
         mothertobaby = entry.get("mothertobaby") if isinstance(entry.get("mothertobaby"), dict) else {}
-        _push_evidence(
-            mothertobaby.get("database_url") or mothertobaby.get("reference_url"),
-            "MotherToBaby",
-        )
+        mtb_url = mothertobaby.get("database_url") or mothertobaby.get("reference_url")
+        if mtb_url:
+            mtb_excerpt = (
+                mothertobaby.get("pregnancy_excerpt")
+                or mothertobaby.get("pregnancy_summary")
+                or mothertobaby.get("breastfeeding_excerpt")
+                or mothertobaby.get("intro_excerpt")
+            )
+            if any(
+                (item.get("reference_url") or item.get("url")) == mtb_url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        continue
+                    if (item.get("reference_url") or item.get("url")) != mtb_url:
+                        continue
+                    item.setdefault("source", "MotherToBaby")
+                    item.setdefault("section", "Pregnancy / breastfeeding fact sheet")
+                    if mtb_excerpt and not item.get("evidence_excerpt"):
+                        item["evidence_excerpt"] = mtb_excerpt
+                    break
+            else:
+                evidence.append({
+                    "source": "MotherToBaby",
+                    "reference_url": mtb_url,
+                    "url": mtb_url,
+                    "section": "Pregnancy / breastfeeding fact sheet",
+                    "evidence_excerpt": mtb_excerpt,
+                    "role": "co_source",
+                })
         action = {
             "id": entry.get("finding_id") or finding_id,
             "priority": _priority_from_severity(severity or "high"),
@@ -1033,6 +1083,7 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "evidence_version": entry.get("evidence_version"),
             "evidence_url": entry.get("evidence_url") or meta_url,
             "supporting_references": entry.get("supporting_references") or [],
+            "mothertobaby": mothertobaby or None,
             "medlineplus_status": entry.get("medlineplus_status"),
             "section": entry.get("section") or (
                 (entry.get("evidence") or [{}])[0].get("section")

@@ -22,6 +22,9 @@ def test_medication_question_context_is_slim_and_labeled():
     assert "coverage_note" in context
     assert "label_excerpts" in context
     assert isinstance(context.get("evidence"), list)
+    assert isinstance(context.get("source_excerpts"), list)
+    assert "source_excerpts" in context["coverage_note"]
+    assert "equal co-sources" in context["coverage_note"]
 
 
 def test_collect_evidence_links_uses_specific_label_and_section(monkeypatch):

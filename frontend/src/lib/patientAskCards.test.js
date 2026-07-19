@@ -7,10 +7,16 @@ import {
   recommendLabPanels,
 } from "./adaptiveIntake.js";
 import {
+  askAnswerEvidenceLinks,
+  askCardLinks,
+  askCardText,
+  askQuestionTopic,
   buildAskCards,
   cheaperAlternativesForDisplay,
   COST_PLUS_DRUGS_URL,
   costSourceAttribution,
+  filterEvidenceLinksForAsk,
+  formatAskAnswerEvidence,
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "./patientAskCards.js";
@@ -178,9 +184,9 @@ describe("buildAskCards", () => {
       },
     });
 
-    assert.ok(cards.some((q) => /anaphylaxis/i.test(q) && /Penicillin/i.test(q)));
-    assert.ok(!cards.some((q) => /are all of my medicines still necessary/i.test(q)));
-    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
+    assert.ok(cards.some((card) => /anaphylaxis/i.test(askCardText(card)) && /Penicillin/i.test(askCardText(card))));
+    assert.ok(!cards.some((card) => /are all of my medicines still necessary/i.test(askCardText(card))));
+    assert.equal(askCardText(cards[cards.length - 1]).toLowerCase().includes("cost"), true);
   });
 
   it("builds medication-specific cards from findings and regimen", () => {
@@ -224,12 +230,12 @@ describe("buildAskCards", () => {
       result: { patient_report: {} },
     });
 
-    assert.ok(cards.includes("Is ibuprofen safe with my blood thinner?"));
-    assert.ok(cards.some((q) => /methotrexate/i.test(q) && /pregnan/i.test(q)));
-    assert.ok(cards.some((q) => /ibuprofen/i.test(q)));
-    assert.ok(cards.some((q) => /cost/i.test(q)));
-    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
-    assert.ok(cards.every((q) => !/^are any of my medicines risky together\?$/i.test(q)));
+    assert.ok(cards.some((card) => askCardText(card) === "Is ibuprofen safe with my blood thinner?"));
+    assert.ok(cards.some((card) => /methotrexate/i.test(askCardText(card)) && /pregnan/i.test(askCardText(card))));
+    assert.ok(cards.some((card) => /ibuprofen/i.test(askCardText(card))));
+    assert.ok(cards.some((card) => /cost/i.test(askCardText(card))));
+    assert.equal(askCardText(cards[cards.length - 1]).toLowerCase().includes("cost"), true);
+    assert.ok(cards.every((card) => !/^are any of my medicines risky together\?$/i.test(askCardText(card))));
     assert.ok(cards.length <= 6);
   });
 
@@ -260,8 +266,8 @@ describe("buildAskCards", () => {
         data_quality: { missing: [] },
       },
     });
-    assert.ok(cards.some((q) => /cost/i.test(q)));
-    assert.equal(cards[cards.length - 1].toLowerCase().includes("cost"), true);
+    assert.ok(cards.some((card) => /cost/i.test(askCardText(card))));
+    assert.equal(askCardText(cards[cards.length - 1]).toLowerCase().includes("cost"), true);
   });
 
   it("names medicines in fallbacks when there are no findings", () => {
@@ -278,8 +284,294 @@ describe("buildAskCards", () => {
         data_quality: { missing: [] },
       },
     });
-    assert.ok(cards.some((q) => /metformin/i.test(q)));
-    assert.ok(cards.some((q) => /lisinopril/i.test(q) || /metformin/i.test(q)));
+    assert.ok(cards.some((card) => /metformin/i.test(askCardText(card))));
+    assert.ok(cards.some((card) => /lisinopril/i.test(askCardText(card)) || /metformin/i.test(askCardText(card))));
+  });
+
+  it("keeps multi-source evidence on pregnancy/allergy card data for answer matching", () => {
+    const cards = buildAskCards({
+      summary: {
+        patient: { age: 30, sex: "female", pregnant: true },
+        medications: [
+          { generic_name: "lisinopril", disposition: "Continue" },
+          { generic_name: "Penicillin G Potassium", disposition: "Continue" },
+        ],
+        actions: [
+          {
+            id: "preg-1",
+            priority: "High",
+            medication: "lisinopril",
+            category: "pregnancy",
+            finding_type: "pregnancy_contraindication",
+            action: "Review lisinopril in pregnancy",
+            reason: "ACE inhibitors are a concern in pregnancy",
+            evidence_source: "MedlinePlus",
+            evidence: [
+              {
+                source: "MedlinePlus",
+                role: "primary",
+                reference_url: "https://medlineplus.gov/druginfo/meds/a692230.html",
+                document_title: "Lisinopril",
+                section: "Patient drug information",
+              },
+              {
+                source: "FDA DailyMed",
+                role: "supporting",
+                section: "Pregnancy",
+                document_title: "LISINOPRIL tablet",
+                reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=lisinopril",
+              },
+              {
+                source: "MotherToBaby",
+                role: "supporting",
+                reference_url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/",
+              },
+            ],
+          },
+          {
+            id: "allergy-1",
+            priority: "Critical",
+            medication: "Penicillin G Potassium",
+            category: "allergy",
+            finding_type: "allergy_conflict",
+            action: "Allergy conflict",
+            reason: "Penicillin allergy while taking penicillin",
+            evidence_source: "DailyMed",
+            evidence: [{
+              source: "FDA DailyMed SPL",
+              section: "contraindications",
+              reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=penicillin",
+              role: "primary",
+            }],
+            supporting_references: [{
+              source: "MedlinePlus",
+              title: "Penicillin",
+              url: "https://medlineplus.gov/druginfo/meds/a685011.html",
+              role: "patient_education",
+              section: "Patient drug information",
+            }],
+          },
+        ],
+        cost: { medication_prices: [] },
+        patient_messages: { questions_for_your_doctor: [] },
+        data_quality: { missing: [] },
+      },
+    });
+
+    const pregnancyCard = cards.find((card) => (
+      /lisinopril/i.test(askCardText(card)) && /pregnan/i.test(askCardText(card))
+    ));
+    assert.ok(pregnancyCard);
+    const pregLinks = askCardLinks(pregnancyCard);
+    assert.ok(pregLinks.some((link) => /medlineplus/i.test(link.url)));
+    assert.ok(pregLinks.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(pregLinks.some((link) => /mothertobaby/i.test(link.url)));
+    for (const link of pregLinks) {
+      assert.doesNotMatch(link.label, /Supporting/i);
+    }
+
+    const allergyCard = cards.find((card) => (
+      /Penicillin|allerg/i.test(askCardText(card))
+    ));
+    assert.ok(allergyCard);
+    const allergyLinks = askCardLinks(allergyCard);
+    assert.ok(allergyLinks.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(allergyLinks.some((link) => /medlineplus/i.test(link.url)));
+    for (const link of allergyLinks) {
+      assert.doesNotMatch(link.label, /Supporting/i);
+    }
+  });
+
+  it("puts equal Source links on the pregnancy ask answer path", () => {
+    const analysis = {
+      summary: {
+        patient: { pregnant: true, age: 32 },
+        medications: [{ generic_name: "lisinopril" }],
+        actions: [
+          {
+            id: "preg-1",
+            priority: "High",
+            medication: "Lisinopril",
+            category: "pregnancy",
+            finding_type: "pregnancy_contraindication",
+            action: "Review lisinopril in pregnancy",
+            reason: "ACE inhibitors are a concern in pregnancy",
+            evidence: [
+              {
+                source: "MedlinePlus",
+                role: "primary",
+                reference_url: "https://medlineplus.gov/druginfo/meds/a692051.html",
+                document_title: "Lisinopril",
+                section: "Patient drug information",
+              },
+              {
+                source: "FDA DailyMed",
+                role: "supporting",
+                section: "Pregnancy",
+                document_title: "LISINOPRIL tablet",
+                reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=lisinopril",
+              },
+              {
+                source: "MotherToBaby",
+                role: "supporting",
+                reference_url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/",
+              },
+            ],
+          },
+        ],
+        cost: { medication_prices: [] },
+        patient_messages: { questions_for_your_doctor: [] },
+        data_quality: { missing: [] },
+      },
+    };
+
+    const question = "Why is Lisinopril a concern in pregnancy?";
+    const fromCard = askAnswerEvidenceLinks(question, analysis);
+    assert.ok(fromCard.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(fromCard.some((link) => /mothertobaby/i.test(link.url)));
+    assert.ok(fromCard.some((link) => /medlineplus/i.test(link.url)));
+    for (const link of fromCard) {
+      assert.doesNotMatch(link.label, /Supporting/i);
+    }
+
+    const fromServer = askAnswerEvidenceLinks(question, analysis, [
+      {
+        source: "FDA DailyMed",
+        reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=lisinopril",
+        section: "Pregnancy",
+        document_title: "LISINOPRIL tablet",
+        role: "co_source",
+      },
+      {
+        source: "MotherToBaby",
+        reference_url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/",
+        role: "co_source",
+      },
+      {
+        source: "MedlinePlus",
+        reference_url: "https://medlineplus.gov/druginfo/meds/a692051.html",
+        role: "co_source",
+      },
+    ]);
+    assert.equal(fromServer.length, 3);
+    const formatted = formatAskAnswerEvidence(fromServer.map((link) => ({
+      source: link.label.split(" · ")[0],
+      reference_url: link.url,
+    })));
+    assert.ok(formatted.length >= 1);
+    for (const link of fromServer) {
+      assert.doesNotMatch(link.label, /Supporting/i);
+    }
+  });
+
+  it("filters answer Source links by question topic on mixed findings", () => {
+    const analysis = {
+      summary: {
+        patient: { pregnant: true, age: 32 },
+        medications: [
+          { generic_name: "lisinopril" },
+          { generic_name: "Penicillin G Potassium" },
+        ],
+        actions: [
+          {
+            id: "preg-1",
+            priority: "High",
+            medication: "Lisinopril",
+            category: "pregnancy",
+            finding_type: "pregnancy_contraindication",
+            action: "Review lisinopril in pregnancy",
+            reason: "ACE inhibitors are a concern in pregnancy",
+            evidence: [
+              {
+                source: "MedlinePlus",
+                reference_url: "https://medlineplus.gov/druginfo/meds/a692051.html",
+              },
+              {
+                source: "FDA DailyMed",
+                section: "Pregnancy",
+                reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=lisinopril",
+              },
+              {
+                source: "MotherToBaby",
+                reference_url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/",
+              },
+            ],
+          },
+          {
+            id: "allergy-1",
+            priority: "Critical",
+            medication: "Penicillin G Potassium",
+            category: "allergy",
+            finding_type: "allergy_conflict",
+            action: "Allergy conflict",
+            reason: "Penicillin allergy while taking penicillin",
+            evidence: [{
+              source: "FDA DailyMed SPL",
+              section: "contraindications",
+              reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=penicillin",
+            }],
+            supporting_references: [{
+              source: "MedlinePlus",
+              url: "https://medlineplus.gov/druginfo/meds/a685011.html",
+            }],
+          },
+        ],
+        cost: { medication_prices: [] },
+        patient_messages: { questions_for_your_doctor: [] },
+        data_quality: { missing: [] },
+      },
+    };
+
+    assert.equal(askQuestionTopic("Why is Lisinopril a concern in pregnancy?"), "reproductive");
+    assert.equal(
+      askQuestionTopic("What should I know about the allergy concern with Penicillin?"),
+      "allergy"
+    );
+
+    const pregnancyLinks = askAnswerEvidenceLinks(
+      "Why is Lisinopril a concern in pregnancy?",
+      analysis
+    );
+    assert.ok(pregnancyLinks.some((link) => /mothertobaby/i.test(link.url)));
+    assert.ok(pregnancyLinks.some((link) => /dailymed/i.test(link.url) && /lisinopril/i.test(link.url)));
+    assert.ok(!pregnancyLinks.some((link) => /penicillin/i.test(link.url)));
+    assert.ok(!pregnancyLinks.some((link) => /a685011/i.test(link.url)));
+
+    const allergyLinks = askAnswerEvidenceLinks(
+      "What should I know about the allergy concern with Penicillin?",
+      analysis
+    );
+    assert.ok(allergyLinks.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(allergyLinks.some((link) => /medlineplus/i.test(link.url)));
+    assert.ok(!allergyLinks.some((link) => /mothertobaby/i.test(link.url)));
+    assert.ok(!allergyLinks.some((link) => /lisinopril/i.test(link.url)));
+
+    // Contaminated server payload still gets topic-filtered.
+    const filteredServer = askAnswerEvidenceLinks(
+      "What should I know about the allergy concern with Penicillin?",
+      analysis,
+      [
+        {
+          source: "FDA DailyMed",
+          reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=penicillin",
+          section: "Contraindications",
+        },
+        {
+          source: "MotherToBaby",
+          reference_url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/",
+        },
+      ]
+    );
+    assert.ok(filteredServer.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(!filteredServer.some((link) => /mothertobaby/i.test(link.url)));
+
+    assert.deepEqual(
+      filterEvidenceLinksForAsk(
+        "What should I know about the allergy concern with Penicillin?",
+        [{ label: "MotherToBaby", url: "https://mothertobaby.org/fact-sheets/ace-inhibitors/" }]
+      ),
+      []
+    );
   });
 });
 

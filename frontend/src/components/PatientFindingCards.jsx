@@ -1,5 +1,6 @@
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
+  askCardText,
   buildAskCards,
   cheaperAlternativesForDisplay,
   COST_PLUS_DRUGS_URL,
@@ -349,23 +350,27 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
           <p className="patient-ask-cards-title">Questions to Ask</p>
           {onAskQuestion ? (
             <div className="patient-ask-card-grid no-print" role="group" aria-label="Suggested follow-up questions">
-              {askCards.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  className="patient-ask-card"
-                  disabled={asking}
-                  onClick={() => onAskQuestion(question)}
-                >
-                  {question}
-                </button>
-              ))}
+              {askCards.map((card) => {
+                const question = askCardText(card);
+                return (
+                  <button
+                    key={question}
+                    type="button"
+                    className="patient-ask-card"
+                    disabled={asking}
+                    onClick={() => onAskQuestion(question)}
+                  >
+                    {question}
+                  </button>
+                );
+              })}
             </div>
           ) : null}
           <ul className="patient-ask-cards-print print-only" aria-hidden={Boolean(onAskQuestion)}>
-            {askCards.map((question) => (
-              <li key={question}>{question}</li>
-            ))}
+            {askCards.map((card) => {
+              const question = askCardText(card);
+              return <li key={question}>{question}</li>;
+            })}
           </ul>
         </div>
       )}

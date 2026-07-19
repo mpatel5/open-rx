@@ -221,6 +221,130 @@ def _collect_evidence_links(
     return links
 
 
+def _collect_source_excerpts_for_medication_question(
+    *,
+    medication: str,
+    ingredient: str,
+    question: str,
+    label_excerpts: dict[str, str],
+    evidence: list[dict[str, Any]],
+    reference_url: str | None,
+) -> list[dict[str, Any]]:
+    """
+    Equal-footing text excerpts for LLM answer grounding (any/all sources).
+
+    DailyMed sections always eligible. MotherToBaby / MedlinePlus pregnancy
+    page excerpts are included for reproductive questions. MedlinePlus Connect
+    ASHP summary blurbs are never used for grounding.
+    """
+    from backend.services.ask_answer_grounding import (
+        _add_excerpt,
+        _truncate,
+        question_topic,
+    )
+
+    buckets: dict[str, dict[str, Any]] = {}
+    preferred = _preferred_sections_for_question(question)
+    for key in preferred:
+        text = label_excerpts.get(key)
+        if text:
+            _add_excerpt(
+                buckets,
+                family="FDA DailyMed",
+                excerpt=_truncate(text, 700),
+                url=reference_url,
+                section=dailymed_section_label(key) or key.replace("_", " ").title(),
+            )
+            break
+    if "FDA DailyMed" not in buckets:
+        for key, text in label_excerpts.items():
+            if text:
+                _add_excerpt(
+                    buckets,
+                    family="FDA DailyMed",
+                    excerpt=_truncate(text, 700),
+                    url=reference_url,
+                    section=dailymed_section_label(key) or key.replace("_", " ").title(),
+                )
+                break
+
+    topic = question_topic(question)
+    if topic == "reproductive":
+        try:
+            from backend.services.evidence.mothertobaby import fetch_mothertobaby_record
+
+            record = fetch_mothertobaby_record(ingredient or medication)
+            if record:
+                excerpt = (
+                    record.get("pregnancy_excerpt")
+                    or record.get("pregnancy_summary")
+                    or record.get("breastfeeding_excerpt")
+                    or ""
+                )
+                if excerpt:
+                    _add_excerpt(
+                        buckets,
+                        family="MotherToBaby",
+                        excerpt=str(excerpt),
+                        url=record.get("reference_url") or record.get("database_url"),
+                        section="Pregnancy / breastfeeding fact sheet",
+                    )
+        except Exception:
+            pass
+        try:
+            from backend.services.evidence.medlineplus import (
+                enrich_medlineplus_pregnancy,
+                fetch_medlineplus_drug,
+            )
+
+            mp = fetch_medlineplus_drug(ingredient or medication)
+            if mp:
+                mp = enrich_medlineplus_pregnancy(mp) or mp
+                excerpt = mp.get("pregnancy_excerpt") or mp.get("pregnancy_summary") or ""
+                if excerpt:
+                    _add_excerpt(
+                        buckets,
+                        family="MedlinePlus",
+                        excerpt=str(excerpt),
+                        url=mp.get("reference_url") or mp.get("database_url"),
+                        section="Patient drug information",
+                    )
+        except Exception:
+            pass
+
+    # Prefer excerpts already attached on evidence rows (e.g. tests / fixtures).
+    for item in evidence or []:
+        if not isinstance(item, dict):
+            continue
+        source = str(item.get("source") or "")
+        family = None
+        lower = source.lower()
+        if "mothertobaby" in lower:
+            family = "MotherToBaby"
+        elif "medlineplus" in lower:
+            family = "MedlinePlus"
+        elif "dailymed" in lower or "fda" in lower:
+            family = "FDA DailyMed"
+        if not family:
+            continue
+        excerpt = item.get("evidence_excerpt") or item.get("excerpt") or ""
+        if family == "MedlinePlus" and excerpt and "pregnan" not in str(excerpt).lower():
+            continue
+        if excerpt:
+            _add_excerpt(
+                buckets,
+                family=family,
+                excerpt=str(excerpt),
+                url=item.get("reference_url") or item.get("url"),
+                section=item.get("section"),
+            )
+
+    order = {"FDA DailyMed": 0, "MotherToBaby": 1, "MedlinePlus": 2}
+    items = [item for item in buckets.values() if str(item.get("excerpt") or "").strip()]
+    items.sort(key=lambda item: order.get(str(item.get("source")), 9))
+    return items
+
+
 # When the FDA label is silent on a patient question topic, answer with:
 #   1) honest label-gap statement
 #   2) optional "Generally, ..." counseling (only when safe/standard)
@@ -624,6 +748,14 @@ def build_medication_question_context(
     )
 
     label_gap = detect_label_gap(question, label_bits, question_id=question_id)
+    source_excerpts = _collect_source_excerpts_for_medication_question(
+        medication=name,
+        ingredient=ingredient or name,
+        question=question,
+        label_excerpts=label_bits,
+        evidence=evidence,
+        reference_url=primary_url,
+    )
 
     return {
         "mode": "medication_question",
@@ -642,15 +774,17 @@ def build_medication_question_context(
         "reference_url": primary_url,
         "setid": setid,
         "evidence": evidence,
+        "source_excerpts": source_excerpts,
         "label_signals": {k: v for k, v in (signals or {}).items() if v},
         "label_excerpts": label_bits,
         "coverage_note": (
-            "Answer only the patient's question using these label_excerpts and patient_facts. "
-            "Never invent details that are not explicitly stated in label_excerpts. "
-            "If label_gap is set, the FDA label does not address that topic — a deterministic "
-            "gap reply (label missing + optional Generally counseling) should be used instead "
-            "of free-form guessing. "
-            "Cite the specific DailyMed label title and section when relevant. "
+            "Answer only the patient's question using label_excerpts, source_excerpts, "
+            "and patient_facts. source_excerpts may include any or all of FDA DailyMed, "
+            "MotherToBaby, and MedlinePlus — treat them as equal co-sources (no "
+            "primary/supporting hierarchy). Never invent details that are not explicitly "
+            "stated in those excerpts. If label_gap is set, the FDA label does not address "
+            "that topic — a deterministic gap reply (label missing + optional Generally "
+            "counseling) should be used instead of free-form guessing. "
             "Suggest discussing with a doctor or pharmacist for personal medical advice."
         ),
     }

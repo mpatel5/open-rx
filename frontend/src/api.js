@@ -166,11 +166,11 @@ export function askAssistant({ question, context, audience }) {
 }
 
 /** Stream assistant answer grounded only in review context. */
-export async function streamAssistant({ question, context, audience }, { onDelta, signal } = {}) {
+export async function streamAssistant({ question, context, audience }, { onDelta, onDone, signal } = {}) {
   return postSse(
     "/api/assistant/stream",
     { question, context, audience },
-    { onDelta, signal }
+    { onDelta, onDone, signal }
   );
 }
 
