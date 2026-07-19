@@ -4,6 +4,10 @@ The SQLite file at data/db/openrx_spl_bulk.db is populated by the DailyMed
 full-release ingest (see scripts/ingest_dailymed_bulk.py when present). This
 module only reads it — used for medication autocomplete and label lookups.
 
+When the bulk DB is missing (common on PR checkouts; the file is gitignored)
+or yields no suggestions, ``autocomplete_medication_names`` falls back to the
+live DailyMed search API via ``backend.services.evidence.dailymed``.
+
 Patient-facing names go through ``backend.services.med_name_normalize`` at
 read time so SPL typos (e.g. ``potasium``) never surface in autocomplete.
 Ingest can later persist the same helper's fields without changing callers.
@@ -168,9 +172,31 @@ def _query_token_bonus(token: str, name: str) -> float:
     return 0.16 - 0.04 * extra
 
 
+def _autocomplete_from_dailymed_api(query: str, *, limit: int) -> list[dict]:
+    """Live DailyMed backup when the local SPL index is missing or empty."""
+    from backend.services.evidence.dailymed import autocomplete_dailymed_api
+    from backend.services.normalization.dose_form_labels import annotate_dose_form_labels
+
+    try:
+        suggestions = autocomplete_dailymed_api(query, limit=limit)
+    except Exception:
+        return []
+    if not suggestions:
+        return []
+    # Already paid for a DailyMed round-trip — use name heuristics only so
+    # RxNorm outages/timeouts cannot empty the fallback path.
+    try:
+        return annotate_dose_form_labels(suggestions, allow_network=False)[:limit]
+    except Exception:
+        return suggestions[:limit]
+
+
 def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
     """
     Ranked medication name suggestions from the local DailyMed SPL index.
+
+    Prefer the local bulk DB when present (faster, richer index). When the DB
+    is missing or yields no hits, fall back to the live DailyMed search API.
 
     Prefix matches rank highest and are returned in full (up to the request
     limit) so typing "m" can scroll every drug that starts with M. Close
@@ -190,11 +216,10 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
     if len(token) < 1:
         return []
 
+    limit = max(1, min(int(limit or 8), _AUTOCOMPLETE_MAX))
     names = _load_autocomplete_names()
     if not names:
-        return []
-
-    limit = max(1, min(int(limit or 8), _AUTOCOMPLETE_MAX))
+        return _autocomplete_from_dailymed_api(query, limit=limit)
 
     # Short queries: return every prefix match so the UI can scroll the full list.
     if len(token) <= 2:
@@ -203,10 +228,11 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             key=lambda e: (len(e["match_key"]), e["match_key"]),
         )
         # Name-only labels (no live RxNorm) — short queries can return hundreds.
-        return annotate_dose_form_labels(
+        local = annotate_dose_form_labels(
             [_suggestion_payload(entry, score=1.0) for entry in prefix[:limit]],
             allow_network=False,
         )
+        return local or _autocomplete_from_dailymed_api(query, limit=limit)
 
     scored: list[tuple[float, dict]] = []
     for entry in names:
@@ -240,5 +266,7 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
         out.append(_suggestion_payload(entry, score=score))
         if len(out) >= pool_limit:
             break
+    if not out:
+        return _autocomplete_from_dailymed_api(query, limit=limit)
     annotated = annotate_dose_form_labels(out, allow_network=True)
     return annotated[:limit]

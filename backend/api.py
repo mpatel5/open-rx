@@ -197,17 +197,21 @@ def allergy_autocomplete(q: str = "", limit: int = 8):
 
 @app.get("/api/medications/autocomplete")
 def medications_autocomplete(q: str = "", limit: int = 600):
-    """DailyMed SPL-backed medication typeahead for patient intake."""
-    from backend.spl_bulk_db import autocomplete_medication_names, spl_bulk_db_available
+    """DailyMed medication typeahead — local SPL bulk DB, live API backup."""
+    from backend.spl_bulk_db import autocomplete_medication_names
 
     query = (q or "").strip()
     if len(query) < 1:
         return {"query": query, "suggestions": [], "source": None}
     suggestions = autocomplete_medication_names(query, limit=limit)
+    source = None
+    if suggestions:
+        # Homogeneous per response: local index (dailymed_spl) or live API backup.
+        source = suggestions[0].get("source") or None
     return {
         "query": query,
         "suggestions": suggestions,
-        "source": "dailymed_spl" if spl_bulk_db_available() else None,
+        "source": source,
     }
 
 

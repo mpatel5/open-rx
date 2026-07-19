@@ -32,11 +32,172 @@ def test_autocomplete_empty_query():
     assert autocomplete_medication_names("") == []
 
 
-def test_autocomplete_without_db_returns_empty(monkeypatch):
-    """CI and fresh checkouts have no bulk SPL DB — autocomplete must degrade safely."""
-    monkeypatch.setattr("backend.spl_bulk_db.spl_bulk_db_available", lambda: False)
-    monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
-    assert autocomplete_medication_names("lisi", limit=8) == []
+def test_autocomplete_without_db_uses_dailymed_api(monkeypatch):
+    """CI / fresh checkouts lack the bulk SPL DB — fall back to live DailyMed."""
+    # Return empty local index without poisoning the process-wide name cache.
+    monkeypatch.setattr("backend.spl_bulk_db._load_autocomplete_names", lambda: [])
+
+    api_hits = [
+        {
+            "name": "Lisinopril",
+            "display_name": "Lisinopril",
+            "source_name": "LISINOPRIL",
+            "normalized": True,
+            "normalization_reason": "Standardized capitalization",
+            "score": 1.04,
+            "source": "dailymed_api",
+        }
+    ]
+    called = {"n": 0}
+
+    def fake_api(query, *, limit=8):
+        called["n"] += 1
+        assert "lisi" in query.lower()
+        return api_hits[:limit]
+
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed.autocomplete_dailymed_api",
+        fake_api,
+    )
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.annotate_dose_form_labels",
+        lambda suggestions, *, allow_network=True: list(suggestions),
+    )
+
+    hits = autocomplete_medication_names("lisi", limit=8)
+    assert called["n"] == 1
+    assert [h["name"] for h in hits] == ["Lisinopril"]
+    assert hits[0]["source"] == "dailymed_api"
+
+
+def test_autocomplete_local_present_skips_dailymed_api(monkeypatch):
+    """When the local SPL index has hits, do not call the live DailyMed API."""
+    monkeypatch.setattr("backend.spl_bulk_db.spl_bulk_db_available", lambda: True)
+    monkeypatch.setattr(
+        "backend.spl_bulk_db._load_autocomplete_names",
+        lambda: [
+            {
+                "match_key": "lisinopril",
+                "name": "Lisinopril",
+                "source_name": "lisinopril",
+                "display_name": "Lisinopril",
+                "normalized": False,
+                "normalization_reason": None,
+            }
+        ],
+    )
+
+    def boom(*_args, **_kwargs):
+        raise AssertionError("live DailyMed API must not be called when local hits exist")
+
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed.autocomplete_dailymed_api",
+        boom,
+    )
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.annotate_dose_form_labels",
+        lambda suggestions, *, allow_network=True: list(suggestions),
+    )
+
+    hits = autocomplete_medication_names("lisi", limit=8)
+    assert [h["name"] for h in hits] == ["Lisinopril"]
+    assert hits[0]["source"] == "dailymed_spl"
+
+
+def test_autocomplete_local_empty_falls_back_to_api(monkeypatch):
+    """Local DB present but no name matches → live DailyMed backup."""
+    monkeypatch.setattr("backend.spl_bulk_db.spl_bulk_db_available", lambda: True)
+    monkeypatch.setattr(
+        "backend.spl_bulk_db._load_autocomplete_names",
+        lambda: [
+            {
+                "match_key": "aspirin",
+                "name": "Aspirin",
+                "source_name": "aspirin",
+                "display_name": "Aspirin",
+                "normalized": False,
+                "normalization_reason": None,
+            }
+        ],
+    )
+    api_hits = [
+        {
+            "name": "Zoledronic Acid",
+            "display_name": "Zoledronic Acid",
+            "source_name": "ZOLEDRONIC ACID",
+            "normalized": True,
+            "normalization_reason": "Standardized capitalization",
+            "score": 1.08,
+            "source": "dailymed_api",
+        }
+    ]
+    called = {"n": 0}
+
+    def fake_api(query, *, limit=8):
+        called["n"] += 1
+        return api_hits[:limit]
+
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed.autocomplete_dailymed_api",
+        fake_api,
+    )
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.annotate_dose_form_labels",
+        lambda suggestions, *, allow_network=True: list(suggestions),
+    )
+
+    hits = autocomplete_medication_names("zoledronic", limit=8)
+    assert called["n"] == 1
+    assert hits[0]["name"] == "Zoledronic Acid"
+    assert hits[0]["source"] == "dailymed_api"
+
+
+def test_short_names_from_dailymed_title():
+    from backend.services.evidence.dailymed import short_names_from_dailymed_title
+
+    assert short_names_from_dailymed_title(
+        "LISINOPRIL TABLET [REMEDYREPACK INC.]"
+    ) == ["LISINOPRIL"]
+    assert "PENICILLIN V POTASSIUM" in short_names_from_dailymed_title(
+        "PENICILLIN V POTASSIUM TABLET, FILM COATED [REDPHARM DRUG]"
+    )
+    names = short_names_from_dailymed_title(
+        "JANUMET (SITAGLIPTIN AND METFORMIN HYDROCHLORIDE) TABLET, FILM COATED [A-S]"
+    )
+    assert "JANUMET" in names
+    assert short_names_from_dailymed_title("Peanut Allergenic Extract") == []
+
+
+def test_autocomplete_dailymed_api_maps_hits(monkeypatch):
+    from backend.services.evidence.dailymed import autocomplete_dailymed_api
+
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed._fetch_dailymed_spl_hits",
+        lambda drug_name, *, pagesize=25: [
+            {"title": "LISINOPRIL TABLET [REMEDYREPACK INC.]"},
+            {"title": "LISINOPRIL TABLET [COUPLER LLC]"},
+            {"title": "LISINOPRIL AND HYDROCHLOROTHIAZIDE TABLET [ACME]"},
+        ],
+    )
+    hits = autocomplete_dailymed_api("lisi", limit=8)
+    names = [h["name"] for h in hits]
+    assert "Lisinopril" in names
+    assert all(h["source"] == "dailymed_api" for h in hits)
+    assert all("name" in h and "display_name" in h for h in hits)
+
+
+def test_autocomplete_dailymed_api_skips_short_queries(monkeypatch):
+    from backend.services.evidence.dailymed import autocomplete_dailymed_api
+
+    def boom(*_a, **_k):
+        raise AssertionError("must not hit DailyMed for 1–2 character queries")
+
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed._fetch_dailymed_spl_hits",
+        boom,
+    )
+    assert autocomplete_dailymed_api("li", limit=8) == []
+    assert autocomplete_dailymed_api("m", limit=8) == []
 
 
 def test_allergenic_extract_title_detection():

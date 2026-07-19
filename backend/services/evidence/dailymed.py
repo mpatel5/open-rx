@@ -229,6 +229,156 @@ def search_dailymed(drug_name: str):
     return result
 
 
+# Dosage-form / packaging language that follows the product name in SPL titles.
+_TITLE_FORM_CUT_RE = re.compile(
+    r"\b(?:"
+    r"tablet|capsule|injection|solution|suspension|cream|ointment|gel|"
+    r"lotion|spray|patch|suppository|powder|aerosol|inhalation|film|"
+    r"lozenge|gum|syrup|elixir|emulsion|implant|insert|kit|concentrate|"
+    r"extended[\s-]?release|delayed[\s-]?release|immediate[\s-]?release|"
+    r"chewable|orally\s+disintegrating|for\s+solution|for\s+suspension"
+    r")\b.*$",
+    re.I,
+)
+_TITLE_MFG_BRACKET_RE = re.compile(r"\s*\[[^\]]*\]\s*")
+# Prefix typeahead only — avoid hammering DailyMed on single-letter scrolls.
+_AUTOCOMPLETE_API_MIN_CHARS = 3
+
+
+def _fetch_dailymed_spl_hits(drug_name: str, *, pagesize: int = 25) -> list[dict]:
+    """Cached raw DailyMed SPL search rows (no relevance scoring)."""
+    cleaned = (drug_name or "").strip()
+    if not cleaned:
+        return []
+
+    cache_key = f"dailymed:spl_hits:v1:{cleaned.lower()}:{int(pagesize)}"
+    cached = get_cached(cache_key, source="DailyMed")
+    if cached is not None:
+        return cached if isinstance(cached, list) else []
+
+    url = f"{BASE_URL}/spls.json"
+    try:
+        response = requests.get(
+            url,
+            params={"drug_name": cleaned, "pagesize": pagesize},
+            timeout=10,
+        )
+        response.raise_for_status()
+        data = response.json().get("data") or []
+        if not isinstance(data, list):
+            data = []
+    except (requests.RequestException, ValueError, TypeError):
+        data = []
+
+    set_cached(cache_key, "DailyMed", data)
+    return data
+
+
+def short_names_from_dailymed_title(title: str | None) -> list[str]:
+    """Extract short medication name candidates from a DailyMed SPL title."""
+    raw = re.sub(r"\s+", " ", (title or "").strip())
+    if not raw:
+        return []
+    if "allergenic extract" in raw.lower():
+        return []
+
+    cleaned = _TITLE_MFG_BRACKET_RE.sub(" ", raw).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    candidates: list[str] = []
+
+    paren = re.match(r"^([^(]+?)\s*\(([^)]+)\)\s*(.*)$", cleaned)
+    if paren:
+        brand = _TITLE_FORM_CUT_RE.sub("", paren.group(1)).strip(" ,;-")
+        ingredient = _TITLE_FORM_CUT_RE.sub("", paren.group(2)).strip(" ,;-")
+        if brand:
+            candidates.append(brand)
+        if ingredient:
+            candidates.append(ingredient)
+    else:
+        base = _TITLE_FORM_CUT_RE.sub("", cleaned).strip(" ,;-")
+        if base:
+            candidates.append(base)
+
+    out: list[str] = []
+    seen: set[str] = set()
+    for name in candidates:
+        text = re.sub(r"\s+", " ", name).strip(" ,;-")
+        if not text:
+            continue
+        key = text.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(text)
+    return out
+
+
+def autocomplete_dailymed_api(query: str, *, limit: int = 8) -> list[dict]:
+    """
+    Live DailyMed typeahead when the local SPL bulk DB is missing or empty.
+
+    Returns the same suggestion shape as ``spl_bulk_db.autocomplete_medication_names``
+    with ``source: "dailymed_api"``. Results are cached via ``db_cache``.
+    """
+    from backend.services.med_name_normalize import (
+        canonical_medication_key,
+        normalize_medication_name,
+    )
+
+    token = canonical_medication_key(query) if (query or "").strip() else ""
+    if not token:
+        token = (query or "").strip().lower()
+    if len(token) < _AUTOCOMPLETE_API_MIN_CHARS:
+        return []
+
+    limit = max(1, min(int(limit or 8), 40))
+    hits = _fetch_dailymed_spl_hits(token, pagesize=25)
+    if not hits:
+        return []
+
+    by_key: dict[str, dict] = {}
+    for label in hits:
+        for raw_name in short_names_from_dailymed_title(label.get("title")):
+            if "," in raw_name or "/" in raw_name:
+                continue
+            if raw_name.count(" ") > 3:
+                continue
+            if not (3 <= len(raw_name) <= 40):
+                continue
+
+            result = normalize_medication_name(raw_name)
+            display = result["display_name"]
+            key = canonical_medication_key(display)
+            if not key or not (3 <= len(key) <= 40):
+                continue
+            if not (key.startswith(token) or token in key):
+                continue
+
+            if key.startswith(token):
+                score = 1.0 + min(len(token), 12) * 0.01
+            else:
+                score = 0.82
+
+            prev = by_key.get(key)
+            if prev is not None and float(prev.get("score") or 0) >= score:
+                continue
+            by_key[key] = {
+                "name": display,
+                "display_name": display,
+                "source_name": result["source_name"],
+                "normalized": result["normalized"],
+                "normalization_reason": result["normalization_reason"],
+                "score": round(score, 4),
+                "source": "dailymed_api",
+            }
+
+    ranked = sorted(
+        by_key.values(),
+        key=lambda row: (-float(row["score"]), len(row["name"]), row["name"].lower()),
+    )
+    return ranked[:limit]
+
+
 def _element_text(element: ET.Element) -> str:
     """Flatten all text nodes under an SPL section."""
     parts = [t.strip() for t in element.itertext() if t and t.strip()]
