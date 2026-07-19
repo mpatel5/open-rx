@@ -4,10 +4,14 @@ from backend.services.safety.allergies import _is_plausible_allergen, check_alle
 def test_is_plausible_allergen_rejects_parsing_artifacts():
     assert _is_plausible_allergen("No") is False
     assert _is_plausible_allergen("Pregnant") is False
+    assert _is_plausible_allergen("Pregnancy") is False
+    assert _is_plausible_allergen("Drug Hypersensitivity") is False
+    assert _is_plausible_allergen("Lactation") is False
     assert _is_plausible_allergen("Reaction") is False
     assert _is_plausible_allergen("Allergen") is False
     assert _is_plausible_allergen("eGFR 42 mL/min") is False
     assert _is_plausible_allergen("Sulfonamide antibiotics") is True
+    assert _is_plausible_allergen("Penicillin") is True
 
 
 def test_pdf_table_allergy_headers_are_not_allergies():

@@ -76,6 +76,8 @@ def test_scan_label_sections_uses_fda_excerpt():
 
 def test_drug_hypersensitivity_class_name_not_a_search_term():
     assert _class_name_to_search_terms("Drug Hypersensitivity") == set()
+    assert _class_name_to_search_terms("Pregnancy") == set()
+    assert _class_name_to_search_terms("Hypertension Indication") == set()
     assert "penicillin" in _class_name_to_search_terms("Penicillin Antibacterial")
 
 

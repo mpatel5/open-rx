@@ -5,7 +5,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from backend.services.safety.allergies import NON_DRUG_CLASS_SEARCH_TERMS
+from backend.services.safety.allergies import (
+    NON_DRUG_CLASS_SEARCH_TERMS,
+    NON_DRUG_CLASS_SUBSTRINGS,
+)
 
 # Strip only verbosity suffixes for patient-facing labels. Keep inhibitors /
 # agonists / antagonists — those are the recognizable class identity (e.g. ACE Inhibitors).
@@ -21,22 +24,6 @@ _CLASS_NAME_SUFFIXES = (
 
 _PAREN_CLASS = re.compile(r"\(([^)]+)\)\s*$")
 
-# Substrings that mark MED-RT disease / reproductive / hypersensitivity tags.
-_NON_DRUG_CLASS_SUBSTRINGS = (
-    "hypersensitivity",
-    "anaphylaxis",
-    "adverse reaction",
-    "allergy",
-    "pregnancy",
-    "pregnant",
-    "lactation",
-    "lactating",
-    "breastfeed",
-    "breast feed",
-    "contraindication",
-    "indication",
-)
-
 # Morphological cues that a label is a pharmacologic / therapeutic class.
 _CLASS_MORPHOLOGY = (
     "inhibitor",
@@ -51,6 +38,7 @@ _CLASS_MORPHOLOGY = (
     "cephalosporin",
     "sulfonamide",
     "biguanide",
+    "retinoid",
     "derivative",
     " agent",
     " agents",
@@ -71,7 +59,7 @@ def _allergen_id(label: str) -> str:
 def _is_non_drug_class_label(norm: str) -> bool:
     if not norm or norm in NON_DRUG_CLASS_SEARCH_TERMS:
         return True
-    return any(bad in norm for bad in _NON_DRUG_CLASS_SUBSTRINGS)
+    return any(bad in norm for bad in NON_DRUG_CLASS_SUBSTRINGS)
 
 
 def _looks_like_drug_class(raw: str, cleaned: str) -> bool:
@@ -81,9 +69,14 @@ def _looks_like_drug_class(raw: str, cleaned: str) -> bool:
     blob = f"{_normalize(raw)} {_normalize(cleaned)}"
     if any(token in blob for token in _CLASS_MORPHOLOGY):
         return True
-    # Chemical class plurals / stems like "Penicillins", "Biguanides".
+    # Chemical class plurals / stems like "Penicillins", "Biguanides", "Retinoids".
     lower = cleaned.lower()
-    if lower.endswith("ins") or lower.endswith("ides") or lower.endswith("ines"):
+    if (
+        lower.endswith("ins")
+        or lower.endswith("ides")
+        or lower.endswith("ines")
+        or lower.endswith("oids")
+    ):
         return True
     return False
 

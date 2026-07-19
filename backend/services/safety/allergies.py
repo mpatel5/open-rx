@@ -47,12 +47,18 @@ REACTION_SUFFIXES = [
 ]
 
 NON_ALLERGEN_TERMS = frozenset({
-    "labs", "lab", "weight", "wt", "kg", "pregnant", "breastfeeding",
+    "labs", "lab", "weight", "wt", "kg", "pregnant", "pregnancy",
+    "lactation", "lactating", "breastfeeding", "breast feeding",
     "no", "yes", "none", "nkda", "nka", "unknown", "field", "value",
     "allergen", "reaction", "allergy", "allergies", "drug", "drugs",
     "medication", "medications", "condition", "conditions",
     "rash", "hives", "anaphylaxis", "swelling", "itching", "intolerance",
     "nausea", "vomiting", "dizziness", "shock", "urticaria", "angioedema",
+    # MED-RT DISEASE / PE tags must never become patient allergy entries
+    # (e.g. early-allergy bug prompting "allergic to Pregnancy").
+    "drug hypersensitivity", "hypersensitivity", "adverse reaction",
+    "adverse reactions", "drug allergy", "indication", "indications",
+    "contraindication", "contraindications", "immunologic", "immune system",
 })
 
 MIN_SUBSTRING_ALLERGEN_LEN = 4
@@ -125,6 +131,23 @@ NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
     "contraindications",
 })
 
+# Substring cues for MED-RT disease / reproductive / hypersensitivity noise.
+# Shared with early-allergy intake so denylists do not drift.
+NON_DRUG_CLASS_SUBSTRINGS = (
+    "hypersensitivity",
+    "anaphylaxis",
+    "adverse reaction",
+    "allergy",
+    "pregnancy",
+    "pregnant",
+    "lactation",
+    "lactating",
+    "breastfeed",
+    "breast feed",
+    "contraindication",
+    "indication",
+)
+
 _CLASS_NAME_SUFFIXES = (
     " antibacterial",
     " antibiotic",
@@ -161,9 +184,26 @@ def _clean_allergy_label(allergy: str) -> str:
     return cleaned
 
 
+def _is_non_drug_class_term(norm: str) -> bool:
+    """True for MED-RT disease / PE / hypersensitivity tags, not drug classes."""
+    if not norm:
+        return True
+    if norm in NON_DRUG_CLASS_SEARCH_TERMS or norm in NON_ALLERGEN_TERMS:
+        return True
+    return any(bad in norm for bad in NON_DRUG_CLASS_SUBSTRINGS)
+
+
 def _is_plausible_allergen(allergy: str) -> bool:
     cleaned = _normalize(_clean_allergy_label(allergy))
     if not cleaned or cleaned in NON_ALLERGEN_TERMS:
+        return False
+    # Reject MED-RT disease tags if they were stored as allergies (e.g. "Pregnancy").
+    if cleaned in NON_DRUG_CLASS_SEARCH_TERMS:
+        return False
+    if any(bad in cleaned for bad in (
+        "pregnancy", "pregnant", "lactation", "lactating",
+        "breastfeed", "breast feed", "hypersensitivity",
+    )):
         return False
     if len(cleaned) < 3:
         return False
@@ -197,9 +237,7 @@ def _get_ingredients(med: dict) -> set[str]:
 def _class_name_to_search_terms(class_name: str) -> set[str]:
     """Turn a pharmacologic class name into DailyMed search strings (not set-intersection)."""
     norm = _normalize(class_name)
-    if not norm or norm in NON_DRUG_CLASS_SEARCH_TERMS:
-        return set()
-    if any(bad in norm for bad in ("hypersensitivity", "anaphylaxis", "adverse reaction")):
+    if _is_non_drug_class_term(norm):
         return set()
 
     terms = {norm}
@@ -208,11 +246,14 @@ def _class_name_to_search_terms(class_name: str) -> set[str]:
         if stem.endswith(suffix):
             stem = stem[: -len(suffix)].strip()
             break
-    if stem and stem not in NON_DRUG_CLASS_SEARCH_TERMS and len(stem) >= 3:
+    if stem and not _is_non_drug_class_term(stem) and len(stem) >= 3:
         terms.add(stem)
         if not stem.endswith("s") and len(stem) >= 4:
             terms.add(f"{stem}s")
-    return {term for term in terms if term and len(term) >= 3}
+    return {
+        term for term in terms
+        if term and len(term) >= 3 and not _is_non_drug_class_term(term)
+    }
 
 
 def _static_label_expansions(cleaned: str) -> set[str]:
@@ -408,7 +449,7 @@ def _scan_terms(profile: dict) -> list[str]:
     # Never scan labels for disease-tag noise even if it slipped into a profile.
     terms = {
         term for term in terms
-        if term and len(term) >= 3 and _normalize(term) not in NON_DRUG_CLASS_SEARCH_TERMS
+        if term and len(term) >= 3 and not _is_non_drug_class_term(_normalize(term))
     }
     return sorted(terms)
 

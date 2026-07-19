@@ -141,3 +141,87 @@ def test_resolve_early_allergy_labels_lisinopril_skips_pregnancy(monkeypatch):
     assert len(items) == 1
     assert items[0]["allergen_label"] == "Angiotensin-converting Enzyme Inhibitors"
     assert items[0]["source"] == "rxnorm"
+
+
+def test_pharmacologic_allergy_label_losartan_skips_pregnancy_ci_with():
+    """ARB pregnancy MED-RT ci_with must not become the early-allergy label."""
+    label = pharmacologic_allergy_label([
+        "Pregnancy",
+        "Drug Hypersensitivity",
+        "Hypertension",
+        "Diabetic Nephropathies",
+        "Angiotensin 2 Receptor Antagonists",
+    ])
+    assert label is not None
+    assert "pregnancy" not in label.lower()
+    assert "hypersensitivity" not in label.lower()
+    assert "angiotensin" in label.lower() or "receptor" in label.lower()
+
+
+def test_pharmacologic_allergy_label_isotretinoin_skips_pregnancy():
+    label = pharmacologic_allergy_label([
+        "Pregnancy",
+        "Drug Hypersensitivity",
+        "Retinoids",
+        "Isotretinoin",
+    ])
+    assert label == "Retinoids"
+
+
+def test_pharmacologic_allergy_label_methotrexate_skips_pregnancy():
+    label = pharmacologic_allergy_label([
+        "Pregnancy",
+        "Lactation",
+        "Drug Hypersensitivity",
+        "Folic Acid Antagonists",
+        "Methotrexate",
+    ])
+    assert label is not None
+    assert "pregnancy" not in label.lower()
+    assert "lactation" not in label.lower()
+    assert "folic" in label.lower() or "antagonist" in label.lower()
+
+
+def test_resolve_early_allergy_labels_teratogen_meds_skip_pregnancy(monkeypatch):
+    catalog = {
+        "losartan": [
+            "Pregnancy",
+            "Drug Hypersensitivity",
+            "Hypertension",
+            "Angiotensin 2 Receptor Antagonists",
+        ],
+        "isotretinoin": [
+            "Pregnancy",
+            "Drug Hypersensitivity",
+            "Retinoids",
+        ],
+        "methotrexate": [
+            "Pregnancy",
+            "Lactation",
+            "Drug Hypersensitivity",
+            "Folic Acid Antagonists",
+        ],
+    }
+
+    def fake_lookup(name, **_kwargs):
+        key = name.strip().lower()
+        concepts = catalog.get(key)
+        if not concepts:
+            return {"status": "not_found", "related_concepts": []}
+        return {"status": "found", "related_concepts": concepts}
+
+    monkeypatch.setattr(
+        "backend.services.normalization.rxnorm.lookup_drug_name",
+        fake_lookup,
+    )
+    items = resolve_early_allergy_labels(["Losartan", "Isotretinoin", "Methotrexate"])
+    assert len(items) == 3
+    for item in items:
+        assert "pregnancy" not in item["allergen_label"].lower()
+        assert "lactation" not in item["allergen_label"].lower()
+        assert "hypersensitivity" not in item["allergen_label"].lower()
+        assert item["source"] == "rxnorm"
+    labels = {item["allergen_label"].lower() for item in items}
+    assert any("angiotensin" in label or "receptor" in label for label in labels)
+    assert "retinoids" in labels
+    assert any("folic" in label or "antagonist" in label for label in labels)
