@@ -693,7 +693,7 @@ def prefetch_rxnorm_metadata(
         return
 
     for rxcui in unique:
-        cache_key = f"rxnorm:classes:{rxcui}"
+        cache_key = f"rxnorm:classes:v2:{rxcui}"
         if get_cached(cache_key, source="rxnorm") is None:
             _get_drug_classes(rxcui)
             wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
@@ -735,13 +735,32 @@ def _get_properties(rxcui: str) -> dict:
         return {}
 
 
+# Pharmacologic / chemical / therapeutic class types only.
+# DISEASE (Pregnancy, Hypertension, Drug Hypersensitivity), PE, and PK are not drug classes.
+_DRUG_CLASS_TYPES = frozenset({"MOA", "EPC", "CHEM", "TC", "VA"})
+# CHEM has_ingredient is the drug itself, not a class patients should be asked about.
+_CHEM_INGREDIENT_RELAS = frozenset({"has_ingredient", "has_active_moiety"})
+
+
+def _is_pharmacologic_class_entry(entry: dict) -> bool:
+    """Keep MED-RT rows that look like drug classes, not disease/PE tags."""
+    item = entry.get("rxclassMinConceptItem") or {}
+    class_type = str(item.get("classType") or "").strip().upper()
+    if class_type not in _DRUG_CLASS_TYPES:
+        return False
+    rela = str(entry.get("rela") or "").strip().lower()
+    if class_type == "CHEM" and rela in _CHEM_INGREDIENT_RELAS:
+        return False
+    return bool(item.get("className"))
+
+
 def _get_drug_classes(rxcui: str) -> list[str]:
     """
     Step 3: Get the drug class(es) for this medication.
-    Example: Metformin → ["Biguanides", "Antidiabetic Agents"]
-    Uses the NDF-RT / MeSH class system via RxClass API.
+    Example: Lisinopril → ["Angiotensin-converting Enzyme Inhibitors"]
+    Uses MED-RT via RxClass API. Excludes DISEASE / PE / PK tags and CHEM ingredients.
     """
-    cache_key = f"rxnorm:classes:{rxcui}"
+    cache_key = f"rxnorm:classes:v2:{rxcui}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is not None:
         return cached
@@ -757,10 +776,10 @@ def _get_drug_classes(rxcui: str) -> list[str]:
         response.raise_for_status()
         data = response.json()
         classes = data.get("rxclassDrugInfoList", {}).get("rxclassDrugInfo", [])
-        result = list({
+        result = sorted({
             c["rxclassMinConceptItem"]["className"]
             for c in classes
-            if "rxclassMinConceptItem" in c
+            if _is_pharmacologic_class_entry(c)
         })
         set_cached(cache_key, "rxnorm", result)
         return result

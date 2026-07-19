@@ -7,23 +7,54 @@ from typing import Any
 
 from backend.services.safety.allergies import NON_DRUG_CLASS_SEARCH_TERMS
 
+# Strip only verbosity suffixes for patient-facing labels. Keep inhibitors /
+# agonists / antagonists — those are the recognizable class identity (e.g. ACE Inhibitors).
 _CLASS_NAME_SUFFIXES = (
     " antibacterial",
     " antibiotic",
     " antibiotics",
     " agents",
     " agent",
-    " inhibitors",
-    " inhibitor",
-    " agonists",
-    " agonist",
-    " antagonists",
-    " antagonist",
     " derivatives",
     " derivative",
 )
 
 _PAREN_CLASS = re.compile(r"\(([^)]+)\)\s*$")
+
+# Substrings that mark MED-RT disease / reproductive / hypersensitivity tags.
+_NON_DRUG_CLASS_SUBSTRINGS = (
+    "hypersensitivity",
+    "anaphylaxis",
+    "adverse reaction",
+    "allergy",
+    "pregnancy",
+    "pregnant",
+    "lactation",
+    "lactating",
+    "breastfeed",
+    "breast feed",
+    "contraindication",
+    "indication",
+)
+
+# Morphological cues that a label is a pharmacologic / therapeutic class.
+_CLASS_MORPHOLOGY = (
+    "inhibitor",
+    "agonist",
+    "antagonist",
+    "antibiotic",
+    "antibacterial",
+    "blocker",
+    "diuretic",
+    "statin",
+    "penicillin",
+    "cephalosporin",
+    "sulfonamide",
+    "biguanide",
+    "derivative",
+    " agent",
+    " agents",
+)
 
 
 def _normalize(value: str | None) -> str:
@@ -37,21 +68,39 @@ def _allergen_id(label: str) -> str:
     return _normalize(label)
 
 
+def _is_non_drug_class_label(norm: str) -> bool:
+    if not norm or norm in NON_DRUG_CLASS_SEARCH_TERMS:
+        return True
+    return any(bad in norm for bad in _NON_DRUG_CLASS_SUBSTRINGS)
+
+
+def _looks_like_drug_class(raw: str, cleaned: str) -> bool:
+    """True when the label is morphologically a drug class (not a disease tag)."""
+    if _PAREN_CLASS.search(str(raw or "")):
+        return True
+    blob = f"{_normalize(raw)} {_normalize(cleaned)}"
+    if any(token in blob for token in _CLASS_MORPHOLOGY):
+        return True
+    # Chemical class plurals / stems like "Penicillins", "Biguanides".
+    lower = cleaned.lower()
+    if lower.endswith("ins") or lower.endswith("ides") or lower.endswith("ines"):
+        return True
+    return False
+
+
 def _clean_class_display(raw: str) -> str | None:
     """Turn a MED-RT / RxClass name into a short patient-facing allergen label."""
     text = str(raw or "").strip()
     if not text:
         return None
     norm = _normalize(text)
-    if not norm or norm in NON_DRUG_CLASS_SEARCH_TERMS:
-        return None
-    if any(bad in norm for bad in ("hypersensitivity", "anaphylaxis", "adverse reaction", "allergy")):
+    if _is_non_drug_class_label(norm):
         return None
 
     paren = _PAREN_CLASS.search(text)
     if paren:
         short = paren.group(1).strip()
-        if len(short) >= 3 and _normalize(short) not in NON_DRUG_CLASS_SEARCH_TERMS:
+        if len(short) >= 3 and not _is_non_drug_class_label(_normalize(short)):
             return short
 
     display = text
@@ -63,7 +112,7 @@ def _clean_class_display(raw: str) -> str | None:
     display = display.strip(" ,;-")
     if not display or len(display) < 3:
         return None
-    if _normalize(display) in NON_DRUG_CLASS_SEARCH_TERMS:
+    if _is_non_drug_class_label(_normalize(display)):
         return None
     return display
 
@@ -74,18 +123,20 @@ def pharmacologic_allergy_label(related_concepts: list[str] | None) -> str | Non
 
     Returns None when no suitable class is available (caller should use med name).
     """
-    candidates: list[tuple[int, str]] = []
+    candidates: list[tuple[int, int, int, str]] = []
     for item in related_concepts or []:
         cleaned = _clean_class_display(item)
         if not cleaned:
             continue
-        # Prefer parenthetical short names (priority 0) then shorter stems.
+        if not _looks_like_drug_class(str(item or ""), cleaned):
+            continue
+        # Prefer parenthetical short names, then morphologically class-like, then shorter.
         priority = 0 if _PAREN_CLASS.search(str(item or "")) else 1
-        candidates.append((priority, cleaned))
+        candidates.append((priority, len(cleaned), cleaned.lower(), cleaned))
     if not candidates:
         return None
-    candidates.sort(key=lambda row: (row[0], len(row[1]), row[1].lower()))
-    return candidates[0][1]
+    candidates.sort(key=lambda row: (row[0], row[1], row[2]))
+    return candidates[0][3]
 
 
 def resolve_early_allergy_labels(medications: list[str]) -> list[dict[str, Any]]:

@@ -99,7 +99,9 @@ ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
 }
 
 # MED-RT / RxClass disease and non-pharmacologic tags — never search labels for these.
-# (Shared "Drug Hypersensitivity" tags previously caused labetalol + penicillin FPs.)
+# (Shared "Drug Hypersensitivity" tags previously caused labetalol + penicillin FPs.
+#  Pregnancy / lactation / indication-style DISEASE tags leak via MED-RT ci_with /
+#  may_treat and must never become early-allergy class prompts either.)
 NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
     "drug hypersensitivity",
     "hypersensitivity",
@@ -111,6 +113,16 @@ NON_DRUG_CLASS_SEARCH_TERMS = frozenset({
     "allergies",
     "immunologic",
     "immune system",
+    "pregnancy",
+    "pregnant",
+    "lactation",
+    "lactating",
+    "breastfeeding",
+    "breast feeding",
+    "indication",
+    "indications",
+    "contraindication",
+    "contraindications",
 })
 
 _CLASS_NAME_SUFFIXES = (
