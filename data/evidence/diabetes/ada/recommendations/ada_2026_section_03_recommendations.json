@@ -1,0 +1,428 @@
+[
+  {
+    "id": "ada-2026-3-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.1",
+    "recommendation_text": "3.1 In people with prediabetes, monitor for the development of diabetes at least annually; modify frequency of testing based on individual risk assessment.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetes and Associated",
+      "Practice Committee for Diabetes, an interprofessional expert committee, are re"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.2",
+    "recommendation_text": "3.2 In people with presymptomatic type 1 diabetes, monitor for disease progression using A1C approximately every 6 months and 75-g oral glucose tolerance test (i.e., fasting and 2-h plasma glucose) annually; modify frequency of monitoring and consider augmenting with other glycemic assessment tools such as continuous glucose monitoring metrics based on individual risk assessment incorporating age, number and type of autoantibodies, and glycemic metrics.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetes and Associated",
+      "Practice Committee for Diabetes, an interprofessional expert committee, are re"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Screening for prediabetes (which refers to hyperglycemia preceding the diagnosis of type 2 diabetes only) and type 2 diabetes risk through an assessment of risk factors (Table 2.5) or with an assessment tool, such as the American Diabetes Association risk test, which can be used by either a layperson or a health care professional (diabetes.org/diabetes-risk-test), is recommended to guide whether to perform a diagnostic test for prediabetes (Table 2.2) and type 2 diabetes (Table 2.1) (see section 2, “Diagnosis and Classification of Diabetes”). Testing high-risk individuals for prediabetes is warranted because the laboratory assessment is safe and reasonable in cost, and early detection of hyperglycemia affords substantial time to intervene and delay or prevent the onset of type 2 diabetes and/or its long-term complications. Indeed, once identified, several effective therapeutic approaches exist that can delay type 2 diabetes in those with prediabetes with an A1C 5.7–6.4% (39–47 mmol/mol), impaired glucose tolerance (IGT) on 75-g oral glucose tolerance test (OGTT), or impaired fasting glucose (IFG). The utility of screening with A1C for prediabetes and diabetes may be limited in the presence of certain hemoglobinopathies and conditions that affect red blood cell turnover (Table 2.3). See section 2, “Diagnosis and Classification of Diabetes,” and section 6, “Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises,” for additional details on the appropriate use and limitations of A1C testing. Three stages of type 1 diabetes have been defined, with symptomatic type 1 diabetes classified as stage 3 (Table 2.4). In individuals at risk for developing clinical type 1 diabetes, younger age of seroconversion (particularly under age 3 years), the total number of diabetes-related autoantibodies (1), and the development of autoantibodies against islet antigen 2 (IA-2) have all been associated with a more rapid progression to stage 3 type 1 diabetes. While continuous glucose monitoring can predict progression to stage 3 type 1 diabetes in children and adolescents with autoantibodies (2), OGTT-based metrics are more predictive of progression compared with continuous glucose monitoring (3). The decision to perform an OGTT may depend on such factors as eligibility and interest for stage-specific treatments, interest in participation in clinical research, OGTT availability, and the burden of testing. Consensus guidance provides expert recommendations on what should be monitored and how often in people with presymptomatic type 1 diabetes (4). Cost-effectiveness of population-based screening programs for type 1 diabetes has not been established (5,6), but such screening is being implemented outside the U.S. (7).",
+    "table_refs": [
+      "Table 2.5",
+      "Table 2.2",
+      "Table 2.1",
+      "Table 2.3",
+      "Table 2.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.3",
+    "recommendation_text": "3.3 Refer adults with overweight or obesity at high risk of type 2 diabetes to a diabetes prevention program to achieve and maintain a weight reduction of at least 5–7% of initial body weight through a healthy reduced-calorie eating pattern and ≥150 min/week of moderate-intensity physical activity.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "For Type 2 Diabetes Prevention"
+    ],
+    "page": 1,
+    "journal_page": "S50",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.4",
+    "recommendation_text": "3.4 Prescribe an evidence-based eating pattern (e.g., Mediterranean, low carbohydrate) to individuals with prediabetes to prevent type 2 diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "For Type 2 Diabetes Prevention"
+    ],
+    "page": 1,
+    "journal_page": "S50",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.5",
+    "recommendation_text": "3.5 Offer diabetes prevention programs to adults at high risk for type 2 diabetes. Diabetes prevention programs should be covered by third-party payors, and inconsistencies in access should be addressed.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "E"
+    ],
+    "subsection_path": [
+      "For Type 2 Diabetes Prevention"
+    ],
+    "page": 1,
+    "journal_page": "S50",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.6",
+    "recommendation_text": "3.6 Based on individual preference, certified technology-assisted diabetes prevention programs through smartphones, web-based applications, and telehealth can be effective in preventing type 2 diabetes and should be considered.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "For Type 2 Diabetes Prevention"
+    ],
+    "page": 1,
+    "journal_page": "S50",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "The Diabetes Prevention Program Several major randomized controlled trials, including the Diabetes Prevention Program (DPP) (8), the Finnish Diabetes Prevention Study (DPS) (9), and the Da Qing Diabetes Prevention Study (Da Qing study) (10), demonstrated that lifestyle/behavioral intervention with an individualized reduced-calorie meal plan is highly effective in preventing or delaying type 2 diabetes and improving other cardiometabolic risk factors such as blood pressure, lipids, and markers of inflammation (11). The strongest evidence for diabetes prevention in the U.S. comes from the DPP trial (8). The DPP demonstrated that intensive lifestyle intervention could reduce the risk of incident type 2 diabetes by 58% over 3 years. Follow-up of three large trials of lifestyle intervention for diabetes prevention showed sustained reduction in the risk of progression to type 2 diabetes: 39% reduction at 30 years in the Da Qing study (12), 43% reduction at 7 years in the Finnish DPS (9), and 34% reduction at 10 years (13), 27% reduction at 15 years (14), and 24% reduction at 21 years in the U.S. Diabetes Prevention Program Outcomes Study (DPPOS) (15,16). The DPP lifestyle intervention was a goal-based intervention. A complete description of the DPP and how to access it is available online at coveragetoolkit.org/about-national-dpp/ndpp-overview/. Briefly, the DPP administered a 16-session structured core curriculum, completed within the first 6 months of the program, followed by an additional 6 months of a flexible maintenance program. The core curriculum included sessions on reducing calories, increasing physical activity, self-monitoring, maintaining healthy lifestyle behaviors (such as how to make healthy choices when eating out), and guidance on managing psychological, social, and motivational challenges (17). Two major goals of the DPP were to achieve and maintain at least 7% weight loss and to obtain 150 min of moderate-intensity physical activity per week, such as brisk walking. Weight loss was the most important factor in reducing incident diabetes. Obtaining at least 150 min of physical activity per week, even without achieving the weight loss goal, reduced incidence of type 2 diabetes by 44% (18). Participants were encouraged to distribute physical activity throughout the week with a minimum frequency of three times per week and at least 10 min per session. A maximum of 75 min of strength training could be applied toward the total 150 min/week physical activity goal. The initial focus of the nutrition intervention was on reducing total fat intake rather than caloric restriction. However, the concepts of calorie balance and the need to restrict total calories and fat were also introduced. Overall, the DPP’s lifestyle intervention was designed to produce a 700 kcal/week energy deficit (17). The 7% weight loss goal was selected because it was feasible to achieve and maintain, hypothesized to reduce incident diabetes risk, and improved other cardiometabolic risk factors. Further analysis suggested greater benefit for diabetes prevention with at least 7–10% weight loss with lifestyle interventions (18). The recommended pace of weight loss was 1–2 lb/week. While the DPP interventions were successful in preventing or delaying the onset of type 2 diabetes, major cardiovascular events were not significantly different 21 years after the DPP concluded, which may be due to the widespread use of statin, antihypertensive, and metformin therapy…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-3-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.7",
+    "recommendation_text": "3.7 Metformin for the prevention of type 2 diabetes should be considered in adults at high risk of type 2 diabetes, as typified by the Diabetes Prevention Program, especially those aged 25–59 years with BMI ≥35 kg/m2, higher fasting plasma glucose (e.g., ≥110 mg/dL [≥6 mmol/L]), and higher A1C (e.g., ≥6.0% [≥42 mmol/mol]), and in individuals with prior gestational diabetes mellitus.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "To Delay Type 2 Diabetes"
+    ],
+    "page": 3,
+    "journal_page": "S52",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.8",
+    "recommendation_text": "3.8 Consider using metformin to prevent hyperglycemia in high-risk individuals treated with a phosphatidylinositol 3-kinase α (PI3Kα) inhibitor (e.g., alpelisib and inavolisib).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "To Delay Type 2 Diabetes"
+    ],
+    "page": 3,
+    "journal_page": "S52",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.9",
+    "recommendation_text": "3.9 Consider using metformin to prevent hyperglycemia in high-risk individuals treated with high-dose glucocorticoids.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "To Delay Type 2 Diabetes"
+    ],
+    "page": 3,
+    "journal_page": "S52",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.10",
+    "recommendation_text": "3.10 Consider periodic assessment of vitamin B12 levels in individuals receiving long-term metformin therapy, especially in those with anemia or peripheral neuropathy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "To Delay Type 2 Diabetes"
+    ],
+    "page": 3,
+    "journal_page": "S52",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Because weight loss and maintenance through lifestyle (e.g., nutrition and physical activity) behavior changes might not be sufficient on their own (13), some people at high risk for type 2 diabetes may benefit from additional pharmacotherapy support. Various pharmacologic agents used to treat diabetes have also been evaluated for diabetes prevention. Metformin, α-glucosidase inhibitors, incretin receptor agonists (e.g., liraglutide, semaglutide, and tirzepatide), thiazolidinediones, and insulin have all been shown to lower the incidence of diabetes in specific populations (75–83). However, whether initiating glucose-lowering treatment early—before hyperglycemia reaches the diagnostic threshold of diabetes—improves long-term health outcomes is unknown. Indeed, the benefits of glucose lowering to the normoglycemic range need to be balanced against the potential adverse effects of these therapies and the burden and cost of treatment. There are currently no long-term data to support the use of pharmacologic treatments other than metformin for the sole purpose of preventing type 2 diabetes. However, use of glucagon-like peptide 1–based therapies for weight management in individuals with overweight or obesity—an essential component of type 2 diabetes prevention—is highly beneficial and should be considered, as discussed in detail in section 8, “Obesity and Weight Management for the Prevention and Treatment of Diabetes.” Importantly, in the DPP , weight loss was key to reducing the risk of progression to diabetes, with every kilogram of weight loss conferring a 16% reduction in risk of progression over 3.2 years (18). In individuals with previous history of GDM, the risk of type 2 diabetes increased by 18% for every 1-unit increase in BMI above the preconception baseline (84). Several medications evaluated for obesity treatment (e.g., orlistat, phentermine and topiramate, liraglutide, semaglutide, and tirzepatide) have been shown to decrease the incidence of type 2 diabetes in those with prediabetes (80,85–87). Prevention or Delay of Diabetes Other medications have also been assessed for their efficacy in preventing type 2 diabetes. The antihypertensive valsartan was found to modestly reduce the incidence of diabetes among individuals with prediabetes and cardiovascular disease or risk factors, but with no difference in cardiovascular outcomes (88). Thus, we do not recommend using valsartan for the prevention of diabetes. Testosterone therapy also reduced the risk of incident type 2 diabetes by 41% in men aged 50–74 years with central obesity and prediabetes (89). However, the benefit of testosterone was observed only when added to a structured lifestyle program. Indeed, the TRAVERSE Diabetes Study (a prespecified efficacy trial nested within the large multicenter TRAVERSE trial whose primary objective was to assess the cardiovascular outcomes of testosterone therapy in men aged 45–80 years with hypogonadism) found no benefit of testosterone as compared with placebo with respect to progression from prediabetes to diabetes or remission of diabetes among those who had prediabetes or diabetes at baseline, respectively (90). Testosterone therapy also did not alter glucose or A1C levels among participants with prediabetes or diabetes, nor were there any differences in outcomes by baseline testosterone level, preexisting cardiovascular disease, age, or race. Thus, we do not recommend testosterone therapy for the prevention of type 2 diabetes in…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-3-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.11",
+    "recommendation_text": "3.11 Prediabetes is associated with heightened cardiovascular risk; therefore, screening for and treatment of modifiable risk factors for cardiovascular disease are suggested.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Disease And Mortality",
+      "Lower doses may mitigate the adverse ef"
+    ],
+    "page": 5,
+    "journal_page": "S54",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.12",
+    "recommendation_text": "3.12 Statin therapy may increase the risk of type 2 diabetes in people at high risk of developing type 2 diabetes. In such individuals, glucose status should be monitored regularly and diabetes prevention approaches reinforced. It is not recommended that statins be avoided or discontinued for this adverse effect.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Disease And Mortality",
+      "Lower doses may mitigate the adverse ef"
+    ],
+    "page": 5,
+    "journal_page": "S54",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.13",
+    "recommendation_text": "3.13 In people with a history of stroke and evidence of insulin resistance and prediabetes, pioglitazone may be considered to lower the risk of stroke or myocardial infarction. However, this benefit needs to be balanced with the increased risk of weight gain, edema, and fractures. Lower doses may mitigate the risk of adverse effects but may be less effective.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "C"
+    ],
+    "subsection_path": [
+      "Disease And Mortality",
+      "Lower doses may mitigate the adverse ef"
+    ],
+    "page": 5,
+    "journal_page": "S54",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.14",
+    "recommendation_text": "3.14 In adults with overweight or obesity at high risk of type 2 diabetes, care goals should include weight Prevention or Delay of Diabetes Individualized risk-to-benefit ratio should be considered in screening, intervention, and monitoring to lower the risk of type 2 diabetes and associated comorbidities. Multiple factors, including age, BMI, and other comorbidities, may influence the risk of progression to diabetes and lifetime risk of complications (132,133). Prediabetes is associated with increased cardiovascular disease and mortality (118), which emphasizes the importance of attending to cardiovascular risk in this population. However, the new diagnosis of prediabetes in older adults (aged >70 years) is less relevant for progression to diabetes; indeed, regression to normoglycemia or death was more frequent than progression to diabetes in the Atherosclerosis Risk in Communities (ARIC) study (132). Moreover, diabetes-related morbidity and mortality is lower and the benefits of treatment are not established in those who develop type 2 diabetes after age 70 years (134). In the DPP, which enrolled high-risk individuals with IGT, elevated fasting glucose, and elevated BMI, the crude incidence of diabetes within the placebo group was 11 cases per 100 person-years, with a cumulative 3-year incidence of diabetes of 29% (8). Characteristics of individuals in the DPP and DPPOS who were at particularly high risk of progression to diabetes (crude incidence of diabetes 14–22 cases per 100 person-years) included BMI ≥35 kg/m2, higher glucose levels (e.g., fasting plasma glucose 110– 125 mg/dL [6.0–6.9 mmol/L], 2-h postlenge glucose 173–199 mg/dL [9.6– 11.0 mmol/L], A1C ≥6.0% [≥42 mmol/mol]), or a history of GDM (8,97,98). In contrast, in the community-based ARIC study, observational follow-up of adults with mean age 75 years with laboratory evidence of prediabetes (based on A1C 5.7–6.4% [39–47 mmol/mol] and/or fasting glucose 100–125 mg/dL [5.6– 6.9 mmol/L]), but not meeting specific BMI criteria, found lower progression to diabetes over 6 years: 9% of those with A1C-defined prediabetes and 8% of those with IFG (133). Thus, it is important to individualize the risk-to-benefit ratio of intervention and consider person-centered goals. Risk models have generally found a higher benefit of the intervention in those at highest risk (18). Diabetes prevention trials and observational studies highlight key principles that may guide person-centered goals. In the DPP, which enrolled a high-risk population meeting criteria for overweight or obesity, weight loss was an important mediator of diabetes prevention or delay, with greater metabolic benefit seen with greater weight loss (18,135). In the DPP and DPPOS, progression to diabetes, duration of diabetes, and mean level of glycemia were important determinants of the development of microvascular complications (14). Achieving normal glucose regulation, even once, during the DPP was associated with a lower risk of diabetes and lower risk of microvascular complications irrespective of the treatment arm (136). Observational follow-up of the Da Qing study also showed that regression from IGT to normal glucose tolerance or remaining with IGT rather than progressing to type 2 diabetes at the end of the 6-year intervention trial resulted in significantly lower risk of cardiovascular disease and microvascular disease over 30 years (137). Pharmacotherapy for weight management and cardiovascular risk reduction (see section 8, “Obesity and Weight Management for the Prevention and Treatment of Diabetes,” and section 10, “Cardiovascular Disease and Risk Management,” for more details) can be considered to support individualized person-centered goals, with more intensive preventive approaches considered in individuals at high risk of progression. loss and maintenance, minimizing the progression of hyperglycemia, and attention to cardiovascular risk.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Person-Centered Care Goals"
+    ],
+    "page": 5,
+    "journal_page": "S54",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.15",
+    "recommendation_text": "3.15 Pharmacotherapy (e.g., for weight management, minimizing the progression of hyperglycemia, and cardiovascular risk reduction) should be considered to support person-centered care goals.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Person-Centered Care Goals"
+    ],
+    "page": 6,
+    "journal_page": "S55",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.16",
+    "recommendation_text": "3.16 More intensive preventive approaches should be considered in individuals who are at particularly high risk of progression to diabetes, including individuals with BMI ≥35 kg/m2, those with higher glucose levels (e.g., fasting plasma glucose 110–125 mg/dL [6.1–6.9 mmol/L], 2-h postchallenge glucose 173–199 mg/dL [9.6– 11.0 mmol/L], and A1C ≥6.0% [≥42 mmol/mol]), and individuals with a history of gestational diabetes mellitus.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Person-Centered Care Goals"
+    ],
+    "page": 6,
+    "journal_page": "S55",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Lifestyle and Type 1 Diabetes Progression Observational studies have identified several factors that increase β-cell demand and risk of progression to clinical type 1 diabetes among individuals with islet autoantibodies, including lower levels of physical activity (138), higher glycemic index eating patterns (139), and total sugar intake (140). Similar associations have not been observed for the development of autoantibodies. In The Environmental Determinants of Diabetes in the Young (TEDDY) longitudinal study, daily minutes spent in moderate to vigorous physical activity were associated with a reduced risk of progression to type 1 diabetes in children 5–15 years of age with multiple islet autoantibodies (HR 0.92 [95% CI 0.86– 0.99] per 10-min increase; P = 0.02) (138). In the Diabetes Autoimmunity Study in the Young (DAISY), also in children with islet autoantibodies, consumption of higher glycemic index foods (HR 2.20 [95% CI 1.17–4.15]) and total sugar intake (HR 1.75 [95% CI 1.07–2.85]) (139,140) were both associated with progression to type 1 diabetes. In nonobese diabetic mice, an animal model for the development of type 1 diabetes, sustained high-glucose drinking significantly aggravated islet inflammation and accelerated the onset of type 1 diabetes (141). However, efficacy of lifestyle interventions that modify these factors in individuals with stage 1 or stage 2 type 1 diabetes has not yet been reported. Pharmacologic Interventions to Delay Symptomatic Type 1 Diabetes",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-3-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "3",
+    "section_title": "Prevention or Delay of Diabetes and Associated Comorbidities",
+    "recommendation_number": "3.17",
+    "recommendation_text": "3.17 Teplizumab-mzwv infusion to delay the onset of symptomatic type 1 diabetes (stage 3) should be discussed with selected individuals aged ≥8 years with stage 2 type 1 diabetes. Treatment should be in a setting with appropriately trained personnel.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Symptomatic Type 1 Diabetes",
+      "Delay Symptomatic Type 1 Diabetes"
+    ],
+    "page": 6,
+    "journal_page": "S55",
+    "source_package": "soc_2026_dc26s003_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Teplizumab, a CD3-directed humanized monoclonal antibody engineered to have decreased Fc receptor binding, has been Prevention or Delay of Diabetes approved to delay the onset of stage 3 type 1 diabetes in people 8 years and older with stage 2 type 1 diabetes based in part on the results of a single trial in relatives of people with type 1 diabetes (142). In this study, 44 individuals were randomized to a 14-day course of teplizumab and 32 to placebo. The median time to stage 3 type 1 diabetes diagnosis was 48.4 months in the teplizumab group and 24.4 months in the placebo group. Type 1 diabetes was diagnosed in 19 (43%) participants who received teplizumab and 23 (72%) participants who received placebo (HR 0.41 [95% CI 0.22–0.78]). In prespecified analyses, the presence of HLA-DR4, absence of HLA-DR3, and absence of antizinc transporter 8 antibody predicted response to teplizumab (HR 0.20 [95% CI 09.0.45], 0.18 [0.07–0.45], and 0.07 [0.02–0.26], respectively). The most common adverse reactions were transient lymphopenia (73%) followed by rash (36%). Numerous clinical studies are being conducted to test methods for preventing or delaying the onset of stage 3 type 1 diabetes in those with evidence of autoimmunity without symptoms or for delaying loss of insulin secretory capacity after onset of stage 3, some with promising results (see ClinicalTrials.gov and TrialNet.org).",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  }
+]

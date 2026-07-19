@@ -90,16 +90,51 @@ def dailymed_sources() -> list[dict]:
         return []
 
 
+def society_portal_sources() -> list[dict]:
+    """Expose society portal registry rows as opt-in discovery seeds.
+
+    These are **connector-discovery URLs**, not an authorization to scrape hub HTML.
+    Prefer ``acquisition_method`` hints on each portal (api / pdf / licensed /
+    manual_upload) via the Evidence Acquisition Engine.
+    """
+    try:
+        from backend.reference_db import iter_guideline_society_portals
+        sources: list[dict] = []
+        for portal in iter_guideline_society_portals():
+            society_id = portal.get("id") or "society"
+            abbr = portal.get("abbreviation") or portal.get("name") or society_id
+            sources.append({
+                "url": portal["portal_url"],
+                "title": f"{abbr} Guideline Portal",
+                "category": portal.get("specialty") or "Guideline",
+                "guideline_id": f"portal_{society_id}",
+                "society_id": society_id,
+                "evidence_domain": portal.get("evidence_domain"),
+                "acquisition_tier": portal.get("acquisition_tier"),
+                "acquisition_method": portal.get("acquisition_method"),
+                "seed_kind": "society_portal",
+            })
+        return sources
+    except Exception as exc:  # pragma: no cover - catalog optional at import time
+        print(f"  WARNING: Society portal RAG sources unavailable: {exc}")
+        return []
+
+
 def all_sources(
     *,
     include_mothertobaby: bool = True,
     include_dailymed: bool = True,
+    include_society_portals: bool = False,
 ) -> list[dict]:
     sources = list(SOURCES)
     if include_mothertobaby:
         sources.extend(mothertobaby_sources())
     if include_dailymed:
         sources.extend(dailymed_sources())
+    # Opt-in: portal registry rows for authorized connector discovery only.
+    # Default off so existing MotherToBaby / DailyMed / curated SOURCES paths stay unchanged.
+    if include_society_portals:
+        sources.extend(society_portal_sources())
     return sources
 
 _HEADERS = {
@@ -153,11 +188,13 @@ def crawl_all(
     *,
     include_mothertobaby: bool = True,
     include_dailymed: bool = True,
+    include_society_portals: bool = False,
 ) -> list:
     if sources is None:
         sources = all_sources(
             include_mothertobaby=include_mothertobaby,
             include_dailymed=include_dailymed,
+            include_society_portals=include_society_portals,
         )
     results = []
     for i, source in enumerate(sources):
@@ -172,6 +209,7 @@ if __name__ == "__main__":
     results = crawl_all(
         include_mothertobaby="--mothertobaby" in sys.argv,
         include_dailymed="--dailymed" in sys.argv,
+        include_society_portals="--society-portals" in sys.argv,
     )
 
     failed = [r["title"] for r in results if not r["raw_text"]]

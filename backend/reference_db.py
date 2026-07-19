@@ -610,6 +610,31 @@ def load_guideline_optimizer_rules_catalog() -> dict:
     return _load_static_catalog("guideline_routes/guideline_optimizer_rules.json")
 
 
+def load_guideline_society_portals_catalog() -> dict:
+    """Society guideline portal registry (discovery / connector config — not scrape targets)."""
+    return _load_static_catalog("guideline_routes/guideline_society_portals.json")
+
+
+def iter_guideline_society_portals() -> list[dict]:
+    """Flatten portal registry into society rows with specialty + evidence_domain."""
+    catalog = load_guideline_society_portals_catalog()
+    rows: list[dict] = []
+    for domain in catalog.get("domains") or []:
+        if not isinstance(domain, dict):
+            continue
+        specialty = domain.get("specialty")
+        evidence_domain = domain.get("evidence_domain")
+        for society in domain.get("societies") or []:
+            if not isinstance(society, dict) or not society.get("portal_url"):
+                continue
+            rows.append({
+                **society,
+                "specialty": specialty,
+                "evidence_domain": society.get("evidence_domain") or evidence_domain,
+            })
+    return rows
+
+
 def load_assessment_gaps_catalog() -> dict:
     """Curated assessment gaps requiring data beyond the medication list."""
     return _load_static_catalog("guideline_routes/assessment_gaps.json")

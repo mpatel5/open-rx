@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "Tier 4 curated official PDF allowlist",
+  "notes": "Direct official PDF URLs only. Do not scrape society HTML hubs. On 403/HTML/paywall: skip and log — never bypass. CPIC remains Tier 1 API (see source_connectors.json). AGS Beers has no free public PDF in this catalog — use Tier 6 manual_upload.",
+  "targets": [
+    {
+      "id": "cdc_opioid_mmwr_2022",
+      "doc_id": "prescribing_opioids_clinical_practice_guideline",
+      "organization": "Centers for Disease Control and Prevention",
+      "organization_id": "cdc_opioid",
+      "domain": "pain",
+      "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022",
+      "version": "2022",
+      "source_url": "https://www.cdc.gov/mmwr/volumes/71/rr/pdfs/rr7103a1-H.pdf",
+      "alt_urls": [
+        "https://stacks.cdc.gov/view/cdc/122248/cdc_122248_DS1.pdf"
+      ],
+      "rag_partition": "pain/cdc_opioid",
+      "license_status": "public_domain",
+      "license_notes": "US federal MMWR content; public domain when successfully retrieved from CDC.",
+      "connector_id": "society_portal_cdc_opioid"
+    },
+    {
+      "id": "uspstf_breast_cancer_bulletin_2024",
+      "doc_id": "breast_cancer_screening_final_rec_bulletin",
+      "organization": "U.S. Preventive Services Task Force",
+      "organization_id": "uspstf",
+      "domain": "preventive",
+      "title": "USPSTF Final Recommendation Bulletin — Breast Cancer Screening (April 2024)",
+      "version": "2024-04",
+      "source_url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/file/supporting_documents/breast-cancer-screening-final-rec-bulletin.pdf",
+      "rag_partition": "preventive/uspstf",
+      "license_status": "public",
+      "license_notes": "Official USPSTF supporting PDF published on uspreventiveservicestaskforce.org.",
+      "connector_id": "society_portal_uspstf"
+    },
+    {
+      "id": "choosing_wisely_five_questions",
+      "doc_id": "five_questions_eng",
+      "organization": "Choosing Wisely / ABIM Foundation",
+      "organization_id": "choosing_wisely",
+      "domain": "medication_optimization",
+      "title": "Choosing Wisely — 5 Questions to Ask Your Doctor (English)",
+      "version": "2016",
+      "source_url": "https://www.choosingwisely.org/files/5-Questions_ENG.pdf",
+      "rag_partition": "medication_optimization/choosing_wisely",
+      "license_status": "open",
+      "license_notes": "Open patient-education PDF hosted on choosingwisely.org.",
+      "connector_id": "society_portal_choosing_wisely"
+    },
+    {
+      "id": "ags_beers",
+      "doc_id": "ags_beers_criteria",
+      "organization": "American Geriatrics Society",
+      "organization_id": "beers",
+      "domain": "geriatrics",
+      "title": "AGS Beers Criteria",
+      "version": null,
+      "source_url": null,
+      "rag_partition": "geriatrics/beers",
+      "license_status": "restricted",
+      "license_notes": "No free public official PDF URL verified. Use Tier 6 manual_upload when operator has rights.",
+      "connector_id": "society_portal_ags_beers",
+      "skip": true,
+      "skip_reason": "No free public official PDF URL; use Tier 6 manual_upload"
+    }
+  ]
+}

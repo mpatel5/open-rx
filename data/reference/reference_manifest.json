@@ -1,5 +1,5 @@
 {
-  "manifest_version": 10,
+  "manifest_version": 11,
   "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = future RAG/guideline retrieval. See backend/reference_db.py.",
   "db_path_env": "OPENRX_REFERENCES_DB",
   "default_db_path": "data/db/openrx_references.db",
@@ -28,6 +28,12 @@
       "catalog_id": "clinical_dose_overrides",
       "file": "catalogs/clinical_dose_overrides.json",
       "source_type": "static"
+    },
+    {
+      "catalog_id": "guideline_society_portals",
+      "file": "guideline_routes/guideline_society_portals.json",
+      "source_type": "static",
+      "notes": "Society guideline portal hubs for RAG crawl seeds. Seed/routing metadata only — not clinical evidence text."
     },
     {
       "catalog_id": "validation_register",

@@ -6,9 +6,23 @@ This document describes how OpenRx turns a patient medication list into ranked, 
 
 1. **Authoritative evidence sources are plural, per domain** — not a single “source of truth.” Each clinical domain declares which external sources may ground findings.
 2. **JSON may trigger, route, normalize, score, and test** — curated catalogs are control-plane data. They must **not** be treated as authoritative clinical evidence. Authoritative text comes from labeled sources (DailyMed, MotherToBaby, LactMed, society guidelines, CPIC, etc.).
-3. **Every finding declares domain + provenance** — `evidence_domain`, `evidence_source`, and optional document/version/URL on the canonical `Finding` envelope (`backend/models/finding.py`, `backend/models/evidence_domains.py`).
+3. **Every finding declares domain + provenance** — `evidence_domain`, `evidence_source`, and optional document/version/URL on the canonical `Finding` envelope (`backend/models/finding.py`, `backend/models/evidence_domains.py`). Carry `organization` / `section` when available (`Evidence.section` today; top-level Finding organization/section are Phase 2+). The Evidence Acquisition Engine feeds the versioned documents those fields cite.
 4. **Calculation Engine is foundational** — dosing calculators, scores, and lab-derived metrics are a shared service layer, not a clinical evidence domain.
-5. **Migrate in phases** — see [Migration phases](#migration-phases) below. Phase 0/2 plumbing (this document + finding provenance) lands first; catalog removal is later.
+5. **Evidence Acquisition is foundational** — peer to Calculation, Interview, and Evidence Retrieval. Ask “What is the best **authorized** acquisition method?” — not “How do I bypass 403?”
+6. **Migrate in phases** — see [Migration phases](#migration-phases) below. Phase 0/2 plumbing (this document + finding provenance) lands first; catalog removal is later.
+
+## Four pillars
+
+OpenRx separates **acquiring** evidence, **retrieving** it, **computing** findings, and **explaining** them:
+
+| Pillar | Responsibility |
+|--------|----------------|
+| **Evidence Acquisition Engine** | Authorized ingest (APIs, bulk downloads, PMC, licensed sources, uploads) → normalize, version, chunk, embed, index into partitions |
+| **Evidence Retrieval Service (Hybrid RAG)** | Scoped search: domain → organization → version → section → vectors — not one giant undifferentiated DB |
+| **Deterministic Clinical Engine** | Patient data + retrieved evidence → structured findings |
+| **LLM Communication Layer** | Explain findings for clinicians/patients; does not invent evidence |
+
+Full connector tiers, source metadata, and partition layout: [evidence_acquisition.md](./evidence_acquisition.md).
 
 ## Target clinical architecture
 
@@ -20,10 +34,11 @@ Clinical Orchestrator
    │
    ├── Calculation Engine          (foundational: eGFR, Child-Pugh, mg/kg, scores)
    ├── Interview Engine            (foundational: intake / clarification)
-   └── Evidence Retrieval          (foundational: DailyMed, LactMed, RAG, …)
+   ├── Evidence Acquisition        (foundational: authorized ingest → versioned partitions)
+   └── Evidence Retrieval          (foundational: hybrid RAG over acquired docs)
           │
           ▼
-   Domain Engines
+   Domain Engines                  (Deterministic Clinical Engine)
     ├─ Medication Safety
     ├─ Reproductive Safety
     ├─ Guideline Optimization
@@ -37,14 +52,13 @@ Clinical Orchestrator
           ▼
    LLM Communication               (explains engine findings; does not invent evidence)
 ```
-
 ### Domain → authoritative evidence sources
 
 | Domain | Authoritative sources |
 |--------|------------------------|
 | Medication Safety | DailyMed (initially) |
 | Reproductive Safety | DailyMed, MotherToBaby, LactMed, TERIS |
-| Guideline Optimization | Society guidelines via RAG |
+| Guideline Optimization | Society guidelines via RAG (authoritative text from society portals / published guidelines; JSON registry is seed/routing metadata only) |
 | Pharmacogenomics | CPIC |
 | Cost | Cost Plus, CMS, formularies |
 | Patient Education | MedlinePlus |
@@ -66,6 +80,7 @@ Normalization (RxNorm)
         ▼
 Foundational services (partial today)
  ├─ Calculation / labs     dosing calculators, eGFR, Child-Pugh components
+ ├─ Evidence acquisition   connector registry + partition scaffold (no scrape engine)
  └─ Evidence retrieval     DailyMed / openFDA caches, LactMed, MotherToBaby, guideline RAG index
         │
         ▼
@@ -108,7 +123,7 @@ Reports / API              backend/services/reports/
 ### Design rules
 
 1. **Evidence at emit time** — Every `Finding` must carry traceable `Evidence` (source, URL, citation or excerpt) when created. Engines copy clinical text from DailyMed/openFDA labels, retrieved guideline chunks, or (during migration) curated rule payloads that themselves cite an authoritative URL.
-2. **Domain + provenance on every finding** — Prefer explicit `evidence_domain` / `evidence_source`; otherwise infer from category, match type, evidence source text, and URL (e.g. DailyMed allergy/label → `Medication Safety · DailyMed`).
+2. **Domain + provenance on every finding** — Prefer explicit `evidence_domain` / `evidence_source`; otherwise infer from category, match type, evidence source text, and URL (e.g. DailyMed allergy/label → `Medication Safety · DailyMed`). Include organization/section when the retrieved document supplies them (see [evidence_acquisition.md](./evidence_acquisition.md)).
 3. **JSON is not clinical authority** — Catalogs may decide *whether* to fire and *how* to prioritize; the finding’s clinical claim should still point at an authoritative source URL whenever one exists.
 4. **One priority order** — `rank_findings()` runs once in the report generator. Executive summary, immediate actions, and detailed sections all slice the same ranked list (`backend/services/findings/presentation.py`).
 5. **Explainability from sources** — Optional fields (`monitoring`, `alternatives`, `potential_consequence`, `follow_up`) are extracted from rule payloads and attached catalogs, not generated ad hoc.
@@ -120,14 +135,24 @@ Reports / API              backend/services/reports/
 |-------|--------|--------|
 | **0 / 2** | Architecture contract + finding provenance fields + calm UI surfacing of domain · source | **In progress** (this plumbing) |
 | **1** | Stop treating curated DDI / Beers / similar catalogs as clinical evidence; keep them as triggers/tests only, or remove once DailyMed (and peers) cover the path | **Not executed** — catalogs still emit and display |
-| **3** | Expand domain engines onto their full source sets (Reproductive multi-source, Guideline RAG completeness, CPIC, Cost, MedlinePlus education) | Target |
-| **4** | Recommendation Orchestrator + LLM Communication fully separated from evidence retrieval; Calculation / Interview / Evidence Retrieval as explicit foundational services | Target |
+| **3** | Expand domain engines onto their full source sets; grow Acquisition connectors (PMC, upload path, society PDFs) feeding partitioned RAG | Target |
+| **4** | Recommendation Orchestrator + LLM Communication fully separated from evidence retrieval; Calculation / Interview / Evidence Acquisition / Evidence Retrieval as explicit foundational services | Target |
 
 Do **not** strip curated DDI/Beers catalogs in Phase 0/2.
 
+### Evidence Acquisition (summary)
+
+Connector priority (prefer lower tier): **1** official API → **2** official bulk → **3** PMC XML → **4** official PDF via society portals → **5** licensed APIs → **6** manual upload. Registry: `data/reference/evidence_acquisition/source_connectors.json`. Partitioned stores: `data/evidence/`. Stub module: `backend/services/evidence/acquisition/`.
+
+`guideline_society_portals.json` remains the **portal registry for Tier 4 discovery / connector config** — not a “scrape everything” plan. DailyMed bulk SPL is already Tier 2. MedlinePlus Connect is Patient Education (link/API), not scraping third-party body text.
+
+Details: [evidence_acquisition.md](./evidence_acquisition.md).
+
 ### Guideline RAG sub-pipeline
 
-Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack. **Partial today:** optimizer rules still drive many gaps; RAG enriches with retrieved chunks when the index and route match.
+Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack. **Partial today:** optimizer rules still drive many gaps; RAG enriches with retrieved chunks when the index and route match. Long-term retrieval scopes align with `data/evidence/` partitions (domain → org → version → section → vector).
+
+**Authoritative sources** for Guideline Optimization are society publications acquired via authorized connectors (Tier 4 PDF / Tier 5 licensed API / Tier 3 PMC when available), not curated JSON. The portal registry (`data/reference/guideline_routes/guideline_society_portals.json`) is **seed/routing metadata** for connector discovery — it must not be treated as clinical evidence text. Prefer authorized downloads from those hubs over HTML scraping. CPIC/DPWG portals are listed for PGx RAG seeds even though the CPIC clinical engine is a separate domain path; AGS Beers / STOPP/START portals map to Medication Safety (deprescribing).
 
 ```
 Patient conditions + labs
@@ -148,7 +173,7 @@ guideline_optimizer_rules.py   curated gaps enriched with RAG evidence
 emit_catalog_rule_finding() + evidence_from_rag()
 ```
 
-Index build (offline): `scripts/build_guideline_index.py` → crawler → chunker → embedder → `openrx_guidelines.db`.
+Index build (offline): `scripts/build_guideline_index.py` → crawler → chunker → embedder → `openrx_guidelines.db`. Society portal seeds load via `society_portal_sources()` (`--society-portals`; default off) without changing MotherToBaby / DailyMed seed paths.
 
 ### Key modules
 
@@ -215,14 +240,16 @@ open-rx/
 │   │   ├── openrx_guidelines.db        # Guideline RAG index (built offline)
 │   │   ├── openrx_references.db
 │   │   └── openrx_dose_rules.db
-│   ├── reference/                  # Curated JSON catalogs (contraindications, routes, …)
+│   ├── evidence/                   # Partitioned RAG stores (acquisition targets)
+│   ├── reference/                  # Curated JSON (catalogs, routes, connector registry)
+│   │   └── evidence_acquisition/
 │   └── generated/
 ├── backend/
 │   ├── models/finding.py           # Canonical Finding + Evidence + provenance
 │   ├── models/evidence_domains.py  # Domain/source constants + inference
 │   ├── services/
 │   │   ├── normalization/          # RxNorm, matcher, sig_parser
-│   │   ├── evidence/               # DailyMed, openFDA, guideline RAG stack
+│   │   ├── evidence/               # DailyMed, openFDA, guideline RAG + acquisition/
 │   │   ├── safety/                 # Interactions, allergies, contraindications, …
 │   │   ├── dosing/                 # Label engine, renal/hepatic/pediatric, calculators
 │   │   ├── optimization/           # Guidelines, deprescribing, cost, formulary
@@ -237,9 +264,9 @@ open-rx/
 ├── tests/
 └── docs/
     ├── architecture.md             # This file
+    ├── evidence_acquisition.md     # Acquisition tiers, partitions, connectors
     └── patient-input.md
 ```
-
 Empty placeholder modules from the product spec are **not** created until the feature exists.
 
 ---
@@ -256,7 +283,7 @@ Use `backend.services.*` for domain logic and `backend.pipeline.*` for orchestra
 
 - **`pipeline/`** — orchestration, request cache, input workflow only
 - **`services/findings/`** — canonical finding pipeline (emit → rank → present)
-- **`services/evidence/`** — external HTTP + SQLite caches + guideline RAG
+- **`services/evidence/`** — external HTTP + SQLite caches + guideline RAG + `acquisition/` registry stub
 - **`services/reports/`** — catalog, executive summary, formatter, public API shapes
 
-For product context and MVP scope, see [OpenRx_Product_Spec.md](../OpenRx_Product_Spec.md).
+For product context and MVP scope, see [OpenRx_Product_Spec.md](../OpenRx_Product_Spec.md). For acquisition strategy, see [evidence_acquisition.md](./evidence_acquisition.md).

@@ -1,0 +1,223 @@
+[
+  {
+    "id": "ada-2026-1-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.1",
+    "recommendation_text": "1.1 Ensure treatment decisions are timely, rely on evidence-based guidelines, address social determinants of health, and incorporate shared decision-making based on individual values, preferences, prognoses, comorbidities, and informed financial considerations.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Systems To Support Diabetes Population Health"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.2",
+    "recommendation_text": "1.2 Align approaches to diabetes management with evidence-based care models. These models emphasize person-centered team care, integrated long-term treatment approaches to diabetes and comorbidities, and ongoing collaborative communication and goal setting among all team members and with people with diabetes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Systems To Support Diabetes Population Health"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.3",
+    "recommendation_text": "1.3 Care systems should facilitate in-person and virtual team-based care, include those knowledgeable and experienced in diabetes management as part of the team, and utilize patient registries, decision support tools, proactive care planning, and community involvement to meet needs of individuals with diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Systems To Support Diabetes Population Health"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.4",
+    "recommendation_text": "1.4 Assess diabetes management, risk factors, and complications using reliable and relevant data metrics to improve processes of care and health outcomes, with attention to individual values, preferences, goals for care, and treatment burden, including costs of care.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Systems To Support Diabetes Population Health"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.5",
+    "recommendation_text": "1.5 Health systems should adopt a culture of continuous quality improvement, implement benchmarking programs, and engage interprofessional teams to support sustainable and scalable process changes to improve quality of care and health outcomes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Systems To Support Diabetes Population Health"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetes and Population Health Population health is a multidimensional concept that refers to the health outcomes of a group of individuals and the potentially varied distribution of those outcomes within the group (1). These outcomes can be measured in terms of health indicators (mortality, morbidity, quality of life, and functional status), disease epidemiology (incidence and prevalence), and behavioral and metabolic factors (physical activity, nutrition, A1C, time in range, etc.) (1). In clinical practice, population health commonly refers to the measurement and improvement of health outcomes for a defined group of individuals, often those receiving care within a particular health system or practice, and is central to operational “population health management,” or the proactive, team-based, and data-driven approaches to improving health care experiences and team well-being while mini-mizing costs and addressing inequities, in alignment with the Quadruple Aim (2). More broadly, population health refers to the health of all people living in a geographic area or community, and it centers on upstream drivers of health that must be addressed, often through cross-sector collaboration and policy, to improve the broader conditions that influence health. Clinical practice recommendations are tools for health care professionals who seek to improve health across populations; however, for optimal outcomes, diabetes care must also be individualized for each person with diabetes and for each person’s context, as well as across the life span. Thus, efforts to improve population health will require a combi-nation of policy-level, system-level, and person-level approaches. With such an integrated approach in mind, the American Diabetes Association (ADA) highlights the importance of person-centered care, defined as care that considers an individual’s comorbidities and prognoses; is respectful of and responsive to individual preferences, needs, and values; and ensures that the individual’s values guide all clinical decisions (3). Social determinants of health (SDOH)—factors often beyond an individual’s direct control and potentially representing lifelong risks—play a significant role in both clinical and psychosocial outcomes. SDOH are defined as the economic, environmental, political, and social conditions in which people live, and their uneven distribution is responsible for a major part of health inequality worldwide (4). To improve health, support overall well-being, and eliminate disparities, it is crucial to address these determinants, particularly for individuals from racial and ethnic minoritized communities, underserved geographic areas (rural or urban), and those facing socioeconomic barriers to care and health (5). This section discusses the current state of diabetes and diabetes care in the U.S. and provides guidance for health care professionals as well as health systems, community partners, payors, and policymakers on improving the delivery of diabetes care to improve the health of all people at risk for or living with diabetes. To provide actionable guidance for improving the health outcomes of people with or at risk for diabetes, this section examines care delivery and payment models demonstrated to support high-quality, evidence-based care; offers guidance on practical strategies for system-level improvement, including identifying and addressing gaps in diabetes care and outcomes experienced by population subgroups; and discusses…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-1-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.6",
+    "recommendation_text": "1.6 Health systems should assess and address gaps in diabetes care and health outcomes (e.g., by stratifying clinical quality data by factors such as insurance status, race, ethnicity, preferred language for health care discussions, disability, and social determinants of health).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Social Context"
+    ],
+    "page": 6,
+    "journal_page": "S18",
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.7",
+    "recommendation_text": "1.7 During clinical encounters, assess for social determinants of health, including food insecurity, A housing insecurity, financial barriers, health insurance and health care access, environmental and neighborhood factors, and social capital/social community support, B to inform treatment decisions, with referral to appropriate local community resources.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Social Context"
+    ],
+    "page": 6,
+    "journal_page": "S18",
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-1-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.8",
+    "recommendation_text": "1.8 Provide people with diabetes additional self-management support from lay health coaches, navigators, or community health workers when available. Digital self-management tools or coaches may be considered as appropriate.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Social Context"
+    ],
+    "page": 6,
+    "journal_page": "S18",
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-1-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "1",
+    "section_title": "Improving Care and Promoting Health in Populations",
+    "recommendation_number": "1.9",
+    "recommendation_text": "1.9 Consider the involvement of community health workers to support management of diabetes and cardiovascular and kidney risk factors, especially in underserved communities and health care systems.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Social Context"
+    ],
+    "page": 6,
+    "journal_page": "S18",
+    "source_package": "soc_2026_dc26s001_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Health inequities related to diabetes and its complications are well documented, are heavily influenced by SDOH, and have been associated with greater risk for developing diabetes, higher disease prevalence, and worse diabetes-related outcomes (4). Greater exposure to adverse SDOH over the life course results in poor health (113). Interventions to address SDOH can improve diabetes-related outcomes (114,115). Using clinical quality data to identify inequities Improving Care and Promoting Health in Populations and opportunities for improvement is valuable for health care professionals, health systems, payors, policymakers, and people with diabetes (116). The Joint Commission requires that all accredited organizations in its ambulatory health care, behavioral health care and human services, critical access hospital, and hospital accreditation programs collect race and ethnicity information and implement specific steps to reduce health care disparities. The Joint Commission specifically requires that organizations designate an individual or individuals to lead efforts to reduce health care disparities, assess health-related social needs and provide information on community resources to meet these needs, identify health care disparities by stratifying quality and safety data using sociodemographic characteristics, develop an action plan to address health care disparities, work to actively reduce health care disparities, and inform key stakeholders about progress to reduce health care disparities (117). The CMS Framework for Health Equity similarly prioritizes collection, reporting, and analysis of standardized individual-level demographic (including race, ethnicity, language, gender identity, sex, sexual orientation, and disability status) and SDOH data as well as assessing for and addressing disparities through improved access to culturally tailored services, team-based care, and community resources (118). Quality measures assessing SDOH screening and intervention have been introduced by the National Committee for Quality Assurance (focused on food, housing, and transportation insecurity) (113) and CMS (focused on food, housing, and transportation insecurity, utility difficulties, and interpersonal safety) (119). Other than the SDOH, there are many contributors to inequities, including implicit and explicit bias, discriminatory policies and procedures, institutional practices, and both current and historical structural factors that affect health and well-being for individuals and communities (120–122). The ADA recognizes the association between interpersonal, social, economic, and environmental factors and the prevention and treatment of diabetes and has issued a call for research that seeks to better understand how social determinants influence behaviors and how the relationships between these variables can be modified for enhancing the prevention and management of diabetes (114). While a comprehensive strategy to reduce diabetes-related health disparities in populations is yet to be formally studied, general recommendations from other chronic disease management and prevention models can be drawn upon to inform system-level strategies in diabetes (62). For example, the National Academy of Medicine has published a framework for educating health care professionals on the importance of SDOH (123). Furthermore, there are resources available for the inclusion of standardized sociodemographic variables in EHRs to facilitate the assessment of…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

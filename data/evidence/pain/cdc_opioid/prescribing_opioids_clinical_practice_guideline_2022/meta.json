@@ -1,0 +1,35 @@
+{
+  "organization": "Centers for Disease Control and Prevention",
+  "organization_id": "cdc_opioid",
+  "domain": "pain",
+  "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022",
+  "version": "2022",
+  "rag_partition": "pain/cdc_opioid",
+  "acquisition": {
+    "tier": 4,
+    "method": "pdf",
+    "acquired_at": "2026-07-18T02:28:24Z",
+    "source_url": "https://www.cdc.gov/mmwr/volumes/71/rr/pdfs/rr7103a1-H.pdf",
+    "source_filename": "prescribing_opioids_clinical_practice_guideline.pdf"
+  },
+  "license": {
+    "status": "public_domain",
+    "notes": "US federal MMWR content; public domain when successfully retrieved from CDC."
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 100,
+    "char_count": 569283,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.evidence.acquisition",
+  "connector_id": "society_portal_cdc_opioid",
+  "catalog_id": "cdc_opioid_mmwr_2022",
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  }
+}

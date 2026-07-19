@@ -1,0 +1,618 @@
+[
+  {
+    "id": "ada-2026-6-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.1",
+    "recommendation_text": "6.1 Assess glycemic status by A1C and/or continuous glucose monitoring (CGM) metrics such as time in range, time above range, and time below range. Fructosamine or CGM can be used for glycemic monitoring when an alternative to A1C is required.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Assessment Of Glycemic Status",
+      "Glycemic Assessment"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.2",
+    "recommendation_text": "6.2 Assess glycemic status at least two times a year, and more frequently (e.g., every 3 months) for individuals not meeting glycemic goals or with recent treatment changes, frequent or severe hypoglycemia or hyperglycemia, or changes in health status, or during periods of rapid growth and development in children and adolescents.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Assessment Of Glycemic Status",
+      "Glycemic Assessment"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glycemic Assessment by A1C The A1C test is the primary tool for assessing glycemic status in both clinical practice and clinical trials, and it is strongly linked to diabetes complications (2–4). A1C reflects average glycemia over approximately 2–3 months. The performance of laboratory tests for A1C is generally excellent for National Glycohemoglobin Standardization Program (NGSP)-certified assays (ngsp.org). Thus, A1C testing should be performed routinely in all people with diabetes at initial assessment and as part of continuing care. Measurement approximately every 3 months determines whether glycemic goals have been reached and maintained. Adults with type 1 or type 2 diabetes who have achieved and are maintaining glucose levels within their goal range may only need A1C testing twice a year. Individuals with less stable glucose levels, those with intensive care plans, or those not meeting their treatment goals may require more frequent testing, typically every 3 months, with additional assessments as needed. Point-of-care A1C testing can offer timely opportunities for treatment adjustments during appointments with health care professionals, although point-of-care tests may be less accurate than laboratory A1C assays (5). The A1C test is an indirect measure of average glycemia. Factors that affect hemoglobin or red blood cells may affect A1C; see section 2, “Diagnosis and Classification of Diabetes,” for details. For example, conditions that affect red blood cell turnover (e.g., hemolytic anemia and other anemias, glucose-6-phosphate dehydrogenase deficiency, recent blood transfusion, use of drugs that stimulate erythropoiesis, kidney failure, and pregnancy) can interfere with the accuracy of A1C (6). Some hemoglobin variants can interfere with some A1C assays; however, most assays in use in the U.S. are accurate in individuals who are heterozygous for the most common variants (7). A1C cannot be measured in individuals with sickle cell disease (HbSS) or other homozygous hemoglobin variants (e.g., HbEE), since these individuals lack HbA (8). In individuals with conditions that interfere with the interpretation of A1C, alternative approaches to monitoring glycemic status should be used, including self-monitoring of blood glucose, CGM, and/or the use of glycated serum protein assays (discussed below). A1C does not provide a measure of glycemic variability, real-time glucose levels, or hypoglycemia. For individuals prone to glycemic variability, especially people with type 1 diabetes or type 2 diabetes with insulin deficiency and/or treatment with intensive insulin therapy, glycemic status is best evaluated by the combination of results from BGM or CGM and A1C. Discordant results between A1C and BGM or CGM can occur due to high glycemic variability, inaccurate BGM or CGM measurement, or inaccurate A1C due to the factors discussed above. As discussed in section 2, “Diagnosis and Classification of Diabetes,” there is controversy regarding the clinical significance of differences in A1C by self-reported race and ethnicity (9–12). There is an emerging understanding of genetic determinants that may modify the association between A1C and glucose levels (13). However, race and ethnicity are not good proxies for these genetic differences that are likely present in a small fraction of individuals of all racial groups. Therefore, race and ethnicity should not be considerations for how A1C is used clinically for glycemic monitoring. Limitations of…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-6-3a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.3a",
+    "recommendation_text": "6.3a An A1C goal of <7% (<53 mmol/mol) is appropriate for many nonpregnant adults without severe hypoglycemia or hypoglycemia affecting health or quality of life.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-3b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.3b",
+    "recommendation_text": "6.3b A goal time in range of >70% in people using CGM is appropriate for many nonpregnant adults.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-3c",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.3c",
+    "recommendation_text": "6.3c A goal percent time <70 mg/dL (<3.9 mmol/L) of <4% (or <1% for older adults) and a goal percent time <54 mg/dL (<3.0 mmol/L) of <1% are recommended in people using CGM to prevent hypoglycemia. Deintensify or modify therapy if these goals are not met.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.4",
+    "recommendation_text": "6.4 Lower A1C goals (e.g., <6.5% [<48 mmol/mol]) may be appropriate for individuals with diabetes with good health and function and low treatment risks (e.g., hypoglycemia) and burdens (see Fig. 6.1).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 6.1"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.5",
+    "recommendation_text": "6.5 Less stringent glycemic goals may be appropriate for individuals with significant cognitive and/or functional limitations, frailty, or severe comorbidities or where the harms of treatment, including hypoglycemia, are greater than the benefits.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.6",
+    "recommendation_text": "6.6 Deintensify hypoglycemia-causing medications (insulin, sulfonylureas, or meglitinides), or switch to a medication class with lower hypoglycemia risk, for individuals who are at high risk for hypoglycemia, within individualized glycemic goals.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.7",
+    "recommendation_text": "6.7 Deintensify diabetes medications for individuals for whom the harms and/or burdens of treatment may be greater than the benefits, within individualized glycemic goals.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.8",
+    "recommendation_text": "6.8 Reassess glycemic goals based on the individualized criteria shown in Fig. 6.1.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 6.1"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.9",
+    "recommendation_text": "6.9 Set a glycemic goal during consultations to improve outcomes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Glycemic Goals",
+      "Health care professionals should en"
+    ],
+    "page": 3,
+    "journal_page": "S134",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glucose Lowering and Microvascular Complications The Diabetes Control and Complications Trial (DCCT) (43), a prospective randomized controlled trial of intensive (mean A1C ∼7% [∼53 mmol/mol]) versus standard (mean A1C ∼9% [∼75 mmol/mol]) glycemic management in people with type 1 diabetes, showed definitively that better glycemic status is associated with 50–76% reductions in rates of development and progression of microvascular complications (retinopathy, neuropathy, and chronic kidney disease). Follow-up of the DCCT cohorts in the Epidemiology of Diabetes Interventions and Complications (EDIC) study (44,45) demonstrated persistence of these microvascular benefits over two decades despite the fact that the glycemic separation between the treatment groups diminished and disappeared during follow-up. The Kumamoto study (46) and UK Prospective Diabetes Study (UKPDS) (47,48) examined the effects of “intensive glycemic control” among people with short-duration type 2 diabetes, although glycemic lowering in these studies was not intensive by current standards (mean A1C was 7.1% vs. 9.4% in Kumamoto and 7.0% vs. 7.9% in UKPDS). These trials found lower rates of microvascular complications in the intervention arms, with long-term follow-up of the UKPDS cohorts showing enduring effects on most microvascular complications (49). These studies highlight the long-term benefits of early glycemic lowering in type 2 diabetes. Additionally, the DCCT (43) and UKPDS (50) studies demonstrated a curvilinear relationship between attained A1C level and microvascular complications in type 1 and type 2 diabetes, respectively. Thus, on a population level, the greatest number of complications will be averted by taking individuals with diabetes from very high to moderate A1C levels. These analyses also suggest that further lowering of A1C from 7% to 6% (53 mmol/mol to 42 mmol/mol) is associated with added reduction in the Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises risk of microvascular complications, but the absolute risk reductions become much smaller and may be outweighed by the increasing risk in hypoglycemia when using medications that cause hypoglycemia (e.g., insulin and insulin secretagogues) or requiring glucose-lowering polypharmacy. The implication of these findings is that A1C goals between 6% and 7% are appropriate, and treatment does not necessarily need to be deintensified, in the setting of low hypoglycemia risk, low treatment risks and burdens, and long life expectancy (i.e., sufficient time horizon to derive benefit from glucose lowering). Several glucose-lowering medication classes—notably, metformin, glucagon-like peptide 1 receptor agonists (GLP-1 RAs), dual GIP and GLP-1 RA, dual GIP and GLP-1 RA, sodium–glucose cotransporter 2 (SGLT2) inhibitors, and dipeptidyl peptidase 4 inhibitors—are unlikely to cause hypoglycemia, making it possible for many individuals to achieve lower glycemic goals with a low risk for hypoglycemia (see section 9, “Pharmacologic Approaches to Glycemic Treatment”). Moreover, CGM use was not as common when the DCCT and UKPDS trials were conducted and automated insulin delivery systems were not available; these have been shown to improve glucose levels without increasing hypoglycemia. Figure 6.1—Individualized A1C and CGM goals for nonpregnant adults. Select the glycemic goal based on individual health and function as described at the top of the figure. Consider modifying to a more or less stringent goal…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 6.1"
+    ],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-6-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.10",
+    "recommendation_text": "6.10 Review history of hypoglycemia at every clinical encounter for all individuals at risk for hypoglycemia, and evaluate hypoglycemic events as indicated.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.11",
+    "recommendation_text": "6.11 Screen individuals at risk for hypoglycemia for impaired hypoglycemia awareness at least annually and when clinically appropriate. Refer to a trained health care professional for evidence-based intervention to improve hypoglycemia awareness.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E",
+      "A"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.12",
+    "recommendation_text": "6.12 Screen individuals at high risk for hypoglycemia or with severe and/or frequent hypoglycemia for fear of hypoglycemia at least annually and when clinically appropriate. Refer to a trained health care professional for evidence-based intervention.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E",
+      "A"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.13",
+    "recommendation_text": "6.13 Consider an individual’s risk for hypoglycemia (see Table 6.5) when selecting diabetes medications and glycemic goals.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [
+      "Table 6.5"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.14",
+    "recommendation_text": "6.14 Use of CGM is beneficial and recommended for individuals at high risk for hypoglycemia.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.15",
+    "recommendation_text": "6.15 Glucose is the preferred treatment for the conscious individual with glucose <70 mg/dL (<3.9 mmol/L), although any form of carbohydrate that contains glucose may be used. Avoid using foods or beverages high in fat and/or protein for initial treatment of hypoglycemia. Fifteen minutes after initial treatment, repeat the treatment if hypoglycemia persists.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.16",
+    "recommendation_text": "6.16 Glucagon should be prescribed for all individuals taking insulin or at high risk for hypoglycemia. Family, caregivers, school personnel, and others providing support to these individuals should know its location and be educated on how to administer it. Glucagon preparations that do not have to be reconstituted are preferred.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.17",
+    "recommendation_text": "6.17 First aid kits should include oral glucose for use in treating hypoglycemia.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.18",
+    "recommendation_text": "6.18 All individuals taking insulin or at risk for hypoglycemia C should receive structured education for hypoglycemia prevention and treatment, with ongoing education for those who experience hypoglycemic events. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises Hypoglycemia Definitions and Event Rates Hypoglycemia is often the major limiting factor in the glycemic management of type 1 and type 2 diabetes. Recommendations regarding the classification of hypoglycemia are outlined in Table 6.4 (71). Level 1 hypoglycemia is defined as a measurable glucose concentration <70 mg/dL (<3.9 mmol/L) and ≥54 mg/dL (≥3.0 mmol/L). A blood glucose concentration of 70 mg/dL (3.9 mmol/L) has been recognized as a threshold for adrenergic responses to falling glucose in people without diabetes. Symptoms of hypoglycemia include, but are not limited to, shakiness, irritability, confusion, tachycardia, sweating, and hunger (72). Because many people with diabetes demonstrate impaired counterregulatory responses to hypoglycemia and/or experience impaired hypoglycemia awareness, a measured glucose level <70 mg/dL (<3.9 mmol/L) is considered clinically important, regardless of symptoms. Level 2 hypoglycemia (defined as a blood glucose concentration <54 mg/dL [<3.0 mmol/L]) is the threshold at which neuroglycopenic symptoms begin to occur and requires immediate action to resolve the hypoglycemic event. If an individual has level 2 hypoglycemia without adrenergic or neuroglycopenic symptoms, they likely have impaired hypoglycemia awareness (discussed further in HYPOGLYCEMIA RISK ASSESSMENT, below). This clinical scenario warrants investigation and review of the treatment plan (73,74). Lastly, level 3 hypoglycemia is defined as a severe event characterized by altered mental and/or physical functioning that requires assistance from another person for recovery, irrespective of glucose level.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment"
+    ],
+    "page": 6,
+    "journal_page": "S137",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Table 6.4—Classification of hypoglycemia Glycemic criteria/description Level 1 Glucose <70 mg/dL (<3.9 mmol/L) and ≥54 mg/dL (≥3.0 mmol/L) Level 2 Glucose <54 mg/dL (<3.0 mmol/L) Level 3 A severe event characterized by altered mental and/or physical status requiring assistance for treatment of hypoglycemia, irrespective of glucose level Adapted from Agiostratidou et al. (71). Hypoglycemia has a broad range of negative health consequences (75). Level 3 hypoglycemia may be recognized or unrecognized and can progress to loss of consciousness, seizure, coma, or death. Level 3 hypoglycemia was associated with mortality in both the standard and the intensive glycemia arms of the ACCORD trial, but the relationships between hypoglycemia, achieved A1C, and treatment intensity were not straightforward (76). An association of level 3 hypoglycemia with mortality was also found in the ADVANCE trial and in clinical practice (77,78). Hypoglycemia can cause acute harm to the person with diabetes or others, especially if it causes falls, motor vehicle accidents, or other injury (79). Hypoglycemia may also cause substantial anxiety that can reduce the quality of life of individuals with diabetes and their caregivers and may contribute to problems with diabetes self-management and treatment (80–82). Recurrent level 2 hypoglycemia and/or level 3 hypoglycemia is an urgent medical issue and requires intervention with treatment plan adjustment, behavioral intervention, delivery of diabetes self-management education and support, and use of technology to assist with hypoglycemia prevention and identification (74,83–86). Epidemiologic studies of hypoglycemia predominantly rely on claims data to assess hypoglycemia-related hospitalizations and emergency department visits (87–90). These studies do not capture the level 1 and level 2 hypoglycemia that represent the vast majority of hypoglycemic events, and they also substantially underestimate level 3 hypoglycemia (87,91,92). Nevertheless, they reveal a substantial burden of hypoglycemia-related hospital utilization in the community (87–90). Level 1 and level 2 hypoglycemia can be ascertained from individual self-report (93) and are strong risk factors for subsequent level 3 hypoglycemia.",
+    "table_refs": [
+      "Table 6.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.19",
+    "recommendation_text": "6.19 One or more episodes of level 2 or 3 hypoglycemia should prompt reevaluation of the treatment plan, including deintensifying or switching diabetes medications if appropriate.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment",
+      "Nevertheless, they reveal a substantial"
+    ],
+    "page": 7,
+    "journal_page": "S138",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.20",
+    "recommendation_text": "6.20 Regularly assess cognitive func-tion; if impaired or declining cognition is found, the clinician, person with di-abetes, and caregiver should increase vigilance for hypoglycemia.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Prevention, And Treatment",
+      "Nevertheless, they reveal a substantial"
+    ],
+    "page": 7,
+    "journal_page": "S138",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Hypoglycemia Risk Assessment Assessment of an individual’s risk for hypoglycemia includes evaluating clinical risk factors as well as relevant social, cultural, and economic factors (Table 6.5). Recommendations 6.10–6.20 group individuals with diabetes into two hypoglycemia risk categories with clinical significance. Individuals at risk for hypoglycemia are those treated with insulin, sulfonylureas, or meglitinides; clinically significant hypoglycemia is rare among individuals taking other diabetes medication classes (94,95). Individuals at high risk for hypoglycemia are the subset of individuals at risk for hypoglycemia who either have a major hypoglycemia risk factor or have multiple other risk factors (determined by the health care professional incorporating clinical judgment) (Table 6.5). This risk stratification is based on epidemiologic studies of hypoglycemia risk (88,89,94,96–100). Validated tools have been developed to estimate hypoglycemia risk using predominantly electronic health record data (101–103). However, these tools do not include all of the important hypoglycemia risk factors, and more research is needed to determine how they can best be incorporated into clinical care. Among individuals at risk for hypoglycemia, prior hypoglycemic events, especially level 2 or 3 events, are the strongest risk factors for hypoglycemia recurrence (95,98,104–106). Hypoglycemia history should be assessed at every clinical encounter and should include hypoglycemic event frequency, severity, precipitants, symptoms (or lack thereof), and approach to treatment. It is essential to correlate glucose readings, both from glucose meters and CGM systems, with symptoms and treatment, as individuals may experience and treat hypoglycemic symptoms without checking their glucose level (107), treat normal glucose values as hypoglycemic, or tolerate hypoglycemia without treatment either because of lack of symptoms or to avoid hyperglycemia. When low sensor glucose readings occur Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises in low-risk individuals, or occur without associated symptoms, causes of artifactual hypoglycemia should be investigated, such as compression of a CGM sensor during sleep. Table 6.5—Assessment of hypoglycemia risk among individuals treated with insulin, sulfonylureas, or meglitinides Clinical and biological risk factors Social, cultural, and economic risk factors Major risk factors • Recent (within the past 3–6 months) level 2 or 3 hypoglycemia • Intensive insulin therapy* • Impaired hypoglycemia awareness • Kidney failure • Cognitive impairment or dementia • History of metabolic surgery Major risk factors • Food insecurity • Low-income status§ • Housing insecurity • Fasting for religious or cultural reasons • Underinsurance Other risk factors • Multiple recent episodes of level 1 hypoglycemia • Basal insulin therapy* • Age ≥75 years† • Female sex • High glycemic variability‡ • Polypharmacy • Cardiovascular disease • Chronic kidney disease (eGFR <60 mL/min/1.73 m2 or albuminuria) • Neuropathy • Retinopathy • Major depressive disorder • Severe mental illness • Gastroparesis • β-Blocker therapy Other risk factors • Low health literacy • Alcohol or substance use disorder Major risk factors are those that have a consistent, independent association with a high risk for level 2 or 3 hypoglycemia. Other risk factors are those with less consistent evidence or a weaker association. These risk factors are identified through…",
+    "table_refs": [
+      "Table 6.5"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-6-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.21",
+    "recommendation_text": "6.21 Review history of hyperglycemic crises (i.e., diabetic ketoacidosis and hyperglycemic hyperosmolar state) at every clinical encounter for all individuals with diabetes at risk for these events.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Diagnosis, Management, And",
+      "PREVENTION"
+    ],
+    "page": 11,
+    "journal_page": "S142",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-6-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "6",
+    "section_title": "Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises",
+    "recommendation_number": "6.22",
+    "recommendation_text": "6.22 Provide structured education on the recognition, prevention, and management of hyperglycemic crisis to all individuals with type 1 diabetes, those with type 2 diabetes who have experienced these events, and people at high risk for these events.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diagnosis, Management, And",
+      "PREVENTION"
+    ],
+    "page": 11,
+    "journal_page": "S142",
+    "source_package": "soc_2026_dc26s006_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetic ketoacidosis (DKA) and the hyperglycemic hyperosmolar state (HHS) are serious, acute, and life-threatening hyperglycemic emergencies (162). Over the past decade, rates of these hyperglycemic crises have increased in both type 1 and type 2 diabetes (90,163,164). Both DKA and HHS impart a substantial risk of subsequent morbidity and mortality and high associated health care costs (165). This section focuses on hyperglycemic crisis risk factors, prevention, and outpatient management. The diagnostic criteria, clinical presentation, and inpatient management of DKA and HHS are described in section 16, “Diabetes Care in the Hospital.” There are a number of clinical factors associated with an increased risk of hyperglycemic crises (Table 6.8). In addition, several studies have reported DKA at the presentation of newly diagnosed type 1 diabetes during or after a coronavirus disease 2019 (COVID-19) infection. The precise mechanisms for new-onset diabetes in people with COVID-19 are not known, but several complex interrelated processes may be involved. Some medication classes can affect carbohydrate metabolism and precipitate the development of DKA and HHS, including glucocorticoids, antipsychotic medications, immune checkpoint inhibitors, and SGLT2 inhibitors. The risk of DKA in people with type 1 diabetes using SGLT2 inhibitors can be 5–17 times higher than that in nonusers. In clinical trials of SGLT2 inhibitors in adults with type 1 diabetes, fasting β-hydroxybutyrate of 0.8 mmol/L or higher increased the risk of DKA in the next month by 3.2- fold (166). Given the recognized risk of DKA with SGLT2 inhibitor use in type 1 diabetes, a number of educational initiatives have been suggested for prevention and early intervention to avert progression to severe DKA (167–170). The anticipated availability of continuous ketone monitoring devices may offer a future approach to preventing DKA with and without SGLT2 inhibitor use in type 1 diabetes (171). In contrast, observational studies and randomized controlled trials have shown that DKA is uncommon in people with type 2 diabetes treated with SGLT2 inhibitors (0.6–4.9 events per 1,000 patient-years) (172). A meta-analysis of four randomized controlled trials found the relative risk of DKA in participants with type 2 diabetes treated with SGLT2 inhibitors versus placebo or active comparator arm to be 2.46 (95% CI 1.16–5.21), while a meta-analysis of five observational studies found the relative risk to be 1.74 (95% CI 1.07–2.83) (173). Risk factors for DKA in individuals with type 2 diabetes treated with SGLT2 inhibitors include very-low-carbohydrate diets and prolonged fasting, dehydration, excessive alcohol intake, and the presence of autoimmunity, in addition to typical precipitating factors (173,174). Up to 2% of pregnancies with pregestational diabetes (most often type 1 diabetes) are complicated by DKA. The incidence of DKA in gestational diabetes is low (<0.1%) (175). Pregnant individuals may present with euglycemic DKA (glucose <200 mg/dL [11.1 mmol/L]), and the diagnosis of DKA may be hindered by the presence of mixed acid-based disturbances, particularly in the setting of hyperemesis. Due to significant risk of fetomaternal harm, pregnant individuals at risk for DKA should be counseled on the signs and symptoms suggestive of DKA and seek immediate medical attention if concern for DKA is present. Hyperglycemic crisis should be considered in all individuals presenting with polyuria,…",
+    "table_refs": [
+      "Table 6.8"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]
