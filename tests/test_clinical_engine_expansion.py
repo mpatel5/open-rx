@@ -147,6 +147,13 @@ def test_pregnancy_rag_and_override():
     ), patch(
         "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
         return_value=mtb,
+    ), patch(
+        # Keep offline / MotherToBaby-primary (CI must not hit live NLM).
+        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+        return_value=None,
+    ), patch(
+        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+        return_value=None,
     ):
         pregnancy_report = check_pregnancy_dosing(meds, patient)
     assert pregnancy_report["pregnancy_dose_finding_count"] >= 1

@@ -1,10 +1,28 @@
 """Patient cheaper alternatives from Cost Plus + combination helpers."""
 
+from unittest.mock import patch
+
 from backend.services.reports.cheaper_alternatives import (
     build_cheaper_alternatives,
     discover_costplus_combination_alternatives,
 )
 from backend.services.reports.cost_optimization import build_cost_optimization_report
+
+# CI has an empty Cost Plus SQLite DB (openrx_costplus.db is gitignored).
+# Seed the catalog rows these unit tests need instead of relying on a local scrape.
+_LISINOPRIL_HCTZ_CATALOG = [
+    {
+        "display_name": "Lisinopril / HCTZ",
+        "active_ingredient": "lisinopril / hctz",
+        "strength": "10mg-12.5mg",
+        "form": "Tablet",
+        "brand_generic": "Generic",
+        "patient_price_no_shipping": 5.44,
+        "patient_price_with_shipping": 10.69,
+        "in_stock": 1,
+        "url": "https://www.costplusdrugs.com/medications/lisinoprilhctz-10mg_12_5mg-tablet/",
+    },
+]
 
 
 def _lisinopril_hctz_fixture():
@@ -52,7 +70,11 @@ def _lisinopril_hctz_fixture():
 
 def test_costplus_discovers_lisinopril_hctz_combination():
     medications, cost_report = _lisinopril_hctz_fixture()
-    suggestions = discover_costplus_combination_alternatives(medications, cost_report)
+    with patch(
+        "backend.services.reports.cheaper_alternatives._load_costplus_combination_rows",
+        return_value=_LISINOPRIL_HCTZ_CATALOG,
+    ):
+        suggestions = discover_costplus_combination_alternatives(medications, cost_report)
     assert suggestions, "Expected Cost Plus Lisinopril / HCTZ combo for separate ACE + thiazide"
     top = suggestions[0]
     assert top["kind"] == "combination"
@@ -66,11 +88,15 @@ def test_costplus_discovers_lisinopril_hctz_combination():
 
 def test_build_cheaper_alternatives_patient_tone():
     medications, cost_report = _lisinopril_hctz_fixture()
-    report = build_cheaper_alternatives(
-        medications=medications,
-        cost_report=cost_report,
-        combination_report={"suggestions": []},
-    )
+    with patch(
+        "backend.services.reports.cheaper_alternatives._load_costplus_combination_rows",
+        return_value=_LISINOPRIL_HCTZ_CATALOG,
+    ):
+        report = build_cheaper_alternatives(
+            medications=medications,
+            cost_report=cost_report,
+            combination_report={"suggestions": []},
+        )
     assert report["suggestion_count"] >= 1
     assert "doctor or pharmacist" in report["headline"].lower()
     suggestion = report["suggestions"][0]
@@ -81,11 +107,15 @@ def test_build_cheaper_alternatives_patient_tone():
 
 def test_cost_optimization_report_includes_cheaper_alternatives():
     medications, cost_report = _lisinopril_hctz_fixture()
-    report = build_cost_optimization_report(
-        cost_report=cost_report,
-        medications=medications,
-        combination_report={"suggestions": []},
-    )
+    with patch(
+        "backend.services.reports.cheaper_alternatives._load_costplus_combination_rows",
+        return_value=_LISINOPRIL_HCTZ_CATALOG,
+    ):
+        report = build_cost_optimization_report(
+            cost_report=cost_report,
+            medications=medications,
+            combination_report={"suggestions": []},
+        )
     cheaper = report.get("cheaper_alternatives") or {}
     assert cheaper.get("suggestion_count", 0) >= 1
     assert cheaper["suggestions"][0]["kind"] == "combination"
