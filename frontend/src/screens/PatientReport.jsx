@@ -1,6 +1,6 @@
 import AssistantBox from "../components/AssistantBox";
-import { evidenceLinksForAction } from "../lib/evidenceLinks";
-import { COST_PLUS_DRUGS_URL, costPriceSource } from "../lib/patientAskCards";
+import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
+import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
 
 function PatientReport({ report, onNewReview }) {
   const summary = report.summary;
@@ -63,10 +63,17 @@ function PatientReport({ report, onNewReview }) {
           <h3>What we found</h3>
           {actions.map((action) => {
             const evidenceLinks = evidenceLinksForAction(action);
+            const provenanceFallback =
+              evidenceLinks.length === 0 ? evidenceProvenanceLabel(action) : null;
             return (
               <div className="patient-finding" key={action.id}>
                 <p className="patient-finding-med">{action.medication || action.action}</p>
                 <p>{action.plain_language || action.reason}</p>
+                {provenanceFallback && (
+                  <p className="finding-provenance" aria-label="Evidence source">
+                    {provenanceFallback}
+                  </p>
+                )}
                 {evidenceLinks.length > 0 && (
                   <div className="finding-evidence" aria-label="Evidence sources">
                     <span className="finding-evidence-label">Source</span>
@@ -148,6 +155,34 @@ function PatientReport({ report, onNewReview }) {
               ))}
             </tbody>
           </table>
+          {(() => {
+            const cheaper = cheaperAlternativesForDisplay(report);
+            if (!cheaper?.suggestions?.length) return null;
+            return (
+              <div className="patient-cheaper-alternatives">
+                <h4 className="patient-cheaper-alternatives-title">{cheaper.headline}</h4>
+                <ul className="patient-list">
+                  {cheaper.suggestions.map((item) => (
+                    <li key={`${item.kind}-${item.alternative_name}`}>
+                      <strong>{item.title || item.alternative_name}</strong>
+                      {" — "}
+                      {item.plain_language}
+                      {item.alternative_monthly_cost != null && (
+                        <>
+                          {" "}
+                          (about {formatMonthlyCost(item.alternative_monthly_cost)}/mo
+                          {item.estimated_monthly_savings
+                            ? `, ~${formatMonthlyCost(item.estimated_monthly_savings)} less`
+                            : ""}
+                          )
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
           {patientReport.cost_note && <p className="muted">{patientReport.cost_note}</p>}
         </section>
       )}

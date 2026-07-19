@@ -64,6 +64,7 @@ MATCH_TYPE_TO_SOURCE: dict[str, str] = {
     "mothertobaby_record": EvidenceSource.MOTHERTOBABY,
     "lactmed_record": EvidenceSource.LACTMED,
     "dailymed_pregnancy": EvidenceSource.DAILYMED,
+    "medlineplus_pregnancy": EvidenceSource.MEDLINEPLUS,
     "dailymed_label": EvidenceSource.DAILYMED,
     "label_lactation": EvidenceSource.DAILYMED,
     "label_contraindication": EvidenceSource.DAILYMED,
@@ -73,6 +74,7 @@ MATCH_TYPE_TO_SOURCE: dict[str, str] = {
     "allergy_caution": EvidenceSource.DAILYMED,
     "ingredient": EvidenceSource.DAILYMED,
     "ingredient_rxcui": EvidenceSource.DAILYMED,
+    "medlineplus_allergy": EvidenceSource.MEDLINEPLUS,
 }
 
 ENGINE_TO_DOMAIN: dict[str, str] = {
@@ -105,7 +107,15 @@ def infer_evidence_domain(
     if engine and engine in ENGINE_TO_DOMAIN:
         return ENGINE_TO_DOMAIN[engine]
     match = (match_type or "").lower()
-    if match in {"mothertobaby_record", "lactmed_record", "dailymed_pregnancy", "label_lactation", "pregnancy_dose_rule", "lactation_rule"}:
+    if match in {
+        "mothertobaby_record",
+        "lactmed_record",
+        "dailymed_pregnancy",
+        "medlineplus_pregnancy",
+        "label_lactation",
+        "pregnancy_dose_rule",
+        "lactation_rule",
+    }:
         return EvidenceDomain.REPRODUCTIVE_SAFETY
     if match in {"guideline_rag", "guideline_optimizer_rule"}:
         return EvidenceDomain.GUIDELINE_OPTIMIZATION
@@ -165,20 +175,23 @@ def _source_from_url(url: str | None) -> str | None:
 
 
 def _is_supporting_evidence_item(item: Any) -> bool:
-    """MedlinePlus / patient-education items are never primary provenance."""
+    """MedlinePlus patient-education rows are supporting unless marked primary."""
     if hasattr(item, "source"):
         source = getattr(item, "source", None)
         section = getattr(item, "section", None)
         url = getattr(item, "reference_url", None)
+        role = str(getattr(item, "role", None) or "").lower()
     elif isinstance(item, dict):
         source = item.get("source")
         section = item.get("section")
         url = item.get("reference_url") or item.get("url")
         role = str(item.get("role") or "").lower()
-        if role in {"patient_education", "supporting"}:
-            return True
     else:
         return False
+    if role == "primary":
+        return False
+    if role in {"patient_education", "supporting"}:
+        return True
     text = f"{source or ''} {section or ''} {url or ''}".lower()
     return "medlineplus" in text or "medline plus" in text or "patient drug information" in text
 
@@ -253,14 +266,25 @@ def resolve_evidence_provenance(
         match_type=match_type,
         legacy_finding_type=legacy_finding_type,
     )
-    # Allergy findings always cite DailyMed as primary clinical provenance.
+    # Allergy findings default to DailyMed; MedlinePlus-only OR path may cite
+    # MedlinePlus as primary (match_type medlineplus_allergy / explicit source).
     allergy_category = (category or legacy_finding_type or "").lower() in {
         "allergy",
         "allergy_conflict",
         "allergy_caution",
     }
-    if allergy_category:
-        source = EvidenceSource.DAILYMED
+    medlineplus_primary = (match_type or "").lower() in {
+        "medlineplus_allergy",
+        "medlineplus_pregnancy",
+    }
+    if allergy_category and not medlineplus_primary and evidence_source != EvidenceSource.MEDLINEPLUS:
+        source = evidence_source or EvidenceSource.DAILYMED
+        if source == EvidenceSource.MEDLINEPLUS:
+            source = EvidenceSource.DAILYMED
+    elif allergy_category and (
+        medlineplus_primary or evidence_source == EvidenceSource.MEDLINEPLUS
+    ):
+        source = EvidenceSource.MEDLINEPLUS
     else:
         source = evidence_source or infer_evidence_source(
             evidence_items=items,
@@ -270,7 +294,7 @@ def resolve_evidence_provenance(
         )
         if source == EvidenceSource.MEDLINEPLUS and evidence_source:
             source = evidence_source
-        elif source == EvidenceSource.MEDLINEPLUS:
+        elif source == EvidenceSource.MEDLINEPLUS and not medlineplus_primary:
             source = infer_evidence_source(
                 evidence_items=[
                     item for item in items if not _is_supporting_evidence_item(item)

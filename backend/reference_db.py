@@ -566,7 +566,7 @@ def load_contraindication_critical_catalog() -> dict:
 
 
 def load_curated_drug_interactions_catalog() -> dict:
-    """Pharmacist-curated DDI pairs (Lexicomp/UpToDate-validated); supplements openFDA label scan."""
+    """Internal curated DDI trigger pairs; supplements openFDA label scan. Shipped citations use DailyMed."""
     return _load_static_catalog("interactions/curated_drug_interactions.json")
 
 

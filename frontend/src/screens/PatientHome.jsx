@@ -18,6 +18,7 @@ import {
   CONFIRM_PROMPT,
   LAB_PROMPT,
   MED_FOLLOWUP_INTRO,
+  PATIENT_FOLLOWUP_KEY,
   adaptiveIntakePayload,
   allergyDisplayLabel,
   allergyRecordKey,
@@ -27,9 +28,13 @@ import {
   buildPatientReportedAllergyRecord,
   buildRxNormAllergyRecord,
   flattenLabFields,
+  followUpQuestionMessage,
   labWhyForKey,
   mergeAllergyRecords,
   normalizeAllergyOptions,
+  nextAskableFollowUpIndex,
+  enrichFollowUpAnswer,
+  PICK_EXACT_DATE,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
 } from "../lib/adaptiveIntake";
@@ -140,7 +145,15 @@ const REPRODUCTIVE_OPTIONS = [
   },
 ];
 
-const DEMOGRAPHIC_STEPS = new Set(["sex", "reproductive"]);
+const OB_CARE_FOLLOW_UP =
+  "Are you currently under the care of an obstetrician (OB/GYN)?";
+const OB_CARE_OPTIONS = [
+  { id: "yes", label: "Yes" },
+  { id: "no", label: "No" },
+  { id: "not_sure", label: "Not sure" },
+];
+
+const DEMOGRAPHIC_STEPS = new Set(["sex", "reproductive", "ob_care"]);
 /** Steps where option chips drive the answer — composer must stay locked. */
 const CHOICE_STEPS = COMPOSER_CHIP_STEPS;
 const ALLERGY_DETAIL_FOLLOWUP_IDS = new Set([
@@ -175,6 +188,23 @@ function suggestAges(text, { limit = 120 } = {}) {
     }
   }
   return out;
+}
+
+/** Skip empty / in-flight streaming bubbles from the provider printout. */
+function messageSkipsPrint(message) {
+  if (!message || message.streaming) return true;
+  const hasText = Boolean(String(message.text || "").trim());
+  const hasAnalysis = Boolean(message.analysis);
+  const hasEvidence = Array.isArray(message.evidence) && message.evidence.length > 0;
+  return !hasText && !hasAnalysis && !hasEvidence;
+}
+
+function formatPrintDate(date = new Date()) {
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 function PatientHome({ onBack, onAnalyzed }) {
@@ -296,7 +326,48 @@ function PatientHome({ onBack, onAnalyzed }) {
     for (const answers of Object.values(profile?.medFollowUps || {})) {
       Object.keys(answers || {}).forEach((id) => ids.add(id));
     }
+    // Demographics OB answer (asked after Pregnant or Breastfeeding) must
+    // suppress the patient-level high-risk follow-up block later.
+    if (profile?.obCare != null && profile.obCare !== "") {
+      ids.add("ob_care");
+    }
     return [...ids];
+  }
+
+  function clearObCareFromProfile(profile) {
+    const next = { ...profile };
+    delete next.obCare;
+    const prior = next.medFollowUps || {};
+    const patientBag = prior[PATIENT_FOLLOWUP_KEY];
+    if (patientBag && typeof patientBag === "object" && "ob_care" in patientBag) {
+      const restPatient = { ...patientBag };
+      delete restPatient.ob_care;
+      next.medFollowUps = { ...prior };
+      if (Object.keys(restPatient).length) {
+        next.medFollowUps[PATIENT_FOLLOWUP_KEY] = restPatient;
+      } else {
+        delete next.medFollowUps[PATIENT_FOLLOWUP_KEY];
+        if (!Object.keys(next.medFollowUps).length) {
+          delete next.medFollowUps;
+        }
+      }
+    }
+    return next;
+  }
+
+  function withObCareAnswer(profile, answer) {
+    const prior = profile.medFollowUps || {};
+    return {
+      ...profile,
+      obCare: answer,
+      medFollowUps: {
+        ...prior,
+        [PATIENT_FOLLOWUP_KEY]: {
+          ...(prior[PATIENT_FOLLOWUP_KEY] || {}),
+          ob_care: answer,
+        },
+      },
+    };
   }
 
   async function resolveLabPanels(profile) {
@@ -370,7 +441,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       {
         id: `${Date.now()}-followup-loading`,
         role: "system",
-        text: "Comparing your answers with medication labeling for any high-risk follow-ups…",
+        text: "Reviewing your answers for any high-risk medication concerns…",
       },
     ]);
     let queue = [];
@@ -422,10 +493,11 @@ function PatientHome({ onBack, onAnalyzed }) {
       {
         id: `${Date.now()}-followup-med`,
         role: "system",
-        text: `${first.medication}\n\n${question.prompt}`,
+        text: followUpQuestionMessage(first, question),
       },
     ]);
   }
+
 
   function beginConfirmStep(profile) {
     editReturnToConfirmRef.current = false;
@@ -484,6 +556,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       conditions,
       allergyDetails,
       medFollowUps: profile.medFollowUps || {},
+      obCare: profile.obCare ?? null,
     };
   }
 
@@ -812,6 +885,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     && !latestAnalysis;
   const showSexPrompts = gatherStep === "sex" && !latestAnalysis;
   const showReproductivePrompts = gatherStep === "reproductive" && !latestAnalysis;
+  const showObCarePrompts = gatherStep === "ob_care" && !latestAnalysis;
   const allergyOptions = (allergyChipOptions.length
     ? allergyChipOptions
     : recommendAllergyOptions(profileDraft.medications || [])
@@ -1389,7 +1463,7 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function chooseSexOption(option) {
     if (busy || gatherStep !== "sex") return;
-    const nextProfile = { ...profileDraft, sex: option.sex };
+    let nextProfile = { ...profileDraft, sex: option.sex };
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: option.label },
@@ -1411,6 +1485,7 @@ function PatientHome({ onBack, onAnalyzed }) {
 
     nextProfile.pregnant = false;
     nextProfile.breastfeeding = false;
+    nextProfile = clearObCareFromProfile(nextProfile);
     setProfileDraft(nextProfile);
     if (resumeAfterSectionEdit(nextProfile)) return;
     completeDemographicIntake(nextProfile);
@@ -1418,12 +1493,43 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function chooseReproductiveOption(option) {
     if (busy || gatherStep !== "reproductive") return;
-    const nextProfile = {
+    let nextProfile = {
       ...profileDraft,
       pregnant: option.pregnant,
       breastfeeding: option.breastfeeding,
       menopausal: option.menopausal,
     };
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}-user`, role: "user", text: option.label },
+    ]);
+
+    if (option.pregnant || option.breastfeeding) {
+      // Re-ask OB whenever Pregnant or Breastfeeding is selected
+      // (including section edits).
+      nextProfile = clearObCareFromProfile(nextProfile);
+      setProfileDraft(nextProfile);
+      setGatherStep("ob_care");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-ob-care-ask`,
+          role: "system",
+          text: OB_CARE_FOLLOW_UP,
+        },
+      ]);
+      return;
+    }
+
+    nextProfile = clearObCareFromProfile(nextProfile);
+    setProfileDraft(nextProfile);
+    if (resumeAfterSectionEdit(nextProfile)) return;
+    completeDemographicIntake(nextProfile);
+  }
+
+  function chooseObCareOption(option) {
+    if (busy || gatherStep !== "ob_care") return;
+    const nextProfile = withObCareAnswer(profileDraft, option.label);
     setMessages((prev) => [
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: option.label },
@@ -1746,9 +1852,17 @@ function PatientHome({ onBack, onAnalyzed }) {
     setSelectedFollowUpMulti([]);
     setSelectedReactions([]);
 
-    const nextQ = followUpQuestionIndex + 1;
-    if (nextQ < (currentFollowUp?.questions?.length || 0)) {
+    const medName = currentFollowUp?.medication || PATIENT_FOLLOWUP_KEY;
+    const medAnswers = (nextProfile?.medFollowUps || {})[medName] || {};
+
+    const nextQ = nextAskableFollowUpIndex(
+      currentFollowUp?.questions,
+      followUpQuestionIndex + 1,
+      medAnswers
+    );
+    if (nextQ >= 0) {
       setFollowUpQuestionIndex(nextQ);
+      const previousQuestion = currentFollowUp.questions[followUpQuestionIndex];
       const question = currentFollowUp.questions[nextQ];
       if (question.id === "allergy_reaction") {
         setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
@@ -1758,18 +1872,21 @@ function PatientHome({ onBack, onAnalyzed }) {
         {
           id: `${Date.now()}-followup-q`,
           role: "system",
-          text: question.prompt,
+          text: followUpQuestionMessage(currentFollowUp, question, { previousQuestion }),
         },
       ]);
       return;
     }
 
-    const nextMed = followUpMedIndex + 1;
-    if (nextMed < followUpQueue.length) {
-      setFollowUpMedIndex(nextMed);
-      setFollowUpQuestionIndex(0);
+    for (let nextMed = followUpMedIndex + 1; nextMed < followUpQueue.length; nextMed += 1) {
       const item = followUpQueue[nextMed];
-      const question = item.questions[0];
+      const itemMed = item.medication || PATIENT_FOLLOWUP_KEY;
+      const itemAnswers = (nextProfile?.medFollowUps || {})[itemMed] || {};
+      const qIdx = nextAskableFollowUpIndex(item.questions, 0, itemAnswers);
+      if (qIdx < 0) continue;
+      setFollowUpMedIndex(nextMed);
+      setFollowUpQuestionIndex(qIdx);
+      const question = item.questions[qIdx];
       if (question.id === "allergy_reaction") {
         setAllergyReactionOptions(recommendAllergyReactionOptions(nextProfile.allergies || []));
       }
@@ -1778,7 +1895,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         {
           id: `${Date.now()}-followup-med`,
           role: "system",
-          text: `${item.medication}\n\n${question.prompt}`,
+          text: followUpQuestionMessage(item, question),
         },
       ]);
       return;
@@ -1789,10 +1906,13 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function answerFollowUp(value, { display } = {}) {
     if (busy || gatherStep !== "med_followup" || !currentFollowUp || !currentFollowUpQuestion) return;
-    const medName = currentFollowUp.medication;
+    const medName = currentFollowUp.medication || PATIENT_FOLLOWUP_KEY;
     const questionId = currentFollowUpQuestion.id;
     const prior = profileDraft.medFollowUps || {};
-    const medAnswers = { ...(prior[medName] || {}), [questionId]: value };
+    const medAnswers = {
+      ...(prior[medName] || {}),
+      ...enrichFollowUpAnswer(questionId, value),
+    };
     const nextFollowUps = { ...prior, [medName]: medAnswers };
     let nextProfile = { ...profileDraft, medFollowUps: nextFollowUps };
     nextProfile = syncAllergyDetailsFromAnswer(nextProfile, questionId, value, medName);
@@ -1811,8 +1931,9 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function chooseFollowUpOption(option) {
     if (
-      currentFollowUpQuestion?.id === "start_date"
-      && option === "Pick an exact date"
+      (currentFollowUpQuestion?.id === "start_date"
+        || currentFollowUpQuestion?.id === "last_dose")
+      && option === PICK_EXACT_DATE
     ) {
       setFollowUpNeedsExactDate(true);
       setInput("");
@@ -1852,7 +1973,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       && selectedFollowUpMulti.includes("Other")
     ) {
       setSelectedReactions(selectedFollowUpMulti);
-      const medName = currentFollowUp.medication;
+      const medName = currentFollowUp.medication || PATIENT_FOLLOWUP_KEY;
       const prior = profileDraft.medFollowUps || {};
       const medAnswers = {
         ...(prior[medName] || {}),
@@ -1984,9 +2105,23 @@ function PatientHome({ onBack, onAnalyzed }) {
     beginAgeStep({ medications });
   }
 
+  function handlePrintForProvider() {
+    window.print();
+  }
+
   return (
     <div className="patient-shell">
-      <button className="link-button" onClick={onBack}>← Back</button>
+      <header className="patient-print-header print-only" aria-hidden="true">
+        <p className="patient-print-brand">OpenRx</p>
+        <h1 className="patient-print-title">Patient medication review</h1>
+        <p className="patient-print-date">{formatPrintDate()}</p>
+        <p className="patient-print-note">
+          Bring this printout to your doctor or pharmacist. These notes are for discussion —
+          not instructions to change medicines on your own.
+        </p>
+      </header>
+
+      <button className="link-button no-print" onClick={onBack}>← Back</button>
       {intakeProgress?.visible && (
         <IntakeProgress
           label={intakeProgress.label}
@@ -2004,9 +2139,28 @@ function PatientHome({ onBack, onAnalyzed }) {
         onChange={handleUpload}
       />
 
+      {latestAnalysis && (
+        <div className="patient-print-bar no-print">
+          <button
+            type="button"
+            className="secondary-button patient-print-button"
+            onClick={handlePrintForProvider}
+          >
+            Print for your provider
+          </button>
+        </div>
+      )}
+
       <div className="conversation-thread">
+        <h2 className="patient-print-section-title print-only">Conversation</h2>
         {messages.map((message) => (
-          <div key={message.id} className={`thread-message thread-message--${message.role}`}>
+          <div
+            key={message.id}
+            className={
+              `thread-message thread-message--${message.role}`
+              + (messageSkipsPrint(message) ? " thread-message--print-skip" : "")
+            }
+          >
             {message.text && (
               <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
             )}
@@ -2030,18 +2184,22 @@ function PatientHome({ onBack, onAnalyzed }) {
               </div>
             )}
             {message.analysis && (
-              <PatientFindingCards
-                analysis={message.analysis}
-                asking={asking}
-                onAskQuestion={(question) => {
-                  if (asking || busy) return;
-                  setMessages((prev) => [
-                    ...prev,
-                    { id: `${Date.now()}-user`, role: "user", text: question },
-                  ]);
-                  askAboutReview(question);
-                }}
-              />
+              <>
+                <h2 className="patient-print-section-title print-only">Medication review report</h2>
+                <PatientFindingCards
+                  analysis={message.analysis}
+                  asking={asking}
+                  onPrint={handlePrintForProvider}
+                  onAskQuestion={(question) => {
+                    if (asking || busy) return;
+                    setMessages((prev) => [
+                      ...prev,
+                      { id: `${Date.now()}-user`, role: "user", text: question },
+                    ]);
+                    askAboutReview(question);
+                  }}
+                />
+              </>
             )}
           </div>
         ))}
@@ -2179,6 +2337,22 @@ function PatientHome({ onBack, onAnalyzed }) {
                 className="intent-prompt"
                 disabled={busy}
                 onClick={() => chooseReproductiveOption(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showObCarePrompts && (
+          <div className="intent-prompts" role="group" aria-label="OB/GYN care">
+            {OB_CARE_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="intent-prompt"
+                disabled={busy}
+                onClick={() => chooseObCareOption(option)}
               >
                 {option.label}
               </button>
@@ -2373,9 +2547,21 @@ function PatientHome({ onBack, onAnalyzed }) {
           && !followUpNeedsOtherText
           && (followUpNeedsExactDate || currentFollowUpQuestion?.type === "date")
           && (
-          <div className="lab-enter-form" role="group" aria-label="Start date">
+          <div
+            className="lab-enter-form"
+            role="group"
+            aria-label={
+              currentFollowUpQuestion?.id === "last_dose"
+                ? "Last dose date"
+                : "Start date"
+            }
+          >
             <label className="lab-enter-field">
-              <span>Pick a start date</span>
+              <span>
+                {currentFollowUpQuestion?.id === "last_dose"
+                  ? "Pick a last dose date"
+                  : "Pick a start date"}
+              </span>
               <input
                 type="date"
                 max={new Date().toISOString().slice(0, 10)}
@@ -2422,7 +2608,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         <div ref={bottomRef} />
       </div>
 
-      <div className="composer-wrap">
+      <div className="composer-wrap no-print">
         {autocompleteEnabled
           && medSuggestions.length > 0
           && (gatherStep !== "age" || composerFocused) && (

@@ -1946,6 +1946,55 @@ pre {
   font-style: italic;
 }
 
+.patient-cheaper-alternatives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.patient-cheaper-alternatives-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.patient-cheaper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.patient-cheaper-row {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--paper) 88%, var(--ink-soft));
+}
+
+.patient-cheaper-heading {
+  margin: 0 0 0.25rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.patient-cheaper-plain {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.patient-cheaper-meta {
+  margin: 0.35rem 0 0;
+  font-size: 12px;
+}
+
 .patient-ask-cards {
   display: flex;
   flex-direction: column;
@@ -2007,6 +2056,196 @@ pre {
   margin-top: 8px;
 }
 
+/* ── Patient print (screen helpers) ───────────────────────── */
+.print-only {
+  display: none !important;
+}
+
+.patient-print-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0 4px;
+}
+
+.patient-print-actions {
+  flex-shrink: 0;
+}
+
+.patient-print-button {
+  white-space: nowrap;
+}
+
+.patient-ask-cards-print {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ── Print stylesheet (patient medication review) ─────────── */
+@media print {
+  @page {
+    margin: 0.6in;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .no-print,
+  .topbar,
+  .composer-wrap,
+  .intake-progress,
+  .intent-prompts,
+  .mq-question-nav,
+  .lab-enter-form,
+  .confirm-summary,
+  .review-progress,
+  .error-banner,
+  .patient-print-bar,
+  .patient-print-actions,
+  .patient-ask-card-grid,
+  .thread-message--print-skip {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .shell,
+  .content,
+  .patient-shell,
+  .conversation-thread {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .patient-print-header {
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid #111;
+  }
+
+  .patient-print-brand {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .patient-print-title {
+    margin: 0.15rem 0 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .patient-print-date,
+  .patient-print-note {
+    margin: 0.35rem 0 0;
+    font-size: 12px;
+    color: #333;
+  }
+
+  .patient-print-section-title {
+    margin: 1.1rem 0 0.5rem;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #111;
+    break-after: avoid;
+  }
+
+  .thread-message {
+    max-width: none;
+    margin: 0 0 0.65rem;
+    animation: none !important;
+    break-inside: avoid;
+  }
+
+  .thread-message--user .thread-message-text::before {
+    content: "You: ";
+    font-weight: 700;
+  }
+
+  .thread-message--system .thread-message-text::before {
+    content: "OpenRx: ";
+    font-weight: 700;
+  }
+
+  .thread-message-text {
+    white-space: pre-wrap;
+  }
+
+  .inline-findings,
+  .inline-finding,
+  .review-completeness,
+  .patient-cta,
+  .patient-ask-card {
+    border-color: #bbb !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .inline-findings {
+    margin-top: 0.5rem;
+    padding: 0;
+    border: none;
+  }
+
+  .inline-findings-header {
+    display: block;
+  }
+
+  .inline-finding {
+    border-left: 3px solid #666;
+    padding: 0.4rem 0 0.4rem 0.65rem;
+  }
+
+  .inline-finding--immediate,
+  .inline-finding--critical {
+    border-left-color: #000;
+  }
+
+  .finding-evidence-link,
+  .finding-evidence-link:visited {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  .patient-ask-cards-print {
+    display: flex !important;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 10px;
+    word-break: break-all;
+    color: #444;
+  }
+
+  .badge {
+    border: 1px solid #666;
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 900px) {
   .start-grid { grid-template-columns: 1fr; }
@@ -2027,5 +2266,15 @@ pre {
   }
   .content {
     width: min(100%, calc(100% - 24px));
+  }
+  .patient-print-bar {
+    justify-content: stretch;
+  }
+  .patient-print-button {
+    width: 100%;
+  }
+  .inline-findings-header {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

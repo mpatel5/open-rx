@@ -2,10 +2,10 @@
  * Patient composer lock — chip-only steps must disable typing and Send.
  *
  * Locked gatherSteps (and welcome intents):
- *   null (intent chips), sex, reproductive, allergies, allergy_list_pick,
+ *   null (intent chips), sex, reproductive, ob_care, allergies, allergy_list_pick,
  *   labs, lab_enter, confirm, reviewing, mq_answering, mq_gate (option chips),
  *   med_followup (all adaptive follow-ups: allergy reaction/timing/emergency,
- *   currently taking, start_date chips, duration, pregnancy OB, etc.)
+ *   currently taking, start_date chips, duration, etc.)
  *
  * Typing allowed:
  *   age, intent/mq_medication (med search), allergy_other (search),
@@ -19,6 +19,7 @@
 export const COMPOSER_CHIP_STEPS = new Set([
   "sex",
   "reproductive",
+  "ob_care",
   "allergies",
   "allergy_list_pick",
   "labs",

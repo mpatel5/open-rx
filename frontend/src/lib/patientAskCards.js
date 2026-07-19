@@ -111,12 +111,39 @@ export function medicationPricesForDisplay(analysis) {
   return prices;
 }
 
+/**
+ * Cheaper / combination alternatives for the patient Cost section.
+ * Prefers summary.cost.cheaper_alternatives, then patient_report.
+ */
+export function cheaperAlternativesForDisplay(analysis) {
+  const summary = analysis?.summary;
+  const patientReport = analysis?.result?.patient_report || {};
+  const block = summary?.cost?.cheaper_alternatives
+    || patientReport.cheaper_alternatives
+    || null;
+  const suggestions = (block?.suggestions || [])
+    .filter((item) => item && (item.plain_language || item.title || item.alternative_name))
+    .slice(0, 5);
+  if (!suggestions.length) return null;
+  return {
+    headline: block.headline
+      || "Cheaper alternatives to discuss with your doctor or pharmacist",
+    coverage_note: block.coverage_note || null,
+    suggestions,
+  };
+}
+
 export function formatMonthlyCost(amount) {
   if (amount == null || Number.isNaN(Number(amount))) return null;
   return `$${Number(amount).toFixed(2)}`;
 }
 
 function buildCostQuestion(summary, patientMessages, patientReport) {
+  const cheaper = summary?.cost?.cheaper_alternatives?.suggestions?.length
+    || patientReport?.cheaper_alternatives?.suggestions?.length;
+  if (cheaper) {
+    return "Are there cheaper alternatives for any of my medicines?";
+  }
   const prices = [...(summary?.cost?.medication_prices || [])]
     .filter((item) => item?.medication && item.estimated_monthly_cost != null)
     .sort((a, b) => Number(b.estimated_monthly_cost) - Number(a.estimated_monthly_cost));

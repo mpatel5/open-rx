@@ -48,6 +48,28 @@ describe("patientIntakeProgress", () => {
     );
   });
 
+  it("keeps OB care step inside the reproductive About you phase", () => {
+    const progress = computePatientIntakeProgress({
+      helpIntent: "review_all",
+      gatherStep: "ob_care",
+      profile: { sex: "female", pregnant: true },
+    });
+    assert.equal(progress.visible, true);
+    assert.equal(progress.label, "About you");
+    assert.equal(progress.current, 4);
+  });
+
+  it("keeps OB care inside About you when breastfeeding", () => {
+    const progress = computePatientIntakeProgress({
+      helpIntent: "review_all",
+      gatherStep: "ob_care",
+      profile: { sex: "female", breastfeeding: true },
+    });
+    assert.equal(progress.visible, true);
+    assert.equal(progress.label, "About you");
+    assert.equal(progress.current, 4);
+  });
+
   it("reports medications as step 1 during intent gathering", () => {
     const progress = computePatientIntakeProgress({
       helpIntent: "review_all",

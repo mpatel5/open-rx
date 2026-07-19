@@ -245,6 +245,86 @@ def load_dose_documents() -> dict[str, dict]:
     return _cached_dose_documents(version)
 
 
+def _dose_lookup_variants(ingredient: str) -> list[str]:
+    """Generate dose-document keys for brand/combo/slash naming variants."""
+    import re
+
+    raw = (ingredient or "").strip().lower()
+    if not raw:
+        return []
+
+    # Drop strength / form noise and brand parentheticals: "… (bactrim)".
+    base = re.sub(r"\([^)]*\)", " ", raw)
+    base = re.sub(
+        r"\b(\d+(\.\d+)?\s*(mg|mcg|g|ml|%|meq)|tablet|capsule|oral|ds|ss)\b",
+        " ",
+        base,
+    )
+    base = re.sub(r"\s+", " ", base).strip(" /,-")
+
+    variants: list[str] = []
+    seen: set[str] = set()
+
+    def add(value: str) -> None:
+        key = re.sub(r"\s+", " ", (value or "").strip().lower()).strip(" /,-")
+        if key and key not in seen:
+            seen.add(key)
+            variants.append(key)
+
+    add(raw)
+    add(base)
+    # Slash / hyphen / "and" normalization for TMP-SMX-style combos.
+    collapsed = re.sub(r"\s*/\s*", "/", base)
+    spaced = re.sub(r"\s*/\s*", " / ", base)
+    anded = re.sub(r"\s*/\s*", " and ", base)
+    hyphen = re.sub(r"\s*/\s*", "-", base)
+    for form in (collapsed, spaced, anded, hyphen):
+        add(form)
+        add(form.replace("-", " "))
+        add(form.replace("-", " / "))
+
+    # Brand → combo ingredient keys used in the local dose catalog.
+    brand_blob = f"{raw} {base}"
+    if any(token in brand_blob for token in ("bactrim", "septra", "sulfatrim", "tmp-smx", "tmp/smx")):
+        add("bactrim")
+        add("sulfamethoxazole / trimethoprim")
+        add("sulfamethoxazole")
+        add("trimethoprim")
+    if "sulfamethoxazole" in base and "trimethoprim" in base:
+        add("sulfamethoxazole / trimethoprim")
+        add("sulfamethoxazole")
+        add("trimethoprim")
+        add("bactrim")
+
+    return variants
+
+
+def resolve_dose_document(
+    ingredient: str,
+    dose_documents: dict[str, dict] | None = None,
+) -> tuple[str | None, dict]:
+    """
+    Resolve a medication/ingredient string to a local DailyMed dose document.
+
+    Handles brand parentheticals, slash spacing, and TMP-SMX brand aliases so
+    adaptive/pregnancy paths can use the catalog setid instead of a weak
+    DailyMed search hit.
+    """
+    docs = dose_documents
+    if docs is None:
+        try:
+            docs = load_dose_documents()
+        except Exception:
+            docs = {}
+    docs = docs or {}
+
+    for key in _dose_lookup_variants(ingredient):
+        doc = docs.get(key)
+        if isinstance(doc, dict) and (doc.get("setid") or doc.get("label_sections") or doc.get("dosing_excerpt")):
+            return key, doc
+    return None, {}
+
+
 def _insert_rule(cur, rule: dict, now: str) -> None:
     cur.execute(
         """

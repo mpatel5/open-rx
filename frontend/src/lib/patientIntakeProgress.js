@@ -6,8 +6,9 @@
  * progress while MIP gates are active — never a false finite total for free-form chat.
  *
  * Locked gather order:
- * medications → age → sex → reproductive → allergies (chips) →
- * per-med follow-ups (incl. allergy deep-dive) → labs → confirm → review
+ * medications → age → sex → reproductive → ob_care (if pregnant or
+ * breastfeeding) → allergies (chips) → per-med follow-ups (incl. allergy
+ * deep-dive) → labs → confirm → review
  */
 
 import { requiredGatesForMedicationQuestion } from "./medicationQuestion.js";
@@ -40,7 +41,11 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
     { id: "sex", label: "Sex" },
   ];
 
-  if (profile?.sex === "female" || gatherStep === "reproductive") {
+  if (
+    profile?.sex === "female"
+    || gatherStep === "reproductive"
+    || gatherStep === "ob_care"
+  ) {
     phases.push({ id: "reproductive", label: "About you" });
   }
 
@@ -59,7 +64,7 @@ function phaseIdForGatherStep(gatherStep) {
   if (gatherStep === "intent") return "medications";
   if (gatherStep === "age") return "age";
   if (gatherStep === "sex") return "sex";
-  if (gatherStep === "reproductive") return "reproductive";
+  if (gatherStep === "reproductive" || gatherStep === "ob_care") return "reproductive";
   if (gatherStep === "allergies" || gatherStep === "allergy_other" || gatherStep === "allergy_list_pick") {
     return "allergies";
   }

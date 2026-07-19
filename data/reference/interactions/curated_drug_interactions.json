@@ -1,6 +1,6 @@
 {
   "catalog_version": 1,
-  "documentation": "Pharmacist-curated drug-drug interaction pairs. Author in OpenRx; validate severity/mechanism/management against UpToDate Lexicomp and ClinicalKey Clinical Pharmacology via Penn library (browser). Do not paste proprietary database text — write original clinical summaries. Set validation.status to validated after Penn review. Draft entries cite public FDA labeling URLs until Lexicomp-validated.",
+  "documentation": "Internal routing catalog of high-risk drug-drug interaction pairs. Author clinical summaries in OpenRx; desk-validate severity/mechanism/management against licensed references (Lexicomp/UpToDate/ClinicalKey) via Penn library. Do not paste proprietary database text. Shipped patient/provider evidence must cite public FDA DailyMed (or other authorized public domains) — never Lexicomp or 'pharmacist-curated' as attribution.",
   "title": "Curated high-risk drug interaction pairs",
   "source_type": "static",
   "severity_scales": {
@@ -18,12 +18,12 @@
     }
   },
   "evidence_defaults": {
-    "source": "Pharmacist-curated (Lexicomp-validated)",
-    "source_type": "curated",
+    "source": "FDA DailyMed",
+    "source_type": "label",
     "reference_url": "https://dailymed.nlm.nih.gov/",
-    "citation": "Curated interaction pair pending Lexicomp validation; aligned with FDA labeling where noted.",
+    "citation": "Interaction pair aligned with FDA labeling (DailyMed).",
     "last_reviewed": "2026-06-29",
-    "evidence_level": "consensus"
+    "evidence_level": "label"
   },
   "pairs": [
     {

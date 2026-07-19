@@ -113,8 +113,23 @@ def test_blocked_with_public_url_keeps_link():
     })
     assert row is not None
     assert "lexicomp" not in row["source"].lower()
+    assert "pharmacist" not in row["source"].lower()
+    assert row["source"] == "FDA DailyMed"
     assert "dailymed" in (row.get("reference_url") or "")
     assert row["shippable_rewrite"] == "blocked_to_public_url"
+
+
+def test_pharmacist_curated_with_dailymed_url_rewrites_to_fda():
+    row = apply_shippable_source_guard({
+        "source": "Pharmacist-curated (Lexicomp-validated)",
+        "source_type": "curated",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=methotrexate",
+    })
+    assert row is not None
+    assert row["source"] == "FDA DailyMed"
+    assert "lexicomp" not in row["source"].lower()
+    assert "pharmacist" not in row["source"].lower()
+    assert "dailymed" in (row.get("reference_url") or "")
 
 
 def test_guard_strips_proxy_url_even_on_public_source():

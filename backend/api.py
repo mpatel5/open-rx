@@ -732,12 +732,43 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "issue": item.get("issue"),
             "suggestion": item.get("suggestion") or item.get("recommendation"),
         })
+    cheaper = (
+        cost_report.get("cheaper_alternatives")
+        or patient_report.get("cheaper_alternatives")
+        or {}
+    )
+    slim_cheaper = []
+    for item in (cheaper.get("suggestions") or [])[:5]:
+        if not isinstance(item, dict):
+            continue
+        slim_cheaper.append({
+            "kind": item.get("kind"),
+            "title": item.get("title"),
+            "plain_language": item.get("plain_language"),
+            "alternative_name": item.get("alternative_name"),
+            "alternative_strength": item.get("alternative_strength"),
+            "replaces": item.get("replaces") or [],
+            "current_monthly_cost": item.get("current_monthly_cost"),
+            "alternative_monthly_cost": item.get("alternative_monthly_cost"),
+            "estimated_monthly_savings": item.get("estimated_monthly_savings"),
+            "pill_burden_reduction": item.get("pill_burden_reduction"),
+            "price_source": item.get("price_source") or "Cost Plus Drugs",
+            "url": item.get("url"),
+            "discussion_note": item.get("discussion_note"),
+        })
     return {
         "estimated_monthly_regimen_cost": cost_report.get("estimated_monthly_regimen_cost"),
         "projected_monthly_regimen_cost": cost_report.get("projected_monthly_regimen_cost"),
         "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
         "medication_prices": slim_prices,
         "opportunities": opportunities,
+        "cheaper_alternatives": {
+            "headline": cheaper.get("headline")
+            or "Cheaper alternatives to discuss with your doctor or pharmacist",
+            "coverage_note": cheaper.get("coverage_note"),
+            "suggestion_count": len(slim_cheaper),
+            "suggestions": slim_cheaper,
+        } if slim_cheaper else None,
         "source": cost_report.get("source") or "Cost Plus Drugs",
         "cost_note": patient_report.get("cost_note") or cost_report.get("coverage_note"),
         "pricing_basis": (

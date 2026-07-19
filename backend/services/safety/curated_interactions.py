@@ -1,7 +1,14 @@
 """
-Curated drug-drug interaction pairs (pharmacist-authored, Lexicomp/UpToDate-validated).
+Curated drug-drug interaction catalog — DISABLED as a decision source.
 
-Supplements openFDA label scanning with structured severity, mechanism, and management.
+Historical note: ``curated_drug_interactions.json`` used to silently trigger or
+overlay DDI findings (severity / management / clinical text). Interaction
+findings must now come only from FDA DailyMed / openFDA label scanning.
+MedlinePlus may enrich presentation; it is never sole authority.
+
+This module retains matching helpers for offline validation scripts and tests
+of matching logic. Production ``check_interactions`` does not call
+``apply_curated_overlay`` or ``find_curated_only_pairs``.
 """
 
 from __future__ import annotations
@@ -34,17 +41,9 @@ def _side_has_cyp3a4_class(side: dict) -> bool:
 
 
 def _side_matches(side: dict, ingredient: str, med_info: dict) -> bool:
-    # RxCUI-first: when both the catalog side and the medication carry
-    # ingredient-level RxCUIs (TTY=IN), an intersection is a definitive match —
-    # immune to brand names, salt forms, and spelling variants. Absence of
-    # RxCUI data on either side falls through to name/class matching, so
-    # partially-enriched catalogs never lose matches during the transition.
     if rxcui_intersects(side.get("ingredient_rxcuis"), med_info):
         return True
 
-    # Class-membership RxCUIs (e.g. every SSRI ingredient) resolved at
-    # ingestion time. Mirrors the text-path statin exclusion: statins are
-    # CYP3A4 *victims*, so a statin must not satisfy the inhibitor side.
     ingredient_l = ingredient.lower()
     if rxcui_intersects(side.get("class_member_rxcuis"), med_info):
         if not (_side_has_cyp3a4_class(side) and ingredient_l in _STATIN_INGREDIENTS):
@@ -132,6 +131,7 @@ def find_curated_pair(
     med_a: dict,
     med_b: dict,
 ) -> dict | None:
+    """Offline/catalog helper only — not used to generate interaction findings."""
     best: dict | None = None
     best_rank = -1
     for entry in _catalog_pairs():
@@ -170,53 +170,8 @@ def apply_curated_overlay(
     med_a: dict,
     med_b: dict,
 ) -> dict:
-    entry = find_curated_pair(ingredient_a, ingredient_b, med_a, med_b)
-    if not entry:
-        return {
-            "severity": severity,
-            "risk": risk,
-            "clinical_significance": clinical_significance,
-            "recommendation_steps": recommendation_steps,
-            "evidence_summary": evidence_summary,
-            "reference_url": reference_url,
-            "source": source,
-            "curated_pair_id": None,
-        }
-
-    resolved = resolve_curated_evidence(entry)
-    severity = merge_severity(severity, entry.get("severity"))
-
-    mechanism = entry.get("mechanism") or ""
-    clinical_effect = entry.get("clinical_effect") or ""
-    management = entry.get("management") or entry.get("recommendation") or ""
-
-    if mechanism or clinical_effect:
-        clinical_significance = " — ".join(
-            part for part in [mechanism, clinical_effect] if part
-        )
-
-    if management:
-        recommendation_steps = [management]
-
-    if entry.get("clinical_effect"):
-        evidence_summary = entry["clinical_effect"]
-    elif resolved.get("citation"):
-        evidence_summary = resolved["citation"]
-
-    if resolved.get("reference_url"):
-        reference_url = resolved["reference_url"]
-    source = resolved.get("source") or "Curated interaction catalog"
-
-    if entry.get("severity_lexicomp"):
-        risk = (
-            f"Lexicomp-classified {entry['severity_lexicomp']} interaction "
-            f"(OpenRx severity: {severity})"
-        )
-    elif severity == "high":
-        risk = "High-risk curated interaction pair"
-    else:
-        risk = "Curated interaction pair"
-
+    """No-op: curated catalog must not alter interaction findings."""
+    del ingredient_a, ingredient_b, med_a, med_b
     return {
         "severity": severity,
         "risk": risk,
@@ -225,32 +180,13 @@ def apply_curated_overlay(
         "evidence_summary": evidence_summary,
         "reference_url": reference_url,
         "source": source,
-        "curated_pair_id": entry.get("pair_id"),
-        "curated_validation_status": (entry.get("validation") or {}).get("status"),
+        "curated_pair_id": None,
     }
 
 
 def find_curated_only_pairs(
     ingredient_to_med: dict[str, dict],
 ) -> list[tuple[str, str, dict]]:
-    """Pairs matched by curated catalog but not yet collected from FDA labels."""
-    ingredients = list(ingredient_to_med.keys())
-    found: list[tuple[str, str, dict]] = []
-    seen: set[tuple[str, str]] = set()
-
-    for index, ingredient_a in enumerate(ingredients):
-        med_a = ingredient_to_med[ingredient_a]
-        for ingredient_b in ingredients[index + 1 :]:
-            if ingredient_a == ingredient_b:
-                continue
-            pair_key = tuple(sorted([ingredient_a, ingredient_b]))
-            if pair_key in seen:
-                continue
-            entry = find_curated_pair(
-                ingredient_a, ingredient_b,
-                med_a, ingredient_to_med[ingredient_b],
-            )
-            if entry:
-                seen.add(pair_key)
-                found.append((ingredient_a, ingredient_b, entry))
-    return found
+    """Disabled: never invent findings from the curated catalog alone."""
+    del ingredient_to_med
+    return []

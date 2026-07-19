@@ -79,15 +79,63 @@ export function medicationsWithClinicianUnaware(medFollowUps) {
   return meds;
 }
 
+function dailymedSearchUrl(medication) {
+  const query = encodeURIComponent(String(medication || "").trim());
+  return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${query}`;
+}
+
+function allergyFindingForMedication(analysis, medication) {
+  const medKey = String(medication || "").toLowerCase();
+  const medToken = medKey.split(/\s+/)[0];
+  return (analysis?.summary?.actions || []).find((action) => {
+    const type = String(action?.finding_type || action?.category || "").toLowerCase();
+    if (!type.includes("allerg")) return false;
+    const actionMed = String(action?.medication || action?.display_name || "").toLowerCase();
+    if (!actionMed) return false;
+    return (
+      actionMed === medKey
+      || actionMed.includes(medToken)
+      || medKey.includes(actionMed.split(/\s+/)[0])
+    );
+  }) || null;
+}
+
+function immediateAllergyEvidence(matched, medication) {
+  const referenceUrl = matched?.reference_url
+    || matched?.evidence_url
+    || (matched?.evidence || []).find((item) => item?.reference_url || item?.url)?.reference_url
+    || (matched?.evidence || []).find((item) => item?.reference_url || item?.url)?.url
+    || dailymedSearchUrl(medication);
+
+  const evidence = Array.isArray(matched?.evidence) && matched.evidence.length
+    ? matched.evidence
+    : [{
+      source: "FDA DailyMed",
+      section: matched?.section || "contraindications",
+      reference_url: referenceUrl,
+      role: "primary",
+    }];
+
+  const supporting = Array.isArray(matched?.supporting_references)
+    ? matched.supporting_references
+    : [];
+
+  return { referenceUrl, evidence, supporting };
+}
+
 /**
  * Elevate severe allergy + clinician-unaware answers into an Immediate Action.
+ * Always carries DailyMed provenance + clickable sources.
  */
-export function buildImmediateAllergyAction(profile) {
+export function buildImmediateAllergyAction(profile, analysis = null) {
   if (!profileHasSevereAllergyReaction(profile)) return null;
   const unawareMeds = medicationsWithClinicianUnaware(profile?.medFollowUps);
   if (!unawareMeds.length) return null;
 
   const allergy = (profile?.allergies || [])[0] || "this allergy";
+  const allergyLabel = typeof allergy === "object"
+    ? (allergy.allergy || allergy.reported_allergen || allergy.normalized_name || "this allergy")
+    : allergy;
   const med = titleCaseMed(unawareMeds[0]) || unawareMeds[0];
   const reactionBag = collectAllergyDetailBags(profile).find((details) => (
     isSevereAllergyReaction(details)
@@ -96,6 +144,9 @@ export function buildImmediateAllergyAction(profile) {
     SEVERE_REACTION_RE.test(String(r || ""))
   )) || "a severe allergic reaction";
 
+  const matched = allergyFindingForMedication(analysis, med);
+  const { referenceUrl, evidence, supporting } = immediateAllergyEvidence(matched, med);
+
   return {
     id: `immediate-allergy-${String(med).toLowerCase().replace(/\s+/g, "-")}`,
     priority: "Critical",
@@ -103,22 +154,31 @@ export function buildImmediateAllergyAction(profile) {
     category: "allergy",
     finding_type: "allergy_conflict",
     section: "immediate",
-    medication: med,
+    medication: matched?.display_name || matched?.medication || med,
     action: `Immediate action: review ${med} with your clinician`,
     reason: (
-      `You reported ${reaction} related to ${allergy} and said the clinician who `
+      `You reported ${reaction} related to ${allergyLabel} and said the clinician who `
       + `prescribed ${med} may not know about this allergy.`
     ),
     plain_language: (
       `You previously experienced ${String(reaction).toLowerCase()} and are taking ${med}. `
       + `Tell the prescribing clinician about this allergy right away before the next dose when possible.`
     ),
+    evidence_domain: matched?.evidence_domain || "Medication Safety",
+    evidence_source: matched?.evidence_source || "DailyMed",
+    evidence,
+    supporting_references: supporting,
+    reference_url: referenceUrl,
+    evidence_url: referenceUrl,
+    medlineplus_status: matched?.medlineplus_status,
+    document_title: matched?.document_title || matched?.label_title || med,
+    label_section: matched?.section || "contraindications",
   };
 }
 
 export function enrichAnalysisWithIntake(analysis, profile) {
   if (!analysis?.summary) return analysis;
-  const immediate = buildImmediateAllergyAction(profile);
+  const immediate = buildImmediateAllergyAction(profile, analysis);
   if (!immediate) {
     return {
       ...analysis,

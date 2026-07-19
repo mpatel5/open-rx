@@ -15,6 +15,8 @@ os.environ["OPENRX_RXNORM_CACHE_DB"] = os.path.join(
 
 from backend.services.evidence.medlineplus import (  # noqa: E402
     _pick_best_entry,
+    enrich_medlineplus_pregnancy,
+    extract_medlineplus_pregnancy_text,
     fetch_medlineplus_drug,
 )
 from backend.services.medication_question import _collect_evidence_links  # noqa: E402
@@ -158,3 +160,74 @@ def test_collect_evidence_links_includes_medlineplus(_mock_mp):
     assert mp["section"] == "Patient drug information"
     assert mp["reference_url"] == "https://medlineplus.gov/druginfo/meds/a682159.html"
     assert any(item.get("source") == "FDA DailyMed" for item in evidence)
+
+
+LISINOPRIL_PAGE_HTML = """
+<html><body>
+<section>
+  <h2>IMPORTANT WARNING:</h2>
+  <div class="section-body" id="section-warning">
+    <p>Do not take lisinopril if you are pregnant. If you become pregnant
+    while taking lisinopril, call your doctor immediately.
+    Lisinopril may harm the fetus.</p>
+  </div>
+</section>
+<section>
+  <h2>Why is this medication prescribed?</h2>
+  <div class="section-body">
+    <p>Lisinopril is used to treat high blood pressure.</p>
+  </div>
+</section>
+<ul>
+  <li>tell your doctor if you are pregnant, plan to become pregnant, or
+  are breast-feeding.</li>
+</ul>
+</body></html>
+"""
+
+
+def test_extract_medlineplus_pregnancy_text_from_important_warning():
+    fields = extract_medlineplus_pregnancy_text(LISINOPRIL_PAGE_HTML)
+    summary = (fields.get("pregnancy_summary") or "").lower()
+    excerpt = (fields.get("pregnancy_excerpt") or "").lower()
+    assert "do not take" in summary
+    assert "pregnant" in summary
+    assert "may harm the fetus" in summary
+    assert "do not take" in excerpt or "may harm the fetus" in excerpt
+    # Indication-only body must not be the pregnancy lead.
+    assert "high blood pressure" not in excerpt
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._fetch_drug_page_html")
+def test_enrich_medlineplus_pregnancy_attaches_page_text(
+    mock_page, _get_cached, _set_cached
+):
+    mock_page.return_value = LISINOPRIL_PAGE_HTML
+    record = {
+        "found": True,
+        "title": "Lisinopril",
+        "summary_excerpt": "Lisinopril treats high blood pressure.",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "database_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "is_drug_page": True,
+    }
+    enriched = enrich_medlineplus_pregnancy(record)
+    assert enriched is not None
+    assert "do not take" in (enriched.get("pregnancy_excerpt") or "").lower()
+    assert "pregnant" in (enriched.get("pregnancy_summary") or "").lower()
+    # Connect indication summary is preserved for non-pregnancy callers.
+    assert "high blood pressure" in (enriched.get("summary_excerpt") or "").lower()
+
+
+def test_enrich_medlineplus_pregnancy_skips_when_already_present():
+    record = {
+        "found": True,
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "pregnancy_excerpt": "Do not take if you are pregnant.",
+        "pregnancy_summary": "Do not take if you are pregnant.",
+    }
+    enriched = enrich_medlineplus_pregnancy(record)
+    assert enriched["pregnancy_excerpt"] == "Do not take if you are pregnant."
+

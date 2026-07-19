@@ -184,14 +184,18 @@ def _normalize_evidence_source(source: str) -> str:
     lower = source.lower()
     if "dailymed" in lower or "fda label" in lower or "openfda" in lower:
         return "FDA"
-    if "lexicomp" in lower or "pharmacist-curated" in lower:
-        return "Lexicomp-validated"
+    # Licensed aggregators / internal curated attribution must not ship as labels.
+    if any(
+        token in lower
+        for token in ("lexicomp", "uptodate", "pharmacist-curated", "pharmacist curated", "clinicalkey")
+    ):
+        return "FDA"
     if "acc" in lower or "aha" in lower:
         return "ACC/AHA"
     if "ada" in lower or "kdigo" in lower:
         return "ADA/KDIGO"
-    if "curated" in lower or "pharmacist" in lower:
-        return "Reference-validated clinical rule"
+    if "curated" in lower:
+        return "FDA"
     return source.split("(")[0].strip() or source
 
 

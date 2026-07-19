@@ -373,15 +373,22 @@ class Finding:
             if finding.get("evidence")
             else None
         )
-        # Allergy findings always keep DailyMed as primary provenance — never
-        # MedlinePlus, even when patient-education links sort first in evidence.
+        # Allergy findings keep Medication Safety domain. Primary source is
+        # DailyMed when present; MedlinePlus-only OR findings may cite MedlinePlus.
         from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
 
         evidence_source = finding.get("evidence_source")
         evidence_domain = finding.get("evidence_domain")
         if category == "allergy":
-            evidence_source = EvidenceSource.DAILYMED
             evidence_domain = evidence_domain or EvidenceDomain.MEDICATION_SAFETY
+            if evidence_source == EvidenceSource.MEDLINEPLUS or (
+                match_type or ""
+            ).lower() == "medlineplus_allergy":
+                evidence_source = EvidenceSource.MEDLINEPLUS
+            else:
+                evidence_source = evidence_source or EvidenceSource.DAILYMED
+                if evidence_source == EvidenceSource.MEDLINEPLUS:
+                    evidence_source = EvidenceSource.DAILYMED
         finding_obj = cls(
             category=category,
             severity=finding.get("severity") or "moderate",

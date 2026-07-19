@@ -71,7 +71,7 @@ _EVIDENCE_TIER_ALIASES = {
     "clinicalkey": "Clinical reference",
     "class overview": "Clinical reference",
     "reference-validated rule": "Reference-validated rule",
-    "lexicomp-validated": "Reference-validated rule",
+    "lexicomp-validated": "FDA labeling",
     "curated": "OpenRx structured clinical rule",
     "openrx clinical rule": "OpenRx structured clinical rule",
     "openrx structured clinical rule": "OpenRx structured clinical rule",

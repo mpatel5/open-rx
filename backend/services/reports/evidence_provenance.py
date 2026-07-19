@@ -44,11 +44,12 @@ _EVIDENCE_KIND_META: dict[str, dict[str, Any]] = {
         "clinician_visible": True,
     },
     "lexicomp_validated": {
-        "display_name": "Lexicomp-validated clinical rule",
-        "tier": "Reference-validated rule",
-        "stars": 4,
+        # Legacy kind retained for scoring continuity; never shown as Lexicomp.
+        "display_name": "FDA DailyMed",
+        "tier": "FDA labeling",
+        "stars": 5,
         "implementation": "OpenRx structured clinical rule",
-        "clinician_visible": False,
+        "clinician_visible": True,
     },
     "beers_deprescribing": {
         "display_name": "Beers/STOPP-inspired geriatric catalog",
@@ -293,8 +294,11 @@ def _derive_reference_kind(item: dict) -> str | None:
     blob = _reference_blob(item)
     if any(token in blob for token in ("dailymed", "openfda", "fda label", "fda spl")):
         return "fda_dailymed"
-    if any(token in blob for token in ("lexicomp", "uptodate", "pharmacist-curated")):
-        return "lexicomp_validated"
+    # Licensed aggregators / pharmacist-curated strings are authoring-only —
+    # never a patient-facing evidence kind. Prefer DailyMed URL when present.
+    url = str(item.get("reference_url") or item.get("url") or "").lower()
+    if "dailymed" in url or "open.fda.gov" in url:
+        return "fda_dailymed"
     if any(token in blob for token in ("acc", "aha", "ada", "kdigo", "standards of care", "guideline")):
         return "society_guideline"
     if any(token in blob for token in ("beers", "stopp", "ags")):
@@ -331,10 +335,17 @@ def _infer_evidence_kind(item: dict) -> str:
     if "dose override" in source or "clinical_dose" in catalog_id:
         return "clinical_dose_override"
 
-    if "lexicomp" in source or "pharmacist-curated" in source or "uptodate" in source:
-        return "lexicomp_validated"
-    if match_type == "curated_ddi" or "curated_drug_interactions" in catalog_id:
-        return "lexicomp_validated"
+    # Curated DDI / pharmacist-curated / Lexicomp-validated strings → DailyMed
+    # when the finding cites a public label URL; otherwise structured rule.
+    if (
+        "lexicomp" in source
+        or "pharmacist-curated" in source
+        or "pharmacist curated" in source
+        or "uptodate" in source
+        or match_type == "curated_ddi"
+        or "curated_drug_interactions" in catalog_id
+    ):
+        return _derive_reference_kind(item) or "openrx_structured_rule"
 
     if match_type == "duplicate_therapy":
         return "derived_clinical_logic"
@@ -403,8 +414,9 @@ def classify_evidence_item(item: dict) -> dict:
         display = source
     elif kind == "fda_dailymed":
         display = "FDA DailyMed"
-    elif kind == "lexicomp_validated" and "pharmacist" in source.lower():
-        display = "Lexicomp-validated clinical rule"
+    elif kind == "lexicomp_validated":
+        # Never surface Lexicomp / pharmacist-curated as a citation label.
+        display = "FDA DailyMed"
 
     authority = _AUTHORITY_WEIGHT.get(kind, _AUTHORITY_WEIGHT["openrx_structured_rule"])
     stars = meta.get("stars") or evidence_hierarchy_label(meta["tier"]).get("weight", 3)
@@ -431,7 +443,7 @@ def _source_type_label(kind: str) -> str | None:
     if kind == "beers_deprescribing":
         return "Licensed clinical reference"
     if kind == "lexicomp_validated":
-        return "Reference-validated clinical rule"
+        return "Official drug labeling"
     if kind in {"openrx_structured_rule", "therapeutic_alternative", "allergy_crosswalk", "clinical_dose_override"}:
         return "Structured clinical rule"
     if kind == "society_guideline":

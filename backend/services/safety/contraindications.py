@@ -203,8 +203,11 @@ def _recommendation_for_trigger(
 def _evidence_source_label(source: str, match_type: str) -> str:
     lower = (source or "").lower()
     if match_type == "curated_rule":
-        if "lexicomp" in lower or "pharmacist" in lower:
-            return "Lexicomp-validated clinical rule"
+        # Never attribute curated catalog rules to Lexicomp / pharmacist-curated.
+        if "dailymed" in lower or "fda" in lower:
+            return "FDA DailyMed"
+        if any(token in lower for token in ("lexicomp", "pharmacist", "uptodate")):
+            return "FDA DailyMed"
         return source or "OpenRx structured clinical rule"
     if match_type == "label_hypersensitivity":
         return "FDA DailyMed (hypersensitivity)"

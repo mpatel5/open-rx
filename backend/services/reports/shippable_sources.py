@@ -22,6 +22,8 @@ _BLOCKED_DISPLAY_MARKERS = (
     "elsevier",
     "drug class overview",
     "class overview",
+    "pharmacist-curated",
+    "pharmacist curated",
 )
 
 # Public-domain or freely linkable government / NIH sources.
@@ -290,10 +292,16 @@ def apply_shippable_source_guard(item: dict | None) -> dict | None:
     kind = classify_evidence_source(out)
 
     if kind == "blocked":
-        # Never ship ClinicalKey / Lexicomp / UpToDate as the visible source.
+        # Never ship ClinicalKey / Lexicomp / UpToDate / pharmacist-curated as the visible source.
         if is_public_url(url):
-            out["source"] = "Curated clinical rule (public reference)"
-            out["source_type"] = "retrieved"
+            # Prefer naming the public host when the link is DailyMed / FDA.
+            url_l = url.lower()
+            if "dailymed" in url_l or "open.fda.gov" in url_l or "fda.gov" in url_l:
+                out["source"] = "FDA DailyMed"
+                out["source_type"] = "label"
+            else:
+                out["source"] = "Curated clinical rule (public reference)"
+                out["source_type"] = "retrieved"
             out["reference_url"] = url
             out["url"] = url
             out["shippable"] = True

@@ -387,6 +387,7 @@ def build_clinical_report(
         guideline_report=guideline_raw,
         patient=patient,
         deprescribing_report=deprescribing_report,
+        combination_report=combination_report,
     )
     score_simulations = build_score_simulations(
         clinical_bundle,

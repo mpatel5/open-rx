@@ -511,6 +511,7 @@ def build_patient_report(
     cost_note = None
     monthly = (cost_optimization_report or {}).get("estimated_monthly_regimen_cost")
     medication_prices = (cost_optimization_report or {}).get("medication_prices") or []
+    cheaper_alternatives = (cost_optimization_report or {}).get("cheaper_alternatives") or {}
     if monthly is not None:
         cost_note = (
             f"Estimated cash-price medicine cost: about ${monthly:g}/month "
@@ -525,6 +526,7 @@ def build_patient_report(
         "score_note": score_note,
         "cost_note": cost_note,
         "medication_prices": medication_prices,
+        "cheaper_alternatives": cheaper_alternatives or None,
         "improvement_note": improvement_note,
         "key_messages": key_messages,
         "top_priorities_today": _top_priorities_today(

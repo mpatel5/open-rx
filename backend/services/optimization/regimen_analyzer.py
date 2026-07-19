@@ -342,6 +342,7 @@ def analyze_regimen(
         medications=medications,
         duplicate_therapy_report=safety["duplicate_therapy_report"],
         deprescribing_report=deprescribing_report,
+        combination_report=combination_report,
     )
 
     metrics = extract_regimen_metrics(

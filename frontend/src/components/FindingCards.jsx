@@ -57,7 +57,10 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
         <div className="inline-finding-list">
           {actions.map((action) => {
             const evidenceLinks = evidenceLinksForAction(action);
-            const provenance = evidenceProvenanceLabel(action);
+            // Only show a plain source string when there are no clickable links —
+            // never duplicate DailyMed/MedlinePlus above the Evidence block.
+            const provenanceFallback =
+              evidenceLinks.length === 0 ? evidenceProvenanceLabel(action) : null;
             const mpNote = medlineplusConsistencyNote(action);
             return (
               <article
@@ -75,14 +78,14 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
                 {action.plain_language && (
                   <p className="inline-finding-plain">{action.plain_language}</p>
                 )}
-                {provenance && (
-                  <p className="finding-provenance" aria-label="Evidence domain">
-                    {provenance}
+                {provenanceFallback && (
+                  <p className="finding-provenance" aria-label="Evidence source">
+                    {provenanceFallback}
                   </p>
                 )}
                 {evidenceLinks.length > 0 && (
                   <div className="finding-evidence" aria-label="Evidence sources">
-                    <span className="finding-evidence-label">Evidence</span>
+                    <span className="finding-evidence-label">Source</span>
                     {evidenceLinks.map((link) => (
                       <a
                         key={link.url}

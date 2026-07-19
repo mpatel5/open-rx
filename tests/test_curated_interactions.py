@@ -1,112 +1,106 @@
-"""Tests for pharmacist-curated drug interaction catalog."""
+"""Interactions must come from DailyMed/openFDA labels — not curated catalog triggers."""
+
+from __future__ import annotations
 
 from backend.services.safety.curated_interactions import (
-    _pair_matches_entry,
     apply_curated_overlay,
+    find_curated_only_pairs,
     find_curated_pair,
-    merge_severity,
 )
 from backend.services.safety.interactions import check_interactions
 
 
-def test_find_warfarin_aspirin_pair():
-    med_a = {"drug_classes": [], "aliases": ["Warfarin"]}
-    med_b = {"drug_classes": [], "aliases": ["Aspirin"]}
-    entry = find_curated_pair("warfarin", "aspirin", med_a, med_b)
-    assert entry is not None
-    assert entry["pair_id"] == "warfarin_aspirin_bleeding"
-    assert entry["severity"] == "high"
+def _source_blob(item: dict) -> str:
+    return " ".join(
+        [
+            str(item.get("source") or ""),
+            str(item.get("risk") or ""),
+            *[
+                str(ev.get("source") or "")
+                for ev in (item.get("evidence") or [])
+                if isinstance(ev, dict)
+            ],
+            str((item.get("evidence_metadata") or {}).get("source") or ""),
+        ]
+    ).lower()
 
 
-def test_nsaid_class_matches_ibuprofen():
-    med_w = {"drug_classes": ["Vitamin K Antagonist"], "aliases": ["Warfarin"]}
-    med_i = {"drug_classes": ["Nonsteroidal Anti-inflammatory Drug"], "aliases": ["Ibuprofen"]}
-    entry = find_curated_pair("warfarin", "ibuprofen", med_w, med_i)
-    assert entry is not None
-    assert entry["pair_id"] == "warfarin_nsaid_bleeding"
-
-
-def test_curated_overlay_replaces_management():
-    med_a = {"drug_classes": [], "aliases": ["Lisinopril"]}
-    med_b = {"drug_classes": [], "aliases": ["Spironolactone"]}
+def test_apply_curated_overlay_is_noop():
+    med_a = {"drug_classes": [], "aliases": ["Methotrexate"]}
+    med_b = {"drug_classes": [], "aliases": ["Bactrim"]}
     result = apply_curated_overlay(
-        severity="moderate",
+        severity="needs_review",
         risk="label risk",
-        clinical_significance="generic significance",
+        clinical_significance="generic",
         recommendation_steps=["Monitor"],
         evidence_summary="label evidence",
-        reference_url="https://example.com",
-        source="openFDA drug label API",
-        ingredient_a="lisinopril",
-        ingredient_b="spironolactone",
+        reference_url="https://dailymed.nlm.nih.gov/",
+        source="FDA DailyMed",
+        ingredient_a="methotrexate",
+        ingredient_b="trimethoprim",
         med_a=med_a,
         med_b=med_b,
     )
-    assert result["curated_pair_id"] == "ace_inhibitor_spironolactone_hyperkalemia"
-    assert result["severity"] == "high"
-    assert "hyperkalemia" in result["clinical_significance"].lower()
-    assert "potassium" in result["recommendation_steps"][0].lower()
+    assert result["curated_pair_id"] is None
+    assert result["severity"] == "needs_review"
+    assert result["clinical_significance"] == "generic"
+    assert result["recommendation_steps"] == ["Monitor"]
+    assert "pharmacist" not in (result.get("source") or "").lower()
+    assert "lexicomp" not in (result.get("source") or "").lower()
 
 
-def test_merge_severity_prefers_higher():
-    assert merge_severity("moderate", "high") == "high"
-    assert merge_severity("high", "moderate") == "high"
+def test_find_curated_only_pairs_disabled():
+    ingredient_to_med = {
+        "methotrexate": {"raw_name": "Methotrexate", "drug_classes": []},
+        "trimethoprim": {"raw_name": "Bactrim", "drug_classes": []},
+    }
+    assert find_curated_only_pairs(ingredient_to_med) == []
 
 
-# ── RxCUI-first matching (ingredient identity, not name strings) ─────────────
-
-_RXCUI_ENTRY = {
-    "pair_id": "test_rxcui_pair",
-    "ingredient_a_keywords": ["warfarin"],
-    "ingredient_b_keywords": ["aspirin"],
-    "ingredient_a_rxcuis": ["11289"],
-    "ingredient_b_rxcuis": ["1191"],
-    "severity": "high",
-}
-
-
-def test_rxcui_intersection_matches_despite_unrecognized_names():
-    """A misspelled/brand name still matches when ingredient RxCUIs agree."""
-    med_a = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
-    med_b = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
-    assert _pair_matches_entry("coumadin brand", "asa product", med_a, med_b, _RXCUI_ENTRY)
-
-
-def test_rxcui_matching_is_order_agnostic():
-    med_a = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
-    med_b = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
-    assert _pair_matches_entry("asa product", "coumadin brand", med_a, med_b, _RXCUI_ENTRY)
-
-
-def test_name_fallback_still_matches_unenriched_entries():
-    """Entries without RxCUIs keep matching by ingredient keywords."""
-    entry = {k: v for k, v in _RXCUI_ENTRY.items() if not k.endswith("_rxcuis")}
-    med_a = {"drug_classes": []}
-    med_b = {"drug_classes": []}
-    assert _pair_matches_entry("warfarin", "aspirin", med_a, med_b, entry)
-
-
-def test_rxcui_mismatch_falls_back_to_names_not_hard_fail():
-    """Different RxCUIs on both sides still allow a keyword match (transition safety)."""
-    med_a = {"drug_classes": [], "ingredient_rxcuis": ["999001"]}
-    med_b = {"drug_classes": [], "ingredient_rxcuis": ["999002"]}
-    assert _pair_matches_entry("warfarin", "aspirin", med_a, med_b, _RXCUI_ENTRY)
+def test_mtx_bactrim_fires_from_dailymed_label_not_curated():
+    medications = [
+        {
+            "status": "found",
+            "raw_name": "Methotrexate 15 mg weekly",
+            "generic_name": "methotrexate",
+            "related": {"IN": ["methotrexate"]},
+        },
+        {
+            "status": "found",
+            "raw_name": "Bactrim DS",
+            "generic_name": "sulfamethoxazole",
+            "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+        },
+    ]
+    result = check_interactions(medications)
+    mtx_hits = [
+        item
+        for item in result["interactions"]
+        if "methotrexate" in " ".join(item.get("ingredients") or []).lower()
+        and any(
+            token in " ".join(item.get("ingredients") or []).lower()
+            for token in ("trimethoprim", "sulfamethoxazole")
+        )
+    ]
+    assert mtx_hits, "Expected MTX × TMP-SMX via DailyMed label scan"
+    for hit in mtx_hits:
+        assert not hit.get("curated_pair_id")
+        blob = _source_blob(hit)
+        assert "pharmacist" not in blob
+        assert "lexicomp" not in blob
+        assert "curated" not in blob
+        assert "dailymed" in blob or "fda" in blob
+        evidence = hit.get("evidence") or []
+        assert evidence, "Label-path findings must carry FDA section evidence"
 
 
-def test_no_match_when_neither_rxcuis_nor_names_align():
-    med_a = {"drug_classes": [], "ingredient_rxcuis": ["999001"]}
-    med_b = {"drug_classes": [], "ingredient_rxcuis": ["999002"]}
-    assert not _pair_matches_entry("metformin", "lisinopril", med_a, med_b, _RXCUI_ENTRY)
-
-
-def test_robert_chen_curated_pairs_surface():
+def test_check_interactions_never_emits_pharmacist_curated_or_lexicomp():
     medications = [
         {
             "status": "found",
             "raw_name": "Warfarin 5 mg daily",
             "generic_name": "warfarin",
             "related": {"IN": ["warfarin"]},
-            "related_concepts": ["Vitamin K Antagonist"],
         },
         {
             "status": "found",
@@ -119,7 +113,6 @@ def test_robert_chen_curated_pairs_surface():
             "raw_name": "Lisinopril 10 mg daily",
             "generic_name": "lisinopril",
             "related": {"IN": ["lisinopril"]},
-            "related_concepts": ["ACE Inhibitor"],
         },
         {
             "status": "found",
@@ -129,10 +122,46 @@ def test_robert_chen_curated_pairs_surface():
         },
     ]
     result = check_interactions(medications)
-    pair_ids = {
-        item.get("curated_pair_id")
-        for item in result["interactions"]
-        if item.get("curated_pair_id")
-    }
-    assert "warfarin_aspirin_bleeding" in pair_ids
-    assert "ace_inhibitor_spironolactone_hyperkalemia" in pair_ids
+    assert not any(item.get("curated_pair_id") for item in result["interactions"])
+    for item in result["interactions"]:
+        blob = _source_blob(item)
+        assert "pharmacist" not in blob
+        assert "lexicomp" not in blob
+        assert "curated interaction" not in blob
+
+
+def test_offline_catalog_helper_still_resolves_known_pair():
+    """Catalog file may remain for desk validation; it must not drive findings."""
+    med_a = {"drug_classes": [], "aliases": ["Warfarin"]}
+    med_b = {"drug_classes": [], "aliases": ["Aspirin"]}
+    entry = find_curated_pair("warfarin", "aspirin", med_a, med_b)
+    assert entry is not None
+    assert entry["pair_id"] == "warfarin_aspirin_bleeding"
+
+
+# ── RxCUI matching helpers (offline catalog tooling) ─────────────────────────
+
+_RXCUI_ENTRY = {
+    "pair_id": "test_rxcui_pair",
+    "ingredient_a_keywords": ["warfarin"],
+    "ingredient_b_keywords": ["aspirin"],
+    "ingredient_a_rxcuis": ["11289"],
+    "ingredient_b_rxcuis": ["1191"],
+    "severity": "high",
+}
+
+
+def test_rxcui_intersection_matches_despite_unrecognized_names():
+    from backend.services.safety.curated_interactions import _pair_matches_entry
+
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
+    assert _pair_matches_entry("coumadin brand", "asa product", med_a, med_b, _RXCUI_ENTRY)
+
+
+def test_rxcui_matching_is_order_agnostic():
+    from backend.services.safety.curated_interactions import _pair_matches_entry
+
+    med_a = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
+    med_b = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
+    assert _pair_matches_entry("asa product", "coumadin brand", med_a, med_b, _RXCUI_ENTRY)

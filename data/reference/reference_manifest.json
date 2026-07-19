@@ -22,7 +22,7 @@
       "catalog_id": "curated_drug_interactions",
       "file": "interactions/curated_drug_interactions.json",
       "source_type": "static",
-      "notes": "Pharmacist-curated DDI pairs; validate via UpToDate Lexicomp at Penn"
+      "notes": "Historical desk-validation catalog only; not used to trigger or overlay DDI findings. Interactions come from DailyMed/openFDA label scan."
     },
     {
       "catalog_id": "clinical_dose_overrides",

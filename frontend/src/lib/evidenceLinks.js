@@ -1,11 +1,24 @@
 /**
  * Normalize action evidence into clickable source links for finding cards.
+ *
+ * Allergy and pregnancy findings treat DailyMed / MotherToBaby / MedlinePlus as
+ * co-decision sources (OR across sources). Display labels are equal — never
+ * prefixed with "Supporting ·". Cards prefer clickable Source links;
+ * evidenceProvenanceLabel is a fallback when no URLs exist (source only).
  */
 
 function friendlyLabel(raw) {
   const text = String(raw || "").trim();
   if (!text) return "View source";
   const lower = text.toLowerCase();
+  if (
+    lower.includes("pharmacist-curated")
+    || lower.includes("pharmacist curated")
+    || lower.includes("lexicomp")
+    || lower.includes("uptodate")
+  ) {
+    return "FDA DailyMed";
+  }
   if (lower.includes("dailymed") || lower.includes("fda label") || lower === "fda") {
     return "FDA DailyMed";
   }
@@ -40,25 +53,42 @@ function shortDocumentTitle(title) {
   return `${clipped.slice(0, 45).trim()}…`;
 }
 
-function isSupportingReference(item) {
+/**
+ * True when this row should keep a reserved card slot alongside primary links.
+ * Does not affect display labels — co-sources are labeled equally.
+ */
+function isCoSourceReference(item) {
   const role = String(item?.role || "").toLowerCase();
-  if (role === "patient_education" || role === "supporting") return true;
+  if (role === "primary") return false;
+  if (
+    role === "patient_education"
+    || role === "supporting"
+    || role === "supporting_validation"
+    || role === "co_source"
+  ) {
+    return true;
+  }
   const source = String(item?.source || "").toLowerCase();
+  // Legacy MedlinePlus enrichment without an explicit role.
   return source.includes("medlineplus") || source.includes("medline plus");
 }
 
+function defaultSectionForSource(source) {
+  if (/medlineplus/i.test(source)) return "Patient drug information";
+  if (/mothertobaby/i.test(source)) return "Fact sheet";
+  return "";
+}
+
 /**
- * Calm domain · source line for finding cards when provenance is present.
+ * Plain evidence-source string for finding cards when no clickable links exist.
+ * Shows source only (e.g. MedlinePlus, DailyMed) — not evidence_domain.
+ * Prefer evidenceLinksForAction; use this only as a no-URL fallback.
  * @param {object} action
  * @returns {string|null}
  */
 export function evidenceProvenanceLabel(action) {
-  const domain = String(action?.evidence_domain || "").trim();
   const source = String(action?.evidence_source || "").trim();
-  if (domain && source) return `${domain} · ${source}`;
-  if (domain) return domain;
-  if (source) return source;
-  return null;
+  return source || null;
 }
 
 /**
@@ -81,6 +111,8 @@ export function medlineplusConsistencyNote(action) {
 /**
  * Build a patient-facing label that names the source and, for DailyMed,
  * the specific section (and label title when available).
+ * Co-decision sources (MedlinePlus, MotherToBaby, DailyMed) are equal — no
+ * "Supporting ·" hierarchy prefix.
  */
 export function evidenceDisplayLabel(item) {
   const source = friendlyLabel(
@@ -90,31 +122,27 @@ export function evidenceDisplayLabel(item) {
     || item?.type
     || "View source"
   );
-  const section = String(item?.section || item?.section_name || "").trim();
+  const section = String(
+    item?.section || item?.section_name || defaultSectionForSource(source)
+  ).trim();
   const docTitle = shortDocumentTitle(
     item?.document_title || item?.label_title || item?.title || ""
   );
   const isDailyMed = /dailymed|fda label/i.test(source) || /dailymed/i.test(String(item?.reference_url || item?.url || ""));
-  const supporting = isSupportingReference(item);
 
-  let base;
   if (isDailyMed && section && docTitle) {
-    base = `${source} · ${docTitle} · ${section}`;
-  } else if (section && docTitle) {
-    base = `${source} · ${docTitle} · ${section}`;
-  } else if (section) {
-    base = `${source} · ${section}`;
-  } else if (isDailyMed && docTitle) {
-    base = `${source} · ${docTitle}`;
-  } else {
-    base = source;
+    return `${source} · ${docTitle} · ${section}`;
   }
-
-  // MedlinePlus is supporting patient education — never implied as the alert source.
-  if (supporting && /medlineplus/i.test(source)) {
-    return `Supporting · ${base}`;
+  if (section && docTitle) {
+    return `${source} · ${docTitle} · ${section}`;
   }
-  return base;
+  if (section) {
+    return `${source} · ${section}`;
+  }
+  if (isDailyMed && docTitle) {
+    return `${source} · ${docTitle}`;
+  }
+  return source;
 }
 
 /**
@@ -125,22 +153,26 @@ export function evidenceLinksForAction(action) {
   const links = [];
   const seen = new Set();
 
-  function add(item, { forceSupporting = false } = {}) {
+  function add(item, { forceCoSource = false } = {}) {
     const url = evidenceUrl(item);
     if (!url) return;
     const key = url.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    const payload = forceSupporting
-      ? { ...item, role: item.role || "patient_education" }
+    const payload = forceCoSource
+      ? { ...item, role: item.role || "co_source" }
       : item;
+    const role = payload.role
+      || (isCoSourceReference(payload) ? "co_source" : "primary");
     links.push({
       label: evidenceDisplayLabel(payload),
       url,
-      section: item.section || item.section_name || undefined,
+      section: payload.section || payload.section_name || defaultSectionForSource(
+        friendlyLabel(payload.source || "")
+      ) || undefined,
       documentTitle:
         item.document_title || item.label_title || item.title || undefined,
-      role: payload.role || (isSupportingReference(payload) ? "patient_education" : "primary"),
+      role,
     });
   }
 
@@ -149,7 +181,7 @@ export function evidenceLinksForAction(action) {
   }
 
   for (const item of action?.supporting_references || []) {
-    add(item, { forceSupporting: true });
+    add(item, { forceCoSource: true });
   }
 
   const meta = action?.evidence_metadata;
@@ -167,17 +199,27 @@ export function evidenceLinksForAction(action) {
     });
   }
 
-  // Keep both a primary clinical link and a supporting (MedlinePlus) link when
+  // Keep both a primary clinical link and a co-source (e.g. MedlinePlus) link when
   // present — never let a long evidence list crowd either one out of the card.
   if (links.length <= 4) return links;
-  const primary = links.filter((link) => link.role !== "patient_education");
-  const supporting = links.filter((link) => link.role === "patient_education");
+  const primary = links.filter((link) => !isReservedCoSourceRole(link.role));
+  const coSources = links.filter((link) => isReservedCoSourceRole(link.role));
   const kept = [];
   if (primary[0]) kept.push(primary[0]);
-  if (supporting[0]) kept.push(supporting[0]);
+  if (coSources[0]) kept.push(coSources[0]);
   for (const link of links) {
     if (kept.length >= 4) break;
     if (!kept.some((item) => item.url === link.url)) kept.push(link);
   }
   return kept;
+}
+
+function isReservedCoSourceRole(role) {
+  const value = String(role || "").toLowerCase();
+  return (
+    value === "patient_education"
+    || value === "supporting"
+    || value === "supporting_validation"
+    || value === "co_source"
+  );
 }

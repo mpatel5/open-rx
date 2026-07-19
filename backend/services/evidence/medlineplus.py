@@ -6,13 +6,16 @@ RETRIEVED
 • MedlinePlus Connect Web Service — medication matches by RxCUI or drug name
 • https://connect.medlineplus.gov/service
 • Docs: https://medlineplus.gov/medlineplus-connect/web-service/
+• Drug-page HTML pregnancy sections (IMPORTANT WARNING / precautions) for
+  reproductive-safety comparison — Connect summaries often omit pregnancy text
 
 NOTES
 -----
 • Free NLM API; no API key. Rate limit: 100 requests/minute/IP; cache 12–24h.
 • Drug responses include title + URL (+ HTML summary). ASHP consumer drug text
   is copyrighted — we link to MedlinePlus pages and do not ingest summary text
-  into answer grounding.
+  into LLM answer grounding. Pregnancy excerpts are used only for finding
+  display-copy ranking and evidence metadata.
 """
 
 from __future__ import annotations
@@ -40,6 +43,20 @@ REQUEST_HEADERS = {
     ),
     "Accept": "application/json",
 }
+
+# Cues used when collecting pregnancy-relevant spans from a drug page.
+_PREGNANCY_PAGE_CUES = (
+    "pregnan",
+    "fetal",
+    "fetus",
+    "birth defect",
+    "teratogen",
+    "trimester",
+    "embryo",
+    "miscarriage",
+    "congenital",
+    "kernicterus",
+)
 
 
 def _strip_tags(text: str) -> str:
@@ -95,6 +112,123 @@ def _entry_summary_plain(entry: dict) -> str:
 
 def _is_druginfo_meds_url(url: str) -> bool:
     return "/druginfo/meds/" in (url or "").lower()
+
+
+def _block_has_pregnancy_cue(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(cue in lower for cue in _PREGNANCY_PAGE_CUES)
+
+
+def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
+    """
+    Pull pregnancy-relevant plain text from a MedlinePlus druginfo HTML page.
+
+    Prefer the IMPORTANT WARNING / #section-warning block (ACEI boxed-style
+    language), then pregnancy mentions in precautions / list items.
+    """
+    from backend.services.safety.pregnancy_copy_strength import (
+        select_strongest_pregnancy_excerpt,
+    )
+
+    parts: list[str] = []
+    html_text = raw_html or ""
+
+    warning = re.search(
+        r'id=["\']section-warning["\'][^>]*>(.*?)</div>',
+        html_text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if warning:
+        warning_text = _strip_tags(warning.group(1))
+        if warning_text and _block_has_pregnancy_cue(warning_text):
+            parts.append(warning_text)
+
+    for pattern in (
+        r"<p\b[^>]*>(.*?)</p>",
+        r"<li\b[^>]*>(.*?)</li>",
+    ):
+        for match in re.finditer(pattern, html_text, flags=re.IGNORECASE | re.DOTALL):
+            block = _strip_tags(match.group(1))
+            if not block or len(block) < 20:
+                continue
+            if not _block_has_pregnancy_cue(block):
+                continue
+            # Skip near-duplicates of the warning block already captured.
+            if parts and block in parts[0]:
+                continue
+            if any(block == existing or block in existing for existing in parts):
+                continue
+            parts.append(block)
+
+    pregnancy_summary = " ".join(parts).strip()
+    pregnancy_excerpt = (
+        select_strongest_pregnancy_excerpt(pregnancy_summary, max_length=500)
+        if pregnancy_summary
+        else ""
+    )
+    return {
+        "pregnancy_summary": pregnancy_summary,
+        "pregnancy_excerpt": pregnancy_excerpt,
+    }
+
+
+def _fetch_drug_page_html(url: str) -> str | None:
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return None
+    response = requests.get(
+        cleaned,
+        headers={
+            **REQUEST_HEADERS,
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+        },
+        timeout=REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
+    return response.text if response.text else None
+
+
+def enrich_medlineplus_pregnancy(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """
+    Attach pregnancy_summary / pregnancy_excerpt from the drug page HTML.
+
+    Connect feed summaries are often indication-only and lack pregnancy
+    warnings; reproductive-safety comparison needs the page text.
+    """
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if record.get("pregnancy_excerpt") or record.get("pregnancy_summary"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:pregnancy:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and (
+        "pregnancy_summary" in cached or "pregnancy_excerpt" in cached
+    ):
+        enriched = dict(record)
+        enriched.update({
+            "pregnancy_summary": cached.get("pregnancy_summary") or "",
+            "pregnancy_excerpt": cached.get("pregnancy_excerpt") or "",
+        })
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {"pregnancy_summary": "", "pregnancy_excerpt": ""}
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_pregnancy_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
 
 
 def _score_entry(entry: dict, *, drug_name: str) -> int:

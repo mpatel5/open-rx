@@ -72,6 +72,10 @@ def _headline_for_finding(finding: dict, *, context: str) -> str:
     match_type = finding.get("match_type") or ""
     if match_type == "lactmed_record":
         return "Breastfeeding safety (LactMed)"
+    if match_type == "medlineplus_pregnancy":
+        return "Pregnancy safety (MedlinePlus)"
+    if match_type == "dailymed_pregnancy":
+        return "Pregnancy safety (DailyMed)"
     if match_type in {"mothertobaby_record", "guideline_rag"}:
         source = str(finding.get("source") or "")
         if "dailymed" in source.lower():

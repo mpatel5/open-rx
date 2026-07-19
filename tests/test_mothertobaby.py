@@ -31,12 +31,34 @@ LITHIUM_HTML = """
 <p>Lithium passes into the breast milk. Monitor the baby for restlessness or trouble feeding.</p>
 """
 
+LISINOPRIL_HTML = """
+<p>This sheet is about exposure to lisinopril in pregnancy and while breastfeeding.</p>
+<h2>Does taking lisinopril increase the chance of birth defects?</h2>
+<p>It's not known if lisinopril increases the chance of birth defects when taken
+during the first trimester of pregnancy.</p>
+<h2>Can taking lisinopril cause other pregnancy-related problems?</h2>
+<p>When used after the first trimester, ACE inhibitors such as lisinopril can
+cause low levels of amniotic fluid. This can lead to poor lung development and
+kidney problems, and can cause fetal death. Talk with your healthcare provider
+right away if you are pregnant and taking any ACE inhibitor, including lisinopril.</p>
+<h2>Breastfeeding while taking lisinopril:</h2>
+<p>Lisinopril passes into breast milk in small amounts.</p>
+"""
+
 LITHIUM_SHEET = {
     "title": {"rendered": "Lithium"},
     "slug": "lithium-pregnancy",
     "link": "https://mothertobaby.org/fact-sheets/lithium-pregnancy/",
     "modified_gmt": "2025-12-02T19:49:53+00:00",
     "content": {"rendered": LITHIUM_HTML},
+}
+
+LISINOPRIL_SHEET = {
+    "title": {"rendered": "Lisinopril"},
+    "slug": "lisinopril",
+    "link": "https://mothertobaby.org/fact-sheets/lisinopril/",
+    "modified_gmt": "2025-12-02T19:49:53+00:00",
+    "content": {"rendered": LISINOPRIL_HTML},
 }
 
 LITHIUM_RECORD = _parse_fact_sheet(LITHIUM_SHEET)
@@ -61,6 +83,17 @@ def test_parse_mothertobaby_fact_sheet_sections():
     assert "passes into the breast milk" in record["breastfeeding_summary"]
     assert record["reference_url"].endswith("lithium-pregnancy/")
     assert record["database_url"].endswith("lithium-pregnancy/")
+
+
+def test_parse_lisinopril_prefers_amniotic_warning_over_soft_birth_defects_faq():
+    record = _parse_fact_sheet(LISINOPRIL_SHEET)
+    excerpt = (record.get("pregnancy_excerpt") or "").lower()
+    summary = (record.get("pregnancy_summary") or "").lower()
+    assert "amniotic" in summary
+    assert "not known" in summary  # soft FAQ still in full summary
+    assert "amniotic" in excerpt or "fetal death" in excerpt
+    assert "not known" not in excerpt
+    assert record["pregnancy_severity"] == "high"
 
 
 def test_seed_catalog_maps_drugs_for_rag_indexing():
@@ -130,7 +163,8 @@ def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
 
 @patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
-def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
+@patch("backend.services.safety.pregnancy_dosing._fetch_medlineplus_record", return_value=None)
+def test_pregnancy_report_includes_mothertobaby_finding(_mock_mp, _mock_fetch, _mock_rag):
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
     report = check_pregnancy_dosing(meds, patient)
@@ -141,7 +175,8 @@ def test_pregnancy_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
 
 @patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=None)
-def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_fetch, _mock_rag):
+@patch("backend.services.safety.pregnancy_dosing._fetch_medlineplus_record", return_value=None)
+def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_mp, _mock_fetch, _mock_rag):
     report = check_pregnancy_dosing(
         [_med("Methotrexate 15 mg weekly", "methotrexate")],
         {"pregnant": True, "sex": "female"},
@@ -152,10 +187,23 @@ def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_fe
 
 
 @patch(
+    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    return_value=None,
+)
+@patch(
+    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    return_value=None,
+)
+@patch(
+    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    return_value=None,
+)
+@patch(
     "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
     return_value=MTX_RAG,
 )
-def test_methotrexate_pregnancy_source_comes_from_rag(_mock_rag):
+def test_methotrexate_pregnancy_source_comes_from_rag(_mock_rag, _mock_mp, _mock_dailymed, _mock_mtb):
+    """RAG is used when MotherToBaby live fetch and DailyMed concern are absent."""
     report = check_pregnancy_dosing(
         [_med("Methotrexate 15 mg weekly", "methotrexate")],
         {"pregnant": True, "sex": "female"},

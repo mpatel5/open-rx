@@ -9,6 +9,7 @@ from backend.services.safety.allergies import (
     _scan_label_sections,
     check_allergy_conflicts,
     enrich_allergy_finding_with_medlineplus,
+    medlineplus_indicates_allergy_concern,
 )
 
 
@@ -79,6 +80,22 @@ def test_find_allergy_sentence_in_label_excerpt():
     hit = _find_allergy_sentence(text, ["penicillin", "beta-lactam"])
     assert hit is not None
     assert "penicillin" in hit.lower()
+
+
+def test_medlineplus_indicates_allergy_concern_requires_allergen_and_cue():
+    profile = {
+        "original": "Penicillin",
+        "label": "penicillin",
+        "ingredients": {"penicillin"},
+        "label_search_terms": {"penicillin", "penicillins"},
+    }
+    assert medlineplus_indicates_allergy_concern(AMOXICILLIN_MEDLINEPLUS, profile)
+    assert not medlineplus_indicates_allergy_concern(AMOXICILLIN_MEDLINEPLUS_UNCLEAR, profile)
+    cue_only = {
+        **AMOXICILLIN_MEDLINEPLUS,
+        "summary_excerpt": "Tell your doctor if you have any allergies.",
+    }
+    assert not medlineplus_indicates_allergy_concern(cue_only, profile)
 
 
 def test_scan_label_sections_uses_fda_excerpt():
@@ -280,7 +297,7 @@ def test_allergy_profile_reuses_medication_rxnorm():
 @patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
 def test_sulfonamide_allergy_via_dailymed_label_not_catalog(mock_sections, _mock_mp):
-    """Sulfa allergy findings require DailyMed label language — no curated crosswalk."""
+    """Sulfa allergy matches label language — not curated crosswalk to HCTZ/etc."""
     sulfamethoxazole_label = {
         "contraindications": [
             "Sulfamethoxazole and trimethoprim is contraindicated in patients with a known "
@@ -447,10 +464,83 @@ def test_dailymed_hit_medlineplus_unavailable_still_finds(mock_sections, mock_op
 )
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_dailymed_miss_no_finding_even_if_medlineplus_mentions_allergy(
-    mock_sections, mock_openfda, mock_mp,
+def test_medlineplus_only_creates_allergy_finding(mock_sections, mock_openfda, mock_mp):
+    """DailyMed miss + MedlinePlus allergen×allergy cues → finding (OR path)."""
+    empty_label = {
+        "contraindications": ["No known drug-specific contraindications listed."],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+        "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-empty",
+    }
+    mock_sections.return_value = empty_label
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "rxcui": "723",
+        "related": {"IN": ["amoxicillin"]},
+    }]
+    with patch(
+        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+    ):
+        result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["match_type"] == "medlineplus_allergy"
+    assert conflict["evidence_source"] == "MedlinePlus"
+    assert conflict["evidence_domain"] == "Medication Safety"
+    assert conflict["medlineplus_status"] == "supports"
+    primary = conflict["evidence"][0]
+    assert "medlineplus" in (primary.get("source") or "").lower()
+    mock_mp.assert_called()
+
+
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_unrelated_medlineplus_page_does_not_invent_finding(
+    mock_sections, mock_openfda,
 ):
-    """DailyMed miss → no finding even when MedlinePlus would mention allergy."""
+    """Generic allergy boilerplate without the patient allergen → no finding."""
+    mock_sections.return_value = LABETALOL_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "labetalol",
+        "raw_name": "Labetalol",
+        "rxcui": "6185",
+        "related": {"IN": ["labetalol"]},
+    }]
+    unrelated_mp = {
+        "found": True,
+        "title": "Labetalol",
+        "document_title": "Labetalol",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682192.html",
+        "summary_excerpt": (
+            "Tell your doctor if you have any allergies to medications or foods."
+        ),
+        "is_drug_page": True,
+    }
+    with patch(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        return_value=unrelated_mp,
+    ):
+        with patch(
+            "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+            return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
+        ):
+            result = check_allergy_conflicts(meds, ["Penicillin"])
+    assert result["allergy_conflict_count"] == 0
+    assert result["conflicts"] == []
+
+
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_neither_dailymed_nor_medlineplus_no_finding(mock_sections, mock_openfda, mock_mp):
+    """Neither DailyMed allergen hit nor MedlinePlus → no finding."""
     mock_sections.return_value = LABETALOL_LABEL
     mock_openfda.return_value = {}
     meds = [{
@@ -467,7 +557,7 @@ def test_dailymed_miss_no_finding_even_if_medlineplus_mentions_allergy(
         result = check_allergy_conflicts(meds, ["Penicillin"])
     assert result["allergy_conflict_count"] == 0
     assert result["conflicts"] == []
-    mock_mp.assert_not_called()
+    mock_mp.assert_called()
 
 
 @patch(
@@ -609,10 +699,10 @@ def test_sulfa_allergy_bactrim_one_finding_dailymed_primary(
 )
 @patch("backend.pipeline.cache.get_openfda_label_sections")
 @patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_allergy_finding_never_medlineplus_primary_in_safety_catalog(
+def test_dailymed_present_keeps_dailymed_primary_not_medlineplus(
     mock_sections, mock_openfda, _mock_mp,
 ):
-    """Medication-safety catalog path must not promote MedlinePlus to evidence_source."""
+    """When DailyMed hits, Medication Safety catalog keeps DailyMed as primary."""
     from backend.services.reports.safety_issues import build_medication_safety_report
     from backend.services.findings.adapters import collect_pipeline_findings
     from backend.services.reports.finding_catalog import build_findings_catalog_from_findings

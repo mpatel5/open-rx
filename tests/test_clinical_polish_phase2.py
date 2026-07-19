@@ -4,21 +4,38 @@ from __future__ import annotations
 
 from backend.services.reports.expected_clinical_outcomes import build_expected_clinical_outcomes
 from backend.services.reports.shared_decision_making import build_shared_decision_making_report
-from backend.services.safety.curated_interactions import find_curated_pair
+from backend.services.safety.interactions import check_interactions
 
 
-def test_curated_catalog_does_not_match_omeprazole_simvastatin():
-    med_a = {
-        "raw_name": "Omeprazole",
-        "drug_classes": ["Proton Pump Inhibitor", "Cytochrome P450 3A4 Inhibitors"],
-        "related": {"IN": ["omeprazole"]},
-    }
-    med_b = {
-        "raw_name": "Simvastatin",
-        "drug_classes": ["Cytochrome P450 3A4 Inhibitors", "HMG-CoA Reductase Inhibitors"],
-        "related": {"IN": ["simvastatin"]},
-    }
-    assert find_curated_pair("omeprazole", "simvastatin", med_a, med_b) is None
+def test_omeprazole_simvastatin_not_forced_by_curated_catalog():
+    """CYP3A4 class false-positive: must not invent a finding without label evidence."""
+    medications = [
+        {
+            "status": "found",
+            "raw_name": "Omeprazole",
+            "generic_name": "omeprazole",
+            "related": {"IN": ["omeprazole"]},
+            "related_concepts": ["Proton Pump Inhibitor", "Cytochrome P450 3A4 Inhibitors"],
+        },
+        {
+            "status": "found",
+            "raw_name": "Simvastatin",
+            "generic_name": "simvastatin",
+            "related": {"IN": ["simvastatin"]},
+            "related_concepts": ["HMG-CoA Reductase Inhibitors"],
+        },
+    ]
+    result = check_interactions(medications)
+    assert not any(item.get("curated_pair_id") for item in result["interactions"])
+    for item in result["interactions"]:
+        blob = " ".join(
+            [
+                str(item.get("source") or ""),
+                str((item.get("evidence_metadata") or {}).get("source") or ""),
+            ]
+        ).lower()
+        assert "pharmacist" not in blob
+        assert "lexicomp" not in blob
 
 
 def test_shared_decision_making_includes_glipizide_switch():

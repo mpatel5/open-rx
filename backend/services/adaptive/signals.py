@@ -15,16 +15,23 @@ import re
 from typing import Any
 
 # Strong pregnancy risk language (contraindication / boxed-style).
+# Include "pregnant patients" phrasing used on older sulfonamide SPLs, not only
+# the literal "contraindicated in pregnancy" form.
 _PREGNANCY_STRONG = (
     "contraindicated in pregnancy",
     "contraindicated during pregnancy",
+    "contraindicated in pregnant",
+    "contraindicated during pregnant",
     "do not use in pregnancy",
     "do not use during pregnancy",
+    "should not be used during pregnancy",
+    "avoid use during pregnancy",
     "embryo-fetal toxicity",
     "embryofetal toxicity",
     "teratogenic",
     "teratogen",
     "abortifacient",
+    "kernicterus",
     "verify pregnancy status",
     "pregnancy test",
     "females of reproductive potential",
@@ -423,6 +430,35 @@ def _has_any(text: str, needles: tuple[str, ...]) -> bool:
     return any(n in text for n in needles)
 
 
+def _first_matching_section(
+    sections: dict[str, Any] | None,
+    needles: tuple[str, ...],
+    *,
+    extra_text: str | None = None,
+    prefer_keys: tuple[str, ...] | None = None,
+) -> str | None:
+    """Return the first labeling section key that contains any needle."""
+    ordered_keys = list(prefer_keys or ()) + [
+        key for key, _text in _section_texts(sections, extra_text)
+        if key not in (prefer_keys or ())
+    ]
+    seen: set[str] = set()
+    for key in ordered_keys:
+        if key in seen:
+            continue
+        seen.add(key)
+        value = (sections or {}).get(key) if key != "extra_text" else extra_text
+        if key == "extra_text":
+            blob = str(extra_text or "").lower()
+        elif isinstance(value, list):
+            blob = " ".join(str(item) for item in value if item).lower()
+        else:
+            blob = str(value or "").lower()
+        if blob and _has_any(blob, needles):
+            return key
+    return None
+
+
 def _sentences(text: str) -> list[str]:
     cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
     if not cleaned:
@@ -533,6 +569,59 @@ def extract_label_signals(
         domain_signals=domain,
     )
 
+    # Section provenance for follow-up question attribution (when known).
+    signal_sections: dict[str, str | None] = {
+        "pregnancy_risk": (
+            _first_matching_section(
+                sections,
+                _PREGNANCY_STRONG,
+                extra_text=extra_text,
+                prefer_keys=("boxed_warning", "contraindications", "warnings"),
+            )
+            or (
+                "boxed_warning"
+                if boxed and _has_any(text, _PREGNANCY_GENERAL)
+                else None
+            )
+        ),
+        "hepatotoxicity": _first_matching_section(
+            sections,
+            _HEPATIC,
+            extra_text=extra_text,
+            prefer_keys=("boxed_warning", "warnings", "warnings_and_precautions"),
+        ),
+        "myelosuppression": _first_matching_section(
+            sections,
+            _MYELO,
+            extra_text=extra_text,
+            prefer_keys=("boxed_warning", "warnings", "warnings_and_precautions"),
+        ),
+        "renal_dosing": _first_matching_section(
+            sections,
+            _RENAL,
+            extra_text=extra_text,
+            prefer_keys=("warnings", "dosage_and_administration", "use_in_specific_populations"),
+        ),
+        "lactation_risk": _first_matching_section(
+            sections,
+            _LACTATION,
+            extra_text=extra_text,
+            prefer_keys=("lactation", "use_in_specific_populations", "warnings"),
+        ),
+        "acute_therapy": _first_matching_section(
+            sections,
+            _ACUTE_THERAPY,
+            extra_text=extra_text,
+            prefer_keys=("dosage_and_administration", "warnings", "dosing_excerpt"),
+        ),
+        "indication_dependent": _first_matching_section(
+            sections,
+            _INDICATION_DEPENDENT,
+            extra_text=extra_text,
+            prefer_keys=("dosage_and_administration", "warnings", "dosing_excerpt"),
+        ),
+    }
+
     return {
         "pregnancy_risk": pregnancy,
         "hepatotoxicity": hepatic,
@@ -543,6 +632,7 @@ def extract_label_signals(
         "acute_therapy": acute_therapy,
         "indication_dependent": indication_dependent,
         "monitoring_labs": monitoring_labs,
+        "signal_sections": signal_sections,
         "has_label_text": bool(text.strip()),
         "curated_triggers": sorted(curated),
     }

@@ -148,7 +148,96 @@ export const REVIEW_STEPS = [
 ];
 
 export const MED_FOLLOWUP_INTRO =
-  "Based on your answers and medication labeling, I need a few more details before we finish.";
+  "I found a few situations where a little more information will help make your medication review more accurate.";
+
+/** Storage key for patient-scoped follow-up answers (OB care, etc.). */
+export const PATIENT_FOLLOWUP_KEY = "patient";
+
+/** Start-date chip: prescribed but not yet taken. */
+export const START_NOT_STARTED = "I have not started taking it yet";
+export const START_STATUS_NOT_STARTED = "not_started";
+export const PICK_EXACT_DATE = "Pick an exact date";
+
+/** True when med_follow_ups mark this med as not yet started. */
+export function isNotStartedAnswer(medAnswers) {
+  if (!medAnswers || typeof medAnswers !== "object") return false;
+  return (
+    medAnswers.start_status === START_STATUS_NOT_STARTED
+    || medAnswers.start_date === START_NOT_STARTED
+    || medAnswers.currently_taking === START_NOT_STARTED
+  );
+}
+
+/**
+ * Never ask info already ruled out by a prior answer.
+ * last_dose when not started or currently_taking === "No";
+ * start_date when not-started was already chosen on currently_taking.
+ */
+export function shouldSkipFollowUpQuestion(questionId, medAnswers) {
+  if (!medAnswers || typeof medAnswers !== "object") return false;
+  if (questionId === "start_date" && isNotStartedAnswer(medAnswers)) return true;
+  if (questionId !== "last_dose") return false;
+  if (isNotStartedAnswer(medAnswers)) return true;
+  return medAnswers.currently_taking === "No";
+}
+
+/** Index of the next askable question, or -1 if none remain. */
+export function nextAskableFollowUpIndex(questions, startIndex, medAnswers) {
+  const list = questions || [];
+  for (let i = Math.max(0, startIndex); i < list.length; i += 1) {
+    if (!shouldSkipFollowUpQuestion(list[i]?.id, medAnswers)) return i;
+  }
+  return -1;
+}
+
+/**
+ * Fields to merge into med_follow_ups for a follow-up answer.
+ * Not-started also stores start_status (+ mirrored fields) for skip / review.
+ */
+export function enrichFollowUpAnswer(questionId, value) {
+  if (questionId === "start_date" && value === START_NOT_STARTED) {
+    return {
+      start_date: value,
+      start_status: START_STATUS_NOT_STARTED,
+      currently_taking: "No",
+    };
+  }
+  if (questionId === "currently_taking" && value === START_NOT_STARTED) {
+    return {
+      currently_taking: value,
+      start_status: START_STATUS_NOT_STARTED,
+      start_date: START_NOT_STARTED,
+    };
+  }
+  return { [questionId]: value };
+}
+
+/** Chat / chip header for a follow-up block (patient-level vs medication). */
+export function followUpBlockLabel(item) {
+  if (!item) return "";
+  if (item.scope === "patient" || !item.medication) {
+    return item.label || "Your care";
+  }
+  return String(item.display_medication || item.medication);
+}
+
+/**
+ * Message text for a follow-up question.
+ * Includes section headers (Allergy History / Current Exposure / Care
+ * Coordination) when the ui_section changes. Does not prefix the medication
+ * display name — prompts already name the med where needed.
+ */
+export function followUpQuestionMessage(item, question, { previousQuestion } = {}) {
+  if (!question?.prompt) return "";
+  const parts = [];
+  const section = String(question.ui_section || "").trim();
+  const prevSection = String(previousQuestion?.ui_section || "").trim();
+  if (section && section !== prevSection) {
+    parts.push(section);
+  }
+  parts.push(question.prompt);
+  return parts.join("\n\n");
+}
 
 const CORE_REACTION_OPTIONS = [
   "Hives",

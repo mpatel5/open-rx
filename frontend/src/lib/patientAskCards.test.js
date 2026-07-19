@@ -8,6 +8,7 @@ import {
 } from "./adaptiveIntake.js";
 import {
   buildAskCards,
+  cheaperAlternativesForDisplay,
   COST_PLUS_DRUGS_URL,
   costSourceAttribution,
   formatMonthlyCost,
@@ -104,6 +105,42 @@ describe("medicationPricesForDisplay", () => {
       "Cash estimate · Cost Plus Drugs · before shipping"
     );
     assert.equal(COST_PLUS_DRUGS_URL, "https://www.costplusdrugs.com");
+  });
+});
+
+describe("cheaperAlternativesForDisplay", () => {
+  it("surfaces combination suggestions from summary.cost", () => {
+    const block = cheaperAlternativesForDisplay({
+      summary: {
+        cost: {
+          cheaper_alternatives: {
+            headline: "Cheaper alternatives to discuss with your doctor or pharmacist",
+            suggestions: [
+              {
+                kind: "combination",
+                title: "Lisinopril / HCTZ instead of lisinopril + hydrochlorothiazide",
+                plain_language: "A single combination tablet may replace separate pills.",
+                alternative_name: "Lisinopril / HCTZ",
+                alternative_monthly_cost: 5.44,
+                estimated_monthly_savings: 5.2,
+                price_source: "Cost Plus Drugs",
+              },
+            ],
+          },
+        },
+      },
+    });
+    assert.ok(block);
+    assert.match(block.headline, /cheaper alternatives/i);
+    assert.equal(block.suggestions.length, 1);
+    assert.equal(block.suggestions[0].alternative_monthly_cost, 5.44);
+  });
+
+  it("returns null when no suggestions", () => {
+    assert.equal(
+      cheaperAlternativesForDisplay({ summary: { cost: { medication_prices: [] } } }),
+      null
+    );
   });
 });
 
@@ -259,6 +296,54 @@ describe("immediate allergy action + summary ordering", () => {
     assert.equal(action.priority, "Critical");
     assert.equal(action.urgency, "Immediate");
     assert.match(action.plain_language, /anaphylaxis/i);
+    assert.equal(action.evidence_domain, "Medication Safety");
+    assert.equal(action.evidence_source, "DailyMed");
+    assert.ok(action.reference_url);
+    assert.match(action.reference_url, /dailymed\.nlm\.nih\.gov/);
+    assert.ok(Array.isArray(action.evidence) && action.evidence.length >= 1);
+    assert.match(action.evidence[0].reference_url || "", /dailymed/);
+  });
+
+  it("copies DailyMed + MedlinePlus provenance from matching allergy finding", () => {
+    const action = buildImmediateAllergyAction(
+      {
+        allergies: ["Sulfa antibiotics"],
+        allergyDetails: { reactions: ["Swelling of the face, lips, tongue, or throat"] },
+        medFollowUps: {
+          "Sulfamethoxazole and Trimethoprim": { allergy_clinician_aware: "No" },
+        },
+      },
+      {
+        summary: {
+          actions: [{
+            finding_type: "allergy_conflict",
+            medication: "Sulfamethoxazole and Trimethoprim",
+            evidence_domain: "Medication Safety",
+            evidence_source: "DailyMed",
+            section: "contraindications",
+            reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bactrim",
+            evidence: [{
+              source: "FDA DailyMed SPL",
+              section: "contraindications",
+              reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bactrim",
+              role: "primary",
+            }],
+            supporting_references: [{
+              source: "MedlinePlus",
+              title: "Sulfamethoxazole and Trimethoprim",
+              url: "https://medlineplus.gov/druginfo/meds/a682255.html",
+              role: "patient_education",
+            }],
+            medlineplus_status: "supports",
+          }],
+        },
+      }
+    );
+    assert.ok(action);
+    assert.equal(action.evidence_source, "DailyMed");
+    assert.match(action.reference_url, /setid=bactrim/);
+    assert.equal(action.supporting_references.length, 1);
+    assert.match(action.supporting_references[0].url, /medlineplus/);
   });
 
   it("enriches analysis and orders cost last among sections", () => {

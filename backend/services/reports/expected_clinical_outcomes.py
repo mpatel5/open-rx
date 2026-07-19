@@ -253,7 +253,6 @@ def build_expected_clinical_outcomes(
                 evidence_basis=[
                     {"source": "ADA Standards of Care", "source_type": "guideline"},
                     {"source": "FDA DailyMed", "source_type": "label"},
-                    {"source": "Lexicomp", "source_type": "guideline"},
                 ],
                 intervention_confidence=cardiovascular_confidence,
                 intervention_source=cardiovascular_source,

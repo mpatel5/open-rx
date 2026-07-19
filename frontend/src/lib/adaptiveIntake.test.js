@@ -9,12 +9,20 @@ import {
   buildLabelDerivedAllergyRecord,
   buildPatientReportedAllergyRecord,
   buildRxNormAllergyRecord,
+  enrichFollowUpAnswer,
   flattenLabFields,
+  followUpBlockLabel,
+  followUpQuestionMessage,
+  isNotStartedAnswer,
   mergeAllergyRecords,
+  nextAskableFollowUpIndex,
   normalizeAllergyOptions,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
   recommendLabPanels,
+  shouldSkipFollowUpQuestion,
+  START_NOT_STARTED,
+  START_STATUS_NOT_STARTED,
 } from "./adaptiveIntake.js";
 
 describe("adaptiveIntake", () => {
@@ -183,5 +191,97 @@ describe("adaptiveIntake", () => {
     assert.equal(payload.pregnant, true);
     assert.equal(payload.labs.alt, 4000);
     assert.deepEqual(payload.answered_question_ids, ["currently_taking"]);
+  });
+
+  it("renders allergy section headers without a standalone med-name line", () => {
+    const item = {
+      medication: "Sulfamethoxazole and Trimethoprim",
+      display_medication: "Sulfamethoxazole and Trimethoprim (Bactrim DS)",
+      scope: "medication",
+    };
+    assert.equal(
+      followUpBlockLabel(item),
+      "Sulfamethoxazole and Trimethoprim (Bactrim DS)"
+    );
+    const historyQ = {
+      id: "allergy_reaction",
+      ui_section: "Allergy History",
+      prompt: "You reported an allergy related to Sulfa antibiotics. What reaction did you have?",
+    };
+    const first = followUpQuestionMessage(item, historyQ);
+    assert.equal(
+      first,
+      "Allergy History\n\nYou reported an allergy related to Sulfa antibiotics. What reaction did you have?"
+    );
+    assert.doesNotMatch(first, /^Sulfamethoxazole and Trimethoprim \(Bactrim DS\)/);
+
+    const exposureQ = {
+      id: "currently_taking",
+      ui_section: "Current Exposure",
+      prompt: "Are you currently taking Sulfamethoxazole and Trimethoprim (Bactrim DS)?",
+    };
+    const next = followUpQuestionMessage(item, exposureQ, { previousQuestion: historyQ });
+    assert.equal(
+      next,
+      "Current Exposure\n\nAre you currently taking Sulfamethoxazole and Trimethoprim (Bactrim DS)?"
+    );
+  });
+
+  it("not-started start_date marks prescribed/not started and skips last_dose", () => {
+    assert.equal(START_NOT_STARTED, "I have not started taking it yet");
+    const patch = enrichFollowUpAnswer("start_date", START_NOT_STARTED);
+    assert.deepEqual(patch, {
+      start_date: START_NOT_STARTED,
+      start_status: START_STATUS_NOT_STARTED,
+      currently_taking: "No",
+    });
+    assert.equal(isNotStartedAnswer(patch), true);
+    assert.equal(shouldSkipFollowUpQuestion("last_dose", patch), true);
+    assert.equal(shouldSkipFollowUpQuestion("duration", patch), false);
+
+    const questions = [
+      { id: "duration" },
+      { id: "last_dose" },
+      { id: "allergy_clinician_aware" },
+    ];
+    assert.equal(nextAskableFollowUpIndex(questions, 0, patch), 0);
+    assert.equal(nextAskableFollowUpIndex(questions, 1, patch), 2);
+  });
+
+  it("currently_taking No skips last_dose; Today start does not", () => {
+    assert.equal(
+      shouldSkipFollowUpQuestion("last_dose", { currently_taking: "No" }),
+      true
+    );
+    assert.equal(
+      shouldSkipFollowUpQuestion("last_dose", {
+        currently_taking: "Yes",
+        start_date: "Today",
+      }),
+      false
+    );
+    assert.deepEqual(enrichFollowUpAnswer("start_date", "Today"), {
+      start_date: "Today",
+    });
+  });
+
+  it("currently_taking not-started stores status and skips last_dose + start_date", () => {
+    const patch = enrichFollowUpAnswer("currently_taking", START_NOT_STARTED);
+    assert.deepEqual(patch, {
+      currently_taking: START_NOT_STARTED,
+      start_status: START_STATUS_NOT_STARTED,
+      start_date: START_NOT_STARTED,
+    });
+    assert.equal(isNotStartedAnswer(patch), true);
+    assert.equal(shouldSkipFollowUpQuestion("last_dose", patch), true);
+    assert.equal(shouldSkipFollowUpQuestion("start_date", patch), true);
+    assert.equal(shouldSkipFollowUpQuestion("duration", patch), false);
+
+    const questions = [
+      { id: "start_date" },
+      { id: "last_dose" },
+      { id: "allergy_clinician_aware" },
+    ];
+    assert.equal(nextAskableFollowUpIndex(questions, 0, patch), 2);
   });
 });

@@ -58,6 +58,8 @@ _CANONICAL_EVIDENCE_KEYS: list[tuple[str, str | None]] = [
     ("lexicomp", None),
     ("uptodate", None),
     ("micromedex", None),
+    ("pharmacist-curated", None),
+    ("pharmacist curated", None),
     ("ada standards", "ADA"),
     ("ada/kdigo", "ADA/KDIGO"),
     ("ada", "ADA"),

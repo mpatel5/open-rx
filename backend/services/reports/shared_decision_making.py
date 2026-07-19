@@ -106,11 +106,6 @@ _RECOMMENDATION_PROFILES: dict[str, dict] = {
                 "source_type": "guideline",
                 "confidence": "high",
             },
-            {
-                "source": "Lexicomp interaction monograph",
-                "source_type": "guideline",
-                "confidence": "high",
-            },
         ],
     },
     "simvastatin": {

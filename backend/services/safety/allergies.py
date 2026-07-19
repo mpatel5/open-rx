@@ -4,11 +4,12 @@ OpenRx Module: Allergies
 Philosophy
 ----------
 Do not compare two labels. Compare the patient's allergy against the
-medication's DailyMed label.
+medication via DailyMed OR MedlinePlus (agreement not required).
 
 Intake role split (see allergy_intake.py):
-- DailyMed = primary chip concepts + label evidence for findings
-- MedlinePlus = secondary chip double-check / gap-fill (intake) + finding enrichment
+- DailyMed = primary chip concepts + preferred label evidence for findings
+- MedlinePlus = chip double-check / gap-fill (intake) + OR finding source
+  when DailyMed sections miss but patient pages clearly warn for the allergen
 - RxNorm = ingredient identity / Other autocomplete / optional free-text normalize
 - Never use MED-RT class-set intersection for findings or chip generation
 
@@ -18,13 +19,11 @@ Flow:
        - label_derived_option → stored concept + DailyMed expansions (no RxNorm rename)
        - rxnorm_autocomplete → rxcui / normalized_name / ingredients
        - patient_reported_text → raw text; best-effort RxNorm only if needed for matching
-    3. Retrieve that medication's DailyMed label
-    4. Search Contraindications, Hypersensitivity, Warnings & Precautions
-    5. Is the allergen (or synonym) mentioned in that med's label?
-    6. Yes → finding with supporting text + DailyMed section evidence
-    7. No → no finding
-    8. When a finding exists → MedlinePlus secondary enrichment (patient education,
-       soft consistency flag). Never creates or suppresses findings.
+    3. Check DailyMed CI / hypersensitivity / warnings (+ same-ingredient identity)
+    4. Check MedlinePlus for allergen × medication allergy/hypersensitivity concern
+    5. Either source alone → Medication Safety allergy finding
+    6. Prefer DailyMed as primary when present; MedlinePlus-only → primary MedlinePlus
+    7. When both hit → DailyMed primary, MedlinePlus supporting (both evidence links)
 
 Same-ingredient identity (patient allergic to amoxicillin and the med IS
 amoxicillin) still flags without requiring the word "allergy" on the label.
@@ -38,11 +37,11 @@ DYNAMIC
 -------
 • RxNorm allergy → ingredient + synonym resolution (search terms only)
 • DailyMed hypersensitivity / contraindication / warnings label scan
-• MedlinePlus Connect — secondary patient-education enrichment only
-  (never gates generate / no-find; DailyMed alone decides existence)
+• MedlinePlus Connect — OR finding source when allergen + allergy cues co-occur
+  on the med's patient page; also attaches as supporting when DailyMed already hit
 • No MED-RT / RxNorm class-set intersection for allergy findings
 • No curated cross-reactivity tables (including sulfonamide catalogs)
-• No openFDA allergy matching; MedlinePlus never creates or suppresses findings
+• No openFDA allergy matching
 """
 
 from __future__ import annotations
@@ -53,7 +52,7 @@ from backend.services.normalization.rxnorm import lookup_drug_name
 from backend.pipeline.cache import get_label_sections
 from backend.services.findings.emitter import emit_allergy_finding
 
-# Soft sanity cues on MedlinePlus patient pages (enrichment only).
+# Allergy / hypersensitivity cues on MedlinePlus patient pages.
 MEDLINEPLUS_ALLERGY_CUES = (
     "hypersensitivity",
     "allergic",
@@ -712,29 +711,48 @@ def _get_label_sections_for_med(
     if cached and any(cached.get(k) for k in ALLERGY_SECTION_KEYS):
         return cached
 
+    doc: dict = {}
     try:
         if dose_documents is None:
             from backend.dose_rule_db import load_dose_documents
 
             dose_documents = load_dose_documents()
 
-        doc = dose_documents.get(ingredient)
+        from backend.dose_rule_db import resolve_dose_document
+
+        _resolved_key, doc = resolve_dose_document(ingredient, dose_documents)
+        if not doc and dose_documents:
+            doc = dose_documents.get(ingredient) or {}
         if doc and (doc.get("label_sections") or doc.get("dosing_excerpt")):
             sections = _sections_from_dose_document(doc)
             if any(sections.values()):
                 sections["_reference_url"] = doc.get("reference_url")
                 return sections
     except Exception:
-        pass
+        doc = {}
 
     from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
+
+    # Prefer the local dose-catalog setid over DailyMed search ranking. Search
+    # can return older SPLs that omit current Use-in-Pregnancy language.
+    setid = str((doc or {}).get("setid") or "").strip()
+    if setid and not setid.startswith("fixture"):
+        sections = get_label_sections(setid)
+        if not sections or sections.get("error"):
+            sections = fetch_label_sections(setid) or {}
+        if sections and not sections.get("error"):
+            sections["_reference_url"] = (
+                (doc or {}).get("reference_url")
+                or f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
+            )
+            return sections
 
     dailymed_result = None
     if dailymed_cache:
         dailymed_result = dailymed_cache.get(ingredient)
     if dailymed_result is None:
         dailymed_result = search_dailymed(drug_name)
-    label = dailymed_result.get("primary_match")
+    label = (dailymed_result or {}).get("primary_match")
     if not label:
         return {}
     setid = label.get("setid")
@@ -794,6 +812,41 @@ def _scan_label_sections(
     return None
 
 
+def _allergen_terms_for_medlineplus(profile: dict | None) -> set[str]:
+    allergen_terms: set[str] = set()
+    if not profile:
+        return allergen_terms
+    allergen_terms |= {
+        _normalize(term)
+        for term in (profile.get("label_search_terms") or set())
+        if term
+    }
+    allergen_terms |= {
+        _normalize(term)
+        for term in (profile.get("ingredients") or set())
+        if term
+    }
+    for key in ("original", "label"):
+        value = profile.get(key)
+        if value:
+            allergen_terms.add(_normalize(str(value)))
+    return {
+        term for term in allergen_terms
+        if term and len(term) >= 3 and not _is_non_drug_class_term(term)
+    }
+
+
+def _medlineplus_text_blob(record: dict | None) -> str:
+    if not record:
+        return ""
+    return _normalize(
+        " ".join(
+            str(record.get(key) or "")
+            for key in ("summary_excerpt", "title", "document_title")
+        )
+    )
+
+
 def _medlineplus_status_for_allergy(
     record: dict | None,
     profile: dict | None = None,
@@ -808,36 +861,11 @@ def _medlineplus_status_for_allergy(
     if not record or not (record.get("reference_url") or record.get("database_url")):
         return "unavailable"
 
-    text = _normalize(
-        " ".join(
-            str(record.get(key) or "")
-            for key in ("summary_excerpt", "title", "document_title")
-        )
-    )
+    text = _medlineplus_text_blob(record)
     if not text:
         return "unclear"
 
-    allergen_terms: set[str] = set()
-    if profile:
-        allergen_terms |= {
-            _normalize(term)
-            for term in (profile.get("label_search_terms") or set())
-            if term
-        }
-        allergen_terms |= {
-            _normalize(term)
-            for term in (profile.get("ingredients") or set())
-            if term
-        }
-        for key in ("original", "label"):
-            value = profile.get(key)
-            if value:
-                allergen_terms.add(_normalize(str(value)))
-    allergen_terms = {
-        term for term in allergen_terms
-        if term and len(term) >= 3 and not _is_non_drug_class_term(term)
-    }
-
+    allergen_terms = _allergen_terms_for_medlineplus(profile)
     has_allergen = any(term in text for term in allergen_terms)
     has_allergy_cue = any(cue in text for cue in MEDLINEPLUS_ALLERGY_CUES)
     if has_allergen or has_allergy_cue:
@@ -845,27 +873,108 @@ def _medlineplus_status_for_allergy(
     return "unclear"
 
 
-def enrich_allergy_finding_with_medlineplus(
-    conflict: dict,
+def medlineplus_indicates_allergy_concern(
+    record: dict | None,
     profile: dict | None = None,
-) -> dict:
+) -> bool:
     """
-    Secondary enrichment after DailyMed / ingredient identity already established
-    a finding. MedlinePlus failure or mismatch never drops the finding.
+    True when MedlinePlus clearly supports an allergen warning for this
+    allergen × medication pair.
+
+    Requires BOTH a patient-allergen term and an allergy/hypersensitivity cue
+    so unrelated pages (generic allergy boilerplate, wrong drug) do not invent
+    findings. Soft UI status may still be "supports" on weaker cues alone.
     """
-    enriched = dict(conflict)
-    med_name = conflict.get("medication") or conflict.get("raw_name") or ""
-    rxcui = conflict.get("rxcui")
-    record = None
+    if not record or not (record.get("reference_url") or record.get("database_url")):
+        return False
+    text = _medlineplus_text_blob(record)
+    if not text:
+        return False
+    allergen_terms = _allergen_terms_for_medlineplus(profile)
+    if not allergen_terms:
+        return False
+    has_allergen = any(term in text for term in allergen_terms)
+    has_allergy_cue = any(cue in text for cue in MEDLINEPLUS_ALLERGY_CUES)
+    return bool(has_allergen and has_allergy_cue)
+
+
+def _fetch_medlineplus_record(med: dict) -> dict | None:
+    med_name = med.get("generic_name") or med.get("raw_name") or ""
+    rxcui = med.get("rxcui")
     try:
         from backend.services.evidence.medlineplus import fetch_medlineplus_drug
 
-        record = fetch_medlineplus_drug(
+        return fetch_medlineplus_drug(
             str(med_name),
             rxcui=str(rxcui) if rxcui else None,
         )
     except Exception:
-        record = None
+        return None
+
+
+def _finding_from_medlineplus(
+    profile: dict,
+    med: dict,
+    record: dict,
+) -> dict:
+    """Build an allergy conflict when only MedlinePlus supports the concern."""
+    drug_name = med.get("generic_name") or med.get("raw_name")
+    url = record.get("reference_url") or record.get("database_url")
+    excerpt = (
+        record.get("summary_excerpt")
+        or record.get("title")
+        or record.get("document_title")
+        or ""
+    )
+    return {
+        "allergy": profile["original"],
+        "medication": drug_name,
+        "raw_name": med.get("raw_name"),
+        "rxcui": med.get("rxcui"),
+        "match_type": "medlineplus_allergy",
+        "matched_value": "medlineplus",
+        "section": "Patient drug information",
+        "evidence": excerpt,
+        "label_excerpt": excerpt,
+        "severity": "high",
+        "confidence": "moderate",
+        "source": "MedlinePlus",
+        "evidence_source": "MedlinePlus",
+        "reference_url": url,
+        "resolved_allergen_terms": sorted(_scan_terms(profile))[:10],
+        "recommendation": (
+            f"MedlinePlus patient information for {drug_name} warns about "
+            f"allergy / hypersensitivity related to '{profile['original']}'."
+        ),
+        "medlineplus_status": "supports",
+        "supporting_references": [],
+    }
+
+
+def enrich_allergy_finding_with_medlineplus(
+    conflict: dict,
+    profile: dict | None = None,
+    *,
+    record: dict | None = None,
+) -> dict:
+    """
+    Attach MedlinePlus as supporting patient-education evidence when DailyMed
+    (or ingredient identity) already established a finding. Failure or mismatch
+    never drops the finding. Skips re-attaching when MedlinePlus is already
+    primary.
+    """
+    enriched = dict(conflict)
+    if str(enriched.get("evidence_source") or "").lower() == "medlineplus":
+        enriched.setdefault("medlineplus_status", "supports")
+        enriched.setdefault("supporting_references", [])
+        return enriched
+
+    if record is None:
+        record = _fetch_medlineplus_record({
+            "generic_name": conflict.get("medication"),
+            "raw_name": conflict.get("raw_name"),
+            "rxcui": conflict.get("rxcui"),
+        })
 
     status = _medlineplus_status_for_allergy(record, profile)
     enriched["medlineplus_status"] = status
@@ -901,6 +1010,7 @@ def _append_conflict(
     *,
     caution: bool = False,
     profile: dict | None = None,
+    medlineplus_record: dict | None = None,
 ) -> None:
     # One allergy × one medication (rxcui / name) — never twin by match_type.
     key = (
@@ -910,11 +1020,15 @@ def _append_conflict(
     if key in seen:
         return
     seen.add(key)
-    # Provenance is always DailyMed for allergy findings; MedlinePlus is
-    # supporting enrichment only (never primary evidence_source).
     conflict = dict(conflict)
-    conflict["evidence_source"] = "DailyMed"
-    enriched = enrich_allergy_finding_with_medlineplus(conflict, profile)
+    # Preserve explicit MedlinePlus-only provenance; otherwise prefer DailyMed.
+    if str(conflict.get("evidence_source") or "").lower() != "medlineplus":
+        conflict["evidence_source"] = conflict.get("evidence_source") or "DailyMed"
+    enriched = enrich_allergy_finding_with_medlineplus(
+        conflict,
+        profile,
+        record=medlineplus_record,
+    )
     conflicts.append(emit_allergy_finding(enriched, caution=caution))
 
 
@@ -1037,19 +1151,48 @@ def check_allergy_conflicts(
             dailymed_cache=dailymed_cache,
             label_sections_cache=label_sections_cache,
         )
+        # Fetch once per med; reused for DailyMed enrichment and MP-only findings.
+        mp_record = _fetch_medlineplus_record(med)
 
         for profile in profiles:
+            # Dual check: DailyMed OR MedlinePlus can fire (agreement not required).
+            # Prefer DailyMed as primary when present; MedlinePlus-only keeps
+            # Medication Safety domain with evidence_source MedlinePlus.
+
             # 1) Same-ingredient identity (clinically obvious; no MED-RT class overlap)
             direct = _direct_ingredient_conflict(profile, med, label_sections)
             if direct:
-                _append_conflict(conflicts, seen, direct, profile=profile)
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    direct,
+                    profile=profile,
+                    medlineplus_record=mp_record,
+                )
                 continue
 
             # 2) DailyMed label mention of normalized allergen / synonyms
-            #    (MedlinePlus enrichment attaches only after this / ingredient hit)
             label_only = _scan_label_sections(profile, label_sections, med)
             if label_only:
-                _append_conflict(conflicts, seen, label_only, profile=profile)
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    label_only,
+                    profile=profile,
+                    medlineplus_record=mp_record,
+                )
+                continue
+
+            # 3) MedlinePlus-only: allergen term + allergy cue on the med page
+            if medlineplus_indicates_allergy_concern(mp_record, profile) and mp_record:
+                mp_finding = _finding_from_medlineplus(profile, med, mp_record)
+                _append_conflict(
+                    conflicts,
+                    seen,
+                    mp_finding,
+                    profile=profile,
+                    medlineplus_record=mp_record,
+                )
 
     return {
         "allergy_conflict_count": len(conflicts),
@@ -1059,10 +1202,10 @@ def check_allergy_conflicts(
         "allergies_evaluated": len(profiles),
         "coverage_note": (
             "Allergies evaluated via stored intake concept / RxNorm allergen "
-            "identity when selected, same-ingredient identity, and FDA DailyMed "
-            "hypersensitivity / contraindication / warnings sections. "
-            "MedlinePlus adds optional patient-education context and a soft "
-            "consistency flag; it never creates or suppresses findings. "
+            "identity when selected, same-ingredient identity, FDA DailyMed "
+            "hypersensitivity / contraindication / warnings sections, and/or "
+            "MedlinePlus allergen warnings (either DailyMed or MedlinePlus can "
+            "fire; DailyMed preferred as primary when both hit). "
             "No MED-RT class-overlap matching or curated cross-reactivity catalogs."
         ),
     }

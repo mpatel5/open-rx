@@ -1,6 +1,7 @@
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
   buildAskCards,
+  cheaperAlternativesForDisplay,
   COST_PLUS_DRUGS_URL,
   costPriceSource,
   formatMonthlyCost,
@@ -74,9 +75,62 @@ function EvidenceLinks({ links, label = "Source" }) {
   );
 }
 
+function CheaperAlternativesBlock({ analysis }) {
+  const alternatives = cheaperAlternativesForDisplay(analysis);
+  if (!alternatives?.suggestions?.length) return null;
+
+  return (
+    <div className="patient-cheaper-alternatives" aria-label="Cheaper alternatives">
+      <p className="patient-cheaper-alternatives-title">{alternatives.headline}</p>
+      <ul className="patient-cheaper-list">
+        {alternatives.suggestions.map((item) => {
+          const key = [
+            item.kind,
+            item.alternative_name,
+            ...(item.replaces || []),
+          ].join("|");
+          const altAmount = formatMonthlyCost(item.alternative_monthly_cost);
+          const savings = formatMonthlyCost(item.estimated_monthly_savings);
+          return (
+            <li key={key} className="patient-cheaper-row">
+              <p className="patient-cheaper-heading">
+                {item.title || item.alternative_name}
+              </p>
+              <p className="patient-cheaper-plain">
+                {item.plain_language
+                  || "Ask your doctor or pharmacist whether a lower-cost option fits your regimen."}
+              </p>
+              {(altAmount || savings) && (
+                <p className="muted patient-cheaper-meta">
+                  {altAmount ? `About ${altAmount}/mo cash estimate` : null}
+                  {altAmount && savings ? " · " : null}
+                  {savings ? `about ${savings}/mo less than separate fills` : null}
+                  {" · "}
+                  <a
+                    href={item.url || COST_PLUS_DRUGS_URL}
+                    className="finding-evidence-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.price_source || "Cost Plus Drugs"}
+                  </a>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {alternatives.coverage_note && (
+        <p className="muted patient-cost-note">{alternatives.coverage_note}</p>
+      )}
+    </div>
+  );
+}
+
 function MedicationCostSection({ analysis }) {
   const prices = medicationPricesForDisplay(analysis);
-  if (!prices.length) return null;
+  const cheaper = cheaperAlternativesForDisplay(analysis);
+  if (!prices.length && !cheaper?.suggestions?.length) return null;
 
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
@@ -89,34 +143,39 @@ function MedicationCostSection({ analysis }) {
   return (
     <section className="patient-summary-section" aria-label="Cost">
       <p className="patient-summary-section-title">Cost</p>
-      <p className="muted patient-cost-basis">
-        Cash estimate ·{" "}
-        <a
-          href={COST_PLUS_DRUGS_URL}
-          className="finding-evidence-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {costPriceSource(analysis)}
-        </a>
-        {" "}· before shipping · not insurance copays
-        {monthlyTotal != null && pricedCount > 0
-          ? ` · about ${formatMonthlyCost(monthlyTotal)}/month total`
-          : ""}
-      </p>
-      <ul className="patient-cost-list">
-        {prices.map((price) => {
-          const amount = formatMonthlyCost(price.estimated_monthly_cost);
-          return (
-            <li key={price.medication} className="patient-cost-row">
-              <span className="patient-cost-med">{price.medication}</span>
-              <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
-                {price.has_price && amount ? `${amount}/mo` : "Cost unavailable"}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {prices.length > 0 && (
+        <>
+          <p className="muted patient-cost-basis">
+            Cash estimate ·{" "}
+            <a
+              href={COST_PLUS_DRUGS_URL}
+              className="finding-evidence-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {costPriceSource(analysis)}
+            </a>
+            {" "}· before shipping · not insurance copays
+            {monthlyTotal != null && pricedCount > 0
+              ? ` · about ${formatMonthlyCost(monthlyTotal)}/month total`
+              : ""}
+          </p>
+          <ul className="patient-cost-list">
+            {prices.map((price) => {
+              const amount = formatMonthlyCost(price.estimated_monthly_cost);
+              return (
+                <li key={price.medication} className="patient-cost-row">
+                  <span className="patient-cost-med">{price.medication}</span>
+                  <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
+                    {price.has_price && amount ? `${amount}/mo` : "Cost unavailable"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <CheaperAlternativesBlock analysis={analysis} />
       {costNote && <p className="muted patient-cost-note">{costNote}</p>}
     </section>
   );
@@ -124,7 +183,10 @@ function MedicationCostSection({ analysis }) {
 
 function FindingArticle({ action }) {
   const evidenceLinks = evidenceLinksForAction(action);
-  const provenance = evidenceProvenanceLabel(action);
+  // Only show a plain source string when there are no clickable links —
+  // never duplicate DailyMed/MedlinePlus above the Source block.
+  const provenanceFallback =
+    evidenceLinks.length === 0 ? evidenceProvenanceLabel(action) : null;
   const mpNote = medlineplusConsistencyNote(action);
   const isImmediate = String(action.urgency || "").toLowerCase() === "immediate"
     || String(action.priority || "").toLowerCase() === "critical";
@@ -144,9 +206,9 @@ function FindingArticle({ action }) {
         {(action.medication || "A medicine").replace(/\bSTOP\b|\bHOLD\b/gi, "Review")}
       </p>
       <p className="inline-finding-plain">{patientLine(action)}</p>
-      {provenance && (
-        <p className="finding-provenance" aria-label="Evidence domain">
-          {provenance}
+      {provenanceFallback && (
+        <p className="finding-provenance" aria-label="Evidence source">
+          {provenanceFallback}
         </p>
       )}
       <EvidenceLinks links={evidenceLinks} />
@@ -157,7 +219,7 @@ function FindingArticle({ action }) {
   );
 }
 
-function PatientFindingCards({ analysis, onAskQuestion, asking }) {
+function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint }) {
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
@@ -168,6 +230,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
   ).filter((message) => !/^your medicines may cost about/i.test(message)).slice(0, 4);
   const askCards = buildAskCards(analysis);
   const prices = medicationPricesForDisplay(analysis);
+  const cheaper = cheaperAlternativesForDisplay(analysis);
   const medCount = summary?.medication_count ?? 0;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
@@ -214,6 +277,17 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
             </div>
           )}
         </div>
+        {typeof onPrint === "function" && (
+          <div className="patient-print-actions no-print">
+            <button
+              type="button"
+              className="secondary-button patient-print-button"
+              onClick={onPrint}
+            >
+              Print for your provider
+            </button>
+          </div>
+        )}
       </div>
 
       {findingSections.map((section) => (
@@ -263,29 +337,36 @@ function PatientFindingCards({ analysis, onAskQuestion, asking }) {
 
       <MedicationCostSection analysis={analysis} />
 
-      {!hasFindings && askCards.length === 0 && prices.length === 0 && (
+      {!hasFindings && askCards.length === 0 && prices.length === 0 && !cheaper?.suggestions?.length && (
         <p className="muted">
           Bring this medicine list to your next visit so your doctor or pharmacist can review it
           with you.
         </p>
       )}
 
-      {askCards.length > 0 && onAskQuestion && (
+      {askCards.length > 0 && (
         <div className="patient-ask-cards">
           <p className="patient-ask-cards-title">Questions to Ask</p>
-          <div className="patient-ask-card-grid" role="group" aria-label="Suggested follow-up questions">
+          {onAskQuestion ? (
+            <div className="patient-ask-card-grid no-print" role="group" aria-label="Suggested follow-up questions">
+              {askCards.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  className="patient-ask-card"
+                  disabled={asking}
+                  onClick={() => onAskQuestion(question)}
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <ul className="patient-ask-cards-print print-only" aria-hidden={Boolean(onAskQuestion)}>
             {askCards.map((question) => (
-              <button
-                key={question}
-                type="button"
-                className="patient-ask-card"
-                disabled={asking}
-                onClick={() => onAskQuestion(question)}
-              >
-                {question}
-              </button>
+              <li key={question}>{question}</li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
