@@ -522,3 +522,296 @@ def test_enrich_allergy_finding_with_medlineplus_direct():
         enriched = enrich_allergy_finding_with_medlineplus(conflict, profile)
     assert enriched["medlineplus_status"] == "supports"
     assert enriched["supporting_references"][0]["role"] == "patient_education"
+
+
+SULFAMETHOXAZOLE_LABEL = {
+    "contraindications": [
+        "Sulfamethoxazole and trimethoprim is contraindicated in patients with a known "
+        "hypersensitivity to trimethoprim or sulfonamides."
+    ],
+    "warnings": [],
+    "boxed_warning": [],
+    "hypersensitivity": [
+        "Fatalities associated with the administration of sulfonamides have occurred "
+        "due to severe reactions including Stevens-Johnson syndrome and anaphylaxis."
+    ],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-smx-tmp",
+}
+
+SULFA_MEDLINEPLUS = {
+    "found": True,
+    "title": "Sulfamethoxazole and Trimethoprim",
+    "document_title": "Sulfamethoxazole and Trimethoprim",
+    "reference_url": "https://medlineplus.gov/druginfo/meds/a682255.html",
+    "summary_excerpt": (
+        "Tell your doctor if you are allergic to sulfa drugs or trimethoprim."
+    ),
+    "is_drug_page": True,
+}
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=SULFA_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_sulfa_allergy_bactrim_one_finding_dailymed_primary(
+    mock_sections, mock_openfda, mock_mp,
+):
+    """Sulfa × Bactrim → exactly one finding; DailyMed primary; MedlinePlus secondary."""
+    mock_sections.return_value = SULFAMETHOXAZOLE_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "sulfamethoxazole / trimethoprim",
+        "raw_name": "Sulfamethoxazole And Trimethoprim DS",
+        "rxcui": "198335",
+        "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+        "ingredient_rxcuis": ["10180", "10829"],
+    }]
+    allergy = {
+        "allergy": "Sulfa antibiotics",
+        "reported_allergen": "Sulfa antibiotics",
+        "input_method": "label_derived_option",
+        "source": "DailyMed+MedlinePlus",
+        "id": "sulfa",
+    }
+    result = check_allergy_conflicts(meds, [allergy])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["evidence_source"] == "DailyMed"
+    assert conflict["evidence_domain"] == "Medication Safety"
+    assert conflict["label_excerpt"]
+    assert "sulfonamide" in conflict["label_excerpt"].lower() or "hypersensitivity" in (
+        conflict["label_excerpt"] or ""
+    ).lower()
+    assert conflict["supporting_references"]
+    assert conflict["supporting_references"][0]["source"] == "MedlinePlus"
+    assert conflict["supporting_references"][0]["role"] == "patient_education"
+    # Primary evidence item is DailyMed — never MedlinePlus.
+    primary = conflict["evidence"][0]
+    assert "medlineplus" not in (primary.get("source") or "").lower()
+    assert (
+        "dailymed" in (primary.get("source") or "").lower()
+        or primary.get("source_type") == "label"
+    )
+    assert any(
+        "medlineplus" in (e.get("source") or "").lower()
+        for e in conflict["evidence"][1:]
+    )
+    mock_mp.assert_called()
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=SULFA_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_allergy_finding_never_medlineplus_primary_in_safety_catalog(
+    mock_sections, mock_openfda, _mock_mp,
+):
+    """Medication-safety catalog path must not promote MedlinePlus to evidence_source."""
+    from backend.services.reports.safety_issues import build_medication_safety_report
+    from backend.services.findings.adapters import collect_pipeline_findings
+    from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
+    from backend.services.safety.contraindications import check_contraindications
+
+    mock_sections.return_value = SULFAMETHOXAZOLE_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "sulfamethoxazole / trimethoprim",
+        "raw_name": "Sulfamethoxazole And Trimethoprim DS",
+        "rxcui": "198335",
+        "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+        "ingredient_rxcuis": ["10180", "10829"],
+    }]
+    allergy = {
+        "allergy": "Sulfa antibiotics",
+        "reported_allergen": "Sulfa antibiotics",
+        "input_method": "label_derived_option",
+        "source": "DailyMed",
+        "id": "sulfa",
+    }
+    patient = {"allergies": [allergy]}
+    with patch(
+        "backend.services.safety.contraindications._get_label_sections_for_med",
+        return_value=SULFAMETHOXAZOLE_LABEL,
+    ):
+        allergy_report = check_allergy_conflicts(meds, [allergy])
+        contra_report = check_contraindications(meds, patient)
+
+    safety = build_medication_safety_report(
+        contra_report,
+        {"adjustments": []},
+        allergy_report,
+        {"interactions": []},
+        medications=meds,
+        patient=patient,
+    )
+    sulfa_findings = [
+        f
+        for med in safety.get("medications") or []
+        for f in med.get("findings") or []
+        if "sulfamethoxazole" in (med.get("medication") or "").lower()
+    ]
+    # One allergy finding — not an allergy + hypersensitivity contraindication twin.
+    assert len(sulfa_findings) == 1
+    assert sulfa_findings[0]["finding_type"] == "allergy_conflict"
+    assert sulfa_findings[0]["evidence_source"] == "DailyMed"
+    evidence_order = [e.get("source") for e in sulfa_findings[0].get("evidence") or []]
+    assert evidence_order
+    assert "medlineplus" not in (evidence_order[0] or "").lower()
+
+    catalog = build_findings_catalog_from_findings(
+        collect_pipeline_findings(medication_safety_report=safety)
+    )
+    allergy_entries = [
+        e for e in catalog.values()
+        if e.get("finding_type") == "allergy_conflict"
+        and "sulfamethoxazole" in (e.get("medication") or "").lower()
+    ]
+    assert len(allergy_entries) == 1
+    assert allergy_entries[0]["evidence_source"] == "DailyMed"
+    assert allergy_entries[0]["evidence_source"] != "MedlinePlus"
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=AMOXICILLIN_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_ingredient_identity_uses_dailymed_excerpt_when_available(
+    mock_sections, mock_openfda, _mock_mp,
+):
+    """Penicillin identity match prefers DailyMed CI/hypersensitivity excerpt as primary."""
+    pen_label = {
+        "contraindications": [
+            "A history of a hypersensitivity reaction to any penicillin is a contraindication."
+        ],
+        "warnings": [],
+        "boxed_warning": [],
+        "hypersensitivity": [],
+        "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-pen-g",
+    }
+    mock_sections.return_value = pen_label
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "penicillin g sodium",
+        "raw_name": "Penicillin G Sodium",
+        "rxcui": "7980",
+        "related": {"IN": ["penicillin g"]},
+        "ingredient_rxcuis": ["7980"],
+    }]
+    allergy = {
+        "allergy": "Penicillin or related antibiotics",
+        "reported_allergen": "Penicillin or related antibiotics",
+        "input_method": "label_derived_option",
+        "source": "DailyMed",
+        "id": "penicillin",
+    }
+    result = check_allergy_conflicts(meds, [allergy])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["evidence_source"] == "DailyMed"
+    assert conflict["label_excerpt"]
+    assert "penicillin" in conflict["label_excerpt"].lower()
+    assert conflict["source"] == "FDA DailyMed SPL"
+    primary = conflict["evidence"][0]
+    assert "dailymed" in (primary.get("source") or "").lower()
+    assert primary.get("evidence_excerpt")
+    # Identity may appear as a mechanism note, not the only Source.
+    assert any(
+        "rxnorm" in (e.get("source") or "").lower()
+        for e in conflict["evidence"]
+    )
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value=SULFA_MEDLINEPLUS,
+)
+@patch("backend.pipeline.cache.get_openfda_label_sections")
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_allergy_actions_expose_both_dailymed_and_medlineplus_links(
+    mock_sections, mock_openfda, _mock_mp,
+):
+    """Catalog → frontend actions keep clickable DailyMed + MedlinePlus URLs."""
+    from backend.api import extract_actions
+    from backend.services.findings.adapters import collect_pipeline_findings
+    from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
+    from backend.services.reports.safety_issues import build_medication_safety_report
+    from backend.services.safety.contraindications import check_contraindications
+
+    mock_sections.return_value = SULFAMETHOXAZOLE_LABEL
+    mock_openfda.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "sulfamethoxazole / trimethoprim",
+        "raw_name": "Sulfamethoxazole And Trimethoprim DS",
+        "rxcui": "198335",
+        "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
+        "ingredient_rxcuis": ["10180", "10829"],
+    }]
+    allergy = {
+        "allergy": "Sulfa antibiotics",
+        "reported_allergen": "Sulfa antibiotics",
+        "input_method": "label_derived_option",
+        "source": "DailyMed",
+        "id": "sulfa",
+    }
+    patient = {"allergies": [allergy]}
+    with patch(
+        "backend.services.safety.contraindications._get_label_sections_for_med",
+        return_value=SULFAMETHOXAZOLE_LABEL,
+    ):
+        allergy_report = check_allergy_conflicts(meds, [allergy])
+        contra_report = check_contraindications(meds, patient)
+
+    safety = build_medication_safety_report(
+        contra_report,
+        {"adjustments": []},
+        allergy_report,
+        {"interactions": []},
+        medications=meds,
+        patient=patient,
+    )
+    catalog = build_findings_catalog_from_findings(
+        collect_pipeline_findings(medication_safety_report=safety)
+    )
+    actions = extract_actions({"recommendations": []}, findings_catalog=catalog)
+    assert len(actions) == 1
+    action = actions[0]
+    assert action["evidence_domain"] == "Medication Safety"
+    assert action["evidence_source"] == "DailyMed"
+    assert action["medlineplus_status"] == "supports"
+    assert action["supporting_references"]
+    assert action["supporting_references"][0]["source"] == "MedlinePlus"
+
+    urls = []
+    for item in action.get("evidence") or []:
+        url = item.get("reference_url") or item.get("url")
+        if url:
+            urls.append(url)
+    for ref in action.get("supporting_references") or []:
+        url = ref.get("url") or ref.get("reference_url")
+        if url:
+            urls.append(url)
+    assert any("dailymed.nlm.nih.gov" in u for u in urls)
+    assert any("medlineplus.gov" in u for u in urls)
+
+    # Evidence rows keep distinct URLs (no DailyMed fallback on MedlinePlus).
+    mp_rows = [
+        item for item in (action.get("evidence") or [])
+        if "medlineplus" in str(item.get("source") or "").lower()
+    ]
+    assert mp_rows
+    for row in mp_rows:
+        url = row.get("reference_url") or row.get("url") or ""
+        assert "medlineplus.gov" in url
+        assert "dailymed" not in url
+        assert (row.get("role") or "") == "patient_education"

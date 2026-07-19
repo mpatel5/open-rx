@@ -79,6 +79,9 @@ class Evidence:
     last_updated: str | None = None
     confidence: str = "unknown"
     section: str | None = None
+    # Optional presentation fields (survive catalog ↔ UI round-trips).
+    role: str | None = None
+    document_title: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
@@ -91,6 +94,8 @@ class Evidence:
             "last_updated": self.last_updated,
             "confidence": self.confidence,
             "section": self.section,
+            "role": self.role,
+            "document_title": self.document_title,
         }
         return {key: value for key, value in payload.items() if value is not None}
 
@@ -104,6 +109,20 @@ def _source_type_from_legacy(value: str | None) -> str:
     if match in {"label", "label_contraindication", "label_lactation", "renal_dose", "interaction", "allergy"}:
         return "label"
     return "curated"
+
+
+def _is_supporting_evidence_dict(item: dict) -> bool:
+    """MedlinePlus / patient-education rows must keep their own URL (never inherit DailyMed)."""
+    role = str(item.get("role") or "").lower()
+    if role in {"patient_education", "supporting"}:
+        return True
+    source = str(item.get("source") or "").lower()
+    section = str(item.get("section") or "").lower()
+    return (
+        "medlineplus" in source
+        or "medline plus" in source
+        or "patient drug information" in section
+    )
 
 
 @dataclass
@@ -308,20 +327,61 @@ class Finding:
         }
         finding_type = finding.get("finding_type") or "contraindication"
         category = category_map.get(finding_type, finding_type)
-        evidence = [
-            Evidence(
-                source=item.get("source") or finding.get("source") or "FDA label",
-                source_type=item.get("source_type")
-                or _source_type_from_legacy(item.get("type") or finding_type),
-                reference_url=item.get("reference_url") or finding.get("reference_url") or DEFAULT_REFERENCE_URL,
-                citation=item.get("citation") or finding.get("recommendation"),
-                evidence_excerpt=item.get("evidence_excerpt"),
-                retrieved_at=item.get("retrieved_at"),
-                last_updated=item.get("last_updated") or item.get("last_reviewed"),
-                confidence=item.get("confidence") or "unknown",
+        evidence: list[Evidence] = []
+        for item in finding.get("evidence") or [{}]:
+            if not isinstance(item, dict):
+                continue
+            supporting = _is_supporting_evidence_dict(item)
+            item_url = item.get("reference_url") or item.get("url")
+            # Supporting/MedlinePlus must never inherit the finding's DailyMed URL —
+            # that collapses both sources into one clickable link after URL dedupe.
+            if supporting and not item_url:
+                continue
+            reference_url = (
+                item_url
+                or (None if supporting else finding.get("reference_url"))
+                or DEFAULT_REFERENCE_URL
             )
-            for item in (finding.get("evidence") or [{}])
-        ]
+            evidence.append(
+                Evidence(
+                    source=item.get("source") or finding.get("source") or "FDA label",
+                    source_type=item.get("source_type")
+                    or _source_type_from_legacy(item.get("type") or finding_type),
+                    reference_url=reference_url,
+                    citation=item.get("citation") or finding.get("recommendation"),
+                    evidence_excerpt=item.get("evidence_excerpt"),
+                    retrieved_at=item.get("retrieved_at"),
+                    last_updated=item.get("last_updated") or item.get("last_reviewed"),
+                    confidence=item.get("confidence") or "unknown",
+                    section=item.get("section"),
+                    role=item.get("role") or ("patient_education" if supporting else None),
+                    document_title=item.get("document_title") or item.get("title"),
+                )
+            )
+        if not evidence:
+            evidence = [
+                Evidence(
+                    source=finding.get("source") or "FDA label",
+                    source_type=_source_type_from_legacy(finding_type),
+                    reference_url=finding.get("reference_url") or DEFAULT_REFERENCE_URL,
+                    citation=finding.get("recommendation"),
+                    confidence="unknown",
+                )
+            ]
+        match_type = finding.get("match_type") or (
+            (finding.get("evidence") or [{}])[0].get("type")
+            if finding.get("evidence")
+            else None
+        )
+        # Allergy findings always keep DailyMed as primary provenance — never
+        # MedlinePlus, even when patient-education links sort first in evidence.
+        from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
+
+        evidence_source = finding.get("evidence_source")
+        evidence_domain = finding.get("evidence_domain")
+        if category == "allergy":
+            evidence_source = EvidenceSource.DAILYMED
+            evidence_domain = evidence_domain or EvidenceDomain.MEDICATION_SAFETY
         finding_obj = cls(
             category=category,
             severity=finding.get("severity") or "moderate",
@@ -334,9 +394,10 @@ class Finding:
             display_name=display_name,
             headline=finding.get("headline"),
             legacy_finding_type=finding_type,
+            match_type=match_type,
             reference_url=finding.get("reference_url"),
-            evidence_domain=finding.get("evidence_domain"),
-            evidence_source=finding.get("evidence_source"),
+            evidence_domain=evidence_domain,
+            evidence_source=evidence_source,
             evidence_document=finding.get("evidence_document"),
             evidence_version=finding.get("evidence_version"),
             evidence_url=finding.get("evidence_url"),
@@ -344,7 +405,7 @@ class Finding:
             potential_consequence=finding.get("potential_consequence"),
             monitoring=finding.get("monitoring"),
             follow_up=finding.get("follow_up"),
-            engine="medication_safety",
+            engine="medication_safety" if category != "allergy" else "allergies",
             audit=finding.get("audit"),
             extra={
                 "priority": finding.get("priority"),
@@ -352,6 +413,8 @@ class Finding:
                 "allergy_caution": finding_type == "allergy_caution",
                 "supporting_references": finding.get("supporting_references") or [],
                 "medlineplus_status": finding.get("medlineplus_status"),
+                "section": finding.get("section"),
+                "label_excerpt": finding.get("label_excerpt"),
             },
         )
         return finding_obj.apply_provenance_defaults()

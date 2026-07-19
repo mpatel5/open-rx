@@ -6,6 +6,7 @@ from typing import Any
 
 from backend.services.adaptive.knowledge import load_medication_knowledge
 from backend.services.adaptive.questions import questions_for_triggers
+from backend.services.safety.allergies import check_allergy_conflicts
 
 # Lab thresholds used only to decide whether more interview questions are needed.
 _ALT_HIGH = 120.0
@@ -26,28 +27,75 @@ def _lab_float(labs: dict, *keys: str) -> float | None:
     return None
 
 
-def _allergy_conflict(medication: str, allergies: list[str]) -> bool:
-    med = (medication or "").lower()
-    if not med:
-        return False
-    for allergy in allergies or []:
-        label = str(allergy or "").lower()
-        if not label or label in {"nkda", "no known medication allergies"}:
+def _allergy_conflict_medications(
+    medications: list[str],
+    allergies: list[str | dict] | None,
+    *,
+    label_sections_cache: dict[str, dict] | None = None,
+) -> dict[str, list[str]]:
+    """
+    Map regimen medication display names → conflicting allergy labels.
+
+    Uses the same allergy×med engine as analysis (ingredient identity + DailyMed
+    label mention), not naive name substring matching. Class chips like
+    "Sulfa antibiotics" therefore attach follow-ups to sulfamethoxazole/TMP
+    the same way "Penicillin" attaches to Penicillin G.
+    """
+    if not medications or not allergies:
+        return {}
+
+    meds: list[dict[str, Any]] = []
+    display_by_key: dict[str, str] = {}
+    for name in medications:
+        display = str(name or "").strip()
+        if not display:
             continue
-        if label in med or med in label:
-            return True
-        # Class-ish overlap for common stems.
-        stem = med.split()[0]
-        if len(stem) >= 5 and stem in label:
-            return True
-    return False
+        key = display.lower()
+        display_by_key[key] = display
+        meds.append(
+            {
+                "status": "found",
+                "generic_name": key,
+                "raw_name": display,
+            }
+        )
+    if not meds:
+        return {}
+
+    report = check_allergy_conflicts(
+        meds,
+        allergies,
+        label_sections_cache=label_sections_cache,
+    )
+
+    conflicted: dict[str, list[str]] = {}
+    for entry in report.get("conflicts") or []:
+        raw = str(entry.get("raw_name") or "").strip()
+        generic = str(entry.get("medication") or "").strip()
+        display = (
+            display_by_key.get(raw.lower())
+            or display_by_key.get(generic.lower())
+            or raw
+            or generic
+        )
+        if not display:
+            continue
+        allergy_label = str(entry.get("allergy") or "").strip()
+        bucket = conflicted.setdefault(display, [])
+        if allergy_label and allergy_label not in bucket:
+            bucket.append(allergy_label)
+    return conflicted
 
 
-def _evaluate_med_triggers(packet: dict, patient: dict) -> list[dict[str, Any]]:
+def _evaluate_med_triggers(
+    packet: dict,
+    patient: dict,
+    *,
+    allergy_conflicts: list[str] | None = None,
+) -> list[dict[str, Any]]:
     signals = packet.get("signals") or {}
     medication = packet["medication"]
     labs = patient.get("labs") or {}
-    allergies = patient.get("allergies") or []
     triggers: list[dict[str, Any]] = []
 
     def fire(trigger_type: str, severity: str, rationale: str, evidence: dict | None = None):
@@ -107,12 +155,12 @@ def _evaluate_med_triggers(packet: dict, patient: dict) -> list[dict[str, Any]]:
             {"labs": {"egfr": egfr, "creatinine": creatinine}},
         )
 
-    if _allergy_conflict(medication, allergies):
+    if allergy_conflicts:
         fire(
             "severe_allergy_conflict",
             "high",
-            f"Reported allergy history overlaps with {medication}.",
-            {"allergies": allergies},
+            f"Reported allergy history conflicts with {medication}.",
+            {"allergies": allergy_conflicts},
         )
 
     answered = set(patient.get("answered_question_ids") or [])
@@ -203,7 +251,7 @@ def evaluate_adaptive_intake(
     pregnant: bool | None = None,
     breastfeeding: bool | None = None,
     menopausal: bool | None = None,
-    allergies: list[str] | None = None,
+    allergies: list[str | dict] | None = None,
     labs: dict | None = None,
     conditions: list[str] | None = None,
     answered_question_ids: list[str] | None = None,
@@ -241,12 +289,22 @@ def evaluate_adaptive_intake(
         fetch_remote=fetch_remote,
     )
 
+    allergy_by_med = _allergy_conflict_medications(
+        [p["medication"] for p in packets],
+        allergies,
+        label_sections_cache=label_sections_cache,
+    )
+
     all_triggers: list[dict] = []
     follow_ups: list[dict] = []
     answered = set(answered_question_ids or [])
 
     for packet in packets:
-        triggers = _evaluate_med_triggers(packet, patient)
+        triggers = _evaluate_med_triggers(
+            packet,
+            patient,
+            allergy_conflicts=allergy_by_med.get(packet["medication"]),
+        )
         if not triggers:
             continue
         all_triggers.extend(triggers)

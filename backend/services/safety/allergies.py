@@ -783,6 +783,7 @@ def _scan_label_sections(
                     "severity": "high",
                     "confidence": "high",
                     "source": source,
+                    "evidence_source": "DailyMed",
                     "reference_url": reference_url,
                     "resolved_allergen_terms": sorted(_scan_terms(profile))[:10],
                     "recommendation": (
@@ -901,16 +902,18 @@ def _append_conflict(
     caution: bool = False,
     profile: dict | None = None,
 ) -> None:
+    # One allergy × one medication (rxcui / name) — never twin by match_type.
     key = (
-        conflict.get("allergy", "").lower(),
-        conflict.get("rxcui"),
-        conflict.get("match_type"),
-        conflict.get("matched_value"),
-        conflict.get("rule_id"),
+        (conflict.get("allergy") or "").lower(),
+        conflict.get("rxcui") or (conflict.get("medication") or "").lower(),
     )
     if key in seen:
         return
     seen.add(key)
+    # Provenance is always DailyMed for allergy findings; MedlinePlus is
+    # supporting enrichment only (never primary evidence_source).
+    conflict = dict(conflict)
+    conflict["evidence_source"] = "DailyMed"
     enriched = enrich_allergy_finding_with_medlineplus(conflict, profile)
     conflicts.append(emit_allergy_finding(enriched, caution=caution))
 
@@ -920,7 +923,12 @@ def _direct_ingredient_conflict(
     med: dict,
     label_sections: dict,
 ) -> dict | None:
-    """Same-drug identity: patient allergen ingredient is the medication itself."""
+    """Same-drug identity: patient allergen ingredient is the medication itself.
+
+    When DailyMed hypersensitivity / CI text exists, that excerpt is primary
+    clinical evidence. RxNorm identity is the matching mechanism — never the
+    sole provenance label when a label section hit is available.
+    """
     drug_name = med.get("generic_name") or med.get("raw_name")
     matched_ingredient = None
     matched_rxcui = False
@@ -940,6 +948,35 @@ def _direct_ingredient_conflict(
 
     label_hit = _scan_label_sections(profile, label_sections, med)
     match_type = "ingredient_rxcui" if matched_rxcui else "ingredient"
+    identity_note = (
+        f"Patient reports '{profile['original']}'. "
+        f"Medication ingredient matches allergen '{matched_ingredient}'."
+    )
+    if label_hit:
+        return {
+            "allergy": profile["original"],
+            "medication": drug_name,
+            "raw_name": med.get("raw_name"),
+            "rxcui": med.get("rxcui"),
+            "match_type": match_type,
+            "matched_value": matched_ingredient,
+            "resolved_allergen_terms": sorted(profile["ingredients"])[:10],
+            "severity": "high",
+            "confidence": "high",
+            # DailyMed label is primary clinical evidence; identity is mechanism.
+            "source": "FDA DailyMed SPL",
+            "evidence_source": "DailyMed",
+            "section": label_hit.get("section"),
+            "reference_url": (
+                label_hit.get("reference_url")
+                or label_sections.get("_reference_url")
+            ),
+            "label_excerpt": label_hit.get("label_excerpt"),
+            "identity_mechanism": matched_ingredient,
+            "recommendation": (
+                f"{identity_note} FDA label: {label_hit['evidence']}"
+            ),
+        }
     return {
         "allergy": profile["original"],
         "medication": drug_name,
@@ -950,14 +987,13 @@ def _direct_ingredient_conflict(
         "resolved_allergen_terms": sorted(profile["ingredients"])[:10],
         "severity": "high",
         "confidence": "high",
+        # Keep finding even without label text; provenance stays DailyMed domain.
         "source": "RxNorm ingredient identity",
+        "evidence_source": "DailyMed",
         "reference_url": label_sections.get("_reference_url"),
-        "label_excerpt": label_hit.get("label_excerpt") if label_hit else None,
-        "recommendation": (
-            f"Patient reports '{profile['original']}'. "
-            f"Medication ingredient matches allergen '{matched_ingredient}'"
-            + (f"; label: {label_hit['evidence']}" if label_hit else ".")
-        ),
+        "label_excerpt": None,
+        "identity_mechanism": matched_ingredient,
+        "recommendation": identity_note,
     }
 
 

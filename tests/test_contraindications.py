@@ -178,8 +178,14 @@ def test_anuria_thiazide_curated_rule(mock_sections):
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_hypersensitivity_contraindication_from_label(mock_sections):
-    mock_sections.return_value = PENICILLIN_LABEL
+@patch("backend.services.safety.allergies._get_label_sections_for_med")
+def test_hypersensitivity_owned_by_allergy_module_not_contraindications(
+    mock_allergy_sections,
+    mock_contra_sections,
+):
+    """Allergy × med hypersensitivity is allergy-module owned — no contra twin."""
+    mock_allergy_sections.return_value = PENICILLIN_LABEL
+    mock_contra_sections.return_value = PENICILLIN_LABEL
     meds = [{
         "status": "found",
         "generic_name": "amoxicillin",
@@ -187,11 +193,16 @@ def test_hypersensitivity_contraindication_from_label(mock_sections):
         "related": {"IN": ["amoxicillin"]},
         "related_concepts": ["Penicillin Antibacterial"],
     }]
-    result = check_contraindications(meds, {"allergies": ["Penicillin"]})
-    assert result["contraindication_count"] >= 1
-    hit = result["contraindications"][0]
-    assert hit["matched_condition"] == "Penicillin"
-    assert "label_hypersensitivity" in _evidence_types(hit)
+    patient = {"allergies": ["Penicillin"]}
+    allergy = check_allergy_conflicts(meds, patient["allergies"])
+    assert allergy["allergy_conflict_count"] >= 1
+    assert allergy["conflicts"][0]["evidence_source"] == "DailyMed"
+    result = check_contraindications(meds, patient)
+    assert result["contraindication_count"] == 0
+    assert not any(
+        "label_hypersensitivity" in _evidence_types(item)
+        for item in result.get("contraindications") or []
+    )
 
 
 def test_no_patient_context_skips_scan():

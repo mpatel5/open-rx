@@ -83,6 +83,71 @@ describe("evidenceLinksForAction", () => {
     assert.match(links[0].label, /FDA DailyMed/);
     assert.match(links[1].label, /Supporting · MedlinePlus/);
   });
+
+  it("keeps both DailyMed and MedlinePlus clickable on allergy findings", () => {
+    const links = evidenceLinksForAction({
+      evidence_domain: "Medication Safety",
+      evidence_source: "DailyMed",
+      medlineplus_status: "supports",
+      evidence: [
+        {
+          source: "FDA DailyMed SPL",
+          section: "contraindications",
+          reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bactrim",
+          role: "primary",
+        },
+        {
+          source: "RxNorm ingredient identity",
+          section: "Ingredient identity",
+          reference_url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bactrim",
+          role: "mechanism",
+        },
+        {
+          source: "MedlinePlus",
+          section: "Patient drug information",
+          reference_url: "https://medlineplus.gov/druginfo/meds/a682255.html",
+          document_title: "Sulfamethoxazole and Trimethoprim",
+          role: "patient_education",
+        },
+      ],
+      supporting_references: [{
+        source: "MedlinePlus",
+        title: "Sulfamethoxazole and Trimethoprim",
+        url: "https://medlineplus.gov/druginfo/meds/a682255.html",
+        role: "patient_education",
+        section: "Patient drug information",
+      }],
+    });
+    assert.equal(links.length, 2);
+    assert.equal(links[0].role, "primary");
+    assert.match(links[0].url, /dailymed\.nlm\.nih\.gov/);
+    assert.match(links[0].label, /FDA DailyMed/);
+    assert.equal(links[1].role, "patient_education");
+    assert.match(links[1].url, /medlineplus\.gov\/druginfo\/meds\//);
+    assert.match(links[1].label, /Supporting · MedlinePlus/);
+    assert.match(links[1].label, /Sulfamethoxazole/);
+  });
+
+  it("never drops MedlinePlus when many primary links compete for the slot", () => {
+    const links = evidenceLinksForAction({
+      evidence: [
+        { source: "FDA DailyMed", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1" },
+        { source: "MotherToBaby", url: "https://mothertobaby.org/fact-sheets/a/" },
+        { source: "LactMed", url: "https://www.ncbi.nlm.nih.gov/books/NBK501922/" },
+        { source: "ADA", url: "https://diabetesjournals.org/care/a" },
+        { source: "KDIGO", url: "https://kdigo.org/a" },
+        {
+          source: "MedlinePlus",
+          url: "https://medlineplus.gov/druginfo/meds/a682255.html",
+          role: "patient_education",
+          title: "Sulfamethoxazole and Trimethoprim",
+          section: "Patient drug information",
+        },
+      ],
+    });
+    assert.ok(links.some((link) => /dailymed/i.test(link.url)));
+    assert.ok(links.some((link) => /medlineplus/i.test(link.url) && link.role === "patient_education"));
+  });
 });
 
 describe("evidenceProvenanceLabel", () => {

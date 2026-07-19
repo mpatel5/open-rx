@@ -514,6 +514,8 @@ def adapt_allergy_report(report: dict | None) -> list[Finding]:
                     evidence_excerpt=ref.get("excerpt"),
                     confidence="moderate",
                     section=ref.get("section") or "Patient drug information",
+                    role=ref.get("role") or "patient_education",
+                    document_title=ref.get("title") or ref.get("document_title"),
                 )
             )
         findings.append(_finalize_finding(Finding(

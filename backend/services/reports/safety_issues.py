@@ -61,6 +61,9 @@ EVIDENCE_SOURCE_RANK = {
     "fda renal dosing": 1,
     "curated safety rule": 2,
     "curated rule": 2,
+    "rxnorm ingredient identity": 5,
+    # Patient education is supporting only — never sorts ahead of clinical evidence.
+    "medlineplus": 90,
 }
 
 
@@ -113,7 +116,12 @@ def _append_evidence(evidence: list[dict], item: dict) -> None:
 
 
 def _evidence_rank(item: dict) -> int:
+    role = (item.get("role") or "").lower()
+    if role in {"patient_education", "supporting"}:
+        return 100
     source = (item.get("source") or "").lower()
+    if "medlineplus" in source or "medline plus" in source:
+        return 90
     for key, rank in EVIDENCE_SOURCE_RANK.items():
         if key in source:
             return rank
@@ -382,6 +390,16 @@ def _public_finding(finding: dict) -> dict:
         public["supporting_references"] = finding["supporting_references"]
     if finding.get("medlineplus_status"):
         public["medlineplus_status"] = finding["medlineplus_status"]
+    if finding.get("evidence_domain"):
+        public["evidence_domain"] = finding["evidence_domain"]
+    if finding.get("evidence_source"):
+        public["evidence_source"] = finding["evidence_source"]
+    if finding.get("match_type"):
+        public["match_type"] = finding["match_type"]
+    if finding.get("section"):
+        public["section"] = finding["section"]
+    if finding.get("label_excerpt"):
+        public["label_excerpt"] = finding["label_excerpt"]
     public["evidence_summary"] = clinical_evidence_summary(public)
     return public
 
@@ -663,6 +681,11 @@ def build_medication_safety_report(
         primary_source = entry.get("source") or "FDA DailyMed SPL"
         if "openfda" in primary_source.lower():
             primary_source = "FDA DailyMed"
+        # Prefer DailyMed label excerpt as primary when identity matched but
+        # hypersensitivity / CI text is also available.
+        primary_excerpt = entry.get("label_excerpt") or entry.get("evidence")
+        if primary_excerpt and "rxnorm" in primary_source.lower():
+            primary_source = "FDA DailyMed SPL"
         bucket.upsert_finding(
             "allergy_conflict",
             finding_type="allergy_conflict",
@@ -674,16 +697,37 @@ def build_medication_safety_report(
                 "source_type": "label",
                 "type": entry.get("match_type") or "allergy",
                 "reference_url": entry.get("reference_url"),
-                "citation": entry.get("label_excerpt") or entry.get("recommendation"),
+                "citation": primary_excerpt or entry.get("recommendation"),
                 "section": entry.get("section"),
-                "evidence_excerpt": entry.get("label_excerpt") or entry.get("evidence"),
+                "evidence_excerpt": primary_excerpt,
                 "role": "primary",
             },
-            raw_excerpt=entry.get("label_excerpt"),
+            raw_excerpt=primary_excerpt,
         )
         finding = bucket.findings_map["allergy_conflict"]
+        finding["evidence_domain"] = entry.get("evidence_domain") or "Medication Safety"
+        finding["evidence_source"] = "DailyMed"
+        finding["match_type"] = entry.get("match_type") or "allergy_conflict"
+        if entry.get("section"):
+            finding["section"] = entry["section"]
+        if primary_excerpt:
+            finding["label_excerpt"] = primary_excerpt
         if entry.get("medlineplus_status"):
             finding["medlineplus_status"] = entry["medlineplus_status"]
+        identity = entry.get("identity_mechanism")
+        if identity and "dailymed" in primary_source.lower():
+            _append_evidence(finding["evidence"], {
+                "source": "RxNorm ingredient identity",
+                "source_type": "curated",
+                "type": "ingredient_identity",
+                "reference_url": entry.get("reference_url"),
+                "citation": (
+                    f"Same-ingredient identity: allergen matches medication "
+                    f"ingredient '{identity}'."
+                ),
+                "section": "Ingredient identity",
+                "role": "mechanism",
+            })
         supporting = list(entry.get("supporting_references") or [])
         if supporting:
             finding["supporting_references"] = supporting

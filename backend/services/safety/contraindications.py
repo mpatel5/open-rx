@@ -611,14 +611,9 @@ def check_contraindications(
         ):
             _append_finding(findings, seen, entry)
 
-        for entry in _scan_allergy_contraindications(
-            med,
-            label_sections,
-            allergies,
-            medications,
-            catalog,
-        ):
-            _append_finding(findings, seen, entry)
+        # Allergy × medication findings are owned by allergies.check_allergy_conflicts
+        # (DailyMed primary + MedlinePlus supporting). Do not twin them here as
+        # label_hypersensitivity contraindications.
 
         for entry in _evaluate_curated_rules(med, active_triggers, catalog):
             _append_finding(findings, seen, entry)
@@ -632,6 +627,7 @@ def check_contraindications(
         "patient_triggers_evaluated": sorted(active_triggers),
         "coverage_note": (
             "Contraindications evaluated via FDA DailyMed contraindication sections, "
-            "patient pregnancy/labs/conditions, documented allergies, and curated critical rules."
+            "patient pregnancy/labs/conditions, and curated critical rules. "
+            "Documented allergy conflicts are evaluated separately by the allergy module."
         ),
     }

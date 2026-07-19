@@ -1,6 +1,9 @@
 """Adaptive trigger engine: DailyMed knowledge × patient context."""
 
+from unittest.mock import patch
+
 from backend.services.adaptive.engine import evaluate_adaptive_intake
+from backend.services.adaptive.questions import questions_for_triggers
 
 
 def test_methotrexate_pregnancy_and_hepatotoxicity_followups():
@@ -197,3 +200,124 @@ def test_chronic_combo_does_not_ask_indication_by_default():
         for lab in panel["labs"]
     }
     assert "creatinine" in labs
+
+
+@patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
+def test_allergy_followups_for_penicillin_and_sulfa_class_chip(_mock_mp):
+    """
+    Any med that conflicts with a stored allergy gets the standard allergy
+    follow-up set — including class chips like "Sulfa antibiotics" × Bactrim,
+    not only same-name substring matches like Penicillin × Penicillin G.
+    """
+    label_cache = {
+        "penicillin g sodium": {
+            "contraindications": [
+                "Contraindicated in patients with a history of hypersensitivity "
+                "to penicillin."
+            ],
+            "warnings": [],
+        },
+        "sulfamethoxazole/tmp ds": {
+            "contraindications": [
+                "Contraindicated in patients with a known hypersensitivity to "
+                "sulfonamides."
+            ],
+            "warnings": [
+                "Duration of therapy is typically 10 to 14 days. Complete the "
+                "full course. Dosage and administration varies depending on "
+                "the indication."
+            ],
+        },
+        "lisinopril": {
+            "boxed_warning": [
+                "WARNING: FETAL TOXICITY. When pregnancy is detected, "
+                "discontinue lisinopril as soon as possible."
+            ],
+            "contraindications": ["Do not use in pregnancy."],
+            "warnings": [],
+        },
+    }
+    allergies = [
+        {
+            "allergy": "Penicillin",
+            "input_method": "label_derived_option",
+            "source": "DailyMed",
+        },
+        {
+            "allergy": "Sulfa antibiotics",
+            "input_method": "label_derived_option",
+            "source": "DailyMed",
+        },
+    ]
+
+    result = evaluate_adaptive_intake(
+        medications=[
+            "Penicillin G Sodium",
+            "Lisinopril",
+            "Sulfamethoxazole/TMP DS",
+        ],
+        age=28,
+        sex="female",
+        pregnant=True,
+        allergies=allergies,
+        label_sections_cache=label_cache,
+        dose_documents={},
+        fetch_remote=False,
+    )
+
+    by_med = {item["medication"].lower(): item for item in result["follow_ups"]}
+    triggers_by_med: dict[str, set[str]] = {}
+    for trigger in result["triggers"]:
+        key = trigger["medication"].lower()
+        triggers_by_med.setdefault(key, set()).add(trigger["type"])
+
+    penicillin = by_med["penicillin g sodium"]
+    bactrim = next(
+        item
+        for key, item in by_med.items()
+        if "sulfamethoxazole" in key
+    )
+    lisinopril = by_med["lisinopril"]
+
+    assert "severe_allergy_conflict" in triggers_by_med["penicillin g sodium"]
+    assert "severe_allergy_conflict" in {
+        t for key, types in triggers_by_med.items() if "sulfamethoxazole" in key for t in types
+    }
+    assert "severe_allergy_conflict" not in triggers_by_med["lisinopril"]
+    assert "pregnancy_contraindication" in triggers_by_med["lisinopril"]
+
+    pen_ids = {q["id"] for q in penicillin["questions"]}
+    assert pen_ids == {"currently_taking", "allergy_clinician_aware", "last_dose"}
+    assert any("allergy related to" in q["prompt"].lower() for q in penicillin["questions"])
+
+    bactrim_ids = {q["id"] for q in bactrim["questions"]}
+    assert {
+        "currently_taking",
+        "allergy_clinician_aware",
+        "last_dose",
+        "indication",
+        "start_date",
+        "duration",
+    } <= bactrim_ids
+    assert any("allergy related to" in q["prompt"].lower() for q in bactrim["questions"])
+
+    lisinopril_ids = {q["id"] for q in lisinopril["questions"]}
+    assert "currently_taking" in lisinopril_ids
+    assert "ob_care" in lisinopril_ids
+    assert "allergy_clinician_aware" not in lisinopril_ids
+
+
+def test_allergy_and_pregnancy_questions_dedupe_currently_taking():
+    """Overlapping still-taking / last-dose prompts merge across trigger types."""
+    questions = questions_for_triggers(
+        "Methotrexate",
+        ["pregnancy_contraindication", "severe_allergy_conflict"],
+    )
+    ids = [q["id"] for q in questions]
+    assert ids.count("currently_taking") == 1
+    assert ids.count("last_dose") == 1
+    currently = next(q for q in questions if q["id"] == "currently_taking")
+    # Allergy framing is higher urgency and should win the shared prompt.
+    assert "allergy related to" in currently["prompt"].lower()
+    assert "allergy_clinician_aware" in ids
+    assert "ob_care" in ids

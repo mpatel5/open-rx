@@ -621,11 +621,27 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
     if match_type == "openfda_label":
         source_type = "label"
     section = entry.get("section")
-    # Primary evidence is always DailyMed / label (or ingredient identity with label URL).
+    identity_mechanism = entry.get("identity_mechanism") or (
+        entry.get("matched_value")
+        if match_type in {"ingredient", "ingredient_rxcui"} and label_excerpt
+        else None
+    )
+    # Primary clinical evidence: DailyMed label when present; otherwise identity
+    # mechanism under DailyMed provenance. Never MedlinePlus as primary.
+    if label_excerpt and (
+        "dailymed" in source.lower()
+        or "fda" in source.lower()
+        or match_type in {"ingredient", "ingredient_rxcui", "dailymed_label"}
+    ):
+        primary_source = "FDA DailyMed SPL"
+        primary_source_type = "label"
+    else:
+        primary_source = source
+        primary_source_type = source_type
     evidence_items = [
         Evidence(
-            source=source,
-            source_type=source_type,
+            source=primary_source,
+            source_type=primary_source_type,
             reference_url=reference_url,
             citation=recommendation,
             evidence_excerpt=label_excerpt,
@@ -633,6 +649,21 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
             section=section,
         )
     ]
+    if identity_mechanism and primary_source != "RxNorm ingredient identity":
+        evidence_items.append(
+            Evidence(
+                source="RxNorm ingredient identity",
+                source_type="curated",
+                reference_url=reference_url,
+                citation=(
+                    f"Same-ingredient identity: allergen matches medication "
+                    f"ingredient '{identity_mechanism}'."
+                ),
+                evidence_excerpt=None,
+                confidence="high",
+                section="Ingredient identity",
+            )
+        )
     # MedlinePlus is supporting patient education only — never primary provenance.
     supporting_references = list(entry.get("supporting_references") or [])
     for ref in supporting_references:
@@ -650,6 +681,8 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
                 evidence_excerpt=ref.get("excerpt"),
                 confidence="moderate",
                 section=ref.get("section") or "Patient drug information",
+                role=ref.get("role") or "patient_education",
+                document_title=ref.get("title") or ref.get("document_title"),
             )
         )
     medlineplus_status = entry.get("medlineplus_status") or (
@@ -669,7 +702,7 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
         match_type=match_type,
         reference_url=reference_url,
         evidence_domain=entry.get("evidence_domain") or EvidenceDomain.MEDICATION_SAFETY,
-        evidence_source=entry.get("evidence_source") or EvidenceSource.DAILYMED,
+        evidence_source=EvidenceSource.DAILYMED,
         evidence_url=entry.get("evidence_url") or reference_url,
         legacy_finding_type="allergy_caution" if caution else "allergy_conflict",
         **{
@@ -684,6 +717,7 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
             "section": section,
             "label_excerpt": label_excerpt,
             "allergy_caution": caution,
+            "identity_mechanism": identity_mechanism,
             "supporting_references": supporting_references,
             "medlineplus_status": medlineplus_status,
         },
@@ -695,6 +729,9 @@ def emit_allergy_finding(entry: dict, *, caution: bool = False) -> dict[str, Any
     legacy["evidence_metadata"] = build_evidence_metadata(legacy)
     legacy["supporting_references"] = supporting_references
     legacy["medlineplus_status"] = medlineplus_status
+    # Hard-lock provenance: MedlinePlus enrichment must never overwrite primary.
+    legacy["evidence_source"] = EvidenceSource.DAILYMED
+    legacy["evidence_domain"] = EvidenceDomain.MEDICATION_SAFETY
     return legacy
 
 

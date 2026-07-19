@@ -91,7 +91,9 @@ export function evidenceDisplayLabel(item) {
     || "View source"
   );
   const section = String(item?.section || item?.section_name || "").trim();
-  const docTitle = shortDocumentTitle(item?.document_title || item?.label_title || "");
+  const docTitle = shortDocumentTitle(
+    item?.document_title || item?.label_title || item?.title || ""
+  );
   const isDailyMed = /dailymed|fda label/i.test(source) || /dailymed/i.test(String(item?.reference_url || item?.url || ""));
   const supporting = isSupportingReference(item);
 
@@ -136,7 +138,8 @@ export function evidenceLinksForAction(action) {
       label: evidenceDisplayLabel(payload),
       url,
       section: item.section || item.section_name || undefined,
-      documentTitle: item.document_title || item.label_title || undefined,
+      documentTitle:
+        item.document_title || item.label_title || item.title || undefined,
       role: payload.role || (isSupportingReference(payload) ? "patient_education" : "primary"),
     });
   }
@@ -164,5 +167,17 @@ export function evidenceLinksForAction(action) {
     });
   }
 
-  return links.slice(0, 4);
+  // Keep both a primary clinical link and a supporting (MedlinePlus) link when
+  // present — never let a long evidence list crowd either one out of the card.
+  if (links.length <= 4) return links;
+  const primary = links.filter((link) => link.role !== "patient_education");
+  const supporting = links.filter((link) => link.role === "patient_education");
+  const kept = [];
+  if (primary[0]) kept.push(primary[0]);
+  if (supporting[0]) kept.push(supporting[0]);
+  for (const link of links) {
+    if (kept.length >= 4) break;
+    if (!kept.some((item) => item.url === link.url)) kept.push(link);
+  }
+  return kept;
 }

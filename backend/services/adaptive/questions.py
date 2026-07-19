@@ -96,10 +96,12 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
     ],
     "severe_allergy_conflict": [
         {
-            "id": "allergy_confirmed",
+            # Share currently_taking / last_dose ids with pregnancy (and other)
+            # triggers so overlapping prompts merge when several fire for one med.
+            "id": "currently_taking",
             "prompt": (
                 "You reported an allergy related to {medication}. "
-                "Are you still taking this medication?"
+                "Are you currently taking this medication?"
             ),
             "options": ["Yes", "No", "Not sure"],
             "priority": 5,
@@ -109,6 +111,18 @@ _QUESTION_BANK: dict[str, list[dict[str, Any]]] = {
             "prompt": "Does the clinician who prescribed {medication} know about this allergy?",
             "options": ["Yes", "No", "Not sure"],
             "priority": 15,
+        },
+        {
+            "id": "last_dose",
+            "prompt": "When was your last dose of {medication}?",
+            "options": [
+                "Today",
+                "Within the past week",
+                "Within the past month",
+                "More than a month ago",
+                "I don't remember",
+            ],
+            "priority": 20,
         },
     ],
     "acute_therapy_context": [
@@ -186,6 +200,14 @@ def questions_for_triggers(
                 rendered["type"] = template["type"]
             existing = merged.get(qid)
             if existing:
+                # Prefer the more urgent (lower priority) prompt when ids collide
+                # (e.g. allergy "currently taking" vs pregnancy wording).
+                if rendered["priority"] < existing["priority"]:
+                    existing["prompt"] = rendered["prompt"]
+                    if "options" in rendered:
+                        existing["options"] = list(rendered["options"])
+                    if "type" in rendered:
+                        existing["type"] = rendered["type"]
                 existing["priority"] = min(existing["priority"], rendered["priority"])
                 existing["trigger_types"] = sorted(
                     set(existing["trigger_types"]) | set(rendered["trigger_types"])

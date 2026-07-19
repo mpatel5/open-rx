@@ -71,6 +71,8 @@ MATCH_TYPE_TO_SOURCE: dict[str, str] = {
     "interaction": EvidenceSource.DAILYMED,
     "allergy_conflict": EvidenceSource.DAILYMED,
     "allergy_caution": EvidenceSource.DAILYMED,
+    "ingredient": EvidenceSource.DAILYMED,
+    "ingredient_rxcui": EvidenceSource.DAILYMED,
 }
 
 ENGINE_TO_DOMAIN: dict[str, str] = {
@@ -162,6 +164,25 @@ def _source_from_url(url: str | None) -> str | None:
     return None
 
 
+def _is_supporting_evidence_item(item: Any) -> bool:
+    """MedlinePlus / patient-education items are never primary provenance."""
+    if hasattr(item, "source"):
+        source = getattr(item, "source", None)
+        section = getattr(item, "section", None)
+        url = getattr(item, "reference_url", None)
+    elif isinstance(item, dict):
+        source = item.get("source")
+        section = item.get("section")
+        url = item.get("reference_url") or item.get("url")
+        role = str(item.get("role") or "").lower()
+        if role in {"patient_education", "supporting"}:
+            return True
+    else:
+        return False
+    text = f"{source or ''} {section or ''} {url or ''}".lower()
+    return "medlineplus" in text or "medline plus" in text or "patient drug information" in text
+
+
 def infer_evidence_source(
     *,
     evidence_items: list[Any] | None = None,
@@ -174,6 +195,8 @@ def infer_evidence_source(
         return MATCH_TYPE_TO_SOURCE[match]
 
     for item in evidence_items or []:
+        if _is_supporting_evidence_item(item):
+            continue
         if hasattr(item, "source"):
             hit = _source_from_text(getattr(item, "source", None)) or _source_from_url(
                 getattr(item, "reference_url", None)
@@ -184,7 +207,7 @@ def infer_evidence_source(
             )
         else:
             hit = None
-        if hit:
+        if hit and hit != EvidenceSource.MEDLINEPLUS:
             return hit
 
     return (
@@ -230,12 +253,32 @@ def resolve_evidence_provenance(
         match_type=match_type,
         legacy_finding_type=legacy_finding_type,
     )
-    source = evidence_source or infer_evidence_source(
-        evidence_items=items,
-        source_text=source_hint,
-        reference_url=inferred_url,
-        match_type=match_type,
-    )
+    # Allergy findings always cite DailyMed as primary clinical provenance.
+    allergy_category = (category or legacy_finding_type or "").lower() in {
+        "allergy",
+        "allergy_conflict",
+        "allergy_caution",
+    }
+    if allergy_category:
+        source = EvidenceSource.DAILYMED
+    else:
+        source = evidence_source or infer_evidence_source(
+            evidence_items=items,
+            source_text=source_hint,
+            reference_url=inferred_url,
+            match_type=match_type,
+        )
+        if source == EvidenceSource.MEDLINEPLUS and evidence_source:
+            source = evidence_source
+        elif source == EvidenceSource.MEDLINEPLUS:
+            source = infer_evidence_source(
+                evidence_items=[
+                    item for item in items if not _is_supporting_evidence_item(item)
+                ],
+                source_text=source_hint,
+                reference_url=inferred_url,
+                match_type=match_type,
+            ) or evidence_source
     return {
         "evidence_domain": domain,
         "evidence_source": source,

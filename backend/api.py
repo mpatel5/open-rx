@@ -933,16 +933,40 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             if isinstance(ref, dict):
                 _push_evidence(ref.get("url") or ref.get("reference_url"), ref.get("source"))
         for ref in entry.get("supporting_references") or []:
-            if isinstance(ref, dict):
-                evidence.append({
-                    "source": ref.get("source") or "MedlinePlus",
-                    "reference_url": ref.get("url") or ref.get("reference_url"),
-                    "url": ref.get("url") or ref.get("reference_url"),
-                    "section": ref.get("section") or "Patient drug information",
-                    "document_title": ref.get("title"),
-                    "evidence_excerpt": ref.get("excerpt"),
-                    "role": ref.get("role") or "patient_education",
-                })
+            if not isinstance(ref, dict):
+                continue
+            ref_url = ref.get("url") or ref.get("reference_url")
+            if not ref_url:
+                continue
+            # Always surface MedlinePlus as its own clickable row (dedupe by URL).
+            if any(
+                (item.get("reference_url") or item.get("url") or item.get("source_url")) == ref_url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                # Upgrade an existing row with role / title when present.
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        continue
+                    existing = item.get("reference_url") or item.get("url") or item.get("source_url")
+                    if existing != ref_url:
+                        continue
+                    item.setdefault("source", ref.get("source") or "MedlinePlus")
+                    item.setdefault("role", ref.get("role") or "patient_education")
+                    item.setdefault("section", ref.get("section") or "Patient drug information")
+                    if ref.get("title") and not item.get("document_title"):
+                        item["document_title"] = ref.get("title")
+                    break
+                continue
+            evidence.append({
+                "source": ref.get("source") or "MedlinePlus",
+                "reference_url": ref_url,
+                "url": ref_url,
+                "section": ref.get("section") or "Patient drug information",
+                "document_title": ref.get("title") or ref.get("document_title"),
+                "evidence_excerpt": ref.get("excerpt"),
+                "role": ref.get("role") or "patient_education",
+            })
         dailymed = entry.get("dailymed") if isinstance(entry.get("dailymed"), dict) else {}
         _push_evidence(dailymed.get("database_url") or dailymed.get("reference_url"), "FDA DailyMed")
         mothertobaby = entry.get("mothertobaby") if isinstance(entry.get("mothertobaby"), dict) else {}
