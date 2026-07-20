@@ -83,8 +83,7 @@ const HELP_INTENTS = [
     followUp:
       "Let’s review your medications together.\n\n"
       + "Fill in the form below — search and pick each medication, or upload photos of your "
-      + "prescription bottles or a PDF of your list. You can also just describe your medicines "
-      + "and details in the message box and I’ll fill in the form for you.",
+      + "prescription bottles or a PDF of your list.",
   },
   {
     id: "questions",
@@ -217,10 +216,25 @@ function suggestAges(text, { limit = 120 } = {}) {
 /** Skip empty / in-flight streaming bubbles from the provider printout. */
 function messageSkipsPrint(message) {
   if (!message || message.streaming) return true;
+  if (message.kind === "review_form") return true;
   const hasText = Boolean(String(message.text || "").trim());
   const hasAnalysis = Boolean(message.analysis);
   const hasEvidence = Array.isArray(message.evidence) && message.evidence.length > 0;
   return !hasText && !hasAnalysis && !hasEvidence;
+}
+
+function appendReviewFormAnchor(messages) {
+  if ((messages || []).some((message) => message?.kind === "review_form")) {
+    return messages;
+  }
+  return [
+    ...(messages || []),
+    {
+      id: `${Date.now()}-review-form`,
+      role: "system",
+      kind: "review_form",
+    },
+  ];
 }
 
 function formatPrintDate(date = new Date()) {
@@ -295,16 +309,28 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {
     setLatestAnalysis(analysis);
-    setMessages((prev) => [
-      ...prev,
-      {
+    setMessages((prev) => {
+      const analysisMessage = {
         id: `${Date.now()}-analysis`,
         role: "system",
         text: lead,
         analysis,
         findingsVariant,
-      },
-    ]);
+      };
+      // Drop prior report bubbles so a re-run does not stack old findings.
+      const withoutReports = prev.filter((message) => !message.analysis);
+      const formIdx = withoutReports.findIndex((message) => message.kind === "review_form");
+      if (formIdx < 0) {
+        return [...withoutReports, analysisMessage];
+      }
+      // Keep the form between the intro copy and the review results:
+      // … “Fill in the form below…” → form → “I reviewed your medications…”
+      return [
+        ...withoutReports.slice(0, formIdx + 1),
+        analysisMessage,
+        ...withoutReports.slice(formIdx + 1),
+      ];
+    });
     onAnalyzed?.(analysis);
   }
 
@@ -1055,10 +1081,16 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
   // Progressive review form: stays mounted (hidden) while the engine runs, and
-  // remains after findings so the filled cards stay editable for a re-run.
+  // remains after findings so the filled cards stay editable / printable.
   const showReviewForm =
     helpIntent === "review_all"
-    && (gatherStep === "form_intake" || gatherStep === "reviewing");
+    && (
+      gatherStep === "form_intake"
+      || gatherStep === "reviewing"
+      || Boolean(latestAnalysis)
+    );
+  // Form owns intake; composer is only useful for post-review follow-ups.
+  const showComposer = Boolean(latestAnalysis) || !showReviewForm;
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -1667,11 +1699,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     } else {
       setGatherStep("intent");
     }
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: intent.label },
-      { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
-    ]);
+    setMessages((prev) => {
+      const next = [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: intent.label },
+        { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
+      ];
+      return intent.id === "review_all" ? appendReviewFormAnchor(next) : next;
+    });
   }
 
   function chooseSeSymptom(option) {
@@ -1835,7 +1870,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setLatestAnalysis(null);
     setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
-    setMessages((prev) => [
+    setMessages((prev) => appendReviewFormAnchor([
       ...prev,
       {
         id: `${Date.now()}-user`,
@@ -1848,7 +1883,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         text: reviewIntent?.followUp
           || "Let’s review your medications together.",
       },
-    ]);
+    ]));
   }
 
   function chooseSeAfterOption(option) {
@@ -1878,7 +1913,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setProfileDraft(medications.length ? { medications } : {});
     setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
-    setMessages((prev) => [
+    setMessages((prev) => appendReviewFormAnchor([
       ...prev,
       {
         id: `${Date.now()}-user`,
@@ -1895,7 +1930,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           )
           : (reviewIntent?.followUp || "Let’s review your medications together."),
       },
-    ]);
+    ]));
   }
 
   function chooseSexOption(option) {
@@ -2620,7 +2655,47 @@ function PatientHome({ onBack, onAnalyzed }) {
 
       <div className="conversation-thread">
         <h2 className="patient-print-section-title print-only">Conversation</h2>
-        {messages.map((message) => (
+        {messages.map((message) => {
+          if (message.kind === "review_form") {
+            if (!showReviewForm) return null;
+            return (
+              // Stable list key — never remount/wipe filled answers when the
+              // review_form message id is recreated or the thread is reordered.
+              <div key="review-intake-anchor" className="intake-form-print-anchor">
+                <h2 className="patient-print-section-title print-only">Your answers</h2>
+                <ReviewIntakeFlow
+                  ref={reviewFlowRef}
+                  initialMedications={profileDraft.medications || []}
+                  hidden={gatherStep === "reviewing"}
+                  disabled={busy}
+                  reviewed={Boolean(latestAnalysis)}
+                  onNotice={(text) => {
+                    setMessages((prev) => {
+                      const note = {
+                        id: `${Date.now()}-form-note`,
+                        role: "system",
+                        text,
+                      };
+                      const idx = prev.findIndex((item) => item.kind === "review_form");
+                      if (idx < 0) return [...prev, note];
+                      return [
+                        ...prev.slice(0, idx + 1),
+                        note,
+                        ...prev.slice(idx + 1),
+                      ];
+                    });
+                  }}
+                  onSubmit={(profile) => {
+                    setLatestAnalysis(null);
+                    setProfileDraft(profile);
+                    setCaseDraft((profile.medications || []).join("\n"));
+                    void runConfirmed(profile, { returnStep: "form_intake" });
+                  }}
+                />
+              </div>
+            );
+          }
+          return (
           <div
             key={message.id}
             className={
@@ -2651,7 +2726,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               </div>
             )}
             {message.analysis && (
-              <>
+              <div className="patient-print-report">
                 <h2 className="patient-print-section-title print-only">Medication review report</h2>
                 <PatientFindingCards
                   analysis={message.analysis}
@@ -2667,10 +2742,11 @@ function PatientHome({ onBack, onAnalyzed }) {
                     askAboutReview(question);
                   }}
                 />
-              </>
+              </div>
             )}
           </div>
-        ))}
+          );
+        })}
 
         {showHelpIntents && (
           <div className="intent-prompts" role="group" aria-label="How can I help">
@@ -3124,28 +3200,6 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
-        {showReviewForm && (
-          <ReviewIntakeFlow
-            ref={reviewFlowRef}
-            initialMedications={profileDraft.medications || []}
-            hidden={gatherStep === "reviewing"}
-            disabled={busy}
-            reviewed={Boolean(latestAnalysis) && gatherStep === "form_intake"}
-            onNotice={(text) => {
-              setMessages((prev) => [
-                ...prev,
-                { id: `${Date.now()}-form-note`, role: "system", text },
-              ]);
-            }}
-            onSubmit={(profile) => {
-              setLatestAnalysis(null);
-              setProfileDraft(profile);
-              setCaseDraft((profile.medications || []).join("\n"));
-              void runConfirmed(profile, { returnStep: "form_intake" });
-            }}
-          />
-        )}
-
         {showConfirm && (
           <PatientConfirmSummary
             profile={profileDraft}
@@ -3162,6 +3216,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         <div ref={bottomRef} />
       </div>
 
+      {showComposer && (
       <div className="composer-wrap no-print">
         {autocompleteEnabled
           && medSuggestions.length > 0
@@ -3328,8 +3383,6 @@ function PatientHome({ onBack, onAnalyzed }) {
             placeholder={
               latestAnalysis
                 ? "Ask a follow-up, or update your medicines…"
-                : gatherStep === "form_intake"
-                  ? "Or describe your medicines and details — I’ll fill in the form…"
                 : gatherStep === "allergy_other"
                   ? "Type to search, then pick a suggestion…"
                   : followUpNeedsOtherText
@@ -3377,6 +3430,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           </button>
         </form>
       </div>
+      )}
     </div>
   );
 }

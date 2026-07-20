@@ -233,8 +233,8 @@ function CardFrame({ step, title, hint, status, summary, onEdit, disabled, child
           </button>
         )}
       </header>
-      {complete && summary ? (
-        <div className="intake-card-summary">{summary}</div>
+      {complete ? (
+        summary ? <div className="intake-card-summary">{summary}</div> : null
       ) : (
         <div className="intake-card-body">{children}</div>
       )}
@@ -242,29 +242,32 @@ function CardFrame({ step, title, hint, status, summary, onEdit, disabled, child
   );
 }
 
-function OptionButtons({ options, onPick, disabled, selected = [] }) {
+function OptionButtons({ prompt, options, onPick, disabled, selected = [] }) {
   return (
-    <div className="intake-options" role="group">
-      {options.map((option) => {
-        const label = typeof option === "string" ? option : option.label;
-        const key = typeof option === "string" ? option : option.id || option.label;
-        const isSelected = selected.includes(label);
-        return (
-          <button
-            key={key}
-            type="button"
-            className={
-              isSelected
-                ? "intake-option intake-option--selected"
-                : "intake-option"
-            }
-            disabled={disabled}
-            onClick={() => onPick(option)}
-          >
-            {label}
-          </button>
-        );
-      })}
+    <div className="intake-choice-block">
+      {prompt ? <p className="intake-current-q">{prompt}</p> : null}
+      <div className="intake-options" role="group">
+        {options.map((option) => {
+          const label = typeof option === "string" ? option : option.label;
+          const key = typeof option === "string" ? option : option.id || option.label;
+          const isSelected = selected.includes(label);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={
+                isSelected
+                  ? "intake-option intake-option--selected"
+                  : "intake-option"
+              }
+              disabled={disabled}
+              onClick={() => onPick(option)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -809,13 +812,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title={CARD_COPY.sex.title}
-        hint={CARD_COPY.sex.hint}
+        hint={null}
         status={editing === "sex" ? "active" : card.status}
         summary={form.sex ? form.sex[0].toUpperCase() + form.sex.slice(1) : ""}
         onEdit={() => activateEdit("sex")}
         disabled={busy}
       >
         <OptionButtons
+          prompt={CARD_COPY.sex.hint}
           options={REVIEW_SEX_OPTIONS}
           disabled={busy}
           onPick={(option) => completeCard((prev) => {
@@ -849,13 +853,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title={CARD_COPY.reproductive.title}
-        hint={CARD_COPY.reproductive.hint}
+        hint={null}
         status={editing === "reproductive" ? "active" : card.status}
         summary={summary}
         onEdit={() => activateEdit("reproductive")}
         disabled={busy}
       >
         <OptionButtons
+          prompt={CARD_COPY.reproductive.hint}
           options={REVIEW_REPRODUCTIVE_OPTIONS}
           disabled={busy}
           onPick={(option) => completeCard((prev) => ({
@@ -878,13 +883,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title={CARD_COPY.ob_care.title}
-        hint={CARD_COPY.ob_care.hint}
+        hint={null}
         status={editing === "ob_care" ? "active" : card.status}
         summary={form.obCare || ""}
         onEdit={() => activateEdit("ob_care")}
         disabled={busy}
       >
         <OptionButtons
+          prompt={CARD_COPY.ob_care.hint}
           options={REVIEW_OB_CARE_OPTIONS}
           disabled={busy}
           onPick={(option) => completeCard(
@@ -915,13 +921,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title={CARD_COPY.allergies.title}
-        hint={CARD_COPY.allergies.hint}
+        hint={null}
         status={editing === "allergies" ? "active" : card.status}
         summary={summary}
         onEdit={() => activateEdit("allergies")}
         disabled={busy}
       >
         <OptionButtons
+          prompt={CARD_COPY.allergies.hint}
           options={allergyChips}
           disabled={busy}
           selected={allergyChips
@@ -931,10 +938,8 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         />
         {listSelected && listMeds.length > 1 && (
           <div className="intake-subgroup">
-            <p className="intake-subgroup-hint">
-              Which medication(s) from your list caused a reaction? Select all that apply.
-            </p>
             <OptionButtons
+              prompt="Which medication(s) from your list caused a reaction? Select all that apply."
               options={listMeds}
               disabled={busy}
               selected={allergyListPick}
@@ -1030,55 +1035,66 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
       if (needsOther) {
         body = (
-          <form
-            className="intake-field-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveFollowUpMulti(item, question);
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Describe your reaction…"
-              aria-label="Describe your reaction"
-              value={followUpOtherText}
-              disabled={busy}
-              onChange={(e) => setFollowUpOtherText(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="primary-button intake-continue"
-              disabled={busy || !String(followUpOtherText || "").trim()}
+          <>
+            {question.prompt ? (
+              <p className="intake-current-q">{question.prompt}</p>
+            ) : null}
+            <form
+              className="intake-field-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveFollowUpMulti(item, question);
+              }}
             >
-              Continue
-            </button>
-          </form>
+              <input
+                type="text"
+                placeholder="Describe your reaction…"
+                aria-label="Describe your reaction"
+                value={followUpOtherText}
+                disabled={busy}
+                onChange={(e) => setFollowUpOtherText(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="primary-button intake-continue"
+                disabled={busy || !String(followUpOtherText || "").trim()}
+              >
+                Continue
+              </button>
+            </form>
+          </>
         );
       } else if (isDate) {
         body = (
-          <div className="intake-field-row">
-            <input
-              type="date"
-              aria-label={question.prompt}
-              max={new Date().toISOString().slice(0, 10)}
-              value={followUpFreeText}
-              disabled={busy}
-              onChange={(e) => setFollowUpFreeText(e.target.value)}
-            />
-            <button
-              type="button"
-              className="primary-button intake-continue"
-              disabled={busy || !followUpFreeText.trim()}
-              onClick={() => answerFollowUpQuestion(item, question, followUpFreeText.trim())}
-            >
-              Continue
-            </button>
-          </div>
+          <>
+            {question.prompt ? (
+              <p className="intake-current-q">{question.prompt}</p>
+            ) : null}
+            <div className="intake-field-row">
+              <input
+                type="date"
+                aria-label={question.prompt}
+                max={new Date().toISOString().slice(0, 10)}
+                value={followUpFreeText}
+                disabled={busy}
+                onChange={(e) => setFollowUpFreeText(e.target.value)}
+              />
+              <button
+                type="button"
+                className="primary-button intake-continue"
+                disabled={busy || !followUpFreeText.trim()}
+                onClick={() => answerFollowUpQuestion(item, question, followUpFreeText.trim())}
+              >
+                Continue
+              </button>
+            </div>
+          </>
         );
       } else if (options.length && question.multi) {
         body = (
           <>
             <OptionButtons
+              prompt={question.prompt}
               options={options}
               disabled={busy}
               selected={followUpMulti}
@@ -1099,6 +1115,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       } else if (options.length) {
         body = (
           <OptionButtons
+            prompt={question.prompt}
             options={options}
             disabled={busy}
             onPick={(option) => {
@@ -1116,30 +1133,35 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         );
       } else {
         body = (
-          <form
-            className="intake-field-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const text = followUpFreeText.trim();
-              if (text) answerFollowUpQuestion(item, question, text);
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Type your answer…"
-              aria-label={question.prompt}
-              value={followUpFreeText}
-              disabled={busy}
-              onChange={(e) => setFollowUpFreeText(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="primary-button intake-continue"
-              disabled={busy || !followUpFreeText.trim()}
+          <>
+            {question.prompt ? (
+              <p className="intake-current-q">{question.prompt}</p>
+            ) : null}
+            <form
+              className="intake-field-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = followUpFreeText.trim();
+                if (text) answerFollowUpQuestion(item, question, text);
+              }}
             >
-              Continue
-            </button>
-          </form>
+              <input
+                type="text"
+                placeholder="Type your answer…"
+                aria-label={question.prompt}
+                value={followUpFreeText}
+                disabled={busy}
+                onChange={(e) => setFollowUpFreeText(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="primary-button intake-continue"
+                disabled={busy || !followUpFreeText.trim()}
+              >
+                Continue
+              </button>
+            </form>
+          </>
         );
       }
     }
@@ -1149,7 +1171,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title={title}
-        hint={question ? question.prompt : null}
+        hint={null}
         status={isEditing ? "active" : card.status}
         summary={summary}
         onEdit={() => {
@@ -1220,7 +1242,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         <div className="intake-card-actions">
           <button
             type="button"
-            className="intake-inline-action"
+            className="primary-button intake-continue"
             disabled={busy}
             onClick={() => {
               setLabDraft({});
@@ -1295,12 +1317,13 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
   return (
     <div
-      className={
-        reviewed
-          ? "intake-form-stack intake-form-stack--reviewed"
-          : "intake-form-stack"
-      }
-      style={hidden ? { display: "none" } : undefined}
+      className={[
+        "intake-form-stack",
+        reviewed ? "intake-form-stack--reviewed" : "",
+        // Screen-only hide while the engine runs. Print CSS overrides this so
+        // filled summaries still appear on the provider handout.
+        hidden ? "intake-form-stack--screen-hide" : "",
+      ].filter(Boolean).join(" ")}
       aria-label="Medication review form"
     >
       {reviewed ? (
@@ -1310,7 +1333,6 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       ) : (
         <p className="intake-form-progress muted">
           {completedCount} of {knownTotal}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done
-          {" · "}you can also describe details in the message box below and I'll fill them in.
         </p>
       )}
       {cards.map((card, index) => {
