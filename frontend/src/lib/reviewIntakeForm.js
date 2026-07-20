@@ -56,11 +56,16 @@ export function parseReviewAge(value) {
   return age;
 }
 
-export function emptyReviewForm(initialMedications = []) {
+export function emptyReviewForm(initialMedications = [], { newMedication = null } = {}) {
+  const newMed = String(newMedication || "").trim() || null;
+  const others = (initialMedications || [])
+    .map((name) => String(name || "").trim())
+    .filter(Boolean)
+    .filter((name) => !newMed || !sameName(name, newMed));
   return {
-    medications: (initialMedications || [])
-      .map((name) => String(name || "").trim())
-      .filter(Boolean),
+    newMedication: newMed,
+    newMedConfirmed: Boolean(newMed),
+    medications: others,
     medsConfirmed: false,
     age: null,
     sex: null,
@@ -147,8 +152,14 @@ export function answeredFollowUpRows(item, medFollowUps) {
  * Cards appear one at a time: everything up to (and including) the first
  * incomplete card. `followUpQueue` / `labPanels` are `null` until fetched —
  * a loading placeholder card is emitted while the backend decides what to ask.
+ *
+ * `mode: "new_med"` inserts a single-pick new-medication card first; the other
+ * medications list may then be confirmed empty.
  */
-export function visibleReviewCards(form, { followUpQueue = null, labPanels = null } = {}) {
+export function visibleReviewCards(
+  form,
+  { followUpQueue = null, labPanels = null, mode = "review_all" } = {}
+) {
   const cards = [];
   const add = (id, complete, extra = {}) => {
     cards.push({ id, complete, ...extra });
@@ -161,7 +172,15 @@ export function visibleReviewCards(form, { followUpQueue = null, labPanels = nul
       : (index === list.length - 1 ? "active" : "pending"),
   }));
 
-  if (!add("medications", form.medsConfirmed && form.medications.length > 0)) return done(cards);
+  if (mode === "new_med") {
+    if (!add("new_medication", form.newMedConfirmed && Boolean(form.newMedication))) {
+      return done(cards);
+    }
+    // Other medicines are optional once the new med is known.
+    if (!add("medications", form.medsConfirmed)) return done(cards);
+  } else if (!add("medications", form.medsConfirmed && form.medications.length > 0)) {
+    return done(cards);
+  }
   if (!add("age", form.age != null)) return done(cards);
   if (!add("sex", Boolean(form.sex))) return done(cards);
   if (form.sex === "female") {
@@ -194,8 +213,11 @@ export function visibleReviewCards(form, { followUpQueue = null, labPanels = nul
   return done(cards);
 }
 
-export function reviewFormReadyToSubmit(form, { followUpQueue = null, labPanels = null } = {}) {
-  const cards = visibleReviewCards(form, { followUpQueue, labPanels });
+export function reviewFormReadyToSubmit(
+  form,
+  { followUpQueue = null, labPanels = null, mode = "review_all" } = {}
+) {
+  const cards = visibleReviewCards(form, { followUpQueue, labPanels, mode });
   return cards[cards.length - 1]?.id === "submit";
 }
 
@@ -276,8 +298,15 @@ export function answeredFollowUpQuestionIds(form) {
 
 /** Profile shape consumed by profileToExtracted / enrichAnalysisWithIntake. */
 export function reviewProfileFromForm(form) {
+  const newMed = String(form.newMedication || "").trim() || null;
+  const others = [...(form.medications || [])];
+  const medications = [];
+  if (newMed) medications.push(newMed);
+  for (const name of others) {
+    if (!medications.some((item) => sameName(item, name))) medications.push(name);
+  }
   const profile = {
-    medications: [...(form.medications || [])],
+    medications,
     age: form.age ?? null,
     sex: form.sex ?? null,
     pregnant: form.pregnant,
@@ -288,6 +317,7 @@ export function reviewProfileFromForm(form) {
     labs: { ...(form.labs || {}) },
     medFollowUps: { ...(form.medFollowUps || {}) },
   };
+  if (newMed) profile.newMedication = newMed;
   if (form.allergyDetails) profile.allergyDetails = form.allergyDetails;
   if (form.allergyDetailsByMed) profile.allergyDetailsByMed = form.allergyDetailsByMed;
   if (form.obCare) profile.obCare = form.obCare;

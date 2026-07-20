@@ -59,13 +59,20 @@ import {
   visibleReviewCards,
   withReviewObCare,
 } from "../lib/reviewIntakeForm";
-
-const SEARCH_DEBOUNCE_MS = 180;
+import {
+  CardFrame,
+  CardSearchInput,
+  OptionButtons,
+} from "./intake/IntakeCardPrimitives";
 
 const CARD_COPY = {
   medications: {
     title: "Your medications",
     hint: "Search and add each medicine you take — or upload photos of your bottles or a PDF of your list.",
+  },
+  new_medication: {
+    title: "New medication",
+    hint: "Search and pick the medicine you recently started — or upload a photo or PDF of the prescription.",
   },
   age: { title: "Your age", hint: "Dosing and safety checks change with age." },
   sex: { title: "Your sex", hint: "Some medicine risks differ by sex." },
@@ -91,187 +98,6 @@ const CARD_COPY = {
   },
 };
 
-/** Debounced typeahead input with a suggestion listbox, scoped to one card. */
-function CardSearchInput({
-  placeholder,
-  ariaLabel,
-  disabled,
-  fetchSuggestions,
-  renderLabel,
-  onPick,
-  emptyAction,
-}) {
-  const [query, setQuery] = useState("");
-  const [options, setOptions] = useState([]);
-  const [active, setActive] = useState(0);
-  const timerRef = useRef(null);
-  const requestRef = useRef(0);
-
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
-
-  function update(next) {
-    setQuery(next);
-    setActive(0);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    const token = next.trim();
-    if (!token) {
-      setOptions([]);
-      return;
-    }
-    const requestId = ++requestRef.current;
-    timerRef.current = setTimeout(async () => {
-      try {
-        const rows = await fetchSuggestions(token);
-        if (requestId !== requestRef.current) return;
-        setOptions(rows || []);
-        setActive(0);
-      } catch {
-        if (requestId === requestRef.current) setOptions([]);
-      }
-    }, SEARCH_DEBOUNCE_MS);
-  }
-
-  function pick(item) {
-    onPick(item, query);
-    setQuery("");
-    setOptions([]);
-    setActive(0);
-  }
-
-  return (
-    <div className="intake-search">
-      <input
-        type="text"
-        value={query}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        autoComplete="off"
-        disabled={disabled}
-        onChange={(e) => update(e.target.value)}
-        onKeyDown={(e) => {
-          if (!options.length) return;
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setActive((i) => (i + 1) % options.length);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActive((i) => (i - 1 + options.length) % options.length);
-          } else if (e.key === "Enter" || e.key === "Tab") {
-            e.preventDefault();
-            if (options[active]) pick(options[active]);
-          } else if (e.key === "Escape") {
-            setOptions([]);
-          }
-        }}
-      />
-      {options.length > 0 && (
-        <div className="intake-search-options" role="listbox" aria-label={ariaLabel}>
-          {options.map((item, index) => {
-            const label = renderLabel(item);
-            return (
-              <button
-                key={`${label}::${index}`}
-                type="button"
-                role="option"
-                aria-selected={index === active}
-                className={
-                  index === active
-                    ? "intake-search-option intake-search-option--active"
-                    : "intake-search-option"
-                }
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  pick(item);
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {emptyAction && query.trim() && (
-        <button
-          type="button"
-          className="intake-inline-action"
-          disabled={disabled}
-          onClick={() => {
-            emptyAction.onSave(query.trim());
-            setQuery("");
-            setOptions([]);
-          }}
-        >
-          {emptyAction.label}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function CardFrame({ step, title, hint, status, summary, onEdit, disabled, children }) {
-  const complete = status === "complete";
-  return (
-    <section className={`intake-card intake-card--${status}`}>
-      <header className="intake-card-head">
-        <span className="intake-card-step" aria-hidden="true">
-          {complete ? "✓" : step}
-        </span>
-        <div className="intake-card-heading">
-          <h3 className="intake-card-title">{title}</h3>
-          {!complete && hint && <p className="intake-card-hint">{hint}</p>}
-        </div>
-        {complete && onEdit && (
-          <button
-            type="button"
-            className="intake-card-edit"
-            disabled={disabled}
-            onClick={onEdit}
-          >
-            Edit
-          </button>
-        )}
-      </header>
-      {complete ? (
-        summary ? <div className="intake-card-summary">{summary}</div> : null
-      ) : (
-        <div className="intake-card-body">{children}</div>
-      )}
-    </section>
-  );
-}
-
-function OptionButtons({ prompt, options, onPick, disabled, selected = [] }) {
-  return (
-    <div className="intake-choice-block">
-      {prompt ? <p className="intake-current-q">{prompt}</p> : null}
-      <div className="intake-options" role="group">
-        {options.map((option) => {
-          const label = typeof option === "string" ? option : option.label;
-          const key = typeof option === "string" ? option : option.id || option.label;
-          const isSelected = selected.includes(label);
-          return (
-            <button
-              key={key}
-              type="button"
-              className={
-                isSelected
-                  ? "intake-option intake-option--selected"
-                  : "intake-option"
-              }
-              disabled={disabled}
-              onClick={() => onPick(option)}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /**
  * Progressive intake form for "Review all of my medications".
  *
@@ -282,6 +108,8 @@ function OptionButtons({ prompt, options, onPick, disabled, selected = [] }) {
 const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   {
     initialMedications = [],
+    initialNewMedication = null,
+    mode = "review_all",
     disabled = false,
     hidden = false,
     reviewed = false,
@@ -290,7 +118,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   },
   ref
 ) {
-  const [form, setForm] = useState(() => emptyReviewForm(initialMedications));
+  const [form, setForm] = useState(() => emptyReviewForm(initialMedications, {
+    newMedication: initialNewMedication,
+  }));
   const [editing, setEditing] = useState(null);
   const [followUpQueue, setFollowUpQueue] = useState(null);
   const [labPanels, setLabPanels] = useState(null);
@@ -318,12 +148,20 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const labFetchRef = useRef(null);
 
   const cards = useMemo(
-    () => visibleReviewCards(form, { followUpQueue, labPanels }),
-    [form, followUpQueue, labPanels]
+    () => visibleReviewCards(form, { followUpQueue, labPanels, mode }),
+    [form, followUpQueue, labPanels, mode]
   );
   const visibleIds = useMemo(() => cards.map((card) => card.id).join("|"), [cards]);
   const allergiesVisible = visibleIds.split("|").includes("allergies");
-  const medsKey = form.medications.join("|");
+  const allMedications = useMemo(() => {
+    const list = [];
+    if (form.newMedication) list.push(form.newMedication);
+    for (const name of form.medications || []) {
+      if (!list.some((item) => item.toLowerCase() === name.toLowerCase())) list.push(name);
+    }
+    return list;
+  }, [form.newMedication, form.medications]);
+  const medsKey = allMedications.join("|");
 
   /** Answers changed upstream — adaptive follow-ups and labs must re-evaluate. */
   const invalidateAdaptive = useCallback(() => {
@@ -335,10 +173,10 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
   // Allergy chip options: DailyMed regimen questionnaire, fallback chips offline.
   useEffect(() => {
-    if (!allergiesVisible || !form.medications.length) return undefined;
+    if (!allergiesVisible || !allMedications.length) return undefined;
     let live = true;
-    setAllergyOptions((prev) => (prev.length ? prev : recommendAllergyOptions(form.medications)));
-    fetchAllergyOptions(form.medications)
+    setAllergyOptions((prev) => (prev.length ? prev : recommendAllergyOptions(allMedications)));
+    fetchAllergyOptions(allMedications)
       .then((result) => {
         if (!live) return;
         const normalized = normalizeAllergyOptions(result?.options);
@@ -555,7 +393,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
   const allergyChips = allergyOptions.length
     ? allergyOptions
-    : recommendAllergyOptions(form.medications);
+    : recommendAllergyOptions(allMedications);
 
   function toggleAllergyChip(option) {
     setCardError(null);
@@ -602,7 +440,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     }
 
     if (listOption) {
-      const meds = (listOption.medications?.length ? listOption.medications : form.medications)
+      const meds = (listOption.medications?.length ? listOption.medications : allMedications)
         .map((name) => String(name || "").trim())
         .filter(Boolean);
       if (meds.length === 1) {
@@ -690,14 +528,111 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
   // ---- Card rendering -------------------------------------------------------
 
-  function renderMedicationsCard(card, step) {
-    const summary = form.medications.join(", ");
+  function renderNewMedicationCard(card, step) {
     return (
       <CardFrame
         key={card.id}
         step={step}
-        title={CARD_COPY.medications.title}
-        hint={CARD_COPY.medications.hint}
+        title={CARD_COPY.new_medication.title}
+        hint={CARD_COPY.new_medication.hint}
+        status={editing === "new_medication" ? "active" : card.status}
+        summary={form.newMedication || ""}
+        onEdit={() => activateEdit("new_medication")}
+        disabled={busy}
+      >
+        <CardSearchInput
+          placeholder="Type to search, then pick a medication…"
+          ariaLabel="New medication search"
+          disabled={busy}
+          fetchSuggestions={fetchMedSuggestions}
+          renderLabel={(item) => suggestionDisplay(item) || suggestionName(item)}
+          onPick={(item) => {
+            const name = suggestionName(item);
+            if (!name) return;
+            rememberMedicationNames(medCatalogRef.current, [name]);
+            completeCard((prev) => ({
+              ...prev,
+              newMedication: name,
+              newMedConfirmed: true,
+              // Drop the new med from the "other" list if it was already there.
+              medications: (prev.medications || []).filter(
+                (med) => med.toLowerCase() !== name.toLowerCase()
+              ),
+            }), { invalidate: true });
+          }}
+        />
+        <div className="intake-card-actions">
+          <button
+            type="button"
+            className="intake-inline-action"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+          >
+            {fileBusy ? "Reading your file…" : "📎 Upload photos or a PDF"}
+          </button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+          hidden
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file || busy) return;
+            setCardError(null);
+            setFileBusy(true);
+            try {
+              const analysis = await analyzeFile(file);
+              const names = medicationNamesFromAnalysis(analysis);
+              if (!names.length) {
+                setCardError(
+                  "We couldn't read medication names from that file. Try a clearer photo, or search and add them below."
+                );
+                return;
+              }
+              const [first, ...rest] = names;
+              rememberMedicationNames(medCatalogRef.current, names);
+              completeCard((prev) => {
+                let next = {
+                  ...prev,
+                  newMedication: first,
+                  newMedConfirmed: true,
+                };
+                for (const name of rest) next = addMedicationToForm(next, name);
+                return next;
+              }, { invalidate: true });
+              onNotice?.(
+                rest.length
+                  ? `From your file we set ${first} as the new medicine and added: ${rest.join(", ")}.`
+                  : `From your file we set ${first} as the new medicine.`
+              );
+            } catch (err) {
+              setCardError(err.message);
+            } finally {
+              setFileBusy(false);
+            }
+          }}
+        />
+      </CardFrame>
+    );
+  }
+
+  function renderMedicationsCard(card, step) {
+    const isNewMedMode = mode === "new_med";
+    const title = isNewMedMode ? "Your other medications" : CARD_COPY.medications.title;
+    const hint = isNewMedMode
+      ? "Add any other medicines you take (optional), then continue so we can check the new one with the rest of your regimen."
+      : CARD_COPY.medications.hint;
+    const summary = form.medications.length
+      ? form.medications.join(", ")
+      : (isNewMedMode ? "None — just the new medication" : "");
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title={title}
+        hint={hint}
         status={editing === "medications" ? "active" : card.status}
         summary={summary}
         onEdit={() => activateEdit("medications")}
@@ -730,38 +665,51 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
           onPick={(item) => {
             const name = suggestionName(item);
             if (!name) return;
+            if (isNewMedMode && form.newMedication
+              && name.toLowerCase() === form.newMedication.toLowerCase()) {
+              setCardError("That medicine is already listed as the one you recently started.");
+              return;
+            }
             rememberMedicationNames(medCatalogRef.current, [name]);
             setForm((prev) => addMedicationToForm(prev, name));
           }}
         />
         <div className="intake-card-actions">
-          <button
-            type="button"
-            className="intake-inline-action"
-            disabled={busy}
-            onClick={() => fileRef.current?.click()}
-          >
-            {fileBusy ? "Reading your file…" : "📎 Upload photos or a PDF"}
-          </button>
+          {!isNewMedMode && (
+            <button
+              type="button"
+              className="intake-inline-action"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
+            >
+              {fileBusy ? "Reading your file…" : "📎 Upload photos or a PDF"}
+            </button>
+          )}
           <button
             type="button"
             className="primary-button intake-continue"
-            disabled={busy || !form.medications.length}
+            disabled={busy || (!isNewMedMode && !form.medications.length)}
             onClick={() => completeCard(
               (prev) => ({ ...prev, medsConfirmed: true }),
               { invalidate: editing === "medications" }
             )}
           >
-            {editing === "medications" ? "Save medications" : "That's my full list"}
+            {editing === "medications"
+              ? "Save medications"
+              : (isNewMedMode
+                ? (form.medications.length ? "That's my full list" : "No other medications")
+                : "That's my full list")}
           </button>
         </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
-          hidden
-          onChange={handleFileUpload}
-        />
+        {!isNewMedMode && (
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+            hidden
+            onChange={handleFileUpload}
+          />
+        )}
       </CardFrame>
     );
   }
@@ -912,7 +860,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     const listOption = allergyChips.find((option) => option.id === "current_list");
     const listSelected = listOption && allergySelectedIds.includes("current_list");
     const listMeds = listSelected
-      ? (listOption.medications?.length ? listOption.medications : form.medications)
+      ? (listOption.medications?.length ? listOption.medications : allMedications)
       : [];
     const hasSelection = allergySelectedIds.some((id) => id !== "other")
       || allergyOtherRecords.length > 0;
@@ -1324,7 +1272,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         // filled summaries still appear on the provider handout.
         hidden ? "intake-form-stack--screen-hide" : "",
       ].filter(Boolean).join(" ")}
-      aria-label="Medication review form"
+      aria-label={mode === "new_med" ? "New medication review form" : "Medication review form"}
     >
       {reviewed ? (
         <p className="intake-form-progress muted">
@@ -1337,6 +1285,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       )}
       {cards.map((card, index) => {
         const step = index + 1;
+        if (card.id === "new_medication") return renderNewMedicationCard(card, step);
         if (card.id === "medications") return renderMedicationsCard(card, step);
         if (card.id === "age") return renderAgeCard(card, step);
         if (card.id === "sex") return renderSexCard(card, step);

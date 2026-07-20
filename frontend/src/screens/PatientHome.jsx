@@ -12,7 +12,10 @@ import {
 import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
+import CostIntakeFlow from "../components/CostIntakeFlow";
+import MedicationQuestionFlow from "../components/MedicationQuestionFlow";
 import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
+import SideEffectIntakeFlow from "../components/SideEffectIntakeFlow";
 import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
 import {
   ALLERGY_PROMPT,
@@ -56,8 +59,6 @@ import {
 } from "../lib/medicationQuestion";
 import {
   SIDE_EFFECT_AFTER_OPTIONS,
-  SIDE_EFFECT_AFTER_PROMPT,
-  SIDE_EFFECT_MEDICATION_FOLLOW_UP,
   SIDE_EFFECT_QUESTION_ID,
   SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_SYMPTOM_PROMPT,
@@ -88,37 +89,43 @@ const HELP_INTENTS = [
   {
     id: "questions",
     label: "I have questions about a medication",
-    followUp: MEDICATION_QUESTION_FOLLOW_UP,
+    followUp:
+      "Fill in the form below — search and pick the medication, then choose what you’d like to know.",
   },
   {
     id: "side_effect",
     label: "I'm experiencing a side effect",
-    followUp: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
+    followUp:
+      "Fill in the form below — which medicine, what you’re noticing, and when it started.",
   },
   {
     id: "new_med",
     label: "I recently started a new medication",
     followUp:
-      "Which medication did you recently start?\n\n"
-      + "Type to search and pick it from the suggestions — or upload a photo or PDF — "
-      + "so we can check how it fits with your other medicines.",
+      "Fill in the form below — pick the medicine you recently started, then any other medicines "
+      + "you take so we can check how it fits with the rest of your regimen.",
   },
   {
     id: "lower_cost",
     label: "I'm looking for a lower-cost medication or alternative",
     followUp:
-      "Which medicine are you hoping to lower the cost of or replace?\n\n"
-      + "Type to search and pick medicines from the suggestions — or upload a photo or PDF. "
-      + "When your list is ready, tap Finished entering my medications.",
+      "Fill in the form below — search and pick the medicines you hope to lower the cost of or replace.",
   },
 ];
+
+/** Intents that use progressive form-card intake (not chat gather chips). */
+const FORM_INTENTS = new Set([
+  "review_all",
+  "questions",
+  "side_effect",
+  "new_med",
+  "lower_cost",
+]);
 
 const NEW_MED_OTHERS_FOLLOW_UP =
   "Got it. Now add any other medicines you take (search and pick each one), "
   + "then tap Finished entering my medications so we can check the new one with the rest of your regimen.";
 
-const COST_AFTER_PROMPT =
-  "Want a full safety review of these medicines too?";
 const COST_AFTER_OPTIONS = [
   { id: "review_all", label: "Review all of my medications for safety too" },
 ];
@@ -216,7 +223,7 @@ function suggestAges(text, { limit = 120 } = {}) {
 /** Skip empty / in-flight streaming bubbles from the provider printout. */
 function messageSkipsPrint(message) {
   if (!message || message.streaming) return true;
-  if (message.kind === "review_form") return true;
+  if (message.kind === "review_form" || message.kind === "intake_form") return true;
   const hasText = Boolean(String(message.text || "").trim());
   const hasAnalysis = Boolean(message.analysis);
   const hasEvidence = Array.isArray(message.evidence) && message.evidence.length > 0;
@@ -233,6 +240,24 @@ function appendReviewFormAnchor(messages) {
       id: `${Date.now()}-review-form`,
       role: "system",
       kind: "review_form",
+    },
+  ];
+}
+
+/** Thread anchor for progressive forms on non–review_all intents. */
+function appendIntakeFormAnchor(messages, formIntent) {
+  if ((messages || []).some(
+    (message) => message?.kind === "intake_form" && message?.formIntent === formIntent
+  )) {
+    return messages;
+  }
+  return [
+    ...(messages || []),
+    {
+      id: `${Date.now()}-intake-form`,
+      role: "system",
+      kind: "intake_form",
+      formIntent,
     },
   ];
 }
@@ -292,6 +317,8 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [composerFocused, setComposerFocused] = useState(false);
+  /** True after mq/se form path produces an answer (composer useful for follow-ups). */
+  const [askSessionDone, setAskSessionDone] = useState(false);
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const autocompleteTimerRef = useRef(null);
@@ -319,7 +346,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       };
       // Drop prior report bubbles so a re-run does not stack old findings.
       const withoutReports = prev.filter((message) => !message.analysis);
-      const formIdx = withoutReports.findIndex((message) => message.kind === "review_form");
+      const formIdx = withoutReports.findIndex(
+        (message) => message.kind === "review_form" || message.kind === "intake_form"
+      );
       if (formIdx < 0) {
         return [...withoutReports, analysisMessage];
       }
@@ -391,23 +420,18 @@ function PatientHome({ onBack, onAnalyzed }) {
       );
       const enriched = enrichAnalysisWithIntake(analysis, profile);
       setReviewTick(REVIEW_STEPS.length);
-      setGatherStep(null);
+      // Keep form mounted after cost findings (edit / re-run / safety handoff).
+      setGatherStep("form_intake");
+      setProfileDraft((prev) => ({ ...prev, medications }));
+      setCaseDraft(medications.join("\n"));
       pushAnalysis(
         enriched,
         "Here are cash price estimates and lower-cost alternatives to discuss with your doctor or pharmacist.",
         { findingsVariant: "cost" }
       );
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-cost-after`,
-          role: "system",
-          text: COST_AFTER_PROMPT,
-        },
-      ]);
     } catch (err) {
       setError(err.message);
-      setGatherStep("intent");
+      setGatherStep("form_intake");
     } finally {
       clearInterval(tickTimer);
       setRunning(false);
@@ -1063,7 +1087,8 @@ function PatientHome({ onBack, onAnalyzed }) {
     Boolean(latestAnalysis)
     && helpIntent === "lower_cost"
     && !asking
-    && !running;
+    && !running
+    && !showIntentForm;
   const showSexPrompts = gatherStep === "sex" && !latestAnalysis;
   const showReproductivePrompts = gatherStep === "reproductive" && !latestAnalysis;
   const showObCarePrompts = gatherStep === "ob_care" && !latestAnalysis;
@@ -1080,17 +1105,20 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
-  // Progressive review form: stays mounted (hidden) while the engine runs, and
-  // remains after findings so the filled cards stay editable / printable.
-  const showReviewForm =
-    helpIntent === "review_all"
+  // Progressive intake forms: stay mounted (hidden) while the engine runs, and
+  // remain after findings/answers so filled cards stay editable / printable.
+  const showIntentForm =
+    FORM_INTENTS.has(helpIntent)
     && (
       gatherStep === "form_intake"
       || gatherStep === "reviewing"
+      || gatherStep === "mq_answering"
+      || gatherStep === "se_answering"
       || Boolean(latestAnalysis)
+      || Boolean(askSessionDone)
     );
-  // Form owns intake; composer is only useful for post-review follow-ups.
-  const showComposer = Boolean(latestAnalysis) || !showReviewForm;
+  // Form owns intake; composer is for post-result follow-ups.
+  const showComposer = Boolean(latestAnalysis || askSessionDone) || !showIntentForm;
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -1385,9 +1413,10 @@ function PatientHome({ onBack, onAnalyzed }) {
     advanceMedicationQuestion(mqQuestion, mqQuestionId, nextFacts);
   }
 
-  async function answerMedicationQuestion(medication, questionText, facts) {
+  async function answerMedicationQuestion(medication, questionText, facts, questionId = mqQuestionId) {
     setGatherStep("mq_answering");
     setAsking(true);
+    setAskSessionDone(false);
     const answerId = `${Date.now()}-mq-answer`;
     setMessages((prev) => [
       ...prev,
@@ -1396,7 +1425,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     let evidence = [];
     try {
       const full = await streamMedicationQuestion(
-        { medication, question: questionText, facts, questionId: mqQuestionId },
+        { medication, question: questionText, facts, questionId },
         {
           onDelta: (_delta, soFar) => {
             setMessages((prev) =>
@@ -1429,27 +1458,21 @@ function PatientHome({ onBack, onAnalyzed }) {
             : m
         )
       );
-      setGatherStep("mq_question");
-      setMqQuestionMenu("topics");
-      setMqQuestion("");
-      setMqQuestionId(null);
+      setMqMedication(medication);
+      setMqQuestion(questionText);
+      setMqQuestionId(questionId);
+      setMqFacts(facts || {});
       setMqGate(null);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-mq-topics`,
-          role: "system",
-          text: medicationQuestionAsk(medication),
-        },
-      ]);
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === answerId ? { ...m, text: err.message, streaming: false } : m
         )
       );
-      setGatherStep("mq_question");
-      setMqQuestionMenu("topics");
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } finally {
       setAsking(false);
     }
@@ -1685,16 +1708,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMqGate(null);
     setSeMedication(null);
     setSeSymptom(null);
+    setAskSessionDone(false);
     medCatalogRef.current = new Map();
     setError(null);
-    if (intent.id === "questions") {
-      setGatherStep("mq_medication");
-    } else if (intent.id === "side_effect") {
-      setGatherStep("se_medication");
-    } else if (intent.id === "new_med") {
-      setGatherStep("nm_medication");
-    } else if (intent.id === "review_all") {
-      // Progressive form-card intake — not the sequential chat interview.
+    if (FORM_INTENTS.has(intent.id)) {
+      // Progressive form-card intake — handlers below still run the same pipelines.
       setGatherStep("form_intake");
     } else {
       setGatherStep("intent");
@@ -1705,7 +1723,9 @@ function PatientHome({ onBack, onAnalyzed }) {
         { id: `${Date.now()}-user`, role: "user", text: intent.label },
         { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
       ];
-      return intent.id === "review_all" ? appendReviewFormAnchor(next) : next;
+      if (intent.id === "review_all") return appendReviewFormAnchor(next);
+      if (FORM_INTENTS.has(intent.id)) return appendIntakeFormAnchor(next, intent.id);
+      return next;
     });
   }
 
@@ -1778,6 +1798,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   async function answerSideEffectQuestion(medication, questionText) {
     setGatherStep("se_answering");
     setAsking(true);
+    setAskSessionDone(false);
     const answerId = `${Date.now()}-se-answer`;
     setMessages((prev) => [
       ...prev,
@@ -1824,22 +1845,17 @@ function PatientHome({ onBack, onAnalyzed }) {
             : m
         )
       );
-      setGatherStep("se_after");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-se-after`,
-          role: "system",
-          text: SIDE_EFFECT_AFTER_PROMPT,
-        },
-      ]);
+      setSeMedication(medication);
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === answerId ? { ...m, text: err.message, streaming: false } : m
         )
       );
-      setGatherStep("se_after");
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } finally {
       setAsking(false);
     }
@@ -1849,15 +1865,8 @@ function PatientHome({ onBack, onAnalyzed }) {
     if (busy) return;
     setSeMedication(null);
     setSeSymptom(null);
-    setGatherStep("se_medication");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-se-restart`,
-        role: "system",
-        text: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
-      },
-    ]);
+    setAskSessionDone(false);
+    setGatherStep("form_intake");
   }
 
   function handoffToReviewAllFromSideEffect() {
@@ -1865,6 +1874,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setHelpIntent("review_all");
     setSeMedication(null);
     setSeSymptom(null);
+    setAskSessionDone(false);
     setCaseDraft("");
     setProfileDraft({});
     setLatestAnalysis(null);
@@ -1908,6 +1918,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       ? fromProfile
       : medicationsFromDraft();
     setHelpIntent("review_all");
+    setAskSessionDone(false);
     setLatestAnalysis(null);
     setCaseDraft(medications.join("\n"));
     setProfileDraft(medications.length ? { medications } : {});
@@ -2657,7 +2668,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         <h2 className="patient-print-section-title print-only">Conversation</h2>
         {messages.map((message) => {
           if (message.kind === "review_form") {
-            if (!showReviewForm) return null;
+            if (!showIntentForm || helpIntent !== "review_all") return null;
             return (
               // Stable list key — never remount/wipe filled answers when the
               // review_form message id is recreated or the thread is reordered.
@@ -2692,6 +2703,139 @@ function PatientHome({ onBack, onAnalyzed }) {
                     void runConfirmed(profile, { returnStep: "form_intake" });
                   }}
                 />
+              </div>
+            );
+          }
+          if (message.kind === "intake_form") {
+            if (!showIntentForm || message.formIntent !== helpIntent) return null;
+            const formKey = `intake-form-${message.formIntent}`;
+            const insertNotice = (text) => {
+              setMessages((prev) => {
+                const note = {
+                  id: `${Date.now()}-form-note`,
+                  role: "system",
+                  text,
+                };
+                const idx = prev.findIndex(
+                  (item) => item.kind === "intake_form" && item.formIntent === message.formIntent
+                );
+                if (idx < 0) return [...prev, note];
+                return [
+                  ...prev.slice(0, idx + 1),
+                  note,
+                  ...prev.slice(idx + 1),
+                ];
+              });
+            };
+            return (
+              <div key={formKey} className="intake-form-print-anchor">
+                <h2 className="patient-print-section-title print-only">Your answers</h2>
+                {message.formIntent === "questions" && (
+                  <MedicationQuestionFlow
+                    disabled={busy}
+                    hidden={gatherStep === "mq_answering"}
+                    answered={askSessionDone}
+                    onNotice={insertNotice}
+                    onAsk={({ medication, question, questionId, facts }) => {
+                      setMqMedication(medication);
+                      setMqQuestion(question);
+                      setMqQuestionId(questionId);
+                      setMqFacts(facts || {});
+                      setMessages((prev) => [
+                        ...prev,
+                        {
+                          id: `${Date.now()}-user`,
+                          role: "user",
+                          text: question,
+                        },
+                      ]);
+                      void answerMedicationQuestion(
+                        medication,
+                        question,
+                        facts || {},
+                        questionId
+                      );
+                    }}
+                  />
+                )}
+                {message.formIntent === "side_effect" && (
+                  <SideEffectIntakeFlow
+                    disabled={busy}
+                    hidden={gatherStep === "se_answering"}
+                    answered={askSessionDone}
+                    onNotice={insertNotice}
+                    onAsk={({ medication, question }) => {
+                      setSeMedication(medication);
+                      setMessages((prev) => [
+                        ...prev,
+                        {
+                          id: `${Date.now()}-user`,
+                          role: "user",
+                          text: question,
+                        },
+                      ]);
+                      void answerSideEffectQuestion(medication, question);
+                    }}
+                    onAfterOption={(option) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: `${Date.now()}-user`, role: "user", text: option.label },
+                      ]);
+                      if (option.id === "another") {
+                        restartSideEffectFlow();
+                        return;
+                      }
+                      if (option.id === "review_all") {
+                        handoffToReviewAllFromSideEffect();
+                      }
+                    }}
+                  />
+                )}
+                {message.formIntent === "new_med" && (
+                  <ReviewIntakeFlow
+                    ref={reviewFlowRef}
+                    mode="new_med"
+                    initialMedications={(profileDraft.medications || []).filter(
+                      (name) => !profileDraft.newMedication
+                        || name.toLowerCase() !== String(profileDraft.newMedication).toLowerCase()
+                    )}
+                    initialNewMedication={profileDraft.newMedication || null}
+                    hidden={gatherStep === "reviewing"}
+                    disabled={busy}
+                    reviewed={Boolean(latestAnalysis)}
+                    onNotice={insertNotice}
+                    onSubmit={(profile) => {
+                      setLatestAnalysis(null);
+                      setProfileDraft(profile);
+                      setCaseDraft((profile.medications || []).join("\n"));
+                      void runConfirmed(profile, { returnStep: "form_intake" });
+                    }}
+                  />
+                )}
+                {message.formIntent === "lower_cost" && (
+                  <CostIntakeFlow
+                    initialMedications={profileDraft.medications || medicationsFromDraft()}
+                    disabled={busy}
+                    hidden={gatherStep === "reviewing"}
+                    answered={Boolean(latestAnalysis)}
+                    onNotice={insertNotice}
+                    onSubmit={(profile) => {
+                      setLatestAnalysis(null);
+                      setProfileDraft(profile);
+                      setCaseDraft((profile.medications || []).join("\n"));
+                      void runCostLookup(profile);
+                    }}
+                    onAfterOption={(option) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: `${Date.now()}-user`, role: "user", text: option.label },
+                      ]);
+                      if (option.id === "review_all") {
+                        handoffToReviewAllFromCost();
+                      }
+                    }}
+                  />
+                )}
               </div>
             );
           }
