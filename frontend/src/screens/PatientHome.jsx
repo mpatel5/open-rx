@@ -405,7 +405,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       const analysis = await analyzeManual(intakeFromExtracted(extracted));
       const enriched = enrichAnalysisWithIntake(analysis, profile);
       setReviewTick(REVIEW_STEPS.length);
-      setGatherStep(null);
+      // Keep form_intake so ReviewIntakeFlow stays mounted with the filled cards
+      // after findings (editable for a re-run). Other return paths still use null.
+      setGatherStep(returnStep === "form_intake" ? "form_intake" : null);
       const newMed = profile?.newMedication;
       const lead = newMed
         ? `I reviewed ${newMed} with the rest of your regimen and the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.`
@@ -1052,11 +1054,10 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
-  // Progressive review form: stays mounted (hidden) while the engine runs so
-  // the filled-in cards survive an analysis failure.
+  // Progressive review form: stays mounted (hidden) while the engine runs, and
+  // remains after findings so the filled cards stay editable for a re-run.
   const showReviewForm =
-    !latestAnalysis
-    && helpIntent === "review_all"
+    helpIntent === "review_all"
     && (gatherStep === "form_intake" || gatherStep === "reviewing");
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
@@ -3129,6 +3130,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             initialMedications={profileDraft.medications || []}
             hidden={gatherStep === "reviewing"}
             disabled={busy}
+            reviewed={Boolean(latestAnalysis) && gatherStep === "form_intake"}
             onNotice={(text) => {
               setMessages((prev) => [
                 ...prev,
@@ -3136,6 +3138,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               ]);
             }}
             onSubmit={(profile) => {
+              setLatestAnalysis(null);
               setProfileDraft(profile);
               setCaseDraft((profile.medications || []).join("\n"));
               void runConfirmed(profile, { returnStep: "form_intake" });

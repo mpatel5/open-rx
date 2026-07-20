@@ -277,7 +277,14 @@ function OptionButtons({ options, onPick, disabled, selected = [] }) {
  * through `/api/extract/case` into the same form.
  */
 const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
-  { initialMedications = [], disabled = false, hidden = false, onNotice, onSubmit },
+  {
+    initialMedications = [],
+    disabled = false,
+    hidden = false,
+    reviewed = false,
+    onNotice,
+    onSubmit,
+  },
   ref
 ) {
   const [form, setForm] = useState(() => emptyReviewForm(initialMedications));
@@ -1260,8 +1267,12 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       <CardFrame
         key={card.id}
         step={step}
-        title={CARD_COPY.submit.title}
-        hint={CARD_COPY.submit.hint}
+        title={reviewed ? "Update your review" : CARD_COPY.submit.title}
+        hint={
+          reviewed
+            ? "Edit any section above, then run the review again with your updated answers."
+            : CARD_COPY.submit.hint
+        }
         status="active"
         disabled={busy}
       >
@@ -1272,7 +1283,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             disabled={busy || editing != null}
             onClick={() => onSubmit?.(reviewProfileFromForm(form))}
           >
-            Run my medication review
+            {reviewed ? "Update my medication review" : "Run my medication review"}
           </button>
         </div>
       </CardFrame>
@@ -1284,14 +1295,24 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 
   return (
     <div
-      className="intake-form-stack"
+      className={
+        reviewed
+          ? "intake-form-stack intake-form-stack--reviewed"
+          : "intake-form-stack"
+      }
       style={hidden ? { display: "none" } : undefined}
       aria-label="Medication review form"
     >
-      <p className="intake-form-progress muted">
-        {completedCount} of {knownTotal}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done
-        {" · "}you can also describe details in the message box below and I'll fill them in.
-      </p>
+      {reviewed ? (
+        <p className="intake-form-progress muted">
+          Your answers are still here — tap a section to edit, then update the review.
+        </p>
+      ) : (
+        <p className="intake-form-progress muted">
+          {completedCount} of {knownTotal}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done
+          {" · "}you can also describe details in the message box below and I'll fill them in.
+        </p>
+      )}
       {cards.map((card, index) => {
         const step = index + 1;
         if (card.id === "medications") return renderMedicationsCard(card, step);
