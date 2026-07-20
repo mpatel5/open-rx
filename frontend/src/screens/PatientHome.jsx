@@ -270,6 +270,33 @@ function formatPrintDate(date = new Date()) {
   });
 }
 
+/** Print handout title — keep review_all wording; specialize other intents. */
+function printTitleForIntent(helpIntent) {
+  switch (helpIntent) {
+    case "questions":
+      return "Medication question";
+    case "side_effect":
+      return "Side effect notes";
+    case "new_med":
+      return "New medication review";
+    case "lower_cost":
+      return "Lower-cost medication options";
+    case "review_all":
+    default:
+      return "Patient medication review";
+  }
+}
+
+function printReportSectionTitle(findingsVariant) {
+  if (findingsVariant === "cost") return "Cost findings";
+  if (findingsVariant === "new_med") return "New medication review";
+  return "Medication review report";
+}
+
+function printAnswerSectionTitle(helpIntent) {
+  return helpIntent === "side_effect" ? "Side effect answer" : "Medication answer";
+}
+
 function PatientHome({ onBack, onAnalyzed }) {
   const [messages, setMessages] = useState([
     {
@@ -1420,7 +1447,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     const answerId = `${Date.now()}-mq-answer`;
     setMessages((prev) => [
       ...prev,
-      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+      {
+        id: answerId,
+        role: "system",
+        kind: "ask_answer",
+        text: "",
+        streaming: true,
+        evidence: [],
+      },
     ]);
     let evidence = [];
     try {
@@ -1448,6 +1482,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId
             ? {
                 ...m,
+                kind: "ask_answer",
                 text:
                   full
                   || "I couldn’t find enough label information to answer that safely. "
@@ -1802,7 +1837,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     const answerId = `${Date.now()}-se-answer`;
     setMessages((prev) => [
       ...prev,
-      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+      {
+        id: answerId,
+        role: "system",
+        kind: "ask_answer",
+        text: "",
+        streaming: true,
+        evidence: [],
+      },
     ]);
     let evidence = [];
     try {
@@ -1835,6 +1877,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId
             ? {
                 ...m,
+                kind: "ask_answer",
                 text:
                   full
                   || "I couldn’t find enough label information to answer that safely. "
@@ -2622,11 +2665,14 @@ function PatientHome({ onBack, onAnalyzed }) {
     window.print();
   }
 
+  // Print when there is a review/cost report or a completed ask / side-effect answer.
+  const canPrintForProvider = Boolean(latestAnalysis) || Boolean(askSessionDone);
+
   return (
     <div className="patient-shell">
       <header className="patient-print-header print-only" aria-hidden="true">
         <p className="patient-print-brand">OpenRx</p>
-        <h1 className="patient-print-title">Patient medication review</h1>
+        <h1 className="patient-print-title">{printTitleForIntent(helpIntent)}</h1>
         <p className="patient-print-date">{formatPrintDate()}</p>
         <p className="patient-print-note">
           Bring this printout to your doctor or pharmacist. These notes are for discussion —
@@ -2652,7 +2698,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         onChange={handleUpload}
       />
 
-      {latestAnalysis && (
+      {canPrintForProvider && (
         <div className="patient-print-bar no-print">
           <button
             type="button"
@@ -2839,39 +2885,57 @@ function PatientHome({ onBack, onAnalyzed }) {
               </div>
             );
           }
+          const isAskAnswer = message.kind === "ask_answer";
+          const messageBody = (
+            <>
+              {message.text && (
+                <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
+              )}
+              {Array.isArray(message.evidence) && message.evidence.length > 0 && (
+                <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
+                  <span className="finding-evidence-label">Source</span>
+                  <ul className="mq-evidence-list">
+                    {message.evidence.map((link) => (
+                      <li key={link.url} className="mq-evidence-item">
+                        <a
+                          className="finding-evidence-link"
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label} ↗
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          );
           return (
           <div
             key={message.id}
             className={
               `thread-message thread-message--${message.role}`
+              + (isAskAnswer ? " thread-message--ask-answer" : "")
               + (messageSkipsPrint(message) ? " thread-message--print-skip" : "")
             }
           >
-            {message.text && (
-              <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
-            )}
-            {Array.isArray(message.evidence) && message.evidence.length > 0 && (
-              <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
-                <span className="finding-evidence-label">Source</span>
-                <ul className="mq-evidence-list">
-                  {message.evidence.map((link) => (
-                    <li key={link.url} className="mq-evidence-item">
-                      <a
-                        className="finding-evidence-link"
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label} ↗
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            {isAskAnswer ? (
+              <div className="patient-print-report patient-print-answer">
+                <h2 className="patient-print-section-title print-only">
+                  {printAnswerSectionTitle(helpIntent)}
+                </h2>
+                {messageBody}
               </div>
+            ) : (
+              messageBody
             )}
             {message.analysis && (
               <div className="patient-print-report">
-                <h2 className="patient-print-section-title print-only">Medication review report</h2>
+                <h2 className="patient-print-section-title print-only">
+                  {printReportSectionTitle(message.findingsVariant)}
+                </h2>
                 <PatientFindingCards
                   analysis={message.analysis}
                   variant={message.findingsVariant || "full"}

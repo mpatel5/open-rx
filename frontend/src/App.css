@@ -2562,6 +2562,14 @@ pre {
     page-break-before: auto;
   }
 
+  .patient-print-answer {
+    margin-top: 0.35rem;
+  }
+
+  .patient-print-answer .thread-message-text::before {
+    content: none;
+  }
+
   /* Keep the filled review form on the printout (answers / summaries only). */
   .intake-form-stack,
   .intake-form-stack--screen-hide,
@@ -2686,7 +2694,8 @@ pre {
   .review-completeness,
   .patient-cta,
   .patient-ask-card,
-  .patient-cost-row {
+  .patient-cost-row,
+  .patient-cheaper-row {
     border-color: #bbb !important;
     background: #fff !important;
     box-shadow: none !important;
@@ -2715,7 +2724,8 @@ pre {
   .inline-finding,
   .review-completeness,
   .patient-cta,
-  .patient-cost-row {
+  .patient-cost-row,
+  .patient-cheaper-row {
     break-inside: avoid;
   }
 
@@ -2771,6 +2781,31 @@ pre {
     padding: 0.3rem 0.45rem;
     border-radius: 4px;
     font-size: 12px;
+  }
+
+  .patient-cheaper-alternatives {
+    margin-top: 0.35rem;
+    gap: 0.3rem;
+  }
+
+  .patient-cheaper-alternatives-title {
+    font-size: 12px;
+  }
+
+  .patient-cheaper-row {
+    padding: 0.3rem 0.45rem;
+    border-radius: 4px;
+    border: 1px solid #bbb;
+  }
+
+  .patient-cheaper-heading {
+    font-size: 12.5px;
+  }
+
+  .patient-cheaper-plain,
+  .patient-cheaper-meta {
+    font-size: 11.5px;
+    line-height: 1.35;
   }
 
   .finding-evidence {
