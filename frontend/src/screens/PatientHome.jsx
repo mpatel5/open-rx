@@ -12,6 +12,7 @@ import {
 import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
+import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
 import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
 import {
   ALLERGY_PROMPT,
@@ -81,8 +82,9 @@ const HELP_INTENTS = [
     label: "Review all of my medications",
     followUp:
       "Let’s review your medications together.\n\n"
-      + "Type to search, then pick each medication from the suggestions — or upload photos of your "
-      + "prescription bottles or a PDF of your list.",
+      + "Fill in the form below — search and pick each medication, or upload photos of your "
+      + "prescription bottles or a PDF of your list. You can also just describe your medicines "
+      + "and details in the message box and I’ll fill in the form for you.",
   },
   {
     id: "questions",
@@ -283,6 +285,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const suggestionsListRef = useRef(null);
   const medCatalogRef = useRef(new Map());
   const editReturnToConfirmRef = useRef(false);
+  const reviewFlowRef = useRef(null);
   const autocompleteTimer = useRef(null);
   const autocompleteRequest = useRef(0);
 
@@ -385,7 +388,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     }
   }
 
-  async function runConfirmed(profile) {
+  async function runConfirmed(profile, { returnStep = "confirm" } = {}) {
     const extracted = profileToExtracted(profile);
     if (!extracted.medications?.length || running) return;
     setRunning(true);
@@ -410,7 +413,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       pushAnalysis(enriched, lead, newMed ? { findingsVariant: "new_med" } : {});
     } catch (err) {
       setError(err.message);
-      setGatherStep("confirm");
+      setGatherStep(returnStep);
     } finally {
       clearInterval(tickTimer);
       setRunning(false);
@@ -771,6 +774,17 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
+    if (gatherStep === "form_intake") {
+      // Conversational input feeds the progressive form via /api/extract/case.
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: trimmed },
+      ]);
+      setInput("");
+      reviewFlowRef.current?.ingestFreeText(trimmed);
+      return;
+    }
+
     if (gatherStep === "intent" || gatherStep === "mq_medication"
       || gatherStep === "se_medication" || gatherStep === "nm_medication") {
       // Medications are added only by picking a suggestion — not by free-typing Send.
@@ -1038,6 +1052,12 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
+  // Progressive review form: stays mounted (hidden) while the engine runs so
+  // the filled-in cards survive an analysis failure.
+  const showReviewForm =
+    !latestAnalysis
+    && helpIntent === "review_all"
+    && (gatherStep === "form_intake" || gatherStep === "reviewing");
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -1640,6 +1660,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       setGatherStep("se_medication");
     } else if (intent.id === "new_med") {
       setGatherStep("nm_medication");
+    } else if (intent.id === "review_all") {
+      // Progressive form-card intake — not the sequential chat interview.
+      setGatherStep("form_intake");
     } else {
       setGatherStep("intent");
     }
@@ -1809,7 +1832,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setCaseDraft("");
     setProfileDraft({});
     setLatestAnalysis(null);
-    setGatherStep("intent");
+    setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
     setMessages((prev) => [
       ...prev,
@@ -1852,7 +1875,7 @@ function PatientHome({ onBack, onAnalyzed }) {
     setLatestAnalysis(null);
     setCaseDraft(medications.join("\n"));
     setProfileDraft(medications.length ? { medications } : {});
-    setGatherStep("intent");
+    setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
     setMessages((prev) => [
       ...prev,
@@ -1867,7 +1890,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         text: medications.length
           ? (
             `We’ll review ${medications.join(", ")} for safety.\n\n`
-            + "Add or remove medicines if needed, then tap Finished entering my medications."
+            + "Your medicines are already in the form below — add or remove any, then continue."
           )
           : (reviewIntent?.followUp || "Let’s review your medications together."),
       },
@@ -3100,6 +3123,26 @@ function PatientHome({ onBack, onAnalyzed }) {
           </div>
         )}
 
+        {showReviewForm && (
+          <ReviewIntakeFlow
+            ref={reviewFlowRef}
+            initialMedications={profileDraft.medications || []}
+            hidden={gatherStep === "reviewing"}
+            disabled={busy}
+            onNotice={(text) => {
+              setMessages((prev) => [
+                ...prev,
+                { id: `${Date.now()}-form-note`, role: "system", text },
+              ]);
+            }}
+            onSubmit={(profile) => {
+              setProfileDraft(profile);
+              setCaseDraft((profile.medications || []).join("\n"));
+              void runConfirmed(profile, { returnStep: "form_intake" });
+            }}
+          />
+        )}
+
         {showConfirm && (
           <PatientConfirmSummary
             profile={profileDraft}
@@ -3282,6 +3325,8 @@ function PatientHome({ onBack, onAnalyzed }) {
             placeholder={
               latestAnalysis
                 ? "Ask a follow-up, or update your medicines…"
+                : gatherStep === "form_intake"
+                  ? "Or describe your medicines and details — I’ll fill in the form…"
                 : gatherStep === "allergy_other"
                   ? "Type to search, then pick a suggestion…"
                   : followUpNeedsOtherText
