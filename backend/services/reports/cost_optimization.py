@@ -122,13 +122,68 @@ def _catalog_product_label(best: dict | None) -> str | None:
     ) or None
 
 
-def _quantity_label(med: dict | None) -> str | None:
+def _user_quantity_label(med: dict | None) -> str | None:
     med = med or {}
     for key in ("pack_label", "sample_pack_size", "prescribed_pack_size", "pack_size"):
         value = med.get(key)
         if value is not None and str(value).strip():
             return str(value).strip().lower()
     return None
+
+
+def _catalog_quantity_label(price_match: dict | None) -> str | None:
+    match = price_match or {}
+    for key in ("sample_pack_size", "pack_size"):
+        value = match.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip().lower()
+    return None
+
+
+def _days_supply_from_quantity_label(label: str | None, form: str | None = None) -> int | None:
+    text = str(label or "").strip().lower()
+    if not text:
+        return None
+    day_match = re.search(r"(\d+)\s*-?\s*day", text)
+    if day_match:
+        return int(day_match.group(1))
+    count_match = re.search(r"(\d+)\s*(count|tablets?|capsules?|caps?|tabs?|ea)\b", text)
+    if count_match:
+        return int(float(count_match.group(1)))
+    if re.search(r"\b1\b", text) and any(
+        token in text for token in ("inhaler", "pen", "device", "actuat", "diskus", "ellipta")
+    ):
+        return 30
+    form_text = str(form or "").strip().lower()
+    if re.search(r"\b1\b", text) and any(
+        token in form_text for token in ("inhaler", "pen", "device", "actuat")
+    ):
+        return 30
+    return None
+
+
+def _days_supply_label(days: int | None) -> str | None:
+    if days is None:
+        return None
+    return f"{days}-day supply"
+
+
+def _pricing_basis_fields(med: dict | None, price_match: dict | None) -> dict[str, str | None]:
+    user_quantity = _user_quantity_label(med)
+    catalog_quantity = _catalog_quantity_label(price_match)
+    form = (price_match or {}).get("form")
+    if user_quantity:
+        return {
+            "quantity_label": user_quantity,
+            "days_supply_label": _days_supply_label(
+                _days_supply_from_quantity_label(user_quantity, form),
+            ),
+        }
+    days = _days_supply_from_quantity_label(catalog_quantity, form)
+    return {
+        "quantity_label": None,
+        "days_supply_label": _days_supply_label(days),
+    }
 
 
 def _is_generic_catalog_match(match: dict | None) -> bool:
@@ -292,6 +347,7 @@ def build_medication_price_list(
 
         monthly = _match_monthly_price(price_match)
         catalog_product = _catalog_product_label(price_match)
+        pricing_basis = _pricing_basis_fields(med, price_match)
         prices.append({
             "medication": _patient_medication_label(med, item, price_match),
             "generic_name": item.get("generic_name"),
@@ -303,7 +359,8 @@ def build_medication_price_list(
             "catalog_product": catalog_product,
             "strength": (price_match or {}).get("strength"),
             "form": (price_match or {}).get("form"),
-            "quantity_label": _quantity_label(med),
+            "quantity_label": pricing_basis["quantity_label"],
+            "days_supply_label": pricing_basis["days_supply_label"],
             "catalog_price": (price_match or {}).get("price_without_shipping")
             or (price_match or {}).get("price_with_shipping"),
             "price_source": item.get("source") or "Cost Plus Drugs",

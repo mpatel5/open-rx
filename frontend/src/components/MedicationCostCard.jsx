@@ -53,6 +53,11 @@ export default function MedicationCostCard({ price }) {
             <p className="patient-cost-kicker patient-cost-kicker--quantity">Quantity priced</p>
             <p className="patient-cost-quantity">{price.quantity_label}</p>
           </>
+        ) : price.days_supply_label ? (
+          <>
+            <p className="patient-cost-kicker patient-cost-kicker--quantity">Days supply priced</p>
+            <p className="patient-cost-quantity">{price.days_supply_label}</p>
+          </>
         ) : null}
       </div>
     </li>

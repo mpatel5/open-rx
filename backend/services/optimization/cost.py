@@ -392,6 +392,44 @@ def _apply_selected_quantity(row: dict, quantity) -> dict:
     return updated
 
 
+def _quantity_option_unit_count(option: dict) -> float:
+    match = re.search(
+        r"(\d+(?:\.\d+)?)",
+        str(option.get("sample_pack_size") or option.get("pack_size") or ""),
+    )
+    if not match:
+        return 9999.0
+    return float(match.group(1))
+
+
+def _default_quantity_option(row: dict) -> dict | None:
+    """Pick a representative Cost Plus pack when the patient did not choose quantity."""
+    options = _quantity_options_for_catalog_row(row)
+    if not options:
+        return None
+    for opt in options:
+        label = str(opt.get("sample_pack_size") or "").strip().lower()
+        if re.match(r"30\s*(count|tablets?|capsules?|tabs?|ea)\b", label):
+            return opt
+    return min(
+        options,
+        key=lambda opt: (abs(_quantity_option_unit_count(opt) - 30), _quantity_option_unit_count(opt)),
+    )
+
+
+def _apply_default_pricing_quantity(row: dict) -> dict:
+    if row.get("selected_sample_pack_size"):
+        return row
+    opt = _default_quantity_option(row)
+    if not opt:
+        return row
+    updated = dict(row)
+    if opt.get("price_no_shipping") is not None:
+        updated["patient_price_no_shipping"] = opt["price_no_shipping"]
+    updated["selected_sample_pack_size"] = opt.get("sample_pack_size")
+    return updated
+
+
 def _score_match(
     query: str,
     row: dict,
@@ -951,6 +989,8 @@ def lookup_costplus_price(
     if pack_filter is not None and pack_filter != "":
         scored = [row for row in scored if _quantity_label_matches(row, pack_filter)]
         scored = [_apply_selected_quantity(row, pack_filter) for row in scored]
+    else:
+        scored = [_apply_default_pricing_quantity(row) for row in scored]
 
     cleaned: list[dict] = []
     for row in scored[:limit]:

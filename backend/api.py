@@ -816,6 +816,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "generic_available": item.get("generic_available"),
             "equivalent_generic_product": item.get("equivalent_generic_product"),
             "quantity_label": item.get("quantity_label"),
+            "days_supply_label": item.get("days_supply_label"),
         })
     # Backfill any entered meds missing from the price list (lookup failures).
     for med in result.get("medications") or []:

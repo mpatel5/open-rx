@@ -354,6 +354,50 @@ def test_list_costplus_options_uses_costplus_sample_quantities(tmp_path, monkeyp
     assert matches[0]["selected_sample_pack_size"] == "60 count"
 
 
+def test_lookup_defaults_to_30_count_when_quantity_not_provided(tmp_path, monkeypatch):
+    db_path = tmp_path / "costplus.db"
+    monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
+    monkeypatch.setattr(costplus_loader, "DB_PATH", str(db_path))
+    costplus_loader.init_costplus_table()
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        INSERT INTO costplus_products (
+            external_sku, display_name, active_ingredient, brand_generic, form, strength,
+            pack_size, unit, in_stock, patient_price_no_shipping, patient_price_with_shipping,
+            raw_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "lis-10",
+            "Lisinopril",
+            "lisinopril",
+            "Generic",
+            "Tablet",
+            "10mg",
+            1000,
+            "ea",
+            1,
+            6.18,
+            11.18,
+            _sample_pricing_raw_json([
+                ("30 count", "5.39"),
+                ("60 count", "5.78"),
+                ("90 count", "6.18"),
+            ]),
+            "2026-01-01T00:00:00+00:00",
+        ),
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(cost_mod, "ensure_costplus_products", lambda: {"refreshed": False})
+
+    matches = lookup_costplus_price("lisinopril", strength="10mg", form="Tablet")
+    assert matches
+    assert matches[0]["patient_price_no_shipping"] == 5.39
+    assert matches[0]["selected_sample_pack_size"] == "30 count"
+
+
 def test_list_costplus_options_hides_quantities_until_strength_chosen(tmp_path, monkeypatch):
     db_path = tmp_path / "costplus.db"
     monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))

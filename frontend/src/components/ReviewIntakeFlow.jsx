@@ -385,8 +385,32 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   async function fetchAllergySuggestions(token) {
-    const response = await autocompleteAllergyAllergens(token, 8);
-    return (response?.suggestions || []).filter(Boolean);
+    try {
+      const response = await autocompleteAllergyAllergens(token, 8);
+      const rows = (response?.suggestions || []).filter(Boolean);
+      if (rows.length) return rows;
+    } catch {
+      // Fall back to medication search when RxNorm is unavailable.
+    }
+    try {
+      const response = await autocompleteMedications(token, 12);
+      return (response?.suggestions || [])
+        .map((item) => {
+          if (!item) return null;
+          if (typeof item === "string") {
+            const name = item.trim();
+            return name ? { normalized_name: name, reported_allergen: name, name } : null;
+          }
+          const name = String(item.name || item.display_name || "").trim();
+          return name
+            ? { normalized_name: name, reported_allergen: name, name }
+            : null;
+        })
+        .filter(Boolean)
+        .slice(0, 8);
+    } catch {
+      return [];
+    }
   }
 
   // ---- Allergy card helpers -------------------------------------------------

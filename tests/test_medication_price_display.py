@@ -152,4 +152,28 @@ def test_brand_patient_includes_form_and_quantity():
     assert prices[0]["medication"] == "Cozaar 100 mg tablet"
     assert prices[0]["equivalent_generic_product"] == "Losartan 100 mg tablet"
     assert prices[0]["quantity_label"] == "60 count"
+    assert prices[0]["days_supply_label"] == "60-day supply"
     assert prices[0]["estimated_monthly_cost"] == 6.59
+
+
+def test_review_flow_shows_days_supply_when_quantity_not_entered():
+    med = {
+        "raw_name": "lisinopril 10mg",
+        "generic_name": "lisinopril",
+        "term_type": "IN",
+    }
+    item = _cost_item(
+        raw_name=med["raw_name"],
+        generic_name="lisinopril",
+        best_match={
+            "display_name": "Lisinopril",
+            "strength": "10mg",
+            "form": "Tablet",
+            "brand_generic": "Generic",
+            "price_without_shipping": 6.18,
+            "sample_pack_size": "30 count",
+        },
+    )
+    prices = build_medication_price_list({"cost_items": [item]}, [med])
+    assert prices[0]["quantity_label"] is None
+    assert prices[0]["days_supply_label"] == "30-day supply"

@@ -285,6 +285,7 @@ export function medicationPricesForDisplay(analysis) {
       generic_available: item.generic_available ?? null,
       equivalent_generic_product: item.equivalent_generic_product || null,
       quantity_label: item.quantity_label || null,
+      days_supply_label: item.days_supply_label || null,
     });
   }
   prices.sort((a, b) => {

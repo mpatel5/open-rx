@@ -1150,9 +1150,9 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
   // Form owns intake; composer is for post-result follow-ups (not cost lookup).
-  const showComposer = (
-    Boolean(latestAnalysis || askSessionDone) || !showIntentForm
-  ) && !(helpIntent === "lower_cost" && Boolean(latestAnalysis));
+  const formIntakeActive = Boolean(showIntentForm && !latestAnalysis);
+  const showComposer = !formIntakeActive
+    && !(helpIntent === "lower_cost" && Boolean(latestAnalysis));
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
