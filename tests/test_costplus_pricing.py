@@ -103,11 +103,12 @@ def test_build_cost_report_uses_related_ingredient_for_brand_med():
     assert "atorvastatin" in (kwargs.get("ingredient_names") or [])
     assert "Lipitor" in (kwargs.get("brand_names") or [])
 
-    prices = build_medication_price_list(report)
+    prices = build_medication_price_list(report, [med])
     assert prices[0]["has_price"] is True
     assert prices[0]["estimated_monthly_cost"] == 5.26
-    assert prices[0]["generic_name"] == "atorvastatin"
-    assert prices[0]["medication"] == "Lipitor"
+    assert prices[0]["prescription_kind"] == "brand"
+    assert prices[0]["generic_available"] is True
+    assert prices[0]["medication"] == "Lipitor 10 mg tablet"
 
 
 def test_build_cost_report_prices_advair_with_strength_in_name():

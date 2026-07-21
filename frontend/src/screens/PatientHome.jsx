@@ -451,7 +451,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       setReviewTick(REVIEW_STEPS.length);
       // Keep form mounted after cost findings (edit / re-run / safety handoff).
       setGatherStep("form_intake");
-      setProfileDraft((prev) => ({ ...prev, medications: names }));
+      setProfileDraft((prev) => ({ ...prev, ...profile, medications: profile.medications || names }));
       setCaseDraft(names.join("\n"));
       pushAnalysis(
         enriched,
@@ -1149,8 +1149,10 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
-  // Form owns intake; composer is for post-result follow-ups.
-  const showComposer = Boolean(latestAnalysis || askSessionDone) || !showIntentForm;
+  // Form owns intake; composer is for post-result follow-ups (not cost lookup).
+  const showComposer = (
+    Boolean(latestAnalysis || askSessionDone) || !showIntentForm
+  ) && !(helpIntent === "lower_cost" && Boolean(latestAnalysis));
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -2867,15 +2869,15 @@ function PatientHome({ onBack, onAnalyzed }) {
                 {message.formIntent === "lower_cost" && (
                   <CostIntakeFlow
                     initialMedications={profileDraft.medications || medicationsFromDraft()}
+                    initialProfile={profileDraft}
                     disabled={busy}
                     hidden={gatherStep === "reviewing"}
                     answered={Boolean(latestAnalysis)}
                     onNotice={insertNotice}
                     onSubmit={(profile) => {
-                      const names = medicationNamesFromCostProfile(profile);
                       setLatestAnalysis(null);
-                      setProfileDraft({ ...profile, medications: names });
-                      setCaseDraft(names.join("\n"));
+                      setProfileDraft((prev) => ({ ...prev, ...profile }));
+                      setCaseDraft(medicationNamesFromCostProfile(profile).join("\n"));
                       void runCostLookup(profile);
                     }}
                     onAfterOption={(option) => {

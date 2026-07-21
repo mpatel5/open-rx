@@ -121,7 +121,7 @@ def test_cost_optimization_report_includes_cheaper_alternatives():
     assert cheaper["suggestions"][0]["kind"] == "combination"
 
 
-def test_same_drug_cheaper_catalog_option():
+def test_same_drug_cheaper_catalog_option_requires_same_strength():
     cost_report = {
         "cost_items": [
             {
@@ -130,6 +130,7 @@ def test_same_drug_cheaper_catalog_option():
                 "match_count": 2,
                 "best_match": {
                     "display_name": "Atorvastatin",
+                    "strength": "40mg",
                     "price_without_shipping": 12.0,
                 },
                 "alternatives": [
@@ -152,8 +153,43 @@ def test_same_drug_cheaper_catalog_option():
         }],
         cost_report=cost_report,
     )
+    assert not any(item["kind"] == "same_drug" for item in report["suggestions"])
+
+
+def test_same_drug_cheaper_catalog_option_at_matching_strength():
+    cost_report = {
+        "cost_items": [
+            {
+                "raw_name": "atorvastatin 40 mg",
+                "generic_name": "atorvastatin",
+                "match_count": 2,
+                "best_match": {
+                    "display_name": "Atorvastatin",
+                    "strength": "40mg",
+                    "price_without_shipping": 12.0,
+                },
+                "alternatives": [
+                    {
+                        "display_name": "Atorvastatin",
+                        "strength": "40mg",
+                        "price_without_shipping": 8.0,
+                        "url": "https://www.costplusdrugs.com/medications/atorvastatin/",
+                    }
+                ],
+            }
+        ]
+    }
+    report = build_cheaper_alternatives(
+        medications=[{
+            "raw_name": "atorvastatin 40 mg",
+            "generic_name": "atorvastatin",
+            "status": "found",
+            "related": {"IN": ["atorvastatin"]},
+        }],
+        cost_report=cost_report,
+    )
     kinds = {item["kind"] for item in report["suggestions"]}
     assert "same_drug" in kinds
     same = next(item for item in report["suggestions"] if item["kind"] == "same_drug")
     assert same["estimated_monthly_savings"] == 4.0
-    assert same["title"] == "Atorvastatin (20mg) $8/month"
+    assert same["title"] == "Atorvastatin (40mg) $8/month"

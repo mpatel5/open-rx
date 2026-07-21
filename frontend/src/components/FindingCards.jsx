@@ -1,4 +1,5 @@
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
+import MedicationCostCard from "./MedicationCostCard";
 import {
   COST_PLUS_DRUGS_URL,
   costPriceSource,
@@ -127,17 +128,9 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
               : ""}
           </p>
           <ul className="patient-cost-list">
-            {prices.map((price) => {
-              const amount = formatMonthlyCost(price.estimated_monthly_cost);
-              return (
-                <li key={price.medication} className="patient-cost-row">
-                  <span className="patient-cost-med">{price.medication}</span>
-                  <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
-                    {price.has_price && amount ? `${amount}/mo` : "No catalog match"}
-                  </span>
-                </li>
-              );
-            })}
+            {prices.map((price) => (
+              <MedicationCostCard key={price.medication} price={price} />
+            ))}
           </ul>
         </section>
       )}

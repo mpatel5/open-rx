@@ -103,6 +103,7 @@ BRAND_TO_GENERIC = {
     "ventolin": "albuterol",
     "proair": "albuterol",
     "proventil": "albuterol",
+    "advair": "fluticasone salmeterol",
     "spiriva": "tiotropium",
     "singulair": "montelukast",
     "zyrtec": "cetirizine",

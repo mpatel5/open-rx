@@ -84,6 +84,57 @@ def test_list_costplus_options_returns_strengths(tmp_path, monkeypatch):
     assert {item["id"] for item in options["forms"]} == {"Tablet"}
 
 
+def test_list_costplus_options_resolves_brand_to_generic(tmp_path, monkeypatch):
+    db_path = tmp_path / "costplus.db"
+    monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
+    monkeypatch.setattr(costplus_loader, "DB_PATH", str(db_path))
+    _seed_atorvastatin(str(db_path))
+    monkeypatch.setattr(
+        cost_mod,
+        "ensure_costplus_products",
+        lambda: {"refreshed": False},
+    )
+
+    costplus_loader.init_costplus_table()
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        INSERT INTO costplus_products (
+            external_sku, display_name, active_ingredient, medication_name,
+            brand_generic, form, strength, brand_name, pack_size, quantity, unit,
+            in_stock, patient_price_no_shipping, patient_price_with_shipping, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "lis-5",
+            "Lisinopril",
+            "lisinopril",
+            "Lisinopril",
+            "Generic",
+            "Tablet",
+            "5mg",
+            "Prinivil",
+            30,
+            1,
+            "ea",
+            1,
+            5.21,
+            10.21,
+            "2026-01-01T00:00:00+00:00",
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    options = list_costplus_options("Zestril")
+    strength_ids = {item["id"] for item in options["strengths"]}
+    assert "5mg" in strength_ids
+    matches = lookup_costplus_price("Zestril", raw_name="Zestril", brand_names=["Zestril"])
+    assert matches
+    assert matches[0]["display_name"] == "Lisinopril"
+    assert matches[0]["patient_price_no_shipping"] == 5.21
+
+
 def test_list_costplus_options_strips_embedded_strength(tmp_path, monkeypatch):
     db_path = tmp_path / "costplus.db"
     monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
@@ -227,3 +278,140 @@ def test_lookup_with_form_and_pack_filters(tmp_path, monkeypatch):
     assert matches[0]["form"] == "Cream"
     assert matches[0]["pack_size"] == 60
     assert matches[0]["patient_price_no_shipping"] == 16.0
+
+
+def _sample_pricing_raw_json(sample_rows: list[tuple[str, str]]) -> str:
+    import json
+
+    return json.dumps({
+        "cpd_channel": {
+            "sample_pricing": [
+                {
+                    "sample_pack_size": label,
+                    "sample_pack_price": price,
+                    "sample_pack_price_total_to_patient_without_shipping": price,
+                }
+                for label, price in sample_rows
+            ]
+        }
+    })
+
+
+def test_list_costplus_options_uses_costplus_sample_quantities(tmp_path, monkeypatch):
+    db_path = tmp_path / "costplus.db"
+    monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
+    monkeypatch.setattr(costplus_loader, "DB_PATH", str(db_path))
+    costplus_loader.init_costplus_table()
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        INSERT INTO costplus_products (
+            external_sku, display_name, active_ingredient, medication_name,
+            brand_generic, form, strength, brand_name, pack_size, quantity, unit,
+            in_stock, patient_price_no_shipping, patient_price_with_shipping, raw_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "lis-10",
+            "Lisinopril",
+            "lisinopril",
+            "Lisinopril",
+            "Generic",
+            "Tablet",
+            "10mg",
+            None,
+            1000,
+            1,
+            "ea",
+            1,
+            5.39,
+            10.39,
+            _sample_pricing_raw_json([
+                ("30 count", "5.39"),
+                ("60 count", "5.78"),
+                ("90 count", "6.18"),
+            ]),
+            "2026-01-01T00:00:00+00:00",
+        ),
+    )
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(cost_mod, "ensure_costplus_products", lambda: {"refreshed": False})
+
+    options = list_costplus_options("lisinopril", form="Tablet", strength="10mg")
+    labels = [pack["sample_pack_size"] for pack in options["packs"]]
+    assert labels == ["30 count", "60 count", "90 count"]
+    assert options["packs"][0]["price_no_shipping"] == 5.39
+
+    matches = lookup_costplus_price(
+        "lisinopril",
+        strength="10mg",
+        form="Tablet",
+        pack_size="60 count",
+    )
+    assert matches
+    assert matches[0]["patient_price_no_shipping"] == 5.78
+    assert matches[0]["selected_sample_pack_size"] == "60 count"
+
+
+def test_list_costplus_options_hides_quantities_until_strength_chosen(tmp_path, monkeypatch):
+    db_path = tmp_path / "costplus.db"
+    monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
+    monkeypatch.setattr(costplus_loader, "DB_PATH", str(db_path))
+    costplus_loader.init_costplus_table()
+    conn = sqlite3.connect(db_path)
+    for sku, strength, price in (
+        ("hfa-45", "45-21 mcg/act", 231.63),
+        ("hfa-115", "115-21 mcg/act", 292.70),
+    ):
+        conn.execute(
+            """
+            INSERT INTO costplus_products (
+                external_sku, display_name, active_ingredient, medication_name,
+                brand_generic, form, strength, brand_name, pack_size, quantity, unit,
+                in_stock, patient_price_no_shipping, patient_price_with_shipping, raw_json, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                sku,
+                "Fluticasone-Salmeterol",
+                "fluticasone-salmeterol",
+                "Fluticasone-Salmeterol",
+                "Generic",
+                "Aerosol Inhalation",
+                strength,
+                None,
+                12,
+                1,
+                "ea",
+                1,
+                price,
+                price + 5,
+                _sample_pricing_raw_json([
+                    ("1 Aerosol Inhalation", str(price)),
+                    ("2 Aerosol Inhalation", str(price * 2)),
+                ]),
+                "2026-01-01T00:00:00+00:00",
+            ),
+        )
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(cost_mod, "ensure_costplus_products", lambda: {"refreshed": False})
+
+    without_strength = list_costplus_options(
+        "fluticasone salmeterol",
+        form="Aerosol Inhalation",
+    )
+    assert without_strength["packs"] == []
+    assert len(without_strength["strengths"]) == 2
+
+    with_strength = list_costplus_options(
+        "fluticasone salmeterol",
+        form="Aerosol Inhalation",
+        strength="115-21 mcg/act",
+    )
+    assert [pack["label"] for pack in with_strength["packs"]] == [
+        "1 Aerosol Inhalation",
+        "2 Aerosol Inhalation",
+    ]
+    assert all("($" not in pack["label"] for pack in with_strength["packs"])

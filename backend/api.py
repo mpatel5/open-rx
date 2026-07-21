@@ -311,10 +311,12 @@ def _normalize_manual_medications(items):
             pack_size = item.get("pack_size")
             if pack_size is None:
                 pack_size = item.get("prescribed_pack_size")
+            pack_label = item.get("pack_label") or item.get("sample_pack_size")
             extras.append({
                 "prescribed_strength": (str(strength).strip() if strength else None) or None,
                 "prescribed_form": (str(form).strip() if form else None) or None,
-                "prescribed_pack_size": pack_size,
+                "prescribed_pack_size": pack_size if pack_size is not None and pack_size != "" else None,
+                "pack_label": (str(pack_label).strip() if pack_label else None) or None,
             })
         else:
             name = str(item or "").strip()
@@ -363,6 +365,7 @@ def analyze_manual_entry(intake: ManualIntake):
         strength = extra.get("prescribed_strength")
         form = extra.get("prescribed_form")
         pack_size = extra.get("prescribed_pack_size")
+        pack_label = extra.get("pack_label")
         if strength:
             med["prescribed_strength"] = strength
             raw = str(med.get("raw_line") or med.get("name") or "").strip()
@@ -372,6 +375,8 @@ def analyze_manual_entry(intake: ManualIntake):
             med["prescribed_form"] = form
         if pack_size is not None and pack_size != "":
             med["prescribed_pack_size"] = pack_size
+        if pack_label:
+            med["pack_label"] = pack_label
     input_result = {
         "medications": wrapped,
         "patient": patient,
@@ -803,6 +808,14 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "has_price": bool(has_price),
             "price_source": price_source or "Cost Plus Drugs",
             "strength": item.get("strength"),
+            "match_display": item.get("match_display"),
+            "catalog_product": item.get("catalog_product"),
+            "catalog_price": item.get("catalog_price"),
+            "form": item.get("form"),
+            "prescription_kind": item.get("prescription_kind"),
+            "generic_available": item.get("generic_available"),
+            "equivalent_generic_product": item.get("equivalent_generic_product"),
+            "quantity_label": item.get("quantity_label"),
         })
     # Backfill any entered meds missing from the price list (lookup failures).
     for med in result.get("medications") or []:

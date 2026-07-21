@@ -50,6 +50,7 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             prescribed_strength = item.get("prescribed_strength")
             prescribed_form = item.get("prescribed_form")
             prescribed_pack_size = item.get("prescribed_pack_size")
+            pack_label = item.get("pack_label")
         else:
             name = item.strip()
             raw_line = name
@@ -60,6 +61,7 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             prescribed_strength = None
             prescribed_form = None
             prescribed_pack_size = None
+            pack_label = None
 
         if not name or _should_skip_candidate(name):
             continue
@@ -74,6 +76,7 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             "prescribed_strength": prescribed_strength,
             "prescribed_form": prescribed_form,
             "prescribed_pack_size": prescribed_pack_size,
+            "pack_label": pack_label,
         })
 
     lookup_by_name = _parallel_rxnorm_lookups([entry["name"] for entry in parsed])
@@ -100,6 +103,8 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             result["prescribed_form"] = entry["prescribed_form"]
         if entry.get("prescribed_pack_size") is not None and entry.get("prescribed_pack_size") != "":
             result["prescribed_pack_size"] = entry["prescribed_pack_size"]
+        if entry.get("pack_label"):
+            result["pack_label"] = entry["pack_label"]
 
         if result.get("status") != "found":
             medications.append(result)

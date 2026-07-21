@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
+import re
 
-def monthly_price(item: dict) -> float | None:
-    """Treat best Cost Plus match as one monthly fill estimate (not daily multiplier).
-
-    Prefer the catalog list price without shipping so estimates match what
-    costplusdrugs.com shows on product pages. Shipping is charged separately
-    (and may be waived with membership).
-    """
-    match = item.get("best_match") or {}
-    price = match.get("price_without_shipping") or match.get("price_with_shipping")
-    if price is None:
-        return None
-    return float(price)
+_STRENGTH_UNIT_RE = re.compile(
+    r"(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)\s*(mg|mcg|g|ml|unit|units|%)(?=/|\b)",
+    re.IGNORECASE,
+)
+_STRENGTH_FROM_RAW_RE = re.compile(
+    r"(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?\s*(?:mg|mcg|g|ml|unit|units|%)(?:/\w+)?)",
+    re.IGNORECASE,
+)
+_NAME_BEFORE_STRENGTH_RE = re.compile(r"^(.+?)\s+(?=\d)")
 
 
 def _monthly_price(item: dict) -> float | None:
@@ -52,18 +50,262 @@ def filter_cost_report(cost_report: dict | None, remove_tokens: set[str]) -> dic
     return report
 
 
-def build_medication_price_list(cost_report: dict | None) -> list[dict]:
+def _normalize_strength_display(strength: str | None) -> str:
+    if not strength:
+        return ""
+    text = re.sub(r"\s+", " ", str(strength).strip())
+    text = _STRENGTH_UNIT_RE.sub(
+        lambda match: f"{match.group(1)} {match.group(2).lower()}",
+        text,
+    )
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _normalize_form_display(form: str | None) -> str:
+    if not form:
+        return ""
+    return re.sub(r"\s+", " ", str(form).strip()).lower()
+
+
+def _product_name_base(raw: str | None) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    match = _NAME_BEFORE_STRENGTH_RE.match(text)
+    if match:
+        return match.group(1).strip()
+    return text
+
+
+def _strength_from_raw(raw: str | None) -> str | None:
+    match = _STRENGTH_FROM_RAW_RE.search(str(raw or ""))
+    return match.group(1).strip() if match else None
+
+
+def _detail_in_text(text: str, detail: str) -> bool:
+    if not text or not detail:
+        return False
+    compact_text = re.sub(r"\s+", "", text.lower())
+    compact_detail = re.sub(r"\s+", "", detail.lower())
+    return compact_detail in compact_text
+
+
+def format_product_label(
+    display: str | None,
+    strength: str | None = None,
+    form: str | None = None,
+) -> str:
+    """Patient-facing name + strength + form with consistent spacing and casing."""
+    name = str(display or "").strip()
+    parts: list[str] = []
+    if name:
+        parts.append(name)
+    strength_disp = _normalize_strength_display(strength)
+    if strength_disp and not _detail_in_text(name, strength_disp):
+        parts.append(strength_disp)
+    form_disp = _normalize_form_display(form)
+    if form_disp and not _detail_in_text(name, form_disp):
+        parts.append(form_disp)
+    return " ".join(parts)
+
+
+def _catalog_product_label(best: dict | None) -> str | None:
+    if not best:
+        return None
+    display = str(best.get("display_name") or "").strip()
+    if not display:
+        return None
+    return format_product_label(
+        display,
+        best.get("strength"),
+        best.get("form"),
+    ) or None
+
+
+def _quantity_label(med: dict | None) -> str | None:
+    med = med or {}
+    for key in ("pack_label", "sample_pack_size", "prescribed_pack_size", "pack_size"):
+        value = med.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip().lower()
+    return None
+
+
+def _is_generic_catalog_match(match: dict | None) -> bool:
+    if not match:
+        return False
+    brand_generic = (match.get("brand_generic") or "").strip().lower()
+    return brand_generic in {"generic", "gen"}
+
+
+def _match_monthly_price(match: dict | None) -> float | None:
+    if not match:
+        return None
+    price = match.get("price_without_shipping") or match.get("price_with_shipping")
+    if price is None:
+        return None
+    return float(price)
+
+
+def _first_token(name: str | None) -> str:
+    return str(name or "").strip().lower().split()[0] if str(name or "").strip() else ""
+
+
+def classify_prescription_kind(
+    med: dict | None,
+    *,
+    item: dict | None = None,
+) -> str:
+    """Return ``brand`` or ``generic`` for how the patient named their medicine."""
+    med = med or {}
+    item = item or {}
+    tty = (med.get("term_type") or "").upper()
+    if tty in {"BN", "SBD"}:
+        return "brand"
+
+    from backend.services.llm.brand_map import BRAND_TO_GENERIC
+
+    raw = str(med.get("raw_name") or item.get("raw_name") or "").strip().lower()
+    generic = str(med.get("generic_name") or item.get("generic_name") or "").strip().lower()
+
+    token = _first_token(raw)
+    if token in BRAND_TO_GENERIC:
+        return "brand"
+
+    for brand in (med.get("related") or {}).get("BN") or []:
+        brand_low = str(brand).strip().lower()
+        if brand_low and (raw == brand_low or raw.startswith(f"{brand_low} ") or brand_low in raw):
+            return "brand"
+
+    if any(marker in raw for marker in (" diskus", " ellipta", " respimat")):
+        if not generic or generic.split()[0] not in raw.split():
+            return "brand"
+
+    if tty in {"IN", "SCD", "SCDC", "GPCK"}:
+        return "generic"
+    if generic and raw and (raw == generic or raw.startswith(f"{generic} ")):
+        return "generic"
+    return "generic"
+
+
+def _generic_catalog_match(item: dict) -> dict | None:
+    best = item.get("best_match") or {}
+    if _is_generic_catalog_match(best):
+        return best
+    for alt in item.get("alternatives") or []:
+        if _is_generic_catalog_match(alt):
+            return alt
+    return None
+
+
+def _brand_catalog_match(item: dict) -> dict | None:
+    best = item.get("best_match") or {}
+    if best and not _is_generic_catalog_match(best):
+        return best
+    for alt in item.get("alternatives") or []:
+        if alt and not _is_generic_catalog_match(alt):
+            return alt
+    return None
+
+
+def _medication_for_cost_item(medications: list[dict] | None, item: dict) -> dict | None:
+    raw = str(item.get("raw_name") or "").strip().lower()
+    generic = str(item.get("generic_name") or "").strip().lower()
+    for med in medications or []:
+        med_raw = str(med.get("raw_name") or "").strip().lower()
+        med_gen = str(med.get("generic_name") or "").strip().lower()
+        if raw and med_raw == raw:
+            return med
+        if generic and med_gen == generic and (not raw or raw == med_raw):
+            return med
+    return None
+
+
+def _patient_medication_label(
+    med: dict | None,
+    item: dict,
+    price_match: dict | None = None,
+) -> str:
+    med = med or {}
+    item = item or {}
+    price_match = price_match or {}
+    raw = str(med.get("raw_name") or item.get("raw_name") or "").strip()
+    fallback = str(item.get("raw_name") or item.get("generic_name") or "Medication").strip()
+    display = _product_name_base(raw) if raw else fallback
+    if not display:
+        display = fallback
+
+    strength = (
+        med.get("prescribed_strength")
+        or med.get("strength")
+        or price_match.get("strength")
+        or _strength_from_raw(raw)
+    )
+    form = (
+        med.get("prescribed_form")
+        or med.get("form")
+        or price_match.get("form")
+    )
+    label = format_product_label(display, strength, form)
+    return label or fallback
+
+
+def priced_match_for_cost_item(item: dict, med: dict | None = None) -> dict | None:
+    """Pick the catalog row used for patient-facing cash price."""
+    prescription_kind = classify_prescription_kind(med, item=item)
+    generic_match = _generic_catalog_match(item)
+    brand_match = _brand_catalog_match(item)
+    if prescription_kind == "brand":
+        if generic_match:
+            return generic_match
+        if brand_match:
+            return brand_match
+        return item.get("best_match")
+    return generic_match or brand_match or item.get("best_match")
+
+
+def monthly_price(item: dict, med: dict | None = None) -> float | None:
+    """Treat the selected Cost Plus match as one monthly fill estimate."""
+    return _match_monthly_price(priced_match_for_cost_item(item, med))
+
+
+def build_medication_price_list(
+    cost_report: dict | None,
+    medications: list[dict] | None = None,
+) -> list[dict]:
     """Per-medication monthly fill estimates from Cost Plus matches."""
     prices: list[dict] = []
     for item in (cost_report or {}).get("cost_items") or []:
-        best = item.get("best_match") or {}
-        monthly = monthly_price(item)
+        med = _medication_for_cost_item(medications, item)
+        prescription_kind = classify_prescription_kind(med, item=item)
+        generic_match = _generic_catalog_match(item)
+        price_match = priced_match_for_cost_item(item, med)
+
+        if prescription_kind == "brand":
+            generic_available = generic_match is not None
+            equivalent_generic_product = (
+                _catalog_product_label(generic_match) if generic_match else None
+            )
+        else:
+            generic_available = None
+            equivalent_generic_product = None
+
+        monthly = _match_monthly_price(price_match)
+        catalog_product = _catalog_product_label(price_match)
         prices.append({
-            "medication": item.get("raw_name") or item.get("generic_name") or "Medication",
+            "medication": _patient_medication_label(med, item, price_match),
             "generic_name": item.get("generic_name"),
+            "prescription_kind": prescription_kind,
+            "generic_available": generic_available,
+            "equivalent_generic_product": equivalent_generic_product,
             "estimated_monthly_cost": round(monthly, 2) if monthly is not None else None,
-            "match_display": best.get("display_name"),
-            "strength": best.get("strength"),
+            "match_display": (price_match or {}).get("display_name"),
+            "catalog_product": catalog_product,
+            "strength": (price_match or {}).get("strength"),
+            "form": (price_match or {}).get("form"),
+            "quantity_label": _quantity_label(med),
+            "catalog_price": (price_match or {}).get("price_without_shipping")
+            or (price_match or {}).get("price_with_shipping"),
             "price_source": item.get("source") or "Cost Plus Drugs",
             "has_price": monthly is not None,
         })
@@ -329,7 +571,7 @@ def build_cost_optimization_report(
         "savings_opportunities": savings_rows,
         "medications_priced": priced_count,
         "medications_checked": len(cost_items),
-        "medication_prices": build_medication_price_list(cost_report),
+        "medication_prices": build_medication_price_list(cost_report, medications),
         "cheaper_alternatives": cheaper_alternatives,
         "coverage_note": (
             "Estimates use Cost Plus cash list prices (medication + pharmacy fee, before shipping) "

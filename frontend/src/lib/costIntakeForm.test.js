@@ -6,10 +6,13 @@ import {
   applyCostSkipDetail,
   applyCostStrength,
   costCatalogQueryName,
+  costFormFromProfile,
   costFormReadyToSubmit,
   costProfileFromForm,
   detailFromCostplusOptions,
   emptyCostForm,
+  extractCatalogStrength,
+  loadCostplusDetail,
   medicationNamesFromCostProfile,
   needsFormChoice,
   needsPackChoice,
@@ -82,6 +85,7 @@ describe("costIntakeForm progressive details", () => {
       form: "Cream",
       strength: "0.05%",
       pack_size: 30,
+      sample_pack_size: 30,
     });
   });
 
@@ -145,5 +149,116 @@ describe("costIntakeForm progressive details", () => {
   it("costCatalogQueryName strips embedded strength for catalog lookup", () => {
     assert.equal(costCatalogQueryName("Advair Diskus 250-50mcg"), "Advair Diskus");
     assert.equal(costCatalogQueryName("atorvastatin 20mg"), "atorvastatin");
+  });
+
+  it("extractCatalogStrength reads combo and simple strengths from names", () => {
+    assert.equal(extractCatalogStrength("Advair Diskus 250-50mcg"), "250-50mcg");
+    assert.equal(extractCatalogStrength("lisinopril 10 mg"), "10mg");
+    assert.equal(extractCatalogStrength("metformin"), undefined);
+  });
+
+  it("loadCostplusDetail refetches quantities after form and strength resolve", async () => {
+    const calls = [];
+    const fetchOptions = async (catalogName, filters = {}) => {
+      calls.push({ catalogName, ...filters });
+      if (filters.form === "Tablet" && filters.strength === "10mg") {
+        return {
+          forms: [{ id: "Tablet", label: "Tablet" }],
+          strengths: [{ id: "10mg", label: "10mg" }],
+          packs: [
+            { id: "a", label: "30 count", sample_pack_size: "30 count", pack_size: "30 count", strength: "10mg", form: "Tablet" },
+            { id: "b", label: "90 count", sample_pack_size: "90 count", pack_size: "90 count", strength: "10mg", form: "Tablet" },
+          ],
+          auto_form: "Tablet",
+          auto_strength: "10mg",
+        };
+      }
+      return {
+        forms: [{ id: "Tablet", label: "Tablet" }],
+        strengths: [{ id: "10mg", label: "10mg" }],
+        packs: [
+          { id: "bulk", label: "1000 ea", pack_size: 1000, strength: "10mg", form: "Tablet" },
+        ],
+        auto_form: "Tablet",
+        auto_strength: "10mg",
+      };
+    };
+
+    const detail = await loadCostplusDetail("lisinopril 10mg", fetchOptions);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].form, "Tablet");
+    assert.equal(calls[1].strength, "10mg");
+    assert.equal(detail.packs.length, 2);
+    assert.equal(detail.packs[0].sample_pack_size, "30 count");
+    assert.equal(needsPackChoice(detail), true);
+  });
+
+  it("visibleCostCards keeps detail summaries visible after answered", () => {
+    const form = {
+      medsConfirmed: true,
+      medications: ["Advair Diskus 250-50mcg"],
+      details: {
+        "Advair Diskus 250-50mcg": {
+          optionsStatus: "ready",
+          form: "Aerosol Powder Inhaler",
+          strength: "250-50mcg",
+          pack_size: "1 Aerosol Powder Inhaler",
+          pack_label: "1 Aerosol Powder Inhaler",
+        },
+      },
+    };
+    const reviewed = visibleCostCards(form, { answered: true });
+    assert.deepEqual(
+      reviewed.map((card) => card.id),
+      [
+        "medications",
+        "form:Advair Diskus 250-50mcg",
+        "strength:Advair Diskus 250-50mcg",
+        "pack:Advair Diskus 250-50mcg",
+        "submit",
+      ],
+    );
+  });
+
+  it("visibleCostCards keeps detail summaries visible before answered when complete", () => {
+    const form = {
+      medsConfirmed: true,
+      medications: ["lisinopril 10mg"],
+      details: {
+        "lisinopril 10mg": {
+          optionsStatus: "ready",
+          form: "Tablet",
+          strength: "10mg",
+          pack_size: "90 count",
+          pack_label: "90 count",
+        },
+      },
+    };
+    const cards = visibleCostCards(form);
+    assert.deepEqual(
+      cards.map((card) => card.id),
+      [
+        "medications",
+        "form:lisinopril 10mg",
+        "strength:lisinopril 10mg",
+        "pack:lisinopril 10mg",
+        "submit",
+      ],
+    );
+  });
+
+  it("costFormFromProfile restores submitted medication details", () => {
+    const form = costFormFromProfile({
+      medications: [{
+        name: "lisinopril 10mg",
+        form: "Tablet",
+        strength: "10mg",
+        pack_size: "90 count",
+        pack_label: "90 count",
+      }],
+    });
+    assert.equal(form.medsConfirmed, true);
+    assert.equal(form.details["lisinopril 10mg"].strength, "10mg");
+    assert.equal(form.details["lisinopril 10mg"].pack_label, "90 count");
   });
 });

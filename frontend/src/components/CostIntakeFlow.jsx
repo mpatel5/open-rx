@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { analyzeFile, autocompleteMedications, fetchCostplusOptions } from "../api";
 import {
   addCostMedication,
@@ -7,10 +7,15 @@ import {
   applyCostSkipDetail,
   applyCostStrength,
   costCatalogQueryName,
+  costDetailSummary,
+  costFormFromProfile,
   costFormReadyToSubmit,
+  costIntakeReviewMode,
   costProfileFromForm,
-  detailFromCostplusOptions,
+  detailPackKey,
   emptyCostForm,
+  loadCostplusDetail,
+  packSelectionKey,
   packsForDetail,
   removeCostMedication,
   setCostMedDetail,
@@ -43,6 +48,7 @@ const SKIP_OPTION = { id: "__skip__", label: "I'm not sure / skip" };
  */
 export default function CostIntakeFlow({
   initialMedications = [],
+  initialProfile = null,
   disabled = false,
   hidden = false,
   answered = false,
@@ -50,7 +56,12 @@ export default function CostIntakeFlow({
   onAfterOption,
   onNotice,
 }) {
-  const [form, setForm] = useState(() => emptyCostForm(initialMedications));
+  const [form, setForm] = useState(() => {
+    if (initialProfile?.medications?.length) {
+      return costFormFromProfile(initialProfile);
+    }
+    return emptyCostForm(initialMedications);
+  });
   const [editing, setEditing] = useState(null);
   const [cardError, setCardError] = useState(null);
   const [fileBusy, setFileBusy] = useState(false);
@@ -58,8 +69,42 @@ export default function CostIntakeFlow({
   const medCatalogRef = useRef(new Map());
   const optionsReqRef = useRef(0);
 
+  useEffect(() => {
+    if (!initialProfile?.medications?.length) return;
+    setForm((prev) => {
+      const restored = costFormFromProfile(initialProfile);
+      const missingDetails = prev.medications.some((name) => {
+        const detail = prev.details?.[name] || {};
+        const fromProfile = restored.details?.[name] || {};
+        return !detail.form && Boolean(fromProfile.form);
+      });
+      if (missingDetails) {
+        const details = { ...prev.details };
+        for (const name of prev.medications) {
+          const detail = prev.details?.[name] || {};
+          const fromProfile = restored.details?.[name] || {};
+          if (!detail.form && fromProfile.form) {
+            details[name] = { ...fromProfile, ...detail };
+          }
+        }
+        return { ...prev, details };
+      }
+      if (!prev.medsConfirmed && restored.medsConfirmed) {
+        return restored;
+      }
+      if (!prev.medications.length && restored.medications.length) {
+        return restored;
+      }
+      return prev;
+    });
+  }, [initialProfile]);
+
   const cards = useMemo(
     () => visibleCostCards(form, { answered }),
+    [form, answered]
+  );
+  const reviewMode = useMemo(
+    () => costIntakeReviewMode(form, { answered }),
     [form, answered]
   );
   const busy = disabled || fileBusy;
@@ -118,10 +163,9 @@ export default function CostIntakeFlow({
 
     const results = await Promise.all(
       medications.map(async (name) => {
-        const catalogName = costCatalogQueryName(name) || name;
         try {
-          const options = await fetchCostplusOptions(catalogName);
-          return { name, detail: detailFromCostplusOptions(options) };
+          const detail = await loadCostplusDetail(name, fetchCostplusOptions);
+          return { name, detail };
         } catch {
           return {
             name,
@@ -177,7 +221,7 @@ export default function CostIntakeFlow({
         }
         const refreshed = next.details?.[name] || {};
         const packs = packsForDetail(refreshed);
-        if (options?.auto_pack?.pack_size != null) {
+        if (options?.auto_pack?.sample_pack_size || options?.auto_pack?.pack_size != null) {
           next = applyCostPack(next, name, options.auto_pack);
         } else if (packs.length === 1) {
           next = applyCostPack(next, name, packs[0]);
@@ -233,13 +277,13 @@ export default function CostIntakeFlow({
     <div
       className={[
         "intake-form-stack",
-        answered ? "intake-form-stack--reviewed" : "",
+        reviewMode ? "intake-form-stack--reviewed" : "",
         hidden ? "intake-form-stack--screen-hide" : "",
       ].filter(Boolean).join(" ")}
       aria-label="Lower-cost medication form"
     >
       <p className="intake-form-progress muted">
-        {answered
+        {reviewMode
           ? "Your medicines are still here — edit the list or review for safety too."
           : `${cards.filter((c) => c.complete).length} of ${cards.length}${
             cards.at(-1)?.id === "submit" || cards.at(-1)?.id === "after" ? "" : "+"
@@ -452,9 +496,10 @@ export default function CostIntakeFlow({
           const packs = packsForDetail(detail);
           const options = [
             ...packs.map((p) => ({
-              id: String(p.pack_size ?? p.id),
-              label: p.label || String(p.pack_size),
-              pack_size: p.pack_size,
+              id: packSelectionKey(p),
+              label: p.label || String(p.sample_pack_size ?? p.pack_size),
+              pack_size: p.sample_pack_size ?? p.pack_size,
+              sample_pack_size: p.sample_pack_size ?? p.pack_size,
               ...p,
             })),
             SKIP_OPTION,
@@ -466,18 +511,14 @@ export default function CostIntakeFlow({
             <CardFrame
               key={card.id}
               step={step}
-              title={`Package size for ${name}`}
+              title={`Quantity for ${name}`}
               hint={
                 hintParts.length
-                  ? `For ${hintParts.join(" · ")} — pick a pack size if you know it.`
-                  : "Pick a pack size if you know it."
+                  ? `For ${hintParts.join(" · ")} — pick the quantity Cost Plus offers.`
+                  : "Pick the quantity Cost Plus offers for this medication."
               }
               status={editing === card.id ? "active" : card.status}
-              summary={
-                detail.skipped
-                  ? "Skipped"
-                  : (detail.pack_size != null ? String(detail.pack_size) : "")
-              }
+              summary={costDetailSummary(detail, "pack")}
               onEdit={() => {
                 setForm((prev) => setCostMedDetail(prev, name, {
                   pack_size: undefined,
@@ -491,8 +532,8 @@ export default function CostIntakeFlow({
                 options={options}
                 disabled={busy}
                 selected={
-                  detail.pack_size != null && detail.pack_size !== ""
-                    ? [String(detail.pack_size)]
+                  detailPackKey(detail)
+                    ? [detailPackKey(detail)]
                     : []
                 }
                 onPick={(option) => {

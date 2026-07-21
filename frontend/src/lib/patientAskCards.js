@@ -276,6 +276,15 @@ export function medicationPricesForDisplay(analysis) {
       estimated_monthly_cost: monthly,
       has_price: hasPrice,
       price_source: normalizeCostSource(item.price_source || item.source || defaultSource),
+      match_display: item.match_display || null,
+      catalog_product: item.catalog_product || null,
+      catalog_price: item.catalog_price ?? null,
+      strength: item.strength || null,
+      form: item.form || null,
+      prescription_kind: item.prescription_kind || "generic",
+      generic_available: item.generic_available ?? null,
+      equivalent_generic_product: item.equivalent_generic_product || null,
+      quantity_label: item.quantity_label || null,
     });
   }
   prices.sort((a, b) => {
