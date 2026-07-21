@@ -65,7 +65,7 @@ import {
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
 
-const CARD_COPY = {
+const PATIENT_CARD_COPY = {
   medications: {
     title: "Your medications",
     hint: "Search and add each medicine you take — or upload photos of your bottles or a PDF of your list.",
@@ -98,6 +98,43 @@ const CARD_COPY = {
   },
 };
 
+const CLINICIAN_CARD_COPY = {
+  medications: {
+    title: "Medications",
+    hint: "Confirm the patient's medication list — search, extract from chart text, or upload a PDF/image.",
+  },
+  new_medication: {
+    title: "New medication",
+    hint: "Add the medicine recently started — search or upload a prescription image/PDF.",
+  },
+  age: { title: "Age", hint: "Used for dosing and geriatric safety checks." },
+  sex: { title: "Sex", hint: "Pregnancy, lactation, and sex-specific labeling checks." },
+  reproductive: {
+    title: "Reproductive status",
+    hint: "Which of these applies to this patient?",
+  },
+  ob_care: {
+    title: "OB care",
+    hint: "Is the patient currently under obstetric (OB/GYN) care?",
+  },
+  allergies: {
+    title: "Medication allergies",
+    hint: "Document known allergic or serious adverse reactions. Select all that apply.",
+  },
+  labs: {
+    title: "Recent labs",
+    hint: "Enter available renal, hepatic, and monitoring labs — leave unknown values blank.",
+  },
+  submit: {
+    title: "Ready to analyze",
+    hint: "Confirm the intake below, then run the clinical engine.",
+  },
+};
+
+function cardCopyForAudience(audience) {
+  return audience === "clinician" ? CLINICIAN_CARD_COPY : PATIENT_CARD_COPY;
+}
+
 /**
  * Progressive intake form for "Review all of my medications".
  *
@@ -110,6 +147,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     initialMedications = [],
     initialNewMedication = null,
     mode = "review_all",
+    audience = "patient",
     disabled = false,
     hidden = false,
     reviewed = false,
@@ -118,6 +156,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   },
   ref
 ) {
+  const CARD_COPY = cardCopyForAudience(audience);
+  const submitRunLabel = audience === "clinician" ? "Run clinical analysis" : "Run my medication review";
+  const submitRerunLabel = audience === "clinician" ? "Re-run analysis" : "Update my medication review";
   const [form, setForm] = useState(() => emptyReviewForm(initialMedications, {
     newMedication: initialNewMedication,
   }));
@@ -269,6 +310,40 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleIds]);
 
+  const busy = disabled || fileBusy || parsing;
+
+  const ingestChartFile = useCallback(async (file) => {
+    if (!file || busy) return;
+    setCardError(null);
+    setFileBusy(true);
+    try {
+      const analysis = await analyzeFile(file);
+      const names = medicationNamesFromAnalysis(analysis);
+      if (!names.length) {
+        const message = audience === "clinician"
+          ? "Couldn't read medications from that file. Try a clearer chart export, or add meds manually."
+          : "We couldn't read medication names from that file. Try a clearer photo, or search and add them below.";
+        setCardError(message);
+        return;
+      }
+      setForm((prev) => {
+        let next = prev;
+        for (const name of names) next = addMedicationToForm(next, name);
+        return { ...next, medsConfirmed: true };
+      });
+      invalidateAdaptive();
+      onNotice?.(
+        audience === "clinician"
+          ? `From the chart we added: ${names.join(", ")}. Remove any that don't belong, then continue.`
+          : `From your file we added: ${names.join(", ")}. Remove any that don't belong, then continue.`
+      );
+    } catch (err) {
+      setCardError(err.message);
+    } finally {
+      setFileBusy(false);
+    }
+  }, [audience, busy, invalidateAdaptive, onNotice]);
+
   useImperativeHandle(ref, () => ({
     /** Conversational input from the chat composer → structured form fields. */
     async ingestFreeText(text) {
@@ -299,9 +374,8 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         setParsing(false);
       }
     },
-  }), [invalidateAdaptive, onNotice]);
-
-  const busy = disabled || fileBusy || parsing;
+    ingestChartFile,
+  }), [audience, ingestChartFile, invalidateAdaptive, onNotice]);
 
   function activateEdit(cardId) {
     setCardError(null);
@@ -326,30 +400,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   async function handleFileUpload(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || busy) return;
-    setCardError(null);
-    setFileBusy(true);
-    try {
-      const analysis = await analyzeFile(file);
-      const names = medicationNamesFromAnalysis(analysis);
-      if (!names.length) {
-        setCardError(
-          "We couldn't read medication names from that file. Try a clearer photo, or search and add them below."
-        );
-        return;
-      }
-      setForm((prev) => {
-        let next = prev;
-        for (const name of names) next = addMedicationToForm(next, name);
-        return next;
-      });
-      invalidateAdaptive();
-      onNotice?.(`From your file we added: ${names.join(", ")}. Remove any that don't belong, then continue.`);
-    } catch (err) {
-      setCardError(err.message);
-    } finally {
-      setFileBusy(false);
-    }
+    await ingestChartFile(file);
   }
 
   async function fetchMedSuggestions(token) {
@@ -1261,10 +1312,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       <CardFrame
         key={card.id}
         step={step}
-        title={reviewed ? "Update your review" : CARD_COPY.submit.title}
+        title={reviewed
+          ? (audience === "clinician" ? "Update intake" : "Update your review")
+          : CARD_COPY.submit.title}
         hint={
           reviewed
-            ? "Edit any section above, then run the review again with your updated answers."
+            ? (audience === "clinician"
+              ? "Edit any section above, then re-run the clinical engine."
+              : "Edit any section above, then run the review again with your updated answers.")
             : CARD_COPY.submit.hint
         }
         status="active"
@@ -1277,7 +1332,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             disabled={busy || editing != null}
             onClick={() => onSubmit?.(reviewProfileFromForm(form))}
           >
-            {reviewed ? "Update my medication review" : "Run my medication review"}
+            {reviewed ? submitRerunLabel : submitRunLabel}
           </button>
         </div>
       </CardFrame>
@@ -1300,7 +1355,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     >
       {reviewed ? (
         <p className="intake-form-progress muted">
-          Your answers are still here — tap a section to edit, then update the review.
+          {audience === "clinician"
+            ? "Intake answers remain editable — update any section, then re-run the analysis."
+            : "Your answers are still here — tap a section to edit, then update the review."}
         </p>
       ) : (
         <p className="intake-form-progress muted">

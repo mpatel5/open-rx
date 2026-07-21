@@ -255,7 +255,6 @@ function App() {
               setNoteReturn("provider-home");
               setScreen("note");
             }}
-            onManualEntry={() => setScreen("intake")}
             onAnalyzed={handleAnalyzed}
             onBack={goHome}
           />
