@@ -765,11 +765,23 @@ def build_frontend_summary(result: dict) -> dict:
 
 def _cost_summary_for_frontend(result: dict) -> dict:
     """Cash-price cost estimates for conversational Q&A and patient cards."""
+    from backend.services.optimization.cost import _catalog_base_name
+
+    def _cost_name_keys(name: str | None) -> set[str]:
+        keys: set[str] = set()
+        text = str(name or "").strip().lower()
+        if text:
+            keys.add(text)
+        base = str(_catalog_base_name(name) or "").strip().lower()
+        if base:
+            keys.add(base)
+        return keys
+
     cost_report = result.get("cost_optimization_report") or {}
     patient_report = result.get("patient_report") or {}
     prices = cost_report.get("medication_prices") or patient_report.get("medication_prices") or []
     slim_prices = []
-    seen = set()
+    seen: set[str] = set()
     for item in prices:
         if not isinstance(item, dict):
             continue
@@ -780,11 +792,10 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         has_price = item.get("has_price")
         if has_price is None:
             has_price = monthly is not None
-        key = str(name).strip().lower()
-        seen.add(key)
+        seen.update(_cost_name_keys(name))
         generic = item.get("generic_name")
         if generic:
-            seen.add(str(generic).strip().lower())
+            seen.update(_cost_name_keys(generic))
         price_source = item.get("price_source") or item.get("source")
         slim_prices.append({
             "medication": name,
@@ -800,10 +811,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         name = med.get("raw_name") or med.get("generic_name")
         if not name:
             continue
-        keys = {
-            str(med.get("raw_name") or "").strip().lower(),
-            str(med.get("generic_name") or "").strip().lower(),
-        }
+        keys = _cost_name_keys(med.get("raw_name")) | _cost_name_keys(med.get("generic_name"))
         keys.discard("")
         if keys & seen:
             continue

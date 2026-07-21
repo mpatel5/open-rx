@@ -6,6 +6,7 @@ import {
   applyCostPack,
   applyCostSkipDetail,
   applyCostStrength,
+  costCatalogQueryName,
   costFormReadyToSubmit,
   costProfileFromForm,
   detailFromCostplusOptions,
@@ -117,8 +118,9 @@ export default function CostIntakeFlow({
 
     const results = await Promise.all(
       medications.map(async (name) => {
+        const catalogName = costCatalogQueryName(name) || name;
         try {
-          const options = await fetchCostplusOptions(name);
+          const options = await fetchCostplusOptions(catalogName);
           return { name, detail: detailFromCostplusOptions(options) };
         } catch {
           return {
@@ -147,8 +149,9 @@ export default function CostIntakeFlow({
   }
 
   async function refreshOptionsAfterChoice(name, { form: dosageForm, strength } = {}) {
+    const catalogName = costCatalogQueryName(name) || name;
     try {
-      const options = await fetchCostplusOptions(name, {
+      const options = await fetchCostplusOptions(catalogName, {
         ...(dosageForm ? { form: dosageForm } : {}),
         ...(strength ? { strength } : {}),
       });

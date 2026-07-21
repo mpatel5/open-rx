@@ -34,6 +34,20 @@ def _normalize_strength_key(value: str | None) -> str:
     return re.sub(r"\s+", "", str(value or "").strip().lower())
 
 
+def _catalog_base_name(name: str | None) -> str:
+    """Drop embedded strength/dose suffixes for Cost Plus catalog search.
+
+    Autocomplete often returns names like ``Advair Diskus 250-50mcg``; the
+    catalog is keyed on the base product name.
+    """
+    text = str(name or "").strip()
+    if not text:
+        return ""
+    base = re.split(r"\s+\d", text)[0].strip()
+    base = re.sub(r"[^a-zA-Z\s\-/()]", "", base).strip()
+    return base or text
+
+
 def _extract_prescribed_strength_mg(raw_name: str | None, generic_name: str | None) -> float | None:
     text = raw_name or generic_name or ""
     match = re.search(r"(\d+(?:\.\d+)?)\s*mg\b", text, re.IGNORECASE)
@@ -242,11 +256,18 @@ def _pricing_name_candidates(
         text = str(value or "").strip()
         if not text:
             return
-        key = text.lower()
-        if key in seen:
-            return
-        seen.add(key)
-        ordered.append(text)
+        variants: list[str] = []
+        base = _catalog_base_name(text)
+        if base:
+            variants.append(base)
+        if text not in variants:
+            variants.append(text)
+        for variant in variants:
+            key = variant.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            ordered.append(variant)
 
     for item in ingredient_names or []:
         add(item)
@@ -318,7 +339,8 @@ def list_costplus_options(
     init_costplus_table()
 
     raw_query = (query or "").strip()
-    norm_query = normalize_name(raw_query)
+    catalog_query = _catalog_base_name(raw_query) or raw_query
+    norm_query = normalize_name(catalog_query)
     empty = {
         "query": raw_query,
         "matched_names": [],

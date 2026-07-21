@@ -5,6 +5,7 @@ import {
   applyCostPack,
   applyCostSkipDetail,
   applyCostStrength,
+  costCatalogQueryName,
   costFormReadyToSubmit,
   costProfileFromForm,
   detailFromCostplusOptions,
@@ -139,5 +140,10 @@ describe("costIntakeForm progressive details", () => {
     assert.equal(detail.form, "Tablet");
     assert.equal(detail.strength, "20mg");
     assert.equal(detail.pack_size, 1000);
+  });
+
+  it("costCatalogQueryName strips embedded strength for catalog lookup", () => {
+    assert.equal(costCatalogQueryName("Advair Diskus 250-50mcg"), "Advair Diskus");
+    assert.equal(costCatalogQueryName("atorvastatin 20mg"), "atorvastatin");
   });
 });

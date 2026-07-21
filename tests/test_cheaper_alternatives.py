@@ -156,3 +156,4 @@ def test_same_drug_cheaper_catalog_option():
     assert "same_drug" in kinds
     same = next(item for item in report["suggestions"] if item["kind"] == "same_drug")
     assert same["estimated_monthly_savings"] == 4.0
+    assert same["title"] == "Atorvastatin (20mg) $8/month"

@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from backend.services.optimization.cost import (
+    _catalog_base_name,
     _pricing_name_candidates,
     build_cost_report,
     lookup_costplus_price,
@@ -109,10 +110,46 @@ def test_build_cost_report_uses_related_ingredient_for_brand_med():
     assert prices[0]["medication"] == "Lipitor"
 
 
+def test_build_cost_report_prices_advair_with_strength_in_name():
+    med = {
+        "raw_name": "Advair Diskus 250-50mcg",
+        "generic_name": None,
+        "status": "not_found",
+        "prescribed_strength": "250-50mcg",
+    }
+    with patch(
+        "backend.services.optimization.cost.ensure_costplus_products",
+        return_value={"refreshed": False},
+    ), patch(
+        "backend.services.optimization.cost.lookup_costplus_price",
+        return_value=[{
+            "display_name": "Advair Diskus (Fluticasone / Salmeterol)",
+            "strength": "250-50mcg",
+            "patient_price_no_shipping": 117.57,
+            "patient_price_with_shipping": 122.57,
+            "in_stock": 1,
+            "match_score": 100,
+        }],
+    ) as lookup:
+        report = build_cost_report({"medications": [med]})
+
+    assert lookup.called
+    call_kwargs = lookup.call_args.kwargs
+    assert call_kwargs.get("raw_name") == "Advair Diskus 250-50mcg"
+    assert report["cost_items"][0]["match_count"] == 1
+    from backend.services.reports.cost_optimization import build_medication_price_list
+    prices = build_medication_price_list(report)
+    assert prices[0]["has_price"] is True
+    assert prices[0]["estimated_monthly_cost"] == 117.57
+
+
+def test_catalog_base_name_strips_strength_suffix():
+    assert _catalog_base_name("Advair Diskus 250-50mcg") == "Advair Diskus"
+    assert _catalog_base_name("atorvastatin 20mg") == "atorvastatin"
+
+
 def test_bn_lookup_prefers_ingredient_generic_name():
     """RxNorm brand concepts should expose the ingredient as generic_name for pricing."""
-    from unittest.mock import patch
-
     from backend.services.normalization import rxnorm
 
     lipitor_bn = "153165"

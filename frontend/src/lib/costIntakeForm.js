@@ -7,6 +7,14 @@ export function costMedKey(name) {
   return String(name || "").trim();
 }
 
+/** Base product name for Cost Plus catalog search (strip embedded strength). */
+export function costCatalogQueryName(name) {
+  const text = String(name || "").trim();
+  if (!text) return "";
+  const base = text.split(/\s+\d/)[0].trim().replace(/[^a-zA-Z\s\-/()]/g, "").trim();
+  return base || text;
+}
+
 export function emptyCostForm(initialMedications = []) {
   const medications = (initialMedications || [])
     .map((name) => costMedKey(typeof name === "string" ? name : name?.name))

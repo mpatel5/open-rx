@@ -439,7 +439,16 @@ def suggestions_from_combination_report(
     return suggestions
 
 
+def _alt_title_label(suggestion: dict) -> str:
+    alt = suggestion.get("alternative_name") or "another product"
+    strength = suggestion.get("alternative_strength")
+    return f"{alt} ({strength})" if strength else alt
+
+
 def _patient_title(suggestion: dict) -> str:
+    alt_cost = suggestion.get("alternative_monthly_cost")
+    if alt_cost is not None:
+        return f"{_alt_title_label(suggestion)} ${alt_cost:g}/month"
     if suggestion.get("kind") == "combination":
         replaces = suggestion.get("replaces") or []
         if len(replaces) >= 2:

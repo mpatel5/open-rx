@@ -6,7 +6,12 @@ import sqlite3
 
 from backend.services.optimization import cost as cost_mod
 from backend.services.optimization import costplus_loader
-from backend.services.optimization.cost import list_costplus_options, lookup_costplus_price
+from backend.services.optimization.cost import (
+    _catalog_base_name,
+    build_cost_report,
+    list_costplus_options,
+    lookup_costplus_price,
+)
 
 
 def _seed_atorvastatin(db_path: str) -> None:
@@ -77,6 +82,29 @@ def test_list_costplus_options_returns_strengths(tmp_path, monkeypatch):
     assert options["auto_strength"] is None
     assert options["auto_form"] == "Tablet"
     assert {item["id"] for item in options["forms"]} == {"Tablet"}
+
+
+def test_list_costplus_options_strips_embedded_strength(tmp_path, monkeypatch):
+    db_path = tmp_path / "costplus.db"
+    monkeypatch.setattr(cost_mod, "DB_PATH", str(db_path))
+    monkeypatch.setattr(costplus_loader, "DB_PATH", str(db_path))
+    _seed_atorvastatin(str(db_path))
+    monkeypatch.setattr(
+        cost_mod,
+        "ensure_costplus_products",
+        lambda: {"refreshed": False},
+    )
+
+    options = list_costplus_options("atorvastatin 20mg")
+    strength_ids = {item["id"] for item in options["strengths"]}
+    assert "20mg" in strength_ids
+    matches = lookup_costplus_price(
+        "atorvastatin 20mg",
+        raw_name="atorvastatin 20mg",
+        strength="20mg",
+    )
+    assert matches
+    assert matches[0]["strength"] == "20mg"
 
 
 def test_list_costplus_options_filters_by_form(tmp_path, monkeypatch):
