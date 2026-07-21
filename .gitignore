@@ -33,6 +33,7 @@ openrx_references.db
 openrx_dose_rules.db
 openrx_guidelines.db
 openrx_guideline_overrides.db
+data/clinician_accounts.db
 
 # IDE
 .idea/

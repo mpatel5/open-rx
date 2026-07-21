@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import Landing from "./screens/Landing";
 import StartReview from "./screens/StartReview";
@@ -7,8 +7,20 @@ import ClinicianReport from "./screens/ClinicianReport";
 import PatientReport from "./screens/PatientReport";
 import NoteBuilder from "./screens/NoteBuilder";
 import ProviderHome from "./screens/ProviderHome";
-import NpiGate from "./screens/NpiGate";
 import PatientHome from "./screens/PatientHome";
+import {
+  ClinicianForgotPassword,
+  ClinicianLogin,
+  ClinicianRegister,
+  ClinicianResetPassword,
+  ClinicianVerifyEmail,
+} from "./screens/ClinicianAuth";
+import {
+  clinicianLogout,
+  clinicianMe,
+  getClinicianAuthToken,
+  setClinicianAuthToken,
+} from "./api";
 
 const RECENTS_KEY = "openrx.recent_reviews";
 const PROVIDER_KEY = "openrx.provider_session";
@@ -44,6 +56,38 @@ function saveRecent(entry) {
   }
 }
 
+function readAuthDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token");
+  const auth = params.get("auth");
+  if (!token || !auth) return null;
+  return { token, auth };
+}
+
+function clearAuthDeepLink() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("token");
+  url.searchParams.delete("auth");
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+}
+
+function persistProvider(session) {
+  try {
+    localStorage.setItem(PROVIDER_KEY, JSON.stringify(session));
+  } catch {
+    // ignore quota
+  }
+}
+
+function clearProviderSession() {
+  setClinicianAuthToken(null);
+  try {
+    localStorage.removeItem(PROVIDER_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function App() {
   const [role, setRole] = useState(null); // 'clinician' | 'patient'
   const [screen, setScreen] = useState("landing");
@@ -51,27 +95,71 @@ function App() {
   const [recents, setRecents] = useState(loadRecents);
   const [provider, setProvider] = useState(loadProvider);
   const [noteReturn, setNoteReturn] = useState("provider-home");
+  const [authToken, setAuthToken] = useState(getClinicianAuthToken);
+  const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
+
+  useEffect(() => {
+    if (!authDeepLink) return;
+    setRole("clinician");
+    if (authDeepLink.auth === "verify") {
+      setScreen("clinician-verify-email");
+    } else if (authDeepLink.auth === "reset") {
+      setScreen("clinician-reset-password");
+    }
+    clearAuthDeepLink();
+  }, [authDeepLink]);
+
+  useEffect(() => {
+    if (role !== "clinician" || !authToken || !provider?.verified) return;
+    let cancelled = false;
+    clinicianMe()
+      .then((result) => {
+        if (cancelled) return;
+        setProvider(result.provider);
+        persistProvider(result.provider);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setProvider(null);
+        setAuthToken(null);
+        clearProviderSession();
+        if (role === "clinician") setScreen("clinician-login");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authToken, provider?.verified, role]);
 
   function chooseRole(nextRole) {
     setRole(nextRole);
     if (nextRole === "clinician") {
-      setScreen(provider?.verified ? "provider-home" : "npi-gate");
+      setScreen(provider?.verified && authToken ? "provider-home" : "clinician-login");
       return;
     }
     setScreen("patient-home");
   }
 
-  function handleProviderVerified(session) {
-    setProvider(session);
-    try {
-      localStorage.setItem(PROVIDER_KEY, JSON.stringify(session));
-    } catch {
-      // ignore quota
-    }
+  function handleProviderSignedIn({ session_token: sessionToken, provider: nextProvider }) {
+    setAuthToken(sessionToken);
+    setClinicianAuthToken(sessionToken);
+    setProvider(nextProvider);
+    persistProvider(nextProvider);
     setScreen("provider-home");
   }
 
-  function goHome() {
+  async function goHome() {
+    if (role === "clinician" && authToken) {
+      try {
+        await clinicianLogout();
+      } catch {
+        // ignore network errors on sign-out
+      }
+    }
+    if (role === "clinician") {
+      clearProviderSession();
+      setProvider(null);
+      setAuthToken(null);
+    }
     setRole(null);
     setReport(null);
     setScreen("landing");
@@ -119,11 +207,44 @@ function App() {
       <main className={`content ${screen === "provider-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
-        {screen === "npi-gate" && (
-          <NpiGate onVerified={handleProviderVerified} onBack={goHome} />
+        {screen === "clinician-login" && (
+          <ClinicianLogin
+            onSignedIn={handleProviderSignedIn}
+            onRegister={() => setScreen("clinician-register")}
+            onForgotPassword={() => setScreen("clinician-forgot-password")}
+            onBack={goHome}
+          />
         )}
 
-        {screen === "provider-home" && role === "clinician" && provider?.verified && (
+        {screen === "clinician-register" && (
+          <ClinicianRegister
+            onLogin={() => setScreen("clinician-login")}
+            onBack={() => setScreen("clinician-login")}
+          />
+        )}
+
+        {screen === "clinician-verify-email" && (
+          <ClinicianVerifyEmail
+            token={authDeepLink?.token}
+            onLogin={() => setScreen("clinician-login")}
+          />
+        )}
+
+        {screen === "clinician-forgot-password" && (
+          <ClinicianForgotPassword
+            onLogin={() => setScreen("clinician-login")}
+            onBack={() => setScreen("clinician-login")}
+          />
+        )}
+
+        {screen === "clinician-reset-password" && (
+          <ClinicianResetPassword
+            token={authDeepLink?.token}
+            onLogin={() => setScreen("clinician-login")}
+          />
+        )}
+
+        {screen === "provider-home" && role === "clinician" && provider?.verified && authToken && (
           <ProviderHome
             provider={provider}
             recents={recents.filter((r) => r.role === "clinician")}
@@ -187,7 +308,7 @@ function App() {
           <PatientReport report={report} onNewReview={() => setScreen("start")} />
         )}
 
-        {screen === "note" && report && role === "clinician" && provider?.verified && (
+        {screen === "note" && report && role === "clinician" && provider?.verified && authToken && (
           <NoteBuilder
             report={report}
             onBack={() => setScreen(noteReturn || "provider-home")}

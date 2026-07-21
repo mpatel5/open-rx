@@ -402,6 +402,41 @@ h1, h2, h3, h4 {
   flex-wrap: wrap;
 }
 
+.password-field__control {
+  position: relative;
+}
+
+.password-field__control input {
+  width: 100%;
+  padding-right: 4.5rem;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.password-field__toggle:hover {
+  color: var(--ink);
+  background: var(--paper-soft);
+}
+
+.password-field__toggle:focus-visible {
+  outline: 2px solid var(--accent, #0f766e);
+  outline-offset: 2px;
+}
+
 .checkbox-field {
   display: flex;
   align-items: center;
@@ -943,6 +978,16 @@ tbody tr:hover {
   border-radius: 10px;
   background: var(--danger-wash);
   color: var(--danger-ink);
+  font-size: 14px;
+}
+
+.success-banner {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
   font-size: 14px;
 }
 
@@ -2148,6 +2193,21 @@ pre {
 }
 
 .npi-match-card h3 { margin: 0; }
+
+.dev-auth-card {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: #fffbeb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dev-auth-card .secondary-button {
+  align-self: flex-start;
+}
 
 /* ── Patient shell ────────────────────────────────────────── */
 .patient-shell {

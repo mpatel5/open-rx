@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -21,6 +21,18 @@ from backend.pipeline.orchestrator import (  # noqa: E402
 from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
 from backend.services.documentation.note_context import build_note_context  # noqa: E402
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
+from backend.services.identity.clinician_auth import (  # noqa: E402
+    AuthError,
+    get_dev_auth_info,
+    init_clinician_auth_db,
+    login as clinician_login,
+    logout as clinician_logout,
+    register_clinician,
+    request_password_reset,
+    reset_password,
+    validate_session,
+    verify_email,
+)
 from backend.services.identity.nppes import lookup_npi  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
@@ -35,6 +47,12 @@ from backend.services.llm import (  # noqa: E402
 logger = logging.getLogger("openrx.api")
 
 app = FastAPI(title="OpenRx API")
+
+
+@app.on_event("startup")
+def _init_clinician_auth():
+    init_clinician_auth_db()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -294,6 +312,107 @@ def verify_npi(request: NpiLookupRequest):
         raise HTTPException(status_code=404, detail=result.get("error") or "NPI not found.")
     return result
 
+
+def _auth_error(exc: AuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _bearer_token(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    parts = authorization.split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return None
+    return parts[1].strip() or None
+
+
+class ClinicianRegisterRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=256)
+    npi: str = Field(min_length=10, max_length=20)
+
+
+class ClinicianLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class ClinicianForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    npi: str = Field(min_length=10, max_length=20)
+
+
+class ClinicianResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=256)
+    password: str = Field(min_length=8, max_length=256)
+
+
+@app.get("/api/clinician/auth/dev-info")
+def clinician_dev_info():
+    """Expose local dev login credentials when auth email delivery is disabled."""
+    info = get_dev_auth_info()
+    if not info:
+        raise HTTPException(status_code=404, detail="Not available.")
+    return {"ok": True, **info}
+
+
+@app.post("/api/clinician/auth/register")
+def clinician_register(request: ClinicianRegisterRequest):
+    """Register a clinician account; remains inactive until email is verified."""
+    try:
+        return register_clinician(email=request.email, password=request.password, npi=request.npi)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.get("/api/clinician/auth/verify-email")
+def clinician_verify_email(token: str):
+    """Activate a clinician account after the user clicks the verification link."""
+    try:
+        return verify_email(token)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.post("/api/clinician/auth/login")
+def clinician_auth_login(request: ClinicianLoginRequest):
+    """Sign in with email and password after the account email is verified."""
+    try:
+        return clinician_login(email=request.email, password=request.password)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.get("/api/clinician/auth/me")
+def clinician_auth_me(authorization: str | None = Header(default=None)):
+    """Return the signed-in clinician profile for a bearer session token."""
+    provider = validate_session(_bearer_token(authorization))
+    if not provider:
+        raise HTTPException(status_code=401, detail="Invalid or expired session.")
+    return {"ok": True, "provider": provider}
+
+
+@app.post("/api/clinician/auth/logout")
+def clinician_auth_logout(authorization: str | None = Header(default=None)):
+    return clinician_logout(_bearer_token(authorization))
+
+
+@app.post("/api/clinician/auth/forgot-password")
+def clinician_forgot_password(request: ClinicianForgotPasswordRequest):
+    """Send a password reset link when email and NPI match a verified account."""
+    try:
+        return request_password_reset(email=request.email, npi=request.npi)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.post("/api/clinician/auth/reset-password")
+def clinician_reset_password(request: ClinicianResetPasswordRequest):
+    """Set a new password using a one-time reset token."""
+    try:
+        return reset_password(token=request.token, password=request.password)
+    except AuthError as exc:
+        raise _auth_error(exc)
 
 
 def _normalize_manual_medications(items):

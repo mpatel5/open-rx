@@ -1,9 +1,33 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const AUTH_TOKEN_KEY = "openrx.clinician_auth_token";
+
+export function getClinicianAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setClinicianAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // ignore quota
+  }
+}
 
 async function request(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const token = getClinicianAuthToken();
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, options);
+    response = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch {
     throw new Error(
       "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
@@ -87,6 +111,39 @@ export function evaluateAdaptiveIntake(snapshot) {
 
 export function verifyNpi(npi) {
   return postJson("/api/npi/verify", { npi });
+}
+
+export function clinicianDevInfo() {
+  return request("/api/clinician/auth/dev-info");
+}
+
+export function clinicianRegister({ email, password, npi }) {
+  return postJson("/api/clinician/auth/register", { email, password, npi });
+}
+
+export function clinicianVerifyEmail(token) {
+  const params = new URLSearchParams({ token });
+  return request(`/api/clinician/auth/verify-email?${params.toString()}`);
+}
+
+export function clinicianLogin({ email, password }) {
+  return postJson("/api/clinician/auth/login", { email, password });
+}
+
+export function clinicianMe() {
+  return request("/api/clinician/auth/me");
+}
+
+export function clinicianLogout() {
+  return request("/api/clinician/auth/logout", { method: "POST" });
+}
+
+export function clinicianForgotPassword({ email, npi }) {
+  return postJson("/api/clinician/auth/forgot-password", { email, npi });
+}
+
+export function clinicianResetPassword({ token, password }) {
+  return postJson("/api/clinician/auth/reset-password", { token, password });
 }
 
 export function fetchDemoCases() {
