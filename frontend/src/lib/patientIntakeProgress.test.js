@@ -190,7 +190,14 @@ describe("patientIntakeProgress", () => {
     assert.equal(meds.mode, "cost");
     assert.equal(meds.label, "Medications");
     assert.equal(meds.current, 1);
-    assert.equal(meds.total, 2);
+    assert.equal(meds.total, 3);
+
+    const details = computePatientIntakeProgress({
+      helpIntent: "lower_cost",
+      gatherStep: "form_intake",
+    });
+    assert.equal(details.label, "Form, strength & quantity");
+    assert.equal(details.current, 2);
 
     const reviewing = computePatientIntakeProgress({
       helpIntent: "lower_cost",

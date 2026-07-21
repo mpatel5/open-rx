@@ -13,6 +13,7 @@ import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
 import CostIntakeFlow from "../components/CostIntakeFlow";
+import { medicationNamesFromCostProfile } from "../lib/costIntakeForm";
 import MedicationQuestionFlow from "../components/MedicationQuestionFlow";
 import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
 import SideEffectIntakeFlow from "../components/SideEffectIntakeFlow";
@@ -424,7 +425,8 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   async function runCostLookup(profile) {
     const medications = profile?.medications || [];
-    if (!medications.length || running) return;
+    const names = medicationNamesFromCostProfile(profile);
+    if (!names.length || running) return;
     setRunning(true);
     setReviewTick(0);
     setGatherStep("reviewing");
@@ -445,12 +447,12 @@ function PatientHome({ onBack, onAnalyzed }) {
           labs: {},
         })
       );
-      const enriched = enrichAnalysisWithIntake(analysis, profile);
+      const enriched = enrichAnalysisWithIntake(analysis, { ...profile, medications: names });
       setReviewTick(REVIEW_STEPS.length);
       // Keep form mounted after cost findings (edit / re-run / safety handoff).
       setGatherStep("form_intake");
-      setProfileDraft((prev) => ({ ...prev, medications }));
-      setCaseDraft(medications.join("\n"));
+      setProfileDraft((prev) => ({ ...prev, medications: names }));
+      setCaseDraft(names.join("\n"));
       pushAnalysis(
         enriched,
         "Here are cash price estimates and lower-cost alternatives to discuss with your doctor or pharmacist.",
@@ -1110,6 +1112,21 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showSeSymptoms = gatherStep === "se_symptom" && !latestAnalysis;
   const showSeTiming = gatherStep === "se_timing" && !latestAnalysis;
   const showSeAfter = gatherStep === "se_after" && !latestAnalysis && !asking;
+  // Progressive intake forms: stay mounted (hidden) while the engine runs, and
+  // remain after findings/answers so filled cards stay editable / printable.
+  // Declared before showCostAfter / showComposer (const TDZ).
+  const showIntentForm =
+    FORM_INTENTS.has(helpIntent)
+    && (
+      gatherStep === "form_intake"
+      || gatherStep === "reviewing"
+      || gatherStep === "mq_answering"
+      || gatherStep === "se_answering"
+      || Boolean(latestAnalysis)
+      || Boolean(askSessionDone)
+    );
+  // After-cost chips live in CostIntakeFlow when the form is mounted; this
+  // fallback is only for a cost result without the form still on screen.
   const showCostAfter =
     Boolean(latestAnalysis)
     && helpIntent === "lower_cost"
@@ -1132,18 +1149,6 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
-  // Progressive intake forms: stay mounted (hidden) while the engine runs, and
-  // remain after findings/answers so filled cards stay editable / printable.
-  const showIntentForm =
-    FORM_INTENTS.has(helpIntent)
-    && (
-      gatherStep === "form_intake"
-      || gatherStep === "reviewing"
-      || gatherStep === "mq_answering"
-      || gatherStep === "se_answering"
-      || Boolean(latestAnalysis)
-      || Boolean(askSessionDone)
-    );
   // Form owns intake; composer is for post-result follow-ups.
   const showComposer = Boolean(latestAnalysis || askSessionDone) || !showIntentForm;
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
@@ -1957,9 +1962,10 @@ function PatientHome({ onBack, onAnalyzed }) {
   function handoffToReviewAllFromCost() {
     if (busy || !latestAnalysis) return;
     const fromProfile = latestAnalysis?.summary?.intake_profile?.medications;
-    const medications = (Array.isArray(fromProfile) && fromProfile.length)
+    const rawMeds = (Array.isArray(fromProfile) && fromProfile.length)
       ? fromProfile
       : medicationsFromDraft();
+    const medications = medicationNamesFromCostProfile({ medications: rawMeds });
     setHelpIntent("review_all");
     setAskSessionDone(false);
     setLatestAnalysis(null);
@@ -2866,9 +2872,10 @@ function PatientHome({ onBack, onAnalyzed }) {
                     answered={Boolean(latestAnalysis)}
                     onNotice={insertNotice}
                     onSubmit={(profile) => {
+                      const names = medicationNamesFromCostProfile(profile);
                       setLatestAnalysis(null);
-                      setProfileDraft(profile);
-                      setCaseDraft((profile.medications || []).join("\n"));
+                      setProfileDraft({ ...profile, medications: names });
+                      setCaseDraft(names.join("\n"));
                       void runCostLookup(profile);
                     }}
                     onAfterOption={(option) => {

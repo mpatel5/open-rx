@@ -126,7 +126,7 @@ def analyze_medication_file(file: UploadFile = File(...)):
 class ManualIntake(BaseModel):
     """Structured intake from the manual-entry form (either role)."""
 
-    medications: list[str] = Field(min_length=1)
+    medications: list[str | dict] = Field(min_length=1)
     name: str | None = None
     age: float | None = None
     sex: str | None = None
@@ -215,6 +215,23 @@ def medications_autocomplete(q: str = "", limit: int = 600):
     }
 
 
+@app.get("/api/costplus/options")
+def costplus_options(
+    q: str = "",
+    strength: str | None = None,
+    form: str | None = None,
+):
+    """Available Cost Plus strengths / forms / packs for a medication name."""
+    from backend.services.optimization.cost import list_costplus_options
+    from backend.services.optimization.costplus_loader import ensure_costplus_products
+
+    query = (q or "").strip()
+    if len(query) < 1:
+        return {"query": query, "forms": [], "strengths": [], "packs": []}
+    ensure_costplus_products()
+    return list_costplus_options(query, strength=strength, form=form)
+
+
 class AdaptiveIntakeRequest(BaseModel):
     """Patient interview snapshot for the adaptive trigger engine."""
 
@@ -278,6 +295,36 @@ def verify_npi(request: NpiLookupRequest):
     return result
 
 
+
+def _normalize_manual_medications(items):
+    """Accept plain names or {name, strength, form, pack_size} dicts from cost intake."""
+    names = []
+    extras = []
+    for item in items or []:
+        if isinstance(item, dict):
+            name = str(item.get("name") or item.get("medication") or "").strip()
+            if not name:
+                continue
+            names.append(name)
+            strength = item.get("strength") or item.get("prescribed_strength")
+            form = item.get("form") or item.get("prescribed_form")
+            pack_size = item.get("pack_size")
+            if pack_size is None:
+                pack_size = item.get("prescribed_pack_size")
+            extras.append({
+                "prescribed_strength": (str(strength).strip() if strength else None) or None,
+                "prescribed_form": (str(form).strip() if form else None) or None,
+                "prescribed_pack_size": pack_size,
+            })
+        else:
+            name = str(item or "").strip()
+            if not name:
+                continue
+            names.append(name)
+            extras.append({})
+    return names, extras
+
+
 @app.post("/api/analyze/manual")
 def analyze_manual_entry(intake: ManualIntake):
     patient: dict = {
@@ -308,8 +355,25 @@ def analyze_manual_entry(intake: ManualIntake):
     if intake.weight_kg is not None:
         patient["vitals"] = {"weight_kg": intake.weight_kg}
 
+    names, extras = _normalize_manual_medications(intake.medications)
+    if not names:
+        raise HTTPException(status_code=400, detail="At least one medication is required.")
+    wrapped = _wrap_medication_entries(names)
+    for med, extra in zip(wrapped, extras):
+        strength = extra.get("prescribed_strength")
+        form = extra.get("prescribed_form")
+        pack_size = extra.get("prescribed_pack_size")
+        if strength:
+            med["prescribed_strength"] = strength
+            raw = str(med.get("raw_line") or med.get("name") or "").strip()
+            if strength.lower() not in raw.lower():
+                med["raw_line"] = f"{raw} {strength}".strip()
+        if form:
+            med["prescribed_form"] = form
+        if pack_size is not None and pack_size != "":
+            med["prescribed_pack_size"] = pack_size
     input_result = {
-        "medications": _wrap_medication_entries([m for m in intake.medications if m.strip()]),
+        "medications": wrapped,
         "patient": patient,
         "extraction_method": "manual_entry",
         "raw_text_length": 0,
@@ -727,6 +791,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "estimated_monthly_cost": monthly,
             "has_price": bool(has_price),
             "price_source": price_source or "Cost Plus Drugs",
+            "strength": item.get("strength"),
         })
     # Backfill any entered meds missing from the price list (lookup failures).
     for med in result.get("medications") or []:

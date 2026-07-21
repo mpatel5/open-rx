@@ -47,6 +47,9 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             source_name = item.get("source_name")
             name_normalized = item.get("name_normalized")
             normalization_reason = item.get("normalization_reason")
+            prescribed_strength = item.get("prescribed_strength")
+            prescribed_form = item.get("prescribed_form")
+            prescribed_pack_size = item.get("prescribed_pack_size")
         else:
             name = item.strip()
             raw_line = name
@@ -54,6 +57,9 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             source_name = None
             name_normalized = None
             normalization_reason = None
+            prescribed_strength = None
+            prescribed_form = None
+            prescribed_pack_size = None
 
         if not name or _should_skip_candidate(name):
             continue
@@ -65,6 +71,9 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             "source_name": source_name,
             "name_normalized": name_normalized,
             "normalization_reason": normalization_reason,
+            "prescribed_strength": prescribed_strength,
+            "prescribed_form": prescribed_form,
+            "prescribed_pack_size": prescribed_pack_size,
         })
 
     lookup_by_name = _parallel_rxnorm_lookups([entry["name"] for entry in parsed])
@@ -85,6 +94,12 @@ def normalize_medications(drug_names: list[str | dict]) -> dict:
             result["normalization_reason"] = entry.get("normalization_reason")
         if entry["sig"]:
             result["sig"] = entry["sig"]
+        if entry.get("prescribed_strength"):
+            result["prescribed_strength"] = entry["prescribed_strength"]
+        if entry.get("prescribed_form"):
+            result["prescribed_form"] = entry["prescribed_form"]
+        if entry.get("prescribed_pack_size") is not None and entry.get("prescribed_pack_size") != "":
+            result["prescribed_pack_size"] = entry["prescribed_pack_size"]
 
         if result.get("status") != "found":
             medications.append(result)
@@ -179,6 +194,35 @@ def _is_usable_rxnorm_result(result: dict | None, *, full_metadata: bool) -> boo
     return True
 
 
+def _prefer_ingredient_generic_name(result: dict) -> dict:
+    """Use related ingredient as generic_name for brand/clinical concepts.
+
+    Also repairs older cache rows that stored the brand label as generic_name
+    even when related.IN was present (needed for Cost Plus ingredient matching).
+    """
+    if not isinstance(result, dict) or result.get("status") != "found":
+        return result
+
+    tty = result.get("term_type")
+    ingredients = [
+        str(item).strip()
+        for item in ((result.get("related") or {}).get("IN") or [])
+        if str(item or "").strip()
+    ]
+    if not ingredients:
+        return result
+    if tty not in {"SCD", "SCDC", "SBD", "BPCK", "GPCK", "BN", "PIN"}:
+        return result
+
+    ingredient = ingredients[0]
+    if (result.get("generic_name") or "").strip() == ingredient:
+        return result
+
+    fixed = dict(result)
+    fixed["generic_name"] = ingredient
+    return fixed
+
+
 def lookup_drug_name(
     name: str,
     log_label: str = "RxNorm",
@@ -194,19 +238,22 @@ def lookup_drug_name(
 
     in_request = get_rxnorm(name, full_metadata=full_metadata)
     if in_request is not None and _is_usable_rxnorm_result(in_request, full_metadata=full_metadata):
-        return in_request
+        return _prefer_ingredient_generic_name(in_request)
 
     cache_key = f"rxnorm:lookup:{'full' if full_metadata else 'lite'}:{name.lower()}"
     cached = get_cached(cache_key, source="rxnorm")
     if cached is None and full_metadata:
         cached = get_cached(f"rxnorm:lookup:{name.lower()}", source="rxnorm")
     if cached is not None and _is_usable_rxnorm_result(cached, full_metadata=full_metadata):
-        store_rxnorm(name, cached, full_metadata=full_metadata)
-        return cached
+        repaired = _prefer_ingredient_generic_name(cached)
+        store_rxnorm(name, repaired, full_metadata=full_metadata)
+        return repaired
     # Incomplete cache hit — fall through and refetch rather than trust it.
 
     print(f"  [{log_label}] Looking up: {name}")
-    result = _lookup_single_drug(name, full_metadata=full_metadata)
+    result = _prefer_ingredient_generic_name(
+        _lookup_single_drug(name, full_metadata=full_metadata)
+    )
     set_cached(cache_key, "rxnorm", result)
     store_rxnorm(name, result, full_metadata=full_metadata)
     wait_for_rxnorm_slot(REQUEST_DELAY_SECONDS)
@@ -529,7 +576,10 @@ def _lookup_single_drug(raw_name: str, *, full_metadata: bool = True) -> dict:
     # strength-qualified concept string. Fall back to concept name, then raw.
     ingredient_names = related_drugs.get("IN") or []
     tty = properties.get("tty")
-    if tty in {"SCD", "SCDC", "SBD", "BPCK", "GPCK"} and ingredient_names:
+    # Prefer ingredient for clinical packs AND brand concepts (BN). Cost Plus and
+    # most downstream matchers key on generic active ingredient, not brand label.
+    # raw_name keeps what the user typed (e.g. "Lipitor"); related.BN keeps brands.
+    if tty in {"SCD", "SCDC", "SBD", "BPCK", "GPCK", "BN", "PIN"} and ingredient_names:
         display_generic = ingredient_names[0]
     else:
         display_generic = concept_name or (ingredient_names[0] if ingredient_names else None)

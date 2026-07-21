@@ -1,11 +1,19 @@
 import { useMemo, useRef, useState } from "react";
-import { analyzeFile, autocompleteMedications } from "../api";
+import { analyzeFile, autocompleteMedications, fetchCostplusOptions } from "../api";
 import {
   addCostMedication,
+  applyCostForm,
+  applyCostPack,
+  applyCostSkipDetail,
+  applyCostStrength,
   costFormReadyToSubmit,
   costProfileFromForm,
+  detailFromCostplusOptions,
   emptyCostForm,
+  packsForDetail,
   removeCostMedication,
+  setCostMedDetail,
+  strengthsForDetail,
   visibleCostCards,
 } from "../lib/costIntakeForm";
 import {
@@ -19,15 +27,18 @@ import { medicationNamesFromAnalysis } from "../lib/reviewIntakeForm";
 import {
   CardFrame,
   CardSearchInput,
+  OptionButtons,
 } from "./intake/IntakeCardPrimitives";
 
 const COST_AFTER_OPTIONS = [
   { id: "review_all", label: "Review all of my medications for safety too" },
 ];
 
+const SKIP_OPTION = { id: "__skip__", label: "I'm not sure / skip" };
+
 /**
  * Progressive form for lower-cost alternatives. onSubmit receives
- * { medications } — same shape runCostLookup expects.
+ * { medications } — names and optional form/strength/pack for runCostLookup.
  */
 export default function CostIntakeFlow({
   initialMedications = [],
@@ -44,6 +55,7 @@ export default function CostIntakeFlow({
   const [fileBusy, setFileBusy] = useState(false);
   const fileRef = useRef(null);
   const medCatalogRef = useRef(new Map());
+  const optionsReqRef = useRef(0);
 
   const cards = useMemo(
     () => visibleCostCards(form, { answered }),
@@ -83,6 +95,102 @@ export default function CostIntakeFlow({
     return local;
   }
 
+  async function loadOptionsForMedications(medications) {
+    const reqId = ++optionsReqRef.current;
+    setForm((prev) => {
+      let next = { ...prev, medsConfirmed: true };
+      for (const name of medications) {
+        next = setCostMedDetail(next, name, {
+          optionsStatus: "loading",
+          form: undefined,
+          strength: undefined,
+          pack_size: undefined,
+          forms: [],
+          strengths: [],
+          packs: [],
+          skipped: false,
+        });
+      }
+      return next;
+    });
+    setEditing(null);
+
+    const results = await Promise.all(
+      medications.map(async (name) => {
+        try {
+          const options = await fetchCostplusOptions(name);
+          return { name, detail: detailFromCostplusOptions(options) };
+        } catch {
+          return {
+            name,
+            detail: {
+              optionsStatus: "error",
+              forms: [],
+              strengths: [],
+              packs: [],
+              skipped: true,
+            },
+          };
+        }
+      })
+    );
+
+    if (reqId !== optionsReqRef.current) return;
+
+    setForm((prev) => {
+      let next = prev;
+      for (const { name, detail } of results) {
+        next = setCostMedDetail(next, name, detail);
+      }
+      return next;
+    });
+  }
+
+  async function refreshOptionsAfterChoice(name, { form: dosageForm, strength } = {}) {
+    try {
+      const options = await fetchCostplusOptions(name, {
+        ...(dosageForm ? { form: dosageForm } : {}),
+        ...(strength ? { strength } : {}),
+      });
+      setForm((prev) => {
+        let next = prev;
+        if (dosageForm) next = applyCostForm(next, name, dosageForm);
+        if (strength) next = applyCostStrength(next, name, strength);
+        next = setCostMedDetail(next, name, {
+          forms: options?.forms || [],
+          strengths: options?.strengths || [],
+          packs: options?.packs || [],
+          optionsStatus: "ready",
+          skipped: false,
+        });
+        const detail = next.details?.[name] || {};
+        if (!detail.strength) {
+          if (options?.auto_strength) {
+            next = applyCostStrength(next, name, options.auto_strength);
+          } else if ((options?.strengths || []).length === 1) {
+            const only = options.strengths[0];
+            next = applyCostStrength(next, name, only.id || only.label);
+          }
+        }
+        const refreshed = next.details?.[name] || {};
+        const packs = packsForDetail(refreshed);
+        if (options?.auto_pack?.pack_size != null) {
+          next = applyCostPack(next, name, options.auto_pack);
+        } else if (packs.length === 1) {
+          next = applyCostPack(next, name, packs[0]);
+        }
+        return next;
+      });
+    } catch {
+      setForm((prev) => {
+        let next = prev;
+        if (dosageForm) next = applyCostForm(next, name, dosageForm);
+        if (strength) next = applyCostStrength(next, name, strength);
+        return next;
+      });
+    }
+  }
+
   async function handleFileUpload(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -110,6 +218,12 @@ export default function CostIntakeFlow({
     } finally {
       setFileBusy(false);
     }
+  }
+
+  function confirmMedications() {
+    const meds = form.medications;
+    if (!meds.length || busy) return;
+    void loadOptionsForMedications(meds);
   }
 
   return (
@@ -141,7 +255,12 @@ export default function CostIntakeFlow({
               status={editing === "medications" ? "active" : card.status}
               summary={form.medications.join(", ")}
               onEdit={() => {
-                setForm((prev) => ({ ...prev, medsConfirmed: false }));
+                optionsReqRef.current += 1;
+                setForm((prev) => ({
+                  ...prev,
+                  medsConfirmed: false,
+                  details: Object.fromEntries((prev.medications || []).map((n) => [n, {}])),
+                }));
                 setEditing("medications");
               }}
               disabled={busy}
@@ -190,10 +309,7 @@ export default function CostIntakeFlow({
                   type="button"
                   className="primary-button intake-continue"
                   disabled={busy || !form.medications.length}
-                  onClick={() => {
-                    setForm((prev) => ({ ...prev, medsConfirmed: true }));
-                    setEditing(null);
-                  }}
+                  onClick={confirmMedications}
                 >
                   {editing === "medications" ? "Save medications" : "That's my full list"}
                 </button>
@@ -204,6 +320,186 @@ export default function CostIntakeFlow({
                 accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
                 hidden
                 onChange={handleFileUpload}
+              />
+            </CardFrame>
+          );
+        }
+
+        if (card.id === "options_loading") {
+          return (
+            <CardFrame
+              key={card.id}
+              step={step}
+              title="Checking available options…"
+              hint="Looking up Cost Plus catalog forms, strengths, and pack sizes."
+              status="active"
+              disabled={busy}
+            >
+              <p className="muted">One moment…</p>
+            </CardFrame>
+          );
+        }
+
+        if (card.id.startsWith("form:")) {
+          const name = card.name || card.id.slice("form:".length);
+          const detail = form.details?.[name] || {};
+          const options = [
+            ...(detail.forms || []).map((item) => ({
+              id: item.id || item.label,
+              label: item.label || item.id,
+            })),
+            SKIP_OPTION,
+          ];
+          return (
+            <CardFrame
+              key={card.id}
+              step={step}
+              title={`Form for ${name}`}
+              hint="Pick the dosage form on your prescription bottle or label."
+              status={editing === card.id ? "active" : card.status}
+              summary={detail.skipped ? "Skipped" : detail.form}
+              onEdit={() => {
+                setForm((prev) => setCostMedDetail(prev, name, {
+                  form: undefined,
+                  strength: undefined,
+                  pack_size: undefined,
+                  skipped: false,
+                }));
+                setEditing(card.id);
+              }}
+              disabled={busy}
+            >
+              <OptionButtons
+                options={options}
+                disabled={busy}
+                selected={detail.form ? [detail.form] : []}
+                onPick={(option) => {
+                  if (option.id === "__skip__") {
+                    setForm((prev) => applyCostSkipDetail(prev, name));
+                    setEditing(null);
+                    return;
+                  }
+                  const dosageForm = option.id || option.label;
+                  setEditing(null);
+                  void refreshOptionsAfterChoice(name, { form: dosageForm });
+                }}
+              />
+            </CardFrame>
+          );
+        }
+
+        if (card.id.startsWith("strength:")) {
+          const name = card.name || card.id.slice("strength:".length);
+          const detail = form.details?.[name] || {};
+          const strengthOptions = strengthsForDetail(detail);
+          const options = [
+            ...strengthOptions.map((s) => ({
+              id: s.id || s.label,
+              label: s.label || s.id,
+            })),
+            SKIP_OPTION,
+          ];
+          return (
+            <CardFrame
+              key={card.id}
+              step={step}
+              title={`Strength for ${name}`}
+              hint={
+                detail.form
+                  ? `For ${detail.form} — pick the strength on your bottle or label.`
+                  : "Pick the strength on your prescription bottle or label."
+              }
+              status={editing === card.id ? "active" : card.status}
+              summary={detail.skipped ? "Skipped" : detail.strength}
+              onEdit={() => {
+                setForm((prev) => setCostMedDetail(prev, name, {
+                  strength: undefined,
+                  pack_size: undefined,
+                  skipped: false,
+                }));
+                setEditing(card.id);
+              }}
+              disabled={busy}
+            >
+              <OptionButtons
+                options={options}
+                disabled={busy}
+                selected={detail.strength ? [detail.strength] : []}
+                onPick={(option) => {
+                  if (option.id === "__skip__") {
+                    setForm((prev) => applyCostSkipDetail(prev, name));
+                    setEditing(null);
+                    return;
+                  }
+                  const strength = option.id || option.label;
+                  setEditing(null);
+                  void refreshOptionsAfterChoice(name, {
+                    form: detail.form,
+                    strength,
+                  });
+                }}
+              />
+            </CardFrame>
+          );
+        }
+
+        if (card.id.startsWith("pack:")) {
+          const name = card.name || card.id.slice("pack:".length);
+          const detail = form.details?.[name] || {};
+          const packs = packsForDetail(detail);
+          const options = [
+            ...packs.map((p) => ({
+              id: String(p.pack_size ?? p.id),
+              label: p.label || String(p.pack_size),
+              pack_size: p.pack_size,
+              ...p,
+            })),
+            SKIP_OPTION,
+          ];
+          const hintParts = [];
+          if (detail.form) hintParts.push(detail.form);
+          if (detail.strength) hintParts.push(detail.strength);
+          return (
+            <CardFrame
+              key={card.id}
+              step={step}
+              title={`Package size for ${name}`}
+              hint={
+                hintParts.length
+                  ? `For ${hintParts.join(" · ")} — pick a pack size if you know it.`
+                  : "Pick a pack size if you know it."
+              }
+              status={editing === card.id ? "active" : card.status}
+              summary={
+                detail.skipped
+                  ? "Skipped"
+                  : (detail.pack_size != null ? String(detail.pack_size) : "")
+              }
+              onEdit={() => {
+                setForm((prev) => setCostMedDetail(prev, name, {
+                  pack_size: undefined,
+                  skipped: false,
+                }));
+                setEditing(card.id);
+              }}
+              disabled={busy}
+            >
+              <OptionButtons
+                options={options}
+                disabled={busy}
+                selected={
+                  detail.pack_size != null && detail.pack_size !== ""
+                    ? [String(detail.pack_size)]
+                    : []
+                }
+                onPick={(option) => {
+                  if (option.id === "__skip__") {
+                    setForm((prev) => applyCostSkipDetail(prev, name));
+                  } else {
+                    setForm((prev) => applyCostPack(prev, name, option));
+                  }
+                  setEditing(null);
+                }}
               />
             </CardFrame>
           );

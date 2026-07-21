@@ -12,8 +12,12 @@ import {
 } from "./medicationQuestionForm.js";
 import {
   addCostMedication,
+  applyCostStrength,
   costFormReadyToSubmit,
+  costProfileFromForm,
+  detailFromCostplusOptions,
   emptyCostForm,
+  setCostMedDetail,
   visibleCostCards,
 } from "./costIntakeForm.js";
 import {
@@ -97,10 +101,61 @@ describe("costIntakeForm", () => {
     let form = emptyCostForm();
     assert.equal(visibleCostCards(form).at(-1).id, "medications");
     form = addCostMedication(form, "atorvastatin");
-    form = { ...form, medsConfirmed: true };
+    form = setCostMedDetail(
+      { ...form, medsConfirmed: true },
+      "atorvastatin",
+      { optionsStatus: "empty", skipped: true, strengths: [], packs: [] },
+    );
     assert.equal(costFormReadyToSubmit(form), true);
     assert.equal(visibleCostCards(form).at(-1).id, "submit");
     assert.equal(visibleCostCards(form, { answered: true }).at(-1).id, "submit");
+  });
+
+  it("asks strength when multiple strengths are available", () => {
+    let form = addCostMedication(emptyCostForm(), "atorvastatin");
+    form = {
+      ...form,
+      medsConfirmed: true,
+      details: {
+        atorvastatin: {
+          optionsStatus: "ready",
+          strengths: [
+            { id: "10mg", label: "10mg" },
+            { id: "20mg", label: "20mg" },
+          ],
+          packs: [],
+        },
+      },
+    };
+    assert.equal(visibleCostCards(form).at(-1).id, "strength:atorvastatin");
+    assert.equal(costFormReadyToSubmit(form), false);
+    form = applyCostStrength(form, "atorvastatin", "20mg");
+    form = setCostMedDetail(form, "atorvastatin", {
+      packs: [{ id: "a", label: "1000 ea", pack_size: 1000, strength: "20mg" }],
+      pack_size: 1000,
+    });
+    assert.equal(costFormReadyToSubmit(form), true);
+    assert.deepEqual(costProfileFromForm(form).medications, [
+      { name: "atorvastatin", strength: "20mg", pack_size: 1000 },
+    ]);
+  });
+
+  it("auto-completes single strength and pack from options", () => {
+    const detail = detailFromCostplusOptions({
+      forms: [{ id: "Tablet", label: "Tablet", pack_count: 1 }],
+      strengths: [{ id: "20mg", label: "20mg", pack_count: 1 }],
+      packs: [{ id: "sku", label: "1000 ea", pack_size: 1000, strength: "20mg", form: "Tablet" }],
+      auto_form: "Tablet",
+      auto_strength: "20mg",
+      auto_pack: { pack_size: 1000, strength: "20mg", form: "Tablet" },
+    });
+    assert.equal(detail.form, "Tablet");
+    assert.equal(detail.strength, "20mg");
+    assert.equal(detail.pack_size, 1000);
+    let form = addCostMedication(emptyCostForm(), "atorvastatin");
+    form = { ...form, medsConfirmed: true, details: { atorvastatin: detail } };
+    assert.equal(costFormReadyToSubmit(form), true);
+    assert.equal(visibleCostCards(form).at(-1).id, "submit");
   });
 });
 

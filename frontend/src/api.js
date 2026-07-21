@@ -73,6 +73,13 @@ export function autocompleteMedications(query, limit = 600) {
   return request(`/api/medications/autocomplete?${params.toString()}`);
 }
 
+export function fetchCostplusOptions(query, { strength, form } = {}) {
+  const params = new URLSearchParams({ q: query || "" });
+  if (strength) params.set("strength", strength);
+  if (form) params.set("form", form);
+  return request(`/api/costplus/options?${params}`);
+}
+
 /** DailyMed-driven adaptive interview branches (labs + follow-ups). */
 export function evaluateAdaptiveIntake(snapshot) {
   return postJson("/api/intake/adaptive", snapshot);

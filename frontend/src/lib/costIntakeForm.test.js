@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  applyCostForm,
+  applyCostPack,
+  applyCostSkipDetail,
+  applyCostStrength,
+  costFormReadyToSubmit,
+  costProfileFromForm,
+  detailFromCostplusOptions,
+  emptyCostForm,
+  medicationNamesFromCostProfile,
+  needsFormChoice,
+  needsPackChoice,
+  needsStrengthChoice,
+  setCostMedDetail,
+  visibleCostCards,
+} from "./costIntakeForm.js";
+
+describe("costIntakeForm progressive details", () => {
+  it("medicationNamesFromCostProfile flattens structured meds", () => {
+    assert.deepEqual(
+      medicationNamesFromCostProfile({
+        medications: ["a", { name: "b", strength: "10mg" }, { name: "" }],
+      }),
+      ["a", "b"],
+    );
+  });
+
+  it("asks form before strength when multiple forms exist", () => {
+    const detail = {
+      optionsStatus: "ready",
+      forms: [
+        { id: "Cream", label: "Cream" },
+        { id: "Ointment", label: "Ointment" },
+      ],
+      strengths: [{ id: "0.05%", label: "0.05%" }],
+      packs: [
+        { id: "1", label: "15 g", pack_size: 15, strength: "0.05%", form: "Cream" },
+        { id: "2", label: "30 g", pack_size: 30, strength: "0.05%", form: "Ointment" },
+      ],
+    };
+    assert.equal(needsFormChoice(detail), true);
+    assert.equal(needsStrengthChoice(detail), false);
+    let form = emptyCostForm(["clobetasol"]);
+    form = { ...form, medsConfirmed: true, details: { clobetasol: detail } };
+    assert.equal(visibleCostCards(form).at(-1).id, "form:clobetasol");
+    form = applyCostForm(form, "clobetasol", "Cream");
+    form = setCostMedDetail(form, "clobetasol", {
+      strength: "0.05%",
+      packs: [
+        { id: "1", label: "15 g", pack_size: 15, strength: "0.05%", form: "Cream" },
+        { id: "3", label: "60 g", pack_size: 60, strength: "0.05%", form: "Cream" },
+      ],
+    });
+    assert.equal(needsPackChoice(form.details.clobetasol), true);
+    assert.equal(visibleCostCards(form).at(-1).id, "pack:clobetasol");
+  });
+
+  it("needs pack choice after strength when multiple packs", () => {
+    const detail = {
+      optionsStatus: "ready",
+      form: "Cream",
+      forms: [{ id: "Cream", label: "Cream" }],
+      strength: "0.05%",
+      strengths: [{ id: "0.05%", label: "0.05%" }],
+      packs: [
+        { id: "1", label: "15 g", pack_size: 15, strength: "0.05%", form: "Cream" },
+        { id: "2", label: "30 g", pack_size: 30, strength: "0.05%", form: "Cream" },
+      ],
+    };
+    assert.equal(needsStrengthChoice(detail), false);
+    assert.equal(needsPackChoice(detail), true);
+    let form = emptyCostForm(["clobetasol"]);
+    form = { ...form, medsConfirmed: true, details: { clobetasol: detail } };
+    assert.equal(visibleCostCards(form).at(-1).id, "pack:clobetasol");
+    form = applyCostPack(form, "clobetasol", { pack_size: 30 });
+    assert.equal(costFormReadyToSubmit(form), true);
+    assert.deepEqual(costProfileFromForm(form).medications[0], {
+      name: "clobetasol",
+      form: "Cream",
+      strength: "0.05%",
+      pack_size: 30,
+    });
+  });
+
+  it("skip completes the detail without strength", () => {
+    let form = emptyCostForm(["metformin"]);
+    form = setCostMedDetail(
+      { ...form, medsConfirmed: true },
+      "metformin",
+      {
+        optionsStatus: "ready",
+        forms: [{ id: "Tablet", label: "Tablet" }],
+        form: "Tablet",
+        strengths: [
+          { id: "500mg", label: "500mg" },
+          { id: "1000mg", label: "1000mg" },
+        ],
+        packs: [],
+      },
+    );
+    assert.equal(costFormReadyToSubmit(form), false);
+    form = applyCostSkipDetail(form, "metformin");
+    assert.equal(costFormReadyToSubmit(form), true);
+    assert.deepEqual(costProfileFromForm(form).medications, ["metformin"]);
+  });
+
+  it("applyCostStrength clears prior pack_size", () => {
+    let form = emptyCostForm(["x"]);
+    form = setCostMedDetail(form, "x", { strength: "10mg", pack_size: 30 });
+    form = applyCostStrength(form, "x", "20mg");
+    assert.equal(form.details.x.strength, "20mg");
+    assert.equal(form.details.x.pack_size, undefined);
+  });
+
+  it("applyCostForm clears strength and pack", () => {
+    let form = emptyCostForm(["x"]);
+    form = setCostMedDetail(form, "x", {
+      form: "Tablet",
+      strength: "10mg",
+      pack_size: 30,
+    });
+    form = applyCostForm(form, "x", "Cream");
+    assert.equal(form.details.x.form, "Cream");
+    assert.equal(form.details.x.strength, undefined);
+    assert.equal(form.details.x.pack_size, undefined);
+  });
+
+  it("detailFromCostplusOptions auto-fills unique form/strength/pack", () => {
+    const detail = detailFromCostplusOptions({
+      forms: [{ id: "Tablet", label: "Tablet", pack_count: 1 }],
+      strengths: [{ id: "20mg", label: "20mg", pack_count: 1 }],
+      packs: [{ id: "sku", label: "1000 ea", pack_size: 1000, strength: "20mg", form: "Tablet" }],
+      auto_form: "Tablet",
+      auto_strength: "20mg",
+      auto_pack: { pack_size: 1000, strength: "20mg", form: "Tablet" },
+    });
+    assert.equal(detail.form, "Tablet");
+    assert.equal(detail.strength, "20mg");
+    assert.equal(detail.pack_size, 1000);
+  });
+});
