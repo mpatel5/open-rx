@@ -171,9 +171,9 @@ def test_methylprednisolone_food_answer_uses_medlineplus_not_gap_boilerplate():
     }
     answer = try_deterministic_medication_answer(ctx)
     assert answer is not None
-    assert "does not include specific instructions" in answer
     assert "According to MedlinePlus" in answer
-    assert "Take methylprednisolone with food or milk" in answer
+    assert "does not include specific instructions" not in answer
+    assert "take methylprednisolone with food or milk" in answer.lower()
     assert "upset stomach" not in answer.lower()
     assert "What special dietary instructions" not in answer
 
@@ -196,9 +196,8 @@ def test_format_food_administration_answer_prefers_take_with_food_sentence():
         },
     )
     assert answer is not None
-    assert "According to MedlinePlus" in answer
-    assert answer.startswith("The FDA label")
-    assert "Take methylprednisolone with food or milk" in answer
+    assert answer.startswith("According to MedlinePlus")
+    assert "take methylprednisolone with food or milk" in answer.lower()
     assert "upset stomach" not in answer.lower()
     assert "What special dietary instructions" not in answer
 
@@ -218,7 +217,7 @@ def test_food_answer_prefers_medlineplus_when_sources_disagree():
         },
     )
     assert answer is not None
-    assert "According to MedlinePlus, Take methylprednisolone with food or milk" in answer
+    assert "According to MedlinePlus, take methylprednisolone with food or milk" in answer
     assert "without regard to meals" not in answer
     assert "upset stomach" not in answer.lower()
 
@@ -238,7 +237,7 @@ def test_format_food_administration_answer_uses_label_when_only_label_has_guidan
     assert answer is not None
     assert "According to the FDA label" in answer
     assert "with food" in answer.lower()
-    assert "MedlinePlus patient information was also checked" in answer
+    assert "MedlinePlus patient information was also checked" not in answer
 
 
 def test_methylprednisolone_food_context_includes_medlineplus_excerpt(monkeypatch):
@@ -289,12 +288,9 @@ def test_methylprednisolone_food_context_includes_medlineplus_excerpt(monkeypatc
     assert mp_excerpt is not None
     assert "with food or milk" in mp_excerpt.get("excerpt", "").lower()
     evidence = ctx.get("evidence") or []
-    assert len(evidence) == 2
+    assert len(evidence) == 1
     mp_link = next(item for item in evidence if item.get("source") == "MedlinePlus")
-    fda_link = next(item for item in evidence if item.get("source") == "FDA DailyMed")
     assert mp_link["section"] == "How to take this medicine"
-    assert fda_link["section"] == "Full label"
-    assert fda_link.get("role") == "co_source"
 
 
 def test_experiencing_side_effect_question_id_prefers_adverse_warnings():
@@ -361,9 +357,29 @@ def test_missed_dose_uses_medlineplus_when_label_silent():
         },
     )
     assert answer is not None
-    assert "does not include specific instructions for missed doses" in answer
+    assert "does not include specific instructions for missed doses" not in answer
     assert "According to MedlinePlus" in answer
     assert "as soon as you remember" in answer.lower()
+
+
+def test_storage_uses_medlineplus_without_refrigeration_caveat():
+    answer = format_dual_source_gap_answer(
+        gap_id="storage",
+        medication="Medrol",
+        label_title="METHYLPREDNISOLONE TABLETS",
+        label_excerpts={},
+        medlineplus_record={
+            "topic_excerpt": (
+                "Store it at room temperature and away from excess heat and moisture "
+                "(not in the bathroom)."
+            ),
+        },
+    )
+    assert answer is not None
+    assert "does not include specific instructions for storage" not in answer
+    assert "According to MedlinePlus, store it at room temperature" in answer
+    assert "refrigeration" not in answer.lower()
+    assert "how to store Medrol" in answer
 
 
 def test_cozaar_missed_dose_uses_label_not_gap():
