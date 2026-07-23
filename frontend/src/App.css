@@ -203,10 +203,15 @@ body {
   font-size: 14px;
 }
 
-.auth-oauth-loading {
+.auth-oauth-loading,
+.auth-oauth-hint {
   margin: 0;
   text-align: center;
   font-size: 14px;
+}
+
+.auth-oauth-hint {
+  line-height: 1.45;
 }
 
 .save-review-prompt {

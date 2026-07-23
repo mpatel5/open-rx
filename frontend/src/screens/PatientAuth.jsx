@@ -102,6 +102,7 @@ export function PatientAuthHub({
     >
       <PatientOAuthButtons
         configReady={oauth.configReady}
+        devOAuth={oauth.devOAuth}
         googleUsesDev={oauth.googleUsesDev}
         appleUsesDev={oauth.appleUsesDev}
         loadingProvider={oauth.loadingProvider}

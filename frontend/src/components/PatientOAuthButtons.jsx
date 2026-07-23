@@ -34,6 +34,7 @@ function AppleIcon() {
 
 export default function PatientOAuthButtons({
   configReady,
+  devOAuth = false,
   googleUsesDev,
   appleUsesDev,
   loadingProvider,
@@ -43,21 +44,37 @@ export default function PatientOAuthButtons({
   showEmailButton = false,
   onEmailSignIn,
 }) {
+  const googleLoading = loadingProvider === "google";
+  const appleLoading = loadingProvider === "apple";
+  const googleLabel = googleLoading
+    ? (googleUsesDev ? "Signing in…" : "Opening Google sign-in…")
+    : (googleUsesDev ? "Continue with Google (dev)" : "Continue with Google");
+  const appleLabel = appleLoading
+    ? (appleUsesDev ? "Signing in…" : "Opening Apple sign-in…")
+    : (appleUsesDev ? "Continue with Apple (dev)" : "Continue with Apple");
+
   return (
     <div className="auth-oauth-stack">
       {!configReady ? (
         <p className="muted auth-oauth-loading">Loading sign-in options…</p>
       ) : (
         <>
+          <p className="muted auth-oauth-hint" id="patient-oauth-hint">
+            {devOAuth
+              ? "Local dev mode: these buttons sign you in instantly without opening Google or Apple."
+              : "Google and Apple will open their own secure sign-in window so you can choose your account."}
+          </p>
+
           {googleUsesDev ? (
             <button
               type="button"
               className="auth-oauth-button"
               onClick={onGoogleClick}
-              disabled={loadingProvider === "google"}
+              disabled={googleLoading}
+              aria-describedby="patient-oauth-hint"
             >
               <GoogleIcon />
-              <span>{loadingProvider === "google" ? "Signing in…" : "Continue with Google"}</span>
+              <span>{googleLabel}</span>
             </button>
           ) : (
             <div className="auth-oauth-button-wrap">
@@ -66,15 +83,16 @@ export default function PatientOAuthButtons({
                 className="auth-oauth-button auth-oauth-button--decorative"
                 tabIndex={-1}
                 aria-hidden="true"
-                disabled={loadingProvider === "google"}
+                disabled={googleLoading}
               >
                 <GoogleIcon />
-                <span>{loadingProvider === "google" ? "Signing in…" : "Continue with Google"}</span>
+                <span>{googleLabel}</span>
               </button>
               <div
                 ref={googleButtonRef}
                 className="auth-oauth-button-overlay"
                 aria-label="Continue with Google"
+                aria-describedby="patient-oauth-hint"
               />
             </div>
           )}
@@ -83,10 +101,11 @@ export default function PatientOAuthButtons({
             type="button"
             className="auth-oauth-button"
             onClick={onAppleClick}
-            disabled={loadingProvider === "apple"}
+            disabled={appleLoading}
+            aria-describedby="patient-oauth-hint"
           >
             <AppleIcon />
-            <span>{loadingProvider === "apple" ? "Signing in…" : "Continue with Apple"}</span>
+            <span>{appleLabel}</span>
           </button>
 
           {showEmailButton && (

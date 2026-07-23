@@ -151,11 +151,13 @@ export function usePatientOAuth(onSignedIn) {
   const configReady = oauthConfig !== null;
   const googleUsesDev = configReady && oauthConfig.dev_oauth && !oauthConfig.google_client_id;
   const appleUsesDev = configReady && oauthConfig.dev_oauth && !oauthConfig.apple_client_id;
+  const devOAuth = configReady && oauthConfig.dev_oauth && googleUsesDev && appleUsesDev;
 
   return {
     oauthConfig,
     configReady,
     configError,
+    devOAuth,
     loadingProvider,
     error,
     googleButtonRef,
