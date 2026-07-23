@@ -237,7 +237,7 @@ function ClinicianReport({
                 </div>
               )}
               <form
-                className="report-save-case-form"
+                className="report-save-case-row"
                 onSubmit={(event) => {
                   event.preventDefault();
                   onConfirmSaveCase?.();

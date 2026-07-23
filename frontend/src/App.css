@@ -759,6 +759,31 @@ h1, h2, h3, h4 {
 
 .report-save-case-form {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.report-save-case-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-save-case-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.report-save-case-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+.report-save-case-row {
+  display: flex;
   align-items: flex-end;
   gap: 12px;
   width: 100%;
