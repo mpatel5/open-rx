@@ -31,6 +31,12 @@ import {
 } from "./api";
 import { intakePayloadFromProfile } from "./lib/clinicianIntake";
 import {
+  buildClinicianCase,
+  deleteClinicianCase,
+  loadClinicianCases,
+  upsertClinicianCase,
+} from "./lib/clinicianCases";
+import {
   clearPatientSession,
   loadPatientSession,
   savePatientSession,
@@ -118,6 +124,8 @@ function App() {
   const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
   const [rerunningAnalysis, setRerunningAnalysis] = useState(false);
   const [intakeProfile, setIntakeProfile] = useState(null);
+  const [providerInitialCase, setProviderInitialCase] = useState(null);
+  const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
 
   useEffect(() => {
     if (!authDeepLink) return;
@@ -163,8 +171,34 @@ function App() {
   function startNewClinicianReview() {
     setReport(null);
     setIntakeProfile(null);
+    setProviderInitialCase(null);
     setProviderHomeKey((key) => key + 1);
     setScreen("provider-home");
+  }
+
+  function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
+    const entry = buildClinicianCase({ id, analysis, intakeProfile: profile, name });
+    setClinicianCases(upsertClinicianCase(entry));
+    setIntakeProfile(entry.intakeProfile);
+    setReport(entry.report);
+    return entry;
+  }
+
+  function openClinicianCase(entry) {
+    if (!entry?.report) return;
+    setProviderInitialCase(entry);
+    setIntakeProfile(entry.intakeProfile || entry.report?.intakeProfile || null);
+    setReport(entry.report);
+    setProviderHomeKey((key) => key + 1);
+    setScreen("provider-home");
+  }
+
+  function handleDeleteClinicianCase(entry) {
+    if (!entry?.id) return;
+    setClinicianCases(deleteClinicianCase(entry.id));
+    if (providerInitialCase?.id === entry.id) {
+      setProviderInitialCase(null);
+    }
   }
 
   async function goHome() {
@@ -231,19 +265,21 @@ function App() {
     setIntakeProfile(nextProfile);
     const next = nextProfile ? { ...analysis, intakeProfile: nextProfile } : analysis;
     setReport(next);
-    const name = analysis?.summary?.patient?.name || "Unknown patient";
-    const entry = {
-      id: `${Date.now()}`,
-      when: new Date().toISOString(),
-      role,
-      name,
-      medCount: analysis?.summary?.medication_count,
-      risk: analysis?.summary?.risk?.display,
-      report: next,
-    };
-    setRecents(saveRecent(entry));
-    if (role === "patient" && !patientSession) {
-      setShowSavePrompt(true);
+    if (role !== "clinician") {
+      const name = analysis?.summary?.patient?.name || "Unknown patient";
+      const entry = {
+        id: `${Date.now()}`,
+        when: new Date().toISOString(),
+        role,
+        name,
+        medCount: analysis?.summary?.medication_count,
+        risk: analysis?.summary?.risk?.display,
+        report: next,
+      };
+      setRecents(saveRecent(entry));
+      if (!patientSession) {
+        setShowSavePrompt(true);
+      }
     }
   }
 
@@ -393,10 +429,13 @@ function App() {
           <ProviderHome
             key={providerHomeKey}
             provider={provider}
-            recents={recents.filter((r) => r.role === "clinician")}
-            onOpenRecent={openRecent}
+            initialCase={providerInitialCase}
+            savedCases={clinicianCases}
+            onOpenSavedCase={openClinicianCase}
+            onDeleteSavedCase={handleDeleteClinicianCase}
             onOpenFullAnalysis={openFullAnalysis}
             onNewReview={startNewClinicianReview}
+            onSaveCase={handleSaveClinicianCase}
             onAnalyzed={handleAnalyzed}
           />
         )}

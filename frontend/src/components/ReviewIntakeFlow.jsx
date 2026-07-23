@@ -83,6 +83,7 @@ import {
   reviewMedicationNames,
   reviewMedsNeedingStrengthIntake,
   reviewProfileFromForm,
+  reviewFormFromProfile,
   setReviewMedStrengthDetail,
   visibleReviewCards,
   withReviewObCare,
@@ -177,6 +178,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     initialMedications = [],
     initialNewMedication = null,
     initialLabs = null,
+    initialProfile = null,
     missingLabs = [],
     mode = "review_all",
     audience = "patient",
@@ -192,6 +194,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const submitRunLabel = audience === "clinician" ? "Run clinical analysis" : "Run my medication review";
   const submitRerunLabel = audience === "clinician" ? "Re-run analysis" : "Update my medication review";
   const [form, setForm] = useState(() => {
+    if (initialProfile) {
+      return reviewFormFromProfile(initialProfile, { collectMedStrengths: audience === "clinician" });
+    }
     const base = emptyReviewForm(initialMedications, {
       newMedication: initialNewMedication,
     });

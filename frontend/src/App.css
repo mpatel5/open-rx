@@ -690,11 +690,58 @@ h1, h2, h3, h4 {
 
 .report-embedded-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+
+.report-embedded-actions-row,
+.report-embedded-actions-save {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-embedded-actions-save {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.report-save-case-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.report-save-case-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.report-save-case-field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.report-save-case-buttons {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .report-embedded-note-action {
@@ -1313,7 +1360,20 @@ pre {
   gap: 4px;
 }
 
+.sidebar-history-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border-radius: 8px;
+}
+
+.sidebar-history-row--active {
+  background: rgba(37, 99, 235, 0.08);
+}
+
 .sidebar-history-item {
+  flex: 1;
+  min-width: 0;
   text-align: left;
   border: none;
   background: transparent;
@@ -1326,6 +1386,30 @@ pre {
   transition: background 0.12s ease;
 }
 
+.sidebar-history-delete {
+  flex-shrink: 0;
+  align-self: center;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.sidebar-history-row:hover .sidebar-history-delete,
+.sidebar-history-row:focus-within .sidebar-history-delete {
+  opacity: 1;
+}
+
+.sidebar-history-delete:hover {
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+}
+
 .sidebar-history-item:hover:not(:disabled) {
   background: rgba(0, 0, 0, 0.04);
 }
@@ -1333,6 +1417,15 @@ pre {
 .sidebar-history-item:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.sidebar-history-row--active .sidebar-history-item {
+  background: transparent;
+}
+
+.provider-save-notice {
+  margin: 12px 0 0;
+  font-size: 13px;
 }
 
 .provider-main {

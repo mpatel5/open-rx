@@ -560,6 +560,55 @@ export function reviewProfileFromForm(form, { collectMedStrengths = false } = {}
   return profile;
 }
 
+/** Rehydrate the progressive intake form from a saved clinician profile. */
+export function reviewFormFromProfile(profile, { collectMedStrengths = false } = {}) {
+  if (!profile) return emptyReviewForm();
+
+  const medNames = (profile.medications || [])
+    .map((item) => (typeof item === "string" ? item : item?.name))
+    .filter(Boolean);
+  const form = {
+    ...emptyReviewForm(medNames),
+    medsConfirmed: medNames.length > 0,
+    age: profile.age ?? null,
+    sex: profile.sex ?? null,
+    pregnant: profile.pregnant ?? null,
+    breastfeeding: profile.breastfeeding ?? null,
+    menopausal: profile.menopausal ?? null,
+    reproductiveDone: profile.sex === "female" && (
+      profile.pregnant != null
+      || profile.breastfeeding != null
+      || profile.menopausal != null
+    ),
+    obCare: profile.obCare ?? null,
+    allergies: [...(profile.allergies || [])],
+    allergiesReviewed: Boolean(profile.allergies_reviewed || (profile.allergies || []).length),
+    labs: { ...(profile.labs || {}) },
+    labsDone: Object.keys(profile.labs || {}).length > 0,
+    medFollowUps: { ...(profile.medFollowUps || {}) },
+    allergyDetails: profile.allergyDetails ? { ...profile.allergyDetails } : {},
+    allergyDetailsByMed: profile.allergyDetailsByMed
+      ? { ...profile.allergyDetailsByMed }
+      : {},
+  };
+
+  if (collectMedStrengths) {
+    for (const med of profile.medications || []) {
+      if (!med || typeof med === "string") continue;
+      const name = String(med.name || "").trim();
+      const strength = String(med.strength || "").trim();
+      if (!name || !strength) continue;
+      form.medStrengths = { ...(form.medStrengths || {}), [name]: strength };
+      form.medStrengthConfirmed = {
+        ...(form.medStrengthConfirmed || {}),
+        [name]: true,
+      };
+    }
+  }
+
+  return form;
+}
+
 /**
  * Merge `/api/extract/case` output (conversational input) into the form.
  * Returns the next form plus human-readable labels of what was captured so the

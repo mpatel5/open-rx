@@ -27,6 +27,14 @@ function ClinicianReport({
   onRerunAnalysis,
   rerunning = false,
   embedded = false,
+  caseSaved = false,
+  saveNaming = false,
+  saveNameDraft = "",
+  onSaveNameDraftChange,
+  onConfirmSaveCase,
+  onCancelSaveCase,
+  onRequestSaveCase,
+  savedCaseName = "",
 }) {
   const summary = report.summary;
   const result = report.result;
@@ -197,42 +205,140 @@ function ClinicianReport({
       )}
 
       {embedded && (
-        <div className="report-embedded-actions no-print">
-          {!noteOpen ? (
+        <div
+          className={`report-embedded-actions no-print${
+            noteOpen ? " report-embedded-actions--with-note" : ""
+          }`}
+        >
+          {saveNaming ? (
             <>
-              <button className="secondary-button" type="button" onClick={() => window.print()}>
-                Print
-              </button>
-              <button
-                className="primary-button"
-                type="button"
-                onClick={() => setNoteOpen(true)}
+              {noteOpen && (
+                <div className="report-embedded-actions-row">
+                  {hasGeneratedNote ? (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={closeNotePanel}
+                    >
+                      Hide note
+                    </button>
+                  ) : (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={closeNotePanel}
+                    >
+                      Close
+                    </button>
+                  )}
+                  <button className="secondary-button" type="button" onClick={() => window.print()}>
+                    Print
+                  </button>
+                </div>
+              )}
+              <form
+                className="report-save-case-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onConfirmSaveCase?.();
+                }}
               >
-                Generate Clinical Note
-              </button>
+                <label className="report-save-case-field">
+                  <span>Case name</span>
+                  <input
+                    type="text"
+                    value={saveNameDraft}
+                    onChange={(event) => onSaveNameDraftChange?.(event.target.value)}
+                    placeholder="e.g. 78F warfarin polypharmacy"
+                    maxLength={80}
+                    autoFocus
+                  />
+                </label>
+                <div className="report-save-case-buttons">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={onCancelSaveCase}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={!saveNameDraft.trim()}
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
             </>
           ) : (
             <>
-              {hasGeneratedNote ? (
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={closeNotePanel}
-                >
-                  Hide note
-                </button>
-              ) : (
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={closeNotePanel}
-                >
-                  Close
-                </button>
+              <div className="report-embedded-actions-row">
+                {!noteOpen ? (
+                  <>
+                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                      Print
+                    </button>
+                    {onRequestSaveCase && (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={onRequestSaveCase}
+                        disabled={caseSaved}
+                      >
+                        {caseSaved
+                          ? (savedCaseName ? `Saved · ${savedCaseName}` : "Saved")
+                          : "Save case"}
+                      </button>
+                    )}
+                    <button
+                      className="primary-button"
+                      type="button"
+                      onClick={() => setNoteOpen(true)}
+                    >
+                      Generate Clinical Note
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {hasGeneratedNote ? (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={closeNotePanel}
+                      >
+                        Hide note
+                      </button>
+                    ) : (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={closeNotePanel}
+                      >
+                        Close
+                      </button>
+                    )}
+                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                      Print
+                    </button>
+                  </>
+                )}
+              </div>
+              {noteOpen && onRequestSaveCase && (
+                <div className="report-embedded-actions-save">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={onRequestSaveCase}
+                    disabled={caseSaved}
+                  >
+                    {caseSaved
+                      ? (savedCaseName ? `Saved · ${savedCaseName}` : "Saved")
+                      : "Save case"}
+                  </button>
+                </div>
               )}
-              <button className="secondary-button" type="button" onClick={() => window.print()}>
-                Print
-              </button>
             </>
           )}
         </div>

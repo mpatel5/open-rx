@@ -11,6 +11,7 @@ import { insertMessageAfterIntake, looksLikeCaseUpdate } from "../lib/conversati
 import { intakePayloadFromProfile, profileToExtracted } from "../lib/clinicianIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
 import { missingLabsFromReport } from "../lib/missingLabs";
+import { clinicianCaseLabel } from "../lib/clinicianCases";
 
 const QUICK_PROMPTS = [
   { id: "polypharmacy", label: "Demo: polypharmacy", kind: "demo", demoId: "polypharmacy" },
@@ -40,20 +41,72 @@ function formatPrintDate() {
   });
 }
 
+const ANALYSIS_LEAD = (
+  "Clinical engine complete. Findings below are engine-verified. "
+  + "Edit the intake above to re-run, or ask follow-up questions below."
+);
+
+function hydrateProviderCase(savedCase) {
+  const analysis = savedCase.report;
+  const profile = savedCase.intakeProfile || analysis?.intakeProfile || null;
+  return {
+    caseId: savedCase.id,
+    latestAnalysis: analysis,
+    showIntake: true,
+    caseSaved: true,
+    savedCaseName: savedCase.name,
+    initialProfile: profile,
+    messages: [
+      { id: `${savedCase.id}-review-form`, role: "system", kind: "review_form" },
+      {
+        id: `${savedCase.id}-analysis`,
+        role: "system",
+        text: ANALYSIS_LEAD,
+        analysis,
+      },
+    ],
+  };
+}
+
+function formatSavedCaseWhen(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 function ProviderHome({
   provider,
-  recents,
-  onOpenRecent,
+  initialCase = null,
+  savedCases = [],
+  onOpenSavedCase,
+  onDeleteSavedCase,
   onOpenFullAnalysis,
   onNewReview,
+  onSaveCase,
   onAnalyzed,
 }) {
-  const [messages, setMessages] = useState([]);
+  const hydrated = initialCase ? hydrateProviderCase(initialCase) : null;
+  const [messages, setMessages] = useState(hydrated?.messages || []);
   const [input, setInput] = useState("");
   const [running, setRunning] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [showIntake, setShowIntake] = useState(false);
-  const [latestAnalysis, setLatestAnalysis] = useState(null);
+  const [showIntake, setShowIntake] = useState(Boolean(hydrated?.showIntake));
+  const [latestAnalysis, setLatestAnalysis] = useState(hydrated?.latestAnalysis || null);
+  const [initialProfile, setInitialProfile] = useState(hydrated?.initialProfile || null);
+  const [caseId, setCaseId] = useState(hydrated?.caseId || null);
+  const [caseSaved, setCaseSaved] = useState(Boolean(hydrated?.caseSaved));
+  const [savedCaseName, setSavedCaseName] = useState(hydrated?.savedCaseName || "");
+  const [saveNaming, setSaveNaming] = useState(false);
+  const [saveNameDraft, setSaveNameDraft] = useState("");
+  const [saveNotice, setSaveNotice] = useState(null);
   const [error, setError] = useState(null);
   const [pendingIngest, setPendingIngest] = useState(null);
   const bottomRef = useRef(null);
@@ -88,8 +141,56 @@ function ProviderHome({
     };
   }, [showIntake, pendingIngest]);
 
+  function markCaseDirty() {
+    setCaseSaved(false);
+    setSaveNotice(null);
+    setSaveNaming(false);
+  }
+
+  function openSaveNaming() {
+    if (!latestAnalysis) return;
+    const profile = latestAnalysis.intakeProfile || null;
+    setSaveNameDraft(savedCaseName || clinicianCaseLabel(latestAnalysis, profile));
+    setSaveNaming(true);
+  }
+
+  function cancelSaveNaming() {
+    setSaveNaming(false);
+    setSaveNameDraft(savedCaseName || "");
+  }
+
+  function handleDeleteSavedCase(entry, event) {
+    event?.stopPropagation?.();
+    event?.preventDefault?.();
+    onDeleteSavedCase?.(entry);
+    if (entry.id === caseId) {
+      onNewReview?.();
+    }
+  }
+
+  function confirmSaveCase() {
+    if (!latestAnalysis || !onSaveCase) return;
+    const name = saveNameDraft.trim();
+    if (!name) return;
+    const profile = latestAnalysis.intakeProfile || null;
+    const id = caseId || `case-${Date.now()}`;
+    if (!caseId) setCaseId(id);
+    const entry = onSaveCase({
+      id,
+      analysis: latestAnalysis,
+      intakeProfile: profile,
+      name,
+    });
+    setSavedCaseName(entry?.name || name);
+    setCaseSaved(true);
+    setSaveNaming(false);
+    setSaveNotice(`Saved “${entry?.name || name}”.`);
+  }
+
   function pushAnalysis(analysis, lead) {
+    markCaseDirty();
     setLatestAnalysis(analysis);
+    setCaseId((prev) => prev || `case-${Date.now()}`);
     setMessages((prev) => {
       const analysisMessage = {
         id: `${Date.now()}-analysis`,
@@ -117,8 +218,9 @@ function ProviderHome({
       };
       pushAnalysis(
         enriched,
-        "Clinical engine complete. Findings below are engine-verified. Edit the intake above to re-run, or ask follow-up questions below."
+        ANALYSIS_LEAD,
       );
+      setInitialProfile(profile);
       onAnalyzed?.(enriched, profile);
     } catch (err) {
       setError(err.message);
@@ -300,21 +402,37 @@ function ProviderHome({
           </button>
         )}
 
-        <h3 className="sidebar-heading">History</h3>
+        <h3 className="sidebar-heading">Saved cases</h3>
         <div className="sidebar-history">
-          {recents.length === 0 && <p className="muted">No recent reviews yet.</p>}
-          {recents.map((entry) => (
-            <button
+          {savedCases.length === 0 && <p className="muted">No saved cases yet.</p>}
+          {savedCases.map((entry) => (
+            <div
               key={entry.id}
-              className="sidebar-history-item"
-              onClick={() => onOpenRecent(entry)}
-              disabled={!entry.report}
+              className={`sidebar-history-row${
+                entry.id === caseId ? " sidebar-history-row--active" : ""
+              }`}
             >
-              <span>{entry.name}</span>
-              <span className="muted">
-                {entry.medCount ?? "—"} meds · {entry.risk || "—"}
-              </span>
-            </button>
+              <button
+                type="button"
+                className="sidebar-history-item"
+                onClick={() => onOpenSavedCase?.(entry)}
+                disabled={!entry.report}
+              >
+                <span>{entry.name}</span>
+                <span className="muted">
+                  {entry.medCount ?? "—"} meds · {entry.risk || "—"}
+                  {entry.savedAt ? ` · ${formatSavedCaseWhen(entry.savedAt)}` : ""}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="sidebar-history-delete"
+                onClick={(event) => handleDeleteSavedCase(entry, event)}
+                aria-label={`Delete ${entry.name}`}
+              >
+                Delete
+              </button>
+            </div>
           ))}
         </div>
       </aside>
@@ -372,15 +490,19 @@ function ProviderHome({
                 <div key="review-intake-anchor" className="provider-intake-anchor intake-form-print-anchor">
                   <h2 className="patient-print-section-title print-only">Intake</h2>
                   <ReviewIntakeFlow
+                    key={caseId || "draft"}
                     ref={reviewFlowRef}
                     audience="clinician"
                     disabled={busy}
                     hidden={running}
                     reviewed={Boolean(latestAnalysis)}
+                    initialProfile={initialProfile}
                     missingLabs={latestAnalysis ? missingLabsFromReport(latestAnalysis) : []}
                     initialLabs={latestAnalysis?.intakeProfile?.labs}
                     onSubmit={(profile) => {
                       setLatestAnalysis(null);
+                      setInitialProfile(profile);
+                      markCaseDirty();
                       void runAnalysisFromProfile(profile);
                     }}
                   />
@@ -406,6 +528,14 @@ function ProviderHome({
                     intakeProfile={message.analysis?.intakeProfile}
                     onRerunAnalysis={rerunFromProfile}
                     rerunning={running}
+                    onRequestSaveCase={onSaveCase ? openSaveNaming : undefined}
+                    saveNaming={saveNaming}
+                    saveNameDraft={saveNameDraft}
+                    onSaveNameDraftChange={setSaveNameDraft}
+                    onConfirmSaveCase={confirmSaveCase}
+                    onCancelSaveCase={cancelSaveNaming}
+                    savedCaseName={savedCaseName}
+                    caseSaved={caseSaved}
                   />
                   </div>
                 )}
@@ -414,6 +544,7 @@ function ProviderHome({
           })}
 
           {error && <div className="error-banner">{error}</div>}
+          {saveNotice && <p className="provider-save-notice muted" role="status">{saveNotice}</p>}
           <div ref={bottomRef} />
         </div>
 
