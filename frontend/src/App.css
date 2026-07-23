@@ -76,7 +76,6 @@ body {
 }
 
 .role-chip {
-  margin-left: auto;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 12px;
@@ -84,6 +83,129 @@ body {
   background: var(--paper-soft);
   color: var(--ink-soft);
   border: 1px solid var(--line);
+}
+
+.role-chip--patient {
+  color: var(--ink-soft);
+}
+
+.role-chip--clinician {
+  color: var(--ink-soft);
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-user {
+  font-size: 13px;
+  color: var(--ink-muted);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-signin {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+
+.topbar-signin:hover {
+  color: var(--ink-soft);
+}
+
+.auth-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.auth-form,
+.auth-oauth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-oauth-button {
+  width: 100%;
+  padding: 11px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-oauth-button:hover {
+  background: var(--paper-soft);
+}
+
+.auth-email-button {
+  width: 100%;
+}
+
+.auth-notice,
+.auth-footer-link {
+  margin: 0;
+  font-size: 14px;
+}
+
+.save-review-prompt {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.save-review-prompt__card {
+  pointer-events: auto;
+  max-width: var(--chat-max);
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-md);
+}
+
+.save-review-prompt__kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.save-review-prompt__title {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.save-review-prompt__body {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.save-review-prompt__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .content {
@@ -559,6 +681,49 @@ h1, h2, h3, h4 {
   gap: 8px;
 }
 
+.report-screen--embedded {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.report-embedded-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.report-embedded-note-action {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.note-builder--embedded {
+  border: none;
+  border-radius: 0;
+  padding: 20px 0 0;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.note-builder-embedded-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.analysis-lead {
+  margin: 0 0 16px;
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -737,6 +902,65 @@ h1, h2, h3, h4 {
   text-align: left;
 }
 
+.missing-labs-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.missing-labs-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.missing-labs-header h2 {
+  margin: 0 0 4px;
+}
+
+.missing-labs-blocked {
+  margin: 8px 0 0;
+}
+
+.missing-labs-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.missing-labs-list li {
+  margin-bottom: 8px;
+}
+
+.missing-labs-label {
+  display: block;
+  font-weight: 600;
+}
+
+.missing-labs-reason {
+  display: block;
+  font-size: 14px;
+}
+
+.missing-labs-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.missing-labs-documented {
+  margin-top: 12px;
+}
+
+.missing-labs-documented ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
 .dq-section { margin-top: 16px; }
 
 .dq-item {
@@ -901,7 +1125,44 @@ tbody tr:hover {
   margin: 18px 0;
 }
 
+.note-builder-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.note-builder-toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.provider-new-review {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
 .note-types { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.note-type-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note-type-group + .note-type-group {
+  margin-top: 4px;
+}
+
+.note-type-group-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
 
 .note-med-select {
   display: flex;
@@ -1812,6 +2073,36 @@ pre {
   padding-left: 34px;
 }
 
+.intake-med-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.intake-med-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.intake-med-name {
+  font-weight: 600;
+}
+
+.intake-med-strength {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.intake-med-strength::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--line);
+}
+
 .intake-card-body {
   display: flex;
   flex-direction: column;
@@ -1968,6 +2259,16 @@ pre {
 
 .intake-field-row input { flex: 1; min-width: 0; }
 
+.intake-strength-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intake-strength-row input {
+  width: 100%;
+}
+
 .intake-card-actions {
   display: flex;
   align-items: center;
@@ -2094,6 +2395,13 @@ pre {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--ok-ink);
+}
+
+.inline-findings-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
 }
 
 .inline-finding-list {
@@ -2568,6 +2876,9 @@ pre {
   .no-print,
   .topbar,
   .composer-wrap,
+  .composer,
+  .provider-sidebar,
+  .quick-pills,
   .intake-progress,
   .intent-prompts,
   .mq-question-nav,
@@ -2588,7 +2899,10 @@ pre {
 
   .shell,
   .content,
+  .content--wide,
   .patient-shell,
+  .provider-shell,
+  .provider-main,
   .conversation-thread {
     display: block !important;
     min-height: 0 !important;
@@ -2607,6 +2921,29 @@ pre {
     margin: 0 0 0.65rem;
     padding-bottom: 0.45rem;
     border-bottom: 1.5px solid #111;
+  }
+
+  .provider-print-header {
+    margin: 0 0 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1.5px solid #111;
+  }
+
+  .provider-print-report .findings-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .provider-print-report .finding-detail {
+    position: static !important;
+  }
+
+  .plain-language {
+    display: none !important;
+  }
+
+  .note-editor {
+    border: 1px solid #ccc !important;
+    min-height: 12rem;
   }
 
   .patient-print-brand {

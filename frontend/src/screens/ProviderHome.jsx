@@ -5,11 +5,12 @@ import {
   fetchDemoCases,
   streamAssistant,
 } from "../api";
-import FindingCards from "../components/FindingCards";
+import ClinicianReport from "../screens/ClinicianReport";
 import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
-import { looksLikeCaseUpdate } from "../lib/conversation";
+import { insertMessageAfterIntake, looksLikeCaseUpdate } from "../lib/conversation";
 import { intakePayloadFromProfile, profileToExtracted } from "../lib/clinicianIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
+import { missingLabsFromReport } from "../lib/missingLabs";
 
 const QUICK_PROMPTS = [
   { id: "polypharmacy", label: "Demo: polypharmacy", kind: "demo", demoId: "polypharmacy" },
@@ -18,14 +19,34 @@ const QUICK_PROMPTS = [
   { id: "upload", label: "Upload chart", kind: "upload" },
 ];
 
+function appendReviewFormAnchor(messages) {
+  if ((messages || []).some((message) => message?.kind === "review_form")) {
+    return messages;
+  }
+  return [
+    ...(messages || []),
+    {
+      id: `${Date.now()}-review-form`,
+      role: "system",
+      kind: "review_form",
+    },
+  ];
+}
+
+function formatPrintDate() {
+  return new Date().toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 function ProviderHome({
   provider,
   recents,
   onOpenRecent,
   onOpenFullAnalysis,
-  onDraftNote,
+  onNewReview,
   onAnalyzed,
-  onBack,
 }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -67,28 +88,20 @@ function ProviderHome({
     };
   }, [showIntake, pendingIngest]);
 
-  function pushNotice(text) {
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-notice`, role: "system", text },
-    ]);
-  }
-
   function pushAnalysis(analysis, lead) {
     setLatestAnalysis(analysis);
     setMessages((prev) => {
-      const withoutOldAnalysis = prev.filter((message) => !message.analysis);
-      return [
-        ...withoutOldAnalysis,
-        {
-          id: `${Date.now()}-analysis`,
-          role: "system",
-          text: lead,
-          analysis,
-        },
-      ];
+      const analysisMessage = {
+        id: `${Date.now()}-analysis`,
+        role: "system",
+        text: lead,
+        analysis,
+      };
+      const withoutReports = prev.filter((message) => !message.analysis);
+      return insertMessageAfterIntake(withoutReports, analysisMessage, {
+        anchor: (item) => item.kind === "review_form",
+      });
     });
-    onAnalyzed?.(analysis);
   }
 
   async function runAnalysisFromProfile(profile) {
@@ -98,11 +111,37 @@ function ProviderHome({
     setRunning(true);
     try {
       const analysis = await analyzeManual(intakePayloadFromProfile(profile));
-      const enriched = enrichAnalysisWithIntake(analysis, profile);
+      const enriched = {
+        ...enrichAnalysisWithIntake(analysis, profile),
+        intakeProfile: profile,
+      };
       pushAnalysis(
         enriched,
         "Clinical engine complete. Findings below are engine-verified. Edit the intake above to re-run, or ask follow-up questions below."
       );
+      onAnalyzed?.(enriched, profile);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function rerunFromProfile(profile) {
+    if (running) return;
+    setError(null);
+    setRunning(true);
+    try {
+      const analysis = await analyzeManual(intakePayloadFromProfile(profile));
+      const enriched = {
+        ...enrichAnalysisWithIntake(analysis, profile),
+        intakeProfile: profile,
+      };
+      pushAnalysis(
+        enriched,
+        "Analysis updated with new lab results. Findings below are engine-verified."
+      );
+      onAnalyzed?.(enriched, profile);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -157,8 +196,18 @@ function ProviderHome({
     }
   }
 
-  function openIntake({ pending = null } = {}) {
+  function openIntake({ pending = null, intro = null } = {}) {
     setShowIntake(true);
+    setMessages((prev) => {
+      let next = prev;
+      if (intro) {
+        next = [
+          ...next,
+          { id: `${Date.now()}-notice`, role: "system", text: intro },
+        ];
+      }
+      return appendReviewFormAnchor(next);
+    });
     if (pending) setPendingIngest(pending);
   }
 
@@ -184,10 +233,11 @@ function ProviderHome({
 
   async function handleQuick(pill) {
     if (pill.kind === "manual") {
-      openIntake();
-      if (messages.length === 0) {
-        pushNotice("Use the structured intake below to confirm medications, allergies, labs, and follow-ups before analysis.");
-      }
+      openIntake({
+        intro: messages.length === 0
+          ? "Use the structured intake below to confirm medications, allergies, labs, and follow-ups before analysis."
+          : null,
+      });
       return;
     }
     if (pill.kind === "upload") {
@@ -204,10 +254,8 @@ function ProviderHome({
     try {
       const analysis = await analyzeDemo(pill.demoId);
       setShowIntake(false);
-      pushAnalysis(
-        analysis,
-        "Demo analysis complete. Findings below are engine-verified — start structured intake or paste an updated case to re-run."
-      );
+      onAnalyzed?.(analysis);
+      onOpenFullAnalysis?.(analysis);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -233,8 +281,7 @@ function ProviderHome({
 
   return (
     <div className="provider-shell">
-      <aside className="provider-sidebar">
-        <button className="link-button" onClick={onBack}>← Back</button>
+      <aside className="provider-sidebar no-print">
         <div className="provider-identity">
           <p className="provider-identity-label">Provider</p>
           <p className="provider-identity-name">
@@ -242,6 +289,16 @@ function ProviderHome({
           </p>
           {provider?.npi && <p className="muted">NPI {provider.npi}</p>}
         </div>
+
+        {latestAnalysis && onNewReview && (
+          <button
+            type="button"
+            className="primary-button provider-new-review"
+            onClick={onNewReview}
+          >
+            Review another patient
+          </button>
+        )}
 
         <h3 className="sidebar-heading">History</h3>
         <div className="sidebar-history">
@@ -263,6 +320,12 @@ function ProviderHome({
       </aside>
 
       <section className="provider-main">
+        <header className="provider-print-header print-only" aria-hidden="true">
+          <p className="patient-print-brand">OpenRx</p>
+          <h1 className="patient-print-title">Clinical review</h1>
+          <p className="patient-print-date">{formatPrintDate()}</p>
+        </header>
+
         {messages.length === 0 && !showIntake && (
           <div className="provider-hero">
             <h2>What case are you reviewing?</h2>
@@ -302,45 +365,60 @@ function ProviderHome({
             </div>
           )}
 
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`thread-message thread-message--${message.role}`}
-            >
-              {message.text && <p>{message.text}{message.streaming ? "▍" : ""}</p>}
-              {message.analysis && (
-                <FindingCards
-                  analysis={message.analysis}
-                  onOpenFull={onOpenFullAnalysis}
-                  onDraftNote={onDraftNote}
-                />
-              )}
-            </div>
-          ))}
-
-          {showIntake && (
-            <div className="provider-intake-anchor">
-              <ReviewIntakeFlow
-                ref={reviewFlowRef}
-                audience="clinician"
-                disabled={busy}
-                hidden={running}
-                reviewed={Boolean(latestAnalysis)}
-                onNotice={pushNotice}
-                onSubmit={(profile) => {
-                  setLatestAnalysis(null);
-                  void runAnalysisFromProfile(profile);
-                }}
-              />
-            </div>
-          )}
+          {messages.map((message) => {
+            if (message.kind === "review_form") {
+              if (!showIntake) return null;
+              return (
+                <div key="review-intake-anchor" className="provider-intake-anchor intake-form-print-anchor">
+                  <h2 className="patient-print-section-title print-only">Intake</h2>
+                  <ReviewIntakeFlow
+                    ref={reviewFlowRef}
+                    audience="clinician"
+                    disabled={busy}
+                    hidden={running}
+                    reviewed={Boolean(latestAnalysis)}
+                    missingLabs={latestAnalysis ? missingLabsFromReport(latestAnalysis) : []}
+                    initialLabs={latestAnalysis?.intakeProfile?.labs}
+                    onSubmit={(profile) => {
+                      setLatestAnalysis(null);
+                      void runAnalysisFromProfile(profile);
+                    }}
+                  />
+                </div>
+              );
+            }
+            return (
+              <div
+                key={message.id}
+                className={`thread-message thread-message--${message.role}`}
+              >
+                {message.text && (
+                  <p className={message.analysis ? "analysis-lead" : undefined}>
+                    {message.text}{message.streaming ? "▍" : ""}
+                  </p>
+                )}
+                {message.analysis && (
+                  <div className="provider-print-report">
+                    <h2 className="patient-print-section-title print-only">Findings</h2>
+                    <ClinicianReport
+                    embedded
+                    report={message.analysis}
+                    intakeProfile={message.analysis?.intakeProfile}
+                    onRerunAnalysis={rerunFromProfile}
+                    rerunning={running}
+                  />
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
           {error && <div className="error-banner">{error}</div>}
           <div ref={bottomRef} />
         </div>
 
         {(messages.length > 0 || showIntake) && (
-          <div className="quick-pills">
+          <div className="quick-pills no-print">
             {QUICK_PROMPTS.map((pill) => (
               <button
                 key={pill.id}
@@ -356,7 +434,7 @@ function ProviderHome({
         )}
 
         {showComposer && (
-          <form className="composer" onSubmit={handleComposerSubmit}>
+          <form className="composer no-print" onSubmit={handleComposerSubmit}>
             <textarea
               rows={1}
               value={input}

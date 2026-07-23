@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import SaveReviewPrompt from "./components/SaveReviewPrompt";
 import Landing from "./screens/Landing";
 import StartReview from "./screens/StartReview";
 import Intake from "./screens/Intake";
@@ -16,11 +17,24 @@ import {
   ClinicianVerifyEmail,
 } from "./screens/ClinicianAuth";
 import {
+  PatientAuthHub,
+  PatientForgotPassword,
+  PatientLogin,
+  PatientRegister,
+} from "./screens/PatientAuth";
+import {
   clinicianLogout,
   clinicianMe,
+  analyzeManual,
   getClinicianAuthToken,
   setClinicianAuthToken,
 } from "./api";
+import { intakePayloadFromProfile } from "./lib/clinicianIntake";
+import {
+  clearPatientSession,
+  loadPatientSession,
+  savePatientSession,
+} from "./lib/patientSession";
 
 const RECENTS_KEY = "openrx.recent_reviews";
 const PROVIDER_KEY = "openrx.provider_session";
@@ -89,14 +103,21 @@ function clearProviderSession() {
 }
 
 function App() {
-  const [role, setRole] = useState(null); // 'clinician' | 'patient'
+  const [role, setRole] = useState(null);
   const [screen, setScreen] = useState("landing");
+  const [patientHomeKey, setPatientHomeKey] = useState(0);
+  const [providerHomeKey, setProviderHomeKey] = useState(0);
   const [report, setReport] = useState(null);
   const [recents, setRecents] = useState(loadRecents);
   const [provider, setProvider] = useState(loadProvider);
+  const [patientSession, setPatientSession] = useState(loadPatientSession);
   const [noteReturn, setNoteReturn] = useState("provider-home");
   const [authToken, setAuthToken] = useState(getClinicianAuthToken);
   const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
+  const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
+  const [rerunningAnalysis, setRerunningAnalysis] = useState(false);
+  const [intakeProfile, setIntakeProfile] = useState(null);
 
   useEffect(() => {
     if (!authDeepLink) return;
@@ -139,34 +160,77 @@ function App() {
     setScreen("patient-home");
   }
 
+  function startNewClinicianReview() {
+    setReport(null);
+    setIntakeProfile(null);
+    setProviderHomeKey((key) => key + 1);
+    setScreen("provider-home");
+  }
+
+  async function goHome() {
+    if (role === "clinician" && authToken && provider?.verified) {
+      startNewClinicianReview();
+      setShowSavePrompt(false);
+      return;
+    }
+    setRole(null);
+    setReport(null);
+    setScreen("landing");
+    setShowSavePrompt(false);
+    setPatientHomeKey((key) => key + 1);
+  }
+
+  function openPatientAuth(returnScreen = "patient-home") {
+    setAuthReturnScreen(returnScreen);
+    setScreen("patient-auth");
+  }
+
+  function handlePatientSignedIn(session) {
+    setPatientSession(session);
+    savePatientSession(session);
+    setShowSavePrompt(false);
+    setScreen(authReturnScreen || "patient-home");
+  }
+
+  function handlePatientSignOut() {
+    clearPatientSession();
+    setPatientSession(null);
+    goHome();
+  }
+
+  function openClinicianSignIn() {
+    setRole("clinician");
+    setScreen(provider?.verified && authToken ? "provider-home" : "clinician-login");
+  }
+
   function handleProviderSignedIn({ session_token: sessionToken, provider: nextProvider }) {
     setAuthToken(sessionToken);
     setClinicianAuthToken(sessionToken);
     setProvider(nextProvider);
     persistProvider(nextProvider);
+    setRole("clinician");
     setScreen("provider-home");
   }
 
-  async function goHome() {
-    if (role === "clinician" && authToken) {
+  async function handleClinicianSignOut() {
+    if (authToken) {
       try {
         await clinicianLogout();
       } catch {
         // ignore network errors on sign-out
       }
     }
-    if (role === "clinician") {
-      clearProviderSession();
-      setProvider(null);
-      setAuthToken(null);
-    }
-    setRole(null);
-    setReport(null);
-    setScreen("landing");
+    clearProviderSession();
+    setProvider(null);
+    setAuthToken(null);
+    goHome();
   }
 
-  function handleAnalyzed(analysis) {
-    setReport(analysis);
+  function handleAnalyzed(analysis, profile = null) {
+    const nextProfile = profile ?? analysis?.intakeProfile ?? null;
+    setIntakeProfile(nextProfile);
+    const next = nextProfile ? { ...analysis, intakeProfile: nextProfile } : analysis;
+    setReport(next);
     const name = analysis?.summary?.patient?.name || "Unknown patient";
     const entry = {
       id: `${Date.now()}`,
@@ -175,9 +239,12 @@ function App() {
       name,
       medCount: analysis?.summary?.medication_count,
       risk: analysis?.summary?.risk?.display,
-      report: analysis,
+      report: next,
     };
     setRecents(saveRecent(entry));
+    if (role === "patient" && !patientSession) {
+      setShowSavePrompt(true);
+    }
   }
 
   function openRecent(entry) {
@@ -188,24 +255,102 @@ function App() {
 
   function openFullAnalysis(analysis) {
     setReport(analysis);
+    setIntakeProfile(analysis?.intakeProfile || null);
     setScreen("report");
   }
+
+  async function rerunClinicianAnalysis(profile) {
+    setRerunningAnalysis(true);
+    try {
+      const analysis = await analyzeManual(intakePayloadFromProfile(profile));
+      handleAnalyzed(analysis, profile);
+    } finally {
+      setRerunningAnalysis(false);
+    }
+  }
+
+  const isPatientFlow = role === "patient" && (
+    screen === "patient-home"
+    || screen === "patient-auth"
+    || screen === "patient-login"
+    || screen === "patient-register"
+    || screen === "patient-forgot-password"
+    || screen === "patient-report"
+    || screen === "start"
+    || screen === "intake"
+  );
+
+  const showPatientSavePrompt = showSavePrompt
+    && role === "patient"
+    && !patientSession
+    && screen === "patient-home";
 
   return (
     <div className="shell">
       <header className="topbar">
-        <button className="brand" onClick={goHome}>
+        <button className="brand" type="button" onClick={goHome}>
           OpenRx
         </button>
-        {role && (
-          <span className={`role-chip role-chip--${role}`}>
-            {role === "clinician" ? "Clinician" : "Patient"}
-          </span>
+        {isPatientFlow && (
+          <span className="role-chip role-chip--patient">Patient</span>
         )}
+        {role === "clinician" && provider?.verified && (
+          <span className="role-chip role-chip--clinician">Clinician</span>
+        )}
+        <div className="topbar-actions">
+          {role === "clinician" && provider?.verified && authToken ? (
+            <button className="topbar-signin" type="button" onClick={handleClinicianSignOut}>
+              Sign out
+            </button>
+          ) : patientSession ? (
+            <>
+              <span className="topbar-user">{patientSession.email}</span>
+              <button className="topbar-signin" type="button" onClick={handlePatientSignOut}>
+                Sign out
+              </button>
+            </>
+          ) : isPatientFlow ? (
+            <button className="topbar-signin" type="button" onClick={() => openPatientAuth(screen)}>
+              Sign in
+            </button>
+          ) : null}
+        </div>
       </header>
 
       <main className={`content ${screen === "provider-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
+
+        {screen === "patient-auth" && (
+          <PatientAuthHub
+            onEmailSignIn={() => setScreen("patient-login")}
+            onClinicianSignIn={openClinicianSignIn}
+            onBack={() => setScreen(authReturnScreen || "patient-home")}
+          />
+        )}
+
+        {screen === "patient-login" && (
+          <PatientLogin
+            onSignedIn={handlePatientSignedIn}
+            onRegister={() => setScreen("patient-register")}
+            onForgotPassword={() => setScreen("patient-forgot-password")}
+            onBack={() => setScreen("patient-auth")}
+          />
+        )}
+
+        {screen === "patient-register" && (
+          <PatientRegister
+            onSignedIn={handlePatientSignedIn}
+            onLogin={() => setScreen("patient-login")}
+            onBack={() => setScreen("patient-auth")}
+          />
+        )}
+
+        {screen === "patient-forgot-password" && (
+          <PatientForgotPassword
+            onLogin={() => setScreen("patient-login")}
+            onBack={() => setScreen("patient-login")}
+          />
+        )}
 
         {screen === "clinician-login" && (
           <ClinicianLogin
@@ -246,22 +391,20 @@ function App() {
 
         {screen === "provider-home" && role === "clinician" && provider?.verified && authToken && (
           <ProviderHome
+            key={providerHomeKey}
             provider={provider}
             recents={recents.filter((r) => r.role === "clinician")}
             onOpenRecent={openRecent}
             onOpenFullAnalysis={openFullAnalysis}
-            onDraftNote={(analysis) => {
-              setReport(analysis);
-              setNoteReturn("provider-home");
-              setScreen("note");
-            }}
+            onNewReview={startNewClinicianReview}
             onAnalyzed={handleAnalyzed}
-            onBack={goHome}
           />
         )}
 
         {screen === "patient-home" && role === "patient" && (
           <PatientHome
+            key={patientHomeKey}
+            showBack
             onBack={goHome}
             onAnalyzed={handleAnalyzed}
           />
@@ -295,7 +438,10 @@ function App() {
         {screen === "report" && report && (
           <ClinicianReport
             report={report}
-            onNewReview={() => setScreen("provider-home")}
+            intakeProfile={intakeProfile || report.intakeProfile}
+            onNewReview={startNewClinicianReview}
+            onRerunAnalysis={rerunClinicianAnalysis}
+            rerunning={rerunningAnalysis}
             onDraftNote={() => {
               setNoteReturn("report");
               setScreen("note");
@@ -304,16 +450,28 @@ function App() {
         )}
 
         {screen === "patient-report" && report && (
-          <PatientReport report={report} onNewReview={() => setScreen("start")} />
+          <PatientReport report={report} onNewReview={goHome} />
         )}
 
         {screen === "note" && report && role === "clinician" && provider?.verified && authToken && (
           <NoteBuilder
             report={report}
             onBack={() => setScreen(noteReturn || "provider-home")}
+            onNewReview={startNewClinicianReview}
           />
         )}
       </main>
+
+      {showPatientSavePrompt && (
+        <SaveReviewPrompt
+          onCreateAccount={() => {
+            setShowSavePrompt(false);
+            openPatientAuth("patient-home");
+            setScreen("patient-register");
+          }}
+          onDismiss={() => setShowSavePrompt(false)}
+        />
+      )}
     </div>
   );
 }

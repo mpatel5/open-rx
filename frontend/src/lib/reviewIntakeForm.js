@@ -4,7 +4,7 @@
  * Instead of a long chat Q&A, the patient fills a dynamic form that grows one
  * card at a time as the backend needs more data:
  *
- *   medications → age → sex → reproductive (female) → OB care (pregnant /
+ *   medications → [medication strengths (clinician)] → age → sex → reproductive (female) → OB care (pregnant /
  *   breastfeeding) → allergies → adaptive per-med follow-ups → labs → submit
  *
  * This module holds the pure state logic (card visibility, answer application,
@@ -16,6 +16,14 @@ import {
   enrichFollowUpAnswer,
   nextAskableFollowUpIndex,
 } from "./adaptiveIntake.js";
+import {
+  costDetailSummary,
+  needsFormChoice,
+  needsStrengthChoice,
+  optionsPending,
+  parseMedicationEntry,
+  strengthsForDetail,
+} from "./costIntakeForm.js";
 
 export const REVIEW_MIN_AGE = 1;
 export const REVIEW_MAX_AGE = 120;
@@ -67,6 +75,10 @@ export function emptyReviewForm(initialMedications = [], { newMedication = null 
     newMedConfirmed: Boolean(newMed),
     medications: others,
     medsConfirmed: false,
+    medStrengths: {},
+    medStrengthConfirmed: {},
+    medStrengthDetails: {},
+    medStrengthProvided: {},
     age: null,
     sex: null,
     pregnant: null,
@@ -88,17 +100,192 @@ function sameName(a, b) {
   return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 }
 
-export function addMedicationToForm(form, name) {
-  const canonical = String(name || "").trim();
+export function addMedicationToForm(form, rawName) {
+  const { name: canonical, strengthHint } = parseMedicationEntry(rawName);
   if (!canonical) return form;
   if (form.medications.some((item) => sameName(item, canonical))) return form;
-  return { ...form, medications: [...form.medications, canonical] };
+  const nextConfirmed = { ...(form.medStrengthConfirmed || {}) };
+  const nextDetails = { ...(form.medStrengthDetails || {}) };
+  const nextProvided = { ...(form.medStrengthProvided || {}) };
+  delete nextConfirmed[canonical];
+  delete nextDetails[canonical];
+  delete nextProvided[canonical];
+  let next = {
+    ...form,
+    medications: [...form.medications, canonical],
+    medStrengthConfirmed: nextConfirmed,
+    medStrengthDetails: nextDetails,
+    medStrengthProvided: nextProvided,
+    medStrengths: { ...(form.medStrengths || {}), [canonical]: form.medStrengths?.[canonical] || "" },
+  };
+  if (strengthHint) {
+    next = applyReviewMedStrength(next, canonical, strengthHint);
+    next = confirmMedStrength(next, canonical);
+    next = {
+      ...next,
+      medStrengthProvided: { ...(next.medStrengthProvided || {}), [canonical]: true },
+    };
+  }
+  return next;
 }
 
 export function removeMedicationFromForm(form, name) {
+  const nextStrengths = { ...(form.medStrengths || {}) };
+  const nextConfirmed = { ...(form.medStrengthConfirmed || {}) };
+  const nextDetails = { ...(form.medStrengthDetails || {}) };
+  const nextProvided = { ...(form.medStrengthProvided || {}) };
+  for (const key of Object.keys(nextStrengths)) {
+    if (sameName(key, name)) delete nextStrengths[key];
+  }
+  for (const key of Object.keys(nextConfirmed)) {
+    if (sameName(key, name)) delete nextConfirmed[key];
+  }
+  for (const key of Object.keys(nextDetails)) {
+    if (sameName(key, name)) delete nextDetails[key];
+  }
+  for (const key of Object.keys(nextProvided)) {
+    if (sameName(key, name)) delete nextProvided[key];
+  }
   return {
     ...form,
     medications: form.medications.filter((item) => !sameName(item, name)),
+    medStrengths: nextStrengths,
+    medStrengthConfirmed: nextConfirmed,
+    medStrengthDetails: nextDetails,
+    medStrengthProvided: nextProvided,
+  };
+}
+
+/** All medication names in review order (new med first when present). */
+export function reviewMedicationNames(form) {
+  const names = [];
+  const newMed = String(form.newMedication || "").trim();
+  if (newMed) names.push(newMed);
+  for (const name of form.medications || []) {
+    if (!names.some((item) => sameName(item, name))) names.push(name);
+  }
+  return names;
+}
+
+export function medStrengthCardKey(name) {
+  return `strength:${name}`;
+}
+
+export function medFormCardKey(name) {
+  return `form:${name}`;
+}
+
+export function medStrengthCardName(cardId) {
+  return String(cardId || "").startsWith("strength:")
+    ? String(cardId).slice("strength:".length)
+    : "";
+}
+
+export function medFormCardName(cardId) {
+  return String(cardId || "").startsWith("form:")
+    ? String(cardId).slice("form:".length)
+    : "";
+}
+
+export function reviewMedStrengthDetail(form, name) {
+  return form.medStrengthDetails?.[name] || {};
+}
+
+export function setReviewMedStrengthDetail(form, name, patch) {
+  const key = String(name || "").trim();
+  if (!key) return form;
+  return {
+    ...form,
+    medStrengthDetails: {
+      ...(form.medStrengthDetails || {}),
+      [key]: { ...(form.medStrengthDetails?.[key] || {}), ...patch },
+    },
+  };
+}
+
+export function applyReviewMedForm(form, name, dosageForm) {
+  return setReviewMedStrengthDetail(form, name, {
+    form: dosageForm,
+    strength: undefined,
+    skipped: false,
+  });
+}
+
+export function applyReviewMedStrength(form, name, strength) {
+  const key = String(name || "").trim();
+  return {
+    ...setReviewMedStrengthDetail(form, name, { strength, skipped: false }),
+    medStrengths: { ...(form.medStrengths || {}), [key]: strength },
+  };
+}
+
+export function applyReviewMedStrengthSkip(form, name) {
+  const key = String(name || "").trim();
+  const nextStrengths = { ...(form.medStrengths || {}) };
+  delete nextStrengths[key];
+  return {
+    ...setReviewMedStrengthDetail(form, name, { skipped: true }),
+    medStrengths: nextStrengths,
+  };
+}
+
+export function reviewMedStrengthSummary(form, name) {
+  const detail = reviewMedStrengthDetail(form, name);
+  if (detail.skipped) return "Skipped";
+  return costDetailSummary(detail, "strength") || "Not specified";
+}
+
+function medStrengthConfirmedFor(form, name) {
+  return Boolean(form.medStrengthConfirmed?.[name]);
+}
+
+export function medStrengthProvidedFor(form, name) {
+  return Boolean(form.medStrengthProvided?.[name]);
+}
+
+/** Meds that still need a strength pick (not already given in chart text). */
+export function reviewMedsNeedingStrengthIntake(form) {
+  return reviewMedicationNames(form).filter((name) => !medStrengthProvidedFor(form, name));
+}
+
+export function allMedStrengthsConfirmed(form, { collectMedStrengths = false } = {}) {
+  if (!collectMedStrengths) return true;
+  const names = reviewMedicationNames(form);
+  return names.length > 0 && names.every((name) => medStrengthConfirmedFor(form, name));
+}
+
+export function medicationListItems(form, { includeStrengths = false } = {}) {
+  return reviewMedicationNames(form).map((name) => {
+    const strength = String(form.medStrengths?.[name] || "").trim();
+    return {
+      name,
+      strength: includeStrengths && strength ? strength : "",
+    };
+  });
+}
+
+export function formatMedicationListSummary(form, { includeStrengths = false } = {}) {
+  return medicationListItems(form, { includeStrengths })
+    .map((item) => (item.strength ? `${item.name} ${item.strength}` : item.name))
+    .join(", ");
+}
+
+export function confirmMedStrength(form, name) {
+  const canonical = String(name || "").trim();
+  if (!canonical) return form;
+  return {
+    ...form,
+    medStrengthConfirmed: { ...(form.medStrengthConfirmed || {}), [canonical]: true },
+  };
+}
+
+export function resetMedStrengthConfirmations(form) {
+  return {
+    ...form,
+    medStrengthConfirmed: {},
+    medStrengthDetails: {},
+    medStrengths: {},
+    medStrengthProvided: {},
   };
 }
 
@@ -158,7 +345,13 @@ export function answeredFollowUpRows(item, medFollowUps) {
  */
 export function visibleReviewCards(
   form,
-  { followUpQueue = null, labPanels = null, mode = "review_all" } = {}
+  {
+    followUpQueue = null,
+    labPanels = null,
+    labPanelsLoading = false,
+    mode = "review_all",
+    collectMedStrengths = false,
+  } = {}
 ) {
   const cards = [];
   const add = (id, complete, extra = {}) => {
@@ -181,6 +374,35 @@ export function visibleReviewCards(
   } else if (!add("medications", form.medsConfirmed && form.medications.length > 0)) {
     return done(cards);
   }
+  if (collectMedStrengths) {
+    const strengthIntakeMeds = reviewMedsNeedingStrengthIntake(form);
+    const loadingAny = strengthIntakeMeds.some((name) => optionsPending(reviewMedStrengthDetail(form, name)));
+    if (loadingAny) {
+      if (!add("strength_options_loading", false)) return done(cards);
+      return done(cards);
+    }
+    for (const name of strengthIntakeMeds) {
+      const detail = reviewMedStrengthDetail(form, name);
+      const hadFormChoice = (detail.forms || []).length > 1;
+      if (hadFormChoice && (needsFormChoice(detail) || detail.form)) {
+        if (!add(medFormCardKey(name), Boolean(detail.form) || detail.skipped, { medName: name })) {
+          return done(cards);
+        }
+      }
+      const strengthDone = medStrengthConfirmedFor(form, name);
+      const showStrength = needsStrengthChoice(detail)
+        || detail.optionsStatus === "empty"
+        || detail.optionsStatus === "error"
+        || strengthDone
+        || detail.skipped
+        || Boolean(detail.strength);
+      if (showStrength) {
+        if (!add(medStrengthCardKey(name), strengthDone, { medName: name })) return done(cards);
+      } else if (!strengthDone) {
+        if (!add(medStrengthCardKey(name), false, { medName: name })) return done(cards);
+      }
+    }
+  }
   if (!add("age", form.age != null)) return done(cards);
   if (!add("sex", Boolean(form.sex))) return done(cards);
   if (form.sex === "female") {
@@ -190,6 +412,15 @@ export function visibleReviewCards(
     }
   }
   if (!add("allergies", form.allergiesReviewed)) return done(cards);
+
+  if (labPanelsLoading) {
+    add("labs_loading", false);
+    return done(cards);
+  }
+  const showLabs = labPanels && labPanels.length > 0;
+  if (showLabs) {
+    if (!add("labs", form.labsDone)) return done(cards);
+  }
 
   if (followUpQueue === null) {
     add("followups_loading", false);
@@ -201,23 +432,27 @@ export function visibleReviewCards(
     }
   }
 
-  if (labPanels === null) {
-    add("labs_loading", false);
-    return done(cards);
-  }
-  if (labPanels.length > 0) {
-    if (!add("labs", form.labsDone)) return done(cards);
-  }
-
   add("submit", false);
   return done(cards);
 }
 
 export function reviewFormReadyToSubmit(
   form,
-  { followUpQueue = null, labPanels = null, mode = "review_all" } = {}
+  {
+    followUpQueue = null,
+    labPanels = null,
+    labPanelsLoading = false,
+    mode = "review_all",
+    collectMedStrengths = false,
+  } = {}
 ) {
-  const cards = visibleReviewCards(form, { followUpQueue, labPanels, mode });
+  const cards = visibleReviewCards(form, {
+    followUpQueue,
+    labPanels,
+    labPanelsLoading,
+    mode,
+    collectMedStrengths,
+  });
   return cards[cards.length - 1]?.id === "submit";
 }
 
@@ -297,14 +532,14 @@ export function answeredFollowUpQuestionIds(form) {
 }
 
 /** Profile shape consumed by profileToExtracted / enrichAnalysisWithIntake. */
-export function reviewProfileFromForm(form) {
-  const newMed = String(form.newMedication || "").trim() || null;
-  const others = [...(form.medications || [])];
-  const medications = [];
-  if (newMed) medications.push(newMed);
-  for (const name of others) {
-    if (!medications.some((item) => sameName(item, name))) medications.push(name);
-  }
+export function reviewProfileFromForm(form, { collectMedStrengths = false } = {}) {
+  const medNames = reviewMedicationNames(form);
+  const medications = allMedStrengthsConfirmed(form, { collectMedStrengths })
+    ? medNames.map((name) => {
+        const strength = String(form.medStrengths?.[name] || "").trim();
+        return strength ? { name, strength } : name;
+      })
+    : medNames;
   const profile = {
     medications,
     age: form.age ?? null,
@@ -317,6 +552,7 @@ export function reviewProfileFromForm(form) {
     labs: { ...(form.labs || {}) },
     medFollowUps: { ...(form.medFollowUps || {}) },
   };
+  const newMed = String(form.newMedication || "").trim() || null;
   if (newMed) profile.newMedication = newMed;
   if (form.allergyDetails) profile.allergyDetails = form.allergyDetails;
   if (form.allergyDetailsByMed) profile.allergyDetailsByMed = form.allergyDetailsByMed;
@@ -341,9 +577,23 @@ export function mergeExtractedIntoForm(form, extracted) {
       && name.length <= 60
       && name.split(/\s+/).length <= 6);
   if (meds.length) {
-    for (const name of meds) next = addMedicationToForm(next, name);
+    next = resetMedStrengthConfirmations({
+      ...next,
+      medications: [],
+      medStrengths: {},
+      medStrengthDetails: {},
+      medStrengthConfirmed: {},
+      medStrengthProvided: {},
+    });
+    for (const raw of meds) {
+      next = addMedicationToForm(next, raw);
+    }
     next.medsConfirmed = true;
-    captured.push(`medications (${meds.join(", ")})`);
+    const labels = meds.map((raw) => {
+      const entry = parseMedicationEntry(raw);
+      return entry.strengthHint ? `${entry.name} ${entry.strengthHint}` : entry.name;
+    });
+    captured.push(`medications (${labels.join(", ")})`);
   }
 
   const age = parseReviewAge(extracted?.age);

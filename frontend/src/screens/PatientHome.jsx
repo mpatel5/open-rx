@@ -43,7 +43,12 @@ import {
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
 } from "../lib/adaptiveIntake";
-import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
+import {
+  createFormNotice,
+  insertMessageAfterIntake,
+  intakeFromExtracted,
+  looksLikeCaseUpdate,
+} from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import { askAnswerEvidenceLinks } from "../lib/patientAskCards";
 import { isPatientComposerLocked, COMPOSER_CHIP_STEPS } from "../lib/patientComposerLock";
@@ -298,7 +303,7 @@ function printAnswerSectionTitle(helpIntent) {
   return helpIntent === "side_effect" ? "Side effect answer" : "Medication answer";
 }
 
-function PatientHome({ onBack, onAnalyzed }) {
+function PatientHome({ onBack, onAnalyzed, showBack = true }) {
   const [messages, setMessages] = useState([
     {
       id: "welcome",
@@ -374,19 +379,9 @@ function PatientHome({ onBack, onAnalyzed }) {
       };
       // Drop prior report bubbles so a re-run does not stack old findings.
       const withoutReports = prev.filter((message) => !message.analysis);
-      const formIdx = withoutReports.findIndex(
-        (message) => message.kind === "review_form" || message.kind === "intake_form"
-      );
-      if (formIdx < 0) {
-        return [...withoutReports, analysisMessage];
-      }
-      // Keep the form between the intro copy and the review results:
-      // … “Fill in the form below…” → form → “I reviewed your medications…”
-      return [
-        ...withoutReports.slice(0, formIdx + 1),
-        analysisMessage,
-        ...withoutReports.slice(formIdx + 1),
-      ];
+      return insertMessageAfterIntake(withoutReports, analysisMessage, {
+        anchor: (message) => message.kind === "review_form" || message.kind === "intake_form",
+      });
     });
     onAnalyzed?.(analysis);
   }
@@ -2688,7 +2683,9 @@ function PatientHome({ onBack, onAnalyzed }) {
         </p>
       </header>
 
-      <button className="link-button no-print" onClick={onBack}>← Back</button>
+      {showBack && (
+        <button className="link-button no-print" type="button" onClick={onBack}>← Back</button>
+      )}
       {intakeProgress?.visible && (
         <IntakeProgress
           label={intakeProgress.label}
@@ -2734,22 +2731,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                   hidden={gatherStep === "reviewing"}
                   disabled={busy}
                   reviewed={Boolean(latestAnalysis)}
-                  onNotice={(text) => {
-                    setMessages((prev) => {
-                      const note = {
-                        id: `${Date.now()}-form-note`,
-                        role: "system",
-                        text,
-                      };
-                      const idx = prev.findIndex((item) => item.kind === "review_form");
-                      if (idx < 0) return [...prev, note];
-                      return [
-                        ...prev.slice(0, idx + 1),
-                        note,
-                        ...prev.slice(idx + 1),
-                      ];
-                    });
-                  }}
                   onSubmit={(profile) => {
                     setLatestAnalysis(null);
                     setProfileDraft(profile);
@@ -2764,22 +2745,9 @@ function PatientHome({ onBack, onAnalyzed }) {
             if (!showIntentForm || message.formIntent !== helpIntent) return null;
             const formKey = `intake-form-${message.formIntent}`;
             const insertNotice = (text) => {
-              setMessages((prev) => {
-                const note = {
-                  id: `${Date.now()}-form-note`,
-                  role: "system",
-                  text,
-                };
-                const idx = prev.findIndex(
-                  (item) => item.kind === "intake_form" && item.formIntent === message.formIntent
-                );
-                if (idx < 0) return [...prev, note];
-                return [
-                  ...prev.slice(0, idx + 1),
-                  note,
-                  ...prev.slice(idx + 1),
-                ];
-              });
+              setMessages((prev) => insertMessageAfterIntake(prev, createFormNotice(text), {
+                anchor: (item) => item.kind === "intake_form" && item.formIntent === message.formIntent,
+              }));
             };
             return (
               <div key={formKey} className="intake-form-print-anchor">
@@ -2857,7 +2825,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                     hidden={gatherStep === "reviewing"}
                     disabled={busy}
                     reviewed={Boolean(latestAnalysis)}
-                    onNotice={insertNotice}
                     onSubmit={(profile) => {
                       setLatestAnalysis(null);
                       setProfileDraft(profile);

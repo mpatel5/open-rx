@@ -14,7 +14,12 @@ import {
   evaluateAdaptiveIntake,
   extractCase,
   fetchAllergyOptions,
+  fetchCostplusOptions,
 } from "../api";
+import {
+  labFieldsFromMissingLabs,
+  mergeLabPanels,
+} from "../lib/missingLabs";
 import {
   adaptiveIntakePayload,
   allergyDisplayLabel,
@@ -33,6 +38,13 @@ import {
   reproductiveLabel,
 } from "../lib/adaptiveIntake";
 import {
+  costCatalogQueryName,
+  loadCostplusDetail,
+  needsFormChoice,
+  needsStrengthChoice,
+  strengthsForDetail,
+} from "../lib/costIntakeForm";
+import {
   filterMedicationsByPrefix,
   filterMedicationsPreservingOrder,
   rememberMedicationNames,
@@ -41,21 +53,37 @@ import {
 } from "../lib/medAutocomplete";
 import {
   addMedicationToForm,
+  allMedStrengthsConfirmed,
   answeredFollowUpQuestionIds,
   answeredFollowUpRows,
   applyFollowUpAnswer,
+  applyReviewMedForm,
+  applyReviewMedStrength,
+  applyReviewMedStrengthSkip,
   clearFollowUpBlockAnswers,
+  confirmMedStrength,
   emptyReviewForm,
   followUpAnswerBagKey,
+  formatMedicationListSummary,
+  medicationListItems,
   medicationNamesFromAnalysis,
+  medFormCardKey,
+  medFormCardName,
+  medStrengthCardName,
   mergeExtractedIntoForm,
   nextFollowUpQuestion,
   parseReviewAge,
   removeMedicationFromForm,
+  resetMedStrengthConfirmations,
+  reviewMedStrengthDetail,
+  reviewMedStrengthSummary,
   REVIEW_OB_CARE_OPTIONS,
   REVIEW_REPRODUCTIVE_OPTIONS,
   REVIEW_SEX_OPTIONS,
+  reviewMedicationNames,
+  reviewMedsNeedingStrengthIntake,
   reviewProfileFromForm,
+  setReviewMedStrengthDetail,
   visibleReviewCards,
   withReviewObCare,
 } from "../lib/reviewIntakeForm";
@@ -64,6 +92,8 @@ import {
   CardSearchInput,
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
+
+const STRENGTH_SKIP_OPTION = { id: "__skip__", label: "I'm not sure / skip" };
 
 const PATIENT_CARD_COPY = {
   medications: {
@@ -122,7 +152,7 @@ const CLINICIAN_CARD_COPY = {
     hint: "Document known allergic or serious adverse reactions. Select all that apply.",
   },
   labs: {
-    title: "Recent labs",
+    title: "Labs",
     hint: "Enter available renal, hepatic, and monitoring labs — leave unknown values blank.",
   },
   submit: {
@@ -146,22 +176,29 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   {
     initialMedications = [],
     initialNewMedication = null,
+    initialLabs = null,
+    missingLabs = [],
     mode = "review_all",
     audience = "patient",
     disabled = false,
     hidden = false,
     reviewed = false,
-    onNotice,
     onSubmit,
   },
   ref
 ) {
   const CARD_COPY = cardCopyForAudience(audience);
+  const collectMedStrengths = audience === "clinician";
   const submitRunLabel = audience === "clinician" ? "Run clinical analysis" : "Run my medication review";
   const submitRerunLabel = audience === "clinician" ? "Re-run analysis" : "Update my medication review";
-  const [form, setForm] = useState(() => emptyReviewForm(initialMedications, {
-    newMedication: initialNewMedication,
-  }));
+  const [form, setForm] = useState(() => {
+    const base = emptyReviewForm(initialMedications, {
+      newMedication: initialNewMedication,
+    });
+    const labs = initialLabs && typeof initialLabs === "object" ? initialLabs : {};
+    const hasLabs = Object.keys(labs).length > 0;
+    return hasLabs ? { ...base, labs, labsDone: true } : base;
+  });
   const [editing, setEditing] = useState(null);
   const [followUpQueue, setFollowUpQueue] = useState(null);
   const [labPanels, setLabPanels] = useState(null);
@@ -187,10 +224,36 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const medCatalogRef = useRef(new Map());
   const followUpFetchRef = useRef(null);
   const labFetchRef = useRef(null);
+  const strengthOptionsReqRef = useRef(0);
+
+  useEffect(() => {
+    if (!initialLabs || typeof initialLabs !== "object") return;
+    const entries = Object.entries(initialLabs).filter(([, value]) => value != null && value !== "");
+    if (!entries.length) return;
+    setForm((prev) => ({
+      ...prev,
+      labs: { ...(prev.labs || {}), ...Object.fromEntries(entries) },
+      labsDone: true,
+    }));
+  }, [initialLabs]);
+
+  const mergedLabPanels = useMemo(
+    () => mergeLabPanels(
+      labPanels,
+      audience === "clinician" ? missingLabs : [],
+    ),
+    [audience, labPanels, missingLabs],
+  );
 
   const cards = useMemo(
-    () => visibleReviewCards(form, { followUpQueue, labPanels, mode }),
-    [form, followUpQueue, labPanels, mode]
+    () => visibleReviewCards(form, {
+      followUpQueue,
+      labPanels: mergedLabPanels,
+      labPanelsLoading: labPanels === null,
+      mode,
+      collectMedStrengths,
+    }),
+    [form, followUpQueue, mergedLabPanels, labPanels, mode, collectMedStrengths]
   );
   const visibleIds = useMemo(() => cards.map((card) => card.id).join("|"), [cards]);
   const allergiesVisible = visibleIds.split("|").includes("allergies");
@@ -233,7 +296,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   // Adaptive follow-up queue — fetched once per profile snapshot.
   useEffect(() => {
     if (!visibleIds.split("|").includes("followups_loading")) return undefined;
-    const snapshotKey = JSON.stringify(adaptiveIntakePayload(reviewProfileFromForm(form), {
+    const snapshotKey = JSON.stringify(adaptiveIntakePayload(reviewProfileFromForm(form, { collectMedStrengths }), {
       answeredQuestionIds: answeredFollowUpQuestionIds(form),
     }));
     if (followUpFetchRef.current === snapshotKey) return undefined;
@@ -264,10 +327,12 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleIds]);
 
-  // Lab panels — re-evaluated after follow-up answers are in.
+  // Lab panels — fetch once allergies are confirmed (clinician) or when the labs step opens.
   useEffect(() => {
-    if (!visibleIds.split("|").includes("labs_loading")) return undefined;
-    const snapshotKey = JSON.stringify(adaptiveIntakePayload(reviewProfileFromForm(form), {
+    const shouldFetch = visibleIds.split("|").includes("labs_loading")
+      || (audience === "clinician" && form.allergiesReviewed && labPanels === null);
+    if (!shouldFetch) return undefined;
+    const snapshotKey = JSON.stringify(adaptiveIntakePayload(reviewProfileFromForm(form, { collectMedStrengths }), {
       answeredQuestionIds: answeredFollowUpQuestionIds(form),
     }));
     if (labFetchRef.current === snapshotKey) return undefined;
@@ -296,13 +361,128 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleIds]);
 
+  const loadMedStrengthOptions = useCallback(async (medications) => {
+    const names = (medications || []).filter(Boolean);
+    if (!names.length) return;
+    const reqId = ++strengthOptionsReqRef.current;
+    setForm((prev) => {
+      let next = prev;
+      for (const name of names) {
+        next = setReviewMedStrengthDetail(next, name, {
+          optionsStatus: "loading",
+          form: undefined,
+          strength: undefined,
+          forms: [],
+          strengths: [],
+          skipped: false,
+        });
+      }
+      return next;
+    });
+
+    const results = await Promise.all(
+      names.map(async (name) => {
+        try {
+          const detail = await loadCostplusDetail(name, fetchCostplusOptions);
+          return { name, detail };
+        } catch {
+          return {
+            name,
+            detail: {
+              optionsStatus: "error",
+              forms: [],
+              strengths: [],
+              skipped: false,
+            },
+          };
+        }
+      })
+    );
+
+    if (reqId !== strengthOptionsReqRef.current) return;
+
+    setForm((prev) => {
+      let next = prev;
+      for (const { name, detail } of results) {
+        next = setReviewMedStrengthDetail(next, name, detail);
+        const existingStrength = String(prev.medStrengths?.[name] || "").trim();
+        if (existingStrength) {
+          next = applyReviewMedStrength(next, name, existingStrength);
+        }
+        if (!collectMedStrengths) {
+          const loaded = reviewMedStrengthDetail(next, name);
+          if (loaded.strength && !needsFormChoice(loaded) && !needsStrengthChoice(loaded)) {
+            next = applyReviewMedStrength(next, name, loaded.strength);
+            next = confirmMedStrength(next, name);
+          }
+        }
+      }
+      return next;
+    });
+  }, [collectMedStrengths]);
+
+  const refreshMedStrengthAfterChoice = useCallback(async (name, { form: dosageForm, strength } = {}) => {
+    const catalogName = costCatalogQueryName(name) || name;
+    try {
+      const options = await fetchCostplusOptions(catalogName, {
+        ...(dosageForm ? { form: dosageForm } : {}),
+        ...(strength ? { strength } : {}),
+      });
+      setForm((prev) => {
+        let next = prev;
+        if (dosageForm) next = applyReviewMedForm(next, name, dosageForm);
+        if (strength) next = applyReviewMedStrength(next, name, strength);
+        next = setReviewMedStrengthDetail(next, name, {
+          forms: options?.forms || [],
+          strengths: options?.strengths || [],
+          optionsStatus: "ready",
+          skipped: false,
+        });
+        const loaded = reviewMedStrengthDetail(next, name);
+        if (!collectMedStrengths) {
+          if (!loaded.strength) {
+            if (options?.auto_strength) {
+              next = applyReviewMedStrength(next, name, options.auto_strength);
+            } else if ((options?.strengths || []).length === 1) {
+              const only = options.strengths[0];
+              next = applyReviewMedStrength(next, name, only.id || only.label);
+            }
+          }
+          const refreshed = reviewMedStrengthDetail(next, name);
+          if (refreshed.strength && !needsFormChoice(refreshed) && !needsStrengthChoice(refreshed)) {
+            next = confirmMedStrength(next, name);
+          }
+        } else if (!loaded.strength) {
+          if (options?.auto_strength) {
+            next = applyReviewMedStrength(next, name, options.auto_strength);
+          }
+        }
+        return next;
+      });
+    } catch {
+      setForm((prev) => {
+        let next = prev;
+        if (dosageForm) next = applyReviewMedForm(next, name, dosageForm);
+        if (strength) next = applyReviewMedStrength(next, name, strength);
+        return next;
+      });
+    }
+  }, [collectMedStrengths]);
+
+  useEffect(() => {
+    if (!collectMedStrengths) return undefined;
+    if (!visibleIds.split("|").includes("strength_options_loading")) return undefined;
+    void loadMedStrengthOptions(reviewMedsNeedingStrengthIntake(form));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleIds, collectMedStrengths, loadMedStrengthOptions]);
+
   // Prefill lab fields with values already known (derived or extracted).
   useEffect(() => {
     if (!visibleIds.split("|").includes("labs") || form.labsDone) return;
     setLabDraft((prev) => {
       if (Object.keys(prev).length) return prev;
       const draft = {};
-      for (const field of flattenLabFields(labPanels || [])) {
+      for (const field of flattenLabFields(mergedLabPanels || [])) {
         if (form.labs?.[field.key] != null) draft[field.key] = String(form.labs[field.key]);
       }
       return draft;
@@ -332,17 +512,12 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         return { ...next, medsConfirmed: true };
       });
       invalidateAdaptive();
-      onNotice?.(
-        audience === "clinician"
-          ? `From the chart we added: ${names.join(", ")}. Remove any that don't belong, then continue.`
-          : `From your file we added: ${names.join(", ")}. Remove any that don't belong, then continue.`
-      );
     } catch (err) {
       setCardError(err.message);
     } finally {
       setFileBusy(false);
     }
-  }, [audience, busy, invalidateAdaptive, onNotice]);
+  }, [audience, busy, invalidateAdaptive]);
 
   useImperativeHandle(ref, () => ({
     /** Conversational input from the chat composer → structured form fields. */
@@ -358,31 +533,28 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
           setForm(nextForm);
           invalidateAdaptive();
           setEditing(null);
-          onNotice?.(
-            `Thanks — I filled in ${captured.join(", ")} for you. `
-            + "Check the form and keep going from the highlighted step."
-          );
+          setCardError(null);
         } else {
-          onNotice?.(
+          setCardError(
             "I couldn't pull structured details from that. "
             + "Use the form to search for each medicine, or upload a photo or PDF."
           );
         }
       } catch (err) {
-        onNotice?.(err.message);
+        setCardError(err.message);
       } finally {
         setParsing(false);
       }
     },
     ingestChartFile,
-  }), [audience, ingestChartFile, invalidateAdaptive, onNotice]);
+  }), [audience, ingestChartFile, invalidateAdaptive]);
 
   function activateEdit(cardId) {
     setCardError(null);
     if (cardId === "age") setAgeDraft(form.age != null ? String(form.age) : "");
     if (cardId === "labs") {
       const draft = {};
-      for (const field of flattenLabFields(labPanels || [])) {
+      for (const field of flattenLabFields(mergedLabPanels || [])) {
         if (form.labs?.[field.key] != null) draft[field.key] = String(form.labs[field.key]);
       }
       setLabDraft(draft);
@@ -625,15 +797,24 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             const name = suggestionName(item);
             if (!name) return;
             rememberMedicationNames(medCatalogRef.current, [name]);
-            completeCard((prev) => ({
-              ...prev,
-              newMedication: name,
-              newMedConfirmed: true,
-              // Drop the new med from the "other" list if it was already there.
-              medications: (prev.medications || []).filter(
-                (med) => med.toLowerCase() !== name.toLowerCase()
-              ),
-            }), { invalidate: true });
+            completeCard((prev) => {
+              const nextConfirmed = { ...(prev.medStrengthConfirmed || {}) };
+              delete nextConfirmed[name];
+              return {
+                ...prev,
+                newMedication: name,
+                newMedConfirmed: true,
+                medStrengthConfirmed: nextConfirmed,
+                medStrengths: {
+                  ...(prev.medStrengths || {}),
+                  [name]: prev.medStrengths?.[name] || "",
+                },
+                // Drop the new med from the "other" list if it was already there.
+                medications: (prev.medications || []).filter(
+                  (med) => med.toLowerCase() !== name.toLowerCase()
+                ),
+              };
+            }, { invalidate: true });
           }}
         />
         <div className="intake-card-actions">
@@ -669,19 +850,21 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
               const [first, ...rest] = names;
               rememberMedicationNames(medCatalogRef.current, names);
               completeCard((prev) => {
+                const nextConfirmed = { ...(prev.medStrengthConfirmed || {}) };
+                delete nextConfirmed[first];
                 let next = {
                   ...prev,
                   newMedication: first,
                   newMedConfirmed: true,
+                  medStrengthConfirmed: nextConfirmed,
+                  medStrengths: {
+                    ...(prev.medStrengths || {}),
+                    [first]: prev.medStrengths?.[first] || "",
+                  },
                 };
-                for (const name of rest) next = addMedicationToForm(next, name);
+                for (const medName of rest) next = addMedicationToForm(next, medName);
                 return next;
               }, { invalidate: true });
-              onNotice?.(
-                rest.length
-                  ? `From your file we set ${first} as the new medicine and added: ${rest.join(", ")}.`
-                  : `From your file we set ${first} as the new medicine.`
-              );
             } catch (err) {
               setCardError(err.message);
             } finally {
@@ -699,8 +882,20 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     const hint = isNewMedMode
       ? "Add any other medicines you take (optional), then continue so we can check the new one with the rest of your regimen."
       : CARD_COPY.medications.hint;
-    const summary = form.medications.length
-      ? form.medications.join(", ")
+    const medItems = medicationListItems(form, { includeStrengths: collectMedStrengths });
+    const summary = medItems.length
+      ? (
+        <ul className="intake-med-list">
+          {medItems.map((item) => (
+            <li key={item.name}>
+              <span className="intake-med-name">{item.name}</span>
+              {item.strength && (
+                <span className="intake-med-strength">{item.strength}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
       : (isNewMedMode ? "None — just the new medication" : "");
     return (
       <CardFrame
@@ -715,20 +910,24 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       >
         {form.medications.length > 0 && (
           <div className="intake-chiprow" aria-label="Added medications">
-            {form.medications.map((name) => (
+            {form.medications.map((name) => {
+              const strength = String(form.medStrengths?.[name] || "").trim();
+              const label = collectMedStrengths && strength ? `${name} ${strength}` : name;
+              return (
               <span key={name} className="intake-chip">
-                {name}
+                {label}
                 <button
                   type="button"
                   className="intake-chip-remove"
-                  aria-label={`Remove ${name}`}
+                  aria-label={`Remove ${label}`}
                   disabled={busy}
                   onClick={() => setForm((prev) => removeMedicationFromForm(prev, name))}
                 >
                   ×
                 </button>
               </span>
-            ))}
+              );
+            })}
           </div>
         )}
         <CardSearchInput
@@ -765,7 +964,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             className="primary-button intake-continue"
             disabled={busy || (!isNewMedMode && !form.medications.length)}
             onClick={() => completeCard(
-              (prev) => ({ ...prev, medsConfirmed: true }),
+              (prev) => resetMedStrengthConfirmations({ ...prev, medsConfirmed: true }),
               { invalidate: editing === "medications" }
             )}
           >
@@ -785,6 +984,129 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             onChange={handleFileUpload}
           />
         )}
+      </CardFrame>
+    );
+  }
+
+  function renderStrengthOptionsLoadingCard(card, step) {
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title="Checking available strengths…"
+        hint="Looking up dosage forms and strengths from the Cost Plus catalog."
+        status="active"
+        disabled={busy}
+      >
+        <p className="muted">One moment…</p>
+      </CardFrame>
+    );
+  }
+
+  function renderMedFormCard(card, step) {
+    const name = card.medName || medFormCardName(card.id);
+    const detail = reviewMedStrengthDetail(form, name);
+    const options = [
+      ...(detail.forms || []).map((item) => ({
+        id: item.id || item.label,
+        label: item.label || item.id,
+      })),
+      STRENGTH_SKIP_OPTION,
+    ];
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title={`Form for ${name}`}
+        hint="Pick the dosage form on the prescription bottle or label."
+        status={editing === card.id ? "active" : card.status}
+        summary={detail.skipped ? "Skipped" : detail.form}
+        onEdit={() => {
+          setForm((prev) => {
+            const nextConfirmed = { ...(prev.medStrengthConfirmed || {}) };
+            delete nextConfirmed[name];
+            return setReviewMedStrengthDetail(
+              { ...prev, medStrengthConfirmed: nextConfirmed },
+              name,
+              { form: undefined, strength: undefined, skipped: false },
+            );
+          });
+          setEditing(card.id);
+        }}
+        disabled={busy}
+      >
+        <OptionButtons
+          options={options}
+          disabled={busy}
+          selected={detail.form ? [detail.form] : []}
+          onPick={(option) => {
+            if (option.id === "__skip__") {
+              setForm((prev) => confirmMedStrength(applyReviewMedStrengthSkip(prev, name), name));
+              setEditing(null);
+              return;
+            }
+            const dosageForm = option.id || option.label;
+            setEditing(null);
+            void refreshMedStrengthAfterChoice(name, { form: dosageForm });
+          }}
+        />
+      </CardFrame>
+    );
+  }
+
+  function renderMedStrengthCard(card, step) {
+    const name = card.medName || medStrengthCardName(card.id);
+    const detail = reviewMedStrengthDetail(form, name);
+    const strengthOptions = strengthsForDetail(detail);
+    const options = [
+      ...strengthOptions.map((item) => ({
+        id: item.id || item.label,
+        label: item.label || item.id,
+      })),
+      STRENGTH_SKIP_OPTION,
+    ];
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title={`Strength for ${name}`}
+        hint={
+          detail.form
+            ? `For ${detail.form} — pick the strength on your bottle or label.`
+            : "Pick the strength on your prescription bottle or label."
+        }
+        status={editing === card.id ? "active" : card.status}
+        summary={reviewMedStrengthSummary(form, name)}
+        onEdit={() => {
+          setForm((prev) => {
+            let next = applyReviewMedStrength(prev, name, "");
+            next = setReviewMedStrengthDetail(next, name, {
+              strength: undefined,
+              skipped: false,
+            });
+            const nextConfirmed = { ...(next.medStrengthConfirmed || {}) };
+            delete nextConfirmed[name];
+            return { ...next, medStrengthConfirmed: nextConfirmed };
+          });
+          setEditing(card.id);
+        }}
+        disabled={busy}
+      >
+        <OptionButtons
+          options={options}
+          disabled={busy}
+          selected={detail.strength ? [detail.strength] : []}
+          onPick={(option) => {
+            if (option.id === "__skip__") {
+              setForm((prev) => confirmMedStrength(applyReviewMedStrengthSkip(prev, name), name));
+              setEditing(null);
+              return;
+            }
+            const strength = option.id || option.label;
+            setEditing(null);
+            setForm((prev) => confirmMedStrength(applyReviewMedStrength(prev, name, strength), name));
+          }}
+        />
       </CardFrame>
     );
   }
@@ -1220,15 +1542,26 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   function renderLabsCard(card, step) {
-    const fields = flattenLabFields(labPanels || []);
+    const fields = flattenLabFields(mergedLabPanels || []);
     const entered = Object.entries(form.labs || {})
-      .filter(([key]) => fields.some((field) => field.key === key));
+      .filter(([key, value]) => value != null && value !== ""
+        && fields.some((field) => field.key === key));
     const summary = form.labsDone
       ? (entered.length
-        ? entered.map(([key, value]) => {
-          const field = fields.find((item) => item.key === key);
-          return `${field?.label || key}: ${value}`;
-        }).join(", ")
+        ? (
+          <ul className="intake-med-list">
+            {entered.map(([key, value]) => {
+              const field = fields.find((item) => item.key === key);
+              const unit = field?.unit ? ` ${field.unit}` : "";
+              return (
+                <li key={key}>
+                  <span className="intake-med-name">{field?.label || key}</span>
+                  <span className="intake-med-strength">{`${value}${unit}`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )
         : "Skipped")
       : "";
     return (
@@ -1280,7 +1613,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             disabled={busy}
             onClick={() => completeCard((prev) => {
               const labs = { ...(prev.labs || {}) };
-              for (const field of flattenLabFields(labPanels || [])) {
+              for (const field of flattenLabFields(mergedLabPanels || [])) {
                 const raw = labDraft[field.key];
                 const value = parseFloat(raw);
                 if (raw != null && raw !== "" && !Number.isNaN(value)) labs[field.key] = value;
@@ -1330,7 +1663,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             type="button"
             className="primary-button intake-continue intake-submit"
             disabled={busy || editing != null}
-            onClick={() => onSubmit?.(reviewProfileFromForm(form))}
+            onClick={() => onSubmit?.(reviewProfileFromForm(form, { collectMedStrengths }))}
           >
             {reviewed ? submitRerunLabel : submitRunLabel}
           </button>
@@ -1368,6 +1701,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         const step = index + 1;
         if (card.id === "new_medication") return renderNewMedicationCard(card, step);
         if (card.id === "medications") return renderMedicationsCard(card, step);
+        if (card.id === "strength_options_loading") return renderStrengthOptionsLoadingCard(card, step);
+        if (card.id.startsWith("form:")) return renderMedFormCard(card, step);
+        if (card.id.startsWith("strength:")) return renderMedStrengthCard(card, step);
         if (card.id === "age") return renderAgeCard(card, step);
         if (card.id === "sex") return renderSexCard(card, step);
         if (card.id === "reproductive") return renderReproductiveCard(card, step);

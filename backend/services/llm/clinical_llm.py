@@ -264,6 +264,12 @@ def _heuristic_case_extract(text: str) -> dict:
         age = int(age_match.group(1))
 
     sex = None
+    shorthand = re.search(r"\b(\d{1,3})\s*([MF])\b", cleaned)
+    if shorthand:
+        n = int(shorthand.group(1))
+        if 1 <= n <= 120:
+            age = n
+        sex = "female" if shorthand.group(2).upper() == "F" else "male"
     if re.search(r"\b(female|woman|she/her)\b", cleaned, re.I):
         sex = "female"
     elif re.search(r"\b(male|man|he/him)\b", cleaned, re.I):
@@ -284,9 +290,21 @@ def _heuristic_case_extract(text: str) -> dict:
     _BARE_AGE = re.compile(r"^(\d{1,3})$")
     _DOSE_HINT = re.compile(r"\b(mg|mcg|tablet|capsule|units?|daily|bid|tid|qid|prn)\b", re.I)
     _MED_LINE = re.compile(r"^[A-Za-z][A-Za-z0-9\s\-\./']{1,60}$")
+    _CASE_NARRATIVE = re.compile(r"\bwith\b.+?\bon\b", re.I)
 
     medications: list[str] = []
     bare_ages: list[int] = []
+
+    on_match = re.search(
+        r"\b(?:on|taking|medications?:)\s+([^.!\n]{8,400})",
+        cleaned,
+        re.I,
+    )
+    if on_match:
+        chunk = on_match.group(1)
+        parts = re.split(r",|\band\b", chunk)
+        medications = [p.strip(" .;") for p in parts if len(p.strip()) > 2][:12]
+
     for line in cleaned.splitlines():
         line = line.strip(" .;")
         if not line:
@@ -301,6 +319,8 @@ def _heuristic_case_extract(text: str) -> dict:
             continue
         numbered = re.match(r"^(?:\d+[\.\)]\s*|[-*]\s*)(.+)$", line)
         candidate = numbered.group(1).strip() if numbered else line
+        if _CASE_NARRATIVE.search(candidate) or len(candidate) > 100:
+            continue
         if _DOSE_HINT.search(candidate) or (
             _MED_LINE.match(candidate)
             and len(candidate) >= 3
@@ -309,18 +329,6 @@ def _heuristic_case_extract(text: str) -> dict:
         ):
             if candidate not in medications:
                 medications.append(candidate)
-
-    if not medications:
-        # "on warfarin, metformin, and lisinopril"
-        on_match = re.search(
-            r"\b(?:on|taking|medications?:)\s+([^.!\n]{8,200})",
-            cleaned,
-            re.I,
-        )
-        if on_match:
-            chunk = on_match.group(1)
-            parts = re.split(r",|\band\b", chunk)
-            medications = [p.strip(" .;") for p in parts if len(p.strip()) > 2][:12]
 
     if age is None and len(bare_ages) == 1:
         age = bare_ages[0]
@@ -338,7 +346,7 @@ def _heuristic_case_extract(text: str) -> dict:
 
     conditions: list[str] = []
     for token, label in (
-        (r"\batrial fibrillation\b|\bafib\b", "Atrial fibrillation"),
+        (r"\batrial fibrillation\b|\bafib\b|\baf\b", "Atrial fibrillation"),
         (r"\bdiabetes\b|\bt2dm\b", "Type 2 diabetes mellitus"),
         (r"\bhypertension\b|\bhtn\b", "Hypertension"),
         (r"\bckd\b|\bchronic kidney\b", "Chronic kidney disease"),
@@ -361,6 +369,22 @@ def _heuristic_case_extract(text: str) -> dict:
         "summary": "Extracted from free text (heuristic — confirm before running).",
         "extraction_method": "heuristic",
     }
+
+
+def _merge_extracted_case(primary: dict, fallback: dict) -> dict:
+    """Fill missing LLM fields from heuristic extraction."""
+    merged = {**primary}
+    for key in ("name", "age", "sex", "pregnant", "breastfeeding", "weight_kg"):
+        if merged.get(key) in (None, "", []):
+            value = fallback.get(key)
+            if value not in (None, "", []):
+                merged[key] = value
+    for key in ("medications", "conditions", "allergies"):
+        if not merged.get(key) and fallback.get(key):
+            merged[key] = fallback[key]
+    if not merged.get("labs") and fallback.get("labs"):
+        merged["labs"] = fallback["labs"]
+    return merged
 
 
 def extract_case_from_text(text: str) -> dict:
@@ -398,7 +422,8 @@ def extract_case_from_text(text: str) -> dict:
                         data.setdefault("conditions", [])
                         data.setdefault("allergies", [])
                         data.setdefault("labs", {})
-                        return data
+                        heuristic = _heuristic_case_extract(cleaned)
+                        return _merge_extracted_case(data, heuristic)
             except (json.JSONDecodeError, TypeError, ValueError):
                 pass
 

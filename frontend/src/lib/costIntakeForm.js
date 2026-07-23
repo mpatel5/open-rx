@@ -7,12 +7,24 @@ export function costMedKey(name) {
   return String(name || "").trim();
 }
 
-/** Base product name for Cost Plus catalog search (strip embedded strength). */
+/** Base product name for Cost Plus catalog search (strip embedded strength and sig). */
+const MED_SIG_PATTERN = /\s+(?:prn|daily|qd|bid|tid|qid|qhs|qam|qod|weekly|monthly|po|oral|subq|iv|im|topical|inhale?(?:d)?|tabs?|tablets?|caps?(?:ules?)?)\b/gi;
+
 export function costCatalogQueryName(name) {
   const text = String(name || "").trim();
   if (!text) return "";
-  const base = text.split(/\s+\d/)[0].trim().replace(/[^a-zA-Z\s\-/()]/g, "").trim();
-  return base || text;
+  const cleaned = text.replace(MED_SIG_PATTERN, " ").replace(/\s+/g, " ").trim();
+  const base = cleaned.split(/\s+\d/)[0].trim().replace(/[^a-zA-Z0-9\s\-/()]/g, "").trim();
+  return base || cleaned.split(/\s+\d/)[0].trim() || text;
+}
+
+/** Split a chart-style medication string into catalog name + optional strength hint. */
+export function parseMedicationEntry(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return { name: "", strengthHint: undefined };
+  const strengthHint = extractCatalogStrength(raw);
+  const name = costCatalogQueryName(raw);
+  return { name: name || raw, strengthHint };
 }
 
 export function emptyCostForm(initialMedications = []) {

@@ -6,7 +6,13 @@ import {
   answeredFollowUpRows,
   applyFollowUpAnswer,
   clearFollowUpBlockAnswers,
+  confirmMedStrength,
   emptyReviewForm,
+  applyReviewMedForm,
+  applyReviewMedStrength,
+  formatMedicationListSummary,
+  medicationListItems,
+  setReviewMedStrengthDetail,
   followUpBlockComplete,
   followUpCardKey,
   medicationNamesFromAnalysis,
@@ -64,6 +70,39 @@ describe("visibleReviewCards", () => {
     assert.equal(cards[0].status, "active");
   });
 
+  it("inserts per-medication strength cards for clinician intake before age", () => {
+    let form = { ...emptyReviewForm(["Warfarin"]), medsConfirmed: true };
+    assert.deepEqual(
+      visibleReviewCards(form, { collectMedStrengths: true }).map((c) => c.id),
+      ["medications", "strength_options_loading"]
+    );
+    form = setReviewMedStrengthDetail(form, "Warfarin", {
+      optionsStatus: "ready",
+      forms: [
+        { id: "Tablet", label: "Tablet" },
+        { id: "Capsule", label: "Capsule" },
+      ],
+      strengths: [
+        { id: "5 mg", label: "5 mg" },
+        { id: "10 mg", label: "10 mg" },
+      ],
+    });
+    assert.deepEqual(
+      visibleReviewCards(form, { collectMedStrengths: true }).map((c) => c.id),
+      ["medications", "form:Warfarin"]
+    );
+    form = applyReviewMedForm(form, "Warfarin", "Tablet");
+    assert.deepEqual(
+      visibleReviewCards(form, { collectMedStrengths: true }).map((c) => c.id),
+      ["medications", "form:Warfarin", "strength:Warfarin"]
+    );
+    form = confirmMedStrength(applyReviewMedStrength(form, "Warfarin", "5 mg"), "Warfarin");
+    assert.deepEqual(
+      visibleReviewCards(form, { collectMedStrengths: true }).map((c) => c.id),
+      ["medications", "form:Warfarin", "strength:Warfarin", "age"]
+    );
+  });
+
   it("grows one card at a time as answers land", () => {
     let form = { ...emptyReviewForm(["Warfarin"]), medsConfirmed: true };
     assert.deepEqual(
@@ -104,7 +143,7 @@ describe("visibleReviewCards", () => {
     assert.equal(visibleReviewCards(form).at(-1).id, "allergies");
   });
 
-  it("shows loading placeholder until the adaptive queue arrives", () => {
+  it("shows loading placeholders for labs then follow-ups", () => {
     const form = {
       ...emptyReviewForm(["Warfarin"]),
       medsConfirmed: true,
@@ -112,8 +151,15 @@ describe("visibleReviewCards", () => {
       sex: "male",
       allergiesReviewed: true,
     };
-    assert.equal(visibleReviewCards(form).at(-1).id, "followups_loading");
-    const cards = visibleReviewCards(form, { followUpQueue: [WARFARIN_BLOCK] });
+    assert.equal(
+      visibleReviewCards(form, { labPanels: [], labPanelsLoading: true }).at(-1).id,
+      "labs_loading",
+    );
+    assert.equal(
+      visibleReviewCards(form, { followUpQueue: null, labPanels: [], labPanelsLoading: false }).at(-1).id,
+      "followups_loading",
+    );
+    const cards = visibleReviewCards(form, { followUpQueue: [WARFARIN_BLOCK], labPanels: [] });
     assert.equal(cards.at(-1).id, followUpCardKey(WARFARIN_BLOCK));
   });
 
@@ -137,20 +183,52 @@ describe("visibleReviewCards", () => {
     );
   });
 
-  it("shows labs card when panels exist", () => {
+  it("shows labs card before follow-ups when panels exist", () => {
     const form = {
       ...emptyReviewForm(["Warfarin"]),
       medsConfirmed: true,
       age: 68,
       sex: "male",
       allergiesReviewed: true,
+      labsDone: true,
       medFollowUps: { warfarin: { currently_taking: "Yes", last_dose: "Today" } },
     };
     const cards = visibleReviewCards(form, {
       followUpQueue: [WARFARIN_BLOCK],
       labPanels: [{ id: "inr", title: "Coagulation", labs: [{ key: "inr", label: "INR" }] }],
     });
+    const ids = cards.map((card) => card.id);
+    assert.ok(ids.includes("labs"));
+    assert.ok(ids.indexOf("labs") < ids.indexOf(followUpCardKey(WARFARIN_BLOCK)));
+    assert.equal(cards.at(-1).id, "submit");
+  });
+
+  it("starts lab intake after allergies when regimen labs are known", () => {
+    let form = emptyReviewForm();
+    form = addMedicationToForm(form, "warfarin 5 mg daily");
+    form = { ...form, medsConfirmed: true, age: 68, sex: "male", allergiesReviewed: true };
+    form = setReviewMedStrengthDetail(form, "warfarin", { optionsStatus: "ready", strengths: [], forms: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [{ id: "coagulation", title: "Coagulation", labs: [{ key: "inr", label: "INR" }] }],
+      labPanelsLoading: false,
+      collectMedStrengths: true,
+    });
     assert.equal(cards.at(-1).id, "labs");
+  });
+
+  it("skips labs card for clinicians when no regimen labs are needed", () => {
+    let form = emptyReviewForm();
+    form = addMedicationToForm(form, "warfarin 5 mg daily");
+    form = { ...form, medsConfirmed: true, age: 68, sex: "male", allergiesReviewed: true };
+    form = setReviewMedStrengthDetail(form, "warfarin", { optionsStatus: "ready", strengths: [], forms: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      labPanelsLoading: false,
+      collectMedStrengths: true,
+    });
+    assert.ok(!cards.some((card) => card.id === "labs"));
   });
 });
 
@@ -224,8 +302,60 @@ describe("mergeExtractedIntoForm (conversational input)", () => {
     const { form, captured } = mergeExtractedIntoForm(emptyReviewForm(), {
       medications: ["I'm a 68 year old man and I also take lisinopril 10mg daily", "lisinopril 10mg"],
     });
-    assert.deepEqual(form.medications, ["lisinopril 10mg"]);
+    assert.deepEqual(form.medications, ["lisinopril"]);
+    assert.equal(form.medStrengths.lisinopril, "10mg");
     assert.equal(captured.length, 1);
+  });
+
+  it("normalizes chart-style medication strings and keeps strength hints", () => {
+    const { form } = mergeExtractedIntoForm(emptyReviewForm(), {
+      medications: [
+        "warfarin 5 mg daily",
+        "aspirin 81 mg",
+        "ibuprofen PRN",
+        "metformin 1000 mg BID",
+      ],
+    });
+    assert.deepEqual(form.medications, ["warfarin", "aspirin", "ibuprofen", "metformin"]);
+    assert.equal(form.medStrengths.warfarin, "5mg");
+    assert.equal(form.medStrengths.aspirin, "81mg");
+    assert.equal(form.medStrengths.metformin, "1000mg");
+    assert.equal(form.medStrengthConfirmed?.warfarin, true);
+    assert.equal(form.medStrengthProvided?.warfarin, true);
+    assert.equal(form.medStrengthConfirmed?.ibuprofen, undefined);
+  });
+
+  it("lists known strengths in the medication summary when requested", () => {
+    let form = emptyReviewForm();
+    form = addMedicationToForm(form, "warfarin 5 mg daily");
+    form = addMedicationToForm(form, "ibuprofen PRN");
+    assert.deepEqual(medicationListItems(form, { includeStrengths: true }), [
+      { name: "warfarin", strength: "5mg" },
+      { name: "ibuprofen", strength: "" },
+    ]);
+    assert.equal(
+      formatMedicationListSummary(form, { includeStrengths: true }),
+      "warfarin 5mg, ibuprofen",
+    );
+  });
+
+  it("skips strength cards when chart text already includes strength", () => {
+    let form = emptyReviewForm();
+    for (const raw of ["warfarin 5 mg daily", "ibuprofen PRN"]) {
+      form = addMedicationToForm(form, raw);
+    }
+    form = { ...form, medsConfirmed: true };
+    form = setReviewMedStrengthDetail(form, "ibuprofen", {
+      optionsStatus: "ready",
+      forms: [{ id: "Tablet", label: "Tablet" }],
+      strengths: [
+        { id: "200mg", label: "200mg" },
+        { id: "400mg", label: "400mg" },
+      ],
+    });
+    const ids = visibleReviewCards(form, { collectMedStrengths: true }).map((card) => card.id);
+    assert.ok(!ids.some((id) => id.startsWith("strength:warfarin")));
+    assert.ok(ids.includes("strength:ibuprofen"));
   });
 
   it("captures nothing from empty extraction", () => {
@@ -265,6 +395,20 @@ describe("reviewProfileFromForm", () => {
     assert.equal(profile.allergies_reviewed, true);
     assert.equal(profile.labs.inr, 2.4);
     assert.equal(profile.medFollowUps.warfarin.currently_taking, "Yes");
+  });
+
+  it("includes medication strengths when the strengths card is complete", () => {
+    let form = {
+      ...emptyReviewForm(["Metformin", "Warfarin"]),
+      medsConfirmed: true,
+      medStrengths: { Metformin: "500 mg", Warfarin: "5 mg" },
+    };
+    form = confirmMedStrength(confirmMedStrength(form, "Metformin"), "Warfarin");
+    const profile = reviewProfileFromForm(form, { collectMedStrengths: true });
+    assert.deepEqual(profile.medications, [
+      { name: "Metformin", strength: "500 mg" },
+      { name: "Warfarin", strength: "5 mg" },
+    ]);
   });
 });
 

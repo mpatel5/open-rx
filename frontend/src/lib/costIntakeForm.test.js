@@ -17,6 +17,7 @@ import {
   needsFormChoice,
   needsPackChoice,
   needsStrengthChoice,
+  parseMedicationEntry,
   setCostMedDetail,
   visibleCostCards,
 } from "./costIntakeForm.js";
@@ -149,6 +150,23 @@ describe("costIntakeForm progressive details", () => {
   it("costCatalogQueryName strips embedded strength for catalog lookup", () => {
     assert.equal(costCatalogQueryName("Advair Diskus 250-50mcg"), "Advair Diskus");
     assert.equal(costCatalogQueryName("atorvastatin 20mg"), "atorvastatin");
+    assert.equal(costCatalogQueryName("ibuprofen PRN"), "ibuprofen");
+    assert.equal(costCatalogQueryName("warfarin 5 mg daily"), "warfarin");
+  });
+
+  it("parseMedicationEntry splits chart-style medication strings", () => {
+    assert.deepEqual(parseMedicationEntry("warfarin 5 mg daily"), {
+      name: "warfarin",
+      strengthHint: "5mg",
+    });
+    assert.deepEqual(parseMedicationEntry("ibuprofen PRN"), {
+      name: "ibuprofen",
+      strengthHint: undefined,
+    });
+    assert.deepEqual(parseMedicationEntry("metformin 1000 mg BID"), {
+      name: "metformin",
+      strengthHint: "1000mg",
+    });
   });
 
   it("extractCatalogStrength reads combo and simple strengths from names", () => {

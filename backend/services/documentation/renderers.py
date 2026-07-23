@@ -62,6 +62,176 @@ def _objective_block(context: dict, *, med_first: bool) -> list[str]:
     return lines
 
 
+def _plan_lines(plan: dict, *, empty: str = "Continue current regimen; no changes indicated.") -> list[str]:
+    lines: list[str] = []
+    for change in plan.get("changes") or []:
+        lines.append(f"  - {change}")
+    for mon in plan.get("monitoring") or []:
+        lines.append(f"  - {mon}")
+    for gap in plan.get("data_gathering") or []:
+        lines.append(f"  - {gap}")
+    if not lines:
+        lines.append(f"  {empty}")
+    return lines
+
+
+def _assessment_disease_lines(context: dict) -> list[str]:
+    lines: list[str] = []
+    assessments = context["assessment_by_disease"]
+    if not assessments:
+        lines.append("  See medication assessment.")
+    for i, item in enumerate(assessments, 1):
+        lines.append(f"  {i}. {item['condition']}")
+        for note in item.get("notes") or []:
+            if note:
+                lines.append(f"     - {note}")
+    return lines
+
+
+def _dtp_lines(context: dict, *, heading: str = "Drug Therapy Problems") -> list[str]:
+    lines: list[str] = [heading]
+    dtps = context["drug_therapy_problems"]
+    if not dtps:
+        lines.append("  No drug therapy problems identified.")
+        return lines
+    for i, dtp in enumerate(dtps, 1):
+        med = dtp.get("medication")
+        lines.append(f"  Problem #{i}")
+        label = f"    {med}: " if med else "    "
+        lines.append(f"{label}{dtp.get('problem')}")
+        if dtp.get("limitation"):
+            lines.append(f"    Assessment limitation: {dtp['limitation']}")
+    return lines
+
+
+def render_clinical_note(context: dict) -> str:
+    """Clinician default — SOAP-structured clinical note."""
+    s = context["subjective"]
+    lines = ["CLINICAL NOTE", "=" * 14, ""]
+
+    lines.append("S — Subjective")
+    if s.get("header"):
+        lines.append(f"  {s['header']} presents for medication review.")
+    for cond in s.get("conditions") or []:
+        lines.append(f"  History of {cond}.")
+    for item in s.get("reported") or []:
+        lines.append(f"  {item}")
+    lines.append("")
+
+    lines.append("O — Objective")
+    lines += ["  " + ln for ln in _objective_block(context, med_first=False)]
+    lines.append("")
+
+    lines.append("A — Assessment")
+    lines += _assessment_disease_lines(context)
+    lines.append("")
+
+    lines.append("P — Plan")
+    lines += _plan_lines(context["plan"], empty="Continue current management.")
+    lines += _confidence_footer(context)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_assessment_plan(context: dict) -> str:
+    lines = ["ASSESSMENT & PLAN", "=" * 17, ""]
+    lines.append("Assessment")
+    lines += _assessment_disease_lines(context)
+    lines.append("")
+    lines.append("Plan")
+    lines += _plan_lines(context["plan"], empty="Continue current management.")
+    lines += _confidence_footer(context)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_clinical_summary(context: dict) -> str:
+    s = context["subjective"]
+    lines = ["CLINICAL SUMMARY", "=" * 17, ""]
+    if s.get("header"):
+        lines.append(f"Patient: {s['header']}")
+    obj = context["objective"]
+    med_count = len(obj.get("medications") or [])
+    lines.append(f"Medications reviewed: {med_count}")
+    lines.append("")
+
+    lines.append("Key findings")
+    dtps = context["drug_therapy_problems"]
+    if not dtps:
+        lines.append("  - No actionable medication concerns identified.")
+    for dtp in dtps[:8]:
+        med = dtp.get("medication")
+        prefix = f"{med}: " if med else ""
+        lines.append(f"  - {prefix}{dtp.get('problem')}")
+    lines.append("")
+
+    lines.append("Recommended actions")
+    plan = context["plan"]
+    actions = (plan.get("changes") or []) + (plan.get("monitoring") or []) + (plan.get("data_gathering") or [])
+    if not actions:
+        lines.append("  - Continue current regimen.")
+    for action in actions[:8]:
+        lines.append(f"  - {action}")
+    lines += _confidence_footer(context)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_mtm_note(context: dict) -> str:
+    lines = ["MEDICATION THERAPY MANAGEMENT (MTM) NOTE", "=" * 38, ""]
+
+    lines.append("Medication list")
+    obj = context["objective"]
+    meds = obj.get("medications") or []
+    lines += [f"  - {med}" for med in meds] or ["  - None documented"]
+    lines.append("")
+
+    lines.append("Issues identified")
+    lines += [ln.replace("  Problem", "  Issue") for ln in _dtp_lines(context, heading="Issues identified")[1:]]
+    lines.append("")
+
+    lines.append("Pharmacist recommendations")
+    lines += _plan_lines(context["plan"])
+    lines.append("")
+
+    lines.append("Follow-up")
+    for mon in context["plan"].get("monitoring") or []:
+        lines.append(f"  - {mon}")
+    if not context["plan"].get("monitoring"):
+        lines.append("  - As clinically indicated.")
+    lines += _confidence_footer(context)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_medication_review(context: dict) -> str:
+    obj = context["objective"]
+    lines = ["MEDICATION REVIEW", "=" * 17, ""]
+
+    lines.append("Medications")
+    lines += [f"  - {med}" for med in obj.get("medications") or []] or ["  - None documented"]
+    lines.append("")
+
+    lines.append("Labs")
+    for lab in obj.get("documented_labs") or []:
+        lines.append(f"  {lab['label']}: {lab['value']}")
+    for lab in obj.get("unavailable_labs") or []:
+        lines.append(f"  {lab}: unavailable")
+    if not obj.get("documented_labs") and not obj.get("unavailable_labs"):
+        lines.append("  No labs documented")
+    lines.append("")
+
+    lines.append("Findings")
+    dtps = context["drug_therapy_problems"]
+    if not dtps:
+        lines.append("  No concerns identified.")
+    for dtp in dtps:
+        med = dtp.get("medication")
+        lines.append(f"  - {(med + ': ') if med else ''}{dtp.get('problem')}")
+    lines.append("")
+
+    lines.append("Plan")
+    lines += _plan_lines(context["plan"])
+    lines += _confidence_footer(context)
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_pharmacist_soap(context: dict) -> str:
     s = context["subjective"]
     lines = ["PHARMACIST SOAP NOTE", "=" * 20, ""]
@@ -103,49 +273,6 @@ def render_pharmacist_soap(context: dict) -> str:
         lines.append(f"  - {gap}")
     if not any(plan.values()):
         lines.append("  Continue current regimen; no changes indicated.")
-
-    lines += _confidence_footer(context)
-    return "\n".join(lines).rstrip() + "\n"
-
-
-def render_physician_soap(context: dict) -> str:
-    s = context["subjective"]
-    lines = ["PHYSICIAN SOAP NOTE", "=" * 19, ""]
-
-    lines.append("S — Subjective")
-    if s.get("header"):
-        lines.append(f"  {s['header']} presents for follow-up.")
-    for cond in s.get("conditions") or []:
-        lines.append(f"  History of {cond}.")
-    for item in s.get("reported") or []:
-        lines.append(f"  {item}")
-    lines.append("")
-
-    lines.append("O — Objective")
-    lines += ["  " + ln for ln in _objective_block(context, med_first=False)]
-    lines.append("")
-
-    lines.append("A — Assessment")
-    assessments = context["assessment_by_disease"]
-    if not assessments:
-        lines.append("  See medication assessment.")
-    for i, a in enumerate(assessments, 1):
-        lines.append(f"  {i}. {a['condition']}")
-        for note in a.get("notes") or []:
-            if note:
-                lines.append(f"     - {note}")
-    lines.append("")
-
-    lines.append("P — Plan")
-    plan = context["plan"]
-    for change in plan.get("changes") or []:
-        lines.append(f"  - {change}")
-    for mon in plan.get("monitoring") or []:
-        lines.append(f"  - {mon}")
-    for gap in plan.get("data_gathering") or []:
-        lines.append(f"  - {gap}")
-    if not any(plan.values()):
-        lines.append("  Continue current management.")
 
     lines += _confidence_footer(context)
     return "\n".join(lines).rstrip() + "\n"
@@ -193,8 +320,13 @@ def render_patient_education(context: dict) -> str:
 
 
 NOTE_RENDERERS = {
+    "clinical-note": render_clinical_note,
+    "physician-soap": render_clinical_note,  # backward-compatible alias
+    "assessment-plan": render_assessment_plan,
+    "clinical-summary": render_clinical_summary,
+    "mtm-note": render_mtm_note,
+    "medication-review": render_medication_review,
     "pharmacist-soap": render_pharmacist_soap,
-    "physician-soap": render_physician_soap,
     "patient-education": render_patient_education,
 }
 

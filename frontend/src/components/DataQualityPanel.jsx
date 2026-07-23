@@ -3,7 +3,7 @@ function DataQualityPanel({ dataQuality }) {
     return null;
   }
 
-  const missing = dataQuality.missing || [];
+  const missing = (dataQuality.missing || []).filter((item) => item.domain !== "Labs");
   const conflicts = dataQuality.conflicts || [];
   const blocked = dataQuality.blocked_analyses || [];
 

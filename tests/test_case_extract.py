@@ -24,6 +24,23 @@ def test_heuristic_extracts_bare_drug_name_lines():
     assert "mehotrate" in meds
 
 
+def test_heuristic_extracts_clinical_shorthand_case():
+    text = (
+        "78F with AF and T2DM on warfarin 5 mg daily, aspirin 81 mg, "
+        "ibuprofen PRN, metformin 1000 mg BID. eGFR unknown."
+    )
+    result = _heuristic_case_extract(text)
+    assert result["age"] == 78
+    assert result["sex"] == "female"
+    meds = [m.lower() for m in result["medications"]]
+    assert any("warfarin" in m for m in meds)
+    assert any("aspirin" in m for m in meds)
+    assert any("ibuprofen" in m for m in meds)
+    assert any("metformin" in m for m in meds)
+    assert "Atrial fibrillation" in result["conditions"]
+    assert "Type 2 diabetes mellitus" in result["conditions"]
+
+
 def test_extract_case_from_text_returns_structure():
     result = extract_case_from_text("Patient on lisinopril 20 mg daily")
     assert "medications" in result

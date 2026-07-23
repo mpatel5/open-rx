@@ -1,5 +1,6 @@
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import MedicationCostCard from "./MedicationCostCard";
+import MissingLabsPanel from "./MissingLabsPanel";
 import {
   COST_PLUS_DRUGS_URL,
   costPriceSource,
@@ -15,7 +16,14 @@ function sortActions(actions) {
   );
 }
 
-function FindingCards({ analysis, onOpenFull, onDraftNote }) {
+function FindingCards({
+  analysis,
+  onOpenFull,
+  onDraftNote,
+  intakeProfile,
+  onRerunAnalysis,
+  rerunning = false,
+}) {
   const summary = analysis?.summary;
   const actions = sortActions(summary?.actions).slice(0, 8);
   const risk = summary?.risk;
@@ -27,7 +35,6 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
     <div className="inline-findings">
       <div className="inline-findings-header">
         <div>
-          <p className="inline-findings-kicker">Engine-verified</p>
           <h3>
             {summary?.patient?.name || "Patient"}
             {summary?.patient?.age != null ? `, ${summary.patient.age}` : ""}
@@ -39,14 +46,9 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
           </p>
         </div>
         <div className="note-buttons">
-          {onOpenFull && (
-            <button className="secondary-button" onClick={() => onOpenFull(analysis)}>
-              Full analysis →
-            </button>
-          )}
           {onDraftNote && (
             <button className="primary-button" onClick={() => onDraftNote(analysis)}>
-              Draft clinical note
+              Generate Clinical Note
             </button>
           )}
         </div>
@@ -133,6 +135,21 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
             ))}
           </ul>
         </section>
+      )}
+
+      <MissingLabsPanel
+        report={analysis}
+        intakeProfile={intakeProfile || analysis?.intakeProfile}
+        onRerun={onRerunAnalysis}
+        busy={rerunning}
+      />
+
+      {onOpenFull && (
+        <div className="inline-findings-footer">
+          <button className="secondary-button" type="button" onClick={() => onOpenFull(analysis)}>
+            Full analysis →
+          </button>
+        </div>
       )}
     </div>
   );

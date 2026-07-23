@@ -525,7 +525,7 @@ def analyze_demo_case(case_id: str):
 
 class NoteRequest(BaseModel):
     result: dict
-    note_type: str = "pharmacist-soap"
+    note_type: str = "clinical-note"
     selected_medications: list[str] | None = None
     polish: bool = False
     # When set with polish=True, rephrase this text instead of rebuilding the note.
@@ -804,6 +804,17 @@ def build_frontend_summary(result: dict) -> dict:
 
     labs = patient.get("labs", {})
 
+    lab_assessment = result.get("lab_assessment") or {}
+    missing_labs = [
+        {
+            "lab": item.get("lab"),
+            "label": item.get("label") or item.get("lab"),
+            "reason": item.get("reason"),
+        }
+        for item in (lab_assessment.get("missing_labs") or [])
+        if item.get("lab")
+    ]
+
     score_tiers = executive.get("score_tiers", [])
 
     def get_score_tier(key: str):
@@ -825,6 +836,7 @@ def build_frontend_summary(result: dict) -> dict:
                 "inr": labs.get("inr"),
             },
         },
+        "missing_labs": missing_labs,
         "medication_count": len(meds),
         "medications": _medications_for_frontend(
             meds,
@@ -857,7 +869,12 @@ def build_frontend_summary(result: dict) -> dict:
             "reliability": completeness.get("reliability"),
             "critical_labs_missing": bool(completeness.get("critical_labs_missing")),
             "missing": [
-                {"label": m.get("label"), "domain": m.get("domain"), "recommendation": m.get("recommendation")}
+                {
+                    "key": m.get("key"),
+                    "label": m.get("label"),
+                    "domain": m.get("domain"),
+                    "recommendation": m.get("recommendation"),
+                }
                 for m in completeness.get("missing") or []
             ],
             "blocked_analyses": completeness.get("blocked_analyses") or [],

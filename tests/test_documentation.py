@@ -72,12 +72,12 @@ def test_pharmacist_soap_projects_dtps_and_missing_data():
     assert "assessment confidence low" in note.lower()
 
 
-def test_physician_soap_emphasizes_disease_assessment():
+def test_physician_soap_alias_matches_clinical_note():
     note = render_note(_pipeline_result(), "physician-soap")
-    assert "PHYSICIAN SOAP NOTE" in note
-    assert "Type 2 diabetes" in note
-    assert "Atrial fibrillation" in note
+    assert note == render_note(_pipeline_result(), "clinical-note")
+    assert "CLINICAL NOTE" in note
     assert "A — Assessment" in note
+    assert "Type 2 diabetes" in note
 
 
 def test_patient_education_is_plain_language():
@@ -94,7 +94,37 @@ def test_unknown_note_type_raises():
 
 
 def test_all_renderers_registered():
-    assert set(NOTE_RENDERERS) == {"pharmacist-soap", "physician-soap", "patient-education"}
+    expected = {
+        "clinical-note",
+        "physician-soap",
+        "assessment-plan",
+        "clinical-summary",
+        "mtm-note",
+        "medication-review",
+        "pharmacist-soap",
+        "patient-education",
+    }
+    assert set(NOTE_RENDERERS) == expected
+
+
+def test_clinical_note_default_renderer():
+    note = render_note(_pipeline_result(), "clinical-note")
+    assert "CLINICAL NOTE" in note
+    assert "S — Subjective" in note
+    assert "A — Assessment" in note
+    assert "P — Plan" in note
+
+
+def test_mtm_note_renderer():
+    note = render_note(_pipeline_result(), "mtm-note")
+    assert "MEDICATION THERAPY MANAGEMENT" in note
+    assert "Issues identified" in note
+
+
+def test_assessment_plan_renderer():
+    note = render_note(_pipeline_result(), "assessment-plan")
+    assert "ASSESSMENT & PLAN" in note
+    assert "Subjective" not in note
 
 
 # ── Consistency engine ────────────────────────────────────────────────────────
