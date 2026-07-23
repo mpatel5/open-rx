@@ -338,6 +338,24 @@ describe("buildAskCards", () => {
     assert.ok(cards.some((card) => /lisinopril/i.test(askCardText(card)) || /metformin/i.test(askCardText(card))));
   });
 
+  it("includes a with-food question for the regimen", () => {
+    const cards = buildAskCards({
+      summary: {
+        patient: { age: 55 },
+        medications: [{ generic_name: "Medrol", disposition: "Continue" }],
+        actions: [],
+        cost: {
+          medication_prices: [
+            { medication: "Medrol", estimated_monthly_cost: 18.5 },
+          ],
+        },
+        patient_messages: { questions_for_your_doctor: [] },
+        data_quality: { missing: [] },
+      },
+    });
+    assert.ok(cards.some((card) => /take Medrol with food/i.test(askCardText(card))));
+  });
+
   it("keeps multi-source evidence on pregnancy/allergy card data for answer matching", () => {
     const cards = buildAskCards({
       summary: {

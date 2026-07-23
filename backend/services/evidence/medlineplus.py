@@ -58,6 +58,23 @@ _PREGNANCY_PAGE_CUES = (
     "kernicterus",
 )
 
+_ADMINISTRATION_PAGE_CUES = (
+    "with food",
+    "without food",
+    "empty stomach",
+    "upset stomach",
+    "take with",
+    "before meals",
+    "after meals",
+    "with meals",
+    "with milk",
+    "dietary instruction",
+    "low-sodium",
+    "low-salt",
+    "potassium-rich",
+    "high-protein diet",
+)
+
 
 def _strip_tags(text: str) -> str:
     cleaned = re.sub(r"(?is)<script.*?>.*?</script>", " ", text)
@@ -117,6 +134,51 @@ def _is_druginfo_meds_url(url: str) -> bool:
 def _block_has_pregnancy_cue(text: str) -> bool:
     lower = (text or "").lower()
     return any(cue in lower for cue in _PREGNANCY_PAGE_CUES)
+
+
+def _block_has_administration_cue(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(cue in lower for cue in _ADMINISTRATION_PAGE_CUES)
+
+
+def extract_medlineplus_administration_text(raw_html: str) -> dict[str, str]:
+    """
+    Pull food / meal / stomach / diet counseling from a MedlinePlus druginfo page.
+
+    Patient-facing pages often include clearer take-with-food guidance than the
+    FDA SPL sections we parse locally.
+    """
+    parts: list[str] = []
+    html_text = raw_html or ""
+
+    for pattern in (
+        r"<p\b[^>]*>(.*?)</p>",
+        r"<li\b[^>]*>(.*?)</li>",
+    ):
+        for match in re.finditer(pattern, html_text, flags=re.IGNORECASE | re.DOTALL):
+            block = _strip_tags(match.group(1))
+            if not block or len(block) < 20:
+                continue
+            if not _block_has_administration_cue(block):
+                continue
+            if any(block == existing or block in existing for existing in parts):
+                continue
+            parts.append(block)
+
+    # Prefer the clearest take-with-food sentence first.
+    def _rank(text: str) -> tuple[int, int]:
+        lower = text.lower()
+        take_with = 2 if re.search(r"take .+ with (food|milk)", lower) else 0
+        food_only = 1 if "food" in lower or "meal" in lower or "stomach" in lower else 0
+        return (take_with, food_only)
+
+    parts.sort(key=_rank, reverse=True)
+    administration_summary = " ".join(parts).strip()
+    administration_excerpt = parts[0].strip() if parts else ""
+    return {
+        "administration_summary": administration_summary,
+        "administration_excerpt": administration_excerpt,
+    }
 
 
 def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
@@ -227,6 +289,122 @@ def enrich_medlineplus_pregnancy(record: dict[str, Any] | None) -> dict[str, Any
         return {**record, **empty}
 
     fields = extract_medlineplus_pregnancy_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
+
+
+def enrich_medlineplus_administration(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Attach food / meal / stomach counseling from the drug page HTML."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if record.get("administration_excerpt") or record.get("administration_summary"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:administration:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and (
+        "administration_summary" in cached or "administration_excerpt" in cached
+    ):
+        enriched = dict(record)
+        enriched.update({
+            "administration_summary": cached.get("administration_summary") or "",
+            "administration_excerpt": cached.get("administration_excerpt") or "",
+        })
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {"administration_summary": "", "administration_excerpt": ""}
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_administration_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
+
+
+def extract_medlineplus_matching_text(
+    raw_html: str,
+    patterns: tuple[re.Pattern[str], ...],
+) -> dict[str, str]:
+    """Pull paragraphs from a MedlinePlus page that match topic patterns."""
+    if not patterns:
+        return {"topic_summary": "", "topic_excerpt": ""}
+
+    parts: list[str] = []
+    html_text = raw_html or ""
+
+    for pattern in (
+        r"<p\b[^>]*>(.*?)</p>",
+        r"<li\b[^>]*>(.*?)</li>",
+    ):
+        for match in re.finditer(pattern, html_text, flags=re.IGNORECASE | re.DOTALL):
+            block = _strip_tags(match.group(1))
+            if not block or len(block) < 20:
+                continue
+            if not any(p.search(block) for p in patterns):
+                continue
+            if any(block == existing or block in existing for existing in parts):
+                continue
+            parts.append(block)
+
+    topic_summary = " ".join(parts).strip()
+    topic_excerpt = parts[0].strip() if parts else ""
+    return {
+        "topic_summary": topic_summary,
+        "topic_excerpt": topic_excerpt,
+    }
+
+
+def enrich_medlineplus_topic(
+    record: dict[str, Any] | None,
+    *,
+    patterns: tuple[re.Pattern[str], ...],
+    cache_suffix: str,
+) -> dict[str, Any] | None:
+    """Attach topic_summary / topic_excerpt from drug page HTML for a question topic."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if not patterns:
+        return record
+    if record.get("topic_excerpt") or record.get("topic_summary"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:topic:{cache_suffix}:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and (
+        "topic_summary" in cached or "topic_excerpt" in cached
+    ):
+        enriched = dict(record)
+        enriched.update({
+            "topic_summary": cached.get("topic_summary") or "",
+            "topic_excerpt": cached.get("topic_excerpt") or "",
+        })
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {"topic_summary": "", "topic_excerpt": ""}
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_matching_text(page_html, patterns)
     set_cached(cache_key, CACHE_SOURCE, fields)
     return {**record, **fields}
 

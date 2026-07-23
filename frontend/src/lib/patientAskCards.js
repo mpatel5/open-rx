@@ -432,6 +432,13 @@ export function buildAskCards(analysis) {
     if (question) add(question, { medName: med, action });
   }
 
+  for (const med of meds) {
+    if (cards.length >= 5) break;
+    if (coveredMeds.has(med.name.toLowerCase())) continue;
+    add(`Should I take ${med.name} with food?`, { medName: med.name });
+    break;
+  }
+
   // Engine-personalized doctor questions for this regimen.
   for (const question of asTextList(
     patientMessages.questions_for_your_doctor?.length

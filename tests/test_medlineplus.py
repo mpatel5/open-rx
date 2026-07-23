@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 from unittest.mock import MagicMock, patch
 
@@ -15,7 +16,9 @@ os.environ["OPENRX_RXNORM_CACHE_DB"] = os.path.join(
 
 from backend.services.evidence.medlineplus import (  # noqa: E402
     _pick_best_entry,
+    enrich_medlineplus_administration,
     enrich_medlineplus_pregnancy,
+    extract_medlineplus_administration_text,
     extract_medlineplus_pregnancy_text,
     fetch_medlineplus_drug,
 )
@@ -221,6 +224,23 @@ def test_enrich_medlineplus_pregnancy_attaches_page_text(
     assert "high blood pressure" in (enriched.get("summary_excerpt") or "").lower()
 
 
+def test_extract_medlineplus_matching_text_finds_missed_dose():
+    from backend.services.evidence.medlineplus import extract_medlineplus_matching_text
+
+    html = """
+    <p>If you miss a dose, take it as soon as you remember unless it is almost time
+    for the next dose.</p>
+    <p>This medicine treats high blood pressure.</p>
+    """
+    fields = extract_medlineplus_matching_text(
+        html,
+        (re.compile(r"miss(ed|ing)?", re.I),),
+    )
+    excerpt = fields.get("topic_excerpt") or ""
+    assert "miss a dose" in excerpt.lower()
+    assert "high blood pressure" not in excerpt.lower()
+
+
 def test_enrich_medlineplus_pregnancy_skips_when_already_present():
     record = {
         "found": True,
@@ -230,4 +250,41 @@ def test_enrich_medlineplus_pregnancy_skips_when_already_present():
     }
     enriched = enrich_medlineplus_pregnancy(record)
     assert enriched["pregnancy_excerpt"] == "Do not take if you are pregnant."
+
+
+METHYLPREDNISOLONE_PAGE_HTML = """
+<html><body>
+<p>What special dietary instructions should I follow?</p>
+<p>Your doctor may instruct you to follow a low-sodium, low-salt, potassium-rich,
+or high-protein diet. Follow these directions.</p>
+<p>Methylprednisolone may cause an upset stomach. Take methylprednisolone with
+food or milk.</p>
+</body></html>
+"""
+
+
+def test_extract_medlineplus_administration_text_prefers_take_with_food():
+    fields = extract_medlineplus_administration_text(METHYLPREDNISOLONE_PAGE_HTML)
+    excerpt = fields.get("administration_excerpt") or ""
+    assert "Take methylprednisolone with food or milk" in excerpt
+    assert "What special dietary instructions" not in excerpt
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._fetch_drug_page_html")
+def test_enrich_medlineplus_administration_attaches_page_text(
+    mock_page, _get_cached, _set_cached
+):
+    mock_page.return_value = METHYLPREDNISOLONE_PAGE_HTML
+    record = {
+        "found": True,
+        "title": "Methylprednisolone",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682795.html",
+        "database_url": "https://medlineplus.gov/druginfo/meds/a682795.html",
+        "is_drug_page": True,
+    }
+    enriched = enrich_medlineplus_administration(record)
+    assert enriched is not None
+    assert "with food or milk" in (enriched.get("administration_excerpt") or "").lower()
 

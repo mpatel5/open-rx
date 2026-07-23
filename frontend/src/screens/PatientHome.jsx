@@ -56,6 +56,7 @@ import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
 import {
   choicesForMedicationQuestionMenu,
+  classifyMedicationQuestion,
   medicationQuestionAsk,
   MEDICATION_QUESTION_FOLLOW_UP,
   questionTextForSuggestion,
@@ -875,6 +876,75 @@ function PatientHome({
     };
   }
 
+  function resolveFollowUpMedication(question, analysis, profile) {
+    const summary = analysis?.summary;
+    const q = String(question || "").toLowerCase();
+    for (const med of summary?.medications || []) {
+      const name = String(med.generic_name || med.raw_name || med.name || "").trim();
+      if (!name) continue;
+      const token = name.toLowerCase().split(/\s+/)[0];
+      if (q.includes(name.toLowerCase()) || (token.length >= 4 && q.includes(token))) {
+        return name;
+      }
+    }
+    if (profile?.newMedication) {
+      return String(profile.newMedication).trim();
+    }
+    const meds = summary?.medications || [];
+    if (meds.length === 1) {
+      const med = meds[0];
+      return String(med.generic_name || med.raw_name || med.name || "").trim() || null;
+    }
+    if ((profile?.medications || []).length === 1) {
+      return String(profile.medications[0]).trim();
+    }
+    return null;
+  }
+
+  function clarifiedMedicationQuestion(question, medication) {
+    const q = String(question || "").trim();
+    const med = String(medication || "").trim();
+    if (!q || !med) return q;
+    const qLower = q.toLowerCase();
+    const medLower = med.toLowerCase();
+    const medToken = medLower.split(/\s+/)[0];
+    if (qLower.includes(medLower) || (medToken.length >= 4 && qLower.includes(medToken))) {
+      return q;
+    }
+    if (/\b(with|without)\s+food\b/i.test(q) || /\bempty stomach\b/i.test(q)) {
+      return `Should I take ${med} with food?`;
+    }
+    if (!/\?\s*$/.test(q)) {
+      return `${q} about ${med}?`;
+    }
+    return q;
+  }
+
+  async function submitPostReviewFollowUp(question) {
+    const trimmed = String(question || "").trim();
+    if (!trimmed || !latestAnalysis?.summary) return;
+    const medication = resolveFollowUpMedication(trimmed, latestAnalysis, profileDraft);
+    const category = classifyMedicationQuestion(trimmed);
+    const labelBackedCategories = new Set([
+      "administration",
+      "interaction",
+      "indication",
+      "side_effect",
+      "pregnancy",
+      "lactation",
+      "labs",
+    ]);
+    if (medication && labelBackedCategories.has(category)) {
+      const questionText = clarifiedMedicationQuestion(trimmed, medication);
+      const questionId = category === "administration" && /\bfood\b/i.test(questionText)
+        ? "with_food"
+        : null;
+      await answerMedicationQuestion(medication, questionText, {}, questionId);
+      return;
+    }
+    await askAboutReview(trimmed);
+  }
+
   async function askAboutReview(question) {
     if (!latestAnalysis?.summary) return;
     setAsking(true);
@@ -961,6 +1031,15 @@ function PatientHome({
     }
 
     if (gatherStep === "form_intake") {
+      if (latestAnalysis && !looksLikeCaseUpdate(trimmed)) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `${Date.now()}-user`, role: "user", text: trimmed },
+        ]);
+        setInput("");
+        await submitPostReviewFollowUp(trimmed);
+        return;
+      }
       // Conversational input feeds the progressive form via /api/extract/case.
       setMessages((prev) => [
         ...prev,
@@ -1150,7 +1229,7 @@ function PatientHome({
       beginAgeStep({ medications: medicationsFromDraft(trimmed) });
       return;
     }
-    await askAboutReview(trimmed);
+    await submitPostReviewFollowUp(trimmed);
   }
 
   async function handleUpload(event) {
@@ -1256,8 +1335,7 @@ function PatientHome({
   const showReviewing = gatherStep === "reviewing" || running;
   // Form owns intake; composer is for post-result follow-ups (not cost lookup).
   const formIntakeActive = Boolean(showIntentForm && !latestAnalysis);
-  const showComposer = !formIntakeActive
-    && !(helpIntent === "lower_cost" && Boolean(latestAnalysis));
+  const showComposer = !formIntakeActive;
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -3104,7 +3182,7 @@ function PatientHome({
                       ...prev,
                       { id: `${Date.now()}-user`, role: "user", text: question },
                     ]);
-                    askAboutReview(question);
+                    submitPostReviewFollowUp(question);
                   }}
                 />
               </div>

@@ -6,6 +6,7 @@ from backend.services.medication_question import (
     _preferred_sections_for_question,
     _question_needs_reproductive_sources,
     build_medication_question_context,
+    format_food_administration_answer,
     try_deterministic_medication_answer,
 )
 
@@ -149,6 +150,128 @@ def test_preferred_sections_map_food_to_administration():
     preferred = _preferred_sections_for_question("Should I take this with food?")
     assert preferred[0] == "patient_package_insert"
     assert "dosage_and_administration" in preferred
+
+
+def test_methylprednisolone_food_answer_uses_medlineplus_not_gap_boilerplate():
+    mp = {
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682795.html",
+        "administration_excerpt": (
+            "Methylprednisolone may cause an upset stomach. "
+            "Take methylprednisolone with food or milk."
+        ),
+    }
+    ctx = {
+        "medication": "Medrol",
+        "question": "Should I take Medrol with food?",
+        "question_id": "with_food",
+        "label_gap": "with_food",
+        "label_excerpts": {},
+        "medlineplus_administration": mp,
+    }
+    answer = try_deterministic_medication_answer(ctx)
+    assert answer is not None
+    assert "does not include specific instructions" in answer
+    assert "According to MedlinePlus" in answer
+    assert "Take methylprednisolone with food or milk" in answer
+    assert "What special dietary instructions" not in answer
+
+
+def test_format_food_administration_answer_prefers_take_with_food_sentence():
+    answer = format_food_administration_answer(
+        medication="methylprednisolone",
+        label_excerpts={},
+        medlineplus_record={
+            "administration_summary": (
+                "What special dietary instructions should I follow? "
+                "Your doctor may instruct you to follow a low-sodium diet. "
+                "Methylprednisolone may cause an upset stomach. "
+                "Take methylprednisolone with food or milk."
+            ),
+            "administration_excerpt": (
+                "Methylprednisolone may cause an upset stomach. "
+                "Take methylprednisolone with food or milk."
+            ),
+        },
+    )
+    assert answer is not None
+    assert "According to MedlinePlus" in answer
+    assert answer.startswith("The FDA label")
+    assert "Take methylprednisolone with food or milk" in answer
+    assert "What special dietary instructions" not in answer
+
+
+def test_format_food_administration_answer_uses_label_when_only_label_has_guidance():
+    answer = format_food_administration_answer(
+        medication="hydralazine",
+        label_title="HYDRALAZINE TABLETS",
+        label_excerpts={
+            "patient_package_insert": "Take hydralazine with food if it upsets your stomach.",
+        },
+        medlineplus_record={
+            "reference_url": "https://medlineplus.gov/druginfo/meds/a601014.html",
+            "title": "Hydralazine",
+        },
+    )
+    assert answer is not None
+    assert "According to the FDA label" in answer
+    assert "with food" in answer.lower()
+    assert "MedlinePlus patient information was also checked" in answer
+
+
+def test_methylprednisolone_food_context_includes_medlineplus_excerpt(monkeypatch):
+    mp = {
+        "title": "Methylprednisolone",
+        "document_title": "Methylprednisolone",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682795.html",
+        "administration_excerpt": (
+            "Methylprednisolone may cause an upset stomach. "
+            "Take methylprednisolone with food or milk."
+        ),
+    }
+
+    def _fake_fetch(*args, **kwargs):
+        return mp
+
+    def _fake_enrich(record):
+        return record
+
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        _fake_fetch,
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.enrich_medlineplus_administration",
+        _fake_enrich,
+    )
+
+    ctx = build_medication_question_context(
+        medication="Medrol",
+        question="Should I take Medrol with food?",
+        question_id="with_food",
+        facts={},
+    )
+    assert ctx["label_gap"] == "with_food"
+    assert ctx["medlineplus_administration"] is not None
+    answer = try_deterministic_medication_answer(ctx)
+    assert answer is not None
+    assert "with food or milk" in answer.lower()
+    mp_excerpt = next(
+        (
+            item
+            for item in ctx.get("source_excerpts") or []
+            if item.get("source") == "MedlinePlus"
+        ),
+        None,
+    )
+    assert mp_excerpt is not None
+    assert "with food or milk" in mp_excerpt.get("excerpt", "").lower()
+    evidence = ctx.get("evidence") or []
+    assert len(evidence) == 2
+    mp_link = next(item for item in evidence if item.get("source") == "MedlinePlus")
+    fda_link = next(item for item in evidence if item.get("source") == "FDA DailyMed")
+    assert mp_link["section"] == "How to take this medicine"
+    assert fda_link["section"] == "Full label"
+    assert fda_link.get("role") == "co_source"
 
 
 def test_experiencing_side_effect_question_id_prefers_adverse_warnings():

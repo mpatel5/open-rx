@@ -120,6 +120,9 @@ def _collect_evidence_links(
     doc: dict[str, Any],
     label_excerpts: dict[str, str],
     question_id: str | None = None,
+    label_gap: str | None = None,
+    medlineplus_record: dict[str, Any] | None = None,
+    medlineplus_administration: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Patient-facing Source links for the answer.
@@ -127,6 +130,20 @@ def _collect_evidence_links(
     DailyMed links identify the exact SPL label (setid + title) and the section
     used — not a generic drug search across multiple labels.
     """
+    mp_record = medlineplus_record or medlineplus_administration
+    if _is_food_administration_question(question, question_id=question_id):
+        return _collect_food_evidence_links(
+            medication=medication,
+            ingredient=ingredient,
+            question=question,
+            packet=packet,
+            doc=doc,
+            label_excerpts=label_excerpts,
+            question_id=question_id,
+            label_gap=label_gap,
+            medlineplus_administration=mp_record,
+        )
+
     links: list[dict[str, Any]] = []
     seen: set[str] = set()
 
@@ -195,22 +212,30 @@ def _collect_evidence_links(
         except Exception:
             pass
 
-    # Patient-friendly MedlinePlus drug page (supplement; DailyMed remains grounding).
-    try:
-        from backend.services.evidence.medlineplus import fetch_medlineplus_drug
+    # Patient-friendly MedlinePlus drug page — always include for patient Q&A.
+    mp = mp_record
+    if not mp:
+        try:
+            from backend.services.evidence.medlineplus import fetch_medlineplus_drug
 
-        mp = fetch_medlineplus_drug(ingredient or medication)
-        if mp:
-            add({
-                "source": "MedlinePlus",
-                "section": "Patient drug information",
-                "document_title": mp.get("document_title") or mp.get("title") or ingredient or medication,
-                "priority": "medium",
-                "reference_url": mp.get("reference_url") or mp.get("database_url"),
-                "rxcui": mp.get("rxcui"),
-            })
-    except Exception:
-        pass
+            mp = fetch_medlineplus_drug(ingredient or medication)
+        except Exception:
+            mp = None
+    if mp:
+        mp_excerpt = _medlineplus_patient_excerpt(mp, label_gap)
+        add({
+            "source": "MedlinePlus",
+            "section": (
+                "How to take this medicine"
+                if mp_excerpt and label_gap == "with_food"
+                else "Patient drug information"
+            ),
+            "document_title": mp.get("document_title") or mp.get("title") or ingredient or medication,
+            "priority": "high" if mp_excerpt else "medium",
+            "reference_url": mp.get("reference_url") or mp.get("database_url"),
+            "role": "primary" if mp_excerpt else "co_source",
+            "rxcui": mp.get("rxcui"),
+        })
 
     # Full DailyMed label after patient-education links so the UI keeps both
     # when the evidence list is capped.
@@ -238,13 +263,16 @@ def _collect_source_excerpts_for_medication_question(
     evidence: list[dict[str, Any]],
     reference_url: str | None,
     question_id: str | None = None,
+    label_gap: str | None = None,
+    medlineplus_record: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Equal-footing text excerpts for LLM answer grounding (any/all sources).
 
-    DailyMed sections always eligible. MotherToBaby / MedlinePlus pregnancy
-    page excerpts are included for reproductive questions. MedlinePlus Connect
-    ASHP summary blurbs are never used for grounding.
+    DailyMed sections always eligible. MotherToBaby / MedlinePlus page excerpts
+    are included for reproductive questions. All patient medication questions also
+    consult MedlinePlus alongside FDA DailyMed. MedlinePlus Connect ASHP summary
+    blurbs are never used for grounding.
     """
     from backend.services.ask_answer_grounding import (
         _add_excerpt,
@@ -321,6 +349,39 @@ def _collect_source_excerpts_for_medication_question(
         except Exception:
             pass
 
+    if _is_food_administration_question(question, question_id=question_id):
+        mp = medlineplus_record or _fetch_medlineplus_for_question(
+            ingredient,
+            medication,
+            question,
+            question_id,
+            label_gap,
+        )
+        if mp:
+            excerpt = (
+                mp.get("administration_excerpt")
+                or mp.get("administration_summary")
+                or ""
+            )
+            if excerpt:
+                _add_excerpt(
+                    buckets,
+                    family="MedlinePlus",
+                    excerpt=str(excerpt),
+                    url=mp.get("reference_url") or mp.get("database_url"),
+                    section="How to take this medicine",
+                )
+    elif medlineplus_record:
+        excerpt = _medlineplus_patient_excerpt(medlineplus_record, label_gap)
+        if excerpt and "MedlinePlus" not in buckets:
+            _add_excerpt(
+                buckets,
+                family="MedlinePlus",
+                excerpt=str(excerpt),
+                url=medlineplus_record.get("reference_url") or medlineplus_record.get("database_url"),
+                section="Patient drug information",
+            )
+
     # Prefer excerpts already attached on evidence rows (e.g. tests / fixtures).
     for item in evidence or []:
         if not isinstance(item, dict):
@@ -337,8 +398,18 @@ def _collect_source_excerpts_for_medication_question(
         if not family:
             continue
         excerpt = item.get("evidence_excerpt") or item.get("excerpt") or ""
-        if family == "MedlinePlus" and excerpt and "pregnan" not in str(excerpt).lower():
-            continue
+        if family == "MedlinePlus" and excerpt:
+            excerpt_lower = str(excerpt).lower()
+            allowed = (
+                "pregnan" in excerpt_lower
+                or "food" in excerpt_lower
+                or "meal" in excerpt_lower
+                or "stomach" in excerpt_lower
+                or "dietary" in excerpt_lower
+                or "with milk" in excerpt_lower
+            )
+            if not allowed:
+                continue
         if excerpt:
             _add_excerpt(
                 buckets,
@@ -591,6 +662,442 @@ def _label_text_for_sections(label_excerpts: dict[str, str], section_keys: tuple
     return " ".join(part for part in parts if part)
 
 
+def _medlineplus_patterns_for_question(
+    question: str,
+    question_id: str | None,
+    label_gap: str | None,
+) -> tuple[re.Pattern[str], ...]:
+    gap_id = str(label_gap or "").strip()
+    if gap_id and gap_id in _LABEL_GAP_SPECS:
+        return tuple(_LABEL_GAP_SPECS[gap_id]["label_patterns"])
+
+    qid = str(question_id or "").strip()
+    for spec in _LABEL_GAP_SPECS.values():
+        if qid in spec.get("question_ids", set()):
+            return tuple(spec["label_patterns"])
+
+    q = str(question or "")
+    for spec in _LABEL_GAP_SPECS.values():
+        if any(pattern.search(q) for pattern in spec["question_patterns"]):
+            return tuple(spec["label_patterns"])
+    return ()
+
+
+def _medlineplus_patient_excerpt(
+    record: dict[str, Any] | None,
+    label_gap: str | None = None,
+) -> str:
+    if not isinstance(record, dict):
+        return ""
+    if str(label_gap or "") == "with_food":
+        return _medlineplus_administration_excerpt(record)
+    return str(
+        record.get("topic_excerpt")
+        or record.get("administration_excerpt")
+        or record.get("pregnancy_excerpt")
+        or record.get("topic_summary")
+        or record.get("administration_summary")
+        or record.get("pregnancy_summary")
+        or ""
+    ).strip()
+
+
+def _fetch_medlineplus_for_question(
+    ingredient: str,
+    medication: str,
+    question: str,
+    question_id: str | None,
+    label_gap: str | None,
+) -> dict[str, Any] | None:
+    try:
+        from backend.services.evidence.medlineplus import (
+            enrich_medlineplus_administration,
+            enrich_medlineplus_pregnancy,
+            enrich_medlineplus_topic,
+            fetch_medlineplus_drug,
+        )
+
+        record = fetch_medlineplus_drug(ingredient or medication)
+        if not record:
+            return None
+        if _question_needs_reproductive_sources(question):
+            return enrich_medlineplus_pregnancy(record) or record
+        if _is_food_administration_question(question, question_id=question_id):
+            return enrich_medlineplus_administration(record) or record
+        patterns = _medlineplus_patterns_for_question(question, question_id, label_gap)
+        if patterns:
+            suffix = str(label_gap or question_id or "general")
+            return enrich_medlineplus_topic(
+                record,
+                patterns=patterns,
+                cache_suffix=suffix,
+            ) or record
+        return record
+    except Exception:
+        return None
+
+
+def _sentences_matching_patterns(
+    text: str,
+    patterns: tuple[re.Pattern[str], ...],
+) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned or not patterns:
+        return []
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    hits: list[str] = []
+    for sentence in sentences:
+        block = sentence.strip()
+        if not block:
+            continue
+        if not any(pattern.search(block) for pattern in patterns):
+            continue
+        if block not in hits:
+            hits.append(block)
+    return hits
+
+
+def _gap_label_sentences(label_excerpts: dict[str, str], gap_id: str) -> list[str]:
+    spec = _LABEL_GAP_SPECS.get(gap_id)
+    if not spec:
+        return []
+    return _sentences_matching_patterns(
+        _label_text_for_sections(label_excerpts, spec["sections"]),
+        tuple(spec["label_patterns"]),
+    )
+
+
+def _gap_medlineplus_sentences(
+    record: dict[str, Any] | None,
+    gap_id: str,
+) -> list[str]:
+    if gap_id == "with_food":
+        return _medlineplus_food_sentences(record)
+    spec = _LABEL_GAP_SPECS.get(gap_id)
+    if not spec:
+        return []
+    return _sentences_matching_patterns(
+        _medlineplus_patient_excerpt(record, gap_id),
+        tuple(spec["label_patterns"]),
+    )
+
+
+def format_dual_source_gap_answer(
+    *,
+    gap_id: str,
+    medication: str,
+    label_title: str,
+    label_excerpts: dict[str, str],
+    medlineplus_record: dict[str, Any] | None = None,
+) -> str | None:
+    """Answer from FDA label and/or MedlinePlus after both are checked."""
+    spec = _LABEL_GAP_SPECS.get(gap_id)
+    if not spec:
+        return None
+
+    label_sentences = _gap_label_sentences(label_excerpts, gap_id)
+    mp_sentences = _gap_medlineplus_sentences(medlineplus_record, gap_id)
+    if not label_sentences and not mp_sentences:
+        return None
+
+    med = str(medication or "this medication").strip() or "this medication"
+    title = str(label_title or med).strip() or med
+    topic = str(spec.get("topic") or gap_id.replace("_", " "))
+    lines: list[str] = []
+
+    if label_sentences and mp_sentences:
+        lead = label_sentences[0]
+        if gap_id == "with_food":
+            lead = _pick_food_lead_sentence(label_sentences) or lead
+        lines.append(f"According to the FDA label for {title}, {lead}")
+    elif label_sentences:
+        lead = label_sentences[0]
+        if gap_id == "with_food":
+            lead = _pick_food_lead_sentence(label_sentences) or lead
+        lines.append(f"According to the FDA label for {title}, {lead}")
+        if isinstance(medlineplus_record, dict) and not mp_sentences:
+            lines.append("")
+            lines.append(
+                "MedlinePlus patient information was also checked and does not add "
+                f"separate guidance on {topic} for this medicine."
+            )
+    else:
+        lines.append(
+            f"The FDA label for {title} does not include specific instructions for {topic}."
+        )
+        lines.append("")
+        lead = mp_sentences[0]
+        if gap_id == "with_food":
+            lead = _pick_food_lead_sentence(mp_sentences) or lead
+        lines.append(f"According to MedlinePlus, {lead}")
+        extra = [s for s in mp_sentences if s != lead]
+        if extra:
+            lines.append(extra[0])
+
+    if gap_id == "with_food":
+        dietary = _pick_dietary_sentence(
+            label_sentences + mp_sentences,
+            exclude=lines,
+        )
+        if dietary and dietary not in lines:
+            lines.append(dietary)
+
+    consult = str(spec.get("consult") or (
+        "Consult your doctor or pharmacist for personalized advice."
+    )).format(med=med)
+    lines.append("")
+    lines.append(consult)
+    return "\n".join(lines)
+
+
+def _is_food_administration_question(
+    question: str,
+    *,
+    question_id: str | None = None,
+) -> bool:
+    spec = _LABEL_GAP_SPECS["with_food"]
+    qid = str(question_id or "").strip()
+    if qid in spec["question_ids"]:
+        return True
+    q = str(question or "")
+    return any(pattern.search(q) for pattern in spec["question_patterns"])
+
+
+def _label_section_keys_with_food_guidance(
+    label_excerpts: dict[str, str],
+    preferred: list[str],
+) -> list[str]:
+    """DailyMed section keys whose excerpt text mentions food / meals / stomach."""
+    spec = _LABEL_GAP_SPECS["with_food"]
+    keys: list[str] = []
+    for key in preferred:
+        text = str(label_excerpts.get(key) or "").strip()
+        if not text:
+            continue
+        if any(pattern.search(text) for pattern in spec["label_patterns"]):
+            keys.append(key)
+    return keys
+
+
+def _medlineplus_administration_excerpt(record: dict[str, Any] | None) -> str:
+    if not isinstance(record, dict):
+        return ""
+    return str(
+        record.get("administration_excerpt")
+        or record.get("administration_summary")
+        or ""
+    ).strip()
+
+
+def _collect_food_evidence_links(
+    *,
+    medication: str,
+    ingredient: str,
+    question: str,
+    packet: dict[str, Any],
+    doc: dict[str, Any],
+    label_excerpts: dict[str, str],
+    question_id: str | None = None,
+    label_gap: str | None = None,
+    medlineplus_administration: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Source links when the question is food / meal timing."""
+    links: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def add(item: dict[str, Any]) -> None:
+        cleaned = str(item.get("reference_url") or item.get("url") or "").strip()
+        if not cleaned or not cleaned.lower().startswith("http"):
+            return
+        key = cleaned.lower()
+        if key in seen:
+            return
+        seen.add(key)
+        links.append({**item, "reference_url": cleaned})
+
+    setid = _resolve_setid(packet, doc)
+    title = _label_title(packet, doc, medication, setid)
+    preferred = _preferred_sections_for_question(question, question_id)
+    section_keys = _label_section_keys_with_food_guidance(label_excerpts, preferred)
+    mp_record = medlineplus_administration
+    mp_excerpt = _medlineplus_administration_excerpt(mp_record)
+
+    specific_setid = str(setid or "").strip()
+    has_label_food = bool(section_keys)
+    has_mp_food = bool(mp_excerpt)
+
+    if has_label_food and specific_setid and not specific_setid.startswith("fixture"):
+        for section_key in section_keys[:2]:
+            section_name = dailymed_section_label(section_key) or section_key.replace("_", " ").title()
+            url = dailymed_section_url(specific_setid, section_key)
+            if not url:
+                continue
+            add({
+                "source": "FDA DailyMed",
+                "section": section_name,
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "high",
+                "reference_url": url,
+                "role": "primary",
+            })
+    elif label_gap == "with_food" and specific_setid and not specific_setid.startswith("fixture"):
+        label_url = dailymed_drug_info_url(specific_setid)
+        if label_url:
+            add({
+                "source": "FDA DailyMed",
+                "section": "Full label",
+                "document_title": title,
+                "setid": specific_setid,
+                "priority": "medium",
+                "reference_url": label_url,
+                "role": "co_source",
+            })
+
+    if has_mp_food and isinstance(mp_record, dict):
+        add({
+            "source": "MedlinePlus",
+            "section": "How to take this medicine",
+            "document_title": (
+                mp_record.get("document_title")
+                or mp_record.get("title")
+                or ingredient
+                or medication
+            ),
+            "priority": "high",
+            "reference_url": mp_record.get("reference_url") or mp_record.get("database_url"),
+            "role": "primary",
+            "rxcui": mp_record.get("rxcui"),
+        })
+    elif isinstance(mp_record, dict) and (mp_record.get("reference_url") or mp_record.get("database_url")):
+        add({
+            "source": "MedlinePlus",
+            "section": "Patient drug information",
+            "document_title": mp_record.get("document_title") or mp_record.get("title") or ingredient or medication,
+            "priority": "medium",
+            "reference_url": mp_record.get("reference_url") or mp_record.get("database_url"),
+            "role": "co_source",
+            "rxcui": mp_record.get("rxcui"),
+        })
+
+    return links
+
+
+def _food_administration_sentences(text: str) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned:
+        return []
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    hits: list[str] = []
+    for sentence in sentences:
+        block = sentence.strip()
+        if not block:
+            continue
+        lower = block.lower()
+        if not any(cue in lower for cue in (
+            "with food",
+            "without food",
+            "empty stomach",
+            "upset stomach",
+            "with milk",
+            "before meals",
+            "after meals",
+            "with meals",
+            "low-sodium",
+            "low-salt",
+            "potassium-rich",
+            "high-protein diet",
+            "dietary instruction",
+        )):
+            continue
+        if block not in hits:
+            hits.append(block)
+
+    def _rank(sentence: str) -> tuple[int, int]:
+        lower = sentence.lower()
+        take_with = 2 if re.search(r"take .+ with (food|milk)", lower) else 0
+        food = 1 if "food" in lower or "meal" in lower or "stomach" in lower else 0
+        return (take_with, food)
+
+    hits.sort(key=_rank, reverse=True)
+    return hits
+
+
+def _label_food_sentences(label_excerpts: dict[str, str]) -> list[str]:
+    spec = _LABEL_GAP_SPECS["with_food"]
+    return _food_administration_sentences(
+        _label_text_for_sections(label_excerpts, spec["sections"])
+    )
+
+
+def _medlineplus_food_sentences(record: dict[str, Any] | None) -> list[str]:
+    if not isinstance(record, dict):
+        return []
+    text = _medlineplus_administration_excerpt(record)
+    if not text:
+        text = str(record.get("administration_summary") or "").strip()
+    return _food_administration_sentences(text)
+
+
+def _pick_food_lead_sentence(sentences: list[str]) -> str | None:
+    if not sentences:
+        return None
+    take_with = next(
+        (s for s in sentences if re.search(r"take .+ with (food|milk)", s, re.I)),
+        None,
+    )
+    return take_with or sentences[0]
+
+
+def _pick_dietary_sentence(sentences: list[str], *, exclude: list[str]) -> str | None:
+    for sentence in sentences:
+        if sentence in exclude:
+            continue
+        if re.search(
+            r"low-sodium|low-salt|potassium-rich|high-protein diet|dietary instruction",
+            sentence,
+            re.I,
+        ):
+            return sentence
+    return None
+
+
+def format_food_administration_answer(
+    *,
+    medication: str,
+    label_excerpts: dict[str, str],
+    medlineplus_record: dict[str, Any] | None = None,
+    label_title: str | None = None,
+) -> str | None:
+    """Build a patient answer after checking FDA label and MedlinePlus."""
+    med = str(medication or "this medication").strip() or "this medication"
+    answer = format_dual_source_gap_answer(
+        gap_id="with_food",
+        medication=med,
+        label_title=str(label_title or med),
+        label_excerpts=label_excerpts,
+        medlineplus_record=medlineplus_record,
+    )
+    if not answer:
+        return None
+    lines = answer.split("\n")
+    lines[-1] = (
+        "Ask your doctor or pharmacist if you have questions about diet changes while taking "
+        f"{med}."
+    )
+    return "\n".join(lines)
+
+
+def _fetch_medlineplus_administration_record(ingredient: str, medication: str) -> dict[str, Any] | None:
+    return _fetch_medlineplus_for_question(
+        ingredient,
+        medication,
+        "Should I take this with food?",
+        "with_food",
+        "with_food",
+    )
+
+
 def detect_label_gap(
     question: str,
     label_excerpts: dict[str, str],
@@ -653,9 +1160,39 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
       - Optionally add standard "Generally, ..." counseling
       - Point the patient to a doctor or pharmacist
     """
+    if _is_food_administration_question(
+        str(context.get("question") or ""),
+        question_id=context.get("question_id"),
+    ):
+        mp_record = context.get("medlineplus_record") or context.get("medlineplus_administration")
+        food_answer = format_food_administration_answer(
+            medication=str(context.get("medication") or "this medication"),
+            label_excerpts=context.get("label_excerpts") or {},
+            medlineplus_record=mp_record,
+            label_title=str(
+                context.get("label_title")
+                or context.get("medication")
+                or "this medication"
+            ),
+        )
+        if food_answer:
+            return food_answer
+
     gap = context.get("label_gap")
     if not gap:
         return None
+
+    mp_record = context.get("medlineplus_record") or context.get("medlineplus_administration")
+    dual_answer = format_dual_source_gap_answer(
+        gap_id=str(gap),
+        medication=str(context.get("medication") or "this medication"),
+        label_title=str(context.get("label_title") or context.get("medication") or "this medication"),
+        label_excerpts=context.get("label_excerpts") or {},
+        medlineplus_record=mp_record,
+    )
+    if dual_answer:
+        return dual_answer
+
     return format_label_gap_answer(
         gap_id=str(gap),
         medication=str(context.get("medication") or "this medication"),
@@ -741,6 +1278,14 @@ def build_medication_question_context(
         label_bits["dosage_and_administration"] = truncate_qa_section_text(str(dosing), 900)
 
     label_title = _label_title(packet, doc, name, setid)
+    label_gap = detect_label_gap(question, label_bits, question_id=question_id)
+    medlineplus_record = _fetch_medlineplus_for_question(
+        ingredient or name,
+        name,
+        question,
+        question_id,
+        label_gap,
+    )
     evidence = _collect_evidence_links(
         medication=name,
         ingredient=ingredient or name,
@@ -749,6 +1294,8 @@ def build_medication_question_context(
         doc={**doc, "setid": setid, "title": label_title},
         label_excerpts=label_bits,
         question_id=question_id,
+        label_gap=label_gap,
+        medlineplus_record=medlineplus_record,
     )
     primary_url = (
         (evidence[0].get("reference_url") if evidence else None)
@@ -757,7 +1304,6 @@ def build_medication_question_context(
         or doc.get("reference_url")
     )
 
-    label_gap = detect_label_gap(question, label_bits, question_id=question_id)
     source_excerpts = _collect_source_excerpts_for_medication_question(
         medication=name,
         ingredient=ingredient or name,
@@ -766,6 +1312,8 @@ def build_medication_question_context(
         evidence=evidence,
         reference_url=primary_url,
         question_id=question_id,
+        label_gap=label_gap,
+        medlineplus_record=medlineplus_record,
     )
 
     return {
@@ -777,6 +1325,8 @@ def build_medication_question_context(
         "question": str(question or "").strip(),
         "question_id": question_id,
         "label_gap": label_gap,
+        "medlineplus_record": medlineplus_record,
+        "medlineplus_administration": medlineplus_record,
         "patient_facts": {
             key: value
             for key, value in (facts or {}).items()
@@ -790,12 +1340,16 @@ def build_medication_question_context(
         "label_excerpts": label_bits,
         "coverage_note": (
             "Answer only the patient's question using label_excerpts, source_excerpts, "
-            "and patient_facts. source_excerpts may include any or all of FDA DailyMed, "
-            "MotherToBaby, and MedlinePlus — treat them as equal co-sources (no "
-            "primary/supporting hierarchy). Never invent details that are not explicitly "
-            "stated in those excerpts. If label_gap is set, the FDA label does not address "
-            "that topic — a deterministic gap reply (label missing + optional Generally "
-            "counseling) should be used instead of free-form guessing. "
+            "and patient_facts. Always consider both FDA DailyMed and MedlinePlus for "
+            "patient medication questions. source_excerpts may include any or all of FDA "
+            "DailyMed, MotherToBaby, and MedlinePlus — treat them as equal co-sources "
+            "(no primary/supporting hierarchy). Never invent details that are not "
+            "explicitly stated in those excerpts. If one source is silent on the topic "
+            "but the other has pertinent guidance, use the source that has the answer "
+            "and say clearly when the FDA label does not include that topic. If "
+            "label_gap is set and neither source answers the question, use a deterministic "
+            "gap reply (label missing + optional Generally counseling) instead of "
+            "free-form guessing. "
             "Suggest discussing with a doctor or pharmacist for personal medical advice."
         ),
     }

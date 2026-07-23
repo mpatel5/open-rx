@@ -26,7 +26,6 @@ import {
   clinicianLogout,
   clinicianMe,
   analyzeManual,
-  getClinicianAuthToken,
   patientLogout,
   setClinicianAuthToken,
   setPatientAuthToken,
@@ -46,7 +45,6 @@ import {
 } from "./lib/patientCases";
 import {
   clearPatientSession,
-  loadPatientSession,
   savePatientSession,
 } from "./lib/patientSession";
 
@@ -58,14 +56,6 @@ function loadRecents() {
     return JSON.parse(localStorage.getItem(RECENTS_KEY)) || [];
   } catch {
     return [];
-  }
-}
-
-function loadProvider() {
-  try {
-    return JSON.parse(localStorage.getItem(PROVIDER_KEY)) || null;
-  } catch {
-    return null;
   }
 }
 
@@ -123,10 +113,10 @@ function App() {
   const [providerHomeKey, setProviderHomeKey] = useState(0);
   const [report, setReport] = useState(null);
   const [recents, setRecents] = useState(loadRecents);
-  const [provider, setProvider] = useState(loadProvider);
-  const [patientSession, setPatientSession] = useState(loadPatientSession);
+  const [provider, setProvider] = useState(null);
+  const [patientSession, setPatientSession] = useState(null);
   const [noteReturn, setNoteReturn] = useState("provider-home");
-  const [authToken, setAuthToken] = useState(getClinicianAuthToken);
+  const [authToken, setAuthToken] = useState(null);
   const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
@@ -158,12 +148,6 @@ function App() {
   }, [authDeepLink]);
 
   useEffect(() => {
-    if (patientSession?.sessionToken) {
-      setPatientAuthToken(patientSession.sessionToken);
-    }
-  }, []);
-
-  useEffect(() => {
     if (screen !== "landing") return;
     clearAllAuthState();
   }, [screen]);
@@ -190,13 +174,10 @@ function App() {
   }, [authToken, provider?.verified, role]);
 
   function chooseRole(nextRole) {
+    clearAllAuthState();
     setRole(nextRole);
     if (nextRole === "clinician") {
-      setScreen(provider?.verified && authToken ? "provider-home" : "clinician-login");
-      return;
-    }
-    if (patientSession) {
-      setScreen("patient-home");
+      setScreen("clinician-login");
       return;
     }
     setAuthReturnScreen("landing");
