@@ -213,7 +213,21 @@ function FindingArticle({ action }) {
   );
 }
 
-function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant = "full" }) {
+function PatientFindingCards({
+  analysis,
+  onAskQuestion,
+  asking,
+  onPrint,
+  variant = "full",
+  onRequestSaveReview,
+  saveNaming = false,
+  saveNameDraft = "",
+  onSaveNameDraftChange,
+  onConfirmSaveReview,
+  onCancelSaveReview,
+  savedReviewName = "",
+  reviewSaved = false,
+}) {
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
@@ -414,6 +428,66 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant
         </p>
         {!costOnly && <EvidenceLinks links={sourceLinks} label="Links to discuss" />}
       </div>
+
+      {onRequestSaveReview && (
+        <div className="report-embedded-actions no-print">
+          {saveNaming ? (
+            <form
+              className="report-save-case-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                onConfirmSaveReview?.();
+              }}
+            >
+              <label className="report-save-case-field">
+                <span>Review name</span>
+                <input
+                  type="text"
+                  value={saveNameDraft}
+                  onChange={(event) => onSaveNameDraftChange?.(event.target.value)}
+                  placeholder="e.g. My blood pressure medicines"
+                  maxLength={80}
+                  autoFocus
+                />
+              </label>
+              <div className="report-save-case-buttons">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={onCancelSaveReview}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={!saveNameDraft.trim()}
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="report-embedded-actions-row">
+              {typeof onPrint === "function" && (
+                <button type="button" className="secondary-button" onClick={onPrint}>
+                  Print for your provider
+                </button>
+              )}
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={onRequestSaveReview}
+                disabled={reviewSaved}
+              >
+                {reviewSaved
+                  ? (savedReviewName ? `Saved · ${savedReviewName}` : "Saved")
+                  : "Save review"}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

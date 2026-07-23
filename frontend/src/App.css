@@ -139,6 +139,10 @@ body {
 }
 
 .auth-oauth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   width: 100%;
   padding: 11px 16px;
   border: 1px solid var(--line-strong);
@@ -149,8 +153,38 @@ body {
   cursor: pointer;
 }
 
+.auth-oauth-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 .auth-oauth-button:hover {
   background: var(--paper-soft);
+}
+
+.auth-oauth-button-wrap {
+  position: relative;
+}
+
+.auth-oauth-button--decorative {
+  pointer-events: none;
+}
+
+.auth-oauth-button-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  opacity: 0.001;
+  overflow: hidden;
+}
+
+.auth-oauth-button-overlay > div,
+.auth-oauth-button-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .auth-email-button {
@@ -160,6 +194,18 @@ body {
 .auth-notice,
 .auth-footer-link {
   margin: 0;
+  font-size: 14px;
+}
+
+.auth-guest-button {
+  align-self: center;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.auth-oauth-loading {
+  margin: 0;
+  text-align: center;
   font-size: 14px;
 }
 
@@ -2610,7 +2656,36 @@ pre {
   align-self: flex-start;
 }
 
+.dev-auth-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dev-auth-card__actions .primary-button,
+.dev-auth-card__actions .secondary-button {
+  align-self: auto;
+}
+
 /* ── Patient shell ────────────────────────────────────────── */
+.patient-shell--with-sidebar {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 56px);
+  margin: -16px -12px -48px;
+  border-top: 1px solid var(--line);
+  padding: 0;
+}
+
+.patient-main {
+  padding: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
 .patient-shell {
   background: transparent;
   border: none;
@@ -3371,6 +3446,10 @@ pre {
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
   .role-grid { width: min(100%, 360px); }
   .provider-shell {
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  .patient-shell--with-sidebar {
     grid-template-columns: 1fr;
     margin: 0;
   }

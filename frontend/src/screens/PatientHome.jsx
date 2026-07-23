@@ -81,6 +81,7 @@ import {
   suggestionDisplay,
   suggestionName,
 } from "../lib/medAutocomplete";
+import { patientCaseLabel } from "../lib/patientCases";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
 const HELP_INTENTS = [
@@ -303,8 +304,60 @@ function printAnswerSectionTitle(helpIntent) {
   return helpIntent === "side_effect" ? "Side effect answer" : "Medication answer";
 }
 
-function PatientHome({ onBack, onAnalyzed, showBack = true }) {
-  const [messages, setMessages] = useState([
+function formatSavedReviewWhen(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function hydratePatientCase(savedCase) {
+  const analysis = savedCase.report;
+  const findingsVariant = savedCase.findingsVariant || "full";
+  const profile = savedCase.intakeProfile || analysis?.intakeProfile || {};
+  return {
+    caseId: savedCase.id,
+    latestAnalysis: analysis,
+    caseSaved: true,
+    savedReviewName: savedCase.name,
+    helpIntent: savedCase.helpIntent || null,
+    findingsVariant,
+    profileDraft: profile,
+    gatherStep: null,
+    messages: [
+      { id: "welcome", role: "system", text: "How can I help you today?" },
+      {
+        id: `${savedCase.id}-analysis`,
+        role: "system",
+        text: SAVED_REVIEW_LEAD,
+        analysis,
+        findingsVariant,
+      },
+    ],
+  };
+}
+
+function PatientHome({
+  patientSession = null,
+  initialCase = null,
+  savedReviews = [],
+  onOpenSavedReview,
+  onDeleteSavedReview,
+  onSaveReview,
+  onNewReview,
+  onBack,
+  onAnalyzed,
+  showBack = true,
+}) {
+  const hydrated = initialCase ? hydratePatientCase(initialCase) : null;
+  const [messages, setMessages] = useState(hydrated?.messages || [
     {
       id: "welcome",
       role: "system",
@@ -315,10 +368,10 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
   const [extracting, setExtracting] = useState(false);
   const [running, setRunning] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [latestAnalysis, setLatestAnalysis] = useState(null);
+  const [latestAnalysis, setLatestAnalysis] = useState(hydrated?.latestAnalysis || null);
   const [error, setError] = useState(null);
-  const [helpIntent, setHelpIntent] = useState(null);
-  const [gatherStep, setGatherStep] = useState(null);
+  const [helpIntent, setHelpIntent] = useState(hydrated?.helpIntent || null);
+  const [gatherStep, setGatherStep] = useState(hydrated?.gatherStep || null);
   const [mqMedication, setMqMedication] = useState(null);
   const [mqQuestion, setMqQuestion] = useState("");
   const [mqQuestionId, setMqQuestionId] = useState(null);
@@ -328,7 +381,13 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
   const [seMedication, setSeMedication] = useState(null);
   const [seSymptom, setSeSymptom] = useState(null);
   const [caseDraft, setCaseDraft] = useState("");
-  const [profileDraft, setProfileDraft] = useState({});
+  const [profileDraft, setProfileDraft] = useState(hydrated?.profileDraft || {});
+  const [caseId, setCaseId] = useState(hydrated?.caseId || null);
+  const [reviewSaved, setReviewSaved] = useState(Boolean(hydrated?.caseSaved));
+  const [savedReviewName, setSavedReviewName] = useState(hydrated?.savedReviewName || "");
+  const [saveNaming, setSaveNaming] = useState(false);
+  const [saveNameDraft, setSaveNameDraft] = useState("");
+  const [saveNotice, setSaveNotice] = useState(null);
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [selectedReactions, setSelectedReactions] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
@@ -367,7 +426,58 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, error, running, asking, gatherStep, reviewTick]);
 
+  function markReviewDirty() {
+    setReviewSaved(false);
+    setSaveNotice(null);
+    setSaveNaming(false);
+  }
+
+  function openSaveNaming() {
+    if (!latestAnalysis) return;
+    const profile = latestAnalysis.intakeProfile || profileDraft || null;
+    setSaveNameDraft(savedReviewName || patientCaseLabel(latestAnalysis, profile));
+    setSaveNaming(true);
+  }
+
+  function cancelSaveNaming() {
+    setSaveNaming(false);
+    setSaveNameDraft(savedReviewName || "");
+  }
+
+  function handleDeleteSavedReview(entry, event) {
+    event?.stopPropagation?.();
+    event?.preventDefault?.();
+    onDeleteSavedReview?.(entry);
+    if (entry.id === caseId) {
+      onNewReview?.();
+    }
+  }
+
+  function confirmSaveReview() {
+    if (!latestAnalysis || !onSaveReview) return;
+    const name = saveNameDraft.trim();
+    if (!name) return;
+    const profile = latestAnalysis.intakeProfile || profileDraft || null;
+    const id = caseId || `review-${Date.now()}`;
+    if (!caseId) setCaseId(id);
+    const activeMessage = [...messages].reverse().find((message) => message.analysis);
+    const entry = onSaveReview({
+      id,
+      analysis: latestAnalysis,
+      intakeProfile: profile,
+      name,
+      helpIntent,
+      findingsVariant: activeMessage?.findingsVariant || "full",
+    });
+    setSavedReviewName(entry?.name || name);
+    setReviewSaved(true);
+    setSaveNaming(false);
+    setSaveNotice(`Saved “${entry?.name || name}”.`);
+  }
+
   function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {
+    markReviewDirty();
+    setCaseId((prev) => prev || `review-${Date.now()}`);
     setLatestAnalysis(analysis);
     setMessages((prev) => {
       const analysisMessage = {
@@ -1923,6 +2033,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
     setCaseDraft("");
     setProfileDraft({});
     setLatestAnalysis(null);
+    markReviewDirty();
     setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
     setMessages((prev) => appendReviewFormAnchor([
@@ -1966,6 +2077,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
     setHelpIntent("review_all");
     setAskSessionDone(false);
     setLatestAnalysis(null);
+    markReviewDirty();
     setCaseDraft(medications.join("\n"));
     setProfileDraft(medications.length ? { medications } : {});
     setGatherStep("form_intake");
@@ -2670,9 +2782,65 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
 
   // Print when there is a review/cost report or a completed ask / side-effect answer.
   const canPrintForProvider = Boolean(latestAnalysis) || Boolean(askSessionDone);
+  const latestAnalysisMessageId = [...messages].reverse().find((message) => message.analysis)?.id;
+  const isLatestAnalysisMessage = (message) => message.id === latestAnalysisMessageId;
 
   return (
-    <div className="patient-shell">
+    <div className="patient-shell patient-shell--with-sidebar">
+      <aside className="provider-sidebar patient-sidebar no-print">
+        <div className="provider-identity">
+          <p className="provider-identity-label">Patient</p>
+          <p className="provider-identity-name">
+            {patientSession?.email || "Your medication reviews"}
+          </p>
+        </div>
+
+        {latestAnalysis && onNewReview && (
+          <button
+            type="button"
+            className="primary-button provider-new-review"
+            onClick={onNewReview}
+          >
+            Start a new review
+          </button>
+        )}
+
+        <h3 className="sidebar-heading">Saved reviews</h3>
+        <div className="sidebar-history">
+          {savedReviews.length === 0 && <p className="muted">No saved reviews yet.</p>}
+          {savedReviews.map((entry) => (
+            <div
+              key={entry.id}
+              className={`sidebar-history-row${
+                entry.id === caseId ? " sidebar-history-row--active" : ""
+              }`}
+            >
+              <button
+                type="button"
+                className="sidebar-history-item"
+                onClick={() => onOpenSavedReview?.(entry)}
+                disabled={!entry.report}
+              >
+                <span>{entry.name}</span>
+                <span className="muted">
+                  {entry.medCount ?? "—"} meds · {entry.risk || "—"}
+                  {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="sidebar-history-delete"
+                onClick={(event) => handleDeleteSavedReview(entry, event)}
+                aria-label={`Delete ${entry.name}`}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      <section className="patient-main">
       <header className="patient-print-header print-only" aria-hidden="true">
         <p className="patient-print-brand">OpenRx</p>
         <h1 className="patient-print-title">{printTitleForIntent(helpIntent)}</h1>
@@ -2733,6 +2901,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
                   reviewed={Boolean(latestAnalysis)}
                   onSubmit={(profile) => {
                     setLatestAnalysis(null);
+                    markReviewDirty();
                     setProfileDraft(profile);
                     setCaseDraft((profile.medications || []).join("\n"));
                     void runConfirmed(profile, { returnStep: "form_intake" });
@@ -2827,6 +2996,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
                     reviewed={Boolean(latestAnalysis)}
                     onSubmit={(profile) => {
                       setLatestAnalysis(null);
+                      markReviewDirty();
                       setProfileDraft(profile);
                       setCaseDraft((profile.medications || []).join("\n"));
                       void runConfirmed(profile, { returnStep: "form_intake" });
@@ -2843,6 +3013,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
                     onNotice={insertNotice}
                     onSubmit={(profile) => {
                       setLatestAnalysis(null);
+                      markReviewDirty();
                       setProfileDraft((prev) => ({ ...prev, ...profile }));
                       setCaseDraft(medicationNamesFromCostProfile(profile).join("\n"));
                       void runCostLookup(profile);
@@ -2917,6 +3088,16 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
                   variant={message.findingsVariant || "full"}
                   asking={asking}
                   onPrint={handlePrintForProvider}
+                  onRequestSaveReview={
+                    onSaveReview && isLatestAnalysisMessage(message) ? openSaveNaming : undefined
+                  }
+                  saveNaming={saveNaming && isLatestAnalysisMessage(message)}
+                  saveNameDraft={saveNameDraft}
+                  onSaveNameDraftChange={setSaveNameDraft}
+                  onConfirmSaveReview={confirmSaveReview}
+                  onCancelSaveReview={cancelSaveNaming}
+                  savedReviewName={savedReviewName}
+                  reviewSaved={reviewSaved}
                   onAskQuestion={(question) => {
                     if (asking || busy) return;
                     setMessages((prev) => [
@@ -3397,6 +3578,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
         {showReviewing && <ReviewProgress completedCount={reviewTick} />}
 
         {error && <div className="error-banner">{error}</div>}
+        {saveNotice && <p className="provider-save-notice muted" role="status">{saveNotice}</p>}
         <div ref={bottomRef} />
       </div>
 
@@ -3615,6 +3797,7 @@ function PatientHome({ onBack, onAnalyzed, showBack = true }) {
         </form>
       </div>
       )}
+      </section>
     </div>
   );
 }

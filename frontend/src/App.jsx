@@ -27,7 +27,9 @@ import {
   clinicianMe,
   analyzeManual,
   getClinicianAuthToken,
+  patientLogout,
   setClinicianAuthToken,
+  setPatientAuthToken,
 } from "./api";
 import { intakePayloadFromProfile } from "./lib/clinicianIntake";
 import {
@@ -36,6 +38,12 @@ import {
   loadClinicianCases,
   upsertClinicianCase,
 } from "./lib/clinicianCases";
+import {
+  buildPatientCase,
+  deletePatientCase,
+  loadPatientCases,
+  upsertPatientCase,
+} from "./lib/patientCases";
 import {
   clearPatientSession,
   loadPatientSession,
@@ -126,6 +134,17 @@ function App() {
   const [intakeProfile, setIntakeProfile] = useState(null);
   const [providerInitialCase, setProviderInitialCase] = useState(null);
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
+  const [patientInitialCase, setPatientInitialCase] = useState(null);
+  const [patientCases, setPatientCases] = useState(loadPatientCases);
+
+  function clearAllAuthState() {
+    setPatientAuthToken(null);
+    clearPatientSession();
+    setPatientSession(null);
+    clearProviderSession();
+    setProvider(null);
+    setAuthToken(null);
+  }
 
   useEffect(() => {
     if (!authDeepLink) return;
@@ -137,6 +156,17 @@ function App() {
     }
     clearAuthDeepLink();
   }, [authDeepLink]);
+
+  useEffect(() => {
+    if (patientSession?.sessionToken) {
+      setPatientAuthToken(patientSession.sessionToken);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (screen !== "landing") return;
+    clearAllAuthState();
+  }, [screen]);
 
   useEffect(() => {
     if (role !== "clinician" || !authToken || !provider?.verified) return;
@@ -165,7 +195,24 @@ function App() {
       setScreen(provider?.verified && authToken ? "provider-home" : "clinician-login");
       return;
     }
+    if (patientSession) {
+      setScreen("patient-home");
+      return;
+    }
+    setAuthReturnScreen("landing");
+    setScreen("patient-auth");
+  }
+
+  function continuePatientAsGuest() {
     setScreen("patient-home");
+  }
+
+  function backFromPatientAuth() {
+    if (authReturnScreen === "landing") {
+      resetToLanding();
+      return;
+    }
+    setScreen(authReturnScreen || "patient-home");
   }
 
   function startNewClinicianReview() {
@@ -174,6 +221,13 @@ function App() {
     setProviderInitialCase(null);
     setProviderHomeKey((key) => key + 1);
     setScreen("provider-home");
+  }
+
+  function startNewPatientReview() {
+    setReport(null);
+    setPatientInitialCase(null);
+    setPatientHomeKey((key) => key + 1);
+    setScreen("patient-home");
   }
 
   function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
@@ -201,17 +255,54 @@ function App() {
     }
   }
 
-  async function goHome() {
-    if (role === "clinician" && authToken && provider?.verified) {
-      startNewClinicianReview();
-      setShowSavePrompt(false);
-      return;
+  function handleSavePatientReview({
+    id,
+    analysis,
+    intakeProfile: profile,
+    name,
+    helpIntent,
+    findingsVariant,
+  }) {
+    const entry = buildPatientCase({
+      id,
+      analysis,
+      intakeProfile: profile,
+      name,
+      helpIntent,
+      findingsVariant,
+    });
+    setPatientCases(upsertPatientCase(entry));
+    setReport(entry.report);
+    return entry;
+  }
+
+  function openPatientCase(entry) {
+    if (!entry?.report) return;
+    setPatientInitialCase(entry);
+    setReport(entry.report);
+    setPatientHomeKey((key) => key + 1);
+    setScreen("patient-home");
+  }
+
+  function handleDeletePatientCase(entry) {
+    if (!entry?.id) return;
+    setPatientCases(deletePatientCase(entry.id));
+    if (patientInitialCase?.id === entry.id) {
+      setPatientInitialCase(null);
     }
+  }
+
+  function resetToLanding() {
+    clearAllAuthState();
     setRole(null);
     setReport(null);
     setScreen("landing");
     setShowSavePrompt(false);
     setPatientHomeKey((key) => key + 1);
+  }
+
+  function goHome() {
+    resetToLanding();
   }
 
   function openPatientAuth(returnScreen = "patient-home") {
@@ -220,16 +311,24 @@ function App() {
   }
 
   function handlePatientSignedIn(session) {
+    setPatientAuthToken(session?.sessionToken || null);
     setPatientSession(session);
     savePatientSession(session);
     setShowSavePrompt(false);
-    setScreen(authReturnScreen || "patient-home");
+    setRole("patient");
+    setScreen("patient-home");
   }
 
-  function handlePatientSignOut() {
-    clearPatientSession();
-    setPatientSession(null);
-    goHome();
+  async function handlePatientSignOut() {
+    const token = patientSession?.sessionToken;
+    resetToLanding();
+    if (token) {
+      try {
+        await patientLogout();
+      } catch {
+        // ignore network errors on sign-out
+      }
+    }
   }
 
   function openClinicianSignIn() {
@@ -247,17 +346,15 @@ function App() {
   }
 
   async function handleClinicianSignOut() {
-    if (authToken) {
+    const token = authToken;
+    resetToLanding();
+    if (token) {
       try {
         await clinicianLogout();
       } catch {
         // ignore network errors on sign-out
       }
     }
-    clearProviderSession();
-    setProvider(null);
-    setAuthToken(null);
-    goHome();
   }
 
   function handleAnalyzed(analysis, profile = null) {
@@ -266,17 +363,6 @@ function App() {
     const next = nextProfile ? { ...analysis, intakeProfile: nextProfile } : analysis;
     setReport(next);
     if (role !== "clinician") {
-      const name = analysis?.summary?.patient?.name || "Unknown patient";
-      const entry = {
-        id: `${Date.now()}`,
-        when: new Date().toISOString(),
-        role,
-        name,
-        medCount: analysis?.summary?.medication_count,
-        risk: analysis?.summary?.risk?.display,
-        report: next,
-      };
-      setRecents(saveRecent(entry));
       if (!patientSession) {
         setShowSavePrompt(true);
       }
@@ -353,14 +439,16 @@ function App() {
         </div>
       </header>
 
-      <main className={`content ${screen === "provider-home" ? "content--wide" : ""}`}>
+      <main className={`content ${screen === "provider-home" || screen === "patient-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
         {screen === "patient-auth" && (
           <PatientAuthHub
             onEmailSignIn={() => setScreen("patient-login")}
             onClinicianSignIn={openClinicianSignIn}
-            onBack={() => setScreen(authReturnScreen || "patient-home")}
+            onSignedIn={handlePatientSignedIn}
+            onContinueAsGuest={continuePatientAsGuest}
+            onBack={backFromPatientAuth}
           />
         )}
 
@@ -369,7 +457,7 @@ function App() {
             onSignedIn={handlePatientSignedIn}
             onRegister={() => setScreen("patient-register")}
             onForgotPassword={() => setScreen("patient-forgot-password")}
-            onBack={() => setScreen("patient-auth")}
+            onBack={goHome}
           />
         )}
 
@@ -443,6 +531,13 @@ function App() {
         {screen === "patient-home" && role === "patient" && (
           <PatientHome
             key={patientHomeKey}
+            patientSession={patientSession}
+            initialCase={patientInitialCase}
+            savedReviews={patientCases}
+            onOpenSavedReview={openPatientCase}
+            onDeleteSavedReview={handleDeletePatientCase}
+            onSaveReview={handleSavePatientReview}
+            onNewReview={startNewPatientReview}
             showBack
             onBack={goHome}
             onAnalyzed={handleAnalyzed}

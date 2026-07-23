@@ -27,3 +27,4 @@ sentence-transformers>=2.7.0
 
 # Tests
 pytest>=8.0.0
+PyJWT[crypto]>=2.8.0

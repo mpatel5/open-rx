@@ -87,6 +87,24 @@ export function ClinicianLogin({ onSignedIn, onRegister, onForgotPassword, onBac
     setPassword(account.password);
   }
 
+  async function signInAsDev() {
+    const account = devInfo?.dev_account;
+    if (!account || loading) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await clinicianLogin({
+        email: account.email,
+        password: account.password,
+      });
+      onSignedIn(result);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     setError(null);
@@ -115,9 +133,19 @@ export function ClinicianLogin({ onSignedIn, onRegister, onForgotPassword, onBac
             {" · "}
             Password <strong>{devInfo.dev_account.password}</strong>
           </p>
-          <button className="secondary-button" type="button" onClick={useDevAccount}>
-            Fill dev credentials
-          </button>
+          <div className="dev-auth-card__actions">
+            <button
+              className="primary-button"
+              type="button"
+              onClick={signInAsDev}
+              disabled={loading}
+            >
+              {loading ? "Signing in…" : "Sign in as dev"}
+            </button>
+            <button className="secondary-button" type="button" onClick={useDevAccount} disabled={loading}>
+              Fill credentials
+            </button>
+          </div>
         </div>
       )}
 

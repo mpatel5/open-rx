@@ -20,15 +20,26 @@ export function clearPatientSession() {
   try {
     localStorage.removeItem(PATIENT_SESSION_KEY);
   } catch {
-    // ignore
+    // ignore quota
   }
 }
 
-/** Local-only sign-in until patient auth API ships. */
+export function buildPatientSessionFromAuth(result) {
+  return {
+    email: result?.patient?.email || "",
+    name: result?.patient?.name || null,
+    method: result?.method || "email",
+    sessionToken: result?.session_token || null,
+    signedInAt: new Date().toISOString(),
+  };
+}
+
+/** Local-only email sign-in until patient email auth API ships. */
 export function signInPatientLocal({ email, method = "email" }) {
   const session = {
     email: String(email || "").trim(),
     method,
+    sessionToken: null,
     signedInAt: new Date().toISOString(),
   };
   savePatientSession(session);

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import PatientOAuthButtons from "../components/PatientOAuthButtons";
+import { usePatientOAuth } from "../lib/usePatientOAuth";
 import { signInPatientLocal } from "../lib/patientSession";
 
 function AuthShell({ title, subtitle, onBack, children }) {
@@ -51,12 +53,46 @@ function PasswordField({
   );
 }
 
-export function PatientAuthHub({ onEmailSignIn, onClinicianSignIn, onBack }) {
-  const [notice, setNotice] = useState(null);
+function PatientDevCard({ devAccount, loading, onSignInAsDev, onFillCredentials }) {
+  if (!devAccount) return null;
+  return (
+    <div className="dev-auth-card">
+      <p className="inline-findings-kicker">Local dev account</p>
+      <p className="muted">
+        Email <strong>{devAccount.email}</strong>
+        {" · "}
+        Password <strong>{devAccount.password}</strong>
+      </p>
+      <div className="dev-auth-card__actions">
+        <button
+          className="primary-button"
+          type="button"
+          onClick={onSignInAsDev}
+          disabled={loading}
+        >
+          {loading ? "Signing in…" : "Sign in as dev"}
+        </button>
+        <button
+          className="secondary-button"
+          type="button"
+          onClick={onFillCredentials}
+          disabled={loading}
+        >
+          Fill credentials
+        </button>
+      </div>
+    </div>
+  );
+}
 
-  function showComingSoon(provider) {
-    setNotice(`${provider} sign-in is coming soon. Use email for now, or continue as a guest.`);
-  }
+export function PatientAuthHub({
+  onEmailSignIn,
+  onClinicianSignIn,
+  onSignedIn,
+  onContinueAsGuest,
+  onBack,
+}) {
+  const oauth = usePatientOAuth(onSignedIn);
 
   return (
     <AuthShell
@@ -64,19 +100,30 @@ export function PatientAuthHub({ onEmailSignIn, onClinicianSignIn, onBack }) {
       subtitle="Save reviews across devices, or continue without an account."
       onBack={onBack}
     >
-      <div className="auth-oauth-stack">
-        <button type="button" className="auth-oauth-button" onClick={() => showComingSoon("Google")}>
-          Continue with Google
-        </button>
-        <button type="button" className="auth-oauth-button" onClick={() => showComingSoon("Apple")}>
-          Continue with Apple
-        </button>
-        <button type="button" className="primary-button auth-email-button" onClick={onEmailSignIn}>
-          Email &amp; Password
-        </button>
-      </div>
+      <PatientOAuthButtons
+        configReady={oauth.configReady}
+        googleUsesDev={oauth.googleUsesDev}
+        appleUsesDev={oauth.appleUsesDev}
+        loadingProvider={oauth.loadingProvider}
+        googleButtonRef={oauth.googleButtonRef}
+        onGoogleClick={oauth.handleGoogleClick}
+        onAppleClick={oauth.handleAppleSignIn}
+        showEmailButton
+        onEmailSignIn={onEmailSignIn}
+      />
 
-      {notice && <p className="muted auth-notice" role="status">{notice}</p>}
+      {onContinueAsGuest && (
+        <button type="button" className="link-button auth-guest-button" onClick={onContinueAsGuest}>
+          Continue as a guest
+        </button>
+      )}
+
+      {oauth.configError && (
+        <p className="muted auth-notice" role="status">
+          Could not reach sign-in service. Using local dev sign-in.
+        </p>
+      )}
+      {oauth.error && <div className="error-banner">{oauth.error}</div>}
 
       <p className="muted auth-footer-link">
         Are you a clinician?{" "}
@@ -93,6 +140,7 @@ export function PatientLogin({ onSignedIn, onRegister, onForgotPassword, onBack 
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const oauth = usePatientOAuth(onSignedIn);
 
   async function submit(event) {
     event.preventDefault();
@@ -111,12 +159,26 @@ export function PatientLogin({ onSignedIn, onRegister, onForgotPassword, onBack 
     }
   }
 
+  function fillDevCredentials() {
+    const account = oauth.oauthConfig?.dev_account;
+    if (!account) return;
+    setEmail(account.email);
+    setPassword(account.password || "");
+  }
+
   return (
     <AuthShell
       title="Sign in with email"
       subtitle="Use the email and password for your OpenRx account."
       onBack={onBack}
     >
+      <PatientDevCard
+        devAccount={oauth.oauthConfig?.dev_account}
+        loading={oauth.loadingProvider === "patient"}
+        onSignInAsDev={oauth.signInAsDev}
+        onFillCredentials={fillDevCredentials}
+      />
+
       <form className="auth-form" onSubmit={submit}>
         <label className="field">
           <span>Email address</span>
@@ -155,6 +217,7 @@ export function PatientLogin({ onSignedIn, onRegister, onForgotPassword, onBack 
         </button>
       </p>
 
+      {oauth.error && <div className="error-banner">{oauth.error}</div>}
       {error && <div className="error-banner">{error}</div>}
     </AuthShell>
   );

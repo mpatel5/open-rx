@@ -33,6 +33,15 @@ from backend.services.identity.clinician_auth import (  # noqa: E402
     validate_session,
     verify_email,
 )
+from backend.services.identity.patient_auth import (  # noqa: E402
+    AuthError as PatientAuthError,
+    dev_oauth_login,
+    init_patient_auth_db,
+    logout as patient_logout,
+    oauth_config as patient_oauth_config,
+    oauth_login as patient_oauth_login,
+    validate_session as validate_patient_session,
+)
 from backend.services.identity.nppes import lookup_npi  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
@@ -50,8 +59,9 @@ app = FastAPI(title="OpenRx API")
 
 
 @app.on_event("startup")
-def _init_clinician_auth():
+def _init_auth_databases():
     init_clinician_auth_db()
+    init_patient_auth_db()
 
 
 app.add_middleware(
@@ -317,6 +327,10 @@ def _auth_error(exc: AuthError) -> HTTPException:
     return HTTPException(status_code=exc.status_code, detail=str(exc))
 
 
+def _patient_auth_error(exc: PatientAuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
 def _bearer_token(authorization: str | None) -> str | None:
     if not authorization:
         return None
@@ -345,6 +359,57 @@ class ClinicianForgotPasswordRequest(BaseModel):
 class ClinicianResetPasswordRequest(BaseModel):
     token: str = Field(min_length=10, max_length=256)
     password: str = Field(min_length=8, max_length=256)
+
+
+class PatientOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+    id_token: str = Field(min_length=10, max_length=8192)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PatientDevOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+
+
+@app.get("/api/patient/auth/oauth-config")
+def patient_auth_oauth_config():
+    """Public OAuth client configuration for patient sign-in."""
+    return {"ok": True, **patient_oauth_config()}
+
+
+@app.post("/api/patient/auth/oauth")
+def patient_auth_oauth(request: PatientOAuthRequest):
+    """Sign in with a verified Google or Apple identity token."""
+    try:
+        return patient_oauth_login(
+            provider=request.provider,
+            id_token=request.id_token,
+            name=request.name,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/oauth/dev")
+def patient_auth_oauth_dev(request: PatientDevOAuthRequest):
+    """Local dev sign-in when OAuth client IDs are not configured."""
+    try:
+        return dev_oauth_login(provider=request.provider)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.get("/api/patient/auth/me")
+def patient_auth_me(authorization: str | None = Header(default=None)):
+    patient = validate_patient_session(_bearer_token(authorization))
+    if not patient:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return {"ok": True, "patient": patient}
+
+
+@app.post("/api/patient/auth/logout")
+def patient_auth_logout(authorization: str | None = Header(default=None)):
+    return patient_logout(_bearer_token(authorization))
 
 
 @app.get("/api/clinician/auth/dev-info")

@@ -1,5 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const AUTH_TOKEN_KEY = "openrx.clinician_auth_token";
+const PATIENT_AUTH_TOKEN_KEY = "openrx.patient_auth_token";
 
 export function getClinicianAuthToken() {
   try {
@@ -18,11 +19,30 @@ export function setClinicianAuthToken(token) {
   }
 }
 
+export function getPatientAuthToken() {
+  try {
+    return localStorage.getItem(PATIENT_AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setPatientAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(PATIENT_AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(PATIENT_AUTH_TOKEN_KEY);
+  } catch {
+    // ignore quota
+  }
+}
+
 async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) };
-  const token = getClinicianAuthToken();
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
+  const clinicianToken = getClinicianAuthToken();
+  const patientToken = getPatientAuthToken();
+  if (!headers.Authorization) {
+    if (clinicianToken) headers.Authorization = `Bearer ${clinicianToken}`;
+    else if (patientToken) headers.Authorization = `Bearer ${patientToken}`;
   }
 
   let response;
@@ -115,6 +135,30 @@ export function verifyNpi(npi) {
 
 export function clinicianDevInfo() {
   return request("/api/clinician/auth/dev-info");
+}
+
+export function patientOAuthConfig() {
+  return request("/api/patient/auth/oauth-config");
+}
+
+export function patientOAuthLogin({ provider, idToken, name }) {
+  return postJson("/api/patient/auth/oauth", {
+    provider,
+    id_token: idToken,
+    name: name || null,
+  });
+}
+
+export function patientDevOAuthLogin(provider) {
+  return postJson("/api/patient/auth/oauth/dev", { provider });
+}
+
+export function patientMe() {
+  return request("/api/patient/auth/me");
+}
+
+export function patientLogout() {
+  return request("/api/patient/auth/logout", { method: "POST" });
 }
 
 export function clinicianRegister({ email, password, npi }) {
