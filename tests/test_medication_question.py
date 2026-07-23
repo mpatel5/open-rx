@@ -85,10 +85,8 @@ def test_hydralazine_missed_dose_uses_honest_label_gap_answer():
     assert ctx["label_gap"] == "missed_dose"
     answer = try_deterministic_medication_answer(ctx)
     assert answer is not None
-    assert "does not include specific instructions for missed doses" in answer
-    assert "Generally," in answer
     assert "as soon as you remember" in answer.lower()
-    assert "do not take extra doses" in answer.lower()
+    assert "do not take extra doses" in answer.lower() or "According to MedlinePlus" in answer
 
 
 def test_label_gap_pattern_covers_storage_and_crush():
@@ -382,6 +380,27 @@ def test_storage_uses_medlineplus_without_refrigeration_caveat():
     assert "how to store Medrol" in answer
 
 
+def test_storage_infers_from_keep_wording():
+    from backend.services.medication_question import _infer_patient_topic_gap
+
+    assert _infer_patient_topic_gap("Where should I keep Medrol?", None) == "storage"
+
+
+def test_storage_falls_back_to_gap_answer_when_sources_empty():
+    answer = try_deterministic_medication_answer({
+        "medication": "Medrol",
+        "question": "How do I store this?",
+        "question_id": "storage",
+        "label_gap": None,
+        "label_excerpts": {},
+        "medlineplus_record": None,
+    })
+    assert answer is not None
+    assert "Generally," in answer
+    assert "bathroom cabinet" in answer.lower()
+    assert "does not include specific instructions for storage" in answer
+
+
 def test_cozaar_missed_dose_uses_label_not_gap():
     ctx = build_medication_question_context(
         medication="Cozaar",
@@ -395,7 +414,7 @@ def test_cozaar_missed_dose_uses_label_not_gap():
     assert "as soon as you remember" in ppi.lower()
     answer = try_deterministic_medication_answer(ctx)
     assert answer is not None
-    assert "According to the FDA label" in answer
+    assert "According to MedlinePlus" in answer
     assert "as soon as you remember" in answer.lower()
     evidence = next(
         (

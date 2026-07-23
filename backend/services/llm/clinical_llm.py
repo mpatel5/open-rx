@@ -125,6 +125,7 @@ _MEDICATION_QUESTION_SYSTEM = (
     "explicitly contain that guidance.\n"
     "- Always check both FDA DailyMed (label_excerpts) and MedlinePlus (source_excerpts) "
     "for patient medication questions.\n"
+    "- For patient follow-up questions, prefer MedlinePlus when it has pertinent guidance.\n"
     "- Give one concise answer with the single most helpful instruction. When sources "
     "disagree, use the clearer patient-facing guidance. Do not add extra background "
     "sentences (for example, 'may cause an upset stomach') when a direct instruction "

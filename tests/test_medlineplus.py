@@ -142,7 +142,7 @@ def test_fetch_medlineplus_drug_no_match(mock_get, _rxcui, _get_cached, _set_cac
         "rxcui": "5640",
     },
 )
-def test_collect_evidence_links_omits_medlineplus_without_pertinent_excerpt(_mock_mp):
+def test_collect_evidence_links_includes_medlineplus_for_followups(_mock_mp):
     evidence = _collect_evidence_links(
         medication="ibuprofen",
         ingredient="ibuprofen",
@@ -159,7 +159,9 @@ def test_collect_evidence_links_omits_medlineplus_without_pertinent_excerpt(_moc
         label_excerpts={"indications": "Indicated for mild to moderate pain."},
     )
     mp = next((item for item in evidence if item.get("source") == "MedlinePlus"), None)
-    assert mp is None
+    assert mp is not None
+    assert mp["section"] == "Patient drug information"
+    assert mp["reference_url"] == "https://medlineplus.gov/druginfo/meds/a682159.html"
     assert any(item.get("source") == "FDA DailyMed" for item in evidence)
 
 

@@ -9,6 +9,8 @@ import {
   medicationQuestionAsk,
   questionTextForSuggestion,
   requiredGatesForMedicationQuestion,
+  resolveMedicationQuestionId,
+  isReviewMetaFollowUpQuestion,
 } from "./medicationQuestion.js";
 
 describe("medicationQuestion navigation", () => {
@@ -38,6 +40,31 @@ describe("medicationQuestion navigation", () => {
     );
     assert.match(text, /side effects/i);
     assert.match(text, /isotretinoin/i);
+  });
+
+  it("resolves storage question id from free-text wording", () => {
+    assert.equal(
+      resolveMedicationQuestionId("Where should I keep Medrol?"),
+      "storage"
+    );
+    assert.equal(
+      resolveMedicationQuestionId(
+        "What should I know about storage instructions while taking Medrol?",
+        "storage"
+      ),
+      "storage"
+    );
+  });
+
+  it("flags review-meta follow-ups that should not use single-med Q&A", () => {
+    assert.equal(
+      isReviewMetaFollowUpQuestion("Are all of my medicines, including Medrol, still necessary?"),
+      true
+    );
+    assert.equal(
+      isReviewMetaFollowUpQuestion("What should I know about side effects while taking Medrol?"),
+      false
+    );
   });
 });
 

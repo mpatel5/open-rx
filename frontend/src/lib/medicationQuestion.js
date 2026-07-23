@@ -229,6 +229,73 @@ export function questionTextForSuggestion(suggestion, medication) {
  * @param {string} questionText
  * @param {string | null} questionId
  */
+/**
+ * Resolve a suggested-question id from explicit selection or question wording.
+ * Keeps post-review and chip flows aligned with backend topic_gap inference.
+ *
+ * @param {string} questionText
+ * @param {string | null | undefined} questionId
+ * @returns {string | null}
+ */
+export function resolveMedicationQuestionId(questionText, questionId = null) {
+  const explicit = String(questionId || "").trim();
+  if (explicit && explicit !== "other") return explicit;
+
+  const q = String(questionText || "").toLowerCase();
+  if (!q) return null;
+
+  if (/\b(with|without)\s+food\b|empty stomach|before meals|after meals/.test(q)) {
+    return "with_food";
+  }
+  if (
+    /\bstor(e|age)\b|room temperature|refrigerat|how (do|should) i store|where (should|do) i (keep|store)|how (do|should) i keep/.test(q)
+  ) {
+    return "storage";
+  }
+  if (/\bmissed dose\b|forgot(?:ten)?(?: to take)?(?: my| today's)? dose/.test(q)) {
+    return "missed_dose";
+  }
+  if (/\btravel|airport|flying|flight|vacation\b/.test(q)) {
+    return "travel";
+  }
+  if (/\bbest time\b|time of day/.test(q)) {
+    return "best_time";
+  }
+  if (/\bmorning\b.*\bnight\b|\bnight\b.*\bmorning\b/.test(q)) {
+    return "morning_night";
+  }
+  if (/\bcrush|split\b/.test(q)) {
+    return "crush_split";
+  }
+  if (/\bopen the capsule\b|\bopen.*capsule\b/.test(q)) {
+    return "open_capsule";
+  }
+  if (/\btoo much\b|overdose/.test(q)) {
+    return "took_too_much";
+  }
+
+  for (const suggestion of SUGGESTED_QUESTIONS) {
+    const label = String(suggestion.label || "").toLowerCase();
+    if (!label) continue;
+    if (q.includes(label)) return suggestion.id;
+  }
+  return null;
+}
+
+/**
+ * Review-specific follow-ups that need full analysis context, not single-med label Q&A.
+ * @param {string} question
+ */
+export function isReviewMetaFollowUpQuestion(question) {
+  const q = String(question || "").toLowerCase();
+  return (
+    /how much does|cost each month|cost compared|cheaper alternative/.test(q)
+    || /still necessary|safer or simpler option/.test(q)
+    || /why does the review suggest|flagged for an interaction\?/.test(q)
+    || /what lab results would help review/.test(q)
+  );
+}
+
 export function classifyMedicationQuestion(questionText, questionId = null) {
   if (questionId === "experiencing_side_effect") return "side_effect";
   if (questionId && questionId !== "other") {

@@ -60,6 +60,8 @@ import {
   medicationQuestionAsk,
   MEDICATION_QUESTION_FOLLOW_UP,
   questionTextForSuggestion,
+  resolveMedicationQuestionId,
+  isReviewMetaFollowUpQuestion,
   applyGateAnswer,
   extractOtherMedicationFromQuestion,
   requiredGatesForMedicationQuestion,
@@ -924,21 +926,9 @@ function PatientHome({
     const trimmed = String(question || "").trim();
     if (!trimmed || !latestAnalysis?.summary) return;
     const medication = resolveFollowUpMedication(trimmed, latestAnalysis, profileDraft);
-    const category = classifyMedicationQuestion(trimmed);
-    const labelBackedCategories = new Set([
-      "administration",
-      "interaction",
-      "indication",
-      "side_effect",
-      "pregnancy",
-      "lactation",
-      "labs",
-    ]);
-    if (medication && labelBackedCategories.has(category)) {
+    if (medication && !isReviewMetaFollowUpQuestion(trimmed)) {
       const questionText = clarifiedMedicationQuestion(trimmed, medication);
-      const questionId = category === "administration" && /\bfood\b/i.test(questionText)
-        ? "with_food"
-        : null;
+      const questionId = resolveMedicationQuestionId(questionText);
       await answerMedicationQuestion(medication, questionText, {}, questionId);
       return;
     }
@@ -1530,7 +1520,7 @@ function PatientHome({
       return;
     }
     setMqGate(null);
-    void answerMedicationQuestion(medication, questionText, nextFacts);
+    void answerMedicationQuestion(medication, questionText, nextFacts, questionId);
   }
 
   function returnToMedicationQuestionTopics() {

@@ -210,7 +210,7 @@ def _collect_evidence_links(
         except Exception:
             pass
 
-    # MedlinePlus — only when it has pertinent guidance for this question.
+    # MedlinePlus — always include the patient drug page for medication follow-ups.
     mp = mp_record
     if not mp:
         try:
@@ -219,16 +219,8 @@ def _collect_evidence_links(
             mp = fetch_medlineplus_drug(ingredient or medication)
         except Exception:
             mp = None
-    has_mp = _patient_topic_has_medlineplus_guidance(topic_gap, mp) if topic_gap else False
-    if not topic_gap and mp:
-        patterns = _medlineplus_patterns_for_question(question, question_id, label_gap)
-        excerpt = _medlineplus_patient_excerpt(mp, label_gap)
-        has_mp = bool(
-            _sentences_matching_patterns(excerpt, patterns)
-            if patterns
-            else excerpt.strip()
-        )
-    if has_mp and mp:
+    if mp and (mp.get("reference_url") or mp.get("database_url")):
+        topic_gap = label_gap or _infer_patient_topic_gap(question, question_id)
         mp_excerpt = _medlineplus_patient_excerpt(mp, topic_gap or label_gap)
         add({
             "source": "MedlinePlus",
@@ -238,7 +230,7 @@ def _collect_evidence_links(
                 else "Patient drug information"
             ),
             "document_title": mp.get("document_title") or mp.get("title") or ingredient or medication,
-            "priority": "high",
+            "priority": "high" if mp_excerpt else "medium",
             "reference_url": mp.get("reference_url") or mp.get("database_url"),
             "role": "primary",
             "rxcui": mp.get("rxcui"),
@@ -405,17 +397,7 @@ def _collect_source_excerpts_for_medication_question(
             continue
         excerpt = item.get("evidence_excerpt") or item.get("excerpt") or ""
         if family == "MedlinePlus" and excerpt:
-            excerpt_lower = str(excerpt).lower()
-            allowed = (
-                "pregnan" in excerpt_lower
-                or "food" in excerpt_lower
-                or "meal" in excerpt_lower
-                or "stomach" in excerpt_lower
-                or "dietary" in excerpt_lower
-                or "with milk" in excerpt_lower
-            )
-            if not allowed:
-                continue
+            pass
         if excerpt:
             _add_excerpt(
                 buckets,
@@ -584,6 +566,8 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
         "question_patterns": (
             re.compile(r"\bstor(e|age)\b", re.I),
             re.compile(r"keep (it )?in", re.I),
+            re.compile(r"where (should|do) i (keep|store)", re.I),
+            re.compile(r"how (do|should) i (keep|store)", re.I),
             re.compile(r"room temperature|refrigerat", re.I),
         ),
         "label_patterns": (
@@ -667,6 +651,85 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
 }
 
 
+# MedlinePlus page patterns for suggested follow-up question ids that are not label gaps.
+_QUESTION_ID_MEDLINEPLUS_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
+    "why_prescribed": (
+        re.compile(r"prescribed|used for|used to treat", re.I),
+        re.compile(r"condition|disease", re.I),
+    ),
+    "what_treats": (
+        re.compile(r"used to treat|treats|condition", re.I),
+    ),
+    "how_works": (
+        re.compile(r"works by|belongs to a class|mechanism", re.I),
+    ),
+    "when_starts": (
+        re.compile(r"begins? to|improve|few (days|weeks)|starts working", re.I),
+    ),
+    "how_long_take": (
+        re.compile(r"how long|continue taking|course of treatment", re.I),
+    ),
+    "if_stop": (
+        re.compile(r"stop taking|do not stop|withdraw|suddenly", re.I),
+    ),
+    "can_stop": (
+        re.compile(r"stop taking|do not stop|withdraw|suddenly", re.I),
+    ),
+    "side_effects": (
+        re.compile(r"side effect", re.I),
+        re.compile(r"may cause", re.I),
+    ),
+    "serious_warnings": (
+        re.compile(r"call your doctor|emergency|serious|warning", re.I),
+    ),
+    "symptoms_monitor": (
+        re.compile(r"monitor|watch for|symptom", re.I),
+    ),
+    "experiencing_side_effect": (
+        re.compile(r"side effect|may cause|call your doctor", re.I),
+    ),
+    "with_rx": (
+        re.compile(r"should not take|do not take|together with|interaction", re.I),
+    ),
+    "with_tylenol": (
+        re.compile(r"acetaminophen|tylenol|should not take|together", re.I),
+    ),
+    "with_ibuprofen": (
+        re.compile(r"ibuprofen|should not take|together", re.I),
+    ),
+    "with_aspirin": (
+        re.compile(r"aspirin|should not take|together", re.I),
+    ),
+    "with_alcohol": (
+        re.compile(r"alcohol|drink|beer|wine", re.I),
+    ),
+    "with_food_interaction": (
+        re.compile(r"food|grapefruit|diet|avoid", re.I),
+    ),
+    "with_caffeine": (
+        re.compile(r"caffeine|coffee|cola", re.I),
+    ),
+    "labs_needed": (
+        re.compile(r"blood test|lab|monitor", re.I),
+    ),
+    "labs_how_often": (
+        re.compile(r"how often|blood test|lab", re.I),
+    ),
+    "how_know_working": (
+        re.compile(r"how (do|will) (i|you) know|improve|working", re.I),
+    ),
+    "pregnancy": (
+        re.compile(r"pregnan|fetus|birth defect", re.I),
+    ),
+    "breastfeeding": (
+        re.compile(r"breastfeed|nursing|lactat", re.I),
+    ),
+    "fertility": (
+        re.compile(r"fertil|pregnan", re.I),
+    ),
+}
+
+
 def _label_text_for_sections(label_excerpts: dict[str, str], section_keys: tuple[str, ...]) -> str:
     parts = [str(label_excerpts.get(key) or "").strip() for key in section_keys]
     return " ".join(part for part in parts if part)
@@ -682,6 +745,9 @@ def _medlineplus_patterns_for_question(
         return tuple(_LABEL_GAP_SPECS[gap_id]["label_patterns"])
 
     qid = str(question_id or "").strip()
+    if qid in _QUESTION_ID_MEDLINEPLUS_PATTERNS:
+        return _QUESTION_ID_MEDLINEPLUS_PATTERNS[qid]
+
     for spec in _LABEL_GAP_SPECS.values():
         if qid in spec.get("question_ids", set()):
             return tuple(spec["label_patterns"])
@@ -887,11 +953,9 @@ def _pick_helpful_gap_lead(
         return label_lead, "both"
     label_rank = _gap_sentence_rank(gap_id, label_lead)
     mp_rank = _gap_sentence_rank(gap_id, mp_lead)
-    if mp_rank > label_rank:
+    if mp_rank >= label_rank:
         return mp_lead, "medlineplus"
-    if label_rank > mp_rank:
-        return label_lead, "label"
-    return mp_lead, "medlineplus"
+    return label_lead, "label"
 
 
 def _sentence_for_attribution(sentence: str) -> str:
@@ -979,6 +1043,43 @@ def format_dual_source_gap_answer(
         label_excerpts=label_excerpts,
         medlineplus_record=medlineplus_record,
     )
+
+
+def _try_medlineplus_followup_answer(
+    *,
+    question: str,
+    question_id: str | None,
+    topic_gap: str | None,
+    medication: str,
+    medlineplus_record: dict[str, Any] | None,
+) -> str | None:
+    """Patient follow-up grounded in MedlinePlus when the page has matching text."""
+    if not isinstance(medlineplus_record, dict):
+        return None
+
+    gap_key = str(topic_gap or "").strip() or None
+    patterns = _medlineplus_patterns_for_question(question, question_id, gap_key)
+    if not patterns:
+        return None
+
+    mp_text = _medlineplus_patient_excerpt(medlineplus_record, gap_key)
+    sentences = _sentences_matching_patterns(mp_text, patterns)
+    if not sentences:
+        return None
+
+    med = str(medication or "this medication").strip() or "this medication"
+    rank_gap = gap_key or "storage"
+
+    def _rank(sentence: str) -> int:
+        return _gap_sentence_rank(rank_gap, sentence) if rank_gap in _LABEL_GAP_SPECS else len(sentence)
+
+    lead = max(sentences, key=_rank)
+    lines = [
+        f"According to MedlinePlus, {_sentence_for_attribution(lead)}",
+        "",
+        f"Ask your doctor or pharmacist for personalized advice about {med}.",
+    ]
+    return "\n".join(lines)
 
 
 def _is_food_administration_question(
@@ -1106,10 +1207,10 @@ def _collect_food_evidence_links(
                 "role": "primary",
             })
 
-    if has_mp_food and isinstance(mp_record, dict):
+    if isinstance(mp_record, dict) and (mp_record.get("reference_url") or mp_record.get("database_url")):
         add({
             "source": "MedlinePlus",
-            "section": "How to take this medicine",
+            "section": "How to take this medicine" if has_mp_food else "Patient drug information",
             "document_title": (
                 mp_record.get("document_title")
                 or mp_record.get("title")
@@ -1306,39 +1407,54 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
         question,
         question_id=question_id,
     )
-    if not topic_gap:
-        return None
 
-    if topic_gap == "with_food" or _is_food_administration_question(
-        question,
-        question_id=question_id,
-    ):
-        food_answer = format_food_administration_answer(
-            medication=medication,
-            label_excerpts=label_excerpts,
-            medlineplus_record=mp_record,
-            label_title=label_title,
-        )
-        if food_answer:
-            return food_answer
+    if topic_gap:
+        if topic_gap == "with_food" or _is_food_administration_question(
+            question,
+            question_id=question_id,
+        ):
+            food_answer = format_food_administration_answer(
+                medication=medication,
+                label_excerpts=label_excerpts,
+                medlineplus_record=mp_record,
+                label_title=label_title,
+            )
+            if food_answer:
+                return food_answer
 
-    dual_answer = format_dual_source_gap_answer(
-        gap_id=str(topic_gap),
-        medication=medication,
-        label_title=label_title,
-        label_excerpts=label_excerpts,
-        medlineplus_record=mp_record,
-    )
-    if dual_answer:
-        return dual_answer
-
-    if context.get("label_gap") == topic_gap:
-        return format_label_gap_answer(
+        dual_answer = format_dual_source_gap_answer(
             gap_id=str(topic_gap),
             medication=medication,
             label_title=label_title,
+            label_excerpts=label_excerpts,
+            medlineplus_record=mp_record,
         )
-    return None
+        if dual_answer:
+            return dual_answer
+
+        label_sentences = _gap_label_sentences(label_excerpts, str(topic_gap))
+        mp_sentences = _gap_medlineplus_sentences(mp_record, str(topic_gap))
+        if not label_sentences and not mp_sentences:
+            return format_label_gap_answer(
+                gap_id=str(topic_gap),
+                medication=medication,
+                label_title=label_title,
+            )
+
+        if context.get("label_gap") == topic_gap:
+            return format_label_gap_answer(
+                gap_id=str(topic_gap),
+                medication=medication,
+                label_title=label_title,
+            )
+
+    return _try_medlineplus_followup_answer(
+        question=question,
+        question_id=question_id,
+        topic_gap=topic_gap,
+        medication=medication,
+        medlineplus_record=mp_record,
+    )
 
 
 def build_medication_question_context(
@@ -1485,7 +1601,9 @@ def build_medication_question_context(
             "and patient_facts. Always check both FDA DailyMed and MedlinePlus for "
             "patient medication questions. source_excerpts may include any or all of "
             "FDA DailyMed, MotherToBaby, and MedlinePlus — treat them as equal "
-            "co-sources (no primary/supporting hierarchy). Never invent details that "
+            "co-sources (no primary/supporting hierarchy). For patient follow-up "
+            "questions, prefer MedlinePlus patient drug information when it answers "
+            "the question. Never invent details that "
             "are not explicitly stated in those excerpts. Give one concise, helpful "
             "instruction that directly answers the question. When only one source "
             "has pertinent guidance, attribute and cite only that source — do not "
