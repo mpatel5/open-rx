@@ -12,6 +12,8 @@ os.environ.setdefault("OPENRX_REFERENCES_DB", _REF_DB)
 os.environ.setdefault("OPENRX_GUIDELINES_DB", _GUIDELINES_DB)
 os.environ.setdefault("OPENRX_DOSE_RULES_DB", _DOSE_RULES_DB)
 os.environ.setdefault("OPENRX_SKIP_PIPELINE_WARM", "1")
+os.environ["OPENRX_DEV_PATIENT_EMAIL"] = "dev@openrx.local"
+os.environ["OPENRX_DEV_PATIENT_PASSWORD"] = "password123"
 
 
 @pytest.fixture(scope="session", autouse=True)

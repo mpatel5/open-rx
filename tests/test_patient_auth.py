@@ -10,6 +10,8 @@ from fastapi.testclient import TestClient
 _PATIENT_AUTH_DB = os.path.join(tempfile.gettempdir(), "openrx_test_patient_auth.db")
 os.environ["OPENRX_PATIENT_AUTH_DB"] = _PATIENT_AUTH_DB
 os.environ["OPENRX_AUTH_DEV_MODE"] = "1"
+os.environ["OPENRX_DEV_PATIENT_EMAIL"] = "dev@openrx.local"
+os.environ["OPENRX_DEV_PATIENT_PASSWORD"] = "password123"
 os.environ.pop("OPENRX_GOOGLE_CLIENT_ID", None)
 os.environ.pop("OPENRX_APPLE_CLIENT_ID", None)
 

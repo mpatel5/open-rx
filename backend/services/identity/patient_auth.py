@@ -20,7 +20,10 @@ from backend.services.identity.oauth_tokens import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_DB = _REPO_ROOT / "data" / "patient_accounts.db"
-DB_PATH = os.environ.get("OPENRX_PATIENT_AUTH_DB", str(_DEFAULT_DB))
+
+
+def _db_path() -> Path:
+    return Path(os.environ.get("OPENRX_PATIENT_AUTH_DB", str(_DEFAULT_DB)))
 
 SESSION_TTL = timedelta(days=30)
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -30,6 +33,18 @@ _DEV_OAUTH_PROVIDERS = _SUPPORTED_PROVIDERS | {"patient"}
 DEV_PATIENT_EMAIL = os.environ.get("OPENRX_DEV_PATIENT_EMAIL", "dev@openrx.local")
 DEV_PATIENT_PASSWORD = os.environ.get("OPENRX_DEV_PATIENT_PASSWORD", "password123")
 DEV_PATIENT_NAME = os.environ.get("OPENRX_DEV_PATIENT_NAME", "Dev Patient")
+
+
+def _dev_patient_email() -> str:
+    return os.environ.get("OPENRX_DEV_PATIENT_EMAIL", "dev@openrx.local")
+
+
+def _dev_patient_password() -> str:
+    return os.environ.get("OPENRX_DEV_PATIENT_PASSWORD", "password123")
+
+
+def _dev_patient_name() -> str:
+    return os.environ.get("OPENRX_DEV_PATIENT_NAME", "Dev Patient")
 
 
 class AuthError(Exception):
@@ -47,7 +62,7 @@ def _iso(dt: datetime) -> str:
 
 
 def _connect() -> sqlite3.Connection:
-    path = Path(DB_PATH)
+    path = _db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
@@ -137,9 +152,9 @@ def oauth_config() -> dict:
     }
     if _DEV_MODE:
         config["dev_account"] = {
-            "email": DEV_PATIENT_EMAIL,
-            "password": DEV_PATIENT_PASSWORD,
-            "name": DEV_PATIENT_NAME,
+            "email": _dev_patient_email(),
+            "password": _dev_patient_password(),
+            "name": _dev_patient_name(),
         }
     return config
 
@@ -259,9 +274,9 @@ def dev_oauth_login(*, provider: str) -> dict:
         raise AuthError("Unsupported sign-in provider.")
 
     if clean_provider == "patient":
-        email = DEV_PATIENT_EMAIL
+        email = _dev_patient_email()
         subject = "dev-patient"
-        display_name = DEV_PATIENT_NAME
+        display_name = _dev_patient_name()
     else:
         email = f"dev-{clean_provider}@openrx.local"
         subject = f"dev-{clean_provider}"

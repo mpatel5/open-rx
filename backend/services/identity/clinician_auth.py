@@ -19,7 +19,10 @@ from backend.services.identity.nppes import lookup_npi, normalize_npi
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_DB = _REPO_ROOT / "data" / "clinician_accounts.db"
-DB_PATH = os.environ.get("OPENRX_CLINICIAN_AUTH_DB", str(_DEFAULT_DB))
+
+
+def _db_path() -> Path:
+    return Path(os.environ.get("OPENRX_CLINICIAN_AUTH_DB", str(_DEFAULT_DB)))
 
 EMAIL_VERIFY_TTL = timedelta(hours=48)
 PASSWORD_RESET_TTL = timedelta(hours=1)
@@ -49,7 +52,7 @@ def _iso(dt: datetime) -> str:
 
 
 def _connect() -> sqlite3.Connection:
-    path = Path(DB_PATH)
+    path = _db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
