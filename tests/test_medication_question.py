@@ -6,6 +6,7 @@ from backend.services.medication_question import (
     _preferred_sections_for_question,
     _question_needs_reproductive_sources,
     build_medication_question_context,
+    format_dual_source_gap_answer,
     format_food_administration_answer,
     try_deterministic_medication_answer,
 )
@@ -173,6 +174,7 @@ def test_methylprednisolone_food_answer_uses_medlineplus_not_gap_boilerplate():
     assert "does not include specific instructions" in answer
     assert "According to MedlinePlus" in answer
     assert "Take methylprednisolone with food or milk" in answer
+    assert "upset stomach" not in answer.lower()
     assert "What special dietary instructions" not in answer
 
 
@@ -197,7 +199,28 @@ def test_format_food_administration_answer_prefers_take_with_food_sentence():
     assert "According to MedlinePlus" in answer
     assert answer.startswith("The FDA label")
     assert "Take methylprednisolone with food or milk" in answer
+    assert "upset stomach" not in answer.lower()
     assert "What special dietary instructions" not in answer
+
+
+def test_food_answer_prefers_medlineplus_when_sources_disagree():
+    answer = format_food_administration_answer(
+        medication="Medrol",
+        label_title="METHYLPREDNISOLONE TABLETS",
+        label_excerpts={
+            "dosage_and_administration": "May be taken without regard to meals.",
+        },
+        medlineplus_record={
+            "administration_excerpt": (
+                "Methylprednisolone may cause an upset stomach. "
+                "Take methylprednisolone with food or milk."
+            ),
+        },
+    )
+    assert answer is not None
+    assert "According to MedlinePlus, Take methylprednisolone with food or milk" in answer
+    assert "without regard to meals" not in answer
+    assert "upset stomach" not in answer.lower()
 
 
 def test_format_food_administration_answer_uses_label_when_only_label_has_guidance():
@@ -324,6 +347,25 @@ def test_truncate_qa_section_keeps_late_missed_dose_cue():
     assert "as soon as you remember" in truncated.lower()
 
 
+def test_missed_dose_uses_medlineplus_when_label_silent():
+    answer = format_dual_source_gap_answer(
+        gap_id="missed_dose",
+        medication="Medrol",
+        label_title="METHYLPREDNISOLONE TABLETS",
+        label_excerpts={},
+        medlineplus_record={
+            "topic_excerpt": (
+                "If you miss a dose, take it as soon as you remember. "
+                "If it is almost time for your next dose, skip the missed dose."
+            ),
+        },
+    )
+    assert answer is not None
+    assert "does not include specific instructions for missed doses" in answer
+    assert "According to MedlinePlus" in answer
+    assert "as soon as you remember" in answer.lower()
+
+
 def test_cozaar_missed_dose_uses_label_not_gap():
     ctx = build_medication_question_context(
         medication="Cozaar",
@@ -335,7 +377,10 @@ def test_cozaar_missed_dose_uses_label_not_gap():
     ppi = (ctx.get("label_excerpts") or {}).get("patient_package_insert") or ""
     assert "miss" in ppi.lower()
     assert "as soon as you remember" in ppi.lower()
-    assert try_deterministic_medication_answer(ctx) is None
+    answer = try_deterministic_medication_answer(ctx)
+    assert answer is not None
+    assert "According to the FDA label" in answer
+    assert "as soon as you remember" in answer.lower()
     evidence = next(
         (
             item

@@ -782,7 +782,109 @@ def _gap_medlineplus_sentences(
     )
 
 
-def format_dual_source_gap_answer(
+def _food_sentence_rank(sentence: str) -> int:
+    lower = str(sentence or "").lower()
+    if re.search(r"take .+ with (food|milk)", lower):
+        return 4
+    if re.search(r"without food|empty stomach", lower):
+        return 3
+    if re.search(r"with food|with meals", lower):
+        return 2
+    if "food" in lower or "meal" in lower:
+        return 1
+    return 0
+
+
+def _pick_helpful_food_lead(
+    label_sentences: list[str],
+    mp_sentences: list[str],
+) -> tuple[str | None, str | None]:
+    """Pick the clearest food-timing sentence and which source(s) it came from."""
+    label_lead = _pick_food_lead_sentence(label_sentences) if label_sentences else None
+    mp_lead = _pick_food_lead_sentence(mp_sentences) if mp_sentences else None
+    if not label_lead:
+        return mp_lead, "medlineplus" if mp_lead else None
+    if not mp_lead:
+        return label_lead, "label"
+    if label_lead.strip().lower() == mp_lead.strip().lower():
+        return label_lead, "both"
+    label_rank = _food_sentence_rank(label_lead)
+    mp_rank = _food_sentence_rank(mp_lead)
+    if mp_rank > label_rank:
+        return mp_lead, "medlineplus"
+    if label_rank > mp_rank:
+        return label_lead, "label"
+    return mp_lead, "medlineplus"
+
+
+def _infer_patient_topic_gap(
+    question: str,
+    question_id: str | None = None,
+) -> str | None:
+    """Map a patient medication question to a label-gap topic when possible."""
+    qid = str(question_id or "").strip()
+    for gap_id, spec in _LABEL_GAP_SPECS.items():
+        if qid in spec.get("question_ids", set()):
+            return gap_id
+    q = str(question or "")
+    for gap_id, spec in _LABEL_GAP_SPECS.items():
+        if any(pattern.search(q) for pattern in spec["question_patterns"]):
+            return gap_id
+    return None
+
+
+def _gap_sentence_rank(gap_id: str, sentence: str) -> int:
+    if gap_id == "with_food":
+        return _food_sentence_rank(sentence)
+    lower = str(sentence or "").lower()
+    rank = 0
+    if re.search(
+        r"\btake\b|\bdo not\b|\bdon't\b|\bavoid\b|\bstore\b|\bkeep\b|"
+        r"\bcrush\b|\bsplit\b|\bmiss\b|\bforgot\b|\bif you\b",
+        lower,
+    ):
+        rank += 3
+    if re.search(r"\bas soon as\b|\bremember\b|\btemperature\b|\bwith food\b", lower):
+        rank += 2
+    if re.search(r"may cause|side effect|your doctor may instruct", lower):
+        rank -= 3
+    if lower.startswith("what ") or "should i follow" in lower:
+        rank -= 4
+    return rank
+
+
+def _pick_helpful_gap_lead(
+    gap_id: str,
+    label_sentences: list[str],
+    mp_sentences: list[str],
+) -> tuple[str | None, str | None]:
+    """Pick one actionable sentence; when sources disagree, prefer the more helpful."""
+    if gap_id == "with_food":
+        return _pick_helpful_food_lead(label_sentences, mp_sentences)
+
+    def _best(sentences: list[str]) -> str | None:
+        if not sentences:
+            return None
+        return max(sentences, key=lambda sentence: _gap_sentence_rank(gap_id, sentence))
+
+    label_lead = _best(label_sentences)
+    mp_lead = _best(mp_sentences)
+    if not label_lead:
+        return mp_lead, "medlineplus" if mp_lead else None
+    if not mp_lead:
+        return label_lead, "label"
+    if label_lead.strip().lower() == mp_lead.strip().lower():
+        return label_lead, "both"
+    label_rank = _gap_sentence_rank(gap_id, label_lead)
+    mp_rank = _gap_sentence_rank(gap_id, mp_lead)
+    if mp_rank > label_rank:
+        return mp_lead, "medlineplus"
+    if label_rank > mp_rank:
+        return label_lead, "label"
+    return mp_lead, "medlineplus"
+
+
+def _format_dual_source_patient_answer(
     *,
     gap_id: str,
     medication: str,
@@ -790,7 +892,7 @@ def format_dual_source_gap_answer(
     label_excerpts: dict[str, str],
     medlineplus_record: dict[str, Any] | None = None,
 ) -> str | None:
-    """Answer from FDA label and/or MedlinePlus after both are checked."""
+    """One concise patient answer after checking FDA label and MedlinePlus."""
     spec = _LABEL_GAP_SPECS.get(gap_id)
     if not spec:
         return None
@@ -803,17 +905,14 @@ def format_dual_source_gap_answer(
     med = str(medication or "this medication").strip() or "this medication"
     title = str(label_title or med).strip() or med
     topic = str(spec.get("topic") or gap_id.replace("_", " "))
-    lines: list[str] = []
+    lead, source = _pick_helpful_gap_lead(gap_id, label_sentences, mp_sentences)
+    if not lead:
+        return None
 
-    if label_sentences and mp_sentences:
-        lead = label_sentences[0]
-        if gap_id == "with_food":
-            lead = _pick_food_lead_sentence(label_sentences) or lead
-        lines.append(f"According to the FDA label for {title}, {lead}")
-    elif label_sentences:
-        lead = label_sentences[0]
-        if gap_id == "with_food":
-            lead = _pick_food_lead_sentence(label_sentences) or lead
+    lines: list[str] = []
+    if source == "both":
+        lines.append(f"According to the FDA label and MedlinePlus, {lead}")
+    elif source == "label":
         lines.append(f"According to the FDA label for {title}, {lead}")
         if isinstance(medlineplus_record, dict) and not mp_sentences:
             lines.append("")
@@ -826,18 +925,12 @@ def format_dual_source_gap_answer(
             f"The FDA label for {title} does not include specific instructions for {topic}."
         )
         lines.append("")
-        lead = mp_sentences[0]
-        if gap_id == "with_food":
-            lead = _pick_food_lead_sentence(mp_sentences) or lead
         lines.append(f"According to MedlinePlus, {lead}")
-        extra = [s for s in mp_sentences if s != lead]
-        if extra:
-            lines.append(extra[0])
 
     if gap_id == "with_food":
         dietary = _pick_dietary_sentence(
             label_sentences + mp_sentences,
-            exclude=lines,
+            exclude=[lead],
         )
         if dietary and dietary not in lines:
             lines.append(dietary)
@@ -848,6 +941,24 @@ def format_dual_source_gap_answer(
     lines.append("")
     lines.append(consult)
     return "\n".join(lines)
+
+
+def format_dual_source_gap_answer(
+    *,
+    gap_id: str,
+    medication: str,
+    label_title: str,
+    label_excerpts: dict[str, str],
+    medlineplus_record: dict[str, Any] | None = None,
+) -> str | None:
+    """Answer from FDA label and/or MedlinePlus after both are checked."""
+    return _format_dual_source_patient_answer(
+        gap_id=gap_id,
+        medication=medication,
+        label_title=label_title,
+        label_excerpts=label_excerpts,
+        medlineplus_record=medlineplus_record,
+    )
 
 
 def _is_food_administration_question(
@@ -1153,51 +1264,56 @@ def format_label_gap_answer(
 
 def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
     """
-    Honest label-bound reply when the FDA label does not address the question.
+    Patient medication reply grounded in FDA label and MedlinePlus.
 
-    Pattern for every gap:
-      - State that the FDA label does not include that specific information
-      - Optionally add standard "Generally, ..." counseling
-      - Point the patient to a doctor or pharmacist
+    Always checks both sources. Returns one concise, helpful instruction when
+    either source answers the question; falls back to a label-gap reply only
+    when both are silent on the topic.
     """
-    if _is_food_administration_question(
-        str(context.get("question") or ""),
-        question_id=context.get("question_id"),
+    question = str(context.get("question") or "")
+    question_id = context.get("question_id")
+    mp_record = context.get("medlineplus_record") or context.get("medlineplus_administration")
+    medication = str(context.get("medication") or "this medication")
+    label_title = str(context.get("label_title") or medication)
+    label_excerpts = context.get("label_excerpts") or {}
+
+    topic_gap = context.get("label_gap") or _infer_patient_topic_gap(
+        question,
+        question_id=question_id,
+    )
+    if not topic_gap:
+        return None
+
+    if topic_gap == "with_food" or _is_food_administration_question(
+        question,
+        question_id=question_id,
     ):
-        mp_record = context.get("medlineplus_record") or context.get("medlineplus_administration")
         food_answer = format_food_administration_answer(
-            medication=str(context.get("medication") or "this medication"),
-            label_excerpts=context.get("label_excerpts") or {},
+            medication=medication,
+            label_excerpts=label_excerpts,
             medlineplus_record=mp_record,
-            label_title=str(
-                context.get("label_title")
-                or context.get("medication")
-                or "this medication"
-            ),
+            label_title=label_title,
         )
         if food_answer:
             return food_answer
 
-    gap = context.get("label_gap")
-    if not gap:
-        return None
-
-    mp_record = context.get("medlineplus_record") or context.get("medlineplus_administration")
     dual_answer = format_dual_source_gap_answer(
-        gap_id=str(gap),
-        medication=str(context.get("medication") or "this medication"),
-        label_title=str(context.get("label_title") or context.get("medication") or "this medication"),
-        label_excerpts=context.get("label_excerpts") or {},
+        gap_id=str(topic_gap),
+        medication=medication,
+        label_title=label_title,
+        label_excerpts=label_excerpts,
         medlineplus_record=mp_record,
     )
     if dual_answer:
         return dual_answer
 
-    return format_label_gap_answer(
-        gap_id=str(gap),
-        medication=str(context.get("medication") or "this medication"),
-        label_title=str(context.get("label_title") or context.get("medication") or "this medication"),
-    )
+    if context.get("label_gap") == topic_gap:
+        return format_label_gap_answer(
+            gap_id=str(topic_gap),
+            medication=medication,
+            label_title=label_title,
+        )
+    return None
 
 
 def build_medication_question_context(
@@ -1279,12 +1395,13 @@ def build_medication_question_context(
 
     label_title = _label_title(packet, doc, name, setid)
     label_gap = detect_label_gap(question, label_bits, question_id=question_id)
+    topic_gap = label_gap or _infer_patient_topic_gap(question, question_id=question_id)
     medlineplus_record = _fetch_medlineplus_for_question(
         ingredient or name,
         name,
         question,
         question_id,
-        label_gap,
+        topic_gap,
     )
     evidence = _collect_evidence_links(
         medication=name,
@@ -1340,16 +1457,18 @@ def build_medication_question_context(
         "label_excerpts": label_bits,
         "coverage_note": (
             "Answer only the patient's question using label_excerpts, source_excerpts, "
-            "and patient_facts. Always consider both FDA DailyMed and MedlinePlus for "
-            "patient medication questions. source_excerpts may include any or all of FDA "
-            "DailyMed, MotherToBaby, and MedlinePlus — treat them as equal co-sources "
-            "(no primary/supporting hierarchy). Never invent details that are not "
-            "explicitly stated in those excerpts. If one source is silent on the topic "
-            "but the other has pertinent guidance, use the source that has the answer "
-            "and say clearly when the FDA label does not include that topic. If "
-            "label_gap is set and neither source answers the question, use a deterministic "
-            "gap reply (label missing + optional Generally counseling) instead of "
-            "free-form guessing. "
+            "and patient_facts. Always check both FDA DailyMed and MedlinePlus for "
+            "patient medication questions. source_excerpts may include any or all of "
+            "FDA DailyMed, MotherToBaby, and MedlinePlus — treat them as equal "
+            "co-sources (no primary/supporting hierarchy). Never invent details that "
+            "are not explicitly stated in those excerpts. Give one concise, helpful "
+            "instruction that directly answers the question. When sources disagree, "
+            "use the clearer patient-facing guidance and say when the FDA label does "
+            "not include that topic. Do not add background context (for example, "
+            "upset stomach) when a direct instruction already answers the question. "
+            "If label_gap is set and neither source answers the question, use a "
+            "deterministic gap reply (label missing + optional Generally counseling) "
+            "instead of free-form guessing. "
             "Suggest discussing with a doctor or pharmacist for personal medical advice."
         ),
     }
