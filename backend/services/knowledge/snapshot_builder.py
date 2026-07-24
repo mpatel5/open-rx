@@ -18,6 +18,7 @@ _PROOF_SNAPSHOTS = (
     "snap_2026_07_renal_v1",
     "snap_2026_07_interactions_v1",
     "snap_2026_07_contraindications_v1",
+    "snap_2026_07_guideline_v1",
 )
 
 # Proof slices already promoted with hand-reviewed criterion files.
@@ -96,7 +97,7 @@ def build_clinical_snapshot_v1(
     )
 
     existing_ids = {item["id"] for item in proof_criteria}
-    existing_evidence_ids = {item["id"] for item in proof_evidence}
+    existing_evidence_ids: set[str] = set()
 
     for criterion in [*imported_ddi, *imported_ci]:
         if criterion["id"] in existing_ids:
@@ -120,7 +121,7 @@ def build_clinical_snapshot_v1(
         "policy_snapshot_id": "clinical_policy_v1",
         "description": (
             "Merged clinical knowledge snapshot — proof slices plus bulk-imported "
-            "interaction and contraindication catalogs"
+            "interaction, contraindication, and guideline optimizer catalogs"
         ),
         "validation_status": "human_pharmacist_review",
         "promoted_at": "2026-07-20",

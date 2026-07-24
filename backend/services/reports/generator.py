@@ -46,6 +46,7 @@ from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
     compare_thiazide_anuria_parity,
 )
+from backend.services.knowledge.guideline_parity import compare_hyperkalemia_raas_triple_parity
 from backend.services.knowledge.interaction_parity import compare_warfarin_nsaid_parity
 from backend.services.knowledge.renal_parity import compare_renal_metformin_parity
 from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
@@ -405,6 +406,10 @@ def build_clinical_report(
                 governed_findings=governed_findings,
             ),
             "contraindication_thiazide_anuria": compare_thiazide_anuria_parity(
+                legacy_findings=legacy_pipeline_findings,
+                governed_findings=governed_findings,
+            ),
+            "guideline_hyperkalemia_raas_triple": compare_hyperkalemia_raas_triple_parity(
                 legacy_findings=legacy_pipeline_findings,
                 governed_findings=governed_findings,
             ),

@@ -1,0 +1,11 @@
+{
+  "id": "ev_dailymed_thiazide_anuria",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed \u2014 Thiazide Diuretics",
+  "excerpt": "Thiazide diuretics are contraindicated in anuria.",
+  "organization": "FDA",
+  "sectionTitle": "Contraindications",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=hydrochlorothiazide",
+  "documentVersion": "2024-03",
+  "retrievedAt": "2026-07-20"
+}

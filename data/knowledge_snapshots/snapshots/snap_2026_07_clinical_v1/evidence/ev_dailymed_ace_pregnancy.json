@@ -1,0 +1,11 @@
+{
+  "id": "ev_dailymed_ace_pregnancy",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed \u2014 ACE Inhibitors",
+  "excerpt": "ACE inhibitors can cause fetal harm including renal dysfunction and death when used in the second and third trimesters of pregnancy.",
+  "organization": "FDA",
+  "sectionTitle": "Contraindications",
+  "canonicalUrl": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
+  "documentVersion": "2017-07",
+  "retrievedAt": "2026-07-20"
+}

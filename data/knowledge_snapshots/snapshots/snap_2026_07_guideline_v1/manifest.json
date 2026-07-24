@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "snap_2026_07_guideline_v1",
+  "active": true,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Phase 1F guideline optimizer proof slice — hyperkalemia RAAS triple threat",
+  "validation_status": "human_pharmacist_review",
+  "promoted_at": "2026-07-20",
+  "source": "guideline_optimizer_rules.json (hyperkalemia_raas_triple)",
+  "criterion_count": 1,
+  "evidence_count": 1
+}
