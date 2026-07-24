@@ -1,0 +1,12 @@
+{
+  "snapshot_id": "snap_2026_08_dailymed_ddi_v1",
+  "snapshot_kind": "source_extracted_production",
+  "production_eligible": true,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Phase 1D dual-label DailyMed DDI proof",
+  "validation_status": "source_span_validated",
+  "source": "DailyMed SPL ingestion pipeline",
+  "criterion_count": 1,
+  "evidence_count": 3
+}
