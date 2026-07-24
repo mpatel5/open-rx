@@ -42,6 +42,9 @@ export default function PriorityFinding({
               )}
             </span>
             <span className="cmc-finding-subtitle">{finding.subtitle}</span>
+            {finding.sourceAgreement === "conflicting" && finding.conflictNote ? (
+              <span className="cmc-finding-conflict muted">{finding.conflictNote}</span>
+            ) : null}
           </span>
         </button>
       </h3>

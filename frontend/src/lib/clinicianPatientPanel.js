@@ -1,4 +1,4 @@
-import { buildFindingsSummaryFromReport } from "./clinicalMissionControl.js";
+import { buildFindingsSummaryFromReport, hasReportFindingsData } from "./clinicalMissionControl.js";
 import { clinicianCaseLabel } from "./clinicianCases.js";
 
 const SEVERITY_RANK = { high: 0, medium: 1, low: 2, none: 3, unknown: 4 };
@@ -15,7 +15,7 @@ const SEVERITY_RANK = { high: 0, medium: 1, low: 2, none: 3, unknown: 4 };
 
 export function isCompletedReviewRecord(entry) {
   const report = entry?.report;
-  return Boolean(report?.summary && Array.isArray(report.summary.actions));
+  return hasReportFindingsData(report);
 }
 
 export function diagnosisSummary(report, intakeProfile = null) {

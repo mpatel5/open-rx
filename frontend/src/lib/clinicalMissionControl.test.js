@@ -5,6 +5,7 @@ import {
   buildMetricsFromFindings,
   buildMissionControlModel,
   estimatedAnnualSavings,
+  shouldPreferClinicalFindings,
 } from "./clinicalMissionControl.js";
 
 const sampleReport = {
@@ -90,5 +91,83 @@ describe("clinicalMissionControl", () => {
       },
     });
     assert.equal(annual, 120);
+  });
+
+  it("prefers canonical clinical_findings over legacy actions when present", () => {
+    const report = {
+      summary: {
+        actions: [
+          {
+            id: "legacy-1",
+            priority: "Low",
+            action: "Legacy action",
+            reason: "Should not appear",
+          },
+        ],
+        clinical_findings: [
+          {
+            id: "finding-1",
+            analysisId: "analysis-123",
+            rank: 1,
+            severity: "high",
+            category: "interaction",
+            title: "Stop ibuprofen",
+            summary: "Major bleeding risk with warfarin.",
+            reason: "Concurrent NSAID increases bleeding risk.",
+            recommendation: {
+              clinicianPrompt: "Discontinue ibuprofen while the patient remains on warfarin.",
+              sourceAction: "Avoid concurrent NSAID therapy.",
+              patientApplication: "Patient takes warfarin and ibuprofen together.",
+            },
+            patientFacts: [
+              { type: "medication", id: "med-1", displayName: "Ibuprofen" },
+            ],
+            evidence: [
+              {
+                id: "ev-1",
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA DailyMed",
+                excerpt: "Increased bleeding risk.",
+                canonicalUrl: "https://example.com/label",
+                sectionTitle: "Drug interactions",
+              },
+            ],
+            provenanceStatus: "verified",
+            sourceAgreement: "consistent",
+          },
+        ],
+      },
+    };
+
+    assert.equal(shouldPreferClinicalFindings(report.summary), true);
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].title, "Stop ibuprofen");
+    assert.equal(findings[0].analysisId, "analysis-123");
+    assert.match(findings[0].recommendation, /Discontinue ibuprofen/);
+    assert.equal(findings[0].evidence[0].url, "https://example.com/label");
+  });
+
+  it("falls back to legacy actions when clinical_findings is empty", () => {
+    const report = {
+      summary: {
+        clinical_findings: [],
+        actions: [
+          {
+            id: "legacy-1",
+            priority: "Critical",
+            action: "Stop ibuprofen",
+            reason: "Bleeding risk",
+            category: "interaction",
+          },
+        ],
+      },
+    };
+
+    assert.equal(shouldPreferClinicalFindings(report.summary), false);
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].title, "Stop ibuprofen");
+    assert.equal(findings[0].severity, "high");
   });
 });

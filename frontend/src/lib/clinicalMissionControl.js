@@ -26,6 +26,91 @@ export const INTENT_SHORTCUTS = [
   },
 ];
 
+function severityToPriority(severity) {
+  const value = String(severity || "").toLowerCase();
+  if (value === "high") return "Critical";
+  if (value === "medium") return "Medium";
+  return "Low";
+}
+
+function medicationFromClinicalFinding(finding) {
+  const medFact = (finding?.patientFacts || []).find(
+    (fact) => String(fact?.type || "").toLowerCase() === "medication"
+  );
+  return medFact?.displayName || null;
+}
+
+function evidenceFromClinicalFinding(finding) {
+  return (finding?.evidence || []).map((item) => ({
+    label: item.sourceTitle || item.organization || item.sourceType || "Source",
+    url: item.canonicalUrl || null,
+    section: item.sectionTitle || null,
+  }));
+}
+
+function hasPreventableRiskFromCategory(category, severity) {
+  const normalized = String(category || "").toLowerCase();
+  if (["interaction", "allergy", "renal", "pregnancy", "safety", "contraindication"].some(
+    (token) => normalized.includes(token)
+  )) {
+    return true;
+  }
+  return String(severity || "").toLowerCase() === "high";
+}
+
+function clinicalFindingToMissionControlFinding(finding, rank) {
+  const recommendation = finding?.recommendation || {};
+  const recommendationText = (
+    recommendation.clinicianPrompt
+    || recommendation.sourceAction
+    || recommendation.patientApplication
+    || finding.summary
+    || "Review with patient chart."
+  );
+  const category = String(finding?.category || "").toLowerCase();
+  const kind = category.includes("optimization") || category.includes("guideline")
+    ? "optimization"
+    : "clinical";
+
+  return {
+    id: finding.id || `clinical-finding-${rank}`,
+    rank: finding.rank ?? rank,
+    severity: finding.severity || "low",
+    title: finding.title || "Clinical finding",
+    subtitle: finding.summary || oneLineSummary({ reason: finding.reason }),
+    reason: finding.reason || finding.summary || "—",
+    recommendation: recommendationText,
+    evidence: evidenceFromClinicalFinding(finding),
+    kind,
+    hasPreventableRisk: hasPreventableRiskFromCategory(category, finding.severity),
+    medication: medicationFromClinicalFinding(finding),
+    priority: severityToPriority(finding.severity),
+    urgency: null,
+    status: "open",
+    analysisId: finding.analysisId || null,
+    clinicianPrompt: recommendation.clinicianPrompt || null,
+    provenanceStatus: finding.provenanceStatus || null,
+    sourceAgreement: finding.sourceAgreement || null,
+    conflictNote: finding.conflictNote || null,
+    structuredCriterionId: finding.structuredCriterionId || null,
+    sourceFinding: finding,
+  };
+}
+
+export function shouldPreferClinicalFindings(summary) {
+  const clinical = summary?.clinical_findings;
+  if (!Array.isArray(clinical)) return false;
+  return clinical.length > 0;
+}
+
+export function hasReportFindingsData(report) {
+  const summary = report?.summary;
+  if (!summary) return false;
+  if (Array.isArray(summary.clinical_findings)) return true;
+  if (Array.isArray(summary.actions)) return true;
+  return false;
+}
+
 function priorityToSeverity(priority) {
   const value = String(priority || "").toLowerCase();
   if (value === "critical" || value === "high") return "high";
@@ -136,8 +221,7 @@ export function highestSeverityFromFindings(findings) {
  * Returns null counts when findings data is unavailable — never coerces to zero.
  */
 export function buildFindingsSummaryFromReport(report) {
-  const actions = report?.summary?.actions;
-  if (!report?.summary || !Array.isArray(actions)) {
+  if (!hasReportFindingsData(report)) {
     return {
       urgentFindingsCount: null,
       highestSeverity: "unknown",
@@ -162,8 +246,17 @@ export function buildFindingsSummaryFromReport(report) {
 }
 
 export function buildFindingsFromReport(report) {
-  const actions = sortActions(report?.summary?.actions || []);
-  const findings = actions.map((action, index) => actionToFinding(action, index + 1));
+  const summary = report?.summary || {};
+  let findings = [];
+
+  if (shouldPreferClinicalFindings(summary)) {
+    findings = [...summary.clinical_findings]
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map((finding, index) => clinicalFindingToMissionControlFinding(finding, index + 1));
+  } else {
+    const actions = sortActions(summary.actions || []);
+    findings = actions.map((action, index) => actionToFinding(action, index + 1));
+  }
 
   const coveredMeds = new Set(
     findings
@@ -326,6 +419,9 @@ export function formatReviewDate(isoDate) {
 }
 
 export function scopedPromptForFinding(finding) {
+  if (finding.clinicianPrompt) {
+    return finding.clinicianPrompt;
+  }
   return [
     `Finding #${finding.rank}: ${finding.title}`,
     `Reason: ${finding.reason}`,
