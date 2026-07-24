@@ -1119,20 +1119,16 @@ def _experiencing_medlineplus_lead(
             f"common side effects described for {med}"
         )
 
-    unmatched = [
-        term
-        for term in terms
-        if not any(re.search(re.escape(term), item, re.I) for item in mp_items)
-    ]
+    unmatched = _unmatched_symptom_terms(terms, mp_items)
     if unmatched:
         if len(unmatched) == 1:
             return (
-                f"{listed}. {unmatched[0]} is not listed among the common or "
+                f"{listed}. {unmatched[0].capitalize()} is not listed among the common or "
                 f"serious side effects described for {med}."
             )
         joined = ", ".join(term.lower() for term in unmatched[:-1])
         return (
-            f"{listed}. {joined} and {unmatched[-1].lower()} are not listed among "
+            f"{listed}. {joined.capitalize()} and {unmatched[-1].lower()} are not listed among "
             f"the common or serious side effects described for {med}."
         )
     return f"{listed}."
@@ -1600,6 +1596,49 @@ _EXPERIENCING_SYMPTOM_RE = re.compile(
 )
 _SYMPTOM_SPLIT_RE = re.compile(r"\s+or\s+|\s*,\s*", re.IGNORECASE)
 
+_RELATED_SYMPTOM_TERMS: dict[str, set[str]] = {
+    "rash": {"itching", "pruritus"},
+    "itching": {"rash", "pruritus"},
+    "pruritus": {"rash", "itching"},
+    "nausea": {"upset stomach", "vomiting"},
+    "upset stomach": {"nausea", "vomiting"},
+    "vomiting": {"nausea", "upset stomach"},
+    "dizziness": {"lightheaded", "lightheadedness"},
+    "lightheaded": {"dizziness", "lightheadedness"},
+    "lightheadedness": {"dizziness", "lightheaded"},
+    "tiredness": {"fatigue", "excessive tiredness"},
+    "fatigue": {"tiredness", "excessive tiredness"},
+    "excessive tiredness": {"tiredness", "fatigue"},
+}
+
+
+def _symptom_terms_are_related(left: str, right: str) -> bool:
+    a = str(left or "").strip().lower()
+    b = str(right or "").strip().lower()
+    if not a or not b:
+        return False
+    return b in _RELATED_SYMPTOM_TERMS.get(a, set()) or a in _RELATED_SYMPTOM_TERMS.get(b, set())
+
+
+def _unmatched_symptom_terms(terms: list[str], mp_items: list[str]) -> list[str]:
+    matched = [
+        term
+        for term in terms
+        if any(re.search(re.escape(term), item, re.I) for item in mp_items)
+    ]
+    unmatched = [
+        term
+        for term in terms
+        if term not in matched
+    ]
+    if not matched:
+        return unmatched
+    return [
+        term
+        for term in unmatched
+        if not any(_symptom_terms_are_related(term, hit) for hit in matched)
+    ]
+
 
 def _experiencing_symptom_phrase(question: str) -> str:
     match = _EXPERIENCING_SYMPTOM_RE.search(str(question or ""))
@@ -1693,7 +1732,7 @@ def _matching_medlineplus_side_effect_items(
 
 
 def build_side_effect_symptom_options(medication: str) -> list[dict[str, Any]]:
-    """Medication-specific symptom chips from MedlinePlus and FDA label parsing."""
+    """Medication-specific symptom chips from MedlinePlus common side effects."""
     name = str(medication or "").strip()
     if not name:
         return []
@@ -1707,59 +1746,18 @@ def build_side_effect_symptom_options(medication: str) -> list[dict[str, Any]]:
         packets = load_medication_knowledge([name], fetch_remote=True)
         packet = packets[0] if packets else {}
         ingredient = resolve_medication_ingredient(name) or packet.get("ingredient") or name
-        options: list[dict[str, Any]] = []
-        mp = fetch_medlineplus_drug(ingredient or name)
-        if mp:
+
+        for lookup in dict.fromkeys([ingredient, name]):
+            if not str(lookup or "").strip():
+                continue
+            mp = fetch_medlineplus_drug(lookup)
+            if not mp:
+                continue
             mp = enrich_medlineplus_side_effects(mp) or mp
-            options = side_effect_symptom_options(mp)
-
-        setid = _resolve_setid(packet, _dose_excerpt(ingredient or name))
-        if not setid:
-            match = (search_dailymed(name) or {}).get("primary_match") or {}
-            setid = str(match.get("setid") or "").strip() or None
-        if setid:
-            sections = fetch_medication_qa_sections(setid)
-            adverse_text = sections.get("adverse_reactions") or ""
-            gi_match = re.search(
-                r"\bGastrointestinal\b[^.]{0,400}\.",
-                str(adverse_text),
-                re.I,
-            )
-            fda_source = gi_match.group(0) if gi_match else adverse_text
-            fda_items = extract_fda_adverse_reaction_items(fda_source)
-            seen = {str(opt.get("label") or "").strip().lower() for opt in options}
-            fda_only: list[dict[str, Any]] = []
-
-            def _fda_chip(label: str) -> dict[str, Any] | None:
-                key = label.strip().lower()
-                if not key or key in seen:
-                    return None
-                words = label.split()
-                if not 1 <= len(words) <= 3:
-                    return None
-                if words[0].lower() in {"and", "system", "sexual", "a", "an", "the", "important"}:
-                    return None
-                if re.search(
-                    r"\b(?:cardiovascular|gastrointestinal|nervous|dermatologic|"
-                    r"musculoskeletal|genitourinary|antagonist|diuretic)\b",
-                    label,
-                    re.I,
-                ):
-                    return None
-                seen.add(key)
-                slug = re.sub(r"[^a-z0-9]+", "_", key).strip("_")[:48] or "symptom"
-                display = label[0].upper() + label[1:] if label else label
-                return {"id": slug, "label": display}
-
-            for item in fda_items:
-                chip = _fda_chip(str(item or "").strip())
-                if chip:
-                    fda_only.append(chip)
-                if len(fda_only) >= 7:
-                    break
-            options = fda_only + options
-
-        return options
+            options = side_effect_symptom_options(mp, limit=11)
+            if options:
+                return options
+        return []
     except Exception:
         return []
 

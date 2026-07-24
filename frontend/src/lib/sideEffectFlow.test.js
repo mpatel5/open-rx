@@ -87,7 +87,12 @@ describe("sideEffectFlow", () => {
     const merged = mergeSideEffectSymptomOptions([
       { id: "cough", label: "Cough" },
       { id: "dizziness", label: "Dizziness" },
-    ]);
+    ], { medlineOnly: true });
     assert.deepEqual(merged.map((item) => item.id), ["cough", "dizziness", "other"]);
+  });
+
+  it("returns only Something else when MedlinePlus is empty in medline-only mode", () => {
+    const merged = mergeSideEffectSymptomOptions([], { medlineOnly: true });
+    assert.deepEqual(merged.map((item) => item.id), ["other"]);
   });
 });

@@ -50,7 +50,7 @@ const OTHER_SYMPTOM_OPTION = SIDE_EFFECT_SYMPTOM_OPTIONS.find((item) => item.id 
  */
 export function mergeSideEffectSymptomOptions(
   fetched = [],
-  defaults = SIDE_EFFECT_SYMPTOM_OPTIONS,
+  { medlineOnly = false, defaults = SIDE_EFFECT_SYMPTOM_OPTIONS } = {},
 ) {
   const fallbackOther = defaults.find((item) => item.id === "other") || OTHER_SYMPTOM_OPTION;
   const merged = [];
@@ -67,7 +67,7 @@ export function mergeSideEffectSymptomOptions(
       ...(option?.serious ? { serious: true } : {}),
     });
   }
-  if (!merged.length) return defaults;
+  if (!merged.length) return medlineOnly ? [fallbackOther] : defaults;
   merged.push(fallbackOther);
   return merged.slice(0, 12);
 }

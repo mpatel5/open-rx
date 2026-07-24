@@ -10,7 +10,6 @@ import {
 import { medicationNamesFromAnalysis } from "../lib/reviewIntakeForm";
 import {
   SIDE_EFFECT_AFTER_OPTIONS,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
   mergeSideEffectSymptomOptions,
   applySeMedication,
@@ -44,7 +43,8 @@ export default function SideEffectIntakeFlow({
   onNotice,
 }) {
   const [form, setForm] = useState(() => emptySeForm());
-  const [symptomOptions, setSymptomOptions] = useState(SIDE_EFFECT_SYMPTOM_OPTIONS);
+  const [symptomOptions, setSymptomOptions] = useState([]);
+  const [symptomsLoading, setSymptomsLoading] = useState(false);
   const [editing, setEditing] = useState(null);
   const [otherDraft, setOtherDraft] = useState("");
   const [cardError, setCardError] = useState(null);
@@ -67,17 +67,26 @@ export default function SideEffectIntakeFlow({
   useEffect(() => {
     const medication = String(form.medication || "").trim();
     if (!form.medConfirmed || !medication) {
-      setSymptomOptions(SIDE_EFFECT_SYMPTOM_OPTIONS);
+      setSymptomOptions([]);
+      setSymptomsLoading(false);
       return undefined;
     }
     let cancelled = false;
+    setSymptomsLoading(true);
     fetchSideEffectSymptoms(medication)
       .then((response) => {
         if (cancelled) return;
-        setSymptomOptions(mergeSideEffectSymptomOptions(response?.symptoms || []));
+        setSymptomOptions(
+          mergeSideEffectSymptomOptions(response?.symptoms || [], { medlineOnly: true })
+        );
       })
       .catch(() => {
-        if (!cancelled) setSymptomOptions(SIDE_EFFECT_SYMPTOM_OPTIONS);
+        if (!cancelled) {
+          setSymptomOptions(mergeSideEffectSymptomOptions([], { medlineOnly: true }));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSymptomsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -230,7 +239,13 @@ export default function SideEffectIntakeFlow({
               key={card.id}
               step={step}
               title="What are you noticing?"
-              hint="Pick the closest match, or choose Something else…"
+              hint={
+                symptomsLoading
+                  ? "Loading common side effects from MedlinePlus…"
+                  : symptomOptions.length <= 1
+                    ? "We could not load common side effects for this medicine. Choose Something else… and describe what you are noticing."
+                    : "Pick the closest match from common side effects for this medicine, or choose Something else…"
+              }
               status={editing === "symptom" || needsOtherText ? "active" : card.status}
               summary={seSymptomSummary(form)}
               onEdit={() => {
@@ -241,7 +256,12 @@ export default function SideEffectIntakeFlow({
               }}
               disabled={busy}
             >
-              {!needsOtherText && (
+              {!needsOtherText && symptomsLoading && (
+                <p className="intake-loading muted" role="status">
+                  Loading common side effects…
+                </p>
+              )}
+              {!needsOtherText && !symptomsLoading && (
                 <OptionButtons
                   options={symptomOptions}
                   disabled={busy}

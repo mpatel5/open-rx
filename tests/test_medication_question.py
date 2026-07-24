@@ -618,9 +618,66 @@ def test_experiencing_side_effect_prefers_medlineplus_item_over_summary_blob():
     assert answer is not None
     assert "According to MedlinePlus" in answer
     assert "rash is listed among the common side effects" in answer.lower()
-    assert "itching is not listed" in answer.lower()
+    assert "itching is not listed" not in answer.lower()
     assert "cough dizziness headache" not in answer.lower()
     assert "tell your doctor if any of these symptoms" not in answer.lower()
+
+
+def test_experiencing_side_effect_still_flags_unrelated_compound_term():
+    question = (
+        "I'm experiencing nausea or headache while taking Lisinopril. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Lisinopril",
+        label_title="LISINOPRIL",
+        label_excerpts={},
+        medlineplus_record={
+            "side_effect_items": ["cough", "dizziness", "nausea", "rash"],
+            "side_effects_summary": "Lisinopril may cause nausea and cough.",
+        },
+    )
+    assert answer is not None
+    assert "nausea is listed among the common side effects" in answer.lower()
+    assert "headache is not listed" in answer.lower()
+
+
+def test_build_side_effect_symptom_options_uses_medlineplus_only(monkeypatch):
+    from backend.services.medication_question import build_side_effect_symptom_options
+
+    mp_record = {
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a695052.html",
+        "side_effect_items": ["cough", "dizziness", "rash"],
+        "serious_side_effect_items": ["fainting"],
+    }
+
+    def fake_fetch(name):
+        if str(name).lower() == "lisinopril":
+            return mp_record
+        return None
+
+    def fake_enrich(record):
+        return record
+
+    monkeypatch.setattr(
+        "backend.services.medication_question.load_medication_knowledge",
+        lambda *_args, **_kwargs: [{"ingredient": "lisinopril"}],
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        fake_fetch,
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.enrich_medlineplus_side_effects",
+        fake_enrich,
+    )
+
+    options = build_side_effect_symptom_options("Lisinopril")
+    labels = [item["label"] for item in options]
+    assert labels == ["Cough", "Dizziness", "Rash", "Fainting"]
+    assert any(item.get("serious") for item in options)
 
 
 def test_medication_question_fallback_when_sources_silent():
