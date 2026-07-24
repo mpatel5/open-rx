@@ -6,6 +6,7 @@ from typing import Any
 
 from backend.models.finding import Evidence, Finding
 from backend.models.structured_criterion import StructuredCriterion
+from backend.models.clinical_contract import ClinicalCode
 from backend.services.findings.source_strength_policy import map_source_strength_to_severity
 from backend.services.knowledge.criterion_evidence import (
     evidence_from_records,
@@ -49,11 +50,14 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
     return facts
 
 
-def _medication_matches_subject(medications: list[dict], criterion: StructuredCriterion) -> list[dict]:
-    if not criterion.subjectCodes:
-        return list(medications or [])
-    subject_codes = {code.code for code in criterion.subjectCodes}
-    subject_names = {code.display.lower() for code in criterion.subjectCodes}
+def _medication_matches_codes(
+    medications: list[dict],
+    codes: list[ClinicalCode],
+) -> list[dict]:
+    if not codes:
+        return []
+    subject_codes = {code.code for code in codes}
+    subject_names = {code.display.lower() for code in codes}
     matched: list[dict] = []
     for med in medications or []:
         if not isinstance(med, dict):
@@ -64,6 +68,10 @@ def _medication_matches_subject(medications: list[dict], criterion: StructuredCr
         if rxcui in subject_codes or generic in subject_names or any(name in raw for name in subject_names):
             matched.append(med)
     return matched
+
+
+def _medication_matches_subject(medications: list[dict], criterion: StructuredCriterion) -> list[dict]:
+    return _medication_matches_codes(medications, criterion.subjectCodes)
 
 
 def evaluate_governed_criteria(
@@ -94,9 +102,15 @@ def evaluate_governed_criteria(
         matched_meds = _medication_matches_subject(medications or [], criterion)
         if criterion.subjectCodes and not matched_meds:
             continue
+        matched_objects = _medication_matches_codes(medications or [], criterion.objectCodes)
+        if criterion.objectCodes and not matched_objects:
+            continue
         medication = None
+        partner_medication = None
         if matched_meds:
             medication = matched_meds[0].get("generic_name") or matched_meds[0].get("raw_name")
+        if matched_objects:
+            partner_medication = matched_objects[0].get("generic_name") or matched_objects[0].get("raw_name")
         evidence_records = evidence_records_for_criterion(snapshot, criterion)
         evidence_items = evidence_from_records(evidence_records)
         if not evidence_items:
@@ -131,16 +145,31 @@ def evaluate_governed_criteria(
             evidence=evidence_items,
             confidence="high",
             medication=medication,
+            medications=[
+                name for name in [medication, partner_medication] if name
+            ] or None,
             finding_id=criterion.id,
             engine="governed_criteria",
             match_type="structured_criterion",
             reference_url=reference_url,
+            headline=(
+                f"{medication} + {partner_medication}"
+                if medication and partner_medication
+                else None
+            ),
             extra={
                 "structured_criterion_id": criterion.id,
                 "knowledge_snapshot_id": snapshot.snapshot_id,
                 "source_language": criterion.sourceLanguage,
                 "source_action": criterion.sourceAction,
                 "source_strength": criterion.sourceStrength,
+                "drug1": medication,
+                "drug2": partner_medication,
+                "pair_label": (
+                    f"{medication} + {partner_medication}"
+                    if medication and partner_medication
+                    else None
+                ),
             },
         ))
     return findings

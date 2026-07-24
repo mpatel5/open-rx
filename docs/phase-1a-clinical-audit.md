@@ -147,6 +147,15 @@ DailyMed label → extracted criterion → validation → generic evaluator → 
 - Activate for validation: set `active_snapshot_id` to `snap_2026_07_renal_v1` in `data/knowledge_snapshots/active.json`
 - Do not remove legacy path until parity confirmed
 
+### 1E — Vertical slice: drug interactions (in progress)
+```text
+DailyMed label → extracted criterion → validation → generic evaluator → ClinicalFinding
+```
+- Production snapshot: `snap_2026_07_interactions_v1` (`crit_warfarin_nsaid_bleeding`)
+- Parity tests: `tests/test_phase1e_interaction_parity.py`
+- Parallel mode reports `governed_slice_parity.interaction_warfarin_nsaid`
+- Legacy interaction engine unchanged until parity confirmed
+
 ### 1E — Domain-by-domain
 Interactions → contraindications → allergies → hepatic → pregnancy/lactation → guideline optimizer → deprescribing → geriatric → duplicate therapy → cost
 

@@ -287,6 +287,10 @@ class Finding:
             entry["alternatives"] = self.therapeutic_alternatives
         if self.extra.get("pair_label"):
             entry["pair_label"] = self.extra["pair_label"]
+        if self.extra.get("drug1"):
+            entry["drug1"] = self.extra["drug1"]
+        if self.extra.get("drug2"):
+            entry["drug2"] = self.extra["drug2"]
         if self.extra.get("guideline"):
             entry["guideline"] = self.extra["guideline"]
         if self.extra.get("document_id"):

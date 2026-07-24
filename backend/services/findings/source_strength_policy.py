@@ -35,6 +35,11 @@ def map_source_strength_to_severity(
             if pattern.search(text):
                 return severity
 
+    if source_strength:
+        mapped = legacy_severity_map(policy).get(str(source_strength).lower())
+        if mapped:
+            return mapped
+
     if fallback_severity:
         mapped = legacy_severity_map(policy).get(str(fallback_severity).lower())
         if mapped:

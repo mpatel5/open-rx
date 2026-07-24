@@ -87,6 +87,7 @@ class StructuredCriterion:
     validationMethod: str
     sourceStrength: str | None = None
     extractionModelVersion: str | None = None
+    objectCodes: list[ClinicalCode] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
@@ -101,6 +102,8 @@ class StructuredCriterion:
             "lifecycleStatus": self.lifecycleStatus,
             "validationMethod": self.validationMethod,
         }
+        if self.objectCodes:
+            payload["objectCodes"] = [code.to_dict() for code in self.objectCodes]
         if self.sourceStrength is not None:
             payload["sourceStrength"] = self.sourceStrength
         if self.extractionModelVersion is not None:
@@ -117,10 +120,19 @@ class StructuredCriterion:
             )
             for item in data.get("subjectCodes") or []
         ]
+        object_codes = [
+            ClinicalCode(
+                system=item["system"],
+                code=item["code"],
+                display=item.get("display") or item["code"],
+            )
+            for item in data.get("objectCodes") or []
+        ]
         return cls(
             id=data["id"],
             knowledgeSnapshotId=data["knowledgeSnapshotId"],
             subjectCodes=subject_codes,
+            objectCodes=object_codes,
             criterionType=data["criterionType"],
             applicability=CriterionExpression.from_dict(data["applicability"]),
             sourceAction=data["sourceAction"],

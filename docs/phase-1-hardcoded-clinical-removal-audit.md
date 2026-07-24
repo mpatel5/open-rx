@@ -155,6 +155,7 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 | Priority | Domain | First vertical slice |
 |----------|--------|---------------------|
 | 1 | Renal contraindication | `crit_metformin_egfr30` in `snap_2026_07_renal_v1` (DailyMed evidence) |
+| 2 | Drug interaction | `crit_warfarin_nsaid_bleeding` in `snap_2026_07_interactions_v1` (DailyMed evidence) |
 | 2 | Interactions | Warfarin + NSAID bleeding pairs |
 | 3 | Contraindications / allergies | Curated CI catalog |
 | 4 | Guideline optimizer | `guideline_optimizer_rules.json` |
