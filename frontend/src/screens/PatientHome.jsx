@@ -1262,6 +1262,15 @@ function PatientHome({
 
   const busy = extracting || running || asking;
   const showHelpIntents = !helpIntent && !latestAnalysis && !gatherStep;
+
+  function handleBack() {
+    if (showHelpIntents) {
+      onBack?.();
+      return;
+    }
+    onNewReview?.();
+  }
+
   const showMedUpload = (
     gatherStep === "intent"
     || gatherStep === "mq_medication"
@@ -2859,7 +2868,7 @@ function PatientHome({
         <div className="provider-identity">
           <p className="provider-identity-label">Patient</p>
           <p className="provider-identity-name">
-            {patientSession?.email || "Your medication reviews"}
+            {patientSession?.email || "Guest"}
           </p>
         </div>
 
@@ -2873,6 +2882,8 @@ function PatientHome({
           </button>
         )}
 
+        {patientSession && (
+          <>
         <h3 className="sidebar-heading">Saved reviews</h3>
         <div className="sidebar-history">
           {savedReviews.length === 0 && <p className="muted">No saved reviews yet.</p>}
@@ -2906,6 +2917,8 @@ function PatientHome({
             </div>
           ))}
         </div>
+          </>
+        )}
       </aside>
 
       <section className="patient-main">
@@ -2920,7 +2933,7 @@ function PatientHome({
       </header>
 
       {showBack && (
-        <button className="link-button no-print" type="button" onClick={onBack}>← Back</button>
+        <button className="link-button no-print" type="button" onClick={handleBack}>← Back</button>
       )}
       {intakeProgress?.visible && (
         <IntakeProgress

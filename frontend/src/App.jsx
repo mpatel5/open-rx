@@ -120,6 +120,7 @@ function App() {
   const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
+  const [patientHomeReturnScreen, setPatientHomeReturnScreen] = useState("patient-auth");
   const [rerunningAnalysis, setRerunningAnalysis] = useState(false);
   const [intakeProfile, setIntakeProfile] = useState(null);
   const [providerInitialCase, setProviderInitialCase] = useState(null);
@@ -185,7 +186,22 @@ function App() {
   }
 
   function continuePatientAsGuest() {
+    setRole("patient");
+    setPatientInitialCase(null);
+    setReport(null);
+    setShowSavePrompt(false);
+    setPatientHomeReturnScreen("patient-auth");
+    setPatientHomeKey((key) => key + 1);
     setScreen("patient-home");
+  }
+
+  function backFromPatientHome() {
+    const target = patientHomeReturnScreen || "patient-auth";
+    if (target === "landing") {
+      resetToLanding();
+      return;
+    }
+    setScreen(target);
   }
 
   function backFromPatientAuth() {
@@ -244,6 +260,7 @@ function App() {
     helpIntent,
     findingsVariant,
   }) {
+    if (!patientSession) return null;
     const entry = buildPatientCase({
       id,
       analysis,
@@ -297,6 +314,7 @@ function App() {
     savePatientSession(session);
     setShowSavePrompt(false);
     setRole("patient");
+    setPatientHomeReturnScreen(screen);
     setScreen("patient-home");
   }
 
@@ -438,7 +456,7 @@ function App() {
             onSignedIn={handlePatientSignedIn}
             onRegister={() => setScreen("patient-register")}
             onForgotPassword={() => setScreen("patient-forgot-password")}
-            onBack={goHome}
+            onBack={() => setScreen("patient-auth")}
           />
         )}
 
@@ -514,13 +532,13 @@ function App() {
             key={patientHomeKey}
             patientSession={patientSession}
             initialCase={patientInitialCase}
-            savedReviews={patientCases}
-            onOpenSavedReview={openPatientCase}
-            onDeleteSavedReview={handleDeletePatientCase}
-            onSaveReview={handleSavePatientReview}
+            savedReviews={patientSession ? patientCases : []}
+            onOpenSavedReview={patientSession ? openPatientCase : undefined}
+            onDeleteSavedReview={patientSession ? handleDeletePatientCase : undefined}
+            onSaveReview={patientSession ? handleSavePatientReview : undefined}
             onNewReview={startNewPatientReview}
             showBack
-            onBack={goHome}
+            onBack={backFromPatientHome}
             onAnalyzed={handleAnalyzed}
           />
         )}
