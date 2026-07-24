@@ -29,5 +29,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
   "catalogSource": "lactation_rules.json",
-  "catalogSourceId": "codeine_lactation"
+  "catalogSourceId": "codeine_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

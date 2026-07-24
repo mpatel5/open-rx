@@ -120,5 +120,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "ace_inhibitor_nsaid_renal"
+  "catalogSourceId": "ace_inhibitor_nsaid_renal",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

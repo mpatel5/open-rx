@@ -27,6 +27,8 @@ def merged_clinical_snapshot_active():
 def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
     snapshot = merged_clinical_snapshot_active
     assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
+    assert snapshot.manifest.get("production_eligible") is False
+    assert snapshot.manifest.get("snapshot_kind") == "transitional_migration"
     assert len(snapshot.criteria) == 82
     assert len(snapshot.evidence) == 82
     criterion_ids = {item["id"] for item in snapshot.criteria}

@@ -30,5 +30,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "lactation_rules.json",
-  "catalogSourceId": "statin_lactation"
+  "catalogSourceId": "statin_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

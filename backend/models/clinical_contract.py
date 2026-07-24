@@ -49,6 +49,11 @@ CriterionLifecycleStatus = Literal[
     "superseded",
     "retired",
 ]
+CriterionProvenanceClassification = Literal[
+    "source_extracted",
+    "legacy_migrated",
+    "manually_authored_test_only",
+]
 
 SEVERITY_POLICY_VERSION = "governed_policy_snapshot"
 RANKING_POLICY_VERSION = "governed_policy_snapshot"

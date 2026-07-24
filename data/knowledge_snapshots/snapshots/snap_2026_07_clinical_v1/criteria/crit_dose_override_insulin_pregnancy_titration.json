@@ -37,5 +37,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "insulin_pregnancy_titration",
-  "clinicalAction": "intensify_monitoring"
+  "clinicalAction": "intensify_monitoring",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

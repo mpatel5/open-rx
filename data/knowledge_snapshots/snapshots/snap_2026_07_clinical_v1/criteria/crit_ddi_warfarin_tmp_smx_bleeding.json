@@ -35,5 +35,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "warfarin_tmp_smx_bleeding"
+  "catalogSourceId": "warfarin_tmp_smx_bleeding",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

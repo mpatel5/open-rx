@@ -90,5 +90,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "ace_inhibitor_spironolactone_hyperkalemia"
+  "catalogSourceId": "ace_inhibitor_spironolactone_hyperkalemia",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

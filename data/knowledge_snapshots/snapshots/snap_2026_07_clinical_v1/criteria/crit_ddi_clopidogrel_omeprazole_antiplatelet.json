@@ -35,5 +35,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "clopidogrel_omeprazole_antiplatelet"
+  "catalogSourceId": "clopidogrel_omeprazole_antiplatelet",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

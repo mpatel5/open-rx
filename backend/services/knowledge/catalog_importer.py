@@ -1,10 +1,19 @@
-"""Import validated reference catalogs into governed StructuredCriterion payloads."""
+"""Compatibility bridge — import legacy JSON catalogs into transitional StructuredCriterion payloads.
+
+NOT the primary source-first ingestion path. See docs/phase-1-source-first-migration-plan.md.
+
+Catalog-imported criteria are stamped ``provenanceClassification=legacy_migrated`` and must be
+replaced by criteria from DailyMed, guideline, or MedlinePlus ingestion pipelines before
+production promotion.
+"""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 from typing import Any
+
+from backend.services.knowledge.provenance_policy import stamp_legacy_catalog_criterion
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _REFERENCE_ROOT = _REPO_ROOT / "data" / "reference"
@@ -33,6 +42,10 @@ def _codes_from_rxcuis(
         display = keywords[index] if index < len(keywords) else str(rxcui)
         codes.append(_clinical_code(rxcui, display))
     return codes
+
+
+def _finalize_catalog_criterion(criterion: dict[str, Any]) -> dict[str, Any]:
+    return stamp_legacy_catalog_criterion(criterion)
 
 
 def _applicability_for_trigger(trigger_id: str, triggers: dict[str, Any]) -> dict[str, Any]:
@@ -176,7 +189,7 @@ def interaction_pair_to_criterion(
         source_title="FDA DailyMed",
         section_title="Drug Interactions",
     )
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def contraindication_rule_to_criterion(
@@ -225,7 +238,7 @@ def contraindication_rule_to_criterion(
         section_title="Contraindications",
         organization="FDA" if "fda" in str(rule.get("source") or "").lower() else "Clinical guidance",
     )
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def load_curated_interaction_catalog(path: Path | None = None) -> dict[str, Any]:
@@ -290,7 +303,7 @@ def lactation_rule_to_criterion(
         section_title="Lactation",
         organization="LactMed" if "lact" in str(defaults.get("source") or "").lower() else "Clinical guidance",
     )
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def import_lactation_criteria(
@@ -378,7 +391,7 @@ def dose_override_rule_to_criterion(
         section_title=str(rule.get("label_section") or "Dosage").replace("_", " ").title(),
         organization="FDA",
     )
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def import_dose_override_criteria(
@@ -510,7 +523,7 @@ def guideline_rule_to_criterion(
         "canonicalUrl": str(reference_url),
         "retrievedAt": defaults.get("last_reviewed") or "2026-07-20",
     }
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def import_guideline_optimizer_criteria(
@@ -659,7 +672,7 @@ def catalog_clinical_rule_to_criterion(
         "canonicalUrl": str(reference_url),
         "retrievedAt": defaults.get("last_reviewed") or "2026-07-20",
     }
-    return criterion, evidence
+    return _finalize_catalog_criterion(criterion), evidence
 
 
 def import_deprescribing_criteria(

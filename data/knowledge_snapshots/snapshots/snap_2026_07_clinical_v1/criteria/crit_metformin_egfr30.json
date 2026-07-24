@@ -24,5 +24,8 @@
   ],
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
-  "sourceStrength": "contraindicated"
+  "sourceStrength": "contraindicated",
+  "provenanceClassification": "manually_authored_test_only",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

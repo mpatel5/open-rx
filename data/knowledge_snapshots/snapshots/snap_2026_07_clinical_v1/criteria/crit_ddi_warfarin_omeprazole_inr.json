@@ -55,5 +55,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "warfarin_omeprazole_inr"
+  "catalogSourceId": "warfarin_omeprazole_inr",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

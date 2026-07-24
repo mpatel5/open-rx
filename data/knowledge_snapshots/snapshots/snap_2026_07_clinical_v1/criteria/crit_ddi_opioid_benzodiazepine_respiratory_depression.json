@@ -110,5 +110,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "opioid_benzodiazepine_respiratory_depression"
+  "catalogSourceId": "opioid_benzodiazepine_respiratory_depression",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

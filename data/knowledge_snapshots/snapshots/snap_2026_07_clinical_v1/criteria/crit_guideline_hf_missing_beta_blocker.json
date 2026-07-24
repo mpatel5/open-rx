@@ -28,5 +28,8 @@
     "carvedilol",
     "bisoprolol",
     "nebivolol"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

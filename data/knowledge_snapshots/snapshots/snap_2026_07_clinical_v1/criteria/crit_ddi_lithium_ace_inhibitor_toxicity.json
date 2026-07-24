@@ -105,5 +105,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "lithium_ace_inhibitor_toxicity"
+  "catalogSourceId": "lithium_ace_inhibitor_toxicity",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

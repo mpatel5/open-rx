@@ -42,5 +42,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "oxycodone_child_pugh_b",
-  "clinicalAction": "reduce_dose"
+  "clinicalAction": "reduce_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

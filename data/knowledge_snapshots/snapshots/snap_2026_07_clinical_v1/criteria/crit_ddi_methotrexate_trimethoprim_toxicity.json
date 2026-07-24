@@ -35,5 +35,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "methotrexate_trimethoprim_toxicity"
+  "catalogSourceId": "methotrexate_trimethoprim_toxicity",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

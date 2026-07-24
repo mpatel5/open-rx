@@ -26,5 +26,8 @@
   "requiresVitals": {
     "systolic_bp_gte": 140
   },
-  "maxAntihypertensiveAgents": 1
+  "maxAntihypertensiveAgents": 1,
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

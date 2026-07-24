@@ -7,6 +7,8 @@ Inventory-only deliverable for merge gate **1A**. No clinical behavior changes. 
 
 **Detailed removal inventory:** see [`phase-1-hardcoded-clinical-removal-audit.md`](./phase-1-hardcoded-clinical-removal-audit.md) (file/symbol-level table with migration status and "safe to remove" flags).
 
+**Source-first migration plan (authoritative architecture):** see [`phase-1-source-first-migration-plan.md`](./phase-1-source-first-migration-plan.md). The transitional `catalog_importer` + `legacyRuleGates` path is a compatibility bridge only — not the final governed knowledge architecture.
+
 ---
 
 ## Executive summary

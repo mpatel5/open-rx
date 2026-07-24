@@ -71,5 +71,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
   "catalogSource": "critical_contraindication_rules.json",
-  "catalogSourceId": "arb_pregnancy"
+  "catalogSourceId": "arb_pregnancy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

@@ -32,5 +32,8 @@
   "sourceStrength": "major",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "gentamicin_mg_kg_daily_cap",
-  "clinicalAction": "review_dose"
+  "clinicalAction": "review_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

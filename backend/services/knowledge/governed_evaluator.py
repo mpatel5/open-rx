@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from backend.models.finding import Evidence, Finding
@@ -20,7 +21,19 @@ from backend.services.knowledge.regimen_gates import (
     legacy_catalog_rule_match,
     matched_medications_for_criterion,
 )
+from backend.services.knowledge.provenance_policy import (
+    PROVENANCE_SOURCE_EXTRACTED,
+    is_production_eligible_criterion,
+)
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
+
+
+def _source_extracted_only_mode() -> bool:
+    return os.environ.get("OPENRX_GOVERNED_SOURCE_EXTRACTED_ONLY", "").strip() in {
+        "1",
+        "true",
+        "yes",
+    }
 
 
 def _patient_facts_from_context(patient: dict | None, medications: list[dict] | None) -> dict[str, Any]:
@@ -113,6 +126,11 @@ def evaluate_governed_criteria(
     for raw in snapshot.criteria:
         if raw.get("lifecycleStatus") != "active":
             continue
+        if _source_extracted_only_mode():
+            if raw.get("provenanceClassification") != PROVENANCE_SOURCE_EXTRACTED:
+                continue
+            if not is_production_eligible_criterion(raw):
+                continue
         criterion = StructuredCriterion.from_dict(raw)
         if criterion.knowledgeSnapshotId != snapshot.snapshot_id:
             continue

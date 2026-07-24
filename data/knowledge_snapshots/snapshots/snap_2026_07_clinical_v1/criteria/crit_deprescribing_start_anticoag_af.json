@@ -40,5 +40,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "start_anticoag_af",
-  "clinicalAction": "start_therapy"
+  "clinicalAction": "start_therapy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

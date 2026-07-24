@@ -110,5 +110,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "simvastatin_cyp3a4_inhibitor_myopathy"
+  "catalogSourceId": "simvastatin_cyp3a4_inhibitor_myopathy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

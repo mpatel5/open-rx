@@ -70,5 +70,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "aspirin_nsaid_bleeding"
+  "catalogSourceId": "aspirin_nsaid_bleeding",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

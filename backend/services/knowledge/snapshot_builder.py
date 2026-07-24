@@ -16,6 +16,7 @@ from backend.services.knowledge.catalog_importer import (
     import_interaction_criteria,
     import_lactation_criteria,
 )
+from backend.services.knowledge.provenance_policy import stamp_proof_slice_criterion
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
@@ -26,7 +27,8 @@ _PROOF_SNAPSHOTS = (
     "snap_2026_07_guideline_v1",
 )
 
-# Proof slices already promoted with hand-reviewed criterion files.
+# Transitional: proof-slice IDs skipped during bulk catalog import to avoid duplicate
+# clinical content. Target architecture uses lifecycle/supersession — not build priority.
 _PROOF_CRITERION_IDS = {
     "crit_metformin_egfr30",
     "crit_warfarin_nsaid_bleeding",
@@ -73,9 +75,10 @@ def build_clinical_snapshot_v1(
     output_root: Path | None = None,
 ) -> Path:
     """
-    Merge proof slices plus bulk-imported interaction and contraindication catalogs.
+    Assemble a transitional migration snapshot from proof slices and legacy catalog imports.
 
-    Proof criteria win over catalog imports when they represent the same clinical content.
+    This is NOT a production-eligible source-first snapshot. See
+    docs/phase-1-source-first-migration-plan.md.
     """
     output_root = output_root or _SNAPSHOT_ROOT / "snapshots" / snapshot_id
     criteria_dir = output_root / "criteria"
@@ -87,7 +90,7 @@ def build_clinical_snapshot_v1(
 
     proof_criteria, proof_evidence = _load_proof_records()
     for raw in proof_criteria:
-        criterion = dict(raw)
+        criterion = stamp_proof_slice_criterion(dict(raw))
         criterion["knowledgeSnapshotId"] = snapshot_id
         (criteria_dir / f"{criterion['id']}.json").write_text(
             json.dumps(criterion, indent=2) + "\n"
@@ -156,12 +159,14 @@ def build_clinical_snapshot_v1(
 
     manifest = {
         "snapshot_id": snapshot_id,
+        "snapshot_kind": "transitional_migration",
+        "production_eligible": False,
         "active": True,
         "policy_snapshot_id": "clinical_policy_v1",
         "description": (
-            "Merged clinical knowledge snapshot — proof slices plus bulk-imported "
-            "interaction, contraindication, guideline, deprescribing, geriatric, lactation, "
-            "and clinical dose override catalogs"
+            "Transitional migration snapshot — proof slices and legacy catalog imports only. "
+            "Not source-first production knowledge. Replace with source_extracted criteria "
+            "from DailyMed, guideline, and MedlinePlus ingestion pipelines."
         ),
         "validation_status": "human_pharmacist_review",
         "promoted_at": "2026-07-20",

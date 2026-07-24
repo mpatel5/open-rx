@@ -28,5 +28,8 @@
     "dapagliflozin",
     "canagliflozin",
     "sotagliflozin"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

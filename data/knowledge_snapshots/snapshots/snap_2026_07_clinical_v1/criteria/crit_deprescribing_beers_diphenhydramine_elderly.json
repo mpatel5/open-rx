@@ -56,5 +56,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "beers_diphenhydramine_elderly",
-  "clinicalAction": "deprescribe"
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

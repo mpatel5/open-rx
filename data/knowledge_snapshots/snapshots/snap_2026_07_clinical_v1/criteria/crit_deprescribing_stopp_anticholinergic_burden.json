@@ -32,5 +32,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "stopp_anticholinergic_burden",
-  "clinicalAction": "deprescribe"
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

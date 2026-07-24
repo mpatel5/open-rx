@@ -57,5 +57,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "beers_sliding_scale_insulin_alone",
-  "clinicalAction": "switch_therapy"
+  "clinicalAction": "switch_therapy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

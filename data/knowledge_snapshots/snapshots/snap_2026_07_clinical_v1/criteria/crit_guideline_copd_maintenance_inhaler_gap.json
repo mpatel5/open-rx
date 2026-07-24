@@ -35,5 +35,8 @@
     "vilanterol",
     "indacaterol",
     "olodaterol"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

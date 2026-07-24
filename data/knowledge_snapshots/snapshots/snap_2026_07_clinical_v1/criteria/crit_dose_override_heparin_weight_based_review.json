@@ -31,5 +31,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "heparin_weight_based_review",
-  "clinicalAction": "review_dose"
+  "clinicalAction": "review_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

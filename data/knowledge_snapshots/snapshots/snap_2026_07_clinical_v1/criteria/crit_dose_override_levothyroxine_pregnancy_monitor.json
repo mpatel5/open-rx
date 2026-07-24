@@ -37,5 +37,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "levothyroxine_pregnancy_monitor",
-  "clinicalAction": "increase_monitoring"
+  "clinicalAction": "increase_monitoring",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

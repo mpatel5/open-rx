@@ -40,5 +40,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "amoxicillin_pediatric_mg_kg_target",
-  "clinicalAction": "review_dose"
+  "clinicalAction": "review_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

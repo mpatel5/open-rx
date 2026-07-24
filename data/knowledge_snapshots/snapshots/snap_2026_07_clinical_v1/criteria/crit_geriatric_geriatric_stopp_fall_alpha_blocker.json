@@ -80,5 +80,8 @@
   "catalogSource": "geriatric_safety_rules.json",
   "catalogSourceId": "geriatric_stopp_fall_alpha_blocker",
   "clinicalAction": "review_continuation",
-  "geriatricCriterion": "fall_risk"
+  "geriatricCriterion": "fall_risk",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

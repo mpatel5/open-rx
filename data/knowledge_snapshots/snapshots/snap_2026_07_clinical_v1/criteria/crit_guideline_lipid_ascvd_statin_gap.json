@@ -31,5 +31,8 @@
     "atherosclerotic",
     "statin",
     "ldl"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

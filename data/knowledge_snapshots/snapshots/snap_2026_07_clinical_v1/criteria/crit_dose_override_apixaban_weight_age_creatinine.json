@@ -29,5 +29,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
-  "catalogSourceId": "apixaban_weight_age_creatinine"
+  "catalogSourceId": "apixaban_weight_age_creatinine",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

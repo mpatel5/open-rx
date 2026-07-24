@@ -42,5 +42,8 @@
   "sourceStrength": "minor",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "start_vitamin_d_falls",
-  "clinicalAction": "start_therapy"
+  "clinicalAction": "start_therapy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

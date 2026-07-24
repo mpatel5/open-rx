@@ -34,5 +34,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "beers_nsaids_elderly_chronic",
-  "clinicalAction": "review_continuation"
+  "clinicalAction": "review_continuation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

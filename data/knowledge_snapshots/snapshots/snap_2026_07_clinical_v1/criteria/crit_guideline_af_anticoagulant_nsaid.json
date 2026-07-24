@@ -28,5 +28,8 @@
     [
       "nonsteroidal anti-inflammatory"
     ]
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

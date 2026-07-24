@@ -95,5 +95,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "ssri_maoi_serotonin_syndrome"
+  "catalogSourceId": "ssri_maoi_serotonin_syndrome",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

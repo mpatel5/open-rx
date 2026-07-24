@@ -70,6 +70,8 @@ def test_deprescribing_import_maps_beers_benzodiazepine():
     rule = next(item for item in criteria if item["catalogSourceId"] == "beers_benzodiazepine_elderly")
     assert rule["id"] == "crit_deprescribing_beers_benzodiazepine_elderly"
     assert rule["criterionType"] == "deprescribing"
+    assert rule["provenanceClassification"] == "legacy_migrated"
+    assert rule["compatibilityBridge"] is True
     assert rule["legacyRuleGates"]["rule_id"] == "beers_benzodiazepine_elderly"
     assert len(evidence) == 15
 

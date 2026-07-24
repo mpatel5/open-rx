@@ -27,5 +27,8 @@
     "spironolactone",
     "eplerenone",
     "finerenone"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

@@ -39,5 +39,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "zolpidem_geriatric_max",
-  "clinicalAction": "reduce_dose"
+  "clinicalAction": "reduce_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

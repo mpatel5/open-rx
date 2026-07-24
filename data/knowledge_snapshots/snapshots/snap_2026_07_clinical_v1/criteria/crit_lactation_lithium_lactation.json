@@ -29,5 +29,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
   "catalogSource": "lactation_rules.json",
-  "catalogSourceId": "lithium_lactation"
+  "catalogSourceId": "lithium_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

@@ -29,5 +29,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
   "catalogSource": "lactation_rules.json",
-  "catalogSourceId": "warfarin_lactation"
+  "catalogSourceId": "warfarin_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

@@ -24,5 +24,8 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "catalogSource": "curated_drug_interactions.json",
-  "catalogSourceId": "metformin_iodinated_contrast_lactic_acidosis"
+  "catalogSourceId": "metformin_iodinated_contrast_lactic_acidosis",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

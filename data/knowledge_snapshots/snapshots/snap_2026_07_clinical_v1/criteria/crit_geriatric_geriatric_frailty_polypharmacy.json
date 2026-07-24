@@ -33,5 +33,8 @@
   "catalogSource": "geriatric_safety_rules.json",
   "catalogSourceId": "geriatric_frailty_polypharmacy",
   "clinicalAction": "review_continuation",
-  "geriatricCriterion": "frailty"
+  "geriatricCriterion": "frailty",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

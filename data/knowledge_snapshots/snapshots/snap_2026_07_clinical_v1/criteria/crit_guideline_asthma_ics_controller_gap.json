@@ -29,5 +29,8 @@
     "beclomethasone",
     "mometasone",
     "ciclesonide"
-  ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

@@ -10,7 +10,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
-from backend.models.clinical_contract import ClinicalCode, CriterionLifecycleStatus
+from backend.models.clinical_contract import (
+    ClinicalCode,
+    CriterionLifecycleStatus,
+    CriterionProvenanceClassification,
+)
 
 CriterionOperator = Literal["<", "<=", ">", ">=", "==", "in"]
 ExpressionKind = Literal["comparison", "presence", "all", "any", "not"]
@@ -85,6 +89,9 @@ class StructuredCriterion:
     evidenceIds: list[str]
     lifecycleStatus: CriterionLifecycleStatus
     validationMethod: str
+    provenanceClassification: CriterionProvenanceClassification | None = None
+    sourceAuthoritative: bool | None = None
+    compatibilityBridge: bool | None = None
     sourceStrength: str | None = None
     extractionModelVersion: str | None = None
     objectCodes: list[ClinicalCode] = field(default_factory=list)
@@ -102,6 +109,12 @@ class StructuredCriterion:
             "lifecycleStatus": self.lifecycleStatus,
             "validationMethod": self.validationMethod,
         }
+        if self.provenanceClassification is not None:
+            payload["provenanceClassification"] = self.provenanceClassification
+        if self.sourceAuthoritative is not None:
+            payload["sourceAuthoritative"] = self.sourceAuthoritative
+        if self.compatibilityBridge is not None:
+            payload["compatibilityBridge"] = self.compatibilityBridge
         if self.objectCodes:
             payload["objectCodes"] = [code.to_dict() for code in self.objectCodes]
         if self.sourceStrength is not None:
@@ -140,6 +153,9 @@ class StructuredCriterion:
             evidenceIds=list(data.get("evidenceIds") or []),
             lifecycleStatus=data["lifecycleStatus"],
             validationMethod=data.get("validationMethod") or "pending",
+            provenanceClassification=data.get("provenanceClassification"),
+            sourceAuthoritative=data.get("sourceAuthoritative"),
+            compatibilityBridge=data.get("compatibilityBridge"),
             sourceStrength=data.get("sourceStrength"),
             extractionModelVersion=data.get("extractionModelVersion"),
         )

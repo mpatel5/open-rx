@@ -72,5 +72,8 @@
   "catalogSource": "geriatric_safety_rules.json",
   "catalogSourceId": "geriatric_beers_long_acting_benzodiazepine",
   "clinicalAction": "deprescribe",
-  "geriatricCriterion": "beers"
+  "geriatricCriterion": "beers",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

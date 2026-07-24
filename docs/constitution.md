@@ -1,6 +1,6 @@
 # OpenRx architecture constitution
 
-Canonical product vision, principles, invariants, and policy-vs-implementation rules for OpenRx. Implementation phases and merge gates are documented in [phase-1a-clinical-audit.md](./phase-1a-clinical-audit.md) and [phase-1-hardcoded-clinical-removal-audit.md](./phase-1-hardcoded-clinical-removal-audit.md).
+Canonical product vision, principles, invariants, and policy-vs-implementation rules for OpenRx. Implementation phases and merge gates are documented in [phase-1a-clinical-audit.md](./phase-1a-clinical-audit.md), [phase-1-source-first-migration-plan.md](./phase-1-source-first-migration-plan.md), and [phase-1-hardcoded-clinical-removal-audit.md](./phase-1-hardcoded-clinical-removal-audit.md).
 
 Operational pipeline details: [architecture.md](./architecture.md).
 

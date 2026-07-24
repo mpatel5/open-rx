@@ -26,5 +26,8 @@
   ],
   "requiresCalculator": {
     "cha2ds2_vasc_gte": 2
-  }
+  },
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

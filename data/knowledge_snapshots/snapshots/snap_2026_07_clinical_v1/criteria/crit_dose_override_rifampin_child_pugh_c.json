@@ -38,5 +38,8 @@
   "sourceStrength": "major",
   "catalogSource": "clinical_dose_overrides.json",
   "catalogSourceId": "rifampin_child_pugh_c",
-  "clinicalAction": "avoid"
+  "clinicalAction": "avoid",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

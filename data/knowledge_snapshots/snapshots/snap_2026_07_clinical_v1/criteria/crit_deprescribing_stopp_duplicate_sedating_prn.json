@@ -32,5 +32,8 @@
   "sourceStrength": "major",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "stopp_duplicate_sedating_prn",
-  "clinicalAction": "deprescribe"
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }

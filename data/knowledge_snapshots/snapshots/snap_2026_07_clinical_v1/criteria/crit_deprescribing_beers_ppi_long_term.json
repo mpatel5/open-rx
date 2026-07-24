@@ -34,5 +34,8 @@
   "sourceStrength": "moderate",
   "catalogSource": "deprescribing_rules.json",
   "catalogSourceId": "beers_ppi_long_term",
-  "clinicalAction": "review_continuation"
+  "clinicalAction": "review_continuation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
 }
