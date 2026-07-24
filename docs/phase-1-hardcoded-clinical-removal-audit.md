@@ -150,18 +150,17 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 
 ---
 
-## Migration sequence (unchanged from Phase 1A)
+## Migration sequence
 
-| Priority | Domain | First vertical slice |
-|----------|--------|---------------------|
-| 1 | Renal contraindication | `crit_metformin_egfr30` in `snap_2026_07_renal_v1` (DailyMed evidence) |
-| 2 | Drug interaction | `crit_warfarin_nsaid_bleeding` in `snap_2026_07_interactions_v1` (DailyMed evidence) |
-| 3 | Contraindication | `crit_ace_inhibitor_pregnancy`, `crit_thiazide_anuria` in `snap_2026_07_contraindications_v1` |
-| 2 | Interactions | Warfarin + NSAID bleeding pairs |
-| 3 | Contraindications / allergies | Curated CI catalog |
-| 4 | Guideline optimizer | `guideline_optimizer_rules.json` |
-| 5 | Deprescribing / geriatric | Beers catalog |
-| 6 | Monitoring / registry | `_MONITORING_FOLLOWUPS`, `MED_MONITORING` |
+| Priority | Domain | Status |
+|----------|--------|--------|
+| 1 | Renal contraindication | `crit_metformin_egfr30` — proof slice |
+| 2 | Drug interaction | `crit_warfarin_nsaid_bleeding` — proof slice; **19 more DDI** in `snap_2026_07_clinical_v1` |
+| 3 | Contraindication | ACE/pregnancy + thiazide/anuria — proof slices; **ARB/pregnancy** in merged snapshot |
+| — | **Merged snapshot** | `snap_2026_07_clinical_v1` — 24 criteria (proof + bulk import) |
+| 4 | Guideline optimizer | `guideline_optimizer_rules.json` — not started |
+| 5 | Deprescribing / geriatric | Beers catalog — not started |
+| 6 | Monitoring / registry | `_MONITORING_FOLLOWUPS`, `MED_MONITORING` — not started |
 
 ---
 
@@ -170,8 +169,8 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 ```bash
 export OPENRX_REQUIRE_GOVERNED_KNOWLEDGE=1
 # With active.json → null: zero clinical findings (invariant 8)
-# Activate a validated snapshot:
-#   data/knowledge_snapshots/active.json → {"active_snapshot_id": "<id>"}
+# Activate a validated snapshot (merged clinical knowledge):
+#   data/knowledge_snapshots/active.json → {"active_snapshot_id": "snap_2026_07_clinical_v1"}
 ```
 
 Parallel comparison during migration:
@@ -186,7 +185,7 @@ export OPENRX_GOVERNED_PARALLEL=1
 
 | Test file | Covers |
 |-----------|--------|
-| `tests/test_governed_knowledge.py` | Snapshot inactive → zero findings; expression eval; sanitizer |
+| `tests/test_catalog_importer.py` | Bulk catalog → criterion import; merged snapshot build |
 | `tests/test_clinical_contract.py` | Canonical contracts, severity policy, clinicianPrompt |
 | `tests/test_evidence_gate.py` | Evidence gate report-only / enforce |
 | `tests/test_canonical_findings.py` | Legacy Finding adapters (until retired) |

@@ -1,0 +1,34 @@
+{
+  "id": "crit_ddi_warfarin_aspirin_bleeding",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "1191",
+      "display": "aspirin"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid routine combination unless guideline-directed (e.g., short-term post-ACS). If continued, monitor for bleeding and educate patient on warning signs.",
+  "sourceLanguage": "Combined anticoagulant and antiplatelet effects impair hemostasis.. Increased risk of major and minor bleeding, including GI hemorrhage.",
+  "evidenceIds": [
+    "ev_ddi_warfarin_aspirin_bleeding"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "warfarin_aspirin_bleeding"
+}

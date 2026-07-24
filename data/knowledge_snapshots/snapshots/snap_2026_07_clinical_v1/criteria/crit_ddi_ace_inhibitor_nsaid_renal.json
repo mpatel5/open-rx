@@ -1,0 +1,124 @@
+{
+  "id": "crit_ddi_ace_inhibitor_nsaid_renal",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "52175",
+      "display": "losartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "69749",
+      "display": "valsartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "83818",
+      "display": "irbesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "214354",
+      "display": "candesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "321064",
+      "display": "olmesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "73494",
+      "display": "telmisartan"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "5640",
+      "display": "ibuprofen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7258",
+      "display": "naproxen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35827",
+      "display": "ketorolac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5781",
+      "display": "indomethacin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3355",
+      "display": "diclofenac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "41493",
+      "display": "meloxicam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "140587",
+      "display": "celecoxib"
+    },
+    {
+      "system": "rxnorm",
+      "code": "8356",
+      "display": "8356"
+    },
+    {
+      "system": "rxnorm",
+      "code": "24605",
+      "display": "24605"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid chronic NSAID use in CKD or heart failure; if short course needed, monitor BP, creatinine, and potassium.",
+  "sourceLanguage": "NSAIDs inhibit prostaglandin-mediated renal perfusion and antagonize RAAS blockade.. Reduced antihypertensive effect, acute kidney injury, hyperkalemia.",
+  "evidenceIds": [
+    "ev_ddi_ace_inhibitor_nsaid_renal"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "ace_inhibitor_nsaid_renal"
+}

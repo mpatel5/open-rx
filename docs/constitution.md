@@ -6,6 +6,50 @@ Operational pipeline details: [architecture.md](./architecture.md).
 
 ---
 
+## Principle 3 — Source-authoritative clinical knowledge
+
+OpenRx contains **no independently authored or independently maintained clinical knowledge**.
+
+All clinical content — including medication-specific guidance, disease-specific guidance, contraindications, interactions, dosing, monitoring recommendations, treatment sequencing, optimization strategies, deprescribing recommendations, recommendation wording, severity interpretation, and patient education — must originate from **governed, versioned authoritative sources**.
+
+### Authoritative clinical sources
+
+| Source | Role |
+|--------|------|
+| **DailyMed** | FDA-approved prescribing information and labeling |
+| **Clinical guidelines** | Versioned evidence from recognized professional societies and guideline organizations |
+| **MedlinePlus** | Patient education and plain-language explanations **only** — not clinician treatment decisions |
+
+### Application code responsibilities
+
+Application code must **never encode clinical knowledge**. Its responsibilities are limited to:
+
+- retrieving governed source-derived knowledge
+- normalizing patient and source data
+- evaluating structured criteria against patient facts
+- validating provenance
+- tracking versions and audit history
+- detecting source conflicts
+- ranking and presenting findings
+
+Application code must **not** contain medication-specific, disease-specific, or treatment-specific rules.
+
+Every clinician-facing finding, recommendation, severity, threshold, interaction, monitoring instruction, optimization opportunity, and patient explanation must be **traceable to governed source evidence**.
+
+### Invariant 8 (strengthened)
+
+The removal or deactivation of the active governed knowledge snapshot must leave OpenRx capable only of ingesting, normalizing, storing, and displaying patient information. It must **not** generate any clinical finding, recommendation, severity, priority, interaction, optimization opportunity, or clinical metric until a governed knowledge snapshot is active again.
+
+### Source-first vs knowledge-first
+
+Most clinical systems are **knowledge-first**: they embed thousands of manually maintained rules into the application.
+
+OpenRx is **source-first**: the application itself contains no medical knowledge. It is a deterministic execution engine that applies governed knowledge extracted from authoritative sources to a patient's data.
+
+Parsed and validated source-derived knowledge may be **cached** in versioned snapshots for speed. Every cached criterion must remain traceable to the exact source document, source span, version, snapshot, extraction process, and validation record.
+
+---
+
 ## Policy vs. implementation
 
 State durable rules as **policy**, then describe the **current implementation** separately so policy can outlive any one implementation.

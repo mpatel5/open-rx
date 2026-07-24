@@ -1,0 +1,44 @@
+{
+  "id": "crit_ddi_warfarin_fluconazole_inr",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "4450",
+      "display": "fluconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6932",
+      "display": "miconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "121243",
+      "display": "voriconazole"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid combination if possible; if unavoidable, reduce warfarin dose preemptively and monitor INR frequently.",
+  "sourceLanguage": "Azole antifungals inhibit CYP2C9 and reduce warfarin clearance.. Significant INR elevation and bleeding risk.",
+  "evidenceIds": [
+    "ev_ddi_warfarin_fluconazole_inr"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "warfarin_fluconazole_inr"
+}

@@ -969,6 +969,8 @@ def build_frontend_summary(result: dict) -> dict:
         "clinical_findings": clinical_bundle["clinical_findings"],
         "evidence_gate": clinical_bundle["evidence_gate"],
     }
+    if result.get("governed_slice_parity") is not None:
+        summary["governed_slice_parity"] = result["governed_slice_parity"]
     return summary
 
 

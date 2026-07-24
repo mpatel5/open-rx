@@ -1,0 +1,39 @@
+{
+  "id": "crit_ddi_clopidogrel_omeprazole_antiplatelet",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "32968",
+      "display": "clopidogrel"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "7646",
+      "display": "omeprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "283742",
+      "display": "esomeprazole"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Consider pantoprazole or H2 blocker if gastroprotection needed; avoid omeprazole/esomeprazole when possible.",
+  "sourceLanguage": "CYP2C19 inhibition reduces conversion of clopidogrel to active metabolite.. Reduced antiplatelet effect and possible loss of cardiovascular protection.",
+  "evidenceIds": [
+    "ev_ddi_clopidogrel_omeprazole_antiplatelet"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "clopidogrel_omeprazole_antiplatelet"
+}

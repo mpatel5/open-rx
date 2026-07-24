@@ -1,0 +1,44 @@
+{
+  "id": "crit_ddi_atorvastatin_warfarin_inr",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "83367",
+      "display": "atorvastatin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "41127",
+      "display": "fluvastatin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "301542",
+      "display": "rosuvastatin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Monitor INR when initiating or changing statin therapy; adjust warfarin as needed.",
+  "sourceLanguage": "Statins may displace warfarin from protein binding or alter metabolism.. Increased INR in some patients.",
+  "evidenceIds": [
+    "ev_ddi_atorvastatin_warfarin_inr"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "atorvastatin_warfarin_inr"
+}

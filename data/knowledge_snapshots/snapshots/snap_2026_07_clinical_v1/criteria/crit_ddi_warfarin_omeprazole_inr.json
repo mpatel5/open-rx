@@ -1,0 +1,59 @@
+{
+  "id": "crit_ddi_warfarin_omeprazole_inr",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "7646",
+      "display": "omeprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "283742",
+      "display": "esomeprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "17128",
+      "display": "lansoprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "40790",
+      "display": "pantoprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "114979",
+      "display": "rabeprazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "816346",
+      "display": "dexlansoprazole"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Monitor INR when starting, stopping, or changing PPI dose; adjust warfarin as needed.",
+  "sourceLanguage": "CYP2C19 inhibition by omeprazole may reduce warfarin metabolism and increase anticoagulant effect.. Elevated INR and increased bleeding risk.",
+  "evidenceIds": [
+    "ev_ddi_warfarin_omeprazole_inr"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "warfarin_omeprazole_inr"
+}

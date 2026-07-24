@@ -1,0 +1,39 @@
+{
+  "id": "crit_ddi_methotrexate_trimethoprim_toxicity",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "6851",
+      "display": "methotrexate"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "10829",
+      "display": "trimethoprim"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10180",
+      "display": "sulfamethoxazole"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid TMP-SMX with methotrexate; choose alternative antibiotic.",
+  "sourceLanguage": "Trimethoprim inhibits dihydrofolate reductase; both drugs reduce folate pathways.. Pancytopenia and severe methotrexate toxicity.",
+  "evidenceIds": [
+    "ev_ddi_methotrexate_trimethoprim_toxicity"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "methotrexate_trimethoprim_toxicity"
+}

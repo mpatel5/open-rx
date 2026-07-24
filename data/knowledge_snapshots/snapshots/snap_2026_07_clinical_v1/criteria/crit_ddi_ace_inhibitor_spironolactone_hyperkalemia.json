@@ -1,0 +1,94 @@
+{
+  "id": "crit_ddi_ace_inhibitor_spironolactone_hyperkalemia",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "50166",
+      "display": "fosinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35208",
+      "display": "quinapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "38454",
+      "display": "trandolapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "54552",
+      "display": "perindopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "30131",
+      "display": "moexipril"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "9997",
+      "display": "spironolactone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "298869",
+      "display": "eplerenone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "644",
+      "display": "amiloride"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10763",
+      "display": "triamterene"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Monitor serum potassium and renal function; avoid combination when K+ is elevated or eGFR is severely reduced unless closely supervised.",
+  "sourceLanguage": "Both drug classes reduce potassium excretion.. Hyperkalemia, potentially life-threatening especially with CKD or diabetes.",
+  "evidenceIds": [
+    "ev_ddi_ace_inhibitor_spironolactone_hyperkalemia"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "ace_inhibitor_spironolactone_hyperkalemia"
+}

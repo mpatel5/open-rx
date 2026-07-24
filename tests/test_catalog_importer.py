@@ -1,0 +1,79 @@
+"""Tests for catalog → StructuredCriterion import."""
+
+import json
+
+from backend.services.knowledge.catalog_importer import (
+    import_contraindication_criteria,
+    import_interaction_criteria,
+    interaction_pair_to_criterion,
+)
+from backend.services.knowledge.snapshot_builder import build_clinical_snapshot_v1
+
+
+def test_interaction_import_maps_warfarin_nsaid_to_proof_id():
+    criteria, _ = import_interaction_criteria(snapshot_id="test_snap")
+    warfarin_nsaid = next(
+        item for item in criteria if item["catalogSourceId"] == "warfarin_nsaid_bleeding"
+    )
+    assert warfarin_nsaid["id"] == "crit_warfarin_nsaid_bleeding"
+    assert len(warfarin_nsaid["objectCodes"]) >= 7
+
+
+def test_interaction_import_skips_existing_proof_pair():
+    criteria, _ = import_interaction_criteria(
+        snapshot_id="test_snap",
+        skip_pair_ids={"warfarin_nsaid_bleeding"},
+    )
+    assert not any(item["catalogSourceId"] == "warfarin_nsaid_bleeding" for item in criteria)
+
+
+def test_contraindication_import_includes_arb_pregnancy():
+    criteria, evidence = import_contraindication_criteria(
+        snapshot_id="test_snap",
+        skip_rule_ids={"ace_inhibitor_pregnancy", "metformin_severe_renal", "thiazide_anuria"},
+    )
+    arb = next(item for item in criteria if item["catalogSourceId"] == "arb_pregnancy")
+    assert arb["id"] == "crit_ci_arb_pregnancy"
+    assert arb["matchedCondition"] == "pregnancy"
+    assert len(evidence) == 1
+
+
+def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
+    snap_root = tmp_path / "knowledge_snapshots"
+    repo_snapshots = snap_root / "snapshots"
+    for snapshot_id in (
+        "snap_2026_07_renal_v1",
+        "snap_2026_07_interactions_v1",
+        "snap_2026_07_contraindications_v1",
+    ):
+        source = (
+            __import__("pathlib").Path(__file__).resolve().parents[1]
+            / "data"
+            / "knowledge_snapshots"
+            / "snapshots"
+            / snapshot_id
+        )
+        target = repo_snapshots / snapshot_id
+        target.parent.mkdir(parents=True, exist_ok=True)
+        __import__("shutil").copytree(source, target)
+
+    monkeypatch.setattr(
+        "backend.services.knowledge.snapshot_builder._SNAPSHOT_ROOT",
+        snap_root,
+    )
+    monkeypatch.setattr(
+        "backend.services.knowledge.catalog_importer._REFERENCE_ROOT",
+        __import__("pathlib").Path(__file__).resolve().parents[1] / "data" / "reference",
+    )
+
+    output = build_clinical_snapshot_v1(
+        snapshot_id="test_clinical_snap",
+        output_root=snap_root / "snapshots" / "test_clinical_snap",
+    )
+    manifest = json.loads((output / "manifest.json").read_text())
+    criteria = list((output / "criteria").glob("*.json"))
+    assert manifest["criterion_count"] == len(criteria)
+    assert manifest["criterion_count"] >= 24
+    assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
+    assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
+    assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()

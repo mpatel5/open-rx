@@ -1,0 +1,10 @@
+{
+  "id": "ev_ddi_warfarin_allopurinol_inr",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed",
+  "excerpt": "FDA warfarin labeling \u2014 monitor INR with interacting drugs.",
+  "organization": "FDA",
+  "sectionTitle": "Drug Interactions",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin",
+  "retrievedAt": "2026-07-20"
+}

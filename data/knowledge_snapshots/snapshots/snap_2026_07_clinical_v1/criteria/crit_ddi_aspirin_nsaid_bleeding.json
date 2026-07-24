@@ -1,0 +1,74 @@
+{
+  "id": "crit_ddi_aspirin_nsaid_bleeding",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "1191",
+      "display": "aspirin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "5640",
+      "display": "ibuprofen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7258",
+      "display": "naproxen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35827",
+      "display": "ketorolac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5781",
+      "display": "indomethacin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3355",
+      "display": "diclofenac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "140587",
+      "display": "140587"
+    },
+    {
+      "system": "rxnorm",
+      "code": "41493",
+      "display": "41493"
+    },
+    {
+      "system": "rxnorm",
+      "code": "8356",
+      "display": "8356"
+    },
+    {
+      "system": "rxnorm",
+      "code": "24605",
+      "display": "24605"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid routine NSAID with aspirin; if needed, take ibuprofen at least 30 minutes after immediate-release aspirin or choose alternative analgesic.",
+  "sourceLanguage": "Dual antiplatelet and NSAID effects increase GI toxicity and bleeding.. Increased GI bleeding; ibuprofen may interfere with aspirin's cardioprotective antiplatelet effect if dosed before aspirin.",
+  "evidenceIds": [
+    "ev_ddi_aspirin_nsaid_bleeding"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "aspirin_nsaid_bleeding"
+}

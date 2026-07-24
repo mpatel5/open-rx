@@ -1,0 +1,34 @@
+{
+  "id": "crit_ddi_warfarin_allopurinol_inr",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "519",
+      "display": "allopurinol"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Monitor INR closely when allopurinol is started or stopped; reduce warfarin dose if INR rises.",
+  "sourceLanguage": "Allopurinol may inhibit warfarin metabolism and displace from protein binding.. Increased INR and bleeding risk.",
+  "evidenceIds": [
+    "ev_ddi_warfarin_allopurinol_inr"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "curated_drug_interactions.json",
+  "catalogSourceId": "warfarin_allopurinol_inr"
+}
