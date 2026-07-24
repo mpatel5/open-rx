@@ -22,7 +22,7 @@ from backend.services.findings.source_strength_policy import map_source_strength
 from backend.services.reports.evidence_provenance import classify_evidence_item
 
 
-def _normalize_severity(entry: dict) -> str:
+def _normalize_severity(entry: dict) -> str | None:
     source_language = (
         entry.get("source_language")
         or entry.get("clinical_reason")
@@ -211,6 +211,7 @@ def _catalog_entry_to_clinical_finding(
     analysis_id: str,
     rank: int,
     patient: dict | None,
+    severity: str,
 ) -> ClinicalFinding:
     finding_id = str(entry.get("finding_id") or entry.get("id") or uuid.uuid4())
     patient_facts = _patient_facts_from_entry(entry, patient)
@@ -268,7 +269,7 @@ def _catalog_entry_to_clinical_finding(
         id=finding_id,
         analysisId=analysis_id,
         rank=rank,
-        severity=_normalize_severity(entry),  # type: ignore[arg-type]
+        severity=severity,  # type: ignore[arg-type]
         category=str(entry.get("category") or entry.get("finding_type") or "safety"),
         title=str(title),
         summary=summary or str(title),
@@ -303,17 +304,22 @@ def build_clinical_findings_from_pipeline(
 
     def sort_key(entry: dict) -> tuple[int, str]:
         sev = _normalize_severity(entry)
-        return (severity_rank.get(sev, 0), str(entry.get("finding_id") or ""))
+        rank = severity_rank.get(sev or "", 0)
+        return (rank, str(entry.get("finding_id") or ""))
 
     entries.sort(key=sort_key, reverse=True)
 
     findings: list[ClinicalFinding] = []
     for index, entry in enumerate(entries, start=1):
+        severity = _normalize_severity(entry)
+        if severity is None:
+            continue
         findings.append(_catalog_entry_to_clinical_finding(
             entry,
             analysis_id=analysis_id,
             rank=index,
             patient=patient,
+            severity=severity,
         ))
     return findings
 

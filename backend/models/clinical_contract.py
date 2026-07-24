@@ -50,8 +50,8 @@ CriterionLifecycleStatus = Literal[
     "retired",
 ]
 
-SEVERITY_POLICY_VERSION = "source_strength_v1"
-RANKING_POLICY_VERSION = "finding_rank_v1"
+SEVERITY_POLICY_VERSION = "governed_policy_snapshot"
+RANKING_POLICY_VERSION = "governed_policy_snapshot"
 
 
 @dataclass

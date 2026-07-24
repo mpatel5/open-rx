@@ -10,11 +10,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from backend.models.clinical_contract import (
-    RANKING_POLICY_VERSION,
-    SEVERITY_POLICY_VERSION,
-    AnalysisVersion,
-)
+from backend.models.clinical_contract import AnalysisVersion
+from backend.services.findings.source_conflict_policy import source_conflict_policy_version
+from backend.services.findings.source_strength_policy import severity_policy_version
+from backend.services.knowledge.policy_loader import active_clinical_policy_snapshot
 
 
 def _utc_now_iso() -> str:
@@ -107,14 +106,18 @@ def build_analysis_version(
     knowledge_snapshot_id, knowledge_snapshot_hash, guideline_ids, daily_med_id, medline_id = (
         _knowledge_snapshot_parts(result)
     )
+    policy = active_clinical_policy_snapshot()
+    severity_version = severity_policy_version() or "inactive"
+    ranking_version = policy.ranking_policy_version if policy else "inactive"
+    conflict_version = source_conflict_policy_version() or "inactive"
     return AnalysisVersion(
         analysisId=analysis_id or str(uuid.uuid4()),
         engineBuildId=_engine_build_id(),
         engineCommitHash=_engine_commit_hash(),
         knowledgeSnapshotId=knowledge_snapshot_id,
         knowledgeSnapshotHash=knowledge_snapshot_hash,
-        rankingPolicyVersion=RANKING_POLICY_VERSION,
-        severityPolicyVersion=SEVERITY_POLICY_VERSION,
+        rankingPolicyVersion=ranking_version,
+        severityPolicyVersion=severity_version,
         guidelineSnapshotIds=guideline_ids,
         dailyMedSnapshotId=daily_med_id,
         medlinePlusSnapshotId=medline_id,

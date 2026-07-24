@@ -1,0 +1,67 @@
+{
+  "policy_snapshot_id": "clinical_policy_v1",
+  "severity_policy_version": "source_strength_v1",
+  "ranking_policy_version": "finding_rank_v1",
+  "source_conflict_policy_version": "hierarchy_v1",
+  "documentation": "Versioned governed clinical policy — no drug-specific knowledge. Application code loads and executes this artifact; it does not embed these rules.",
+  "severity_mapping": {
+    "match_order": "first_match_wins",
+    "patterns": [
+      {"pattern": "\\bcontraindicated\\b", "flags": "i", "severity": "high"},
+      {"pattern": "\\bboxed\\s+warning\\b", "flags": "i", "severity": "high"},
+      {"pattern": "\\bavoid\\s+concomitant\\b", "flags": "i", "severity": "high"},
+      {"pattern": "\\bdo\\s+not\\s+use\\b", "flags": "i", "severity": "high"},
+      {"pattern": "\\bnot\\s+recommended\\b", "flags": "i", "severity": "medium"},
+      {"pattern": "\\buse\\s+with\\s+caution\\b", "flags": "i", "severity": "medium"},
+      {"pattern": "\\bmonitor\\s+closely\\b", "flags": "i", "severity": "low"},
+      {"pattern": "\\bmonitor\\b", "flags": "i", "severity": "low"}
+    ],
+    "legacy_severity_map": {
+      "critical": "high",
+      "major": "high",
+      "high": "high",
+      "moderate": "medium",
+      "medium": "medium",
+      "needs_review": "medium",
+      "low": "low",
+      "none": "low"
+    },
+    "default_severity": "medium"
+  },
+  "source_hierarchy": [
+    {
+      "rank": 1,
+      "source_type": "dailymed_label",
+      "label": "Current FDA labeling",
+      "scope": "Drug-specific legal prescribing information"
+    },
+    {
+      "rank": 2,
+      "source_type": "guideline_rag",
+      "label": "Current specialty or national clinical guideline",
+      "scope": "Disease-management recommendations"
+    },
+    {
+      "rank": 3,
+      "source_type": "authoritative_guidance",
+      "label": "Additional authoritative government or professional guidance",
+      "scope": "Supplemental professional guidance when label and primary guideline are silent"
+    },
+    {
+      "rank": 4,
+      "source_type": "medlineplus",
+      "label": "MedlinePlus",
+      "scope": "Patient education only — not clinician-level stop, start, replace, or dose-adjust recommendations"
+    }
+  ],
+  "source_conflict_policy": {
+    "resolution": "surface_conflict",
+    "conflict_label": "Source conflict requiring clinician judgment",
+    "prohibited": [
+      "medication_specific_exception_list",
+      "silent_source_preference",
+      "per_drug_override"
+    ],
+    "generic_hierarchy_rule": "When sources disagree, expose both positions with source_hierarchy rank for ordering only — never silently pick one."
+  }
+}

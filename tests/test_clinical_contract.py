@@ -11,6 +11,8 @@ from backend.services.findings.source_strength_policy import map_source_strength
 
 
 def test_map_source_strength_contraindicated_is_high():
+    from backend.services.knowledge.policy_loader import active_clinical_policy_snapshot
+    assert active_clinical_policy_snapshot() is not None
     assert map_source_strength_to_severity("contraindicated") == "high"
     assert map_source_strength_to_severity(None, source_language="Boxed warning for bleeding") == "high"
 

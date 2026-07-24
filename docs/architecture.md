@@ -2,6 +2,8 @@
 
 This document describes how OpenRx turns a patient medication list into ranked, auditable clinical findings and reports.
 
+**Constitution (principles, invariants, governed policy):** [constitution.md](./constitution.md)
+
 ## Agreed principles
 
 1. **Authoritative evidence sources are plural, per domain** — not a single “source of truth.” Each clinical domain declares which external sources may ground findings.
@@ -10,6 +12,7 @@ This document describes how OpenRx turns a patient medication list into ranked, 
 4. **Calculation Engine is foundational** — dosing calculators, scores, and lab-derived metrics are a shared service layer, not a clinical evidence domain.
 5. **Evidence Acquisition is foundational** — peer to Calculation, Interview, and Evidence Retrieval. Ask “What is the best **authorized** acquisition method?” — not “How do I bypass 403?”
 6. **Migrate in phases** — see [Migration phases](#migration-phases) below. Phase 0/2 plumbing (this document + finding provenance) lands first; catalog removal is later.
+7. **Clinical policy is versioned, not coded** — severity mapping, source hierarchy, and conflict-resolution rules live in **governed clinical-policy snapshots** under `data/knowledge_snapshots/policy_snapshots/`, activated via `active_policy_snapshot_id` in `data/knowledge_snapshots/active.json`. Application code loads and executes policy; it does not define it. See [constitution.md](./constitution.md#policy-vs-implementation).
 
 ## Four pillars
 
@@ -241,7 +244,11 @@ open-rx/
 │   │   ├── openrx_references.db
 │   │   └── openrx_dose_rules.db
 │   ├── evidence/                   # Partitioned RAG stores (acquisition targets)
-│   ├── reference/                  # Curated JSON (catalogs, routes, connector registry)
+│   ├── knowledge_snapshots/        # Governed knowledge + clinical-policy snapshots
+│   │   ├── active.json
+│   │   ├── policy_snapshots/       # Severity mapping, source hierarchy, conflict policy
+│   │   └── snapshots/              # StructuredCriterion bundles
+│   ├── reference/                  # Curated JSON (legacy — migration in progress)
 │   │   └── evidence_acquisition/
 │   └── generated/
 ├── backend/

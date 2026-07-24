@@ -41,6 +41,10 @@ from backend.services.reports.public_view import (
 )
 from backend.services.findings.adapters import collect_pipeline_findings
 from backend.services.findings.ranking import rank_findings
+from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
+from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
+from backend.services.knowledge.report_sanitizer import apply_governed_clinical_policy
+from backend.services.knowledge.snapshot import governed_clinical_mode
 from backend.services.reports.optimization_safety import (
     deprescribing_finding_count,
     geriatric_safety_finding_count,
@@ -260,12 +264,20 @@ def build_clinical_report(
     prefetch_openfda_label_sections(_unique_ingredients(medications))
 
     # ── Regimen-level safety checks (parallel after shared evidence prefetch) ─
-    safety_reports = _run_regimen_safety_checks(
-        medications,
-        patient,
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-    )
+    if legacy_clinical_enabled():
+        safety_reports = _run_regimen_safety_checks(
+            medications,
+            patient,
+            dailymed_cache=dailymed_cache,
+            label_sections_cache=label_sections_cache,
+        )
+    else:
+        safety_reports = {
+            "interaction_report": {"interactions": [], "findings": []},
+            "duplicate_therapy_report": {"findings": []},
+            "allergy_report": {"conflicts": [], "findings": []},
+            "contraindication_report": {"contraindications": [], "findings": []},
+        }
     interaction_report = safety_reports["interaction_report"]
     duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
     allergy_report = safety_reports["allergy_report"]
@@ -281,36 +293,48 @@ def build_clinical_report(
     conditions = patient.get("conditions") or []
     active_routes = resolve_active_routes(conditions, patient_for_calculators)
 
-    secondary_reports = _run_secondary_clinical_checks(
-        medications,
-        patient,
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-        patient_for_calculators=patient_for_calculators,
-        ascvd_result=ascvd_result,
-        risk_calculators=risk_calculators,
-    )
+    if legacy_clinical_enabled():
+        secondary_reports = _run_secondary_clinical_checks(
+            medications,
+            patient,
+            dailymed_cache=dailymed_cache,
+            label_sections_cache=label_sections_cache,
+            patient_for_calculators=patient_for_calculators,
+            ascvd_result=ascvd_result,
+            risk_calculators=risk_calculators,
+        )
+    else:
+        secondary_reports = {
+            "lactation_report": {"findings": []},
+            "pregnancy_dose_report": {"findings": []},
+            "dose_adjustment_report": {"renal": {"adjustments": []}, "hepatic_override": {"adjustments": []}},
+            "deprescribing_report": {"findings": []},
+        }
     lactation_report = secondary_reports["lactation_report"]
     pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
     deprescribing_report = secondary_reports["deprescribing_report"]
 
-    guideline_raw = check_guideline_adherence(
-        medications,
-        patient_for_calculators,
-        deprescribing_findings=deprescribing_report.get("findings"),
-        risk_calculators=risk_calculators,
-        ascvd_result=ascvd_result,
-        dose_adjustment_report=dose_adjustment_report,
-        active_routes=active_routes,
-    )
-    guideline_raw.pop("dose_adjustment_report", None)
-    geriatric_safety_report = build_geriatric_safety_report(
-        medications,
-        patient_for_calculators,
-        dose_adjustment_report=dose_adjustment_report,
-        risk_calculators=risk_calculators,
-    )
+    if legacy_clinical_enabled():
+        guideline_raw = check_guideline_adherence(
+            medications,
+            patient_for_calculators,
+            deprescribing_findings=deprescribing_report.get("findings"),
+            risk_calculators=risk_calculators,
+            ascvd_result=ascvd_result,
+            dose_adjustment_report=dose_adjustment_report,
+            active_routes=active_routes,
+        )
+        guideline_raw.pop("dose_adjustment_report", None)
+        geriatric_safety_report = build_geriatric_safety_report(
+            medications,
+            patient_for_calculators,
+            dose_adjustment_report=dose_adjustment_report,
+            risk_calculators=risk_calculators,
+        )
+    else:
+        guideline_raw = {"findings": []}
+        geriatric_safety_report = {"findings": []}
     formulary_report = build_formulary_report(medications, patient.get("insurance"))
     combination_report = suggest_combination_pills(medications)
     pill_burden_report = score_pill_burden(
@@ -355,6 +379,12 @@ def build_clinical_report(
         geriatric_safety_report=geriatric_safety_report,
         guideline_report=guideline_raw,
     )
+    governed_findings = evaluate_governed_criteria(patient=patient, medications=medications)
+    mode = governed_clinical_mode()
+    if mode == "governed":
+        pipeline_findings = governed_findings
+    elif mode == "parallel" and governed_findings:
+        pipeline_findings = list(pipeline_findings) + governed_findings
     ranked_findings = rank_findings(pipeline_findings)
     findings_catalog = build_findings_catalog_from_findings(ranked_findings)
     validate_findings_catalog(findings_catalog)
@@ -628,7 +658,7 @@ def build_clinical_report(
             )
             report.append(public)
 
-    return {
+    payload = {
         "clinical_report": report,
         "clinical_evidence_detail": evidence_detail,
         "findings_catalog": findings_catalog,
@@ -676,3 +706,4 @@ def build_clinical_report(
         "optimization_pathways": optimization_pathways,
         "validation_benchmark": validation_benchmark,
     }
+    return apply_governed_clinical_policy(payload)

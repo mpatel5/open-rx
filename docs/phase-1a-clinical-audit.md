@@ -5,6 +5,8 @@ Inventory-only deliverable for merge gate **1A**. No clinical behavior changes. 
 **Date:** 2026-07-24  
 **Branch baseline:** `feature/guest-first-patient` (clinician Mission Control / Clinician Home work in progress)
 
+**Detailed removal inventory:** see [`phase-1-hardcoded-clinical-removal-audit.md`](./phase-1-hardcoded-clinical-removal-audit.md) (file/symbol-level table with migration status and "safe to remove" flags).
+
 ---
 
 ## Executive summary
@@ -120,7 +122,7 @@ Patient + medications
 | `backend/services/evidence/condition_router.py` | Condition routing keywords |
 | `backend/engine_defaults.py` | Heuristic clinical defaults |
 
-**Acceptable generic infrastructure (keep):** expression-tree evaluator (Phase 1C), evidence retrieval, RxNorm normalization, severity **phrase** mapping (no drug-specific knowledge), provenance validation, catalog merge/ranking.
+**Acceptable generic infrastructure (keep):** expression-tree evaluator (Phase 1C), evidence retrieval, RxNorm normalization, **clinical-policy snapshot loaders** (severity/conflict policy content lives in `data/knowledge_snapshots/policy_snapshots/`, not Python), provenance validation, catalog merge/ranking execution.
 
 ---
 
