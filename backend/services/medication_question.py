@@ -1064,6 +1064,59 @@ def _sentence_for_attribution(sentence: str) -> str:
     return text[0].lower() + text[1:] if len(text) > 1 else text.lower()
 
 
+_ORGAN_SYSTEM_PREFIX_RE = re.compile(
+    r"^(?:Gastrointestinal|Cardiovascular|Central [Nn]ervous|Nervous [Ss]ystem|"
+    r"Respiratory|Musculoskeletal|Dermatologic|Psychiatric|Renal|Hepatic|"
+    r"Genitourinary|Metabolic|Ocular|Hemopoietic|Metabolism and Endocrine)\s+",
+    re.I,
+)
+
+
+def _matched_symptom_in_adverse_clause(
+    text: str,
+    patterns: tuple[re.Pattern[str], ...],
+) -> str | None:
+    """Extract the patient's symptom term from a label adverse-reaction clause."""
+    block = _ORGAN_SYSTEM_PREFIX_RE.sub("", str(text or "").strip())
+    for pattern in patterns:
+        match = pattern.search(block)
+        if match:
+            return match.group(0).lower()
+    return None
+
+
+def _experiencing_fda_lead(
+    *,
+    symptom_phrase: str,
+    fda_items: list[str],
+    label_sentences: list[str],
+    patterns: tuple[re.Pattern[str], ...],
+) -> str:
+    if fda_items:
+        return f"{fda_items[0].lower()} is listed among the reported adverse reactions."
+
+    for sentence in label_sentences:
+        snippet = _matched_symptom_in_adverse_clause(sentence, patterns)
+        if snippet:
+            return f"{snippet} is listed among the reported adverse reactions."
+
+    if label_sentences:
+        block = label_sentences[0].strip()
+        if len(block) > 120:
+            for pattern in patterns:
+                match = pattern.search(block)
+                if match:
+                    return (
+                        f"{match.group(0).lower()} is listed among the "
+                        f"reported adverse reactions."
+                    )
+        return _sentence_for_attribution(block)
+
+    return (
+        f"{symptom_phrase.lower()} is listed among the reported adverse reactions."
+    )
+
+
 def _answered_consult_line(gap_id: str, med: str, spec: dict[str, Any]) -> str:
     """Short closing line when FDA and/or MedlinePlus already answered the question."""
     if gap_id == "with_food":
@@ -1704,12 +1757,14 @@ def _try_experiencing_side_effect_answer(
         return "\n".join(lines)
 
     if label_sentences or fda_items:
-        if label_sentences:
-            lead = label_sentences[0]
-        else:
-            lead = f"{med} may cause {fda_items[0].lower()}."
+        lead = _experiencing_fda_lead(
+            symptom_phrase=symptom_phrase,
+            fda_items=fda_items,
+            label_sentences=label_sentences,
+            patterns=patterns,
+        )
         lines = [
-            f"According to the FDA label for {title}, {_sentence_for_attribution(lead)}",
+            f"According to the FDA label for {title}, {lead}",
             "",
             consult,
         ]

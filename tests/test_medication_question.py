@@ -433,6 +433,8 @@ def test_experiencing_side_effect_matches_fda_label_when_medlineplus_silent():
     assert answer is not None
     assert "According to the FDA label" in answer
     assert "nausea" in answer.lower()
+    assert "is listed among the reported adverse reactions" in answer.lower()
+    assert "abdominal distention" not in answer.lower()
     assert "not listed" not in answer.lower()
 
 
@@ -553,6 +555,31 @@ def test_experiencing_side_effect_matches_medlineplus_symptom():
     assert answer is not None
     assert "According to MedlinePlus" in answer
     assert "dizziness" in answer.lower()
+
+
+def test_experiencing_side_effect_fda_lead_avoids_organ_system_blob():
+    question = (
+        "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Mavik",
+        label_title="MAVIK",
+        label_excerpts={},
+        medlineplus_record=None,
+        label_sections_full={
+            "adverse_reactions": (
+                "Gastrointestinal Abdominal distention, abdominal pain/cramps, constipation, "
+                "dyspepsia, diarrhea, vomiting, nausea."
+            ),
+        },
+        label_adverse_reaction_items=["Nausea", "Vomiting", "Diarrhea"],
+    )
+    assert answer is not None
+    assert "gastrointestinal abdominal" not in answer.lower()
+    assert "nausea is listed among the reported adverse reactions" in answer.lower()
 
 
 def test_experiencing_side_effect_says_not_listed_when_absent_from_medlineplus():
