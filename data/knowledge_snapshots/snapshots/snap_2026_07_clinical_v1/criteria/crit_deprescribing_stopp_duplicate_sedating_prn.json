@@ -1,0 +1,36 @@
+{
+  "id": "crit_deprescribing_stopp_duplicate_sedating_prn",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "stopp_duplicate_sedating_prn",
+  "legacyRuleGates": {
+    "rule_id": "stopp_duplicate_sedating_prn",
+    "source": "STOPP/START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_age_gte": 65,
+    "requires_duplicate_sedating_prn": true,
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Multiple sedating PRN agents increase fall, delirium, and respiratory depression risk.",
+    "recommendation": "Consolidate to one PRN sedating agent or replace with non-sedating alternatives."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Consolidate to one PRN sedating agent or replace with non-sedating alternatives.",
+  "sourceLanguage": "Multiple sedating PRN agents increase fall, delirium, and respiratory depression risk.",
+  "evidenceIds": [
+    "ev_deprescribing_stopp_duplicate_sedating_prn"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "stopp_duplicate_sedating_prn",
+  "clinicalAction": "deprescribe"
+}

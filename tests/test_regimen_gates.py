@@ -106,3 +106,35 @@ def test_absent_rxclass_gate_skips_when_drug_present():
         },
     ]
     assert criterion_regimen_gates_match(raw, patient=patient, medications=medications) is False
+
+
+def test_legacy_deprescribing_gate_delegates_to_catalog_matcher():
+    raw = {
+        "criterionType": "deprescribing",
+        "legacyRuleGates": {
+            "rule_id": "beers_benzodiazepine_elderly",
+            "requires_age_gte": 65,
+            "rxclass_keywords": ["benzodiazepine"],
+            "severity": "high",
+            "action": "deprescribe",
+        },
+    }
+    patient = {"age": 72}
+    medications = [{"status": "found", "generic_name": "lorazepam", "related_concepts": ["Benzodiazepine"]}]
+    assert criterion_regimen_gates_match(raw, patient=patient, medications=medications) is True
+
+
+def test_legacy_deprescribing_gate_skips_younger_patients():
+    raw = {
+        "criterionType": "deprescribing",
+        "legacyRuleGates": {
+            "rule_id": "beers_benzodiazepine_elderly",
+            "requires_age_gte": 65,
+            "rxclass_keywords": ["benzodiazepine"],
+            "severity": "high",
+            "action": "deprescribe",
+        },
+    }
+    patient = {"age": 45}
+    medications = [{"status": "found", "generic_name": "lorazepam", "related_concepts": ["Benzodiazepine"]}]
+    assert criterion_regimen_gates_match(raw, patient=patient, medications=medications) is False

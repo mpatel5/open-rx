@@ -1,0 +1,37 @@
+{
+  "id": "crit_geriatric_geriatric_sedative_burden",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "geriatric_safety",
+  "matchedCondition": "geriatric_sedative_burden",
+  "legacyRuleGates": {
+    "rule_id": "geriatric_sedative_burden",
+    "criterion": "sedative_burden",
+    "source": "STOPP criteria",
+    "requires_age_gte": 65,
+    "requires_sedating_agent_count_gte": 2,
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Multiple sedating agents increase fall, delirium, and respiratory depression risk.",
+    "recommendation": "Consolidate sedating medications and prioritize non-sedating alternatives."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Consolidate sedating medications and prioritize non-sedating alternatives.",
+  "sourceLanguage": "Multiple sedating agents increase fall, delirium, and respiratory depression risk.",
+  "evidenceIds": [
+    "ev_geriatric_geriatric_sedative_burden"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "geriatric_safety_rules.json",
+  "catalogSourceId": "geriatric_sedative_burden",
+  "clinicalAction": "deprescribe",
+  "geriatricCriterion": "sedative_burden"
+}

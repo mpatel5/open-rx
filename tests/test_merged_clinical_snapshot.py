@@ -27,8 +27,8 @@ def merged_clinical_snapshot_active():
 def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
     snapshot = merged_clinical_snapshot_active
     assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
-    assert len(snapshot.criteria) == 39
-    assert len(snapshot.evidence) == 39
+    assert len(snapshot.criteria) == 59
+    assert len(snapshot.evidence) == 59
     criterion_ids = {item["id"] for item in snapshot.criteria}
     assert "crit_metformin_egfr30" in criterion_ids
     assert "crit_warfarin_nsaid_bleeding" in criterion_ids
@@ -84,6 +84,35 @@ def test_merged_snapshot_produces_clinical_findings_bundle(merged_clinical_snaps
     assert len(bundle["clinical_findings"]) == 1
     assert bundle["clinical_findings"][0]["recommendation"]["clinicianPrompt"]
     assert summary["clinical_findings"][0]["id"] == "crit_warfarin_nsaid_bleeding"
+
+
+def test_merged_snapshot_fires_deprescribing_beers_benzodiazepine(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"age": 72},
+        medications=[
+            {"status": "found", "generic_name": "lorazepam", "related_concepts": ["Benzodiazepine"]},
+        ],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    matches = [
+        item for item in findings if item.finding_id == "crit_deprescribing_beers_benzodiazepine_elderly"
+    ]
+    assert len(matches) == 1
+    assert matches[0].severity == "high"
+
+
+def test_merged_snapshot_fires_geriatric_long_acting_benzodiazepine(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"age": 72},
+        medications=[{"status": "found", "generic_name": "diazepam", "rxcui": "3322"}],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    matches = [
+        item
+        for item in findings
+        if item.finding_id == "crit_geriatric_geriatric_beers_long_acting_benzodiazepine"
+    ]
+    assert len(matches) == 1
 
 
 def test_merged_snapshot_fires_guideline_af_anticoagulant_nsaid(merged_clinical_snapshot_active):

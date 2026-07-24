@@ -1,0 +1,10 @@
+{
+  "id": "ev_geriatric_geriatric_beers_long_acting_benzodiazepine",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Long-acting benzodiazepines accumulate and increase fall, fracture, and delirium risk in older adults.",
+  "organization": "AGS Beers Criteria",
+  "sectionTitle": "Deprescribe",
+  "canonicalUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
+  "retrievedAt": "2026-06-27"
+}

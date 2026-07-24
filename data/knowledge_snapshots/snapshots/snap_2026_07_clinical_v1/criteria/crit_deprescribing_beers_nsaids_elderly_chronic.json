@@ -1,0 +1,38 @@
+{
+  "id": "crit_deprescribing_beers_nsaids_elderly_chronic",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_nsaids_elderly_chronic",
+  "legacyRuleGates": {
+    "rule_id": "beers_nsaids_elderly_chronic",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "requires_duration_days_gte": 28,
+    "rxclass_keywords": [
+      "nonsteroidal anti-inflammatory"
+    ],
+    "severity": "moderate",
+    "action": "review_continuation",
+    "reason": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+    "recommendation": "Reassess indication; prefer acetaminophen, topical agents, or lowest-dose shortest-course NSAID."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Reassess indication; prefer acetaminophen, topical agents, or lowest-dose shortest-course NSAID.",
+  "sourceLanguage": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_nsaids_elderly_chronic"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "beers_nsaids_elderly_chronic",
+  "clinicalAction": "review_continuation"
+}

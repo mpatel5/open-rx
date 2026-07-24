@@ -9,6 +9,8 @@ from typing import Any
 
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
+    import_deprescribing_criteria,
+    import_geriatric_safety_criteria,
     import_guideline_optimizer_criteria,
     import_interaction_criteria,
 )
@@ -101,11 +103,23 @@ def build_clinical_snapshot_v1(
         snapshot_id=snapshot_id,
         skip_rule_ids=_SKIP_GUIDELINE_RULE_IDS,
     )
+    imported_deprescribing, imported_deprescribing_evidence = import_deprescribing_criteria(
+        snapshot_id=snapshot_id,
+    )
+    imported_geriatric, imported_geriatric_evidence = import_geriatric_safety_criteria(
+        snapshot_id=snapshot_id,
+    )
 
     existing_ids = {item["id"] for item in proof_criteria}
     existing_evidence_ids: set[str] = set()
 
-    for criterion in [*imported_ddi, *imported_ci, *imported_guideline]:
+    for criterion in [
+        *imported_ddi,
+        *imported_ci,
+        *imported_guideline,
+        *imported_deprescribing,
+        *imported_geriatric,
+    ]:
         if criterion["id"] in existing_ids:
             continue
         (criteria_dir / f"{criterion['id']}.json").write_text(
@@ -118,6 +132,8 @@ def build_clinical_snapshot_v1(
         *imported_ddi_evidence,
         *imported_ci_evidence,
         *imported_guideline_evidence,
+        *imported_deprescribing_evidence,
+        *imported_geriatric_evidence,
     ]:
         if record["id"] in existing_evidence_ids:
             continue
@@ -132,7 +148,7 @@ def build_clinical_snapshot_v1(
         "policy_snapshot_id": "clinical_policy_v1",
         "description": (
             "Merged clinical knowledge snapshot — proof slices plus bulk-imported "
-            "interaction, contraindication, and guideline optimizer catalogs"
+            "interaction, contraindication, guideline, deprescribing, and geriatric catalogs"
         ),
         "validation_status": "human_pharmacist_review",
         "promoted_at": "2026-07-20",

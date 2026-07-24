@@ -1,0 +1,44 @@
+{
+  "id": "crit_deprescribing_start_anticoag_af",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "start_anticoag_af",
+  "legacyRuleGates": {
+    "rule_id": "start_anticoag_af",
+    "source": "START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_condition_keywords": [
+      "atrial fibrillation",
+      "afib",
+      "a-fib"
+    ],
+    "requires_calculator": {
+      "cha2ds2_vasc_gte": 2
+    },
+    "absent_rxclass_keywords": [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    "severity": "moderate",
+    "action": "start_therapy",
+    "reason": "Atrial fibrillation with CHA\u2082DS\u2082-VASc \u22652 and no oral anticoagulant identified.",
+    "recommendation": "Initiate oral anticoagulation unless bleeding risk clearly outweighs stroke prevention benefit."
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Initiate oral anticoagulation unless bleeding risk clearly outweighs stroke prevention benefit.",
+  "sourceLanguage": "Atrial fibrillation with CHA\u2082DS\u2082-VASc \u22652 and no oral anticoagulant identified.",
+  "evidenceIds": [
+    "ev_deprescribing_start_anticoag_af"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "start_anticoag_af",
+  "clinicalAction": "start_therapy"
+}

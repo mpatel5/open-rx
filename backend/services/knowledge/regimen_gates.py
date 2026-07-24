@@ -146,6 +146,40 @@ def matched_medications_for_criterion(
     return sorted(names)[:5]
 
 
+def legacy_catalog_rule_match(
+    raw: dict[str, Any],
+    *,
+    patient: dict | None,
+    medications: list[dict],
+    risk_calculators: dict | None = None,
+) -> tuple[bool, list[str]]:
+    """Delegate complex catalog rules to legacy deprescribing/geriatric matchers."""
+    legacy = raw.get("legacyRuleGates")
+    if not legacy:
+        return True, []
+    patient = patient or {}
+    criterion_type = raw.get("criterionType")
+    if criterion_type == "deprescribing":
+        from backend.services.optimization.deprescribing import _rule_matches
+
+        return _rule_matches(
+            legacy,
+            medications,
+            patient,
+            risk_calculators=risk_calculators,
+        )
+    if criterion_type == "geriatric_safety":
+        from backend.services.safety.geriatric_safety import _geriatric_rule_matches
+
+        return _geriatric_rule_matches(
+            legacy,
+            medications,
+            patient,
+            risk_calculators=risk_calculators,
+        )
+    return True, []
+
+
 def criterion_regimen_gates_match(
     raw: dict[str, Any],
     *,
@@ -156,6 +190,15 @@ def criterion_regimen_gates_match(
     risk_calculators: dict | None = None,
 ) -> bool:
     """Evaluate route, condition, lab, vital, calculator, and regimen gates on a criterion record."""
+    legacy_ok, _ = legacy_catalog_rule_match(
+        raw,
+        patient=patient,
+        medications=medications,
+        risk_calculators=risk_calculators,
+    )
+    if raw.get("legacyRuleGates"):
+        return legacy_ok
+
     patient = patient or {}
     conditions = conditions or patient.get("conditions") or []
     active_route_ids = active_route_ids or active_route_ids_for_patient(patient, conditions)

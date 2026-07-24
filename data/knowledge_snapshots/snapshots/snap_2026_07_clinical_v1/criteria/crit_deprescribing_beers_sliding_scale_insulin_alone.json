@@ -1,0 +1,61 @@
+{
+  "id": "crit_deprescribing_beers_sliding_scale_insulin_alone",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "253182",
+      "display": "insulin regular"
+    },
+    {
+      "system": "rxnorm",
+      "code": "51428",
+      "display": "insulin aspart"
+    },
+    {
+      "system": "rxnorm",
+      "code": "86009",
+      "display": "insulin lispro"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_sliding_scale_insulin_alone",
+  "legacyRuleGates": {
+    "rule_id": "beers_sliding_scale_insulin_alone",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "insulin regular",
+      "insulin aspart",
+      "insulin lispro"
+    ],
+    "requires_sliding_scale_only": true,
+    "severity": "moderate",
+    "action": "switch_therapy",
+    "reason": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
+    "recommendation": "Add basal insulin and structured meal-time dosing rather than reactive correction alone.",
+    "ingredient_rxcuis": [
+      "253182",
+      "51428",
+      "86009"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Add basal insulin and structured meal-time dosing rather than reactive correction alone.",
+  "sourceLanguage": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_sliding_scale_insulin_alone"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "beers_sliding_scale_insulin_alone",
+  "clinicalAction": "switch_therapy"
+}

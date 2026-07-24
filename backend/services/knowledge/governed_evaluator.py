@@ -16,6 +16,7 @@ from backend.services.knowledge.expression_evaluator import evaluate_expression
 from backend.services.knowledge.regimen_gates import (
     active_route_ids_for_patient,
     criterion_regimen_gates_match,
+    legacy_catalog_rule_match,
     matched_medications_for_criterion,
 )
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
@@ -113,7 +114,17 @@ def evaluate_governed_criteria(
             continue
         if not evaluate_expression(criterion.applicability, patient_facts):
             continue
-        if not criterion_regimen_gates_match(
+        legacy_med_names: list[str] = []
+        if raw.get("legacyRuleGates"):
+            legacy_ok, legacy_med_names = legacy_catalog_rule_match(
+                raw,
+                patient=patient,
+                medications=medications or [],
+                risk_calculators=risk_calculators,
+            )
+            if not legacy_ok:
+                continue
+        elif not criterion_regimen_gates_match(
             raw,
             patient=patient,
             medications=medications or [],
@@ -122,7 +133,7 @@ def evaluate_governed_criteria(
         ):
             continue
         matched_meds = _medication_matches_subject(medications or [], criterion)
-        if criterion.subjectCodes and not matched_meds:
+        if criterion.subjectCodes and not matched_meds and not raw.get("legacyRuleGates"):
             continue
         matched_objects = _medication_matches_codes(medications or [], criterion.objectCodes)
         if criterion.objectCodes and not matched_objects:
@@ -134,6 +145,8 @@ def evaluate_governed_criteria(
         if matched_objects:
             partner_medication = matched_objects[0].get("generic_name") or matched_objects[0].get("raw_name")
         group_medications = matched_medications_for_criterion(raw, medications or [])
+        if legacy_med_names and not medication:
+            medication = legacy_med_names[0]
         if group_medications and not medication:
             medication = group_medications[0]
         evidence_records = evidence_records_for_criterion(snapshot, criterion)
@@ -184,7 +197,7 @@ def evaluate_governed_criteria(
         headline = raw.get("headline") or extra.get("pair_label")
         finding_medications = [
             name for name in [medication, partner_medication] if name
-        ] or group_medications or None
+        ] or legacy_med_names or group_medications or None
         findings.append(Finding(
             category=criterion.criterionType,
             severity=sev,

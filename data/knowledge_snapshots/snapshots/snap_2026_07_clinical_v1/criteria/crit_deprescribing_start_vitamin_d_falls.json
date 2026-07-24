@@ -1,0 +1,46 @@
+{
+  "id": "crit_deprescribing_start_vitamin_d_falls",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "start_vitamin_d_falls",
+  "legacyRuleGates": {
+    "rule_id": "start_vitamin_d_falls",
+    "source": "START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_age_gte": 65,
+    "requires_condition_keywords": [
+      "osteoporosis",
+      "fall",
+      "fracture",
+      "hip fracture"
+    ],
+    "absent_ingredient_keywords": [
+      "vitamin d",
+      "cholecalciferol",
+      "ergocalciferol"
+    ],
+    "severity": "low",
+    "action": "start_therapy",
+    "reason": "Older adult with osteoporosis or fall/fracture history without vitamin D supplementation documented.",
+    "recommendation": "Consider vitamin D supplementation when deficiency is present or intake is inadequate."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Consider vitamin D supplementation when deficiency is present or intake is inadequate.",
+  "sourceLanguage": "Older adult with osteoporosis or fall/fracture history without vitamin D supplementation documented.",
+  "evidenceIds": [
+    "ev_deprescribing_start_vitamin_d_falls"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "minor",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "start_vitamin_d_falls",
+  "clinicalAction": "start_therapy"
+}

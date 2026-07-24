@@ -409,3 +409,133 @@ def import_contraindication_criteria(
         criteria.append(criterion)
         evidence.append(ev)
     return criteria, evidence
+
+
+def load_deprescribing_catalog(path: Path | None = None) -> dict[str, Any]:
+    path = path or _REFERENCE_ROOT / "deprescribing" / "deprescribing_rules.json"
+    return json.loads(path.read_text())
+
+
+def load_geriatric_safety_catalog(path: Path | None = None) -> dict[str, Any]:
+    path = path or _REFERENCE_ROOT / "geriatric" / "geriatric_safety_rules.json"
+    return json.loads(path.read_text())
+
+
+def _applicability_from_catalog_rule(rule: dict[str, Any]) -> dict[str, Any]:
+    min_age = rule.get("requires_age_gte")
+    if min_age is not None:
+        return {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "age",
+            "operator": ">=",
+            "value": int(min_age),
+        }
+    return {"kind": "all", "expressions": []}
+
+
+def catalog_clinical_rule_to_criterion(
+    rule: dict[str, Any],
+    *,
+    snapshot_id: str,
+    criterion_type: str,
+    catalog_source: str,
+    evidence_id_prefix: str,
+    catalog_defaults: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    rule_id = str(rule["rule_id"])
+    criterion_id = f"crit_{evidence_id_prefix}_{rule_id}"
+    evidence_id = f"ev_{evidence_id_prefix}_{rule_id}"
+    defaults = catalog_defaults or {}
+    reference_url = rule.get("reference_url") or defaults.get("reference_url") or ""
+    citation = rule.get("reason") or rule.get("recommendation") or defaults.get("citation") or ""
+    source_language = str(rule.get("reason") or citation).strip()
+
+    criterion: dict[str, Any] = {
+        "id": criterion_id,
+        "knowledgeSnapshotId": snapshot_id,
+        "subjectCodes": _codes_from_rxcuis(
+            rule.get("ingredient_rxcuis"),
+            rule.get("ingredient_keywords"),
+        ),
+        "criterionType": criterion_type,
+        "matchedCondition": rule_id,
+        "legacyRuleGates": dict(rule),
+        "applicability": _applicability_from_catalog_rule(rule),
+        "sourceAction": str(rule.get("recommendation") or "Review medication appropriateness."),
+        "sourceLanguage": source_language,
+        "evidenceIds": [evidence_id],
+        "lifecycleStatus": "active",
+        "validationMethod": "human_pharmacist_review",
+        "sourceStrength": _source_strength_from_guideline(rule),
+        "catalogSource": catalog_source,
+        "catalogSourceId": rule_id,
+    }
+    if rule.get("action"):
+        criterion["clinicalAction"] = rule["action"]
+    if rule.get("criterion"):
+        criterion["geriatricCriterion"] = rule["criterion"]
+
+    evidence = {
+        "id": evidence_id,
+        "sourceType": "guideline_rag",
+        "sourceTitle": str(rule.get("source") or defaults.get("source") or "Clinical guideline"),
+        "excerpt": str(citation),
+        "organization": str(rule.get("source") or "Clinical guidance"),
+        "sectionTitle": str(rule.get("action") or criterion_type).replace("_", " ").title(),
+        "canonicalUrl": str(reference_url),
+        "retrievedAt": defaults.get("last_reviewed") or "2026-07-20",
+    }
+    return criterion, evidence
+
+
+def import_deprescribing_criteria(
+    *,
+    snapshot_id: str,
+    skip_rule_ids: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = load_deprescribing_catalog()
+    skip = skip_rule_ids or set()
+    criteria: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    for rule in catalog.get("rules") or []:
+        rule_id = rule.get("rule_id")
+        if not rule_id or rule_id in skip:
+            continue
+        criterion, ev = catalog_clinical_rule_to_criterion(
+            rule,
+            snapshot_id=snapshot_id,
+            criterion_type="deprescribing",
+            catalog_source="deprescribing_rules.json",
+            evidence_id_prefix="deprescribing",
+            catalog_defaults=catalog.get("evidence_defaults"),
+        )
+        criteria.append(criterion)
+        evidence.append(ev)
+    return criteria, evidence
+
+
+def import_geriatric_safety_criteria(
+    *,
+    snapshot_id: str,
+    skip_rule_ids: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = load_geriatric_safety_catalog()
+    skip = skip_rule_ids or set()
+    criteria: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    for rule in catalog.get("rules") or []:
+        rule_id = rule.get("rule_id")
+        if not rule_id or rule_id in skip:
+            continue
+        criterion, ev = catalog_clinical_rule_to_criterion(
+            rule,
+            snapshot_id=snapshot_id,
+            criterion_type="geriatric_safety",
+            catalog_source="geriatric_safety_rules.json",
+            evidence_id_prefix="geriatric",
+            catalog_defaults=catalog.get("evidence_defaults"),
+        )
+        criteria.append(criterion)
+        evidence.append(ev)
+    return criteria, evidence

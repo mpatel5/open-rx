@@ -1,0 +1,67 @@
+{
+  "id": "crit_deprescribing_beers_amitriptyline_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "704",
+      "display": "amitriptyline"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7531",
+      "display": "nortriptyline"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3638",
+      "display": "doxepin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5691",
+      "display": "imipramine"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_amitriptyline_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_amitriptyline_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "amitriptyline",
+      "nortriptyline",
+      "doxepin",
+      "imipramine"
+    ],
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Tricyclic antidepressants are highly anticholinergic and increase fall, sedation, and orthostatic hypotension risk.",
+    "recommendation": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated.",
+    "ingredient_rxcuis": [
+      "704",
+      "7531",
+      "3638",
+      "5691"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Taper and switch to non-tricyclic antidepressant when depression treatment is still indicated.",
+  "sourceLanguage": "Tricyclic antidepressants are highly anticholinergic and increase fall, sedation, and orthostatic hypotension risk.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_amitriptyline_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "beers_amitriptyline_elderly",
+  "clinicalAction": "deprescribe"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "crit_deprescribing_beers_zolpidem_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "39993",
+      "display": "zolpidem"
+    },
+    {
+      "system": "rxnorm",
+      "code": "74667",
+      "display": "zaleplon"
+    },
+    {
+      "system": "rxnorm",
+      "code": "461016",
+      "display": "eszopiclone"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_zolpidem_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_zolpidem_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "zolpidem",
+      "zaleplon",
+      "eszopiclone"
+    ],
+    "severity": "moderate",
+    "action": "deprescribe",
+    "reason": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+    "recommendation": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+    "ingredient_rxcuis": [
+      "39993",
+      "74667",
+      "461016"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+  "sourceLanguage": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_zolpidem_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "deprescribing_rules.json",
+  "catalogSourceId": "beers_zolpidem_elderly",
+  "clinicalAction": "deprescribe"
+}

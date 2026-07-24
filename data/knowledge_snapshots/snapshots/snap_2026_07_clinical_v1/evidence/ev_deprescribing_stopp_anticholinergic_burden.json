@@ -1,0 +1,10 @@
+{
+  "id": "ev_deprescribing_stopp_anticholinergic_burden",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "STOPP/START criteria",
+  "excerpt": "Cumulative anticholinergic burden increases confusion, constipation, and fall risk.",
+  "organization": "STOPP/START criteria",
+  "sectionTitle": "Deprescribe",
+  "canonicalUrl": "https://doi.org/10.1007/s00228-023-03493-5",
+  "retrievedAt": "2026-06-27"
+}

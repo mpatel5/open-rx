@@ -1,0 +1,10 @@
+{
+  "id": "ev_geriatric_geriatric_sedative_burden",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "STOPP criteria",
+  "excerpt": "Multiple sedating agents increase fall, delirium, and respiratory depression risk.",
+  "organization": "STOPP criteria",
+  "sectionTitle": "Deprescribe",
+  "canonicalUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
+  "retrievedAt": "2026-06-27"
+}

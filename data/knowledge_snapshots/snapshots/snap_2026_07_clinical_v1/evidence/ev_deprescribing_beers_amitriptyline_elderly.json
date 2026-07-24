@@ -1,0 +1,10 @@
+{
+  "id": "ev_deprescribing_beers_amitriptyline_elderly",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Tricyclic antidepressants are highly anticholinergic and increase fall, sedation, and orthostatic hypotension risk.",
+  "organization": "AGS Beers Criteria",
+  "sectionTitle": "Deprescribe",
+  "canonicalUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
+  "retrievedAt": "2026-06-27"
+}

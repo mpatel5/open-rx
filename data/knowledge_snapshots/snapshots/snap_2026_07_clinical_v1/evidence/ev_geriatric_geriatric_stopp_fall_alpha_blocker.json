@@ -1,0 +1,10 @@
+{
+  "id": "ev_geriatric_geriatric_stopp_fall_alpha_blocker",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "STOPP criteria",
+  "excerpt": "Alpha-1 blockers cause orthostatic hypotension and syncope, increasing fall risk.",
+  "organization": "STOPP criteria",
+  "sectionTitle": "Review Continuation",
+  "canonicalUrl": "https://doi.org/10.1007/s00228-023-03493-5",
+  "retrievedAt": "2026-06-27"
+}

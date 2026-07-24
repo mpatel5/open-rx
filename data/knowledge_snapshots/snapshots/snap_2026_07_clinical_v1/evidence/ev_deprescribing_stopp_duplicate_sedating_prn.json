@@ -1,0 +1,10 @@
+{
+  "id": "ev_deprescribing_stopp_duplicate_sedating_prn",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "STOPP/START criteria",
+  "excerpt": "Multiple sedating PRN agents increase fall, delirium, and respiratory depression risk.",
+  "organization": "STOPP/START criteria",
+  "sectionTitle": "Deprescribe",
+  "canonicalUrl": "https://doi.org/10.1007/s00228-023-03493-5",
+  "retrievedAt": "2026-06-27"
+}
