@@ -78,7 +78,8 @@ import {
   suggestionDisplay,
   suggestionName,
 } from "../lib/medAutocomplete";
-import { patientCaseLabel } from "../lib/patientCases";
+import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable } from "../lib/patientCases";
+import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
 const HELP_INTENTS = [
@@ -316,6 +317,28 @@ function formatSavedReviewWhen(iso) {
 }
 
 function hydratePatientCase(savedCase) {
+  if (savedCase.sessionType === "qa") {
+    const profile = savedCase.intakeProfile || {};
+    const medication = savedCase.qaMeta?.medication || null;
+    const isSideEffect = savedCase.helpIntent === "side_effect";
+    return {
+      caseId: savedCase.id,
+      latestAnalysis: null,
+      caseSaved: true,
+      savedReviewName: savedCase.name,
+      helpIntent: savedCase.helpIntent || null,
+      profileDraft: profile,
+      gatherStep: "form_intake",
+      messages: savedCase.messages?.length
+        ? savedCase.messages
+        : [{ id: "welcome", role: "system", text: "How can I help you today?" }],
+      askSessionDone: true,
+      mqMedication: isSideEffect ? null : medication,
+      seMedication: isSideEffect ? medication : null,
+      mqQuestionId: savedCase.qaMeta?.questionId || null,
+    };
+  }
+
   const analysis = savedCase.report;
   const findingsVariant = savedCase.findingsVariant || "full";
   const profile = savedCase.intakeProfile || analysis?.intakeProfile || {};
@@ -339,6 +362,18 @@ function hydratePatientCase(savedCase) {
       },
     ],
   };
+}
+
+function latestAskAnswerMessage(messageList) {
+  return [...messageList].reverse().find(
+    (message) => message.kind === "ask_answer" && !message.streaming && message.text
+  );
+}
+
+function messagesForPatientCaseSave(messageList) {
+  return messageList
+    .filter((message) => !message.streaming)
+    .map(({ streaming, ...rest }) => rest);
 }
 
 function PatientHome({
@@ -369,13 +404,13 @@ function PatientHome({
   const [error, setError] = useState(null);
   const [helpIntent, setHelpIntent] = useState(hydrated?.helpIntent || null);
   const [gatherStep, setGatherStep] = useState(hydrated?.gatherStep || null);
-  const [mqMedication, setMqMedication] = useState(null);
+  const [mqMedication, setMqMedication] = useState(hydrated?.mqMedication || null);
   const [mqQuestion, setMqQuestion] = useState("");
   const [mqQuestionId, setMqQuestionId] = useState(null);
   const [mqQuestionMenu, setMqQuestionMenu] = useState("topics");
   const [mqFacts, setMqFacts] = useState({});
   const [mqGate, setMqGate] = useState(null);
-  const [seMedication, setSeMedication] = useState(null);
+  const [seMedication, setSeMedication] = useState(hydrated?.seMedication || null);
   const [caseDraft, setCaseDraft] = useState("");
   const [profileDraft, setProfileDraft] = useState(hydrated?.profileDraft || {});
   const [caseId, setCaseId] = useState(hydrated?.caseId || null);
@@ -406,7 +441,7 @@ function PatientHome({
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [composerFocused, setComposerFocused] = useState(false);
   /** True after mq/se form path produces an answer (composer useful for follow-ups). */
-  const [askSessionDone, setAskSessionDone] = useState(false);
+  const [askSessionDone, setAskSessionDone] = useState(Boolean(hydrated?.askSessionDone));
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const autocompleteTimerRef = useRef(null);
@@ -429,9 +464,19 @@ function PatientHome({
   }
 
   function openSaveNaming() {
-    if (!latestAnalysis) return;
-    const profile = latestAnalysis.intakeProfile || profileDraft || null;
-    setSaveNameDraft(savedReviewName || patientCaseLabel(latestAnalysis, profile));
+    if (!onSaveReview) return;
+    const profile = latestAnalysis?.intakeProfile || profileDraft || null;
+    if (latestAnalysis) {
+      setSaveNameDraft(savedReviewName || patientCaseLabel(latestAnalysis, profile));
+    } else {
+      const answer = latestAskAnswerMessage(messages);
+      if (!answer) return;
+      setSaveNameDraft(savedReviewName || patientCaseDefaultName({
+        helpIntent,
+        medication: mqMedication || seMedication,
+        profile,
+      }));
+    }
     setSaveNaming(true);
   }
 
@@ -450,20 +495,44 @@ function PatientHome({
   }
 
   function confirmSaveReview() {
-    if (!latestAnalysis || !onSaveReview) return;
+    if (!onSaveReview) return;
     const name = saveNameDraft.trim();
     if (!name) return;
-    const profile = latestAnalysis.intakeProfile || profileDraft || null;
     const id = caseId || `review-${Date.now()}`;
     if (!caseId) setCaseId(id);
-    const activeMessage = [...messages].reverse().find((message) => message.analysis);
+
+    if (latestAnalysis) {
+      const profile = latestAnalysis.intakeProfile || profileDraft || null;
+      const activeMessage = [...messages].reverse().find((message) => message.analysis);
+      const entry = onSaveReview({
+        id,
+        analysis: latestAnalysis,
+        intakeProfile: profile,
+        name,
+        helpIntent,
+        findingsVariant: activeMessage?.findingsVariant || "full",
+      });
+      setSavedReviewName(entry?.name || name);
+      setReviewSaved(true);
+      setSaveNaming(false);
+      setSaveNotice(`Saved “${entry?.name || name}”.`);
+      return;
+    }
+
+    const answer = latestAskAnswerMessage(messages);
+    if (!answer) return;
+    const profile = profileDraft || null;
     const entry = onSaveReview({
       id,
-      analysis: latestAnalysis,
-      intakeProfile: profile,
       name,
       helpIntent,
-      findingsVariant: activeMessage?.findingsVariant || "full",
+      sessionType: "qa",
+      messages: messagesForPatientCaseSave(messages),
+      intakeProfile: profile,
+      qaMeta: {
+        medication: mqMedication || seMedication || null,
+        questionId: mqQuestionId || (helpIntent === "side_effect" ? SIDE_EFFECT_QUESTION_ID : null),
+      },
     });
     setSavedReviewName(entry?.name || name);
     setReviewSaved(true);
@@ -2739,6 +2808,8 @@ function PatientHome({
   const canPrintForProvider = Boolean(latestAnalysis) || Boolean(askSessionDone);
   const latestAnalysisMessageId = [...messages].reverse().find((message) => message.analysis)?.id;
   const isLatestAnalysisMessage = (message) => message.id === latestAnalysisMessageId;
+  const latestAskAnswerMessageId = latestAskAnswerMessage(messages)?.id;
+  const isLatestAskAnswerMessage = (message) => message.id === latestAskAnswerMessageId;
 
   return (
     <div className="patient-shell patient-shell--with-sidebar">
@@ -2750,7 +2821,7 @@ function PatientHome({
           </p>
         </div>
 
-        {latestAnalysis && onNewReview && (
+        {patientSession && (latestAnalysis || askSessionDone) && onNewReview && (
           <button
             type="button"
             className="primary-button provider-new-review"
@@ -2776,11 +2847,13 @@ function PatientHome({
                 type="button"
                 className="sidebar-history-item"
                 onClick={() => onOpenSavedReview?.(entry)}
-                disabled={!entry.report}
+                disabled={!isPatientCaseOpenable(entry)}
               >
                 <span>{entry.name}</span>
                 <span className="muted">
-                  {entry.medCount ?? "—"} meds · {entry.risk || "—"}
+                  {entry.sessionType === "qa"
+                    ? (entry.qaMeta?.medication || "Q&A")
+                    : `${entry.medCount ?? "—"} meds · ${entry.risk || "—"}`}
                   {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
                 </span>
               </button>
@@ -3033,6 +3106,19 @@ function PatientHome({
                   {printAnswerSectionTitle(helpIntent)}
                 </h2>
                 {messageBody}
+                {onSaveReview && isLatestAskAnswerMessage(message) && (
+                  <PatientReviewSaveActions
+                    onRequestSaveReview={openSaveNaming}
+                    saveNaming={saveNaming && isLatestAskAnswerMessage(message)}
+                    saveNameDraft={saveNameDraft}
+                    onSaveNameDraftChange={setSaveNameDraft}
+                    onConfirmSaveReview={confirmSaveReview}
+                    onCancelSaveReview={cancelSaveNaming}
+                    savedReviewName={savedReviewName}
+                    reviewSaved={reviewSaved}
+                    onPrint={handlePrintForProvider}
+                  />
+                )}
               </div>
             ) : (
               messageBody

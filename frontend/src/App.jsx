@@ -39,6 +39,7 @@ import {
 import {
   buildPatientCase,
   deletePatientCase,
+  isPatientCaseOpenable,
   loadPatientCases,
   upsertPatientCase,
 } from "./lib/patientCases";
@@ -272,6 +273,9 @@ function App() {
     name,
     helpIntent,
     findingsVariant,
+    sessionType = "analysis",
+    messages = null,
+    qaMeta = null,
   }) {
     if (!patientSession) return null;
     const entry = buildPatientCase({
@@ -281,16 +285,19 @@ function App() {
       name,
       helpIntent,
       findingsVariant,
+      sessionType,
+      messages,
+      qaMeta,
     });
     setPatientCases(upsertPatientCase(entry));
-    setReport(entry.report);
+    if (entry.report) setReport(entry.report);
     return entry;
   }
 
   function openPatientCase(entry) {
-    if (!entry?.report) return;
+    if (!isPatientCaseOpenable(entry)) return;
     setPatientInitialCase(entry);
-    setReport(entry.report);
+    setReport(entry.report || null);
     setPatientHomeKey((key) => key + 1);
     setScreen("patient-home");
   }

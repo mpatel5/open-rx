@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import {
   buildPatientCase,
   deletePatientCase,
+  isPatientCaseOpenable,
   loadPatientCases,
+  patientCaseDefaultName,
   upsertPatientCase,
 } from "./patientCases.js";
 
@@ -30,6 +32,47 @@ describe("patientCases", () => {
     assert.equal(entry.name, "My diabetes meds");
     assert.equal(entry.helpIntent, "review_all");
     assert.equal(entry.medCount, 3);
+    assert.equal(entry.sessionType, "analysis");
+    assert.ok(entry.report);
+  });
+
+  it("builds a saved Q&A session entry", () => {
+    const messages = [
+      { id: "welcome", role: "system", text: "How can I help you today?" },
+      { id: "u1", role: "user", text: "I have questions about a medication" },
+      {
+        id: "a1",
+        role: "system",
+        kind: "ask_answer",
+        text: "Lisinopril may cause a dry cough.",
+        evidence: [],
+      },
+    ];
+    const entry = buildPatientCase({
+      id: "qa-1",
+      helpIntent: "questions",
+      sessionType: "qa",
+      messages,
+      qaMeta: { medication: "lisinopril" },
+      intakeProfile: { medications: ["lisinopril"] },
+    });
+    assert.equal(entry.sessionType, "qa");
+    assert.equal(entry.name, "Medication question · lisinopril");
+    assert.equal(entry.medCount, 1);
+    assert.equal(entry.report, null);
+    assert.deepEqual(entry.messages, messages);
+    assert.equal(isPatientCaseOpenable(entry), true);
+  });
+
+  it("derives default names from help intent and medication", () => {
+    assert.equal(
+      patientCaseDefaultName({ helpIntent: "side_effect", medication: "Mavik" }),
+      "Side effect question · Mavik"
+    );
+    assert.equal(
+      patientCaseDefaultName({ helpIntent: "lower_cost" }),
+      "Lower-cost options"
+    );
   });
 
   it("upserts and deletes reviews by id", () => {

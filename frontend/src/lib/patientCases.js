@@ -3,6 +3,33 @@ import { clinicianCaseLabel, normalizeCaseName } from "./clinicianCases.js";
 const PATIENT_CASES_KEY = "openrx.patient_cases";
 export const MAX_PATIENT_CASES = 25;
 
+const HELP_INTENT_SAVE_LABELS = {
+  review_all: "Medication review",
+  questions: "Medication question",
+  side_effect: "Side effect question",
+  new_med: "New medication check",
+  lower_cost: "Lower-cost options",
+};
+
+export function patientCaseDefaultName({
+  helpIntent = null,
+  medication = null,
+  analysis = null,
+  profile = null,
+} = {}) {
+  const base = HELP_INTENT_SAVE_LABELS[helpIntent] || "Saved session";
+  const med = String(medication || "").trim();
+  if (med) return `${base} · ${med}`;
+  if (analysis) return patientCaseLabel(analysis, profile);
+  return base;
+}
+
+export function isPatientCaseOpenable(entry) {
+  if (!entry) return false;
+  if (entry.sessionType === "qa") return Array.isArray(entry.messages) && entry.messages.length > 0;
+  return Boolean(entry.report);
+}
+
 export function patientCaseLabel(analysis, profile) {
   return clinicianCaseLabel(analysis, profile);
 }
@@ -14,18 +41,33 @@ export function buildPatientCase({
   name,
   helpIntent = null,
   findingsVariant = "full",
+  sessionType = "analysis",
+  messages = null,
+  qaMeta = null,
 }) {
   const profile = intakeProfile || analysis?.intakeProfile || null;
-  const report = profile ? { ...analysis, intakeProfile: profile } : analysis;
-  const resolvedName = normalizeCaseName(name) || patientCaseLabel(analysis, profile);
+  const isQa = sessionType === "qa";
+  const report = isQa ? null : (profile ? { ...analysis, intakeProfile: profile } : analysis);
+  const resolvedName = normalizeCaseName(name)
+    || patientCaseDefaultName({
+      helpIntent,
+      medication: qaMeta?.medication,
+      analysis,
+      profile,
+    });
   return {
     id: id || `review-${Date.now()}`,
     savedAt: new Date().toISOString(),
     name: resolvedName,
-    medCount: analysis?.summary?.medication_count ?? profile?.medications?.length ?? null,
-    risk: analysis?.summary?.risk?.display || null,
+    sessionType: isQa ? "qa" : "analysis",
+    medCount: isQa
+      ? (qaMeta?.medication ? 1 : null)
+      : (analysis?.summary?.medication_count ?? profile?.medications?.length ?? null),
+    risk: isQa ? null : (analysis?.summary?.risk?.display || null),
     helpIntent,
     findingsVariant,
+    messages: isQa ? messages : null,
+    qaMeta: isQa ? qaMeta : null,
     report,
     intakeProfile: profile,
   };
@@ -68,6 +110,13 @@ export function upsertPatientCase(entry) {
             intakeProfile: item.intakeProfile,
           }
           : null,
+        messages: item.messages?.map((message) => ({
+          id: message.id,
+          role: message.role,
+          kind: message.kind,
+          text: message.text,
+          evidence: message.evidence,
+        })) || null,
       }));
       localStorage.setItem(PATIENT_CASES_KEY, JSON.stringify(slim));
       return slim;

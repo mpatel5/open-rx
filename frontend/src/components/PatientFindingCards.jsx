@@ -9,6 +9,7 @@ import {
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
 import MedicationCostCard from "./MedicationCostCard";
+import PatientReviewSaveActions from "./PatientReviewSaveActions";
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
@@ -429,73 +430,17 @@ function PatientFindingCards({
         {!costOnly && <EvidenceLinks links={sourceLinks} label="Links to discuss" />}
       </div>
 
-      {onRequestSaveReview && (
-        <div className="report-embedded-actions no-print">
-          {saveNaming ? (
-            <div className="report-save-case-form">
-              <div className="report-save-case-intro">
-                <h4 className="report-save-case-title">Save this review</h4>
-                <p className="muted report-save-case-hint">
-                  Add a short name so you can find it again in Saved reviews.
-                </p>
-              </div>
-              <form
-                className="report-save-case-row"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  onConfirmSaveReview?.();
-                }}
-              >
-                <label className="report-save-case-field">
-                  <span>Name</span>
-                  <input
-                    type="text"
-                    value={saveNameDraft}
-                    onChange={(event) => onSaveNameDraftChange?.(event.target.value)}
-                    placeholder="e.g. Blood pressure check · March 2026"
-                    maxLength={80}
-                    autoFocus
-                  />
-                </label>
-                <div className="report-save-case-buttons">
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={onCancelSaveReview}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="primary-button"
-                    disabled={!saveNameDraft.trim()}
-                  >
-                    Save review
-                  </button>
-                </div>
-              </form>
-            </div>
-          ) : (
-            <div className="report-embedded-actions-row">
-              {typeof onPrint === "function" && (
-                <button type="button" className="secondary-button" onClick={onPrint}>
-                  Print for your provider
-                </button>
-              )}
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={onRequestSaveReview}
-                disabled={reviewSaved}
-              >
-                {reviewSaved
-                  ? (savedReviewName ? `Saved · ${savedReviewName}` : "Saved")
-                  : "Save review"}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      <PatientReviewSaveActions
+        onRequestSaveReview={onRequestSaveReview}
+        saveNaming={saveNaming}
+        saveNameDraft={saveNameDraft}
+        onSaveNameDraftChange={onSaveNameDraftChange}
+        onConfirmSaveReview={onConfirmSaveReview}
+        onCancelSaveReview={onCancelSaveReview}
+        savedReviewName={savedReviewName}
+        reviewSaved={reviewSaved}
+        onPrint={onPrint}
+      />
     </div>
   );
 }
