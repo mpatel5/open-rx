@@ -12,6 +12,8 @@ import {
   SIDE_EFFECT_AFTER_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
   mergeSideEffectSymptomOptions,
+} from "../lib/sideEffectFlow";
+import {
   applySeMedication,
   applySeSymptom,
   applySeSymptomOther,
