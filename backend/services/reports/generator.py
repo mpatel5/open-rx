@@ -46,6 +46,8 @@ from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
     compare_thiazide_anuria_parity,
 )
+from backend.services.knowledge.deprescribing_parity import compare_beers_benzodiazepine_parity
+from backend.services.knowledge.geriatric_parity import compare_long_acting_benzodiazepine_parity
 from backend.services.knowledge.guideline_parity import (
     compare_af_anticoagulation_gap_parity,
     compare_hyperkalemia_raas_triple_parity,
@@ -421,6 +423,14 @@ def build_clinical_report(
                 governed_findings=governed_findings,
             ),
             "guideline_af_anticoagulation_gap": compare_af_anticoagulation_gap_parity(
+                legacy_findings=legacy_pipeline_findings,
+                governed_findings=governed_findings,
+            ),
+            "deprescribing_beers_benzodiazepine": compare_beers_benzodiazepine_parity(
+                legacy_findings=legacy_pipeline_findings,
+                governed_findings=governed_findings,
+            ),
+            "geriatric_long_acting_benzodiazepine": compare_long_acting_benzodiazepine_parity(
                 legacy_findings=legacy_pipeline_findings,
                 governed_findings=governed_findings,
             ),
