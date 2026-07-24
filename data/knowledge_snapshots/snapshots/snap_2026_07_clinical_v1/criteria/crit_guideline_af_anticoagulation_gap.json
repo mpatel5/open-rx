@@ -1,0 +1,30 @@
+{
+  "id": "crit_guideline_af_anticoagulation_gap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_anticoagulation_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Confirm oral anticoagulation is prescribed unless contraindicated or bleeding risk clearly outweighs benefit.",
+  "sourceLanguage": "CHA\u2082DS\u2082-VASc supports stroke prevention, but no oral anticoagulant was identified on the medication list.",
+  "evidenceIds": [
+    "ev_guideline_af_anticoagulation_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "af_anticoagulation_gap",
+  "absentRxclassKeywords": [
+    "vitamin k antagonist",
+    "direct factor xa inhibitor",
+    "direct thrombin inhibitor"
+  ],
+  "requiresCalculator": {
+    "cha2ds2_vasc_gte": 2
+  }
+}

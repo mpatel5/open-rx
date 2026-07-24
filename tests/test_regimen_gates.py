@@ -49,6 +49,48 @@ def test_absent_rxclass_gate_fires_when_sglt2_missing():
     assert criterion_regimen_gates_match(raw, patient=patient, medications=medications) is True
 
 
+def test_calculator_gate_blocks_low_cha2ds2_vasc_score():
+    raw = {
+        "routeId": "atrial_fibrillation",
+        "requiresCalculator": {"cha2ds2_vasc_gte": 2},
+        "absentRxclassKeywords": ["vitamin k antagonist"],
+    }
+    patient = {"conditions": ["Atrial fibrillation"]}
+    medications = [{"status": "found", "generic_name": "metoprolol"}]
+    assert criterion_regimen_gates_match(
+        raw,
+        patient=patient,
+        medications=medications,
+        risk_calculators={"cha2ds2_vasc": {"score": 1}},
+    ) is False
+
+
+def test_calculator_gate_allows_af_anticoagulation_gap():
+    raw = {
+        "routeId": "atrial_fibrillation",
+        "requiresCalculator": {"cha2ds2_vasc_gte": 2},
+        "absentRxclassKeywords": [
+            "vitamin k antagonist",
+            "direct factor xa inhibitor",
+            "direct thrombin inhibitor",
+        ],
+    }
+    patient = {"conditions": ["Atrial fibrillation"], "age": 76, "sex": "female"}
+    medications = [
+        {
+            "status": "found",
+            "generic_name": "metoprolol",
+            "related_concepts": ["Beta-Adrenergic Blocker"],
+        },
+    ]
+    assert criterion_regimen_gates_match(
+        raw,
+        patient=patient,
+        medications=medications,
+        risk_calculators={"cha2ds2_vasc": {"score": 3}},
+    ) is True
+
+
 def test_absent_rxclass_gate_skips_when_drug_present():
     raw = {
         "routeId": "heart_failure",

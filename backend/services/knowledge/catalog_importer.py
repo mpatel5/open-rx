@@ -274,12 +274,6 @@ def _applicability_from_guideline_rule(rule: dict[str, Any]) -> dict[str, Any]:
     return {"kind": "all", "expressions": expressions}
 
 
-def _guideline_rule_importable(rule: dict[str, Any]) -> bool:
-    if rule.get("requires_calculator"):
-        return False
-    return True
-
-
 def guideline_rule_to_criterion(
     rule: dict[str, Any],
     *,
@@ -326,6 +320,8 @@ def guideline_rule_to_criterion(
         criterion["requiresLabs"] = rule["requires_labs"]
     if rule.get("requires_vitals"):
         criterion["requiresVitals"] = rule["requires_vitals"]
+    if rule.get("requires_calculator"):
+        criterion["requiresCalculator"] = rule["requires_calculator"]
     if rule.get("requires_multiple_antiplatelet"):
         criterion["requiresMultipleAntiplatelet"] = True
     if rule.get("max_antihypertensive_agents") is not None:
@@ -355,7 +351,7 @@ def import_guideline_optimizer_criteria(
     evidence: list[dict[str, Any]] = []
     for rule in catalog.get("rules") or []:
         rule_id = rule.get("rule_id")
-        if not rule_id or rule_id in skip or not _guideline_rule_importable(rule):
+        if not rule_id or rule_id in skip:
             continue
         criterion, ev = guideline_rule_to_criterion(
             rule,

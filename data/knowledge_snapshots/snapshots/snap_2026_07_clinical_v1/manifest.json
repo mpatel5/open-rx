@@ -6,6 +6,6 @@
   "validation_status": "human_pharmacist_review",
   "promoted_at": "2026-07-20",
   "source": "DailyMed-aligned reference catalogs + proof vertical slices",
-  "criterion_count": 38,
-  "evidence_count": 38
+  "criterion_count": 39,
+  "evidence_count": 39
 }

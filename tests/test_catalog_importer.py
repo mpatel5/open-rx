@@ -51,9 +51,14 @@ def test_guideline_import_maps_af_anticoagulant_nsaid():
     assert evidence[0]["sourceType"] == "guideline_rag"
 
 
-def test_guideline_import_skips_calculator_gated_rules():
-    criteria, _ = import_guideline_optimizer_criteria(snapshot_id="test_snap")
-    assert not any(item["catalogSourceId"] == "af_anticoagulation_gap" for item in criteria)
+def test_guideline_import_includes_af_anticoagulation_gap():
+    criteria, _ = import_guideline_optimizer_criteria(
+        snapshot_id="test_snap",
+        skip_rule_ids={"hyperkalemia_raas_triple"},
+    )
+    rule = next(item for item in criteria if item["catalogSourceId"] == "af_anticoagulation_gap")
+    assert rule["id"] == "crit_guideline_af_anticoagulation_gap"
+    assert rule["requiresCalculator"] == {"cha2ds2_vasc_gte": 2}
 
 
 def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
@@ -92,7 +97,7 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 38
+    assert manifest["criterion_count"] >= 39
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()

@@ -4,6 +4,7 @@ import pytest
 
 from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.findings.adapters import adapt_guideline_gap_report
+from backend.services.knowledge.guideline_parity import compare_af_anticoagulation_gap_parity
 from backend.services.knowledge.guideline_parity import compare_hyperkalemia_raas_triple_parity
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
 from backend.services.knowledge.snapshot import (
@@ -116,3 +117,45 @@ def test_legacy_and_governed_hyperkalemia_raas_triple_parity(guideline_snapshot_
     assert parity["parity"] is True
     assert parity["severity_match"] is True
     assert parity["gaps"] == []
+
+
+def test_legacy_and_governed_af_anticoagulation_gap_parity():
+    snapshot = activate_knowledge_snapshot("snap_2026_07_clinical_v1")
+    assert snapshot is not None
+    try:
+        conditions = ["Atrial fibrillation (persistent)"]
+        patient = {"age": 76, "sex": "female", "conditions": conditions}
+        route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+        medications = [
+            {
+                "status": "found",
+                "generic_name": "metoprolol",
+                "related_concepts": ["Beta-Adrenergic Blocker"],
+            },
+        ]
+        risk_calculators = {"cha2ds2_vasc": {"score": 3}}
+
+        legacy_raw = evaluate_guideline_optimizer_rules(
+            medications,
+            patient,
+            conditions=conditions,
+            active_route_ids=route_ids,
+            risk_calculators=risk_calculators,
+        )
+        legacy_findings = adapt_guideline_gap_report({"findings": legacy_raw})
+        governed_findings = evaluate_governed_criteria(
+            patient=patient,
+            medications=medications,
+            snapshot=snapshot,
+            risk_calculators=risk_calculators,
+        )
+
+        parity = compare_af_anticoagulation_gap_parity(
+            legacy_findings=legacy_findings,
+            governed_findings=governed_findings,
+        )
+        assert parity["legacy_fired"] is True
+        assert parity["governed_fired"] is True
+        assert parity["parity"] is True
+    finally:
+        deactivate_knowledge_snapshot()

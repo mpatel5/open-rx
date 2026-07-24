@@ -91,6 +91,7 @@ def evaluate_governed_criteria(
     patient: dict | None,
     medications: list[dict] | None,
     snapshot: KnowledgeSnapshot | None = None,
+    risk_calculators: dict | None = None,
 ) -> list[Finding]:
     """
     Evaluate only ``active`` criteria from the active knowledge snapshot.
@@ -117,6 +118,7 @@ def evaluate_governed_criteria(
             patient=patient,
             medications=medications or [],
             active_route_ids=active_routes,
+            risk_calculators=risk_calculators,
         ):
             continue
         matched_meds = _medication_matches_subject(medications or [], criterion)

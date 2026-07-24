@@ -78,6 +78,51 @@ def _condition_keywords_match(keywords: list[str], conditions: list[str]) -> boo
     return any(keyword in blob for keyword in keywords if keyword)
 
 
+def _calculator_value(risk_calculators: dict | None, key: str):
+    risk_calculators = risk_calculators or {}
+    if key == "cha2ds2_vasc":
+        return (risk_calculators.get("cha2ds2_vasc") or {}).get("score")
+    if key == "has_bled":
+        return (risk_calculators.get("has_bled") or {}).get("score")
+    if key == "egfr":
+        value = (risk_calculators.get("ckd_epi_egfr") or {}).get("egfr_ml_min_1_73m2")
+        if value is not None:
+            return value
+        return (risk_calculators.get("renal_labs_used") or {}).get("egfr")
+    return None
+
+
+def _calculator_gates_match(
+    requirements: dict[str, Any],
+    risk_calculators: dict | None,
+    patient: dict | None,
+) -> bool:
+    if not requirements:
+        return True
+    patient = patient or {}
+    labs = patient.get("labs") or {}
+
+    cha2ds2_gte = requirements.get("cha2ds2_vasc_gte")
+    if cha2ds2_gte is not None:
+        score = _calculator_value(risk_calculators, "cha2ds2_vasc")
+        if score is None or score < cha2ds2_gte:
+            return False
+
+    has_bled_gte = requirements.get("has_bled_gte")
+    if has_bled_gte is not None:
+        score = _calculator_value(risk_calculators, "has_bled")
+        if score is None or score < has_bled_gte:
+            return False
+
+    egfr_lt = requirements.get("egfr_lt")
+    if egfr_lt is not None:
+        egfr = labs.get("egfr") or _calculator_value(risk_calculators, "egfr")
+        if egfr is None or float(egfr) >= float(egfr_lt):
+            return False
+
+    return True
+
+
 def active_route_ids_for_patient(
     patient: dict | None,
     conditions: list[str] | None = None,
@@ -108,8 +153,9 @@ def criterion_regimen_gates_match(
     medications: list[dict],
     conditions: list[str] | None = None,
     active_route_ids: set[str] | None = None,
+    risk_calculators: dict | None = None,
 ) -> bool:
-    """Evaluate route, condition, lab, vital, and regimen gates on a criterion record."""
+    """Evaluate route, condition, lab, vital, calculator, and regimen gates on a criterion record."""
     patient = patient or {}
     conditions = conditions or patient.get("conditions") or []
     active_route_ids = active_route_ids or active_route_ids_for_patient(patient, conditions)
@@ -119,6 +165,8 @@ def criterion_regimen_gates_match(
         return False
 
     if not _condition_keywords_match(raw.get("requiresConditionKeywords") or [], conditions):
+        return False
+    if not _calculator_gates_match(raw.get("requiresCalculator") or {}, risk_calculators, patient):
         return False
     if not _labs_match(raw.get("requiresLabs") or {}, patient):
         return False

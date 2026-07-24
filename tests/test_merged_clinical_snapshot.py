@@ -27,8 +27,8 @@ def merged_clinical_snapshot_active():
 def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
     snapshot = merged_clinical_snapshot_active
     assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
-    assert len(snapshot.criteria) == 38
-    assert len(snapshot.evidence) == 38
+    assert len(snapshot.criteria) == 39
+    assert len(snapshot.evidence) == 39
     criterion_ids = {item["id"] for item in snapshot.criteria}
     assert "crit_metformin_egfr30" in criterion_ids
     assert "crit_warfarin_nsaid_bleeding" in criterion_ids
