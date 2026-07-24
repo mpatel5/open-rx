@@ -42,7 +42,10 @@ from backend.services.reports.public_view import (
 from backend.services.findings.adapters import collect_pipeline_findings
 from backend.services.findings.ranking import rank_findings
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
-from backend.services.knowledge.contraindication_parity import compare_ace_pregnancy_parity
+from backend.services.knowledge.contraindication_parity import (
+    compare_ace_pregnancy_parity,
+    compare_thiazide_anuria_parity,
+)
 from backend.services.knowledge.interaction_parity import compare_warfarin_nsaid_parity
 from backend.services.knowledge.renal_parity import compare_renal_metformin_parity
 from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
@@ -398,6 +401,10 @@ def build_clinical_report(
                 governed_findings=governed_findings,
             ),
             "contraindication_ace_pregnancy": compare_ace_pregnancy_parity(
+                legacy_findings=legacy_pipeline_findings,
+                governed_findings=governed_findings,
+            ),
+            "contraindication_thiazide_anuria": compare_thiazide_anuria_parity(
                 legacy_findings=legacy_pipeline_findings,
                 governed_findings=governed_findings,
             ),

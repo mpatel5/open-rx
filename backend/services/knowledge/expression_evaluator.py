@@ -16,7 +16,7 @@ def _fact_values(patient_facts: dict[str, Any], fact_type: str, code: str | None
         if not isinstance(item, dict):
             values.append(item)
             continue
-        if code and item.get("code") and str(item["code"]) != str(code):
+        if code and item.get("code") and str(item["code"]).lower() != str(code).lower():
             continue
         if "value" in item:
             values.append(item["value"])

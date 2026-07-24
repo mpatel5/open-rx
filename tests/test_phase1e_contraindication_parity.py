@@ -6,7 +6,10 @@ import pytest
 
 from backend.services.findings.adapters import adapt_contraindication_report
 from backend.services.findings.clinical_bundle import build_clinical_analysis_bundle
-from backend.services.knowledge.contraindication_parity import compare_ace_pregnancy_parity
+from backend.services.knowledge.contraindication_parity import (
+    compare_ace_pregnancy_parity,
+    compare_thiazide_anuria_parity,
+)
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
 from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
@@ -129,3 +132,58 @@ def test_governed_clinical_finding_includes_pregnancy_trigger(contraindication_s
     assert len(clinical) == 1
     assert clinical[0]["recommendation"]["clinicianPrompt"]
     assert any(fact["type"] == "medication" for fact in clinical[0]["patientFacts"])
+
+
+def _hctz_med():
+    return {
+        "status": "found",
+        "generic_name": "hydrochlorothiazide",
+        "raw_name": "HCTZ 25 mg",
+        "rxcui": "5487",
+        "related": {"IN": ["hydrochlorothiazide"]},
+        "related_concepts": ["Thiazide Diuretic"],
+    }
+
+
+def test_governed_thiazide_anuria_fires_with_evidence(contraindication_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"conditions": ["Anuria"]},
+        medications=[_hctz_med()],
+        snapshot=contraindication_snapshot_active,
+    )
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding.finding_id == "crit_thiazide_anuria"
+    assert finding.severity == "high"
+    assert finding.extra.get("matched_condition") == "anuria"
+    assert "anuria" in finding.evidence[0].citation.lower()
+
+
+def test_governed_thiazide_skips_without_anuria(contraindication_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"conditions": ["Hypertension"]},
+        medications=[_hctz_med()],
+        snapshot=contraindication_snapshot_active,
+    )
+    assert findings == []
+
+
+@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+def test_contraindication_parity_thiazide_anuria(mock_sections, contraindication_snapshot_active):
+    mock_sections.return_value = {}
+    patient = {"conditions": ["Anuria"]}
+    meds = [_hctz_med()]
+    legacy = adapt_contraindication_report(check_contraindications(meds, patient))
+    governed = evaluate_governed_criteria(
+        patient=patient,
+        medications=meds,
+        snapshot=contraindication_snapshot_active,
+    )
+    report = compare_thiazide_anuria_parity(
+        legacy_findings=legacy,
+        governed_findings=governed,
+    )
+    assert report["legacy_fired"] is True
+    assert report["governed_fired"] is True
+    assert report["parity"] is True
+    assert report["severity_match"] is True
