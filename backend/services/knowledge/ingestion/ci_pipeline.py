@@ -18,17 +18,14 @@ def ingest_contraindication_spl_candidates(
     *,
     ingredient_name: str,
     subject_codes: list[dict[str, str]],
-    condition_id: str,
-    condition_match_tokens: list[str],
-    applicability: dict[str, Any],
     knowledge_snapshot_id: str,
-    trigger_id: str | None = None,
     search_fn: Callable | None = None,
     document_fetcher: Callable | None = None,
 ) -> tuple[GovernedSplDocument, list[dict[str, Any]], list[dict[str, Any]]]:
     """
     Resolve ingredient → governed SPL document → generic contraindication candidates.
 
+    Condition tokens are extracted from source text and bound via governed terminology.
     Does not read legacy clinical JSON catalogs or proof-slice criterion files.
     """
     match = resolve_spl_search_match(ingredient_name, search_fn=search_fn)
@@ -45,13 +42,7 @@ def ingest_contraindication_spl_candidates(
             published_date=match.get("published_date"),
         )
 
-    extracted = extract_ci_candidates_from_spl(
-        document.section_lists,
-        condition_id=condition_id,
-        condition_match_tokens=condition_match_tokens,
-        applicability=applicability,
-        trigger_id=trigger_id,
-    )
+    extracted = extract_ci_candidates_from_spl(document.section_lists)
     criteria: list[dict[str, Any]] = []
     evidence: list[dict[str, Any]] = []
     for candidate in extracted:

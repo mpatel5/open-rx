@@ -108,8 +108,9 @@ def active_knowledge_snapshot() -> KnowledgeSnapshot | None:
     env_snapshot_id = os.environ.get("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", "").strip()
     if env_snapshot_id:
         snapshot = _load_snapshot(env_snapshot_id)
-        if snapshot is None or not snapshot.is_active:
+        if snapshot is None:
             return None
+        # Staging override may activate inactive production-candidate snapshots.
         return snapshot
 
     pointer = _read_active_pointer()

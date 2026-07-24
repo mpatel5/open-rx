@@ -1,0 +1,59 @@
+{
+  "id": "crit_src_dosage_and_administration_egfr_<_45_6809_fixture-",
+  "knowledgeSnapshotId": "snap_2026_08_dailymed_combined_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "6809",
+      "display": "metformin"
+    }
+  ],
+  "criterionType": "renal_dose_adjustment",
+  "matchedCondition": "egfr_<_45.0",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "lab",
+    "code": "egfr",
+    "operator": "<",
+    "value": 45.0,
+    "unit": "mL/min/1.73m2"
+  },
+  "sourceAction": "eGFR between 30 and 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45 mL/min/1.73 m\u00b2, no dose adjustment is required",
+  "sourceLanguage": "eGFR between 30\nand 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45\nmL/min/1.73 m\u00b2, no dose adjustment is required",
+  "sourceStrength": "major",
+  "clinicalAction": "reduce_dose",
+  "evidenceIds": [
+    "ev_src_dosage_and_administration_egfr_<_45_6809_fixture-"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "extractionModelVersion": "lab_threshold_extractor_v1",
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "sourceProvenance": {
+    "sourceDocumentId": "dailymed:setid:fixture-metformin",
+    "sourceVersion": "20240115",
+    "sourceSection": "dosage_and_administration",
+    "sourceSpan": "eGFR between 30 and 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45 mL/min/1.73 m\u00b2, no dose adjustment is required",
+    "sourceSpanOriginal": "eGFR between 30\nand 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45\nmL/min/1.73 m\u00b2, no dose adjustment is required",
+    "sourceSpanNormalized": "eGFR between 30 and 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45 mL/min/1.73 m\u00b2, no dose adjustment is required",
+    "extractionMethod": "dailymed_ingestion_pipeline_v1/lab_threshold_extractor_v1",
+    "validationRecordId": "val_phase1c_metformin_renal",
+    "knowledgeSnapshotId": "snap_2026_08_dailymed_v1",
+    "labelSetId": "fixture-metformin",
+    "publishedDate": "20240101",
+    "effectiveTime": "20240115",
+    "retrievedAt": "2026-07-24T23:59:59+00:00",
+    "documentHash": "1e7161b10d506e515e92ed006f9bfeb10726f815424b781da10d1726b48ccbe0",
+    "parserVersion": "spl_section_parser_v1",
+    "extractorVersion": "lab_threshold_extractor_v1",
+    "sourceTitle": "Metformin hydrochloride tablet (offline fixture)",
+    "clinicalReviewer": "automated_pipeline_promotion",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_dailymed_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_dailymed_combined_v1"
+  },
+  "sourceFidelityValidated": true,
+  "supersedes": [],
+  "supersededBy": null
+}

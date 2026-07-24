@@ -16,8 +16,6 @@ from tests.phase1e_ci_fixtures import (
     ace_inhibitor_subject_codes,
     fixture_document_fetcher,
     fixture_search_result,
-    pregnancy_applicability,
-    pregnancy_condition_tokens,
 )
 
 PATIENT = {"pregnant": True, "age": 28}
@@ -41,10 +39,6 @@ def test_deactivated_ci_snapshot_produces_no_governed_findings(ci_snapshot_root)
     build_dailymed_ci_snapshot(
         ingredient_name="lisinopril",
         subject_codes=ace_inhibitor_subject_codes(),
-        condition_id="pregnancy",
-        condition_match_tokens=pregnancy_condition_tokens(),
-        applicability=pregnancy_applicability(),
-        trigger_id="pregnancy",
         snapshot_id=SNAPSHOT_ID,
         description="Phase 1E deactivation test snapshot",
         validation_record_id="val_phase1e_deactivation",
@@ -78,10 +72,6 @@ def test_transitional_snapshot_does_not_backfill_source_extracted_ci(
     build_dailymed_ci_snapshot(
         ingredient_name="lisinopril",
         subject_codes=ace_inhibitor_subject_codes(),
-        condition_id="pregnancy",
-        condition_match_tokens=pregnancy_condition_tokens(),
-        applicability=pregnancy_applicability(),
-        trigger_id="pregnancy",
         snapshot_id=SNAPSHOT_ID,
         description="Phase 1E deactivation isolation",
         validation_record_id="val_phase1e_deactivation_isolation",

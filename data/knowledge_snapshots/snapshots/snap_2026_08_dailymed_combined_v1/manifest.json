@@ -1,0 +1,43 @@
+{
+  "snapshot_id": "snap_2026_08_dailymed_combined_v1",
+  "snapshot_kind": "source_extracted_production_combined",
+  "production_eligible": true,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Merged DailyMed source-extracted production candidate",
+  "validation_status": "source_span_revalidated",
+  "source": "DailyMed SPL merged ingestion pipeline",
+  "criterion_count": 4,
+  "evidence_count": 6,
+  "input_snapshots": [
+    {
+      "snapshot_id": "snap_2026_08_dailymed_v1",
+      "content_hash": "977ca9b53f9ec4b29a3bfb440589b956e40ee82076986b87946bd9e7c9be79c0",
+      "criterion_count": 2,
+      "evidence_count": 2
+    },
+    {
+      "snapshot_id": "snap_2026_08_dailymed_ddi_v1",
+      "content_hash": "ab7f72cacad1ce245dad155fba24ee72e568ecc816c22f1fadd32d6ebeceff38",
+      "criterion_count": 1,
+      "evidence_count": 3
+    },
+    {
+      "snapshot_id": "snap_2026_08_dailymed_ci_v1",
+      "content_hash": "8ee87ceb579d973049aa4aec7ca366c60f849456f894a91291095a7400e65111",
+      "criterion_count": 1,
+      "evidence_count": 1
+    }
+  ],
+  "admission_report": {
+    "admitted_by_domain": {
+      "contraindication": 1,
+      "renal": 2,
+      "drug_interaction": 1
+    },
+    "rejected": [],
+    "duplicates": [],
+    "conflicts": []
+  },
+  "content_hash": "d7eb6cd59e35d0887f1c0f8c0163a2b010745bcca06a1309f299ebda38a5ca6f"
+}

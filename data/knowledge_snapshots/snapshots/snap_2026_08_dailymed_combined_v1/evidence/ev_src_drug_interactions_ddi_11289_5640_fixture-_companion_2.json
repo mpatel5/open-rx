@@ -1,0 +1,13 @@
+{
+  "id": "ev_src_drug_interactions_ddi_11289_5640_fixture-_companion_2",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "Ibuprofen tablet (offline fixture)",
+  "excerpt": "Concomitant use of warfarin increases bleeding risk when combined with ibuprofen.",
+  "organization": "FDA",
+  "sectionTitle": "Drug Interactions",
+  "canonicalUrl": null,
+  "documentVersion": "20240116",
+  "retrievedAt": "2026-07-24T23:59:59+00:00",
+  "labelSetId": "fixture-ibuprofen",
+  "documentHash": "32aa97238c0530e6b1b403078022026e520f44890cf79b7a9bf1ccd2ac773d5d"
+}

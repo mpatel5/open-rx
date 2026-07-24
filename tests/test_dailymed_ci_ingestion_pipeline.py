@@ -34,8 +34,6 @@ from tests.phase1e_ci_fixtures import (
     ace_inhibitor_subject_codes,
     fixture_document_fetcher,
     fixture_search_result,
-    pregnancy_applicability,
-    pregnancy_condition_tokens,
 )
 
 
@@ -44,10 +42,6 @@ def extracted_ci_pipeline():
     document, criteria, evidence = ingest_contraindication_spl_candidates(
         ingredient_name="lisinopril",
         subject_codes=ace_inhibitor_subject_codes(),
-        condition_id="pregnancy",
-        condition_match_tokens=pregnancy_condition_tokens(),
-        applicability=pregnancy_applicability(),
-        trigger_id="pregnancy",
         knowledge_snapshot_id=SNAPSHOT_ID,
         search_fn=fixture_search_result,
         document_fetcher=fixture_document_fetcher,
@@ -73,6 +67,7 @@ def test_ingestion_produces_source_extracted_ci_candidate(extracted_ci_pipeline)
     assert len(criterion["subjectCodes"]) == 10
     assert has_complete_source_provenance(criterion)
     assert not is_production_eligible_criterion(criterion)
+    assert criterion["sourceProvenance"]["terminologyVersion"]
 
 
 def test_source_span_is_exact_substring_of_section(extracted_ci_pipeline):
@@ -123,10 +118,6 @@ def test_source_extracted_ci_snapshot_evaluates_pregnancy(tmp_path, monkeypatch)
     output = build_dailymed_ci_snapshot(
         ingredient_name="lisinopril",
         subject_codes=ace_inhibitor_subject_codes(),
-        condition_id="pregnancy",
-        condition_match_tokens=pregnancy_condition_tokens(),
-        applicability=pregnancy_applicability(),
-        trigger_id="pregnancy",
         snapshot_id=SNAPSHOT_ID,
         description="Phase 1E DailyMed source-extracted ACE pregnancy contraindication proof",
         validation_record_id="val_phase1e_ace_pregnancy",

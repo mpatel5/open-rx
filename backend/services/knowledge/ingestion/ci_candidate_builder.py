@@ -66,6 +66,8 @@ def build_ci_source_provenance(
         "extractorVersion": candidate.extractor_version or CI_EXTRACTOR_VERSION,
         "sourceTitle": document.title,
         "matchedConditionToken": candidate.matched_condition_token,
+        "terminologySystem": candidate.terminology_system,
+        "terminologyVersion": candidate.terminology_version,
     }
 
 

@@ -109,6 +109,8 @@
     "extractorVersion": "ci_extractor_v1",
     "sourceTitle": "Lisinopril tablet (offline fixture)",
     "matchedConditionToken": "pregnancy",
+    "terminologySystem": "openrx_clinical_condition_v1",
+    "terminologyVersion": "clinical_condition_terminology_v1",
     "clinicalReviewer": "automated_pipeline_promotion"
   },
   "sourceFidelityValidated": true

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-AuthoritativeSourceId = Literal["dailymed_spl"]
+AuthoritativeSourceId = Literal["dailymed_spl", "clinical_guideline"]
 
 REGISTERED_SOURCES: dict[str, dict[str, Any]] = {
     "dailymed_spl": {
@@ -19,6 +19,19 @@ REGISTERED_SOURCES: dict[str, dict[str, Any]] = {
             "renal_dose_adjustment",
             "contraindication",
             "drug_interaction",
+        ],
+    },
+    "clinical_guideline": {
+        "source_id": "clinical_guideline",
+        "display_name": "Approved Society Clinical Guideline Document",
+        "role": "guideline_optimizer_and_deprescribing",
+        "provenance_contract": "guideline_document_identity_v1",
+        "licensing_status": "source_specific_license_required",
+        "conflict_policy": "clinical_policy_v1",
+        "allowed_criterion_types": [
+            "guideline_optimizer",
+            "deprescribing",
+            "geriatric_safety",
         ],
     },
 }

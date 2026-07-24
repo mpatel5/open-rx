@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from backend.services.knowledge.ingestion.condition_terminology import resolve_condition_binding
 from backend.services.knowledge.ingestion.versions import CI_EXTRACTOR_VERSION
 
 _CONTRAINDICATION_MARKERS = (
@@ -31,6 +32,14 @@ _NEGATIVE_PHRASES = (
 
 _STRICT_SECTIONS = {"contraindications", "boxed_warning"}
 
+_SOURCE_CONDITION_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"do not use (?:[a-z0-9-]+ )*during ([a-z][a-z-]*)", re.IGNORECASE),
+    re.compile(r"contraindicated (?:in|during) ([a-z][a-z-]*)", re.IGNORECASE),
+    re.compile(r"do not use in (?:patients with )?([a-z][a-z-]*)", re.IGNORECASE),
+    re.compile(r"not recommended in patients with ([a-z][a-z-]*)", re.IGNORECASE),
+    re.compile(r"should not be used in (?:patients with )?([a-z][a-z-]*)", re.IGNORECASE),
+)
+
 
 @dataclass
 class ExtractedCiCandidate:
@@ -41,6 +50,8 @@ class ExtractedCiCandidate:
     condition_id: str
     applicability: dict[str, Any]
     trigger_id: str | None
+    terminology_system: str
+    terminology_version: str
     source_strength: str
     source_action: str
     criterion_type: str = "contraindication"
@@ -51,13 +62,6 @@ def _normalize_span(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def _compile_token_pattern(tokens: list[str]) -> re.Pattern | None:
-    cleaned = [re.escape(token.strip()) for token in tokens if token and token.strip()]
-    if not cleaned:
-        return None
-    return re.compile(r"\b(" + "|".join(cleaned) + r")\b", re.IGNORECASE)
-
-
 def _is_contraindication_sentence(sentence: str) -> bool:
     lower = sentence.lower()
     if any(phrase in lower for phrase in _NEGATIVE_PHRASES):
@@ -65,21 +69,23 @@ def _is_contraindication_sentence(sentence: str) -> bool:
     return any(marker in lower for marker in _CONTRAINDICATION_MARKERS)
 
 
+def _extract_condition_tokens_from_sentence(sentence: str) -> set[str]:
+    tokens: set[str] = set()
+    for pattern in _SOURCE_CONDITION_PATTERNS:
+        for match in pattern.finditer(sentence):
+            token = str(match.group(1) or "").strip().lower()
+            if token and token not in {"patients", "patient", "the", "use"}:
+                tokens.add(token)
+    return tokens
+
+
 def extract_ci_candidates_from_section(
     *,
     section_key: str,
     section_text: str,
-    condition_id: str,
-    condition_match_tokens: list[str],
-    applicability: dict[str, Any],
-    trigger_id: str | None = None,
 ) -> list[ExtractedCiCandidate]:
-    """Extract contraindication sentences that mention supplied condition tokens."""
+    """Extract contraindication sentences and bind source-derived condition tokens."""
     if not section_text or not section_text.strip():
-        return []
-
-    pattern = _compile_token_pattern(condition_match_tokens)
-    if pattern is None:
         return []
 
     candidates: list[ExtractedCiCandidate] = []
@@ -90,35 +96,36 @@ def extract_ci_candidates_from_section(
         if section_key not in _STRICT_SECTIONS and not _is_contraindication_sentence(original_span):
             continue
 
-        mentioned = {match.group(0).lower() for match in pattern.finditer(original_span)}
-        if not mentioned:
+        source_tokens = _extract_condition_tokens_from_sentence(original_span)
+        if not source_tokens:
             continue
 
         normalized_span = _normalize_span(original_span)
-        token = sorted(mentioned)[0]
-        candidates.append(
-            ExtractedCiCandidate(
-                section_key=section_key,
-                source_span_original=original_span,
-                source_span_normalized=normalized_span,
-                matched_condition_token=token,
-                condition_id=condition_id,
-                applicability=applicability,
-                trigger_id=trigger_id,
-                source_strength="contraindicated",
-                source_action=normalized_span,
+        for token in sorted(source_tokens):
+            binding = resolve_condition_binding(token)
+            if binding is None:
+                continue
+            candidates.append(
+                ExtractedCiCandidate(
+                    section_key=section_key,
+                    source_span_original=original_span,
+                    source_span_normalized=normalized_span,
+                    matched_condition_token=token,
+                    condition_id=binding["concept_id"],
+                    applicability=binding["applicability"],
+                    trigger_id=binding.get("trigger_id"),
+                    terminology_system=binding["terminology_system"],
+                    terminology_version=binding["terminology_version"],
+                    source_strength="contraindicated",
+                    source_action=normalized_span,
+                )
             )
-        )
     return candidates
 
 
 def extract_ci_candidates_from_spl(
     section_lists: dict[str, list[str]],
     *,
-    condition_id: str,
-    condition_match_tokens: list[str],
-    applicability: dict[str, Any],
-    trigger_id: str | None = None,
     section_keys: tuple[str, ...] | None = None,
 ) -> list[ExtractedCiCandidate]:
     from backend.services.knowledge.ingestion.ci_section_selector import (
@@ -135,10 +142,6 @@ def extract_ci_candidates_from_spl(
         for candidate in extract_ci_candidates_from_section(
             section_key=section_key,
             section_text=text,
-            condition_id=condition_id,
-            condition_match_tokens=condition_match_tokens,
-            applicability=applicability,
-            trigger_id=trigger_id,
         ):
             fingerprint = hashlib.sha256(
                 f"{candidate.section_key}|{candidate.source_span_normalized}|"

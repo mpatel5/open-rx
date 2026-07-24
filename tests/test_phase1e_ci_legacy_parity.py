@@ -21,8 +21,6 @@ from tests.phase1e_ci_fixtures import (
     ace_inhibitor_subject_codes,
     fixture_document_fetcher,
     fixture_search_result,
-    pregnancy_applicability,
-    pregnancy_condition_tokens,
 )
 
 
@@ -70,10 +68,6 @@ def source_extracted_ci_snapshot(tmp_path, monkeypatch):
     build_dailymed_ci_snapshot(
         ingredient_name="lisinopril",
         subject_codes=ace_inhibitor_subject_codes(),
-        condition_id="pregnancy",
-        condition_match_tokens=pregnancy_condition_tokens(),
-        applicability=pregnancy_applicability(),
-        trigger_id="pregnancy",
         snapshot_id=SNAPSHOT_ID,
         description="Phase 1E legacy parity fixture snapshot",
         validation_record_id="val_phase1e_legacy_parity",
