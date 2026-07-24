@@ -141,7 +141,10 @@ Patient + medications
 ```text
 DailyMed label → extracted criterion → validation → generic evaluator → ClinicalFinding → Mission Control
 ```
-- Parity tests vs current `dose_adjustment_report` / metformin eGFR path
+- Production snapshot: `data/knowledge_snapshots/snapshots/snap_2026_07_renal_v1/` (`crit_metformin_egfr30` + DailyMed evidence)
+- Parity tests vs current `dose_adjustment_report` / metformin eGFR path (`tests/test_phase1d_renal_parity.py`)
+- Parallel mode attaches `renal_slice_parity` to pipeline payload when `OPENRX_GOVERNED_PARALLEL=1`
+- Activate for validation: set `active_snapshot_id` to `snap_2026_07_renal_v1` in `data/knowledge_snapshots/active.json`
 - Do not remove legacy path until parity confirmed
 
 ### 1E — Domain-by-domain

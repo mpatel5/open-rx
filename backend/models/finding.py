@@ -309,6 +309,16 @@ class Finding:
             entry["supporting_references"] = self.extra["supporting_references"]
         if self.extra.get("medlineplus_status"):
             entry["medlineplus_status"] = self.extra["medlineplus_status"]
+        if self.extra.get("structured_criterion_id"):
+            entry["structured_criterion_id"] = self.extra["structured_criterion_id"]
+        if self.extra.get("knowledge_snapshot_id"):
+            entry["knowledge_snapshot_id"] = self.extra["knowledge_snapshot_id"]
+        if self.extra.get("source_language"):
+            entry["source_language"] = self.extra["source_language"]
+        if self.extra.get("source_action"):
+            entry["source_action"] = self.extra["source_action"]
+        if self.extra.get("source_strength"):
+            entry["source_strength"] = self.extra["source_strength"]
         if self.audit:
             entry["audit"] = self.audit
 

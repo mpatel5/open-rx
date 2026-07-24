@@ -65,6 +65,17 @@ def _reset_snapshot_pointer(tmp_path, monkeypatch):
         "sourceStrength": "contraindicated",
     }
     (snap_root / "snapshots" / "test_snap" / "criteria").mkdir()
+    (snap_root / "snapshots" / "test_snap" / "evidence").mkdir()
+    evidence = {
+        "id": "ev_dailymed_metformin",
+        "sourceType": "dailymed_label",
+        "sourceTitle": "FDA DailyMed — Metformin",
+        "excerpt": "Metformin is contraindicated in patients with an eGFR below 30.",
+        "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
+    }
+    (snap_root / "snapshots" / "test_snap" / "evidence" / "ev_dailymed_metformin.json").write_text(
+        json.dumps(evidence)
+    )
     (snap_root / "snapshots" / "test_snap" / "criteria" / "crit_metformin_egfr30.json").write_text(
         json.dumps(criterion)
     )
@@ -109,6 +120,16 @@ def test_active_snapshot_evaluates_structured_criterion():
     )
     assert len(findings) == 1
     assert findings[0].finding_id == "crit_metformin_egfr30"
+    assert findings[0].evidence[0].reference_url.startswith("https://dailymed")
+
+
+def test_active_snapshot_skips_when_medication_not_on_regimen():
+    activate_knowledge_snapshot("test_snap")
+    findings = evaluate_governed_criteria(
+        patient={"labs": {"egfr": 28}, "conditions": ["diabetes"]},
+        medications=[{"generic_name": "lisinopril", "rxcui": "29046"}],
+    )
+    assert findings == []
 
 
 def test_expression_evaluator_comparison():

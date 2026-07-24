@@ -20,6 +20,7 @@ class KnowledgeSnapshot:
     snapshot_id: str
     manifest: dict[str, Any]
     criteria: tuple[dict[str, Any], ...]
+    evidence: tuple[dict[str, Any], ...]
     policy_snapshot_id: str
     policy_snapshot_hash: str
 
@@ -74,6 +75,11 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
     if criteria_dir.is_dir():
         for path in sorted(criteria_dir.glob("*.json")):
             criteria.append(json.loads(path.read_text()))
+    evidence_dir = manifest_path.parent / "evidence"
+    evidence: list[dict[str, Any]] = []
+    if evidence_dir.is_dir():
+        for path in sorted(evidence_dir.glob("*.json")):
+            evidence.append(json.loads(path.read_text()))
     policy_path = _SNAPSHOT_ROOT / "policy_snapshots" / f"{manifest.get('policy_snapshot_id', 'default')}.json"
     policy_manifest: dict[str, Any] = {}
     if policy_path.exists():
@@ -83,6 +89,7 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
         snapshot_id=snapshot_id,
         manifest=manifest,
         criteria=tuple(criteria),
+        evidence=tuple(evidence),
         policy_snapshot_id=str(manifest.get("policy_snapshot_id") or "default"),
         policy_snapshot_hash=policy_hash,
     )

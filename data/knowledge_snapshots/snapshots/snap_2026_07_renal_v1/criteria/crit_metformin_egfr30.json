@@ -1,0 +1,26 @@
+{
+  "id": "crit_metformin_egfr30",
+  "knowledgeSnapshotId": "snap_2026_07_renal_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "6809",
+      "display": "metformin"
+    }
+  ],
+  "criterionType": "renal_contraindication",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "lab",
+    "code": "egfr",
+    "operator": "<",
+    "value": 30,
+    "unit": "mL/min/1.73m2"
+  },
+  "sourceAction": "Avoid metformin when eGFR is below 30 mL/min/1.73 m².",
+  "sourceLanguage": "Metformin is contraindicated in patients with an eGFR below 30 mL/min/1.73 m² due to lactic acidosis risk.",
+  "evidenceIds": ["ev_dailymed_metformin"],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated"
+}

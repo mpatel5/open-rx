@@ -42,6 +42,7 @@ from backend.services.reports.public_view import (
 from backend.services.findings.adapters import collect_pipeline_findings
 from backend.services.findings.ranking import rank_findings
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
+from backend.services.knowledge.renal_parity import compare_renal_metformin_parity
 from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
 from backend.services.knowledge.report_sanitizer import apply_governed_clinical_policy
 from backend.services.knowledge.snapshot import governed_clinical_mode
@@ -379,8 +380,16 @@ def build_clinical_report(
         geriatric_safety_report=geriatric_safety_report,
         guideline_report=guideline_raw,
     )
+    legacy_pipeline_findings = list(pipeline_findings)
     governed_findings = evaluate_governed_criteria(patient=patient, medications=medications)
     mode = governed_clinical_mode()
+    renal_slice_parity = None
+    if mode == "parallel":
+        renal_slice_parity = compare_renal_metformin_parity(
+            legacy_findings=legacy_pipeline_findings,
+            governed_findings=governed_findings,
+            patient=patient,
+        )
     if mode == "governed":
         pipeline_findings = governed_findings
     elif mode == "parallel" and governed_findings:
@@ -706,4 +715,6 @@ def build_clinical_report(
         "optimization_pathways": optimization_pathways,
         "validation_benchmark": validation_benchmark,
     }
+    if renal_slice_parity is not None:
+        payload["renal_slice_parity"] = renal_slice_parity
     return apply_governed_clinical_policy(payload)

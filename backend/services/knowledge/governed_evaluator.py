@@ -7,6 +7,10 @@ from typing import Any
 from backend.models.finding import Evidence, Finding
 from backend.models.structured_criterion import StructuredCriterion
 from backend.services.findings.source_strength_policy import map_source_strength_to_severity
+from backend.services.knowledge.criterion_evidence import (
+    evidence_from_records,
+    evidence_records_for_criterion,
+)
 from backend.services.knowledge.expression_evaluator import evaluate_expression
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
 
@@ -88,9 +92,20 @@ def evaluate_governed_criteria(
         if not evaluate_expression(criterion.applicability, patient_facts):
             continue
         matched_meds = _medication_matches_subject(medications or [], criterion)
+        if criterion.subjectCodes and not matched_meds:
+            continue
         medication = None
         if matched_meds:
             medication = matched_meds[0].get("generic_name") or matched_meds[0].get("raw_name")
+        evidence_records = evidence_records_for_criterion(snapshot, criterion)
+        evidence_items = evidence_from_records(evidence_records)
+        if not evidence_items:
+            evidence_items = [Evidence(
+                source="Governed knowledge snapshot",
+                source_type="label",
+                reference_url="",
+                citation=criterion.sourceLanguage,
+            )]
         severity = map_source_strength_to_severity(
             criterion.sourceStrength,
             source_language=criterion.sourceLanguage,
@@ -103,22 +118,29 @@ def evaluate_governed_criteria(
             sev = "moderate"
         else:
             sev = "low"
+        reference_url = ""
+        for item in evidence_items:
+            if item.reference_url:
+                reference_url = item.reference_url
+                break
         findings.append(Finding(
             category=criterion.criterionType,
             severity=sev,
             recommendation=criterion.sourceAction,
             rationale=criterion.sourceLanguage,
-            evidence=[Evidence(
-                source="Governed knowledge snapshot",
-                source_type="label",
-                reference_url="",
-                citation=criterion.sourceLanguage,
-            )],
+            evidence=evidence_items,
             confidence="high",
             medication=medication,
             finding_id=criterion.id,
             engine="governed_criteria",
             match_type="structured_criterion",
-            extra={"structured_criterion_id": criterion.id, "knowledge_snapshot_id": snapshot.snapshot_id},
+            reference_url=reference_url,
+            extra={
+                "structured_criterion_id": criterion.id,
+                "knowledge_snapshot_id": snapshot.snapshot_id,
+                "source_language": criterion.sourceLanguage,
+                "source_action": criterion.sourceAction,
+                "source_strength": criterion.sourceStrength,
+            },
         ))
     return findings
