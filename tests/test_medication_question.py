@@ -5,6 +5,7 @@ from backend.services.medication_question import (
     _collect_evidence_links,
     _preferred_sections_for_question,
     _question_needs_reproductive_sources,
+    _try_experiencing_side_effect_answer,
     build_medication_question_context,
     format_dual_source_gap_answer,
     format_food_administration_answer,
@@ -341,6 +342,100 @@ def test_truncate_qa_section_keeps_late_missed_dose_cue():
     assert "as soon as you remember" in truncated.lower()
 
 
+def test_truncate_qa_section_keeps_symptom_terms():
+    from backend.services.evidence.dailymed import truncate_qa_section_text
+
+    lead = "Clinical trial adverse events. " * 60
+    gi = (
+        "Abdominal distention, dyspepsia, diarrhea, vomiting, nausea."
+    )
+    text = lead + gi
+    assert "nausea" not in text[:900].lower()
+    truncated = truncate_qa_section_text(text, 900, keep_terms=["nausea", "upset stomach"])
+    assert "nausea" in truncated.lower()
+
+
+def test_extract_fda_adverse_reaction_items_parses_comma_lists():
+    from backend.services.evidence.dailymed import extract_fda_adverse_reaction_items
+
+    text = (
+        "Gastrointestinal: Abdominal distention, abdominal pain/cramps, constipation, "
+        "dyspepsia, diarrhea, vomiting, nausea."
+    )
+    items = extract_fda_adverse_reaction_items(text)
+    assert "nausea" in [item.lower() for item in items]
+    assert "vomiting" in [item.lower() for item in items]
+
+
+def test_build_context_keeps_full_label_sections_for_deterministic_search():
+    question = (
+        "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    ctx = build_medication_question_context(
+        medication="Mavik",
+        question=question,
+        question_id="experiencing_side_effect",
+    )
+    full = ctx.get("label_sections_full") or {}
+    assert "nausea" in str(full.get("adverse_reactions") or "").lower()
+    assert "nausea" in [item.lower() for item in (ctx.get("label_adverse_reaction_items") or [])]
+    answer = try_deterministic_medication_answer(ctx)
+    assert answer is not None
+    assert "FDA label" in answer
+    assert "nausea" in answer.lower()
+
+
+def test_unified_spl_parse_serves_allergy_and_qa_views():
+    from backend.services.evidence.dailymed import (
+        fetch_label_sections,
+        fetch_medication_qa_sections,
+        fetch_spl_section_lists,
+    )
+
+    setid = "bcaffc12-69af-46a8-a092-b3f66a0508d5"
+    lists = fetch_spl_section_lists(setid)
+    assert lists.get("adverse_reactions")
+    allergy = fetch_label_sections(setid)
+    assert isinstance(allergy.get("contraindications"), list)
+    qa = fetch_medication_qa_sections(setid)
+    assert "nausea" in (qa.get("adverse_reactions") or "").lower()
+
+
+def test_ingredient_from_dailymed_title_extracts_generic():
+    from backend.services.evidence.dailymed import ingredient_from_dailymed_title
+
+    assert ingredient_from_dailymed_title("MAVIK (TRANDOLAPRIL) TABLET [MYLAN]") == "trandolapril"
+    assert ingredient_from_dailymed_title("METFORMIN TABLET") is None
+
+
+def test_experiencing_side_effect_matches_fda_label_when_medlineplus_silent():
+    question = (
+        "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Mavik",
+        label_title="MAVIK",
+        label_excerpts={
+            "adverse_reactions": (
+                "Abdominal distention, flatulence, dyspepsia, diarrhea, vomiting, nausea."
+            ),
+        },
+        medlineplus_record={
+            "side_effect_items": ["cough", "dizziness", "muscle pain"],
+            "side_effects_summary": "Trandolapril may cause cough and dizziness.",
+        },
+    )
+    assert answer is not None
+    assert "According to the FDA label" in answer
+    assert "nausea" in answer.lower()
+    assert "not listed" not in answer.lower()
+
+
 def test_missed_dose_uses_medlineplus_when_label_silent():
     answer = format_dual_source_gap_answer(
         gap_id="missed_dose",
@@ -433,3 +528,51 @@ def test_dailymed_section_url_includes_loinc_anchor():
     assert url is not None
     assert "setid=dae33df0-386c-4db5-9759-7096e770ed17" in url
     assert "#section-42228-7" in url
+
+
+def test_experiencing_side_effect_matches_medlineplus_symptom():
+    question = (
+        "I'm experiencing dizziness while taking Mavik. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Mavik",
+        label_title="MAVIK",
+        label_excerpts={},
+        medlineplus_record={
+            "side_effect_items": ["cough", "dizziness", "muscle pain"],
+            "serious_side_effect_items": ["fainting"],
+            "side_effects_summary": (
+                "Trandolapril may cause side effects. Tell your doctor if any of these "
+                "symptoms are severe or do not go away: cough dizziness muscle pain"
+            ),
+        },
+    )
+    assert answer is not None
+    assert "According to MedlinePlus" in answer
+    assert "dizziness" in answer.lower()
+
+
+def test_experiencing_side_effect_says_not_listed_when_absent_from_medlineplus():
+    question = (
+        "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Mavik",
+        label_title="MAVIK",
+        label_excerpts={},
+        medlineplus_record={
+            "side_effect_items": ["cough", "dizziness", "muscle pain"],
+            "serious_side_effect_items": ["fainting"],
+            "side_effects_summary": "Trandolapril may cause cough and dizziness.",
+        },
+    )
+    assert answer is not None
+    assert "According to MedlinePlus" in answer
+    assert "not listed" in answer.lower()
+    assert "nausea" in answer.lower()

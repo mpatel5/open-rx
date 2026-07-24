@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { analyzeFile, autocompleteMedications } from "../api";
+import { analyzeFile, autocompleteMedications, fetchSideEffectSymptoms } from "../api";
 import {
   filterMedicationsByPrefix,
   filterMedicationsPreservingOrder,
@@ -12,6 +12,7 @@ import {
   SIDE_EFFECT_AFTER_OPTIONS,
   SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
+  mergeSideEffectSymptomOptions,
   applySeMedication,
   applySeSymptom,
   applySeSymptomOther,
@@ -43,6 +44,7 @@ export default function SideEffectIntakeFlow({
   onNotice,
 }) {
   const [form, setForm] = useState(() => emptySeForm());
+  const [symptomOptions, setSymptomOptions] = useState(SIDE_EFFECT_SYMPTOM_OPTIONS);
   const [editing, setEditing] = useState(null);
   const [otherDraft, setOtherDraft] = useState("");
   const [cardError, setCardError] = useState(null);
@@ -61,6 +63,26 @@ export default function SideEffectIntakeFlow({
   const needsOtherText = form.symptom?.id === "other"
     && !String(form.symptomOther || "").trim()
     && !(form.symptom?.freeText && form.symptom?.label && form.symptom.label !== "Something else…");
+
+  useEffect(() => {
+    const medication = String(form.medication || "").trim();
+    if (!form.medConfirmed || !medication) {
+      setSymptomOptions(SIDE_EFFECT_SYMPTOM_OPTIONS);
+      return undefined;
+    }
+    let cancelled = false;
+    fetchSideEffectSymptoms(medication)
+      .then((response) => {
+        if (cancelled) return;
+        setSymptomOptions(mergeSideEffectSymptomOptions(response?.symptoms || []));
+      })
+      .catch(() => {
+        if (!cancelled) setSymptomOptions(SIDE_EFFECT_SYMPTOM_OPTIONS);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.medication, form.medConfirmed]);
 
   // Auto-ask once a unique medication/symptom/timing set is complete
   // (matches prior chip flow: pick timing → stream answer).
@@ -221,7 +243,7 @@ export default function SideEffectIntakeFlow({
             >
               {!needsOtherText && (
                 <OptionButtons
-                  options={SIDE_EFFECT_SYMPTOM_OPTIONS}
+                  options={symptomOptions}
                   disabled={busy}
                   onPick={(option) => {
                     autoAskedRef.current = null;

@@ -591,3 +591,152 @@ def fetch_medlineplus_drug(
         return record
     except (requests.RequestException, ValueError, TypeError, KeyError):
         return None
+
+
+def _extract_side_effects_section_html(raw_html: str) -> str:
+    html_text = raw_html or ""
+    match = re.search(
+        r'id=["\']section-side-effects["\'][^>]*>(.*)',
+        html_text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if not match:
+        return ""
+    block = match.group(1)
+  # Stop before the next major section on the drug page.
+    stop = re.search(
+        r'<h2\b[^>]*>\s*What should I know about storage',
+        block,
+        flags=re.IGNORECASE,
+    )
+    if stop:
+        block = block[: stop.start()]
+    return block
+
+
+def _list_items_from_html(block: str) -> list[str]:
+    items: list[str] = []
+    for match in re.finditer(r"<li\b[^>]*>(.*?)</li>", block, flags=re.IGNORECASE | re.DOTALL):
+        text = _strip_tags(match.group(1))
+        if not text:
+            continue
+        if any(text == existing or text in existing for existing in items):
+            continue
+        items.append(text)
+    return items
+
+
+def _symptom_option_id(label: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", str(label or "").lower()).strip("_")
+    return slug[:48] or "symptom"
+
+
+def extract_medlineplus_side_effects_text(raw_html: str) -> dict[str, Any]:
+    """Pull common and serious side-effect bullets from a MedlinePlus druginfo page."""
+    block = _extract_side_effects_section_html(raw_html)
+    if not block:
+        return {
+            "side_effects_summary": "",
+            "side_effects_excerpt": "",
+            "side_effect_items": [],
+            "serious_side_effect_items": [],
+        }
+
+    serious_split = re.search(
+        r"some side effects can be serious",
+        block,
+        flags=re.IGNORECASE,
+    )
+    if serious_split:
+        common_block = block[: serious_split.start()]
+        serious_block = block[serious_split.start() :]
+    else:
+        common_block = block
+        serious_block = ""
+
+    common_items = _list_items_from_html(common_block)
+    serious_items = _list_items_from_html(serious_block)
+    all_items = [*common_items, *serious_items]
+    summary = _strip_tags(block)
+    excerpt = " ".join(all_items[:4]).strip()
+    return {
+        "side_effects_summary": summary,
+        "side_effects_excerpt": excerpt,
+        "side_effect_items": common_items,
+        "serious_side_effect_items": serious_items,
+    }
+
+
+def enrich_medlineplus_side_effects(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Attach side-effect bullets and excerpts from the patient drug page."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if record.get("side_effects_excerpt") or record.get("side_effect_items"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:side_effects:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and "side_effect_items" in cached:
+        enriched = dict(record)
+        enriched.update(cached)
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {
+            "side_effects_summary": "",
+            "side_effects_excerpt": "",
+            "side_effect_items": [],
+            "serious_side_effect_items": [],
+        }
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_side_effects_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
+
+
+def side_effect_symptom_options(
+    record: dict[str, Any] | None,
+    *,
+    limit: int = 10,
+) -> list[dict[str, str]]:
+    """Patient-facing symptom chips from MedlinePlus side-effect bullets."""
+    if not isinstance(record, dict):
+        return []
+
+    seen: set[str] = set()
+    options: list[dict[str, str]] = []
+
+    def _add(label: str, *, serious: bool = False) -> None:
+        clean = re.sub(r"\s+", " ", str(label or "")).strip(" .;")
+        if not clean:
+            return
+        option_id = _symptom_option_id(clean)
+        if option_id in seen:
+            return
+        seen.add(option_id)
+        display = clean[0].upper() + clean[1:] if clean else clean
+        option = {"id": option_id, "label": display}
+        if serious:
+            option["serious"] = True
+        options.append(option)
+
+    for item in record.get("side_effect_items") or []:
+        _add(str(item))
+        if len(options) >= limit:
+            break
+    for item in record.get("serious_side_effect_items") or []:
+        _add(str(item), serious=True)
+        if len(options) >= limit:
+            break
+    return options[:limit]

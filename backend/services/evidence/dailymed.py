@@ -27,6 +27,12 @@ ALLERGY_SECTION_NAME_HINTS = (
     "allergic",
 )
 
+# Dose-rule extraction (shared with fda_labels).
+_DOSING_KEYWORDS = (
+    "renal", "creatinine", "hepatic", "liver", "dialysis", "mg/kg",
+    "clearance", "egfr", "gfr", "impairment",
+)
+
 
 PREFERRED_FORMS = [
     "tablet",
@@ -140,6 +146,53 @@ def _unique_by_title(labels: list[dict]) -> list[dict]:
         unique.append(label)
 
     return unique
+
+
+def ingredient_from_dailymed_title(title: str | None) -> str | None:
+    """Extract a generic ingredient from SPL titles like 'MAVIK (TRANDOLAPRIL) TABLET'."""
+    text = str(title or "").strip()
+    if not text:
+        return None
+    match = re.search(r"\(([^)]+)\)", text)
+    if not match:
+        return None
+    inner = match.group(1).strip()
+    if not inner or re.search(r"\b(?:inc|llc|ltd|corp|pharma|care)\b", inner, re.I):
+        return None
+    if re.search(
+        r"\b(?:tablet|capsule|injection|solution|suspension|cream|ointment)\b",
+        inner,
+        re.I,
+    ):
+        return None
+    return inner.lower()
+
+
+def resolve_medication_ingredient(medication: str) -> str:
+    """Best-effort ingredient for brand names (e.g. Mavik → trandolapril)."""
+    name = str(medication or "").strip()
+    if not name:
+        return ""
+    try:
+        from backend.services.normalization.rxnorm import lookup_drug_name
+
+        result = lookup_drug_name(name, log_label="DailyMed", full_metadata=True)
+        if result.get("status") == "found":
+            ingredients = (result.get("related") or {}).get("IN") or []
+            if not ingredients and result.get("generic_name"):
+                ingredients = [result["generic_name"]]
+            if ingredients:
+                return str(ingredients[0]).lower()
+    except Exception:
+        pass
+    try:
+        match = (search_dailymed(name) or {}).get("primary_match") or {}
+        ingredient = ingredient_from_dailymed_title(match.get("title"))
+        if ingredient:
+            return ingredient
+    except Exception:
+        pass
+    return name.strip().lower()
 
 
 def search_dailymed(drug_name: str):
@@ -385,81 +438,178 @@ def _element_text(element: ET.Element) -> str:
     return re.sub(r"\s+", " ", " ".join(parts)).strip()
 
 
-def fetch_label_sections(setid: str) -> dict:
-    """
-    Download SPL XML from DailyMed and extract clinical label sections.
+def _classify_spl_section_keys(
+    code: str,
+    title: str,
+    display: str,
+    text: str,
+) -> list[str]:
+    """Map one SPL section to canonical section keys (a section may match several)."""
+    keys: list[str] = []
+    title_lower = title.lower()
+    display_lower = display.lower()
+    text_lower = text.lower()
+    text_head = text_lower[:200]
 
-    Always includes allergy-relevant sections (contraindications, warnings,
-    boxed warnings, hypersensitivity, lactation). Also captures monitoring-
-    relevant sections used by the adaptive intake engine: Dosage and
-    Administration, Use in Specific Populations, and Laboratory Tests.
+    loinc_key = _LOINC_TO_SECTION_KEY.get(code)
+    if loinc_key:
+        keys.append(loinc_key)
+
+    if code == "34070-3" or "contraindication" in title_lower:
+        keys.append("contraindications")
+    if code == "34066-1" or "boxed warning" in title_lower:
+        keys.append("boxed_warning")
+    if code in {"34071-1", "43685-7"} or (
+        ("warning" in title_lower or "precaution" in title_lower)
+        and "adverse reaction" not in title_lower
+    ):
+        keys.append("warnings")
+    if code in {"77290-5", "34080-2"} or any(
+        hint in title_lower for hint in ("lactation", "nursing mothers", "breastfeeding")
+    ):
+        keys.append("lactation")
+    if code == "34068-7" or (
+        ("dosage" in title_lower or "administration" in title_lower)
+        and "adverse reaction" not in title_lower
+    ):
+        keys.append("dosage_and_administration")
+    if code == "43684-0" or "specific population" in title_lower:
+        keys.append("use_in_specific_populations")
+    if code == "34075-2" or "laboratory test" in title_lower:
+        keys.append("laboratory_tests")
+
+    if not loinc_key:
+        if "indication" in title_lower:
+            keys.append("indications")
+        elif "drug interaction" in title_lower:
+            keys.append("drug_interactions")
+        elif "adverse reaction" in title_lower:
+            keys.append("adverse_reactions")
+        elif "pregnancy" in title_lower:
+            keys.append("pregnancy")
+        elif "medication guide" in title_lower or "medication guide" in display_lower:
+            keys.append("medication_guide")
+        elif (
+            "patient package" in title_lower
+            or "patient package" in display_lower
+            or "patient information" in title_lower
+            or "spl patient package insert" in display_lower
+        ):
+            keys.append("patient_package_insert")
+        elif (
+            "information for patient" in title_lower
+            or "patient counseling" in title_lower
+            or "information for patients" in display_lower
+        ):
+            keys.append("information_for_patients")
+
+    if code == "88829-7":
+        keys.append("renal_dose")
+    if code == "88830-5":
+        keys.append("hepatic_dose")
+    if code == "88828-9" or "geriatric" in title_lower:
+        keys.append("geriatric_use")
+    if code in {"34068-7", "43687-3", "88829-7", "88830-5"} or (
+        ("dosage" in title_lower or "dose" in title_lower)
+        and any(keyword in text_lower for keyword in _DOSING_KEYWORDS)
+    ):
+        keys.append("dosage")
+
+    if "use_in_specific_populations" in keys:
+        keys.append("specific_populations")
+
+    if any(
+        hint in title_lower or hint in display_lower or hint in text_head
+        for hint in ALLERGY_SECTION_NAME_HINTS
+    ):
+        keys.append("hypersensitivity")
+
+    return list(dict.fromkeys(keys))
+
+
+def _join_spl_section_parts(parts: list[str]) -> str:
+    return re.sub(r"\s+", " ", "\n\n".join(parts)).strip()
+
+
+def fetch_spl_section_lists(setid: str) -> dict[str, list[str]]:
     """
-    # v2: includes dosage / specific populations / laboratory tests for monitoring.
-    cache_key = f"dailymed:sections:v2:{setid}"
+    Download and parse a DailyMed SPL once; return section text grouped by key.
+
+    This is the single source of truth for SPL section extraction. Other fetch
+    helpers project views of this data for allergies, dose rules, or Q&A.
+    """
+    cleaned = str(setid or "").strip()
+    if not cleaned:
+        return {}
+
+    cache_key = f"dailymed:spl_sections:v5:{cleaned}"
     cached = get_cached(cache_key, source="DailyMed")
     if cached is not None:
-        return cached
+        if isinstance(cached, dict) and cached.get("_error"):
+            return {}
+        return cached if isinstance(cached, dict) else {}
 
-    url = f"{BASE_URL}/spls/{setid}.xml"
-
+    url = f"{BASE_URL}/spls/{cleaned}.xml"
     try:
         response = requests.get(url, timeout=20)
         response.raise_for_status()
         root = ET.fromstring(response.content)
     except (requests.RequestException, ET.ParseError) as exc:
-        result = {"error": str(exc)}
-        set_cached(cache_key, "DailyMed", result)
-        return result
+        set_cached(cache_key, "DailyMed", {"_error": str(exc)})
+        return {}
 
-    sections = {
-        "contraindications": [],
-        "warnings": [],
-        "boxed_warning": [],
-        "hypersensitivity": [],
-        "lactation": [],
-        "dosage_and_administration": [],
-        "use_in_specific_populations": [],
-        "laboratory_tests": [],
-    }
-
+    collected: dict[str, list[str]] = {}
     for section in root.findall(".//hl7:section", HL7_NS):
         code_el = section.find("hl7:code", HL7_NS)
         title_el = section.find("hl7:title", HL7_NS)
-
         code = code_el.attrib.get("code") if code_el is not None else ""
         display = (code_el.attrib.get("displayName") if code_el is not None else "") or ""
         title = _element_text(title_el) if title_el is not None else display
         text = _element_text(section)
-
         if not text:
             continue
 
-        title_lower = title.lower()
-        display_lower = display.lower()
+        for section_key in _classify_spl_section_keys(code, title, display, text):
+            collected.setdefault(section_key, []).append(text)
 
-        if code == "34070-3" or "contraindication" in title_lower:
-            sections["contraindications"].append(text)
-        elif code == "34066-1" or "boxed warning" in title_lower:
-            sections["boxed_warning"].append(text)
-        elif code in {"34071-1", "43685-7"} or "warning" in title_lower:
-            sections["warnings"].append(text)
-        elif code in {"77290-5", "34080-2"} or any(
-            hint in title_lower for hint in ("lactation", "nursing mothers", "breastfeeding")
-        ):
-            sections["lactation"].append(text)
-        elif code == "34068-7" or "dosage" in title_lower or "administration" in title_lower:
-            sections["dosage_and_administration"].append(text)
-        elif code == "43684-0" or "specific population" in title_lower:
-            sections["use_in_specific_populations"].append(text)
-        elif code == "34075-2" or "laboratory test" in title_lower:
-            sections["laboratory_tests"].append(text)
+    set_cached(cache_key, "DailyMed", collected)
+    return collected
 
-        if any(hint in title_lower or hint in display_lower or hint in text[:200].lower()
-               for hint in ALLERGY_SECTION_NAME_HINTS):
-            sections["hypersensitivity"].append(text)
 
-    set_cached(cache_key, "DailyMed", sections)
-    return sections
+def fetch_label_sections(setid: str) -> dict:
+    """
+    Allergy / monitoring-oriented SPL sections as lists of text blocks.
+
+    Backward-compatible wrapper over fetch_spl_section_lists.
+    """
+    cleaned = str(setid or "").strip()
+    cache_key = f"dailymed:spl_sections:v5:{cleaned}"
+    cached = get_cached(cache_key, source="DailyMed")
+    if isinstance(cached, dict) and cached.get("_error"):
+        return {"error": cached["_error"]}
+
+    lists = fetch_spl_section_lists(cleaned)
+    if not lists:
+        return {}
+
+    allergy_keys = (
+        "contraindications",
+        "warnings",
+        "boxed_warning",
+        "hypersensitivity",
+        "lactation",
+        "dosage_and_administration",
+        "use_in_specific_populations",
+        "laboratory_tests",
+    )
+    result = {
+        key: list(parts)
+        for key, parts in lists.items()
+        if isinstance(parts, list)
+    }
+    for key in allergy_keys:
+        result.setdefault(key, [])
+    return result
 
 def dailymed_drug_info_url(setid: str | None) -> str | None:
     """Canonical patient/clinician-facing DailyMed label URL for a SPL setid."""
@@ -506,7 +656,85 @@ _QA_KEEP_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
-def truncate_qa_section_text(text: str, max_chars: int = 900) -> str:
+def _normalize_adverse_reaction_term(term: str) -> str | None:
+    cleaned = re.sub(r"\s+", " ", str(term or "")).strip(" .;,")
+    if not cleaned or len(cleaned) < 3 or len(cleaned) > 80:
+        return None
+    if re.search(r"\d{2,}|%|\bmg\b|\bml\b|\bpatients?\b|\btable\b", cleaned, re.I):
+        return None
+    if re.search(
+        r"\b(?:incidence|frequency|placebo|clinical trial|versus|compared|shown below|"
+        r"pooled for|all doses|see table|footnote|n=\d)\b",
+        cleaned,
+        re.I,
+    ):
+        return None
+    if re.match(
+        r"^(?:are|is|was|were|see|table|footnote|note|section|patients?)\b",
+        cleaned,
+        re.I,
+    ):
+        return None
+    return cleaned
+
+
+def extract_fda_adverse_reaction_items(text: str) -> list[str]:
+    """
+    Pull symptom-like terms from a parsed FDA Adverse Reactions section.
+
+    Complements MedlinePlus side-effect bullets with label-derived terms that
+    often appear only in long comma-separated organ-system lists.
+    """
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned:
+        return []
+
+    items: list[str] = []
+    seen: set[str] = set()
+
+    def add(term: str) -> None:
+        normalized = _normalize_adverse_reaction_term(term)
+        if not normalized:
+            return
+        key = normalized.lower()
+        if key in seen:
+            return
+        seen.add(key)
+        items.append(normalized)
+
+    organ_systems = (
+        "Gastrointestinal|Cardiovascular|Central nervous|Nervous system|"
+        "Respiratory|Musculoskeletal|Dermatologic|Psychiatric|Renal|Hepatic|"
+        "Genitourinary|Metabolic|Ocular|Ear and labyrinth"
+    )
+    for match in re.finditer(
+        rf"\b(?:{organ_systems})\b\s*:?\s*([^.]{{8,400}}\.)",
+        cleaned,
+        re.I,
+    ):
+        for part in re.split(r"\s*,\s*|\s+and\s+", match.group(1)):
+            add(part)
+
+    for match in re.finditer(
+        r"\b(?:[A-Za-z][A-Za-z0-9' /-]{1,35})"
+        r"(?:\s*,\s*[A-Za-z][A-Za-z0-9' /-]{1,35}){2,5}\s*\.?",
+        cleaned,
+    ):
+        run = match.group(0).rstrip(".")
+        if len(run) > 180:
+            continue
+        for part in re.split(r"\s*,\s*|\s+and\s+", run):
+            add(part)
+
+    return items
+
+
+def truncate_qa_section_text(
+    text: str,
+    max_chars: int = 900,
+    *,
+    keep_terms: list[str] | None = None,
+) -> str:
     """
     Truncate SPL section text for medication Q&A context.
 
@@ -521,7 +749,14 @@ def truncate_qa_section_text(text: str, max_chars: int = 900) -> str:
         return cleaned
 
     spans: list[tuple[int, int]] = []
-    for pattern in _QA_KEEP_PATTERNS:
+    patterns = list(_QA_KEEP_PATTERNS)
+    for term in keep_terms or []:
+        clean = str(term or "").strip()
+        if len(clean) < 3:
+            continue
+        patterns.append(re.compile(re.escape(clean), re.I))
+
+    for pattern in patterns:
         for match in pattern.finditer(cleaned):
             start = max(0, match.start() - 100)
             end = min(len(cleaned), match.end() + 280)
@@ -584,93 +819,36 @@ def extract_setid_from_url(url: str | None) -> str | None:
 _LOINC_TO_SECTION_KEY = {code: key for key, (code, _label) in DAILYMED_SECTION_CODES.items()}
 
 
-def fetch_medication_qa_sections(setid: str, *, max_chars: int = 900) -> dict[str, str]:
+def fetch_medication_qa_sections(
+    setid: str,
+    *,
+    max_chars: int | None = None,
+    keep_terms: list[str] | None = None,
+) -> dict[str, str]:
     """
-    Extract SPL sections used for patient medication Q&A (not allergy-only subset).
+    Patient medication Q&A view of parsed SPL sections (joined text per key).
 
-    Returns keys aligned with medication_question label_excerpts
-    (e.g. dosage_and_administration, pregnancy, patient_package_insert).
+    By default returns full parsed section text. Pass max_chars only when building
+    a trimmed LLM excerpt — deterministic logic should search the full sections.
     """
     cleaned = str(setid or "").strip()
     if not cleaned:
         return {}
 
-    # v2: includes patient labeling (PPI / MedGuide) + cue-aware truncation.
-    cache_key = f"dailymed:mq_sections:v2:{cleaned}"
-    cached = get_cached(cache_key, source="DailyMed")
-    if cached is not None:
-        return cached if isinstance(cached, dict) else {}
-
-    url = f"{BASE_URL}/spls/{cleaned}.xml"
-    try:
-        response = requests.get(url, timeout=20)
-        response.raise_for_status()
-        root = ET.fromstring(response.content)
-    except (requests.RequestException, ET.ParseError):
-        set_cached(cache_key, "DailyMed", {})
-        return {}
-
-    collected: dict[str, list[str]] = {}
-    for section in root.findall(".//hl7:section", HL7_NS):
-        code_el = section.find("hl7:code", HL7_NS)
-        title_el = section.find("hl7:title", HL7_NS)
-        code = code_el.attrib.get("code") if code_el is not None else ""
-        display = (code_el.attrib.get("displayName") if code_el is not None else "") or ""
-        title = _element_text(title_el) if title_el is not None else display
-        text = _element_text(section)
-        if not text:
-            continue
-
-        section_key = _LOINC_TO_SECTION_KEY.get(code)
-        title_lower = title.lower()
-        display_lower = display.lower()
-        if not section_key:
-            if "indication" in title_lower:
-                section_key = "indications"
-            elif "dosage" in title_lower or "administration" in title_lower:
-                section_key = "dosage_and_administration"
-            elif "drug interaction" in title_lower:
-                section_key = "drug_interactions"
-            elif "adverse reaction" in title_lower:
-                section_key = "adverse_reactions"
-            elif "pregnancy" in title_lower:
-                section_key = "pregnancy"
-            elif "nursing" in title_lower or "lactation" in title_lower:
-                section_key = "lactation"
-            elif "contraindication" in title_lower:
-                section_key = "contraindications"
-            elif "boxed warning" in title_lower:
-                section_key = "boxed_warning"
-            elif "medication guide" in title_lower or "medication guide" in display_lower:
-                section_key = "medication_guide"
-            elif (
-                "patient package" in title_lower
-                or "patient package" in display_lower
-                or "patient information" in title_lower
-                or "spl patient package insert" in display_lower
-            ):
-                section_key = "patient_package_insert"
-            elif (
-                "information for patient" in title_lower
-                or "patient counseling" in title_lower
-                or "information for patients" in display_lower
-            ):
-                section_key = "information_for_patients"
-            elif "warning" in title_lower or "precaution" in title_lower:
-                section_key = "warnings"
-
-        if not section_key:
-            continue
-
-        collected.setdefault(section_key, []).append(text)
-
+    lists = fetch_spl_section_lists(cleaned)
     sections = {
-        key: truncate_qa_section_text("\n\n".join(parts), max_chars)
-        for key, parts in collected.items()
+        key: _join_spl_section_parts(parts)
+        for key, parts in lists.items()
+        if isinstance(parts, list) and parts
     }
 
-    set_cached(cache_key, "DailyMed", sections)
-    return sections
+    if max_chars is None:
+        return sections
+
+    return {
+        key: truncate_qa_section_text(text, max_chars, keep_terms=keep_terms)
+        for key, text in sections.items()
+    }
 
 
 def fetch_spl_document_title(setid: str) -> str | None:

@@ -11,6 +11,7 @@ import {
   sideEffectPhaseIdForGatherStep,
   sideEffectSymptomPhrase,
   sideEffectTimingPhrase,
+  mergeSideEffectSymptomOptions,
 } from "./sideEffectFlow.js";
 
 describe("sideEffectFlow", () => {
@@ -77,12 +78,16 @@ describe("sideEffectFlow", () => {
       buildSideEffectIntakePhases().map((p) => p.id),
       ["medication", "symptom", "timing", "answer"]
     );
-    assert.equal(sideEffectPhaseIdForGatherStep("se_medication"), "medication");
-    assert.equal(sideEffectPhaseIdForGatherStep("se_symptom_other"), "symptom");
-    assert.equal(sideEffectPhaseIdForGatherStep("se_timing"), "timing");
-    assert.equal(sideEffectPhaseIdForGatherStep("se_after"), "answer");
-    assert.ok(SIDE_EFFECT_CHIP_STEPS.has("se_symptom"));
-    assert.ok(SIDE_EFFECT_CHIP_STEPS.has("se_timing"));
-    assert.ok(!SIDE_EFFECT_CHIP_STEPS.has("se_symptom_other"));
+    assert.equal(sideEffectPhaseIdForGatherStep("se_answering"), "answer");
+    assert.equal(sideEffectPhaseIdForGatherStep("form_intake"), null);
+    assert.ok(SIDE_EFFECT_CHIP_STEPS.has("se_answering"));
+  });
+
+  it("merges fetched MedlinePlus symptoms with Something else fallback", () => {
+    const merged = mergeSideEffectSymptomOptions([
+      { id: "cough", label: "Cough" },
+      { id: "dizziness", label: "Dizziness" },
+    ]);
+    assert.deepEqual(merged.map((item) => item.id), ["cough", "dizziness", "other"]);
   });
 });

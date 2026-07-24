@@ -157,27 +157,12 @@ describe("patientIntakeProgress", () => {
     assert.equal(progress.percent, 50);
   });
 
-  it("tracks short side-effect path phases", () => {
-    const med = computePatientIntakeProgress({
-      helpIntent: "side_effect",
-      gatherStep: "se_medication",
-    });
-    assert.equal(med.mode, "side_effect");
-    assert.equal(med.label, "Medication");
-    assert.equal(med.current, 1);
-    assert.equal(med.total, 4);
-
-    const symptom = computePatientIntakeProgress({
-      helpIntent: "side_effect",
-      gatherStep: "se_symptom",
-    });
-    assert.equal(symptom.label, "What you're noticing");
-    assert.equal(symptom.current, 2);
-
+  it("tracks side-effect answer streaming phase", () => {
     const answer = computePatientIntakeProgress({
       helpIntent: "side_effect",
-      gatherStep: "se_after",
+      gatherStep: "se_answering",
     });
+    assert.equal(answer.mode, "side_effect");
     assert.equal(answer.label, "Answer");
     assert.equal(answer.percent, 100);
   });

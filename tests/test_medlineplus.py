@@ -20,7 +20,9 @@ from backend.services.evidence.medlineplus import (  # noqa: E402
     enrich_medlineplus_pregnancy,
     extract_medlineplus_administration_text,
     extract_medlineplus_pregnancy_text,
+    extract_medlineplus_side_effects_text,
     fetch_medlineplus_drug,
+    side_effect_symptom_options,
 )
 from backend.services.medication_question import _collect_evidence_links  # noqa: E402
 
@@ -287,4 +289,33 @@ def test_enrich_medlineplus_administration_attaches_page_text(
     enriched = enrich_medlineplus_administration(record)
     assert enriched is not None
     assert "with food or milk" in (enriched.get("administration_excerpt") or "").lower()
+
+
+TRANDOLAPRIL_SIDE_EFFECTS_HTML = """
+<html><body>
+<div id="section-side-effects">
+<h2>What side effects can this medication cause?</h2>
+<p>Trandolapril may cause side effects. Tell your doctor if any of these symptoms are severe or do not go away:</p>
+<ul>
+<li>cough</li>
+<li>dizziness</li>
+<li>muscle pain</li>
+</ul>
+<p>Some side effects can be serious. If you experience any of these symptoms, call your doctor immediately:</p>
+<ul>
+<li>fainting</li>
+</ul>
+</div>
+<h2>What should I know about storage and disposal of this medication?</h2>
+</body></html>
+"""
+
+
+def test_extract_medlineplus_side_effects_text_lists_common_and_serious_items():
+    fields = extract_medlineplus_side_effects_text(TRANDOLAPRIL_SIDE_EFFECTS_HTML)
+    assert fields["side_effect_items"] == ["cough", "dizziness", "muscle pain"]
+    assert fields["serious_side_effect_items"] == ["fainting"]
+    options = side_effect_symptom_options(fields)
+    assert any(item["label"] == "Dizziness" for item in options)
+    assert any(item.get("serious") for item in options)
 

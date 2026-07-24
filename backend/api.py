@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -823,6 +823,21 @@ def medication_question_stream(request: MedicationQuestionRequest):
         yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@app.get("/api/medication/side-effect-symptoms")
+def medication_side_effect_symptoms(medication: str = Query(..., min_length=1)):
+    """Medication-specific side-effect symptom chips from MedlinePlus."""
+    from backend.services.medication_question import build_side_effect_symptom_options
+
+    name = medication.strip()
+    symptoms = build_side_effect_symptom_options(name)
+    return {
+        "ok": True,
+        "medication": name,
+        "symptoms": symptoms,
+        "source": "medlineplus" if symptoms else "default",
+    }
 
 
 def build_risk_block(executive: dict, completeness: dict) -> dict:

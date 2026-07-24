@@ -117,6 +117,13 @@ export function autocompleteMedications(query, limit = 600) {
   return request(`/api/medications/autocomplete?${params.toString()}`);
 }
 
+export function fetchSideEffectSymptoms(medication) {
+  const params = new URLSearchParams({
+    medication: medication || "",
+  });
+  return request(`/api/medication/side-effect-symptoms?${params.toString()}`);
+}
+
 export function fetchCostplusOptions(query, { strength, form } = {}) {
   const params = new URLSearchParams({ q: query || "" });
   if (strength) params.set("strength", strength);

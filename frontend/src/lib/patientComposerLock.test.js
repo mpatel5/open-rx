@@ -107,36 +107,15 @@ describe("isPatientComposerLocked", () => {
     );
   });
 
-  it("locks side-effect chip steps but unlocks free-text other symptom", () => {
-    assert.equal(
-      isPatientComposerLocked({ gatherStep: "se_symptom", helpIntent: "side_effect" }),
-      true
-    );
-    assert.equal(
-      isPatientComposerLocked({ gatherStep: "se_timing", helpIntent: "side_effect" }),
-      true
-    );
-    assert.equal(
-      isPatientComposerLocked({ gatherStep: "se_after", helpIntent: "side_effect" }),
-      true
-    );
+  it("locks side-effect answer streaming", () => {
     assert.equal(
       isPatientComposerLocked({ gatherStep: "se_answering", helpIntent: "side_effect" }),
       true
     );
-    assert.equal(
-      isPatientComposerLocked({ gatherStep: "se_symptom_other", helpIntent: "side_effect" }),
-      false
-    );
-    assert.ok(COMPOSER_CHIP_STEPS.has("se_symptom"));
-    assert.ok(COMPOSER_CHIP_STEPS.has("se_timing"));
+    assert.ok(COMPOSER_CHIP_STEPS.has("se_answering"));
   });
 
-  it("unlocks se_medication and nm_medication search steps", () => {
-    assert.equal(
-      isPatientComposerLocked({ gatherStep: "se_medication", helpIntent: "side_effect" }),
-      false
-    );
+  it("unlocks nm_medication search step", () => {
     assert.equal(
       isPatientComposerLocked({ gatherStep: "nm_medication", helpIntent: "new_med" }),
       false

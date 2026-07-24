@@ -11,9 +11,12 @@ from backend.services.evidence.dailymed import (
     dailymed_drug_info_url,
     dailymed_section_label,
     dailymed_section_url,
+    extract_fda_adverse_reaction_items,
     extract_setid_from_url,
     fetch_medication_qa_sections,
     fetch_spl_document_title,
+    resolve_medication_ingredient,
+    search_dailymed,
     truncate_qa_section_text,
 )
 from backend.services.safety.allergies import _normalize
@@ -370,14 +373,26 @@ def _collect_source_excerpts_for_medication_question(
                     section="How to take this medicine",
                 )
     elif medlineplus_record:
-        excerpt = _medlineplus_patient_excerpt(medlineplus_record, label_gap)
+        excerpt = _medlineplus_patient_excerpt(
+            medlineplus_record,
+            label_gap,
+            question_id=question_id,
+        )
         if excerpt and "MedlinePlus" not in buckets:
+            section = "Patient drug information"
+            if str(question_id or "").strip() in {
+                "experiencing_side_effect",
+                "side_effects",
+                "serious_warnings",
+                "symptoms_monitor",
+            }:
+                section = "Side effects"
             _add_excerpt(
                 buckets,
                 family="MedlinePlus",
                 excerpt=str(excerpt),
                 url=medlineplus_record.get("reference_url") or medlineplus_record.get("database_url"),
-                section="Patient drug information",
+                section=section,
             )
 
     # Prefer excerpts already attached on evidence rows (e.g. tests / fixtures).
@@ -735,6 +750,69 @@ def _label_text_for_sections(label_excerpts: dict[str, str], section_keys: tuple
     return " ".join(part for part in parts if part)
 
 
+def _preferred_label_sections_for_question(
+    question: str,
+    question_id: str | None = None,
+) -> set[str]:
+    preferred: set[str] = set()
+    qid = str(question_id or "").strip()
+    if qid == "experiencing_side_effect":
+        preferred.update(
+            ("adverse_reactions", "warnings", "boxed_warning", "patient_package_insert", "medication_guide")
+        )
+    q = str(question or "")
+    for pattern, keys in _QUESTION_SECTION_PREFERENCES:
+        if pattern.search(q):
+            preferred.update(keys)
+    return preferred
+
+
+def _build_label_excerpts_for_llm(
+    sections: dict[str, Any],
+    *,
+    question: str,
+    question_id: str | None = None,
+) -> dict[str, str]:
+    """Trim full parsed SPL sections to question-focused excerpts for the LLM."""
+    preferred = _preferred_label_sections_for_question(question, question_id)
+    symptom_terms: list[str] = []
+    if str(question_id or "").strip() == "experiencing_side_effect":
+        symptom_terms = _experiencing_symptom_terms(question)
+
+    label_bits: dict[str, str] = {}
+    for key in (
+        "indications",
+        "dosage_and_administration",
+        "contraindications",
+        "warnings",
+        "boxed_warning",
+        "pregnancy",
+        "lactation",
+        "drug_interactions",
+        "adverse_reactions",
+        "how_supplied",
+        "overdosage",
+        "information_for_patients",
+        "patient_package_insert",
+        "medication_guide",
+    ):
+        value = sections.get(key)
+        if isinstance(value, list):
+            text = " ".join(str(part) for part in value if part)
+        else:
+            text = str(value or "")
+        if not text.strip():
+            continue
+        max_chars = 3500 if key in preferred else 1200
+        keep = (
+            symptom_terms
+            if symptom_terms and key in ("adverse_reactions", "warnings")
+            else None
+        )
+        label_bits[key] = truncate_qa_section_text(text, max_chars, keep_terms=keep)
+    return label_bits
+
+
 def _medlineplus_patterns_for_question(
     question: str,
     question_id: str | None,
@@ -762,11 +840,22 @@ def _medlineplus_patterns_for_question(
 def _medlineplus_patient_excerpt(
     record: dict[str, Any] | None,
     label_gap: str | None = None,
+    *,
+    question_id: str | None = None,
 ) -> str:
     if not isinstance(record, dict):
         return ""
     if str(label_gap or "") == "with_food":
         return _medlineplus_administration_excerpt(record)
+    qid = str(question_id or "").strip()
+    if qid in {"experiencing_side_effect", "side_effects", "serious_warnings", "symptoms_monitor"}:
+        return str(
+            record.get("side_effects_excerpt")
+            or record.get("side_effects_summary")
+            or record.get("topic_excerpt")
+            or record.get("topic_summary")
+            or ""
+        ).strip()
     return str(
         record.get("topic_excerpt")
         or record.get("administration_excerpt")
@@ -800,6 +889,15 @@ def _fetch_medlineplus_for_question(
             return enrich_medlineplus_pregnancy(record) or record
         if _is_food_administration_question(question, question_id=question_id):
             return enrich_medlineplus_administration(record) or record
+        if str(question_id or "").strip() in {
+            "experiencing_side_effect",
+            "side_effects",
+            "serious_warnings",
+            "symptoms_monitor",
+        }:
+            from backend.services.evidence.medlineplus import enrich_medlineplus_side_effects
+
+            return enrich_medlineplus_side_effects(record) or record
         patterns = _medlineplus_patterns_for_question(question, question_id, label_gap)
         if patterns:
             suffix = str(label_gap or question_id or "general")
@@ -1062,7 +1160,7 @@ def _try_medlineplus_followup_answer(
     if not patterns:
         return None
 
-    mp_text = _medlineplus_patient_excerpt(medlineplus_record, gap_key)
+    mp_text = _medlineplus_patient_excerpt(medlineplus_record, gap_key, question_id=question_id)
     sentences = _sentences_matching_patterns(mp_text, patterns)
     if not sentences:
         return None
@@ -1338,8 +1436,10 @@ def detect_label_gap(
     label_excerpts: dict[str, str],
     *,
     question_id: str | None = None,
+    label_sections_full: dict[str, str] | None = None,
 ) -> str | None:
     """Return a gap topic id when the question asks for label detail that isn't present."""
+    search_sections = label_sections_full or label_excerpts
     qid = str(question_id or "").strip()
     q = str(question or "")
 
@@ -1348,7 +1448,7 @@ def detect_label_gap(
         pattern_match = any(p.search(q) for p in spec["question_patterns"])
         if not (id_match or pattern_match):
             continue
-        label_text = _label_text_for_sections(label_excerpts, spec["sections"])
+        label_text = _label_text_for_sections(search_sections, spec["sections"])
         if not label_text:
             return gap_id
         if not any(p.search(label_text) for p in spec["label_patterns"]):
@@ -1388,6 +1488,251 @@ def format_label_gap_answer(
     return "\n".join(lines)
 
 
+_EXPERIENCING_SYMPTOM_RE = re.compile(
+    r"I(?:'m| am) experiencing (.+?) while taking",
+    re.IGNORECASE,
+)
+_SYMPTOM_SPLIT_RE = re.compile(r"\s+or\s+|\s*,\s*", re.IGNORECASE)
+
+
+def _experiencing_symptom_phrase(question: str) -> str:
+    match = _EXPERIENCING_SYMPTOM_RE.search(str(question or ""))
+    if not match:
+        return ""
+    return re.sub(r"\s+", " ", match.group(1)).strip()
+
+
+def _experiencing_symptom_terms(question: str) -> list[str]:
+    phrase = _experiencing_symptom_phrase(question)
+    if not phrase:
+        return []
+    terms = [part.strip() for part in _SYMPTOM_SPLIT_RE.split(phrase) if part.strip()]
+    return terms or [phrase]
+
+
+def _symptom_search_patterns(terms: list[str]) -> tuple[re.Pattern[str], ...]:
+    patterns: list[re.Pattern[str]] = []
+    for term in terms:
+        clean = str(term or "").strip()
+        if not clean:
+            continue
+        patterns.append(re.compile(re.escape(clean), re.IGNORECASE))
+    return tuple(patterns)
+
+
+def _side_effect_label_sentences(
+    label_excerpts: dict[str, str],
+    patterns: tuple[re.Pattern[str], ...],
+    *,
+    label_sections_full: dict[str, str] | None = None,
+) -> list[str]:
+    if not patterns:
+        return []
+    sections = (
+        "adverse_reactions",
+        "warnings",
+        "boxed_warning",
+        "patient_package_insert",
+        "medication_guide",
+    )
+    source = label_sections_full or label_excerpts
+    text = _label_text_for_sections(source, sections)
+    return _sentences_matching_patterns(text, patterns)
+
+
+def _side_effect_medlineplus_sentences(
+    record: dict[str, Any] | None,
+    patterns: tuple[re.Pattern[str], ...],
+) -> list[str]:
+    if not isinstance(record, dict) or not patterns:
+        return []
+    text = str(
+        record.get("side_effects_summary")
+        or record.get("side_effects_excerpt")
+        or ""
+    ).strip()
+    return _sentences_matching_patterns(text, patterns)
+
+
+def _matching_fda_adverse_reaction_items(
+    items: list[str] | None,
+    patterns: tuple[re.Pattern[str], ...],
+) -> list[str]:
+    if not items or not patterns:
+        return []
+    hits: list[str] = []
+    for item in items:
+        text = str(item or "").strip()
+        if not text:
+            continue
+        if any(pattern.search(text) for pattern in patterns) and text not in hits:
+            hits.append(text)
+    return hits
+
+
+def _matching_medlineplus_side_effect_items(
+    record: dict[str, Any] | None,
+    patterns: tuple[re.Pattern[str], ...],
+) -> list[str]:
+    if not isinstance(record, dict) or not patterns:
+        return []
+    hits: list[str] = []
+    for item in (record.get("side_effect_items") or []) + (record.get("serious_side_effect_items") or []):
+        text = str(item or "").strip()
+        if not text:
+            continue
+        if any(pattern.search(text) for pattern in patterns) and text not in hits:
+            hits.append(text)
+    return hits
+
+
+def build_side_effect_symptom_options(medication: str) -> list[dict[str, Any]]:
+    """Medication-specific symptom chips from MedlinePlus and FDA label parsing."""
+    name = str(medication or "").strip()
+    if not name:
+        return []
+    try:
+        from backend.services.evidence.medlineplus import (
+            enrich_medlineplus_side_effects,
+            fetch_medlineplus_drug,
+            side_effect_symptom_options,
+        )
+
+        packets = load_medication_knowledge([name], fetch_remote=True)
+        packet = packets[0] if packets else {}
+        ingredient = resolve_medication_ingredient(name) or packet.get("ingredient") or name
+        options: list[dict[str, Any]] = []
+        mp = fetch_medlineplus_drug(ingredient or name)
+        if mp:
+            mp = enrich_medlineplus_side_effects(mp) or mp
+            options = side_effect_symptom_options(mp)
+
+        setid = _resolve_setid(packet, _dose_excerpt(ingredient or name))
+        if not setid:
+            match = (search_dailymed(name) or {}).get("primary_match") or {}
+            setid = str(match.get("setid") or "").strip() or None
+        if setid:
+            sections = fetch_medication_qa_sections(setid)
+            adverse_text = sections.get("adverse_reactions") or ""
+            gi_match = re.search(
+                r"\bGastrointestinal\b[^.]{0,400}\.",
+                str(adverse_text),
+                re.I,
+            )
+            fda_source = gi_match.group(0) if gi_match else adverse_text
+            fda_items = extract_fda_adverse_reaction_items(fda_source)
+            seen = {str(opt.get("label") or "").strip().lower() for opt in options}
+            fda_only: list[dict[str, Any]] = []
+
+            def _fda_chip(label: str) -> dict[str, Any] | None:
+                key = label.strip().lower()
+                if not key or key in seen:
+                    return None
+                words = label.split()
+                if not 1 <= len(words) <= 3:
+                    return None
+                if words[0].lower() in {"and", "system", "sexual", "a", "an", "the", "important"}:
+                    return None
+                if re.search(
+                    r"\b(?:cardiovascular|gastrointestinal|nervous|dermatologic|"
+                    r"musculoskeletal|genitourinary|antagonist|diuretic)\b",
+                    label,
+                    re.I,
+                ):
+                    return None
+                seen.add(key)
+                slug = re.sub(r"[^a-z0-9]+", "_", key).strip("_")[:48] or "symptom"
+                display = label[0].upper() + label[1:] if label else label
+                return {"id": slug, "label": display}
+
+            for item in fda_items:
+                chip = _fda_chip(str(item or "").strip())
+                if chip:
+                    fda_only.append(chip)
+                if len(fda_only) >= 7:
+                    break
+            options = fda_only + options
+
+        return options
+    except Exception:
+        return []
+
+
+def _try_experiencing_side_effect_answer(
+    *,
+    question: str,
+    medication: str,
+    label_title: str,
+    label_excerpts: dict[str, str],
+    medlineplus_record: dict[str, Any] | None,
+    label_sections_full: dict[str, str] | None = None,
+    label_adverse_reaction_items: list[str] | None = None,
+) -> str | None:
+    """Ground experiential side-effect replies in MedlinePlus and FDA label text."""
+    terms = _experiencing_symptom_terms(question)
+    patterns = _symptom_search_patterns(terms)
+    if not patterns:
+        return None
+
+    med = str(medication or "this medication").strip() or "this medication"
+    title = str(label_title or med).strip() or med
+    symptom_phrase = _experiencing_symptom_phrase(question) or "this symptom"
+    consult = (
+        f"Contact your doctor or pharmacist if {symptom_phrase} is severe, "
+        f"does not go away, or worries you while taking {med}."
+    )
+
+    mp_items = _matching_medlineplus_side_effect_items(medlineplus_record, patterns)
+    mp_sentences = _side_effect_medlineplus_sentences(medlineplus_record, patterns)
+    label_sentences = _side_effect_label_sentences(
+        label_excerpts,
+        patterns,
+        label_sections_full=label_sections_full,
+    )
+    fda_items = _matching_fda_adverse_reaction_items(label_adverse_reaction_items, patterns)
+
+    if mp_items or mp_sentences:
+        if mp_sentences:
+            lead = mp_sentences[0]
+        else:
+            lead = f"{med} may cause {mp_items[0].lower()}."
+        lines = [
+            f"According to MedlinePlus, {_sentence_for_attribution(lead)}",
+            "",
+            consult,
+        ]
+        return "\n".join(lines)
+
+    if label_sentences or fda_items:
+        if label_sentences:
+            lead = label_sentences[0]
+        else:
+            lead = f"{med} may cause {fda_items[0].lower()}."
+        lines = [
+            f"According to the FDA label for {title}, {_sentence_for_attribution(lead)}",
+            "",
+            consult,
+        ]
+        return "\n".join(lines)
+
+    if isinstance(medlineplus_record, dict) and (
+        medlineplus_record.get("side_effect_items")
+        or medlineplus_record.get("serious_side_effect_items")
+        or medlineplus_record.get("side_effects_summary")
+    ):
+        lines = [
+            (
+                f"According to MedlinePlus, {symptom_phrase} is not listed among the "
+                f"common or serious side effects described for {med}."
+            ),
+            "",
+            consult,
+        ]
+        return "\n".join(lines)
+
+    return None
+
+
 def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
     """
     Patient medication reply grounded in FDA label and MedlinePlus.
@@ -1402,11 +1747,27 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
     medication = str(context.get("medication") or "this medication")
     label_title = str(context.get("label_title") or medication)
     label_excerpts = context.get("label_excerpts") or {}
+    label_sections_full = context.get("label_sections_full") or {}
+    label_adverse_reaction_items = context.get("label_adverse_reaction_items") or []
+    label_search = label_sections_full or label_excerpts
 
     topic_gap = context.get("label_gap") or _infer_patient_topic_gap(
         question,
         question_id=question_id,
     )
+
+    if str(question_id or "").strip() == "experiencing_side_effect":
+        experiential = _try_experiencing_side_effect_answer(
+            question=question,
+            medication=medication,
+            label_title=label_title,
+            label_excerpts=label_excerpts,
+            medlineplus_record=mp_record,
+            label_sections_full=label_sections_full,
+            label_adverse_reaction_items=label_adverse_reaction_items,
+        )
+        if experiential:
+            return experiential
 
     if topic_gap:
         if topic_gap == "with_food" or _is_food_administration_question(
@@ -1415,7 +1776,7 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
         ):
             food_answer = format_food_administration_answer(
                 medication=medication,
-                label_excerpts=label_excerpts,
+                label_excerpts=label_search,
                 medlineplus_record=mp_record,
                 label_title=label_title,
             )
@@ -1426,13 +1787,13 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
             gap_id=str(topic_gap),
             medication=medication,
             label_title=label_title,
-            label_excerpts=label_excerpts,
+            label_excerpts=label_search,
             medlineplus_record=mp_record,
         )
         if dual_answer:
             return dual_answer
 
-        label_sentences = _gap_label_sentences(label_excerpts, str(topic_gap))
+        label_sentences = _gap_label_sentences(label_search, str(topic_gap))
         mp_sentences = _gap_medlineplus_sentences(mp_record, str(topic_gap))
         if not label_sentences and not mp_sentences:
             return format_label_gap_answer(
@@ -1473,9 +1834,16 @@ def build_medication_question_context(
     name = str(medication or "").strip()
     packets = load_medication_knowledge([name], fetch_remote=True)
     packet = packets[0] if packets else {}
-    ingredient = packet.get("ingredient") or _normalize(name)
+    ingredient = resolve_medication_ingredient(name) or packet.get("ingredient") or _normalize(name)
     doc = _dose_excerpt(ingredient or name)
     setid = _resolve_setid(packet, doc)
+
+    if not setid:
+        try:
+            match = (search_dailymed(name) or {}).get("primary_match") or {}
+            setid = str(match.get("setid") or "").strip() or None
+        except Exception:
+            pass
 
     sections: dict[str, Any] = {}
     if setid:
@@ -1505,37 +1873,30 @@ def build_medication_question_context(
     dosing = doc.get("dosing_excerpt") or sections.get("dosing_excerpt") or ""
     signals = packet.get("signals") or extract_label_signals(sections, extra_text=dosing)
 
-    label_bits: dict[str, str] = {}
-    for key in (
-        "indications",
-        "dosage_and_administration",
-        "contraindications",
-        "warnings",
-        "boxed_warning",
-        "pregnancy",
-        "lactation",
-        "drug_interactions",
-        "adverse_reactions",
-        "how_supplied",
-        "overdosage",
-        "information_for_patients",
-        "patient_package_insert",
-        "medication_guide",
-    ):
-        value = sections.get(key)
-        if isinstance(value, list):
-            text = " ".join(str(part) for part in value if part)
-        else:
-            text = str(value or "")
-        if text.strip():
-            # Cue-aware truncate so late PPI guidance (e.g. missed dose) survives.
-            label_bits[key] = truncate_qa_section_text(text, 900)
+    label_sections_full = {
+        key: str(value or "").strip()
+        for key, value in sections.items()
+        if not str(key).startswith("_") and str(value or "").strip()
+    }
+    label_adverse_reaction_items = extract_fda_adverse_reaction_items(
+        label_sections_full.get("adverse_reactions") or ""
+    )
+    label_bits = _build_label_excerpts_for_llm(
+        sections,
+        question=question,
+        question_id=question_id,
+    )
 
     if dosing and "dosage_and_administration" not in label_bits:
-        label_bits["dosage_and_administration"] = truncate_qa_section_text(str(dosing), 900)
+        label_bits["dosage_and_administration"] = truncate_qa_section_text(str(dosing), 1200)
 
     label_title = _label_title(packet, doc, name, setid)
-    label_gap = detect_label_gap(question, label_bits, question_id=question_id)
+    label_gap = detect_label_gap(
+        question,
+        label_bits,
+        question_id=question_id,
+        label_sections_full=label_sections_full,
+    )
     topic_gap = label_gap or _infer_patient_topic_gap(question, question_id=question_id)
     medlineplus_record = _fetch_medlineplus_for_question(
         ingredient or name,
@@ -1596,6 +1957,8 @@ def build_medication_question_context(
         "source_excerpts": source_excerpts,
         "label_signals": {k: v for k, v in (signals or {}).items() if v},
         "label_excerpts": label_bits,
+        "label_sections_full": label_sections_full,
+        "label_adverse_reaction_items": label_adverse_reaction_items,
         "coverage_note": (
             "Answer only the patient's question using label_excerpts, source_excerpts, "
             "and patient_facts. Always check both FDA DailyMed and MedlinePlus for "

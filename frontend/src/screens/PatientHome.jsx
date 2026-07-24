@@ -67,13 +67,7 @@ import {
   requiredGatesForMedicationQuestion,
 } from "../lib/medicationQuestion";
 import {
-  SIDE_EFFECT_AFTER_OPTIONS,
   SIDE_EFFECT_QUESTION_ID,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
-  SIDE_EFFECT_SYMPTOM_PROMPT,
-  SIDE_EFFECT_TIMING_OPTIONS,
-  SIDE_EFFECT_TIMING_PROMPT,
-  buildSideEffectQuestion,
 } from "../lib/sideEffectFlow";
 import {
   currentMedToken,
@@ -382,7 +376,6 @@ function PatientHome({
   const [mqFacts, setMqFacts] = useState({});
   const [mqGate, setMqGate] = useState(null);
   const [seMedication, setSeMedication] = useState(null);
-  const [seSymptom, setSeSymptom] = useState(null);
   const [caseDraft, setCaseDraft] = useState("");
   const [profileDraft, setProfileDraft] = useState(hydrated?.profileDraft || {});
   const [caseId, setCaseId] = useState(hydrated?.caseId || null);
@@ -1041,7 +1034,7 @@ function PatientHome({
     }
 
     if (gatherStep === "intent" || gatherStep === "mq_medication"
-      || gatherStep === "se_medication" || gatherStep === "nm_medication") {
+      || gatherStep === "nm_medication") {
       // Medications are added only by picking a suggestion — not by free-typing Send.
       if (medSuggestions[activeSuggestion]) {
         addPickedMedication(medSuggestions[activeSuggestion]);
@@ -1055,11 +1048,6 @@ function PatientHome({
           text: "Type to search, then tap a medication from the suggestions list to add it.",
         },
       ]);
-      return;
-    }
-
-    if (gatherStep === "se_symptom_other") {
-      submitSeSymptomOther(trimmed);
       return;
     }
 
@@ -1274,7 +1262,6 @@ function PatientHome({
   const showMedUpload = (
     gatherStep === "intent"
     || gatherStep === "mq_medication"
-    || gatherStep === "se_medication"
     || gatherStep === "nm_medication"
   ) && !latestAnalysis;
   const showMqTopics =
@@ -1292,9 +1279,6 @@ function PatientHome({
       Boolean(caseDraft.trim())
       || (helpIntent === "new_med" && Boolean(profileDraft.newMedication))
     );
-  const showSeSymptoms = gatherStep === "se_symptom" && !latestAnalysis;
-  const showSeTiming = gatherStep === "se_timing" && !latestAnalysis;
-  const showSeAfter = gatherStep === "se_after" && !latestAnalysis && !asking;
   // Progressive intake forms: stay mounted (hidden) while the engine runs, and
   // remain after findings/answers so filled cards stay editable / printable.
   // Declared before showCostAfter / showComposer (const TDZ).
@@ -1384,7 +1368,6 @@ function PatientHome({
     && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
-      || gatherStep === "se_medication"
       || gatherStep === "nm_medication"
       || mqOtherMedGate
       || gatherStep === "age"
@@ -1418,26 +1401,6 @@ function PatientHome({
           id: `${Date.now()}-mq-ask`,
           role: "system",
           text: medicationQuestionAsk(canonical),
-        },
-      ]);
-      return;
-    }
-
-    if (gatherStep === "se_medication") {
-      rememberMedicationNames(medCatalogRef.current, [canonical]);
-      setInput("");
-      setMedSuggestions([]);
-      setActiveSuggestion(0);
-      setSeMedication(canonical);
-      setSeSymptom(null);
-      setGatherStep("se_symptom");
-      setMessages((prev) => [
-        ...prev,
-        { id: `${Date.now()}-user`, role: "user", text: canonical },
-        {
-          id: `${Date.now()}-se-symptom`,
-          role: "system",
-          text: SIDE_EFFECT_SYMPTOM_PROMPT,
         },
       ]);
       return;
@@ -1812,7 +1775,6 @@ function PatientHome({
     const show = !busy && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
-      || gatherStep === "se_medication"
       || gatherStep === "nm_medication"
       || (gatherStep === "mq_gate" && mqGate?.id === "other_medication")
     );
@@ -1931,7 +1893,6 @@ function PatientHome({
     setMqFacts({});
     setMqGate(null);
     setSeMedication(null);
-    setSeSymptom(null);
     setAskSessionDone(false);
     medCatalogRef.current = new Map();
     setError(null);
@@ -1951,72 +1912,6 @@ function PatientHome({
       if (FORM_INTENTS.has(intent.id)) return appendIntakeFormAnchor(next, intent.id);
       return next;
     });
-  }
-
-  function chooseSeSymptom(option) {
-    if (busy || gatherStep !== "se_symptom" || !seMedication) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    if (option.freeText || option.id === "other") {
-      setSeSymptom(option);
-      setGatherStep("se_symptom_other");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-se-other`,
-          role: "system",
-          text: "Describe what you’re noticing in a few words.",
-        },
-      ]);
-      return;
-    }
-    setSeSymptom(option);
-    setGatherStep("se_timing");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-se-timing`,
-        role: "system",
-        text: SIDE_EFFECT_TIMING_PROMPT,
-      },
-    ]);
-  }
-
-  function submitSeSymptomOther(text) {
-    const trimmed = String(text || "").trim();
-    if (busy || gatherStep !== "se_symptom_other" || !trimmed || !seMedication) return;
-    setSeSymptom({ id: "other", label: trimmed, freeText: true });
-    setInput("");
-    setGatherStep("se_timing");
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: trimmed },
-      {
-        id: `${Date.now()}-se-timing`,
-        role: "system",
-        text: SIDE_EFFECT_TIMING_PROMPT,
-      },
-    ]);
-  }
-
-  function chooseSeTiming(option) {
-    if (busy || gatherStep !== "se_timing" || !seMedication || !seSymptom) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    const otherText = seSymptom.id === "other" || seSymptom.freeText
-      ? seSymptom.label
-      : "";
-    const questionText = buildSideEffectQuestion({
-      medication: seMedication,
-      symptom: seSymptom,
-      timing: option,
-      otherText,
-    });
-    void answerSideEffectQuestion(seMedication, questionText);
   }
 
   async function answerSideEffectQuestion(medication, questionText) {
@@ -2096,7 +1991,6 @@ function PatientHome({
   function restartSideEffectFlow() {
     if (busy) return;
     setSeMedication(null);
-    setSeSymptom(null);
     setAskSessionDone(false);
     setGatherStep("form_intake");
   }
@@ -2105,7 +1999,6 @@ function PatientHome({
     if (busy) return;
     setHelpIntent("review_all");
     setSeMedication(null);
-    setSeSymptom(null);
     setAskSessionDone(false);
     setCaseDraft("");
     setProfileDraft({});
@@ -2127,21 +2020,6 @@ function PatientHome({
           || "Let’s review your medications together.",
       },
     ]));
-  }
-
-  function chooseSeAfterOption(option) {
-    if (busy || gatherStep !== "se_after") return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    if (option.id === "another") {
-      restartSideEffectFlow();
-      return;
-    }
-    if (option.id === "review_all") {
-      handoffToReviewAllFromSideEffect();
-    }
   }
 
   function handoffToReviewAllFromCost() {
@@ -3223,54 +3101,6 @@ function PatientHome({
           </div>
         )}
 
-        {showSeSymptoms && (
-          <div className="intent-prompts" role="group" aria-label="What are you noticing">
-            {SIDE_EFFECT_SYMPTOM_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeSymptom(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showSeTiming && (
-          <div className="intent-prompts" role="group" aria-label="When did this start">
-            {SIDE_EFFECT_TIMING_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeTiming(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showSeAfter && (
-          <div className="intent-prompts" role="group" aria-label="After side effect answer">
-            {SIDE_EFFECT_AFTER_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeAfterOption(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {showCostAfter && (
           <div className="intent-prompts" role="group" aria-label="After cost lookup">
             {COST_AFTER_OPTIONS.map((option) => (
@@ -3705,7 +3535,7 @@ function PatientHome({
             e.preventDefault();
             if (composerInputLocked) return;
             if (gatherStep === "intent" || gatherStep === "mq_medication"
-              || gatherStep === "se_medication" || gatherStep === "nm_medication"
+              || gatherStep === "nm_medication"
               || mqOtherMedGate) {
               if (medSuggestions[activeSuggestion]) {
                 addPickedMedication(medSuggestions[activeSuggestion]);
@@ -3757,7 +3587,7 @@ function PatientHome({
                 return;
               }
               if ((gatherStep === "intent" || gatherStep === "mq_medication"
-                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || gatherStep === "nm_medication"
                 || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -3821,7 +3651,7 @@ function PatientHome({
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 if (gatherStep === "intent" || gatherStep === "mq_medication"
-                  || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                  || gatherStep === "nm_medication"
                   || mqOtherMedGate || gatherStep === "allergy_other") return;
                 setMedSuggestions([]);
                 submitText(input);
@@ -3834,8 +3664,6 @@ function PatientHome({
                   ? "Type to search, then pick a suggestion…"
                   : followUpNeedsOtherText
                     ? "Describe your reaction…"
-                  : gatherStep === "se_symptom_other"
-                    ? "Describe what you’re noticing…"
                   : gatherStep === "mq_question"
                     ? "Or type your own question…"
                   : mqOtherMedGate
@@ -3848,7 +3676,7 @@ function PatientHome({
                   : composerInputLocked || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
                     : gatherStep === "intent" || gatherStep === "mq_medication"
-                      || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                      || gatherStep === "nm_medication"
                       ? "Type to search, then pick a medication…"
                       : gatherStep === "age"
                         ? AGE_PLACEHOLDER
@@ -3864,12 +3692,12 @@ function PatientHome({
             disabled={
               composerInputLocked
               || (gatherStep === "intent" || gatherStep === "mq_medication"
-                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || gatherStep === "nm_medication"
                 || mqOtherMedGate || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null
-                  : followUpNeedsOtherText || gatherStep === "se_symptom_other"
+                  : followUpNeedsOtherText
                     ? !input.trim()
                     : !input.trim())
             }
