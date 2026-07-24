@@ -582,6 +582,80 @@ def test_experiencing_side_effect_fda_lead_avoids_organ_system_blob():
     assert "nausea is listed among the reported adverse reactions" in answer.lower()
 
 
+def test_experiencing_side_effect_prefers_medlineplus_item_over_summary_blob():
+    question = (
+        "I'm experiencing rash or itching while taking Lisinopril. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = _try_experiencing_side_effect_answer(
+        question=question,
+        medication="Lisinopril",
+        label_title="LISINOPRIL",
+        label_excerpts={},
+        medlineplus_record={
+            "side_effect_items": [
+                "cough",
+                "dizziness",
+                "headache",
+                "excessive tiredness",
+                "nausea",
+                "diarrhea",
+                "weakness",
+                "sneezing",
+                "runny nose",
+                "decrease in sexual ability",
+                "rash",
+            ],
+            "side_effects_summary": (
+                "Lisinopril may cause side effects. Tell your doctor if any of these "
+                "symptoms are severe or do not go away: cough dizziness headache "
+                "excessive tiredness nausea diarrhea weakness sneezing runny nose "
+                "decrease in sexual ability rash Some side effects can be serious."
+            ),
+        },
+    )
+    assert answer is not None
+    assert "According to MedlinePlus" in answer
+    assert "rash is listed among the common side effects" in answer.lower()
+    assert "itching is not listed" in answer.lower()
+    assert "cough dizziness headache" not in answer.lower()
+    assert "tell your doctor if any of these symptoms" not in answer.lower()
+
+
+def test_medication_question_fallback_when_sources_silent():
+    answer = try_deterministic_medication_answer({
+        "medication": "ExampleMed",
+        "question": "What is the molecular weight of this drug?",
+        "question_id": "other",
+        "label_gap": None,
+        "label_excerpts": {},
+        "medlineplus_record": None,
+    })
+    assert "couldn't find enough information" in answer.lower()
+    assert "pharmacist or doctor" in answer.lower()
+
+
+def test_experiencing_side_effect_fallback_when_sources_silent():
+    question = (
+        "I'm experiencing rash or itching while taking ExampleMed. It started today. "
+        "According to MedlinePlus and the medication label, is this a known side effect or warning, "
+        "and when should I contact a pharmacist or doctor?"
+    )
+    answer = try_deterministic_medication_answer({
+        "medication": "ExampleMed",
+        "question": question,
+        "question_id": "experiencing_side_effect",
+        "label_excerpts": {},
+        "label_sections_full": {},
+        "label_adverse_reaction_items": [],
+        "medlineplus_record": None,
+    })
+    assert "couldn't find enough information" in answer.lower()
+    assert "rash or itching" in answer.lower()
+    assert "Contact your doctor or pharmacist" in answer
+
+
 def test_experiencing_side_effect_says_not_listed_when_absent_from_medlineplus():
     question = (
         "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "

@@ -1072,6 +1072,21 @@ _ORGAN_SYSTEM_PREFIX_RE = re.compile(
 )
 
 
+_BROAD_SIDE_EFFECT_SUMMARY_RE = re.compile(
+    r"tell your doctor if any of these symptoms|some side effects can be serious",
+    re.I,
+)
+
+
+def _is_broad_side_effect_summary(sentence: str) -> bool:
+    text = str(sentence or "").strip()
+    if not text:
+        return True
+    if len(text) > 180:
+        return True
+    return bool(_BROAD_SIDE_EFFECT_SUMMARY_RE.search(text))
+
+
 def _matched_symptom_in_adverse_clause(
     text: str,
     patterns: tuple[re.Pattern[str], ...],
@@ -1083,6 +1098,44 @@ def _matched_symptom_in_adverse_clause(
         if match:
             return match.group(0).lower()
     return None
+
+
+def _experiencing_medlineplus_lead(
+    *,
+    medication: str,
+    mp_items: list[str],
+    terms: list[str],
+) -> str:
+    med = str(medication or "this medication").strip() or "this medication"
+    if not mp_items:
+        return ""
+
+    if len(mp_items) == 1:
+        listed = f"{mp_items[0].lower()} is listed among the common side effects described for {med}"
+    else:
+        joined = ", ".join(item.lower() for item in mp_items[:-1])
+        listed = (
+            f"{joined} and {mp_items[-1].lower()} are listed among the "
+            f"common side effects described for {med}"
+        )
+
+    unmatched = [
+        term
+        for term in terms
+        if not any(re.search(re.escape(term), item, re.I) for item in mp_items)
+    ]
+    if unmatched:
+        if len(unmatched) == 1:
+            return (
+                f"{listed}. {unmatched[0]} is not listed among the common or "
+                f"serious side effects described for {med}."
+            )
+        joined = ", ".join(term.lower() for term in unmatched[:-1])
+        return (
+            f"{listed}. {joined} and {unmatched[-1].lower()} are not listed among "
+            f"the common or serious side effects described for {med}."
+        )
+    return f"{listed}."
 
 
 def _experiencing_fda_lead(
@@ -1745,16 +1798,24 @@ def _try_experiencing_side_effect_answer(
     fda_items = _matching_fda_adverse_reaction_items(label_adverse_reaction_items, patterns)
 
     if mp_items or mp_sentences:
-        if mp_sentences:
-            lead = mp_sentences[0]
+        if mp_items:
+            lead = _experiencing_medlineplus_lead(
+                medication=med,
+                mp_items=mp_items,
+                terms=terms,
+            )
         else:
-            lead = f"{med} may cause {mp_items[0].lower()}."
-        lines = [
-            f"According to MedlinePlus, {_sentence_for_attribution(lead)}",
-            "",
-            consult,
-        ]
-        return "\n".join(lines)
+            lead = next(
+                (sentence for sentence in mp_sentences if not _is_broad_side_effect_summary(sentence)),
+                "",
+            )
+        if lead:
+            lines = [
+                f"According to MedlinePlus, {_sentence_for_attribution(lead)}",
+                "",
+                consult,
+            ]
+            return "\n".join(lines)
 
     if label_sentences or fda_items:
         lead = _experiencing_fda_lead(
@@ -1788,13 +1849,35 @@ def _try_experiencing_side_effect_answer(
     return None
 
 
-def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
+def format_medication_question_fallback(
+    *,
+    medication: str,
+    question: str = "",
+    question_id: str | None = None,
+) -> str:
+    """Honest reply when MedlinePlus and the FDA label do not cover the question."""
+    med = str(medication or "this medication").strip() or "this medication"
+    if str(question_id or "").strip() == "experiencing_side_effect":
+        symptom_phrase = _experiencing_symptom_phrase(question) or "this symptom"
+        return (
+            f"I couldn't find enough information in MedlinePlus or the FDA label for {med} "
+            f"to say whether {symptom_phrase} is a known side effect.\n\n"
+            f"Contact your doctor or pharmacist if {symptom_phrase} is severe, "
+            f"does not go away, or worries you while taking {med}."
+        )
+    return (
+        f"I couldn't find enough information in MedlinePlus or the FDA label for {med} "
+        f"to answer that safely. A pharmacist or doctor can help with this question."
+    )
+
+
+def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
     """
     Patient medication reply grounded in FDA label and MedlinePlus.
 
-    Always checks both sources. Returns one concise, helpful instruction when
-    either source answers the question; falls back to a label-gap reply only
-    when both are silent on the topic.
+    Always checks both sources and never calls an LLM — returns a concise,
+    helpful instruction from parsed label text, or an honest fallback when both
+    sources are silent on the topic.
     """
     question = str(context.get("question") or "")
     question_id = context.get("question_id")
@@ -1823,6 +1906,11 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
         )
         if experiential:
             return experiential
+        return format_medication_question_fallback(
+            medication=medication,
+            question=question,
+            question_id=question_id,
+        )
 
     if topic_gap:
         if topic_gap == "with_food" or _is_food_administration_question(
@@ -1864,12 +1952,20 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str | None:
                 label_title=label_title,
             )
 
-    return _try_medlineplus_followup_answer(
+    followup = _try_medlineplus_followup_answer(
         question=question,
         question_id=question_id,
         topic_gap=topic_gap,
         medication=medication,
         medlineplus_record=mp_record,
+    )
+    if followup:
+        return followup
+
+    return format_medication_question_fallback(
+        medication=medication,
+        question=question,
+        question_id=question_id,
     )
 
 
