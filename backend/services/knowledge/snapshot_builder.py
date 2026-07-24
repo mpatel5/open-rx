@@ -9,6 +9,7 @@ from typing import Any
 
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
+    import_guideline_optimizer_criteria,
     import_interaction_criteria,
 )
 
@@ -34,6 +35,7 @@ _SKIP_CI_RULE_IDS = {
     "metformin_severe_renal",
     "thiazide_anuria",
 }
+_SKIP_GUIDELINE_RULE_IDS = {"hyperkalemia_raas_triple"}
 
 
 def _load_proof_records() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -95,11 +97,15 @@ def build_clinical_snapshot_v1(
         snapshot_id=snapshot_id,
         skip_rule_ids=_SKIP_CI_RULE_IDS,
     )
+    imported_guideline, imported_guideline_evidence = import_guideline_optimizer_criteria(
+        snapshot_id=snapshot_id,
+        skip_rule_ids=_SKIP_GUIDELINE_RULE_IDS,
+    )
 
     existing_ids = {item["id"] for item in proof_criteria}
     existing_evidence_ids: set[str] = set()
 
-    for criterion in [*imported_ddi, *imported_ci]:
+    for criterion in [*imported_ddi, *imported_ci, *imported_guideline]:
         if criterion["id"] in existing_ids:
             continue
         (criteria_dir / f"{criterion['id']}.json").write_text(
@@ -107,7 +113,12 @@ def build_clinical_snapshot_v1(
         )
         existing_ids.add(criterion["id"])
 
-    for record in [*proof_evidence, *imported_ddi_evidence, *imported_ci_evidence]:
+    for record in [
+        *proof_evidence,
+        *imported_ddi_evidence,
+        *imported_ci_evidence,
+        *imported_guideline_evidence,
+    ]:
         if record["id"] in existing_evidence_ids:
             continue
         (evidence_dir / f"{record['id']}.json").write_text(

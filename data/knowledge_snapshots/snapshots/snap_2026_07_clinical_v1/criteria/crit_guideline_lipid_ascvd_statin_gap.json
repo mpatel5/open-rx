@@ -1,0 +1,35 @@
+{
+  "id": "crit_guideline_lipid_ascvd_statin_gap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "diabetes",
+  "matchedCondition": "lipid_ascvd_statin_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Confirm appropriate-intensity statin therapy is prescribed unless contraindicated.",
+  "sourceLanguage": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+  "evidenceIds": [
+    "ev_guideline_lipid_ascvd_statin_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "lipid_ascvd_statin_gap",
+  "absentRxclassKeywords": [
+    "hmg-coa reductase inhibitor",
+    "statin"
+  ],
+  "requiresConditionKeywords": [
+    "hyperlipidemia",
+    "dyslipidemia",
+    "coronary",
+    "ascvd",
+    "atherosclerotic",
+    "statin",
+    "ldl"
+  ]
+}

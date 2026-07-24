@@ -27,8 +27,8 @@ def merged_clinical_snapshot_active():
 def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
     snapshot = merged_clinical_snapshot_active
     assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
-    assert len(snapshot.criteria) == 25
-    assert len(snapshot.evidence) == 25
+    assert len(snapshot.criteria) == 38
+    assert len(snapshot.evidence) == 38
     criterion_ids = {item["id"] for item in snapshot.criteria}
     assert "crit_metformin_egfr30" in criterion_ids
     assert "crit_warfarin_nsaid_bleeding" in criterion_ids
@@ -84,6 +84,30 @@ def test_merged_snapshot_produces_clinical_findings_bundle(merged_clinical_snaps
     assert len(bundle["clinical_findings"]) == 1
     assert bundle["clinical_findings"][0]["recommendation"]["clinicianPrompt"]
     assert summary["clinical_findings"][0]["id"] == "crit_warfarin_nsaid_bleeding"
+
+
+def test_merged_snapshot_fires_guideline_af_anticoagulant_nsaid(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"conditions": ["Atrial fibrillation"], "age": 72},
+        medications=[
+            {
+                "status": "found",
+                "generic_name": "warfarin",
+                "related_concepts": ["Vitamin K Antagonist"],
+            },
+            {
+                "status": "found",
+                "generic_name": "ibuprofen",
+                "related_concepts": ["Nonsteroidal Anti-inflammatory Drug"],
+            },
+        ],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    matches = [
+        item for item in findings if item.finding_id == "crit_guideline_af_anticoagulant_nsaid"
+    ]
+    assert len(matches) == 1
+    assert matches[0].severity == "moderate"
 
 
 def test_env_override_activates_snapshot_without_active_json(monkeypatch):

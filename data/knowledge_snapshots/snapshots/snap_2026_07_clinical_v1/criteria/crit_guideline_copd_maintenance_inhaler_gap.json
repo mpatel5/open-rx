@@ -1,0 +1,39 @@
+{
+  "id": "crit_guideline_copd_maintenance_inhaler_gap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "copd",
+  "matchedCondition": "copd_maintenance_inhaler_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Review COPD maintenance regimen and step up to LAMA and/or LABA based on symptoms and exacerbation history.",
+  "sourceLanguage": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
+  "evidenceIds": [
+    "ev_guideline_copd_maintenance_inhaler_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "minor",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "copd_maintenance_inhaler_gap",
+  "absentRxclassKeywords": [
+    "long-acting beta adrenergic",
+    "long-acting muscarinic",
+    "long acting beta",
+    "long acting muscarinic"
+  ],
+  "absentIngredients": [
+    "tiotropium",
+    "umeclidinium",
+    "glycopyrrolate",
+    "aclidinium",
+    "salmeterol",
+    "formoterol",
+    "vilanterol",
+    "indacaterol",
+    "olodaterol"
+  ]
+}

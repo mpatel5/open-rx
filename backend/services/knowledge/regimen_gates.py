@@ -1,0 +1,149 @@
+"""Regimen and route gates for governed guideline criteria."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from backend.services.evidence.condition_router import resolve_active_routes
+from backend.services.normalization.matcher import (
+    find_meds_by_rxclass,
+    regimen_has_all_rxclass_groups,
+    regimen_has_rxclass,
+    regimen_ingredients,
+)
+from backend.services.safety.allergies import _normalize
+
+
+def _conditions_blob(conditions: list[str]) -> str:
+    return " ".join(_normalize(item) for item in conditions if item)
+
+
+def _count_antiplatelet_agents(medications: list[dict]) -> int:
+    keywords = ["antiplatelet", "platelet aggregation inhibitor"]
+    names: set[str] = set()
+    for med in find_meds_by_rxclass(medications, keywords):
+        ingredient = med.get("generic_name") or med.get("raw_name")
+        if ingredient:
+            names.add(_normalize(ingredient))
+    return len(names)
+
+
+def _count_antihypertensive_agents(medications: list[dict]) -> int:
+    keywords = [
+        "ace inhibitor",
+        "angiotensin receptor antagonist",
+        "beta-adrenergic blocker",
+        "calcium channel blocker",
+        "thiazide",
+        "loop diuretic",
+        "potassium-sparing diuretic",
+        "aldosterone antagonist",
+    ]
+    names: set[str] = set()
+    for med in find_meds_by_rxclass(medications, keywords):
+        ingredient = med.get("generic_name") or med.get("raw_name")
+        if ingredient:
+            names.add(_normalize(ingredient))
+    return len(names)
+
+
+def _labs_match(requirements: dict[str, Any], patient: dict | None) -> bool:
+    if not requirements:
+        return True
+    labs = (patient or {}).get("labs") or {}
+    potassium_gte = requirements.get("potassium_gte")
+    if potassium_gte is not None:
+        potassium = labs.get("potassium")
+        if potassium is None or float(potassium) < float(potassium_gte):
+            return False
+    return True
+
+
+def _vitals_match(requirements: dict[str, Any], patient: dict | None) -> bool:
+    if not requirements:
+        return True
+    vitals = (patient or {}).get("vitals") or {}
+    systolic_gte = requirements.get("systolic_bp_gte")
+    if systolic_gte is not None:
+        systolic = vitals.get("systolic_bp")
+        if systolic is None or float(systolic) < float(systolic_gte):
+            return False
+    return True
+
+
+def _condition_keywords_match(keywords: list[str], conditions: list[str]) -> bool:
+    if not keywords:
+        return True
+    blob = _conditions_blob(conditions)
+    return any(keyword in blob for keyword in keywords if keyword)
+
+
+def active_route_ids_for_patient(
+    patient: dict | None,
+    conditions: list[str] | None = None,
+) -> set[str]:
+    patient = patient or {}
+    conditions = conditions or patient.get("conditions") or []
+    return {route["route_id"] for route in resolve_active_routes(conditions, patient)}
+
+
+def matched_medications_for_criterion(
+    raw: dict[str, Any],
+    medications: list[dict],
+) -> list[str]:
+    names: set[str] = set()
+    for group in raw.get("requiresAllRxclassGroups") or []:
+        keywords = [str(item) for item in group if item]
+        for med in find_meds_by_rxclass(medications, keywords):
+            name = med.get("generic_name") or med.get("raw_name")
+            if name:
+                names.add(str(name))
+    return sorted(names)[:5]
+
+
+def criterion_regimen_gates_match(
+    raw: dict[str, Any],
+    *,
+    patient: dict | None,
+    medications: list[dict],
+    conditions: list[str] | None = None,
+    active_route_ids: set[str] | None = None,
+) -> bool:
+    """Evaluate route, condition, lab, vital, and regimen gates on a criterion record."""
+    patient = patient or {}
+    conditions = conditions or patient.get("conditions") or []
+    active_route_ids = active_route_ids or active_route_ids_for_patient(patient, conditions)
+
+    route_id = raw.get("routeId")
+    if route_id and route_id not in active_route_ids:
+        return False
+
+    if not _condition_keywords_match(raw.get("requiresConditionKeywords") or [], conditions):
+        return False
+    if not _labs_match(raw.get("requiresLabs") or {}, patient):
+        return False
+    if not _vitals_match(raw.get("requiresVitals") or {}, patient):
+        return False
+
+    groups = raw.get("requiresAllRxclassGroups") or []
+    if groups and not regimen_has_all_rxclass_groups(medications, groups):
+        return False
+
+    if raw.get("requiresMultipleAntiplatelet") and _count_antiplatelet_agents(medications) < 2:
+        return False
+
+    max_agents = raw.get("maxAntihypertensiveAgents")
+    if max_agents is not None and _count_antihypertensive_agents(medications) > int(max_agents):
+        return False
+
+    absent_rxclass = raw.get("absentRxclassKeywords") or []
+    if absent_rxclass and regimen_has_rxclass(medications, absent_rxclass):
+        return False
+
+    absent_ingredients = raw.get("absentIngredients") or []
+    if absent_ingredients:
+        present = regimen_ingredients(medications)
+        if any(item in present for item in absent_ingredients):
+            return False
+
+    return True

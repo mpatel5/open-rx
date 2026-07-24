@@ -1,0 +1,32 @@
+{
+  "id": "crit_guideline_af_anticoagulant_nsaid",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_anticoagulant_nsaid",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Avoid chronic NSAID use with anticoagulation when possible; prefer non-pharmacologic or acetaminophen-based analgesia.",
+  "sourceLanguage": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+  "evidenceIds": [
+    "ev_guideline_af_anticoagulant_nsaid"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "af_anticoagulant_nsaid",
+  "requiresAllRxclassGroups": [
+    [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    [
+      "nonsteroidal anti-inflammatory"
+    ]
+  ]
+}

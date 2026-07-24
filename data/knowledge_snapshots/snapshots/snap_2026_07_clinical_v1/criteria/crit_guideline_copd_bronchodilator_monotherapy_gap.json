@@ -1,0 +1,41 @@
+{
+  "id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "copd",
+  "matchedCondition": "copd_bronchodilator_monotherapy_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "If dyspnea or exacerbations persist on LAMA alone, escalate to LABA/LAMA combination per GOLD; add ICS only when eosinophil/exacerbation criteria are met.",
+  "sourceLanguage": "COPD on LAMA monotherapy without a LABA; dual long-acting bronchodilation (LABA/LAMA) is preferred for many symptomatic patients.",
+  "evidenceIds": [
+    "ev_guideline_copd_bronchodilator_monotherapy_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "copd_bronchodilator_monotherapy_gap",
+  "headline": "COPD LABA/LAMA gap",
+  "requiresAllRxclassGroups": [
+    [
+      "long-acting muscarinic",
+      "long acting muscarinic",
+      "antimuscarinic"
+    ]
+  ],
+  "absentRxclassKeywords": [
+    "long-acting beta adrenergic",
+    "long acting beta"
+  ],
+  "absentIngredients": [
+    "salmeterol",
+    "formoterol",
+    "vilanterol",
+    "indacaterol",
+    "olodaterol"
+  ]
+}

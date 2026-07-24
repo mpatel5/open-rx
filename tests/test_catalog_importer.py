@@ -4,6 +4,7 @@ import json
 
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
+    import_guideline_optimizer_criteria,
     import_interaction_criteria,
     interaction_pair_to_criterion,
 )
@@ -36,6 +37,23 @@ def test_contraindication_import_includes_arb_pregnancy():
     assert arb["id"] == "crit_ci_arb_pregnancy"
     assert arb["matchedCondition"] == "pregnancy"
     assert len(evidence) == 1
+
+
+def test_guideline_import_maps_af_anticoagulant_nsaid():
+    criteria, evidence = import_guideline_optimizer_criteria(
+        snapshot_id="test_snap",
+        skip_rule_ids={"hyperkalemia_raas_triple"},
+    )
+    rule = next(item for item in criteria if item["catalogSourceId"] == "af_anticoagulant_nsaid")
+    assert rule["id"] == "crit_guideline_af_anticoagulant_nsaid"
+    assert rule["requiresAllRxclassGroups"]
+    assert rule["routeId"] == "atrial_fibrillation"
+    assert evidence[0]["sourceType"] == "guideline_rag"
+
+
+def test_guideline_import_skips_calculator_gated_rules():
+    criteria, _ = import_guideline_optimizer_criteria(snapshot_id="test_snap")
+    assert not any(item["catalogSourceId"] == "af_anticoagulation_gap" for item in criteria)
 
 
 def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
@@ -74,7 +92,7 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 25
+    assert manifest["criterion_count"] >= 38
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()

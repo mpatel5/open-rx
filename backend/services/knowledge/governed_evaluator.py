@@ -13,6 +13,11 @@ from backend.services.knowledge.criterion_evidence import (
     evidence_records_for_criterion,
 )
 from backend.services.knowledge.expression_evaluator import evaluate_expression
+from backend.services.knowledge.regimen_gates import (
+    active_route_ids_for_patient,
+    criterion_regimen_gates_match,
+    matched_medications_for_criterion,
+)
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
 
 
@@ -24,6 +29,7 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
         "diagnosis": [],
         "allergy": [],
         "demographic": [],
+        "vital": [],
     }
     labs = patient.get("labs") or {}
     for key, value in labs.items():
@@ -49,6 +55,10 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
         facts["demographic"].append({"code": "sex", "value": patient["sex"], "display": "Sex"})
     if patient.get("pregnant") is True:
         facts["demographic"].append({"code": "pregnant", "value": True, "display": "Pregnancy"})
+    vitals = patient.get("vitals") or {}
+    for key, value in vitals.items():
+        if value is not None:
+            facts["vital"].append({"code": key, "value": value, "display": key})
     return facts
 
 
@@ -92,6 +102,7 @@ def evaluate_governed_criteria(
         return []
 
     patient_facts = _patient_facts_from_context(patient, medications)
+    active_routes = active_route_ids_for_patient(patient)
     findings: list[Finding] = []
     for raw in snapshot.criteria:
         if raw.get("lifecycleStatus") != "active":
@@ -100,6 +111,13 @@ def evaluate_governed_criteria(
         if criterion.knowledgeSnapshotId != snapshot.snapshot_id:
             continue
         if not evaluate_expression(criterion.applicability, patient_facts):
+            continue
+        if not criterion_regimen_gates_match(
+            raw,
+            patient=patient,
+            medications=medications or [],
+            active_route_ids=active_routes,
+        ):
             continue
         matched_meds = _medication_matches_subject(medications or [], criterion)
         if criterion.subjectCodes and not matched_meds:
@@ -113,6 +131,9 @@ def evaluate_governed_criteria(
             medication = matched_meds[0].get("generic_name") or matched_meds[0].get("raw_name")
         if matched_objects:
             partner_medication = matched_objects[0].get("generic_name") or matched_objects[0].get("raw_name")
+        group_medications = matched_medications_for_criterion(raw, medications or [])
+        if group_medications and not medication:
+            medication = group_medications[0]
         evidence_records = evidence_records_for_criterion(snapshot, criterion)
         evidence_items = evidence_from_records(evidence_records)
         if not evidence_items:
@@ -139,7 +160,7 @@ def evaluate_governed_criteria(
             if item.reference_url:
                 reference_url = item.reference_url
                 break
-        matched_condition = raw.get("matchedCondition") or raw.get("triggerId")
+        matched_condition = raw.get("matchedCondition") or raw.get("triggerId") or raw.get("routeId")
         extra = {
             "structured_criterion_id": criterion.id,
             "knowledge_snapshot_id": snapshot.snapshot_id,
@@ -153,22 +174,29 @@ def evaluate_governed_criteria(
             extra["matched_condition"] = matched_condition
         if medication and partner_medication:
             extra["pair_label"] = f"{medication} + {partner_medication}"
+        rationale = criterion.sourceLanguage
+        if patient and "{potassium}" in rationale:
+            potassium = (patient.get("labs") or {}).get("potassium")
+            if potassium is not None:
+                rationale = rationale.replace("{potassium}", f"{float(potassium):g}")
+        headline = raw.get("headline") or extra.get("pair_label")
+        finding_medications = [
+            name for name in [medication, partner_medication] if name
+        ] or group_medications or None
         findings.append(Finding(
             category=criterion.criterionType,
             severity=sev,
             recommendation=criterion.sourceAction,
-            rationale=criterion.sourceLanguage,
+            rationale=rationale,
             evidence=evidence_items,
             confidence="high",
             medication=medication,
-            medications=[
-                name for name in [medication, partner_medication] if name
-            ] or None,
+            medications=finding_medications,
             finding_id=criterion.id,
             engine="governed_criteria",
             match_type="structured_criterion",
             reference_url=reference_url,
-            headline=extra.get("pair_label"),
+            headline=headline,
             extra=extra,
         ))
     return findings

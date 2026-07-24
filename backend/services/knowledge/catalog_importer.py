@@ -15,6 +15,7 @@ PROOF_CRITERION_IDS = {
     "ace_inhibitor_pregnancy": "crit_ace_inhibitor_pregnancy",
     "metformin_severe_renal": "crit_metformin_egfr30",
     "thiazide_anuria": "crit_thiazide_anuria",
+    "hyperkalemia_raas_triple": "crit_guideline_hyperkalemia_raas_triple",
 }
 
 
@@ -228,6 +229,142 @@ def load_curated_interaction_catalog(path: Path | None = None) -> dict[str, Any]
 def load_contraindication_catalog(path: Path | None = None) -> dict[str, Any]:
     path = path or _REFERENCE_ROOT / "contraindications" / "critical_contraindication_rules.json"
     return json.loads(path.read_text())
+
+
+def load_guideline_optimizer_catalog(path: Path | None = None) -> dict[str, Any]:
+    path = path or _REFERENCE_ROOT / "guideline_routes" / "guideline_optimizer_rules.json"
+    return json.loads(path.read_text())
+
+
+def _source_strength_from_guideline(rule: dict[str, Any]) -> str:
+    severity = str(rule.get("severity") or "moderate").lower()
+    if severity == "high":
+        return "major"
+    if severity == "low":
+        return "minor"
+    return "moderate"
+
+
+def _applicability_from_guideline_rule(rule: dict[str, Any]) -> dict[str, Any]:
+    expressions: list[dict[str, Any]] = []
+    labs = rule.get("requires_labs") or {}
+    if labs.get("potassium_gte") is not None:
+        expressions.append({
+            "kind": "comparison",
+            "factType": "lab",
+            "code": "potassium",
+            "operator": ">=",
+            "value": float(labs["potassium_gte"]),
+            "unit": "mmol/L",
+        })
+    vitals = rule.get("requires_vitals") or {}
+    if vitals.get("systolic_bp_gte") is not None:
+        expressions.append({
+            "kind": "comparison",
+            "factType": "vital",
+            "code": "systolic_bp",
+            "operator": ">=",
+            "value": float(vitals["systolic_bp_gte"]),
+            "unit": "mmHg",
+        })
+    if not expressions:
+        return {"kind": "all", "expressions": []}
+    if len(expressions) == 1:
+        return expressions[0]
+    return {"kind": "all", "expressions": expressions}
+
+
+def _guideline_rule_importable(rule: dict[str, Any]) -> bool:
+    if rule.get("requires_calculator"):
+        return False
+    return True
+
+
+def guideline_rule_to_criterion(
+    rule: dict[str, Any],
+    *,
+    snapshot_id: str,
+    catalog_defaults: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    rule_id = str(rule["rule_id"])
+    criterion_id = PROOF_CRITERION_IDS.get(rule_id) or f"crit_guideline_{rule_id}"
+    evidence_id = f"ev_guideline_{rule_id}"
+    defaults = catalog_defaults or {}
+    reference_url = rule.get("reference_url") or defaults.get("reference_url") or ""
+    citation = rule.get("reason") or rule.get("recommendation") or defaults.get("citation") or ""
+    source_language = str(rule.get("reason") or citation).strip()
+    rule_type = str(rule.get("rule_type") or "guideline_optimization")
+
+    criterion: dict[str, Any] = {
+        "id": criterion_id,
+        "knowledgeSnapshotId": snapshot_id,
+        "subjectCodes": [],
+        "criterionType": "guideline_gap" if rule_type == "guideline_gap" else "guideline_optimization",
+        "routeId": rule.get("route_id"),
+        "matchedCondition": rule_id,
+        "applicability": _applicability_from_guideline_rule(rule),
+        "sourceAction": str(rule.get("recommendation") or "Review guideline-directed therapy."),
+        "sourceLanguage": source_language,
+        "evidenceIds": [evidence_id],
+        "lifecycleStatus": "active",
+        "validationMethod": "human_pharmacist_review",
+        "sourceStrength": _source_strength_from_guideline(rule),
+        "catalogSource": "guideline_optimizer_rules.json",
+        "catalogSourceId": rule_id,
+    }
+    if rule.get("headline"):
+        criterion["headline"] = rule["headline"]
+    if rule.get("requires_all_rxclass_groups"):
+        criterion["requiresAllRxclassGroups"] = rule["requires_all_rxclass_groups"]
+    if rule.get("absent_rxclass_keywords"):
+        criterion["absentRxclassKeywords"] = rule["absent_rxclass_keywords"]
+    if rule.get("absent_ingredients"):
+        criterion["absentIngredients"] = rule["absent_ingredients"]
+    if rule.get("requires_condition_keywords"):
+        criterion["requiresConditionKeywords"] = rule["requires_condition_keywords"]
+    if rule.get("requires_labs"):
+        criterion["requiresLabs"] = rule["requires_labs"]
+    if rule.get("requires_vitals"):
+        criterion["requiresVitals"] = rule["requires_vitals"]
+    if rule.get("requires_multiple_antiplatelet"):
+        criterion["requiresMultipleAntiplatelet"] = True
+    if rule.get("max_antihypertensive_agents") is not None:
+        criterion["maxAntihypertensiveAgents"] = rule["max_antihypertensive_agents"]
+
+    evidence = {
+        "id": evidence_id,
+        "sourceType": "guideline_rag",
+        "sourceTitle": str(rule.get("guideline") or defaults.get("source") or "Clinical guideline"),
+        "excerpt": str(citation),
+        "organization": str(rule.get("guideline") or "Society clinical practice guidelines").split()[0],
+        "sectionTitle": str(rule.get("topic_id") or "Guideline recommendation").replace("_", " ").title(),
+        "canonicalUrl": str(reference_url),
+        "retrievedAt": defaults.get("last_reviewed") or "2026-07-20",
+    }
+    return criterion, evidence
+
+
+def import_guideline_optimizer_criteria(
+    *,
+    snapshot_id: str,
+    skip_rule_ids: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = load_guideline_optimizer_catalog()
+    skip = skip_rule_ids or set()
+    criteria: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    for rule in catalog.get("rules") or []:
+        rule_id = rule.get("rule_id")
+        if not rule_id or rule_id in skip or not _guideline_rule_importable(rule):
+            continue
+        criterion, ev = guideline_rule_to_criterion(
+            rule,
+            snapshot_id=snapshot_id,
+            catalog_defaults=catalog.get("evidence_defaults"),
+        )
+        criteria.append(criterion)
+        evidence.append(ev)
+    return criteria, evidence
 
 
 def import_interaction_criteria(

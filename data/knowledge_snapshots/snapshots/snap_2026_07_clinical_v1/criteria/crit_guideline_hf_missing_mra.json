@@ -1,0 +1,31 @@
+{
+  "id": "crit_guideline_hf_missing_mra",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_mra",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider adding spironolactone or eplerenone when potassium and renal function allow.",
+  "sourceLanguage": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+  "evidenceIds": [
+    "ev_guideline_hf_missing_mra"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSourceId": "hf_missing_mra",
+  "absentRxclassKeywords": [
+    "aldosterone antagonist",
+    "potassium-sparing diuretic"
+  ],
+  "absentIngredients": [
+    "spironolactone",
+    "eplerenone",
+    "finerenone"
+  ]
+}
