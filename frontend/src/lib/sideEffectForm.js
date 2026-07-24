@@ -6,7 +6,6 @@
 
 import {
   SIDE_EFFECT_AFTER_OPTIONS,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
   buildSideEffectQuestion,
   sideEffectSymptomPhrase,
@@ -153,6 +152,5 @@ export function seTimingSummary(form) {
 
 export {
   SIDE_EFFECT_AFTER_OPTIONS,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
 };

@@ -12,9 +12,6 @@ export const SIDE_EFFECT_MEDICATION_FOLLOW_UP =
   "Which medicine are you asking about?\n\n"
   + "Type to search and pick from suggestions, or upload a photo or PDF of your prescription.";
 
-export const SIDE_EFFECT_SYMPTOM_PROMPT =
-  "What are you noticing? Pick the closest match, or choose Something else…";
-
 export const SIDE_EFFECT_TIMING_PROMPT = "When did this start?";
 
 export const SIDE_EFFECT_AFTER_PROMPT =
@@ -30,36 +27,25 @@ export const SIDE_EFFECT_CHIP_STEPS = new Set([
   "se_answering",
 ]);
 
-export const SIDE_EFFECT_SYMPTOM_OPTIONS = [
-  { id: "nausea", label: "Nausea or upset stomach" },
-  { id: "dizziness", label: "Dizziness or lightheaded" },
-  { id: "rash", label: "Rash or itching" },
-  { id: "headache", label: "Headache" },
-  { id: "fatigue", label: "Tiredness or fatigue" },
-  { id: "sleep", label: "Trouble sleeping" },
-  { id: "mood", label: "Mood changes" },
-  { id: "other", label: "Something else…", freeText: true },
-];
-
-const OTHER_SYMPTOM_OPTION = SIDE_EFFECT_SYMPTOM_OPTIONS.find((item) => item.id === "other")
-  || { id: "other", label: "Something else…", freeText: true };
+/** Escape hatch when MedlinePlus has no matching symptom chip. */
+export const SIDE_EFFECT_OTHER_OPTION = {
+  id: "other",
+  label: "Something else…",
+  freeText: true,
+};
 
 /**
- * Prefer MedlinePlus symptom bullets when available; always keep Something else….
+ * Build symptom chips from MedlinePlus plus Something else….
  * @param {Array<{ id?: string, label: string, serious?: boolean }>} fetched
  */
-export function mergeSideEffectSymptomOptions(
-  fetched = [],
-  { medlineOnly = false, defaults = SIDE_EFFECT_SYMPTOM_OPTIONS } = {},
-) {
-  const fallbackOther = defaults.find((item) => item.id === "other") || OTHER_SYMPTOM_OPTION;
+export function mergeSideEffectSymptomOptions(fetched = []) {
   const merged = [];
   const seen = new Set();
   for (const option of fetched || []) {
     const label = String(option?.label || "").trim();
     if (!label) continue;
     const id = String(option?.id || label.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim();
-    if (!id || seen.has(id)) continue;
+    if (!id || id === "other" || seen.has(id)) continue;
     seen.add(id);
     merged.push({
       id,
@@ -67,8 +53,7 @@ export function mergeSideEffectSymptomOptions(
       ...(option?.serious ? { serious: true } : {}),
     });
   }
-  if (!merged.length) return medlineOnly ? [fallbackOther] : defaults;
-  merged.push(fallbackOther);
+  merged.push(SIDE_EFFECT_OTHER_OPTION);
   return merged.slice(0, 12);
 }
 

@@ -816,7 +816,7 @@ def medication_side_effect_symptoms(medication: str = Query(..., min_length=1)):
         "ok": True,
         "medication": name,
         "symptoms": symptoms,
-        "source": "medlineplus" if symptoms else "default",
+        "source": "medlineplus" if symptoms else "none",
     }
 
 

@@ -45,6 +45,7 @@ export default function SideEffectIntakeFlow({
   const [form, setForm] = useState(() => emptySeForm());
   const [symptomOptions, setSymptomOptions] = useState([]);
   const [symptomsLoading, setSymptomsLoading] = useState(false);
+  const [symptomsFetchError, setSymptomsFetchError] = useState(null);
   const [editing, setEditing] = useState(null);
   const [otherDraft, setOtherDraft] = useState("");
   const [cardError, setCardError] = useState(null);
@@ -69,20 +70,30 @@ export default function SideEffectIntakeFlow({
     if (!form.medConfirmed || !medication) {
       setSymptomOptions([]);
       setSymptomsLoading(false);
+      setSymptomsFetchError(null);
       return undefined;
     }
     let cancelled = false;
     setSymptomsLoading(true);
+    setSymptomsFetchError(null);
+    setSymptomOptions([]);
     fetchSideEffectSymptoms(medication)
       .then((response) => {
         if (cancelled) return;
-        setSymptomOptions(
-          mergeSideEffectSymptomOptions(response?.symptoms || [], { medlineOnly: true })
-        );
+        const options = mergeSideEffectSymptomOptions(response?.symptoms || []);
+        setSymptomOptions(options);
+        if ((response?.symptoms || []).length === 0) {
+          setSymptomsFetchError(
+            "We could not find common side effects for this medicine on MedlinePlus."
+          );
+        }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setSymptomOptions(mergeSideEffectSymptomOptions([], { medlineOnly: true }));
+          setSymptomOptions(mergeSideEffectSymptomOptions([]));
+          setSymptomsFetchError(
+            err?.message || "Could not load common side effects for this medicine."
+          );
         }
       })
       .finally(() => {
@@ -242,9 +253,9 @@ export default function SideEffectIntakeFlow({
               hint={
                 symptomsLoading
                   ? "Loading common side effects from MedlinePlus…"
-                  : symptomOptions.length <= 1
-                    ? "We could not load common side effects for this medicine. Choose Something else… and describe what you are noticing."
-                    : "Pick the closest match from common side effects for this medicine, or choose Something else…"
+                  : symptomsFetchError
+                    ? `${symptomsFetchError} Choose Something else… and describe what you are noticing.`
+                    : "Pick the closest common side effect for this medicine from MedlinePlus, or choose Something else…"
               }
               status={editing === "symptom" || needsOtherText ? "active" : card.status}
               summary={seSymptomSummary(form)}

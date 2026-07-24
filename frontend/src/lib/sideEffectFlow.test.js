@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 import {
   SIDE_EFFECT_AFTER_OPTIONS,
   SIDE_EFFECT_CHIP_STEPS,
+  SIDE_EFFECT_OTHER_OPTION,
   SIDE_EFFECT_QUESTION_ID,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
   SIDE_EFFECT_TIMING_OPTIONS,
   buildSideEffectIntakePhases,
   buildSideEffectQuestion,
@@ -15,11 +15,10 @@ import {
 } from "./sideEffectFlow.js";
 
 describe("sideEffectFlow", () => {
-  it("exposes symptom chips including Something else free-text", () => {
-    assert.ok(SIDE_EFFECT_SYMPTOM_OPTIONS.length >= 4);
-    const other = SIDE_EFFECT_SYMPTOM_OPTIONS.find((item) => item.id === "other");
-    assert.ok(other?.freeText);
-    assert.match(other.label, /something else/i);
+  it("exposes a free-text other symptom option", () => {
+    assert.equal(SIDE_EFFECT_OTHER_OPTION.id, "other");
+    assert.ok(SIDE_EFFECT_OTHER_OPTION.freeText);
+    assert.match(SIDE_EFFECT_OTHER_OPTION.label, /something else/i);
   });
 
   it("exposes timing chips for today / this week / longer / not sure", () => {
@@ -39,11 +38,11 @@ describe("sideEffectFlow", () => {
   it("builds a grounded experiential question with side-effect wording", () => {
     const question = buildSideEffectQuestion({
       medication: "lisinopril",
-      symptom: { id: "dizziness", label: "Dizziness or lightheaded" },
+      symptom: { id: "dizziness", label: "Dizziness" },
       timing: { id: "this_week", label: "This week" },
     });
     assert.match(question, /lisinopril/i);
-    assert.match(question, /dizziness or lightheaded/i);
+    assert.match(question, /dizziness/i);
     assert.match(question, /this week/i);
     assert.match(question, /side effect/i);
     assert.match(question, /pharmacist or doctor/i);
@@ -65,8 +64,8 @@ describe("sideEffectFlow", () => {
 
   it("maps symptom and timing phrases for chips and free text", () => {
     assert.equal(
-      sideEffectSymptomPhrase({ id: "nausea", label: "Nausea or upset stomach" }),
-      "nausea or upset stomach"
+      sideEffectSymptomPhrase({ id: "cough", label: "Cough" }),
+      "cough"
     );
     assert.equal(sideEffectSymptomPhrase({ id: "other", freeText: true }, "dry mouth"), "dry mouth");
     assert.equal(sideEffectTimingPhrase({ id: "longer" }), "more than a week ago");
@@ -83,16 +82,16 @@ describe("sideEffectFlow", () => {
     assert.ok(SIDE_EFFECT_CHIP_STEPS.has("se_answering"));
   });
 
-  it("merges fetched MedlinePlus symptoms with Something else fallback", () => {
+  it("merges fetched MedlinePlus symptoms with Something else", () => {
     const merged = mergeSideEffectSymptomOptions([
       { id: "cough", label: "Cough" },
       { id: "dizziness", label: "Dizziness" },
-    ], { medlineOnly: true });
+    ]);
     assert.deepEqual(merged.map((item) => item.id), ["cough", "dizziness", "other"]);
   });
 
-  it("returns only Something else when MedlinePlus is empty in medline-only mode", () => {
-    const merged = mergeSideEffectSymptomOptions([], { medlineOnly: true });
+  it("returns only Something else when MedlinePlus is empty", () => {
+    const merged = mergeSideEffectSymptomOptions([]);
     assert.deepEqual(merged.map((item) => item.id), ["other"]);
   });
 });

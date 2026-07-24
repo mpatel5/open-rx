@@ -70,7 +70,7 @@ describe("sideEffectForm", () => {
     assert.deepEqual(visibleSeCards(form).map((c) => c.id), ["medication"]);
     form = applySeMedication(form, "metformin");
     assert.equal(visibleSeCards(form).at(-1).id, "symptom");
-    form = applySeSymptom(form, { id: "nausea", label: "Nausea or upset stomach" });
+    form = applySeSymptom(form, { id: "nausea", label: "Nausea" });
     assert.equal(visibleSeCards(form).at(-1).id, "timing");
     form = applySeTiming(form, { id: "today", label: "Today" });
     assert.equal(seFormReadyToAsk(form), true);
@@ -90,7 +90,7 @@ describe("sideEffectForm", () => {
 
   it("shows after card once answered", () => {
     let form = applySeMedication(emptySeForm(), "metformin");
-    form = applySeSymptom(form, { id: "nausea", label: "Nausea or upset stomach" });
+    form = applySeSymptom(form, { id: "nausea", label: "Nausea" });
     form = applySeTiming(form, { id: "today", label: "Today" });
     assert.equal(visibleSeCards(form, { answered: true }).at(-1).id, "after");
   });
