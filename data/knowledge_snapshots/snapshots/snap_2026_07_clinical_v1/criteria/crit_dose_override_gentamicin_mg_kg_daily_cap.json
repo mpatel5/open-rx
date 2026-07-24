@@ -1,0 +1,36 @@
+{
+  "id": "crit_dose_override_gentamicin_mg_kg_daily_cap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "gentamicin_mg_kg_daily_cap",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "gentamicin_mg_kg_daily_cap",
+    "family": "weight_based",
+    "rule_type": "mg_kg_daily_cap",
+    "ingredient_keywords": [
+      "gentamicin"
+    ],
+    "max_mg_per_kg_day": 7,
+    "action": "review_dose",
+    "how_to_adjust": "Usual gentamicin conventional dosing does not exceed ~7 mg/kg/day; confirm renal-adjusted interval and levels.",
+    "guideline": "FDA gentamicin label",
+    "severity": "high"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Usual gentamicin conventional dosing does not exceed ~7 mg/kg/day; confirm renal-adjusted interval and levels.",
+  "sourceLanguage": "Usual gentamicin conventional dosing does not exceed ~7 mg/kg/day; confirm renal-adjusted interval and levels.",
+  "evidenceIds": [
+    "ev_dose_override_gentamicin_mg_kg_daily_cap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "gentamicin_mg_kg_daily_cap",
+  "clinicalAction": "review_dose"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_heparin_weight_based_review",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "Institutional heparin protocol",
+  "excerpt": "Unfractionated heparin infusion and bolus dosing are weight-based; confirm units/kg/hour per protocol.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

@@ -173,6 +173,7 @@ def legacy_catalog_rule_match(
     patient: dict | None,
     medications: list[dict],
     risk_calculators: dict | None = None,
+    dose_override_report: dict | None = None,
 ) -> tuple[bool, list[str]]:
     """Delegate complex catalog rules to legacy deprescribing/geriatric matchers."""
     legacy = raw.get("legacyRuleGates")
@@ -180,6 +181,20 @@ def legacy_catalog_rule_match(
         return True, []
     patient = patient or {}
     criterion_type = raw.get("criterionType")
+    if criterion_type == "dose_override":
+        from backend.services.dosing.override_engine import (
+            evaluate_guideline_overrides,
+            match_dose_override_rule,
+        )
+
+        report = dose_override_report
+        if report is None:
+            report = evaluate_guideline_overrides(
+                medications,
+                patient,
+                skip_rules_ensure=True,
+            )
+        return match_dose_override_rule(legacy, override_report=report)
     if criterion_type == "deprescribing":
         from backend.services.optimization.deprescribing import _rule_matches
 

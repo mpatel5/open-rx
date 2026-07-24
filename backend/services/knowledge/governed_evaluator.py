@@ -108,6 +108,7 @@ def evaluate_governed_criteria(
 
     patient_facts = _patient_facts_from_context(patient, medications)
     active_routes = active_route_ids_for_patient(patient)
+    dose_override_report: dict | None = None
     findings: list[Finding] = []
     for raw in snapshot.criteria:
         if raw.get("lifecycleStatus") != "active":
@@ -127,11 +128,20 @@ def evaluate_governed_criteria(
                 continue
             legacy_med_names = catalog_med_names
         elif raw.get("legacyRuleGates"):
+            if raw.get("criterionType") == "dose_override" and dose_override_report is None:
+                from backend.services.dosing.override_engine import evaluate_guideline_overrides
+
+                dose_override_report = evaluate_guideline_overrides(
+                    medications or [],
+                    patient,
+                    skip_rules_ensure=True,
+                )
             legacy_ok, legacy_med_names = legacy_catalog_rule_match(
                 raw,
                 patient=patient,
                 medications=medications or [],
                 risk_calculators=risk_calculators,
+                dose_override_report=dose_override_report,
             )
             if not legacy_ok:
                 continue

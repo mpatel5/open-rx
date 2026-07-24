@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_gentamicin_mg_kg_daily_cap",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA gentamicin label",
+  "excerpt": "Usual gentamicin conventional dosing does not exceed ~7 mg/kg/day; confirm renal-adjusted interval and levels.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

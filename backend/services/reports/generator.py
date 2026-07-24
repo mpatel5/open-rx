@@ -47,6 +47,7 @@ from backend.services.knowledge.contraindication_parity import (
     compare_thiazide_anuria_parity,
 )
 from backend.services.knowledge.deprescribing_parity import compare_beers_benzodiazepine_parity
+from backend.services.knowledge.dose_override_parity import compare_zolpidem_geriatric_max_parity
 from backend.services.knowledge.geriatric_parity import compare_long_acting_benzodiazepine_parity
 from backend.services.knowledge.guideline_parity import (
     compare_af_anticoagulation_gap_parity,
@@ -432,6 +433,10 @@ def build_clinical_report(
             ),
             "geriatric_long_acting_benzodiazepine": compare_long_acting_benzodiazepine_parity(
                 legacy_findings=legacy_pipeline_findings,
+                governed_findings=governed_findings,
+            ),
+            "dose_override_zolpidem_geriatric_max": compare_zolpidem_geriatric_max_parity(
+                legacy_adjustments=(dose_adjustment_report.get("geriatric") or {}).get("adjustments") or [],
                 governed_findings=governed_findings,
             ),
         }

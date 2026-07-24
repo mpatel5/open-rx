@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_apixaban_weight_age_creatinine",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA apixaban label",
+  "excerpt": "Clinical dose override rules are aligned with FDA labeling and society dosing guidance.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=apixaban",
+  "retrievedAt": "2026-07-20"
+}

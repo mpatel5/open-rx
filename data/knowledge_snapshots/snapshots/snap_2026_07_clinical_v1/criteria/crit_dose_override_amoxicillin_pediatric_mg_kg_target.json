@@ -1,0 +1,44 @@
+{
+  "id": "crit_dose_override_amoxicillin_pediatric_mg_kg_target",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "amoxicillin_pediatric_mg_kg_target",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "amoxicillin_pediatric_mg_kg_target",
+    "family": "weight_based",
+    "rule_type": "mg_kg_daily_range",
+    "ingredient_keywords": [
+      "amoxicillin"
+    ],
+    "min_mg_per_kg_day": 80,
+    "max_mg_per_kg_day": 90,
+    "triggers": [
+      {
+        "type": "age",
+        "op": "<=",
+        "value": 17
+      }
+    ],
+    "action": "review_dose",
+    "how_to_adjust": "Typical otitis media target is 80\u201390 mg/kg/day divided BID when weight-based dosing is used.",
+    "guideline": "FDA amoxicillin label",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Typical otitis media target is 80\u201390 mg/kg/day divided BID when weight-based dosing is used.",
+  "sourceLanguage": "Typical otitis media target is 80\u201390 mg/kg/day divided BID when weight-based dosing is used.",
+  "evidenceIds": [
+    "ev_dose_override_amoxicillin_pediatric_mg_kg_target"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "amoxicillin_pediatric_mg_kg_target",
+  "clinicalAction": "review_dose"
+}

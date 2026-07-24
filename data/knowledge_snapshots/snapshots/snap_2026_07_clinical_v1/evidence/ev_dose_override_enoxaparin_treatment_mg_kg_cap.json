@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_enoxaparin_treatment_mg_kg_cap",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA enoxaparin label",
+  "excerpt": "Treatment-dose enoxaparin is typically 1 mg/kg SC q12h; verify weight-based dose against indication.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "crit_dose_override_oxycodone_child_pugh_c",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "oxycodone_child_pugh_c",
+  "doseOverrideFamily": "hepatic",
+  "legacyRuleGates": {
+    "rule_id": "oxycodone_child_pugh_c",
+    "family": "hepatic",
+    "ingredient_keywords": [
+      "oxycodone"
+    ],
+    "triggers": [
+      {
+        "type": "child_pugh_class",
+        "classes": [
+          "C"
+        ]
+      }
+    ],
+    "action": "avoid_or_reduce",
+    "how_to_adjust": "Child-Pugh C: avoid opioids when possible; if used, start at markedly reduced dose with close monitoring.",
+    "guideline": "FDA opioid hepatic impairment labeling",
+    "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=oxycodone",
+    "citation": "Severe hepatic impairment increases opioid toxicity risk; avoid or use lowest effective dose.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "label",
+    "severity": "high"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Child-Pugh C: avoid opioids when possible; if used, start at markedly reduced dose with close monitoring.",
+  "sourceLanguage": "Severe hepatic impairment increases opioid toxicity risk; avoid or use lowest effective dose.",
+  "evidenceIds": [
+    "ev_dose_override_oxycodone_child_pugh_c"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "oxycodone_child_pugh_c",
+  "clinicalAction": "avoid_or_reduce"
+}

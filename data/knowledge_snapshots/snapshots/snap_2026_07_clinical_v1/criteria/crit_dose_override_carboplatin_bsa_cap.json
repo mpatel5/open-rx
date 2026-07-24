@@ -1,0 +1,36 @@
+{
+  "id": "crit_dose_override_carboplatin_bsa_cap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "carboplatin_bsa_cap",
+  "doseOverrideFamily": "bsa_based",
+  "legacyRuleGates": {
+    "rule_id": "carboplatin_bsa_cap",
+    "family": "bsa_based",
+    "rule_type": "mg_per_m2_daily",
+    "ingredient_keywords": [
+      "carboplatin"
+    ],
+    "max_mg_per_m2": 400,
+    "action": "review_dose",
+    "how_to_adjust": "Verify AUC-based or mg/m\u00b2 dosing against calculated BSA; adjust if documented flat dose exceeds typical mg/m\u00b2 range.",
+    "guideline": "FDA carboplatin label",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Verify AUC-based or mg/m\u00b2 dosing against calculated BSA; adjust if documented flat dose exceeds typical mg/m\u00b2 range.",
+  "sourceLanguage": "Verify AUC-based or mg/m\u00b2 dosing against calculated BSA; adjust if documented flat dose exceeds typical mg/m\u00b2 range.",
+  "evidenceIds": [
+    "ev_dose_override_carboplatin_bsa_cap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "carboplatin_bsa_cap",
+  "clinicalAction": "review_dose"
+}

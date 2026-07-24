@@ -318,6 +318,92 @@ def import_lactation_criteria(
     return criteria, evidence
 
 
+def load_clinical_dose_override_catalog(path: Path | None = None) -> dict[str, Any]:
+    path = path or _REFERENCE_ROOT / "catalogs" / "clinical_dose_overrides.json"
+    return json.loads(path.read_text())
+
+
+def _source_strength_from_dose_override(rule: dict[str, Any]) -> str:
+    severity = str(rule.get("severity") or "moderate").lower()
+    if severity == "high":
+        return "major"
+    if severity == "low":
+        return "minor"
+    return "moderate"
+
+
+def dose_override_rule_to_criterion(
+    rule: dict[str, Any],
+    *,
+    snapshot_id: str,
+    catalog_defaults: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    rule_id = str(rule["rule_id"])
+    criterion_id = f"crit_dose_override_{rule_id}"
+    evidence_id = f"ev_dose_override_{rule_id}"
+    defaults = catalog_defaults or {}
+    reference_url = rule.get("reference_url") or defaults.get("reference_url") or ""
+    citation = rule.get("citation") or rule.get("how_to_adjust") or defaults.get("citation") or ""
+    source_language = str(rule.get("how_to_adjust") or citation).strip()
+
+    criterion: dict[str, Any] = {
+        "id": criterion_id,
+        "knowledgeSnapshotId": snapshot_id,
+        "subjectCodes": _codes_from_rxcuis(
+            rule.get("ingredient_rxcuis"),
+            rule.get("ingredient_keywords"),
+        ),
+        "criterionType": "dose_override",
+        "matchedCondition": rule_id,
+        "doseOverrideFamily": rule.get("family"),
+        "legacyRuleGates": dict(rule),
+        "applicability": {"kind": "all", "expressions": []},
+        "sourceAction": source_language or "Review dose against FDA labeling and patient factors.",
+        "sourceLanguage": str(citation or source_language),
+        "evidenceIds": [evidence_id],
+        "lifecycleStatus": "active",
+        "validationMethod": "human_pharmacist_review",
+        "sourceStrength": _source_strength_from_dose_override(rule),
+        "catalogSource": "clinical_dose_overrides.json",
+        "catalogSourceId": rule_id,
+    }
+    if rule.get("action"):
+        criterion["clinicalAction"] = rule["action"]
+
+    evidence = _evidence_record(
+        evidence_id=evidence_id,
+        excerpt=str(citation or source_language),
+        canonical_url=str(reference_url),
+        source_title=str(rule.get("guideline") or defaults.get("source") or "FDA DailyMed"),
+        section_title=str(rule.get("label_section") or "Dosage").replace("_", " ").title(),
+        organization="FDA",
+    )
+    return criterion, evidence
+
+
+def import_dose_override_criteria(
+    *,
+    snapshot_id: str,
+    skip_rule_ids: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = load_clinical_dose_override_catalog()
+    skip = skip_rule_ids or set()
+    criteria: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    for rule in catalog.get("rules") or []:
+        rule_id = rule.get("rule_id")
+        if not rule_id or rule_id in skip:
+            continue
+        criterion, ev = dose_override_rule_to_criterion(
+            rule,
+            snapshot_id=snapshot_id,
+            catalog_defaults=catalog.get("evidence_defaults"),
+        )
+        criteria.append(criterion)
+        evidence.append(ev)
+    return criteria, evidence
+
+
 def load_guideline_optimizer_catalog(path: Path | None = None) -> dict[str, Any]:
     path = path or _REFERENCE_ROOT / "guideline_routes" / "guideline_optimizer_rules.json"
     return json.loads(path.read_text())

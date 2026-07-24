@@ -1,0 +1,36 @@
+{
+  "id": "crit_dose_override_enoxaparin_treatment_mg_kg_cap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "enoxaparin_treatment_mg_kg_cap",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "enoxaparin_treatment_mg_kg_cap",
+    "family": "weight_based",
+    "rule_type": "mg_kg_per_dose_cap",
+    "ingredient_keywords": [
+      "enoxaparin"
+    ],
+    "max_mg_per_kg_dose": 1.0,
+    "action": "review_dose",
+    "how_to_adjust": "Treatment-dose enoxaparin is typically 1 mg/kg SC q12h; verify weight-based dose against indication.",
+    "guideline": "FDA enoxaparin label",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Treatment-dose enoxaparin is typically 1 mg/kg SC q12h; verify weight-based dose against indication.",
+  "sourceLanguage": "Treatment-dose enoxaparin is typically 1 mg/kg SC q12h; verify weight-based dose against indication.",
+  "evidenceIds": [
+    "ev_dose_override_enoxaparin_treatment_mg_kg_cap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "enoxaparin_treatment_mg_kg_cap",
+  "clinicalAction": "review_dose"
+}

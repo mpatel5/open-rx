@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_oxycodone_child_pugh_b",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA opioid hepatic impairment labeling",
+  "excerpt": "Opioids may require dose reduction in hepatic impairment due to decreased clearance.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=oxycodone",
+  "retrievedAt": "2026-07-20"
+}

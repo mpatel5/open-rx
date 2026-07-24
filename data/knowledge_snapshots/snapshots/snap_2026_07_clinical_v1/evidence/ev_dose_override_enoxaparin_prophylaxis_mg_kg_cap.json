@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_enoxaparin_prophylaxis_mg_kg_cap",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA enoxaparin label",
+  "excerpt": "Prophylactic enoxaparin is often 40 mg daily or 0.5 mg/kg daily depending on indication and weight.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

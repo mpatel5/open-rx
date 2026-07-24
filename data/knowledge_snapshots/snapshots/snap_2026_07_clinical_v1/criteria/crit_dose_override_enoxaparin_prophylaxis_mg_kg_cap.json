@@ -1,0 +1,44 @@
+{
+  "id": "crit_dose_override_enoxaparin_prophylaxis_mg_kg_cap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "enoxaparin_prophylaxis_mg_kg_cap",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "enoxaparin_prophylaxis_mg_kg_cap",
+    "family": "weight_based",
+    "rule_type": "mg_kg_per_dose_cap",
+    "ingredient_keywords": [
+      "enoxaparin"
+    ],
+    "max_mg_per_kg_dose": 0.5,
+    "triggers": [
+      {
+        "type": "vital",
+        "key": "weight_kg",
+        "op": "<",
+        "value": 100
+      }
+    ],
+    "action": "review_dose",
+    "how_to_adjust": "Prophylactic enoxaparin is often 40 mg daily or 0.5 mg/kg daily depending on indication and weight.",
+    "guideline": "FDA enoxaparin label",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Prophylactic enoxaparin is often 40 mg daily or 0.5 mg/kg daily depending on indication and weight.",
+  "sourceLanguage": "Prophylactic enoxaparin is often 40 mg daily or 0.5 mg/kg daily depending on indication and weight.",
+  "evidenceIds": [
+    "ev_dose_override_enoxaparin_prophylaxis_mg_kg_cap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "enoxaparin_prophylaxis_mg_kg_cap",
+  "clinicalAction": "review_dose"
+}

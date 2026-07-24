@@ -913,3 +913,22 @@ def build_family_override_report(
         "overall_severity": _severity_from_adjustments(report["by_family"].get(family, [])),
         "adjustments": report["by_family"].get(family, []),
     }
+
+
+def match_dose_override_rule(
+    rule: dict,
+    *,
+    override_report: dict,
+) -> tuple[bool, list[str]]:
+    """Return whether a single clinical dose override rule fired in a precomputed report."""
+    rule_id = rule.get("rule_id")
+    if not rule_id:
+        return False, []
+    names: list[str] = []
+    for adjustments in override_report.get("by_family", {}).values():
+        for adj in adjustments:
+            if adj.get("rule_id") == rule_id:
+                medication = adj.get("medication")
+                if medication:
+                    names.append(str(medication))
+    return bool(names), names

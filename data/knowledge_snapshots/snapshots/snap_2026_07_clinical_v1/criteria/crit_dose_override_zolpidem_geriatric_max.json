@@ -1,0 +1,43 @@
+{
+  "id": "crit_dose_override_zolpidem_geriatric_max",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "zolpidem_geriatric_max",
+  "doseOverrideFamily": "geriatric",
+  "legacyRuleGates": {
+    "rule_id": "zolpidem_geriatric_max",
+    "family": "geriatric",
+    "rule_source": "fda_label",
+    "parse_geriatric_max_dose": true,
+    "ingredient_keywords": [
+      "zolpidem"
+    ],
+    "label_section": "geriatric_use",
+    "triggers": [
+      {
+        "type": "age",
+        "op": ">=",
+        "value": 65
+      }
+    ],
+    "action": "reduce_dose",
+    "how_to_adjust": "Use the lowest effective dose in elderly or debilitated patients per FDA geriatric use section.",
+    "guideline": "FDA label"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Use the lowest effective dose in elderly or debilitated patients per FDA geriatric use section.",
+  "sourceLanguage": "Use the lowest effective dose in elderly or debilitated patients per FDA geriatric use section.",
+  "evidenceIds": [
+    "ev_dose_override_zolpidem_geriatric_max"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "zolpidem_geriatric_max",
+  "clinicalAction": "reduce_dose"
+}

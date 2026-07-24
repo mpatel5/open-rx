@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_carboplatin_bsa_cap",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA carboplatin label",
+  "excerpt": "Verify AUC-based or mg/m\u00b2 dosing against calculated BSA; adjust if documented flat dose exceeds typical mg/m\u00b2 range.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

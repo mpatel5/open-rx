@@ -5,6 +5,7 @@ import json
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
     import_deprescribing_criteria,
+    import_dose_override_criteria,
     import_geriatric_safety_criteria,
     import_guideline_optimizer_criteria,
     import_interaction_criteria,
@@ -100,6 +101,16 @@ def test_lactation_import_maps_ace_inhibitor_rxclass_rule():
     assert rule["catalogMatchRule"]["rxclass_keywords"] == ["ace inhibitor"]
 
 
+def test_dose_override_import_maps_zolpidem_geriatric_max():
+    criteria, evidence = import_dose_override_criteria(snapshot_id="test_snap")
+    rule = next(item for item in criteria if item["catalogSourceId"] == "zolpidem_geriatric_max")
+    assert rule["id"] == "crit_dose_override_zolpidem_geriatric_max"
+    assert rule["criterionType"] == "dose_override"
+    assert rule["doseOverrideFamily"] == "geriatric"
+    assert rule["legacyRuleGates"]["rule_id"] == "zolpidem_geriatric_max"
+    assert len(evidence) == 17
+
+
 def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
     snap_root = tmp_path / "knowledge_snapshots"
     repo_snapshots = snap_root / "snapshots"
@@ -136,7 +147,7 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 65
+    assert manifest["criterion_count"] >= 82
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
@@ -144,3 +155,4 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     assert (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()
     assert (output / "criteria" / "crit_geriatric_geriatric_beers_long_acting_benzodiazepine.json").exists()
     assert (output / "criteria" / "crit_lactation_lithium_lactation.json").exists()
+    assert (output / "criteria" / "crit_dose_override_zolpidem_geriatric_max.json").exists()

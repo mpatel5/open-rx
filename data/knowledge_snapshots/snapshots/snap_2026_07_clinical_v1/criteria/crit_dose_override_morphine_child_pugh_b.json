@@ -1,0 +1,43 @@
+{
+  "id": "crit_dose_override_morphine_child_pugh_b",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "morphine_child_pugh_b",
+  "doseOverrideFamily": "hepatic",
+  "legacyRuleGates": {
+    "rule_id": "morphine_child_pugh_b",
+    "family": "hepatic",
+    "ingredient_keywords": [
+      "morphine"
+    ],
+    "triggers": [
+      {
+        "type": "child_pugh_class",
+        "classes": [
+          "B",
+          "C"
+        ]
+      }
+    ],
+    "action": "reduce_dose",
+    "how_to_adjust": "Reduce initial morphine dose in moderate-to-severe hepatic impairment; extend dosing interval and monitor closely.",
+    "guideline": "FDA morphine label",
+    "severity": "high"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Reduce initial morphine dose in moderate-to-severe hepatic impairment; extend dosing interval and monitor closely.",
+  "sourceLanguage": "Reduce initial morphine dose in moderate-to-severe hepatic impairment; extend dosing interval and monitor closely.",
+  "evidenceIds": [
+    "ev_dose_override_morphine_child_pugh_b"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "morphine_child_pugh_b",
+  "clinicalAction": "reduce_dose"
+}

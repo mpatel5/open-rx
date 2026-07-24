@@ -1,0 +1,41 @@
+{
+  "id": "crit_dose_override_insulin_pregnancy_titration",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "insulin_pregnancy_titration",
+  "doseOverrideFamily": "pregnancy_dose",
+  "legacyRuleGates": {
+    "rule_id": "insulin_pregnancy_titration",
+    "family": "pregnancy_dose",
+    "rxclass_keywords": [
+      "insulin"
+    ],
+    "triggers": [
+      {
+        "type": "patient_flag",
+        "key": "pregnant",
+        "value": true
+      }
+    ],
+    "action": "intensify_monitoring",
+    "how_to_adjust": "Insulin requirements change across pregnancy; intensify glucose monitoring and expect dose titration.",
+    "guideline": "ADA Standards of Care \u2014 pregnancy",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Insulin requirements change across pregnancy; intensify glucose monitoring and expect dose titration.",
+  "sourceLanguage": "Insulin requirements change across pregnancy; intensify glucose monitoring and expect dose titration.",
+  "evidenceIds": [
+    "ev_dose_override_insulin_pregnancy_titration"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "insulin_pregnancy_titration",
+  "clinicalAction": "intensify_monitoring"
+}

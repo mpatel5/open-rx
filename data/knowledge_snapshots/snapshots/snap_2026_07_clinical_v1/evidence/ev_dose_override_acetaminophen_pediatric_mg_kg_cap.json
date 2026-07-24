@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_acetaminophen_pediatric_mg_kg_cap",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA acetaminophen label",
+  "excerpt": "Do not exceed 75 mg/kg/day in pediatric patients (FDA label maximum).",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
+  "retrievedAt": "2026-07-20"
+}

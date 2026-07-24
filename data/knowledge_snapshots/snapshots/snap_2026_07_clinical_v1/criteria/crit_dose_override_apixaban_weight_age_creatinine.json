@@ -1,0 +1,33 @@
+{
+  "id": "crit_dose_override_apixaban_weight_age_creatinine",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "apixaban_weight_age_creatinine",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "apixaban_weight_age_creatinine",
+    "family": "weight_based",
+    "rule_type": "apixaban_criteria",
+    "ingredient_keywords": [
+      "apixaban"
+    ],
+    "label_section": "dosage",
+    "guideline": "FDA apixaban label",
+    "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=apixaban"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Clinical dose override rules are aligned with FDA labeling and society dosing guidance.",
+  "sourceLanguage": "Clinical dose override rules are aligned with FDA labeling and society dosing guidance.",
+  "evidenceIds": [
+    "ev_dose_override_apixaban_weight_age_creatinine"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSourceId": "apixaban_weight_age_creatinine"
+}

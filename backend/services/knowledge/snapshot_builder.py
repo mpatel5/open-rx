@@ -10,6 +10,7 @@ from typing import Any
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
     import_deprescribing_criteria,
+    import_dose_override_criteria,
     import_geriatric_safety_criteria,
     import_guideline_optimizer_criteria,
     import_interaction_criteria,
@@ -113,6 +114,9 @@ def build_clinical_snapshot_v1(
     imported_lactation, imported_lactation_evidence = import_lactation_criteria(
         snapshot_id=snapshot_id,
     )
+    imported_dose_override, imported_dose_override_evidence = import_dose_override_criteria(
+        snapshot_id=snapshot_id,
+    )
 
     existing_ids = {item["id"] for item in proof_criteria}
     existing_evidence_ids: set[str] = set()
@@ -124,6 +128,7 @@ def build_clinical_snapshot_v1(
         *imported_deprescribing,
         *imported_geriatric,
         *imported_lactation,
+        *imported_dose_override,
     ]:
         if criterion["id"] in existing_ids:
             continue
@@ -140,6 +145,7 @@ def build_clinical_snapshot_v1(
         *imported_deprescribing_evidence,
         *imported_geriatric_evidence,
         *imported_lactation_evidence,
+        *imported_dose_override_evidence,
     ]:
         if record["id"] in existing_evidence_ids:
             continue
@@ -154,7 +160,8 @@ def build_clinical_snapshot_v1(
         "policy_snapshot_id": "clinical_policy_v1",
         "description": (
             "Merged clinical knowledge snapshot — proof slices plus bulk-imported "
-            "interaction, contraindication, guideline, deprescribing, geriatric, and lactation catalogs"
+            "interaction, contraindication, guideline, deprescribing, geriatric, lactation, "
+            "and clinical dose override catalogs"
         ),
         "validation_status": "human_pharmacist_review",
         "promoted_at": "2026-07-20",
