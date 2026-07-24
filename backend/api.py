@@ -851,6 +851,8 @@ def build_risk_block(executive: dict, completeness: dict) -> dict:
 
 
 def build_frontend_summary(result: dict) -> dict:
+    from backend.services.findings.clinical_bundle import build_clinical_analysis_bundle
+
     patient = result.get("patient", {})
     meds = result.get("medications", [])
 
@@ -883,7 +885,9 @@ def build_frontend_summary(result: dict) -> dict:
                 return item.get("score")
         return None
 
-    return {
+    clinical_bundle = build_clinical_analysis_bundle(result)
+
+    summary = {
         "patient": {
             "name": patient.get("name"),
             "age": patient.get("age"),
@@ -961,7 +965,11 @@ def build_frontend_summary(result: dict) -> dict:
             guideline_report=result.get("guideline_report"),
             findings_catalog=result.get("findings_catalog"),
         ),
+        "analysis_version": clinical_bundle["analysis_version"],
+        "clinical_findings": clinical_bundle["clinical_findings"],
+        "evidence_gate": clinical_bundle["evidence_gate"],
     }
+    return summary
 
 
 def _cost_summary_for_frontend(result: dict) -> dict:
