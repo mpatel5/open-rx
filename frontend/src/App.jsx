@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import SaveReviewPrompt from "./components/SaveReviewPrompt";
 import Landing from "./screens/Landing";
 import StartReview from "./screens/StartReview";
 import Intake from "./screens/Intake";
@@ -118,7 +117,6 @@ function App() {
   const [noteReturn, setNoteReturn] = useState("provider-home");
   const [authToken, setAuthToken] = useState(null);
   const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
-  const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
   const [patientHomeReturnScreen, setPatientHomeReturnScreen] = useState("patient-auth");
   const [rerunningAnalysis, setRerunningAnalysis] = useState(false);
@@ -127,6 +125,15 @@ function App() {
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
   const [patientInitialCase, setPatientInitialCase] = useState(null);
   const [patientCases, setPatientCases] = useState(loadPatientCases);
+
+  function clearGuestPatientWorkflow({ remountPatientHome = false } = {}) {
+    setReport(null);
+    setIntakeProfile(null);
+    setPatientInitialCase(null);
+    if (remountPatientHome) {
+      setPatientHomeKey((key) => key + 1);
+    }
+  }
 
   function clearAllAuthState() {
     setPatientAuthToken(null);
@@ -187,16 +194,16 @@ function App() {
 
   function continuePatientAsGuest() {
     setRole("patient");
-    setPatientInitialCase(null);
-    setReport(null);
-    setShowSavePrompt(false);
     setPatientHomeReturnScreen("patient-auth");
-    setPatientHomeKey((key) => key + 1);
+    clearGuestPatientWorkflow({ remountPatientHome: true });
     setScreen("patient-home");
   }
 
   function backFromPatientHome() {
     const target = patientHomeReturnScreen || "patient-auth";
+    if (!patientSession) {
+      clearGuestPatientWorkflow({ remountPatientHome: true });
+    }
     if (target === "landing") {
       resetToLanding();
       return;
@@ -208,6 +215,9 @@ function App() {
     if (authReturnScreen === "landing") {
       resetToLanding();
       return;
+    }
+    if (!patientSession && authReturnScreen === "patient-home") {
+      clearGuestPatientWorkflow({ remountPatientHome: true });
     }
     setScreen(authReturnScreen || "patient-home");
   }
@@ -223,6 +233,9 @@ function App() {
   function startNewPatientReview() {
     setReport(null);
     setPatientInitialCase(null);
+    if (!patientSession) {
+      setIntakeProfile(null);
+    }
     setPatientHomeKey((key) => key + 1);
     setScreen("patient-home");
   }
@@ -295,7 +308,6 @@ function App() {
     setRole(null);
     setReport(null);
     setScreen("landing");
-    setShowSavePrompt(false);
     setPatientHomeKey((key) => key + 1);
   }
 
@@ -312,7 +324,6 @@ function App() {
     setPatientAuthToken(session?.sessionToken || null);
     setPatientSession(session);
     savePatientSession(session);
-    setShowSavePrompt(false);
     setRole("patient");
     setPatientHomeReturnScreen(screen);
     setScreen("patient-home");
@@ -358,14 +369,17 @@ function App() {
 
   function handleAnalyzed(analysis, profile = null) {
     const nextProfile = profile ?? analysis?.intakeProfile ?? null;
-    setIntakeProfile(nextProfile);
     const next = nextProfile ? { ...analysis, intakeProfile: nextProfile } : analysis;
-    setReport(next);
-    if (role !== "clinician") {
-      if (!patientSession) {
-        setShowSavePrompt(true);
-      }
+    if (role === "clinician") {
+      setIntakeProfile(nextProfile);
+      setReport(next);
+      return;
     }
+    if (!patientSession) {
+      return;
+    }
+    setIntakeProfile(nextProfile);
+    setReport(next);
   }
 
   function openRecent(entry) {
@@ -400,11 +414,6 @@ function App() {
     || screen === "start"
     || screen === "intake"
   );
-
-  const showPatientSavePrompt = showSavePrompt
-    && role === "patient"
-    && !patientSession
-    && screen === "patient-home";
 
   return (
     <div className="shell">
@@ -594,17 +603,6 @@ function App() {
           />
         )}
       </main>
-
-      {showPatientSavePrompt && (
-        <SaveReviewPrompt
-          onCreateAccount={() => {
-            setShowSavePrompt(false);
-            openPatientAuth("patient-home");
-            setScreen("patient-register");
-          }}
-          onDismiss={() => setShowSavePrompt(false)}
-        />
-      )}
     </div>
   );
 }
