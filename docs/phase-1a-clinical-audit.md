@@ -156,6 +156,15 @@ DailyMed label → extracted criterion → validation → generic evaluator → 
 - Parallel mode reports `governed_slice_parity.interaction_warfarin_nsaid`
 - Legacy interaction engine unchanged until parity confirmed
 
+### 1E — Vertical slice: contraindications (in progress)
+```text
+DailyMed label → extracted criterion → validation → generic evaluator → ClinicalFinding
+```
+- Production snapshot: `snap_2026_07_contraindications_v1` (`crit_ace_inhibitor_pregnancy`)
+- Parity tests: `tests/test_phase1e_contraindication_parity.py`
+- Parallel mode reports `governed_slice_parity.contraindication_ace_pregnancy`
+- Legacy contraindication engine unchanged until parity confirmed
+
 ### 1E — Domain-by-domain
 Interactions → contraindications → allergies → hepatic → pregnancy/lactation → guideline optimizer → deprescribing → geriatric → duplicate therapy → cost
 

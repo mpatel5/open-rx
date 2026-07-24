@@ -47,6 +47,8 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
         facts["demographic"].append({"code": "age", "value": patient["age"], "display": "Age"})
     if patient.get("sex"):
         facts["demographic"].append({"code": "sex", "value": patient["sex"], "display": "Sex"})
+    if patient.get("pregnant") is True:
+        facts["demographic"].append({"code": "pregnant", "value": True, "display": "Pregnancy"})
     return facts
 
 
@@ -137,6 +139,20 @@ def evaluate_governed_criteria(
             if item.reference_url:
                 reference_url = item.reference_url
                 break
+        matched_condition = raw.get("matchedCondition") or raw.get("triggerId")
+        extra = {
+            "structured_criterion_id": criterion.id,
+            "knowledge_snapshot_id": snapshot.snapshot_id,
+            "source_language": criterion.sourceLanguage,
+            "source_action": criterion.sourceAction,
+            "source_strength": criterion.sourceStrength,
+            "drug1": medication,
+            "drug2": partner_medication,
+        }
+        if matched_condition:
+            extra["matched_condition"] = matched_condition
+        if medication and partner_medication:
+            extra["pair_label"] = f"{medication} + {partner_medication}"
         findings.append(Finding(
             category=criterion.criterionType,
             severity=sev,
@@ -152,24 +168,7 @@ def evaluate_governed_criteria(
             engine="governed_criteria",
             match_type="structured_criterion",
             reference_url=reference_url,
-            headline=(
-                f"{medication} + {partner_medication}"
-                if medication and partner_medication
-                else None
-            ),
-            extra={
-                "structured_criterion_id": criterion.id,
-                "knowledge_snapshot_id": snapshot.snapshot_id,
-                "source_language": criterion.sourceLanguage,
-                "source_action": criterion.sourceAction,
-                "source_strength": criterion.sourceStrength,
-                "drug1": medication,
-                "drug2": partner_medication,
-                "pair_label": (
-                    f"{medication} + {partner_medication}"
-                    if medication and partner_medication
-                    else None
-                ),
-            },
+            headline=extra.get("pair_label"),
+            extra=extra,
         ))
     return findings

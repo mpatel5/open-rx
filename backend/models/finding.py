@@ -323,6 +323,8 @@ class Finding:
             entry["source_action"] = self.extra["source_action"]
         if self.extra.get("source_strength"):
             entry["source_strength"] = self.extra["source_strength"]
+        if self.extra.get("matched_condition"):
+            entry["matched_condition"] = self.extra["matched_condition"]
         if self.audit:
             entry["audit"] = self.audit
 

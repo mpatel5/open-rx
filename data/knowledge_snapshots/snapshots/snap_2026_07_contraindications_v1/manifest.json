@@ -1,0 +1,9 @@
+{
+  "snapshot_id": "snap_2026_07_contraindications_v1",
+  "active": true,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Phase 1E contraindication vertical slice — ACE inhibitor in pregnancy",
+  "validation_status": "human_pharmacist_review",
+  "promoted_at": "2026-07-20",
+  "source": "FDA ACE inhibitor labeling and ACOG pregnancy guidance"
+}
