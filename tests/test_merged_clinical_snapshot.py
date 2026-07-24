@@ -1,0 +1,104 @@
+"""Integration tests for merged snap_2026_07_clinical_v1 governed knowledge snapshot."""
+
+import pytest
+
+from backend.api import build_frontend_summary
+from backend.services.findings.clinical_bundle import build_clinical_analysis_bundle
+from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
+from backend.services.knowledge.snapshot import (
+    activate_knowledge_snapshot,
+    active_knowledge_snapshot,
+    deactivate_knowledge_snapshot,
+)
+from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
+
+MERGED_SNAPSHOT_ID = "snap_2026_07_clinical_v1"
+
+
+@pytest.fixture
+def merged_clinical_snapshot_active():
+    snapshot = activate_knowledge_snapshot(MERGED_SNAPSHOT_ID)
+    assert snapshot is not None
+    yield snapshot
+    deactivate_knowledge_snapshot()
+    active_knowledge_snapshot.cache_clear()
+
+
+def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
+    snapshot = merged_clinical_snapshot_active
+    assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
+    assert len(snapshot.criteria) == 25
+    assert len(snapshot.evidence) == 25
+    criterion_ids = {item["id"] for item in snapshot.criteria}
+    assert "crit_metformin_egfr30" in criterion_ids
+    assert "crit_warfarin_nsaid_bleeding" in criterion_ids
+    assert "crit_guideline_hyperkalemia_raas_triple" in criterion_ids
+
+
+def test_merged_snapshot_fires_warfarin_nsaid_interaction(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={},
+        medications=[
+            {"generic_name": "warfarin", "rxcui": "11289"},
+            {"generic_name": "ibuprofen", "rxcui": "5640"},
+        ],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    warfarin_nsaid = [
+        item for item in findings if item.finding_id == "crit_warfarin_nsaid_bleeding"
+    ]
+    assert len(warfarin_nsaid) == 1
+    assert warfarin_nsaid[0].severity == "high"
+
+
+def test_merged_snapshot_fires_metformin_renal_contraindication(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"labs": {"egfr": 24}, "conditions": ["type 2 diabetes"]},
+        medications=[{"generic_name": "metformin", "rxcui": "6809"}],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    renal = [item for item in findings if item.finding_id == "crit_metformin_egfr30"]
+    assert len(renal) == 1
+
+
+def test_merged_snapshot_produces_clinical_findings_bundle(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={},
+        medications=[
+            {"generic_name": "warfarin", "rxcui": "11289"},
+            {"generic_name": "ibuprofen", "rxcui": "5640"},
+        ],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    catalog = build_findings_catalog_from_findings(findings)
+    result = {
+        "patient": {"name": "Test", "age": 72, "conditions": [], "labs": {}},
+        "medications": [],
+        "executive_summary": {},
+        "recommendation_registry": {"recommendations": []},
+        "clinical_payload": {},
+        "findings_catalog": catalog,
+    }
+    bundle = build_clinical_analysis_bundle(result)
+    summary = build_frontend_summary(result)
+    assert len(bundle["clinical_findings"]) == 1
+    assert bundle["clinical_findings"][0]["recommendation"]["clinicianPrompt"]
+    assert summary["clinical_findings"][0]["id"] == "crit_warfarin_nsaid_bleeding"
+
+
+def test_env_override_activates_snapshot_without_active_json(monkeypatch):
+    deactivate_knowledge_snapshot()
+    active_knowledge_snapshot.cache_clear()
+    monkeypatch.setenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", MERGED_SNAPSHOT_ID)
+    try:
+        snapshot = active_knowledge_snapshot()
+        assert snapshot is not None
+        assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
+        findings = evaluate_governed_criteria(
+            patient={"labs": {"egfr": 24}},
+            medications=[{"generic_name": "metformin", "rxcui": "6809"}],
+        )
+        assert any(item.finding_id == "crit_metformin_egfr30" for item in findings)
+    finally:
+        monkeypatch.delenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", raising=False)
+        active_knowledge_snapshot.cache_clear()

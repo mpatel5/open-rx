@@ -171,6 +171,8 @@ export OPENRX_REQUIRE_GOVERNED_KNOWLEDGE=1
 # With active.json → null: zero clinical findings (invariant 8)
 # Activate a validated snapshot (merged clinical knowledge):
 #   data/knowledge_snapshots/active.json → {"active_snapshot_id": "snap_2026_07_clinical_v1"}
+# Or staging override (no file edit):
+#   export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_07_clinical_v1
 ```
 
 Parallel comparison during migration:

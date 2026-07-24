@@ -101,7 +101,17 @@ def active_knowledge_snapshot() -> KnowledgeSnapshot | None:
     Return the active governed knowledge snapshot, if any.
 
     Invariant 8: with no active snapshot, governed evaluation produces zero findings.
+
+    Staging override: set ``OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT`` to a snapshot id to
+    activate governed knowledge without editing ``active.json``.
     """
+    env_snapshot_id = os.environ.get("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", "").strip()
+    if env_snapshot_id:
+        snapshot = _load_snapshot(env_snapshot_id)
+        if snapshot is None or not snapshot.is_active:
+            return None
+        return snapshot
+
     pointer = _read_active_pointer()
     snapshot_id = pointer.get("active_snapshot_id")
     if not snapshot_id:

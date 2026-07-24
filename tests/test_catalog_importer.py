@@ -45,6 +45,7 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
         "snap_2026_07_renal_v1",
         "snap_2026_07_interactions_v1",
         "snap_2026_07_contraindications_v1",
+        "snap_2026_07_guideline_v1",
     ):
         source = (
             __import__("pathlib").Path(__file__).resolve().parents[1]
@@ -73,7 +74,8 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 24
+    assert manifest["criterion_count"] >= 25
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
+    assert (output / "criteria" / "crit_guideline_hyperkalemia_raas_triple.json").exists()
