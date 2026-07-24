@@ -2,10 +2,10 @@
   "snapshot_id": "snap_2026_07_clinical_v1",
   "active": true,
   "policy_snapshot_id": "clinical_policy_v1",
-  "description": "Merged clinical knowledge snapshot \u2014 proof slices plus bulk-imported interaction, contraindication, guideline, deprescribing, and geriatric catalogs",
+  "description": "Merged clinical knowledge snapshot \u2014 proof slices plus bulk-imported interaction, contraindication, guideline, deprescribing, geriatric, and lactation catalogs",
   "validation_status": "human_pharmacist_review",
   "promoted_at": "2026-07-20",
   "source": "DailyMed-aligned reference catalogs + proof vertical slices",
-  "criterion_count": 59,
-  "evidence_count": 59
+  "criterion_count": 65,
+  "evidence_count": 65
 }

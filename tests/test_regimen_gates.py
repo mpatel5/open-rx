@@ -138,3 +138,24 @@ def test_legacy_deprescribing_gate_skips_younger_patients():
     patient = {"age": 45}
     medications = [{"status": "found", "generic_name": "lorazepam", "related_concepts": ["Benzodiazepine"]}]
     assert criterion_regimen_gates_match(raw, patient=patient, medications=medications) is False
+
+
+def test_catalog_trigger_rule_matches_rxclass_lactation_rule():
+    raw = {
+        "catalogMatchRule": {
+            "rule_id": "ace_inhibitor_lactation",
+            "rxclass_keywords": ["ace inhibitor"],
+        },
+    }
+    medications = [
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "related_concepts": ["ACE Inhibitor"],
+        },
+    ]
+    from backend.services.knowledge.regimen_gates import catalog_trigger_rule_match
+
+    matched, names = catalog_trigger_rule_match(raw, medications=medications)
+    assert matched is True
+    assert names == ["lisinopril"]

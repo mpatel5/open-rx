@@ -1,0 +1,33 @@
+{
+  "id": "crit_lactation_codeine_lactation",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "lactation_contraindication",
+  "matchedCondition": "breastfeeding",
+  "triggerId": "breastfeeding",
+  "catalogMatchRule": {
+    "rule_id": "codeine_lactation",
+    "trigger_id": "breastfeeding",
+    "ingredient_keywords": [
+      "codeine"
+    ],
+    "severity": "high",
+    "recommendation": "Avoid codeine while breastfeeding \u2014 ultra-rapid CYP2D6 metabolizers can expose infants to morphine via breast milk."
+  },
+  "applicability": {
+    "kind": "presence",
+    "factType": "demographic",
+    "code": "breastfeeding",
+    "expected": true
+  },
+  "sourceAction": "Avoid codeine while breastfeeding \u2014 ultra-rapid CYP2D6 metabolizers can expose infants to morphine via breast milk.",
+  "sourceLanguage": "Avoid codeine while breastfeeding \u2014 ultra-rapid CYP2D6 metabolizers can expose infants to morphine via breast milk.",
+  "evidenceIds": [
+    "ev_lactation_codeine_lactation"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "lactation_rules.json",
+  "catalogSourceId": "codeine_lactation"
+}

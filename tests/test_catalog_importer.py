@@ -8,6 +8,7 @@ from backend.services.knowledge.catalog_importer import (
     import_geriatric_safety_criteria,
     import_guideline_optimizer_criteria,
     import_interaction_criteria,
+    import_lactation_criteria,
     interaction_pair_to_criterion,
 )
 from backend.services.knowledge.snapshot_builder import build_clinical_snapshot_v1
@@ -83,6 +84,22 @@ def test_geriatric_import_maps_long_acting_benzodiazepine():
     assert len(evidence) == 5
 
 
+def test_lactation_import_maps_lithium_rule():
+    criteria, evidence = import_lactation_criteria(snapshot_id="test_snap")
+    rule = next(item for item in criteria if item["catalogSourceId"] == "lithium_lactation")
+    assert rule["id"] == "crit_lactation_lithium_lactation"
+    assert rule["criterionType"] == "lactation_contraindication"
+    assert rule["catalogMatchRule"]["rule_id"] == "lithium_lactation"
+    assert rule["applicability"]["code"] == "breastfeeding"
+    assert len(evidence) == 6
+
+
+def test_lactation_import_maps_ace_inhibitor_rxclass_rule():
+    criteria, _ = import_lactation_criteria(snapshot_id="test_snap")
+    rule = next(item for item in criteria if item["catalogSourceId"] == "ace_inhibitor_lactation")
+    assert rule["catalogMatchRule"]["rxclass_keywords"] == ["ace inhibitor"]
+
+
 def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
     snap_root = tmp_path / "knowledge_snapshots"
     repo_snapshots = snap_root / "snapshots"
@@ -119,10 +136,11 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 59
+    assert manifest["criterion_count"] >= 65
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
     assert (output / "criteria" / "crit_guideline_hyperkalemia_raas_triple.json").exists()
     assert (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()
     assert (output / "criteria" / "crit_geriatric_geriatric_beers_long_acting_benzodiazepine.json").exists()
+    assert (output / "criteria" / "crit_lactation_lithium_lactation.json").exists()

@@ -27,8 +27,8 @@ def merged_clinical_snapshot_active():
 def test_merged_snapshot_loads_all_criteria(merged_clinical_snapshot_active):
     snapshot = merged_clinical_snapshot_active
     assert snapshot.snapshot_id == MERGED_SNAPSHOT_ID
-    assert len(snapshot.criteria) == 59
-    assert len(snapshot.evidence) == 59
+    assert len(snapshot.criteria) == 65
+    assert len(snapshot.evidence) == 65
     criterion_ids = {item["id"] for item in snapshot.criteria}
     assert "crit_metformin_egfr30" in criterion_ids
     assert "crit_warfarin_nsaid_bleeding" in criterion_ids
@@ -99,6 +99,33 @@ def test_merged_snapshot_fires_deprescribing_beers_benzodiazepine(merged_clinica
     ]
     assert len(matches) == 1
     assert matches[0].severity == "high"
+
+
+def test_merged_snapshot_fires_lactation_lithium(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"breastfeeding": True},
+        medications=[{"status": "found", "generic_name": "lithium carbonate", "rxcui": "6448"}],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    matches = [item for item in findings if item.finding_id == "crit_lactation_lithium_lactation"]
+    assert len(matches) == 1
+    assert matches[0].severity == "high"
+
+
+def test_merged_snapshot_fires_lactation_ace_inhibitor_rxclass(merged_clinical_snapshot_active):
+    findings = evaluate_governed_criteria(
+        patient={"breastfeeding": True},
+        medications=[
+            {
+                "status": "found",
+                "generic_name": "lisinopril",
+                "related_concepts": ["ACE Inhibitor"],
+            },
+        ],
+        snapshot=merged_clinical_snapshot_active,
+    )
+    matches = [item for item in findings if item.finding_id == "crit_lactation_ace_inhibitor_lactation"]
+    assert len(matches) == 1
 
 
 def test_merged_snapshot_fires_geriatric_long_acting_benzodiazepine(merged_clinical_snapshot_active):

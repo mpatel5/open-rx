@@ -15,6 +15,7 @@ from backend.services.knowledge.criterion_evidence import (
 from backend.services.knowledge.expression_evaluator import evaluate_expression
 from backend.services.knowledge.regimen_gates import (
     active_route_ids_for_patient,
+    catalog_trigger_rule_match,
     criterion_regimen_gates_match,
     legacy_catalog_rule_match,
     matched_medications_for_criterion,
@@ -56,6 +57,8 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
         facts["demographic"].append({"code": "sex", "value": patient["sex"], "display": "Sex"})
     if patient.get("pregnant") is True:
         facts["demographic"].append({"code": "pregnant", "value": True, "display": "Pregnancy"})
+    if patient.get("breastfeeding") is True:
+        facts["demographic"].append({"code": "breastfeeding", "value": True, "display": "Breastfeeding"})
     vitals = patient.get("vitals") or {}
     for key, value in vitals.items():
         if value is not None:
@@ -115,7 +118,15 @@ def evaluate_governed_criteria(
         if not evaluate_expression(criterion.applicability, patient_facts):
             continue
         legacy_med_names: list[str] = []
-        if raw.get("legacyRuleGates"):
+        if raw.get("catalogMatchRule"):
+            catalog_ok, catalog_med_names = catalog_trigger_rule_match(
+                raw,
+                medications or [],
+            )
+            if not catalog_ok:
+                continue
+            legacy_med_names = catalog_med_names
+        elif raw.get("legacyRuleGates"):
             legacy_ok, legacy_med_names = legacy_catalog_rule_match(
                 raw,
                 patient=patient,
@@ -133,7 +144,12 @@ def evaluate_governed_criteria(
         ):
             continue
         matched_meds = _medication_matches_subject(medications or [], criterion)
-        if criterion.subjectCodes and not matched_meds and not raw.get("legacyRuleGates"):
+        if (
+            criterion.subjectCodes
+            and not matched_meds
+            and not raw.get("legacyRuleGates")
+            and not raw.get("catalogMatchRule")
+        ):
             continue
         matched_objects = _medication_matches_codes(medications or [], criterion.objectCodes)
         if criterion.objectCodes and not matched_objects:

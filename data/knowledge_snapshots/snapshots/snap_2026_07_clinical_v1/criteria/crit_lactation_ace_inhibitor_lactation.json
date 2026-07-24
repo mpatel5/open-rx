@@ -1,0 +1,33 @@
+{
+  "id": "crit_lactation_ace_inhibitor_lactation",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "lactation_contraindication",
+  "matchedCondition": "breastfeeding",
+  "triggerId": "breastfeeding",
+  "catalogMatchRule": {
+    "rule_id": "ace_inhibitor_lactation",
+    "trigger_id": "breastfeeding",
+    "rxclass_keywords": [
+      "ace inhibitor"
+    ],
+    "severity": "moderate",
+    "recommendation": "ACE inhibitors have limited lactation data; consider alternative antihypertensive with better lactation safety profile."
+  },
+  "applicability": {
+    "kind": "presence",
+    "factType": "demographic",
+    "code": "breastfeeding",
+    "expected": true
+  },
+  "sourceAction": "ACE inhibitors have limited lactation data; consider alternative antihypertensive with better lactation safety profile.",
+  "sourceLanguage": "ACE inhibitors have limited lactation data; consider alternative antihypertensive with better lactation safety profile.",
+  "evidenceIds": [
+    "ev_lactation_ace_inhibitor_lactation"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "lactation_rules.json",
+  "catalogSourceId": "ace_inhibitor_lactation"
+}

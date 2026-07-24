@@ -146,6 +146,27 @@ def matched_medications_for_criterion(
     return sorted(names)[:5]
 
 
+def catalog_trigger_rule_match(
+    raw: dict[str, Any],
+    medications: list[dict],
+) -> tuple[bool, list[str]]:
+    """Match trigger-catalog rules (lactation, etc.) via curated ingredient/class logic."""
+    rule = raw.get("catalogMatchRule")
+    if not rule:
+        return True, []
+    from backend.services.safety.contraindications import _med_matches_curated_rule
+
+    names: list[str] = []
+    for med in medications or []:
+        if med.get("status") not in {None, "found"}:
+            continue
+        if _med_matches_curated_rule(med, rule):
+            name = med.get("generic_name") or med.get("raw_name")
+            if name:
+                names.append(str(name))
+    return bool(names), names
+
+
 def legacy_catalog_rule_match(
     raw: dict[str, Any],
     *,

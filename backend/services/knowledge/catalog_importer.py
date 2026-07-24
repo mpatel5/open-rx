@@ -74,6 +74,13 @@ def _applicability_for_trigger(trigger_id: str, triggers: dict[str, Any]) -> dic
             "code": "anuria",
             "expected": True,
         }
+    if trigger_id == "breastfeeding":
+        return {
+            "kind": "presence",
+            "factType": "demographic",
+            "code": "breastfeeding",
+            "expected": True,
+        }
     if trigger_id == "hyperkalemia":
         return {
             "kind": "comparison",
@@ -229,6 +236,86 @@ def load_curated_interaction_catalog(path: Path | None = None) -> dict[str, Any]
 def load_contraindication_catalog(path: Path | None = None) -> dict[str, Any]:
     path = path or _REFERENCE_ROOT / "contraindications" / "critical_contraindication_rules.json"
     return json.loads(path.read_text())
+
+
+def load_lactation_catalog(path: Path | None = None) -> dict[str, Any]:
+    path = path or _REFERENCE_ROOT / "contraindications" / "lactation_rules.json"
+    return json.loads(path.read_text())
+
+
+def lactation_rule_to_criterion(
+    rule: dict[str, Any],
+    *,
+    snapshot_id: str,
+    triggers: dict[str, Any],
+    catalog_defaults: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    rule_id = str(rule["rule_id"])
+    criterion_id = f"crit_lactation_{rule_id}"
+    evidence_id = f"ev_lactation_{rule_id}"
+    trigger_id = str(rule.get("trigger_id") or "breastfeeding")
+
+    subject_codes = _codes_from_rxcuis(
+        rule.get("ingredient_rxcuis"),
+        rule.get("ingredient_keywords"),
+    )
+    defaults = catalog_defaults or {}
+    reference_url = rule.get("reference_url") or defaults.get("reference_url") or ""
+    citation = rule.get("recommendation") or defaults.get("citation") or ""
+    source_language = str(citation).strip()
+
+    criterion: dict[str, Any] = {
+        "id": criterion_id,
+        "knowledgeSnapshotId": snapshot_id,
+        "subjectCodes": subject_codes,
+        "criterionType": "lactation_contraindication",
+        "matchedCondition": trigger_id,
+        "triggerId": trigger_id,
+        "catalogMatchRule": dict(rule),
+        "applicability": _applicability_for_trigger(trigger_id, triggers),
+        "sourceAction": source_language,
+        "sourceLanguage": source_language,
+        "evidenceIds": [evidence_id],
+        "lifecycleStatus": "active",
+        "validationMethod": "human_pharmacist_review",
+        "sourceStrength": "contraindicated" if rule.get("severity") == "high" else rule.get("severity"),
+        "catalogSource": "lactation_rules.json",
+        "catalogSourceId": rule_id,
+    }
+    evidence = _evidence_record(
+        evidence_id=evidence_id,
+        excerpt=str(citation),
+        canonical_url=str(reference_url),
+        source_title=str(rule.get("source") or defaults.get("source") or "LactMed"),
+        section_title="Lactation",
+        organization="LactMed" if "lact" in str(defaults.get("source") or "").lower() else "Clinical guidance",
+    )
+    return criterion, evidence
+
+
+def import_lactation_criteria(
+    *,
+    snapshot_id: str,
+    skip_rule_ids: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    catalog = load_lactation_catalog()
+    skip = skip_rule_ids or set()
+    triggers = catalog.get("triggers") or {}
+    criteria: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    for rule in catalog.get("rules") or []:
+        rule_id = rule.get("rule_id")
+        if not rule_id or rule_id in skip:
+            continue
+        criterion, ev = lactation_rule_to_criterion(
+            rule,
+            snapshot_id=snapshot_id,
+            triggers=triggers,
+            catalog_defaults=catalog.get("evidence_defaults"),
+        )
+        criteria.append(criterion)
+        evidence.append(ev)
+    return criteria, evidence
 
 
 def load_guideline_optimizer_catalog(path: Path | None = None) -> dict[str, Any]:
