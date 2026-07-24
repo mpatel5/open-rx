@@ -4,6 +4,10 @@ import Landing from "./screens/Landing";
 import StartReview from "./screens/StartReview";
 import Intake from "./screens/Intake";
 import ClinicianReport from "./screens/ClinicianReport";
+import ClinicalMissionControl from "./screens/ClinicalMissionControl";
+import ClinicianHome from "./screens/ClinicianHome";
+import ClinicianTasks from "./screens/ClinicianTasks";
+import ClinicianGuidelines from "./screens/ClinicianGuidelines";
 import PatientReport from "./screens/PatientReport";
 import NoteBuilder from "./screens/NoteBuilder";
 import ProviderHome from "./screens/ProviderHome";
@@ -36,6 +40,15 @@ import {
   loadClinicianCases,
   upsertClinicianCase,
 } from "./lib/clinicianCases";
+import {
+  normalizeClinicianAnalysis,
+  prepareClinicianReviewRegistration,
+} from "./lib/clinicianReview";
+import {
+  removeDraftIntake,
+  upsertDraftIntake,
+} from "./lib/clinicianDraftIntakes";
+import { loadCompletedReviewRows } from "./lib/clinicianPatientPanel";
 import {
   buildPatientCase,
   deletePatientCase,
@@ -115,7 +128,7 @@ function App() {
   const [recents, setRecents] = useState(loadRecents);
   const [provider, setProvider] = useState(null);
   const [patientSession, setPatientSession] = useState(null);
-  const [noteReturn, setNoteReturn] = useState("provider-home");
+  const [noteReturn, setNoteReturn] = useState("clinical-mission-control");
   const [authToken, setAuthToken] = useState(null);
   const [authDeepLink, setAuthDeepLink] = useState(() => readAuthDeepLink());
   const [authReturnScreen, setAuthReturnScreen] = useState("patient-home");
@@ -123,6 +136,9 @@ function App() {
   const [rerunningAnalysis, setRerunningAnalysis] = useState(false);
   const [intakeProfile, setIntakeProfile] = useState(null);
   const [providerInitialCase, setProviderInitialCase] = useState(null);
+  const [providerWorkspace, setProviderWorkspace] = useState(null);
+  const [clinicianDraftIntakes, setClinicianDraftIntakes] = useState([]);
+  const [activeDraftId, setActiveDraftId] = useState(null);
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
   const [patientInitialCase, setPatientInitialCase] = useState(null);
   const [patientCases, setPatientCases] = useState(loadPatientCases);
@@ -223,12 +239,50 @@ function App() {
     setScreen(authReturnScreen || "patient-home");
   }
 
+  function handleClinicianNav(item) {
+    if (!item?.screen) return;
+    setScreen(item.screen);
+  }
+
+  function startNewClinicianIntake() {
+    const draftId = `draft-${Date.now()}`;
+    setActiveDraftId(draftId);
+    setReport(null);
+    setIntakeProfile(null);
+    setProviderInitialCase(null);
+    setProviderWorkspace(null);
+    setProviderHomeKey((key) => key + 1);
+    setScreen("provider-home");
+  }
+
   function startNewClinicianReview() {
     setReport(null);
     setIntakeProfile(null);
     setProviderInitialCase(null);
+    setProviderWorkspace(null);
+    setActiveDraftId(null);
+    setProviderHomeKey((key) => key + 1);
+    setScreen("clinician-home");
+  }
+
+  function resumeClinicianDraft(draft) {
+    if (!draft?.id) return;
+    setActiveDraftId(draft.id);
+    setProviderWorkspace(draft.workspace || null);
+    setProviderInitialCase(null);
+    setIntakeProfile(draft.initialProfile || null);
+    setReport(null);
     setProviderHomeKey((key) => key + 1);
     setScreen("provider-home");
+  }
+
+  function handleDraftUpdate(draft) {
+    if (!draft?.id) return;
+    setClinicianDraftIntakes((current) => upsertDraftIntake(current, draft));
+  }
+
+  function leaveProviderHomeToPanel() {
+    setScreen("clinician-home");
   }
 
   function startNewPatientReview() {
@@ -251,11 +305,21 @@ function App() {
 
   function openClinicianCase(entry) {
     if (!entry?.report) return;
-    setProviderInitialCase(entry);
-    setIntakeProfile(entry.intakeProfile || entry.report?.intakeProfile || null);
-    setReport(entry.report);
-    setProviderHomeKey((key) => key + 1);
-    setScreen("provider-home");
+    openCompletedReviewFromPanel({ caseEntry: entry, id: entry.id });
+  }
+
+  function openCompletedReviewFromPanel(row) {
+    const entry = row?.caseEntry || row;
+    if (!entry?.report) return;
+    const registration = prepareClinicianReviewRegistration(entry.report, {
+      caseId: entry.id,
+      caseName: entry.name,
+      intakeProfile: entry.intakeProfile || entry.report?.intakeProfile || null,
+    });
+    setProviderInitialCase(registration.caseEntry);
+    setIntakeProfile(registration.normalized.intakeProfile || null);
+    setReport(registration.normalized);
+    setScreen("clinical-mission-control");
   }
 
   function handleDeleteClinicianCase(entry) {
@@ -350,7 +414,7 @@ function App() {
 
   function openClinicianSignIn() {
     setRole("clinician");
-    setScreen(provider?.verified && authToken ? "provider-home" : "clinician-login");
+    setScreen(provider?.verified && authToken ? "clinician-home" : "clinician-login");
   }
 
   function handleProviderSignedIn({ session_token: sessionToken, provider: nextProvider }) {
@@ -359,7 +423,7 @@ function App() {
     setProvider(nextProvider);
     persistProvider(nextProvider);
     setRole("clinician");
-    setScreen("provider-home");
+    setScreen("clinician-home");
   }
 
   async function handleClinicianSignOut() {
@@ -378,26 +442,63 @@ function App() {
     const nextProfile = profile ?? analysis?.intakeProfile ?? null;
     const next = nextProfile ? { ...analysis, intakeProfile: nextProfile } : analysis;
     if (role === "clinician") {
-      setIntakeProfile(nextProfile);
-      setReport(next);
-      return;
+      const normalized = normalizeClinicianAnalysis(next, { intakeProfile: nextProfile });
+      setIntakeProfile(normalized.intakeProfile || null);
+      setReport(normalized);
+      return normalized;
     }
     if (!patientSession) {
-      return;
+      return null;
     }
     setIntakeProfile(nextProfile);
     setReport(next);
+    return next;
+  }
+
+  function completeClinicianReview(analysis, options = {}) {
+    const registration = prepareClinicianReviewRegistration(analysis, options);
+    setIntakeProfile(registration.normalized.intakeProfile || null);
+    setReport(registration.normalized);
+    setProviderInitialCase(registration.caseEntry);
+    setClinicianCases(upsertClinicianCase(registration.caseEntry));
+    if (options.workspace) {
+      setProviderWorkspace(options.workspace);
+    }
+    const draftToRemove = options.draftId || activeDraftId;
+    if (draftToRemove) {
+      setClinicianDraftIntakes((current) => removeDraftIntake(current, draftToRemove));
+      setActiveDraftId(null);
+    }
+    setScreen(registration.screen);
+    return registration.normalized;
+  }
+
+  function handleProviderAnalysisComplete(analysis, profile, workspace, draftId) {
+    completeClinicianReview(analysis, {
+      intakeProfile: profile,
+      caseId: workspace?.caseId,
+      workspace,
+      draftId,
+    });
   }
 
   function openRecent(entry) {
     if (!entry.report) return;
-    setReport(entry.report);
-    setScreen(role === "patient" ? "patient-report" : "report");
+    if (role === "patient") {
+      setReport(entry.report);
+      setScreen("patient-report");
+      return;
+    }
+    completeClinicianReview(entry.report, {
+      intakeProfile: entry.report?.intakeProfile || null,
+    });
   }
 
-  function openFullAnalysis(analysis) {
-    setReport(analysis);
-    setIntakeProfile(analysis?.intakeProfile || null);
+  function openFullAnalysis(analysis, options = {}) {
+    completeClinicianReview(analysis, options);
+  }
+
+  function openClinicianReportDashboard() {
     setScreen("report");
   }
 
@@ -405,7 +506,7 @@ function App() {
     setRerunningAnalysis(true);
     try {
       const analysis = await analyzeManual(intakePayloadFromProfile(profile));
-      handleAnalyzed(analysis, profile);
+      completeClinicianReview(analysis, { intakeProfile: profile });
     } finally {
       setRerunningAnalysis(false);
     }
@@ -420,6 +521,16 @@ function App() {
     || screen === "patient-report"
     || screen === "start"
     || screen === "intake"
+  );
+
+  const isClinicianShell = role === "clinician" && (
+    screen === "clinician-home"
+    || screen === "provider-home"
+    || screen === "clinical-mission-control"
+    || screen === "clinician-tasks"
+    || screen === "clinician-guidelines"
+    || screen === "report"
+    || screen === "note"
   );
 
   return (
@@ -454,7 +565,7 @@ function App() {
         </div>
       </header>
 
-      <main className={`content ${screen === "provider-home" || screen === "patient-home" ? "content--wide" : ""}`}>
+      <main className={`content ${isClinicianShell || screen === "patient-home" ? "content--wide" : ""}`}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
         {screen === "patient-auth" && (
@@ -528,18 +639,41 @@ function App() {
           />
         )}
 
+        {screen === "clinician-home" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianHome
+            completedReviews={loadCompletedReviewRows(clinicianCases)}
+            draftIntakes={clinicianDraftIntakes}
+            onNavigate={handleClinicianNav}
+            onOpenCompletedReview={openCompletedReviewFromPanel}
+            onResumeDraft={resumeClinicianDraft}
+            onStartNewReview={startNewClinicianIntake}
+          />
+        )}
+
+        {screen === "clinician-tasks" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianTasks onNavigate={handleClinicianNav} />
+        )}
+
+        {screen === "clinician-guidelines" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianGuidelines onNavigate={handleClinicianNav} />
+        )}
+
         {screen === "provider-home" && role === "clinician" && provider?.verified && authToken && (
           <ProviderHome
             key={providerHomeKey}
             provider={provider}
-            initialCase={providerInitialCase}
+            initialCase={providerWorkspace?.messages?.length ? null : providerInitialCase}
+            workspace={providerWorkspace}
+            activeAnalysis={report}
+            draftId={activeDraftId}
             savedCases={clinicianCases}
             onOpenSavedCase={openClinicianCase}
             onDeleteSavedCase={handleDeleteClinicianCase}
-            onOpenFullAnalysis={openFullAnalysis}
+            onAnalysisComplete={handleProviderAnalysisComplete}
+            onDraftUpdate={handleDraftUpdate}
+            onLeaveToPanel={leaveProviderHomeToPanel}
             onNewReview={startNewClinicianReview}
             onSaveCase={handleSaveClinicianCase}
-            onAnalyzed={handleAnalyzed}
           />
         )}
 
@@ -565,8 +699,12 @@ function App() {
             recents={recents.filter((r) => r.role === role)}
             onManualEntry={() => setScreen("intake")}
             onAnalyzed={(analysis) => {
-              handleAnalyzed(analysis);
-              setScreen(role === "patient" ? "patient-report" : "report");
+              if (role === "patient") {
+                handleAnalyzed(analysis);
+                setScreen("patient-report");
+                return;
+              }
+              completeClinicianReview(analysis);
             }}
             onOpenRecent={openRecent}
           />
@@ -576,11 +714,28 @@ function App() {
           <Intake
             role={role || "clinician"}
             onAnalyzed={(analysis) => {
-              handleAnalyzed(analysis);
-              setReport(analysis);
-              setScreen(role === "patient" ? "patient-report" : "report");
+              if (role === "patient") {
+                handleAnalyzed(analysis);
+                setScreen("patient-report");
+                return;
+              }
+              completeClinicianReview(analysis);
             }}
-            onBack={() => setScreen(role === "clinician" ? "provider-home" : "patient-home")}
+            onBack={() => setScreen(role === "clinician" ? "clinician-home" : "patient-home")}
+          />
+        )}
+
+        {screen === "clinical-mission-control" && report && role === "clinician" && (
+          <ClinicalMissionControl
+            report={report}
+            intakeProfile={intakeProfile || report.intakeProfile}
+            onNavigate={handleClinicianNav}
+            onOpenFullReport={openClinicianReportDashboard}
+            onDraftNote={() => {
+              setNoteReturn("clinical-mission-control");
+              setScreen("note");
+            }}
+            onNewReview={startNewClinicianReview}
           />
         )}
 
@@ -605,7 +760,7 @@ function App() {
         {screen === "note" && report && role === "clinician" && provider?.verified && authToken && (
           <NoteBuilder
             report={report}
-            onBack={() => setScreen(noteReturn || "provider-home")}
+            onBack={() => setScreen(noteReturn || "clinical-mission-control")}
             onNewReview={startNewClinicianReview}
           />
         )}

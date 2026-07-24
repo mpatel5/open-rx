@@ -5,11 +5,18 @@ import {
   fetchDemoCases,
   streamAssistant,
 } from "../api";
-import ClinicianReport from "../screens/ClinicianReport";
 import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
 import { insertMessageAfterIntake, looksLikeCaseUpdate } from "../lib/conversation";
 import { intakePayloadFromProfile, profileToExtracted } from "../lib/clinicianIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
+import {
+  ANALYSIS_COMPLETE_LEAD,
+  buildProviderWorkspaceSnapshot,
+} from "../lib/clinicianReview";
+import {
+  buildDraftIntakeRecord,
+  deriveDraftIntakeStep,
+} from "../lib/clinicianDraftIntakes";
 import { missingLabsFromReport } from "../lib/missingLabs";
 import { clinicianCaseLabel } from "../lib/clinicianCases";
 
@@ -41,10 +48,7 @@ function formatPrintDate() {
   });
 }
 
-const ANALYSIS_LEAD = (
-  "Clinical engine complete. Findings below are engine-verified. "
-  + "Edit the intake above to re-run, or ask follow-up questions below."
-);
+const ANALYSIS_LEAD = ANALYSIS_COMPLETE_LEAD;
 
 function hydrateProviderCase(savedCase) {
   const analysis = savedCase.report;
@@ -62,9 +66,22 @@ function hydrateProviderCase(savedCase) {
         id: `${savedCase.id}-analysis`,
         role: "system",
         text: ANALYSIS_LEAD,
-        analysis,
+        analysisLead: true,
       },
     ],
+  };
+}
+
+function hydrateWorkspace(workspace) {
+  if (!workspace) return null;
+  return {
+    caseId: workspace.caseId || null,
+    latestAnalysis: null,
+    showIntake: workspace.showIntake ?? true,
+    caseSaved: Boolean(workspace.caseSaved),
+    savedCaseName: workspace.savedCaseName || "",
+    initialProfile: workspace.initialProfile || null,
+    messages: workspace.messages || [],
   };
 }
 
@@ -85,15 +102,21 @@ function formatSavedCaseWhen(iso) {
 function ProviderHome({
   provider,
   initialCase = null,
+  workspace = null,
+  activeAnalysis = null,
+  draftId = null,
   savedCases = [],
   onOpenSavedCase,
   onDeleteSavedCase,
-  onOpenFullAnalysis,
+  onAnalysisComplete,
+  onDraftUpdate,
+  onLeaveToPanel,
   onNewReview,
   onSaveCase,
-  onAnalyzed,
 }) {
-  const hydrated = initialCase ? hydrateProviderCase(initialCase) : null;
+  const hydrated = (workspace?.messages?.length
+    ? hydrateWorkspace(workspace)
+    : null) || (initialCase ? hydrateProviderCase(initialCase) : null);
   const [messages, setMessages] = useState(hydrated?.messages || []);
   const [input, setInput] = useState("");
   const [running, setRunning] = useState(false);
@@ -116,6 +139,43 @@ function ProviderHome({
   useEffect(() => {
     fetchDemoCases().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (activeAnalysis?.summary) {
+      setLatestAnalysis(activeAnalysis);
+    }
+  }, [activeAnalysis]);
+
+  useEffect(() => {
+    if (!draftId || !onDraftUpdate || latestAnalysis) return;
+    const step = deriveDraftIntakeStep({
+      showIntake,
+      pendingIngest,
+      initialProfile,
+      hasAnalysis: Boolean(latestAnalysis),
+    });
+    if (!step) return;
+    onDraftUpdate(buildDraftIntakeRecord({
+      id: draftId,
+      label: savedCaseName || clinicianCaseLabel(null, initialProfile),
+      intakeStep: step.intakeStep,
+      intakeStepLabel: step.intakeStepLabel,
+      initialProfile,
+      workspace: buildWorkspaceSnapshot(),
+      updatedAt: new Date().toISOString(),
+    }));
+  }, [
+    draftId,
+    onDraftUpdate,
+    showIntake,
+    pendingIngest,
+    initialProfile,
+    messages,
+    caseId,
+    savedCaseName,
+    latestAnalysis,
+    caseSaved,
+  ]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -187,22 +247,50 @@ function ProviderHome({
     setSaveNotice(`Saved “${entry?.name || name}”.`);
   }
 
-  function pushAnalysis(analysis, lead) {
-    markCaseDirty();
-    setLatestAnalysis(analysis);
-    setCaseId((prev) => prev || `case-${Date.now()}`);
-    setMessages((prev) => {
-      const analysisMessage = {
-        id: `${Date.now()}-analysis`,
-        role: "system",
-        text: lead,
-        analysis,
-      };
-      const withoutReports = prev.filter((message) => !message.analysis);
-      return insertMessageAfterIntake(withoutReports, analysisMessage, {
-        anchor: (item) => item.kind === "review_form",
-      });
+  function buildWorkspaceSnapshot(overrides = {}) {
+    return buildProviderWorkspaceSnapshot({
+      messages,
+      caseId,
+      initialProfile,
+      showIntake,
+      savedCaseName,
+      caseSaved,
+      ...overrides,
     });
+  }
+
+  function completeAnalysis(analysis, profile, lead = ANALYSIS_LEAD) {
+    markCaseDirty();
+    const nextCaseId = caseId || `case-${Date.now()}`;
+    if (!caseId) setCaseId(nextCaseId);
+
+    const nextMessages = appendAnalysisLead(messages, lead);
+    setMessages(nextMessages);
+    setLatestAnalysis(analysis);
+    if (profile) setInitialProfile(profile);
+
+    onAnalysisComplete?.(analysis, profile, buildWorkspaceSnapshot({
+      messages: nextMessages,
+      caseId: nextCaseId,
+      initialProfile: profile || initialProfile,
+    }), draftId);
+  }
+
+  function appendAnalysisLead(prevMessages, lead) {
+    const analysisMessage = {
+      id: `${Date.now()}-analysis`,
+      role: "system",
+      text: lead,
+      analysisLead: true,
+    };
+    const withoutLeads = (prevMessages || []).filter((message) => !message.analysisLead);
+    return insertMessageAfterIntake(withoutLeads, analysisMessage, {
+      anchor: (item) => item.kind === "review_form",
+    });
+  }
+
+  function pushAnalysis(analysis, lead) {
+    completeAnalysis(analysis, analysis?.intakeProfile || initialProfile, lead);
   }
 
   async function runAnalysisFromProfile(profile) {
@@ -216,12 +304,8 @@ function ProviderHome({
         ...enrichAnalysisWithIntake(analysis, profile),
         intakeProfile: profile,
       };
-      pushAnalysis(
-        enriched,
-        ANALYSIS_LEAD,
-      );
+      pushAnalysis(enriched, ANALYSIS_LEAD);
       setInitialProfile(profile);
-      onAnalyzed?.(enriched, profile);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -241,9 +325,8 @@ function ProviderHome({
       };
       pushAnalysis(
         enriched,
-        "Analysis updated with new lab results. Findings below are engine-verified."
+        "Analysis updated with new lab results. Reopening Mission Control."
       );
-      onAnalyzed?.(enriched, profile);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -356,8 +439,7 @@ function ProviderHome({
     try {
       const analysis = await analyzeDemo(pill.demoId);
       setShowIntake(false);
-      onAnalyzed?.(analysis);
-      onOpenFullAnalysis?.(analysis);
+      completeAnalysis(analysis, analysis?.intakeProfile || null, ANALYSIS_LEAD);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -392,14 +474,57 @@ function ProviderHome({
           {provider?.npi && <p className="muted">NPI {provider.npi}</p>}
         </div>
 
+        {onLeaveToPanel && (
+          <button type="button" className="secondary-button cmc-nav-back" onClick={onLeaveToPanel}>
+            All patients
+          </button>
+        )}
+
+        {latestAnalysis && onSaveCase && (
+          <button
+            type="button"
+            className="secondary-button provider-save-case"
+            onClick={openSaveNaming}
+            disabled={saveNaming}
+          >
+            {caseSaved ? "Saved" : "Save case"}
+          </button>
+        )}
+
         {latestAnalysis && onNewReview && (
           <button
             type="button"
             className="primary-button provider-new-review"
             onClick={onNewReview}
           >
-            Review another patient
+            Back to panel
           </button>
+        )}
+
+        {latestAnalysis && onSaveCase && saveNaming && (
+          <form
+            className="provider-save-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              confirmSaveCase();
+            }}
+          >
+            <label className="muted" htmlFor="provider-save-name">Case name</label>
+            <input
+              id="provider-save-name"
+              value={saveNameDraft}
+              onChange={(event) => setSaveNameDraft(event.target.value)}
+              placeholder="Name this case"
+            />
+            <div className="provider-save-form-actions">
+              <button type="submit" className="primary-button" disabled={!saveNameDraft.trim()}>
+                Save
+              </button>
+              <button type="button" className="secondary-button" onClick={cancelSaveNaming}>
+                Cancel
+              </button>
+            </div>
+          </form>
         )}
 
         <h3 className="sidebar-heading">Saved cases</h3>
@@ -515,29 +640,9 @@ function ProviderHome({
                 className={`thread-message thread-message--${message.role}`}
               >
                 {message.text && (
-                  <p className={message.analysis ? "analysis-lead" : undefined}>
+                  <p className={message.analysisLead ? "analysis-lead" : undefined}>
                     {message.text}{message.streaming ? "▍" : ""}
                   </p>
-                )}
-                {message.analysis && (
-                  <div className="provider-print-report">
-                    <h2 className="patient-print-section-title print-only">Findings</h2>
-                    <ClinicianReport
-                    embedded
-                    report={message.analysis}
-                    intakeProfile={message.analysis?.intakeProfile}
-                    onRerunAnalysis={rerunFromProfile}
-                    rerunning={running}
-                    onRequestSaveCase={onSaveCase ? openSaveNaming : undefined}
-                    saveNaming={saveNaming}
-                    saveNameDraft={saveNameDraft}
-                    onSaveNameDraftChange={setSaveNameDraft}
-                    onConfirmSaveCase={confirmSaveCase}
-                    onCancelSaveCase={cancelSaveNaming}
-                    savedCaseName={savedCaseName}
-                    caseSaved={caseSaved}
-                  />
-                  </div>
                 )}
               </div>
             );

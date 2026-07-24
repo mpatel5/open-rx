@@ -1,0 +1,343 @@
+import { evidenceLinksForAction } from "./evidenceLinks.js";
+import { documentedLabsFromReport, missingLabsFromReport } from "./missingLabs.js";
+
+const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+
+export const INTENT_SHORTCUTS = [
+  {
+    id: "explain_findings",
+    label: "Explain these findings",
+    prompt: "Explain today's prioritized findings and how they relate to this patient's chart.",
+  },
+  {
+    id: "optimize_regimen",
+    label: "Optimize this regimen",
+    prompt: "What regimen optimizations would have the highest impact for this patient today?",
+  },
+  {
+    id: "build_assessment",
+    label: "Build today's assessment",
+    prompt: "Draft a concise assessment paragraph I can paste into today's visit note.",
+  },
+  {
+    id: "find_guidelines",
+    label: "Find supporting guidelines",
+    prompt: "Which guidelines and label sections support the top findings for this patient?",
+  },
+];
+
+function priorityToSeverity(priority) {
+  const value = String(priority || "").toLowerCase();
+  if (value === "critical" || value === "high") return "high";
+  if (value === "medium") return "medium";
+  return "low";
+}
+
+function isOptimizationAction(action) {
+  const category = String(action?.category || "").toLowerCase();
+  const source = String(action?.source || "").toLowerCase();
+  return Boolean(
+    action?.rule_id
+    || category.includes("optimization")
+    || category.includes("guideline")
+    || source.includes("guideline")
+  );
+}
+
+function hasPreventableRisk(action) {
+  if (action?.risk_if_ignored) return true;
+  const category = String(action?.category || "").toLowerCase();
+  return ["interaction", "allergy", "renal", "pregnancy", "safety"].some(
+    (token) => category.includes(token)
+  );
+}
+
+function sortActions(actions) {
+  return [...(actions || [])].sort(
+    (a, b) => (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9)
+  );
+}
+
+function oneLineSummary(action) {
+  const text = action?.plain_language || action?.reason || "";
+  const trimmed = String(text).trim();
+  if (!trimmed) return "";
+  const firstSentence = trimmed.split(/(?<=[.!?])\s+/)[0];
+  return firstSentence.length > 140 ? `${firstSentence.slice(0, 137).trim()}…` : firstSentence;
+}
+
+function actionToFinding(action, rank) {
+  const evidence = evidenceLinksForAction(action).map((link) => ({
+    label: link.label,
+    url: link.url,
+    section: link.section,
+  }));
+
+  const kind = isOptimizationAction(action) ? "optimization" : "clinical";
+  return {
+    id: action.id || `finding-${rank}`,
+    rank,
+    severity: priorityToSeverity(action.priority),
+    title: action.action || action.title || "Review finding",
+    subtitle: oneLineSummary(action),
+    reason: action.reason || action.plain_language || "—",
+    recommendation: action.plain_language || action.action || "Review with patient chart.",
+    evidence,
+    kind,
+    hasPreventableRisk: hasPreventableRisk(action),
+    medication: action.medication || null,
+    priority: action.priority || "Medium",
+    urgency: action.urgency || null,
+    status: action.status || "open",
+    sourceAction: action,
+  };
+}
+
+function costOpportunityToFinding(opportunity, rank) {
+  const title = opportunity.issue
+    ? `Cost: ${opportunity.issue}`
+    : `Cost savings: ${opportunity.medication || "regimen"}`;
+  return {
+    id: `cost-${rank}-${opportunity.medication || "regimen"}`,
+    rank,
+    severity: "low",
+    title,
+    subtitle: opportunity.suggestion || "Review lower-cost alternative.",
+    reason: opportunity.issue || "Cash-price optimization opportunity identified.",
+    recommendation: opportunity.suggestion || "Discuss lower-cost equivalent with patient.",
+    evidence: opportunity.url
+      ? [{ label: "Cost Plus Drugs", url: opportunity.url }]
+      : [{ label: "Cost Plus Drugs pricing", url: null, chart: true }],
+    kind: "cost",
+    hasPreventableRisk: false,
+    medication: opportunity.medication || null,
+    priority: "Low",
+    urgency: "Routine",
+    status: "open",
+    sourceAction: null,
+  };
+}
+
+const SEVERITY_RANK = { high: 0, medium: 1, low: 2, none: 3, unknown: 4 };
+
+export function highestSeverityFromFindings(findings) {
+  if (!findings?.length) return "none";
+  let best = "low";
+  for (const finding of findings) {
+    if ((SEVERITY_RANK[finding.severity] ?? 9) < (SEVERITY_RANK[best] ?? 9)) {
+      best = finding.severity;
+    }
+  }
+  return best;
+}
+
+/**
+ * Findings summary shared by Clinician Home rows and Clinical Mission Control.
+ * Returns null counts when findings data is unavailable — never coerces to zero.
+ */
+export function buildFindingsSummaryFromReport(report) {
+  const actions = report?.summary?.actions;
+  if (!report?.summary || !Array.isArray(actions)) {
+    return {
+      urgentFindingsCount: null,
+      highestSeverity: "unknown",
+      findingsAvailable: false,
+    };
+  }
+
+  const findings = buildFindingsFromReport(report);
+  if (!findings.length) {
+    return {
+      urgentFindingsCount: 0,
+      highestSeverity: "none",
+      findingsAvailable: true,
+    };
+  }
+
+  return {
+    urgentFindingsCount: findings.filter((finding) => finding.severity === "high").length,
+    highestSeverity: highestSeverityFromFindings(findings),
+    findingsAvailable: true,
+  };
+}
+
+export function buildFindingsFromReport(report) {
+  const actions = sortActions(report?.summary?.actions || []);
+  const findings = actions.map((action, index) => actionToFinding(action, index + 1));
+
+  const coveredMeds = new Set(
+    findings
+      .map((finding) => String(finding.medication || "").toLowerCase())
+      .filter(Boolean)
+  );
+  const costOps = report?.summary?.cost?.opportunities || [];
+  let rank = findings.length;
+  for (const opportunity of costOps) {
+    const med = String(opportunity?.medication || "").toLowerCase();
+    if (med && coveredMeds.has(med)) continue;
+    rank += 1;
+    findings.push(costOpportunityToFinding(opportunity, rank));
+  }
+
+  return findings.map((finding, index) => ({ ...finding, rank: index + 1 }));
+}
+
+export function estimatedAnnualSavings(report) {
+  const cost = report?.summary?.cost || {};
+  if (cost.estimated_monthly_savings != null) {
+    return Math.round(Number(cost.estimated_monthly_savings) * 12);
+  }
+  const suggestions = cost.cheaper_alternatives?.suggestions || [];
+  const monthly = suggestions.reduce(
+    (sum, item) => sum + (Number(item.estimated_monthly_savings) || 0),
+    0
+  );
+  if (monthly > 0) return Math.round(monthly * 12);
+  return null;
+}
+
+export function buildMetricsFromFindings(findings, report) {
+  const urgentFindings = findings.filter((finding) => finding.severity === "high").length;
+  const optimizationOpportunities = findings.filter(
+    (finding) => finding.kind === "optimization" || finding.kind === "cost"
+  ).length;
+  const preventableRisks = findings.filter((finding) => finding.hasPreventableRisk).length;
+  return {
+    urgentFindings,
+    optimizationOpportunities,
+    preventableRisks,
+    estimatedAnnualSavings: estimatedAnnualSavings(report),
+  };
+}
+
+function deriveClinicalStatus(report) {
+  const arbitration = report?.summary?.arbitration || {};
+  if ((arbitration.hard_stop_count || 0) > 0) {
+    return { label: "Needs attention", tone: "danger" };
+  }
+  if ((arbitration.warning_count || 0) > 0) {
+    return { label: "Review recommended", tone: "warn" };
+  }
+  if (report?.summary?.data_quality?.critical_labs_missing) {
+    return { label: "Incomplete data", tone: "warn" };
+  }
+  return { label: "Stable", tone: "ok" };
+}
+
+function deriveNextReviewDate(report) {
+  const dueDates = (report?.summary?.actions || [])
+    .map((action) => action.due)
+    .filter(Boolean)
+    .map((value) => new Date(value))
+    .filter((date) => !Number.isNaN(date.getTime()));
+  if (dueDates.length) {
+    dueDates.sort((a, b) => a - b);
+    return dueDates[0].toISOString().slice(0, 10);
+  }
+  const fallback = new Date();
+  fallback.setMonth(fallback.getMonth() + 3);
+  return fallback.toISOString().slice(0, 10);
+}
+
+export function buildPatientFromReport(report, intakeProfile = null) {
+  const summary = report?.summary || {};
+  const patient = summary.patient || {};
+  const profile = intakeProfile || report?.intakeProfile || {};
+  const status = deriveClinicalStatus(report);
+
+  return {
+    id: report?.caseId || patient.name || "patient",
+    name: patient.name || "Unknown patient",
+    age: patient.age ?? profile.age ?? null,
+    sex: patient.sex ?? profile.sex ?? null,
+    diagnoses: profile.conditions?.length
+      ? profile.conditions
+      : (patient.conditions || []),
+    status,
+    nextReviewDate: deriveNextReviewDate(report),
+  };
+}
+
+export function buildPatientInfoFromReport(report, intakeProfile = null) {
+  const profile = intakeProfile || report?.intakeProfile || {};
+  const missing = new Set(
+    missingLabsFromReport(report).map((item) => item.lab)
+  );
+  const labs = documentedLabsFromReport(report).map((item) => ({
+    name: item.label,
+    value: item.value,
+    flagged: missing.has(item.lab),
+  }));
+
+  for (const missingLab of missingLabsFromReport(report)) {
+    if (labs.some((lab) => lab.name === (missingLab.label || missingLab.lab))) {
+      continue;
+    }
+    labs.push({
+      name: missingLab.label || missingLab.lab,
+      value: "Missing",
+      flagged: true,
+    });
+  }
+
+  const medications = (report?.summary?.medications || []).map((med) => ({
+    name: med.generic_name || med.raw_name || med.name || "Medication",
+    detail: med.selected_label?.title || med.status || null,
+  }));
+
+  const allergies = (profile.allergies?.length
+    ? profile.allergies
+    : (report?.result?.patient?.allergies || [])
+  ).map((item) => (typeof item === "string" ? item : item?.substance || item?.name || "Allergy"));
+
+  return { labs, medications, allergies };
+}
+
+export function buildMissionControlModel(report, intakeProfile = null) {
+  const findings = buildFindingsFromReport(report);
+  return {
+    patient: buildPatientFromReport(report, intakeProfile),
+    findings,
+    metrics: buildMetricsFromFindings(findings, report),
+    patientInfo: buildPatientInfoFromReport(report, intakeProfile),
+  };
+}
+
+export function formatCurrency(amount) {
+  if (amount == null || Number.isNaN(Number(amount))) return "—";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(Number(amount));
+}
+
+export function formatReviewDate(isoDate) {
+  if (!isoDate) return "—";
+  try {
+    return new Date(`${isoDate}T12:00:00`).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return isoDate;
+  }
+}
+
+export function scopedPromptForFinding(finding) {
+  return [
+    `Finding #${finding.rank}: ${finding.title}`,
+    `Reason: ${finding.reason}`,
+    `Recommendation: ${finding.recommendation}`,
+    "Explain the clinical rationale and cite supporting evidence from this review.",
+  ].join("\n");
+}
+
+export function assistantContextFromReport(report, intakeProfile, patientInfo) {
+  return {
+    ...report.summary,
+    intake_profile: intakeProfile || report.intakeProfile || null,
+    chart_rail: patientInfo,
+  };
+}
