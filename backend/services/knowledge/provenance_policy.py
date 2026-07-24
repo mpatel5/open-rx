@@ -29,6 +29,14 @@ SOURCE_PROVENANCE_REQUIRED_KEYS = (
     "knowledgeSnapshotId",
 )
 
+SOURCE_PROVENANCE_DOCUMENT_IDENTITY_KEYS = (
+    "labelSetId",
+    "documentHash",
+    "retrievedAt",
+    "parserVersion",
+    "extractorVersion",
+)
+
 
 def stamp_legacy_catalog_criterion(criterion: dict[str, Any]) -> dict[str, Any]:
     """Mark a catalog-imported criterion as transitional bridge content."""
@@ -64,7 +72,8 @@ def stamp_source_extracted_criterion(
 def has_complete_source_provenance(criterion: dict[str, Any]) -> bool:
     """True when all source-first acceptance fields are present."""
     record = criterion.get("sourceProvenance") or {}
-    return all(record.get(key) for key in SOURCE_PROVENANCE_REQUIRED_KEYS)
+    required = SOURCE_PROVENANCE_REQUIRED_KEYS + SOURCE_PROVENANCE_DOCUMENT_IDENTITY_KEYS
+    return all(record.get(key) for key in required)
 
 
 def is_production_eligible_criterion(criterion: dict[str, Any]) -> bool:

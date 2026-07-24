@@ -1,0 +1,71 @@
+"""Orchestrate DailyMed SPL ingestion into a production-eligible knowledge snapshot."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Callable
+
+from backend.services.knowledge.ingestion.pipeline import ingest_medication_spl_candidates
+from backend.services.knowledge.ingestion.validation import (
+    promote_validated_criterion,
+    validate_source_fidelity,
+)
+from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
+
+
+def build_dailymed_source_snapshot(
+    *,
+    ingredient_name: str,
+    subject_codes: list[dict[str, str]],
+    snapshot_id: str,
+    description: str,
+    validation_record_id: str,
+    clinical_reviewer: str = "automated_pipeline_promotion",
+    search_fn: Callable | None = None,
+    document_fetcher: Callable | None = None,
+    output_root: Path | None = None,
+    mark_active: bool = False,
+) -> Path:
+    """
+    Ingest SPL sections, validate source fidelity, promote criteria, and write snapshot.
+
+    Does not read legacy JSON clinical catalogs or proof-slice criterion files.
+    """
+    document, criteria, evidence = ingest_medication_spl_candidates(
+        ingredient_name=ingredient_name,
+        subject_codes=subject_codes,
+        knowledge_snapshot_id=snapshot_id,
+        search_fn=search_fn,
+        document_fetcher=document_fetcher,
+    )
+    if not criteria:
+        raise ValueError(f"No criteria extracted for ingredient {ingredient_name!r}.")
+
+    promoted: list[dict[str, Any]] = []
+    for criterion in criteria:
+        section_key = (criterion.get("sourceProvenance") or {}).get("sourceSection", "")
+        section_text = document.section_text(str(section_key))
+        fidelity_ok, gaps = validate_source_fidelity(
+            criterion=criterion,
+            section_text=section_text,
+        )
+        if not fidelity_ok:
+            raise ValueError(
+                f"Source fidelity validation failed for {criterion.get('id')}: {gaps}"
+            )
+        promoted.append(
+            promote_validated_criterion(
+                criterion,
+                validation_record_id=validation_record_id,
+                clinical_reviewer=clinical_reviewer,
+            )
+        )
+
+    return build_source_extracted_snapshot(
+        snapshot_id=snapshot_id,
+        criteria=promoted,
+        evidence=evidence,
+        description=description,
+        output_root=output_root,
+        mark_active=mark_active,
+    )

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
+from backend.services.knowledge.dailymed_snapshot_pipeline import build_dailymed_source_snapshot
 from backend.services.knowledge.provenance_policy import (
     PROVENANCE_LEGACY_MIGRATED,
     PROVENANCE_MANUAL_TEST,
@@ -13,6 +17,12 @@ from backend.services.knowledge.provenance_policy import (
 from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
     deactivate_knowledge_snapshot,
+)
+from tests.phase1c_dailymed_fixtures import (
+    SNAPSHOT_ID,
+    fixture_document_fetcher,
+    fixture_search_result,
+    fixture_subject_codes,
 )
 
 
@@ -32,8 +42,33 @@ def test_transitional_snapshot_is_not_production_eligible():
         deactivate_knowledge_snapshot()
 
 
+def test_dailymed_source_snapshot_builds_without_legacy_catalogs(tmp_path, monkeypatch):
+    """Phase 1C gate: DailyMed SPL ingestion produces production-eligible criteria without catalogs."""
+    monkeypatch.setattr(
+        "backend.services.knowledge.source_snapshot_builder._SNAPSHOT_ROOT",
+        tmp_path,
+    )
+    output = build_dailymed_source_snapshot(
+        ingredient_name="metformin",
+        subject_codes=fixture_subject_codes(),
+        snapshot_id=SNAPSHOT_ID,
+        description="Phase 1C DailyMed-only production snapshot proof",
+        validation_record_id="val_phase1c_cutover_gate",
+        search_fn=fixture_search_result,
+        document_fetcher=fixture_document_fetcher,
+        output_root=tmp_path / "snapshots" / SNAPSHOT_ID,
+        mark_active=True,
+    )
+    criteria = list((output / "criteria").glob("*.json"))
+    assert criteria
+    for path in criteria:
+        payload = json.loads(path.read_text())
+        assert payload["provenanceClassification"] == PROVENANCE_SOURCE_EXTRACTED
+        assert is_production_eligible_criterion(payload)
+
+
 @pytest.mark.xfail(
-    reason="Source-first ingestion pipelines (DailyMed/guideline/MedlinePlus) not yet implemented",
+    reason="MedlinePlus and multi-source guideline ingestion not yet implemented",
     strict=True,
 )
 def test_production_snapshot_builds_without_legacy_catalogs():
@@ -45,5 +80,5 @@ def test_production_snapshot_builds_without_legacy_catalogs():
     clinical JSON catalog. Findings must come entirely from source_extracted criteria.
     """
     raise NotImplementedError(
-        "Implement source-first snapshot builder before enabling this test."
+        "Extend with guideline and MedlinePlus source ingestion before enabling full cutover."
     )

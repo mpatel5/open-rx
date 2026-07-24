@@ -36,6 +36,23 @@ def _source_extracted_only_mode() -> bool:
     }
 
 
+def _include_extracted_lifecycle() -> bool:
+    return os.environ.get("OPENRX_GOVERNED_INCLUDE_EXTRACTED", "").strip() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
+def _lifecycle_allowed(raw: dict[str, Any]) -> bool:
+    status = raw.get("lifecycleStatus")
+    if status == "active":
+        return True
+    if _include_extracted_lifecycle() and status in {"extracted", "validated"}:
+        return True
+    return False
+
+
 def _patient_facts_from_context(patient: dict | None, medications: list[dict] | None) -> dict[str, Any]:
     patient = patient or {}
     facts: dict[str, Any] = {
@@ -124,13 +141,13 @@ def evaluate_governed_criteria(
     dose_override_report: dict | None = None
     findings: list[Finding] = []
     for raw in snapshot.criteria:
-        if raw.get("lifecycleStatus") != "active":
-            continue
         if _source_extracted_only_mode():
             if raw.get("provenanceClassification") != PROVENANCE_SOURCE_EXTRACTED:
                 continue
             if not is_production_eligible_criterion(raw):
                 continue
+        elif not _lifecycle_allowed(raw):
+            continue
         criterion = StructuredCriterion.from_dict(raw)
         if criterion.knowledgeSnapshotId != snapshot.snapshot_id:
             continue
