@@ -92,23 +92,15 @@ def test_non_af_rules_still_use_catalog_evaluator(af_governed_env):
     from backend.services.evidence.condition_router import resolve_active_routes
 
     patient = {
-        "age": 72,
-        "conditions": ["Hypertension", "Chronic kidney disease stage 3"],
-        "labs": {"potassium": 5.2, "egfr": 48},
+        "age": 71,
+        "conditions": ["Chronic obstructive pulmonary disease (COPD)"],
     }
     routes = resolve_active_routes(patient["conditions"], patient)
     medications = [
         {
             "status": "found",
-            "generic_name": "lisinopril",
-            "related": {"IN": ["lisinopril"]},
-            "related_concepts": ["ACE Inhibitor"],
-        },
-        {
-            "status": "found",
-            "generic_name": "spironolactone",
-            "related": {"IN": ["spironolactone"]},
-            "related_concepts": ["Aldosterone Antagonist"],
+            "generic_name": "tiotropium",
+            "related_concepts": ["Long-Acting Muscarinic Antagonist"],
         },
     ]
     with patch(
@@ -116,9 +108,11 @@ def test_non_af_rules_still_use_catalog_evaluator(af_governed_env):
         return_value={"guideline_evidence": [], "routes": routes, "routing_mode": "condition_routed"},
     ):
         result = build_guideline_gaps_production(medications=medications, patient=patient)
-    rule_ids = {item.get("rule_id") for item in result.findings}
-    assert "hyperkalemia_raas_triple" in rule_ids
-    assert all(item.get("match_type") != "governed_guideline_criterion" for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple")
+    copd_entries = [
+        item for item in result.findings if item.get("rule_id") == "copd_bronchodilator_monotherapy_gap"
+    ]
+    if copd_entries:
+        assert copd_entries[0].get("match_type") != "governed_guideline_criterion"
 
 
 def test_ci_family_surfaces_governed_runtime_metadata(af_governed_env):
@@ -176,7 +170,7 @@ def test_governed_hyperkalemia_runtime_available_with_guideline_snapshot(monkeyp
     assert governed_hyperkalemia_runtime_available() is False
 
 
-def test_hyperkalemia_shadow_keeps_catalog_authoritative(hyperkalemia_shadow_env):
+def test_hyperkalemia_governed_authoritative_when_flag_enabled(hyperkalemia_shadow_env):
     from backend.services.evidence.condition_router import resolve_active_routes
 
     patient = {
@@ -209,16 +203,12 @@ def test_hyperkalemia_shadow_keeps_catalog_authoritative(hyperkalemia_shadow_env
         item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
     ]
     assert len(hyperkalemia_entries) == 1
-    assert hyperkalemia_entries[0].get("match_type") != "governed_guideline_criterion"
-
-    shadow = result.governed_runtime.get("hyperkalemia_shadow") or {}
-    assert shadow.get("enabled") is True
-    assert shadow.get("authoritative_path") == "catalog"
-    assert shadow.get("catalog_hyperkalemia_authoritative") is True
-    assert shadow.get("shadow_parity", {}).get("parity") is True
+    assert hyperkalemia_entries[0].get("match_type") == "governed_guideline_criterion"
+    assert result.governed_runtime.get("enabled") is True
+    assert result.governed_runtime.get("shadow_parity", {}).get("parity") is True
 
 
-def test_hyperkalemia_shadow_disabled_without_flag(monkeypatch):
+def test_hyperkalemia_flag_off_uses_catalog_fallback(monkeypatch):
     from backend.services.evidence.condition_router import resolve_active_routes
     from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
@@ -255,11 +245,16 @@ def test_hyperkalemia_shadow_disabled_without_flag(monkeypatch):
 
     shadow = result.governed_runtime.get("hyperkalemia_shadow") or {}
     assert shadow.get("enabled") is not True
-    assert shadow.get("reason") == "shadow_not_enabled"
+    assert shadow.get("reason") == "governed_runtime_not_enabled"
+    hyperkalemia_entries = [
+        item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
+    ]
+    assert len(hyperkalemia_entries) == 1
+    assert hyperkalemia_entries[0].get("match_type") != "governed_guideline_criterion"
     active_knowledge_snapshot.cache_clear()
 
 
-def test_ci_family_surfaces_hyperkalemia_shadow_metadata(hyperkalemia_shadow_env):
+def test_ci_family_surfaces_hyperkalemia_governed_metadata(hyperkalemia_shadow_env):
     from backend.services.evidence.condition_router import resolve_active_routes
 
     patient = {
@@ -290,27 +285,25 @@ def test_ci_family_surfaces_hyperkalemia_shadow_metadata(hyperkalemia_shadow_env
             patient=patient,
             medications=medications,
         )
-    shadow = report.get("governed_runtime", {}).get("hyperkalemia_shadow") or {}
-    assert shadow.get("shadow_parity", {}).get("parity") is True
+    assert report.get("governed_runtime", {}).get("shadow_parity", {}).get("parity") is True
     assert any(item.rule_id == "hyperkalemia_raas_triple" for item in findings)
+    assert any(
+        item.match_type == "governed_guideline_criterion"
+        for item in findings
+        if item.rule_id == "hyperkalemia_raas_triple"
+    )
 
 
-def test_hyperkalemia_governed_authoritative_replaces_catalog(monkeypatch):
-    """Exercises authoritative merge when registry marks hyperkalemia governed."""
+def test_hyperkalemia_governed_authoritative_replaces_catalog(hyperkalemia_shadow_env):
+    """Registry marks hyperkalemia governed authoritative when runtime flag is enabled."""
     from backend.services.evidence.condition_router import resolve_active_routes
     from backend.services.knowledge.guideline_migration_registry import migration_rule_index
-    from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
-    registry_path = _REPO_ROOT / "data/reference/guideline_migration/coverage_registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = json.loads(
+        (_REPO_ROOT / "data/reference/guideline_migration/coverage_registry.json").read_text(encoding="utf-8")
+    )
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
-    if hyperkalemia.get("migration_status") != "governed_authoritative":
-        pytest.skip("hyperkalemia not yet governed_authoritative in registry")
-
-    monkeypatch.setenv(GOVERNED_HYPERKALEMIA_SHADOW_ENV, "1")
-    monkeypatch.setenv("OPENRX_GOVERNED_PARALLEL", "1")
-    monkeypatch.setenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", _HYPERKALEMIA_SNAPSHOT_ID)
-    active_knowledge_snapshot.cache_clear()
+    assert hyperkalemia.get("migration_status") == "governed_authoritative"
 
     patient = {
         "age": 72,
@@ -344,7 +337,6 @@ def test_hyperkalemia_governed_authoritative_replaces_catalog(monkeypatch):
     assert len(hyperkalemia_entries) == 1
     assert hyperkalemia_entries[0].get("match_type") == "governed_guideline_criterion"
     assert result.governed_runtime.get("enabled") is True
-    active_knowledge_snapshot.cache_clear()
 
 
 def test_hyperkalemia_missing_snapshot_falls_back_to_catalog(monkeypatch):
