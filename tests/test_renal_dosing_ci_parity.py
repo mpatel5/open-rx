@@ -1,18 +1,15 @@
-"""Parity tests — Clinical Intelligence renal dose-adjustment family sole producer."""
+"""Tests — Clinical Intelligence renal dose-adjustment family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
 import inspect
-import os
-import tempfile
+import subprocess
+from pathlib import Path
 
-_TEST_DB = os.path.join(tempfile.gettempdir(), "openrx_test_renal_ci_parity.db")
-os.environ["OPENRX_DOSE_RULES_DB"] = _TEST_DB
-os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
+import pytest
 
 from backend.models.finding import Evidence, Finding
-from backend.services.dosing import build_renal_dose_report
-from backend.services.findings.adapters import adapt_renal_dose_report
 from backend.services.intelligence.families.contraindications import (
     evaluate_contraindication_findings,
     is_contraindication_family_finding,
@@ -27,10 +24,6 @@ from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.policy.engine import PolicyEngine
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
-
-
-def _legacy_renal_report(patient: dict, medications: list[dict]) -> dict:
-    return build_renal_dose_report(medications, patient)
 
 
 def _ci_renal_report(patient: dict, medications: list[dict]) -> dict:
@@ -48,24 +41,6 @@ def _adjustment_signature(adjustment: dict) -> tuple:
     )
 
 
-def _non_contraindicated_adjustments(report: dict) -> list[dict]:
-    return [
-        adj for adj in report.get("adjustments") or []
-        if not is_contraindication_owned_renal_action(adj)
-    ]
-
-
-def assert_renal_parity(*, patient: dict, medications: list[dict]):
-    legacy = _legacy_renal_report(patient, medications)
-    ci = _ci_renal_report(patient, medications)
-    legacy_adj = _non_contraindicated_adjustments(legacy)
-    ci_adj = list(ci.get("adjustments") or [])
-    assert len(legacy_adj) == len(ci_adj)
-    assert sorted(_adjustment_signature(a) for a in legacy_adj) == sorted(
-        _adjustment_signature(a) for a in ci_adj
-    )
-
-
 def _assert_ci_metadata(findings: list[Finding]):
     for finding in findings:
         assert finding.engine == "clinical_intelligence"
@@ -77,7 +52,6 @@ def test_ci_parity_metformin_egfr_30_45_reduce_dose():
     seed_label_fixtures()
     patient = {"age": 70, "sex": "female", "labs": {"egfr": 40}, "vitals": {"weight_kg": 70}}
     meds = [_med("Metformin 1000 mg tablet twice daily", "metformin")]
-    assert_renal_parity(patient=patient, medications=meds)
     findings, report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     assert findings[0].extra.get("action") == "reduce_dose"
@@ -106,7 +80,6 @@ def test_ci_parity_gabapentin_crcl_bands():
         "vitals": {"weight_kg": 70},
     }
     meds = [_med("Gabapentin 600 mg TID", "gabapentin")]
-    assert_renal_parity(patient=patient, medications=meds)
     _, report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     adj = report["adjustments"][0]
     assert adj["metric_used"] in {"crcl", "egfr"}
@@ -129,7 +102,6 @@ def test_ci_parity_sulfamethoxazole_label_reference_moderate_renal():
     seed_label_fixtures()
     patient = {"age": 76, "sex": "female", "labs": {"egfr": 42}}
     meds = [_med("TMP-SMX DS BID x7 days", "sulfamethoxazole")]
-    assert_renal_parity(patient=patient, medications=meds)
     findings, report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     adj = report["adjustments"][0]
@@ -208,7 +180,6 @@ def test_ci_negative_adequate_egfr_metformin_no_dose_change_needed():
     seed_label_fixtures()
     patient = {"age": 50, "sex": "male", "labs": {"egfr": 90}}
     meds = [_med("Metformin 500 mg daily", "metformin")]
-    assert_renal_parity(patient=patient, medications=meds)
     _, report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     assert report["adjustments"][0]["action"] == "no_adjustment"
@@ -335,3 +306,44 @@ def test_generator_does_not_emit_legacy_renal_in_med_safety_path():
 def test_contraindication_owned_actions_constant():
     assert "contraindicated" in CONTRAINDICATION_OWNED_ACTIONS
     assert "avoid" in CONTRAINDICATION_OWNED_ACTIONS
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.renal_dosing",
+            fromlist=["evaluate_renal_dose_findings"],
+        )
+    )
+    assert "clinical.renal_dosing_detection" in source
+    assert "dosing.adjustments" not in source
+    assert "dosing.label_engine" not in source
+
+
+def test_legacy_adjustments_producer_removed():
+    adjustments = importlib.import_module("backend.services.dosing.adjustments")
+    assert not hasattr(adjustments, "build_renal_dose_report")
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            r"dosing\.adjustments import build_renal_dose_report|from backend\.services\.dosing\.adjustments import.*build_renal_dose_report",
+            "--glob",
+            "*.py",
+            str(repo_root),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_reconcile_renal_severe_impairment_removed():
+    label_engine = importlib.import_module("backend.services.dosing.label_engine")
+    assert not hasattr(label_engine, "_reconcile_renal_severe_impairment_actions")

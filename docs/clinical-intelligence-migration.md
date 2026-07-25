@@ -13,7 +13,7 @@
 | Duplicate therapy | ✅ | ✅ | ✅ | ✅ |
 | Contraindications | ✅ | ✅ | ✅ | ✅ |
 | Interactions | ✅ | ✅ | ✅ | ✅ |
-| Renal dose adjustments | ✅ | ✅ | ⏳ | ⏳ |
+| Renal dose adjustments | ✅ | ✅ | ✅ | ✅ |
 | Hepatic dosing | ✅ | ✅ | ⏳ | ⏳ |
 | Pregnancy dose adjustments | ✅ | ✅ | ⏳ | ⏳ |
 | Lactation medication guidance | ✅ | ✅ | ⏳ | ⏳ |
@@ -94,11 +94,11 @@ Designated producer today. Update this table when ownership changes.
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
 | Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Interactions (full family) | ingredient pairs, `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | `label_engine.py` / `adjustments.py` (impl only) | ✅ | ✅ | ⏳ |
+| Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
+| Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | `override_engine.py` (impl only) | ✅ | ✅ | ⏳ |
 | Lactation safety | `category: lactation` | Clinical Intelligence ✅ | `lactation.py` (impl only) | ✅ | ✅ | ⏳ |
@@ -132,7 +132,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 2. **Duplicate therapy** — ✅ legacy removed (`clinical/duplicate_therapy_detection.py`)
 3. **Interactions** — ✅ legacy removed (`knowledge/interaction_*`, `clinical/interaction_detection.py`)
 4. **Contraindications** — ✅ legacy removed (`knowledge/contraindication_*`, `clinical/contraindication_detection.py`)
-5. **Renal dose adjustments** — ✅ retired (impl in `label_engine.py` pending utils extraction)
+5. **Renal dose adjustments** — ✅ legacy removed (`knowledge/renal_dosing_*`, `clinical/renal_function.py`, `clinical/renal_dosing_detection.py`)
 6. **Hepatic dosing** — ✅ retired (impl in `label_engine.py` / `override_engine.py` pending utils extraction)
 7. **Pregnancy dose adjustments** — ✅ retired (impl in `override_engine.py` pending utils extraction)
 8. **Lactation medication guidance** — ✅ retired (impl in `lactation.py` pending utils extraction)
@@ -159,7 +159,7 @@ For each completed family, in order:
 | 2 | Allergies | ~~`check_allergy_conflicts`~~ | ~~`allergies.py`~~ | ✅ Complete — utils in `clinical/allergy_detection.py` |
 | 3 | Interactions | ~~`check_interactions`~~ | ~~`interactions.py`~~ | ✅ Complete — `knowledge/interaction_*` + `clinical/interaction_detection.py` |
 | 4 | Contraindications | ~~`check_contraindications`~~ | ~~`contraindications.py`~~ | ✅ Complete — `knowledge/contraindication_*` + `clinical/contraindication_detection.py` |
-| 5 | Renal dose adjustments | `build_dose_adjustment_report` renal slice | `label_engine.py`, `adjustments.py` | `regimen_analyzer` already uses CI |
+| 5 | Renal dose adjustments | ~~`build_renal_dose_report` in adjustments~~ | ~~`label_engine.py` renal slice~~ | ✅ Complete — `knowledge/renal_dosing_*` + `clinical/renal_function.py` + `clinical/renal_dosing_detection.py` |
 | 6 | Hepatic dosing | override hepatic slice | `override_engine.py` | Shared with pregnancy dose + geriatric |
 | 7 | Pregnancy dose adjustments | pregnancy override slice | `override_engine.py` | Distinct from `check_pregnancy_dosing` (safety) |
 | 8 | Lactation guidance | `check_lactation_safety` | `lactation.py` | Still called from generator secondary checks + CI impl |

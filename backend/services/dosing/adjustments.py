@@ -89,6 +89,8 @@ def build_dose_adjustment_report(
         label_sourced["overall_severity"],
         *(block.get("overall_severity", "none") for block in overrides.values()),
     )
+    from backend.services.clinical.renal_dosing_detection import build_renal_dose_report
+
     renal = build_renal_dose_report(medications, patient, label_report=label_sourced)
     return {
         "overall_severity": overall,
@@ -127,27 +129,6 @@ def build_dose_adjustment_report(
 
 
 # --- Label-sourced family reports ---
-
-def build_renal_dose_report(
-    medications: list[dict],
-    patient: dict | None = None,
-    *,
-    label_report: dict | None = None,
-) -> dict:
-    report = dict((label_report or evaluate_label_dose_rules(medications, patient))["renal"])
-    renal = report.get("renal_function") or {}
-    if (
-        report["adjustment_count"] == 0
-        and renal.get("egfr") is None
-        and renal.get("crcl") is None
-        and not (patient or {}).get("on_dialysis")
-    ):
-        report["note"] = (
-            "Renal dose guidance requires eGFR and/or creatinine with age, sex, and weight."
-        )
-    report["coverage_note"] = "Renal rules parsed from FDA DailyMed SPL labels."
-    return report
-
 
 def build_tdm_dose_report(
     medications: list[dict],

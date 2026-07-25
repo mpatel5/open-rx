@@ -11,9 +11,8 @@ from typing import Any
 
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
-from backend.services.dosing.adjustments import build_renal_dose_report
-from backend.services.dosing.calculators import enrich_patient_renal_labs
-from backend.services.dosing.label_engine import evaluate_label_dose_rules
+from backend.services.clinical.renal_dosing_detection import build_renal_dose_report
+from backend.services.clinical.renal_function import enrich_patient_renal_labs
 from backend.services.findings.adapters import adapt_renal_dose_report
 
 EMPTY_RENAL_DOSE_REPORT: dict[str, Any] = {
@@ -92,15 +91,8 @@ def evaluate_renal_dose_findings(
     This is the only authorized runtime producer for renal dose-adjustment findings.
     """
     calculators_patient = enrich_patient_renal_labs(dict(patient))
-    label_sourced = evaluate_label_dose_rules(
-        medications,
-        calculators_patient,
-        skip_rules_ensure=False,
-        skip_patient_enrich=True,
-        skip_renal_reconciliation=True,
-    )
     report = _finalize_renal_report(
-        build_renal_dose_report(medications, calculators_patient, label_report=label_sourced),
+        build_renal_dose_report(medications, calculators_patient),
     )
     findings = adapt_renal_dose_report({"renal": report})
     enriched: list[Finding] = []

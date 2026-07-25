@@ -1,7 +1,8 @@
 # Legacy inventory — renal dose adjustment family
 
 **Status:** Legacy production path retired — Clinical Intelligence sole producer  
-**Designated producer:** `backend/services/intelligence/families/renal_dosing.py`
+**Designated producer:** `backend/services/intelligence/families/renal_dosing.py`  
+**Shared utils:** `knowledge/renal_dosing_rules.py`, `knowledge/renal_dosing_catalog.py`, `clinical/renal_function.py`, `clinical/renal_dosing_detection.py`
 
 ## Scope boundary (critical)
 
@@ -10,7 +11,7 @@ Renal clinical logic splits into two families. **Do not collapse them.**
 | Sub-family | Decision type | Owner today | Migration status |
 |------------|---------------|-------------|------------------|
 | **Renal contraindications** | Don't use (eGFR < 30, anuria, dialysis CI) | Contraindications CI family | ✅ Retired |
-| **Renal dose adjustments** | Reduce dose, extend interval, max cap, dialysis dosing, monitor | Legacy dose engine | ⏳ Next |
+| **Renal dose adjustments** | Reduce dose, extend interval, max cap, dialysis dosing, monitor | Clinical Intelligence CI family | ✅ Retired |
 
 ### Out of scope (already migrated under contraindications)
 
@@ -339,12 +340,13 @@ Do not let the ⏳ Legacy Removed list grow indefinitely without periodic cleanu
 - [x] `_reconcile_renal_severe_impairment_actions` skipped in CI production path
 - [x] Parity tests per rule type (see suite above)
 - [x] Full suite green
-- [ ] Extract shared utils from `label_engine.py`
-- [ ] Delete legacy renal dose producer
+- [x] Extract shared utils from `label_engine.py`
+- [x] Delete legacy renal dose producer (`adjustments.build_renal_dose_report`)
+- [x] Remove `_reconcile_renal_severe_impairment_actions` (contraindication family owns severe renal)
 
 ## Follow-up: governed knowledge alignment
 
-**Production ownership migrated ✅ · Governed knowledge migration partial ⏳ · Legacy producer deletion pending ⏳**
+**Production ownership migrated ✅ · Governed knowledge migration partial ⏳ · Legacy producer deletion complete ✅**
 
 Renal dose rules still originate from `openrx_dose_rules.db` (DailyMed SPL parser output) with partial provenance (`reference_url`, `rule_id`, `fda_dailymed_excerpt`). They are not yet immutable `KnowledgeRecord` objects with complete 12-field `sourceProvenance`.
 
