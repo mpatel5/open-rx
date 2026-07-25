@@ -1,7 +1,7 @@
 # Clinical Intelligence migration report
 
 **Branch:** `feature/clinical-intelligence`  
-**Slice completed:** 1 (architecture skeleton)  
+**Slice completed:** 1 (architecture skeleton), 2 (pregnancy CI + warfarin/NSAID generic Match/Compare)  
 **Status:** In progress
 
 ## Slice 1 — Architecture skeleton (complete)
@@ -40,7 +40,7 @@ Establishes the frozen architecture: Knowledge → Clinical Intelligence → Pol
 
 ### Next steps (Slice 2+)
 
-1. Route pregnancy contraindication and warfarin+NSAID through generic Match/Compare
+1. ~~Route pregnancy contraindication and warfarin+NSAID through generic Match/Compare~~ **Done (Slice 2)**
 2. Implement Infer reasoning graph with governed patterns
 3. Scaffold Alternative Engine (Finding-triggered)
 4. Strangle legacy engines per parity gates
