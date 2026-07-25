@@ -4,7 +4,7 @@ from backend.services.reports.interaction_copy import (
     build_interaction_item_copy,
     sanitize_interaction_text,
 )
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
+from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 
 
 def test_sanitize_ppi_template_bug():
@@ -48,7 +48,7 @@ def test_duplicate_statin_recommendation_is_explicit():
             "related_concepts": ["HMG-CoA Reductase Inhibitors (Statins)"],
         },
     ]
-    report = check_duplicate_therapy(meds)
+    report = evaluate_duplicate_therapy_report(medications=meds)
     assert report["duplicate_therapy_count"] == 1
     dup = report["duplicates"][0]
     assert "Duplicate HMG-CoA reductase inhibitor" in dup["recommendation"]

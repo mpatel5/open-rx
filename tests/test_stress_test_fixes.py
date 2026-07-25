@@ -10,7 +10,7 @@ from backend.services.reports.safety_issues import (
     _renal_adjustment_headline,
     build_medication_safety_report,
 )
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
+from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 from backend.services.safety.interactions import (
     _get_ingredients,
     _split_ingredient_tokens,
@@ -96,7 +96,7 @@ def test_duplicate_statin_therapy_detection():
         ),
     ]
 
-    result = check_duplicate_therapy(meds)
+    result = evaluate_duplicate_therapy_report(medications=meds)
 
     assert result["duplicate_therapy_count"] == 1
     duplicate = result["duplicates"][0]

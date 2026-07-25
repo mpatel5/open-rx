@@ -1,7 +1,8 @@
 # Legacy inventory — duplicate therapy finding family
 
-**Status:** Legacy production path retired — Clinical Intelligence sole producer  
-**Designated producer:** `backend/services/intelligence/families/duplicate_therapy.py`
+**Status:** Legacy producer removed — Clinical Intelligence sole producer  
+**Designated producer:** `backend/services/intelligence/families/duplicate_therapy.py`  
+**Shared utilities:** `backend/services/clinical/duplicate_therapy_detection.py`
 
 ## Finding types emitted today
 
@@ -15,6 +16,7 @@
 ClinicalIntelligencePipeline.run
   → run_duplicate_therapy_stage (stages/duplicate_therapy.py)
   → evaluate_duplicate_therapy_report (families/duplicate_therapy.py)
+  → detect_duplicate_therapy (clinical/duplicate_therapy_detection.py)
 generator.py
   → duplicate_therapy_report from ci_result (pill burden rebuilt after CI)
 ```
@@ -23,15 +25,16 @@ generator.py
 
 ```
 generator._run_regimen_safety_checks → check_duplicate_therapy  ❌ removed
+backend/services/safety/duplicate_therapy.py                      ❌ deleted
 ```
 
 ## Source files
 
 | File | Role |
 |------|------|
-| `backend/services/intelligence/families/duplicate_therapy.py` | **Sole producer** |
+| `backend/services/intelligence/families/duplicate_therapy.py` | **Sole producer** — enriches detection with CI metadata |
+| `backend/services/clinical/duplicate_therapy_detection.py` | Neutral detection utilities (ingredient/class overlap) |
 | `backend/services/intelligence/stages/duplicate_therapy.py` | Pipeline stage |
-| `backend/services/safety/duplicate_therapy.py` | Implementation detail — delete after class patterns extracted |
 | `backend/services/reports/generator.py` | Uses CI report only |
 | `backend/services/optimization/regimen_analyzer.py` | Uses `evaluate_duplicate_therapy_report` |
 
@@ -39,13 +42,13 @@ generator._run_regimen_safety_checks → check_duplicate_therapy  ❌ removed
 
 - RxNorm ingredient identity (`related.IN`)
 - RxNorm therapeutic class concepts (`related_concepts`)
-- Hardcoded class pattern map in `duplicate_therapy.py` (to migrate to KnowledgeRecords)
+- Class pattern map in `clinical/duplicate_therapy_detection.py` (to migrate to KnowledgeRecords)
 
 ## Tests
 
 | File | Coverage |
 |------|----------|
-| `tests/test_duplicate_therapy_ci_parity.py` | CI vs legacy parity, generator retirement |
+| `tests/test_duplicate_therapy_ci_parity.py` | CI behavior, generator retirement, zero legacy imports |
 | `tests/test_interaction_copy.py` | Statin duplicate wording |
 | `tests/test_stress_test_fixes.py` | Class overlap detection |
 
@@ -54,7 +57,9 @@ generator._run_regimen_safety_checks → check_duplicate_therapy  ❌ removed
 - [x] `evaluate_duplicate_therapy_report` in Clinical Intelligence pipeline
 - [x] Generator stops calling `check_duplicate_therapy`
 - [x] `regimen_analyzer.py` uses CI module
-- [x] Parity tests
-- [ ] Full suite green
-- [ ] Extract class patterns to Knowledge Layer
-- [ ] Delete `check_duplicate_therapy` from legacy module
+- [x] Parity tests converted to CI-only behavioral tests
+- [x] Full suite green
+- [x] Shared utils extracted to `clinical/duplicate_therapy_detection.py`
+- [x] Delete `check_duplicate_therapy` and `safety/duplicate_therapy.py`
+- [x] Legacy producer import count = 0
+- [ ] Extract class patterns to Knowledge Layer (governed knowledge follow-up)

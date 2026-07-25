@@ -1,22 +1,20 @@
-"""Parity tests — Clinical Intelligence duplicate therapy family sole producer."""
+"""Tests — Clinical Intelligence duplicate therapy family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
 import inspect
 
+import pytest
+
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
-
-
-def _legacy_report(medications: list[dict]) -> dict:
-    return check_duplicate_therapy(medications)
 
 
 def _ci_report(medications: list[dict]) -> dict:
     return evaluate_duplicate_therapy_report(medications=medications)
 
 
-def _parity_signature(report: dict) -> list[tuple]:
+def _duplicate_signature(report: dict) -> list[tuple]:
     rows: list[tuple] = []
     for entry in report.get("duplicates") or []:
         rows.append((
@@ -32,17 +30,7 @@ def _parity_signature(report: dict) -> list[tuple]:
     return sorted(rows)
 
 
-def assert_duplicate_therapy_parity(*, medications: list[dict]) -> None:
-    legacy = _legacy_report(medications)
-    ci = _ci_report(medications)
-    assert legacy["duplicate_therapy_count"] == ci["duplicate_therapy_count"]
-    assert _parity_signature(legacy) == _parity_signature(ci)
-    for entry in ci.get("duplicates") or []:
-        assert entry.get("producer") == "clinical_intelligence"
-        assert entry.get("finding_family") == "duplicate_therapy"
-
-
-def test_ci_parity_same_ingredient_brand_generic():
+def test_same_ingredient_brand_generic():
     medications = [
         {
             "status": "found",
@@ -57,10 +45,15 @@ def test_ci_parity_same_ingredient_brand_generic():
             "related": {"IN": ["lisinopril"]},
         },
     ]
-    assert_duplicate_therapy_parity(medications=medications)
+    ci = _ci_report(medications)
+    assert ci["duplicate_therapy_count"] == 1
+    dup = ci["duplicates"][0]
+    assert dup["reason"] == "same_active_ingredient"
+    assert dup["producer"] == "clinical_intelligence"
+    assert dup["finding_family"] == "duplicate_therapy"
 
 
-def test_ci_parity_statin_class_overlap():
+def test_statin_class_overlap():
     medications = [
         {
             "status": "found",
@@ -77,34 +70,37 @@ def test_ci_parity_statin_class_overlap():
             "related_concepts": ["HMG-CoA Reductase Inhibitors (Statins)"],
         },
     ]
-    assert_duplicate_therapy_parity(medications=medications)
     ci = _ci_report(medications)
+    assert ci["duplicate_therapy_count"] == 1
     dup = ci["duplicates"][0]
     assert dup["reason"] == "same_therapeutic_class"
     assert "Duplicate HMG-CoA reductase inhibitor" in dup["recommendation"]
+    assert dup["producer"] == "clinical_intelligence"
 
 
-def test_ci_parity_ace_inhibitor_class_overlap():
+def test_ace_inhibitor_class_overlap():
     medications = [
         {
             "status": "found",
             "raw_name": "Lisinopril 10 mg",
             "generic_name": "lisinopril",
             "related": {"IN": ["lisinopril"]},
-            "related_concepts": ["Angiotensin Converting Enzyme Inhibitors"],
+            "related_concepts": ["ACE Inhibitors"],
         },
         {
             "status": "found",
             "raw_name": "Enalapril 5 mg",
             "generic_name": "enalapril",
             "related": {"IN": ["enalapril"]},
-            "related_concepts": ["Angiotensin Converting Enzyme Inhibitors"],
+            "related_concepts": ["ACE Inhibitors"],
         },
     ]
-    assert_duplicate_therapy_parity(medications=medications)
+    ci = _ci_report(medications)
+    assert ci["duplicate_therapy_count"] == 1
+    assert _duplicate_signature(ci)
 
 
-def test_ci_parity_negative_control():
+def test_negative_control():
     medications = [
         {
             "status": "found",
@@ -118,14 +114,13 @@ def test_ci_parity_negative_control():
             "raw_name": "Lisinopril 10 mg",
             "generic_name": "lisinopril",
             "related": {"IN": ["lisinopril"]},
-            "related_concepts": ["Angiotensin Converting Enzyme Inhibitors"],
+            "related_concepts": ["ACE Inhibitors"],
         },
     ]
-    assert_duplicate_therapy_parity(medications=medications)
     assert _ci_report(medications)["duplicate_therapy_count"] == 0
 
 
-def test_ci_parity_skips_unresolved_medications():
+def test_skips_unresolved_medications():
     medications = [
         {"status": "not_found", "raw_name": "Unknown A"},
         {
@@ -136,7 +131,6 @@ def test_ci_parity_skips_unresolved_medications():
             "related_concepts": ["HMG-CoA Reductase Inhibitors (Statins)"],
         },
     ]
-    assert_duplicate_therapy_parity(medications=medications)
     assert _ci_report(medications)["duplicate_therapy_count"] == 0
 
 
@@ -146,3 +140,30 @@ def test_generator_does_not_import_legacy_duplicate_producer():
     source = inspect.getsource(generator._run_regimen_safety_checks)
     assert "check_duplicate_therapy" not in source
     assert "duplicate_therapy_report" not in source
+
+
+def test_legacy_producer_module_removed():
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("backend.services.safety.duplicate_therapy")
+
+
+def test_legacy_producer_import_count_zero():
+    import subprocess
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            r"check_duplicate_therapy|backend\.services\.safety\.duplicate_therapy",
+            "--glob",
+            "*.py",
+            str(repo_root / "backend"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []

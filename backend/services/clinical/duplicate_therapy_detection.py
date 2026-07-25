@@ -1,7 +1,8 @@
 """
-Duplicate Therapy Detection
-Flags separate prescriptions that share the same active ingredient
-or the same therapeutic drug class (e.g. two statins).
+Duplicate therapy detection utilities.
+
+RxNorm ingredient identity and therapeutic-class overlap — reusable by Clinical
+Intelligence and tests. Not a finding producer; callers attach family metadata.
 """
 
 from __future__ import annotations
@@ -9,21 +10,6 @@ from __future__ import annotations
 from itertools import combinations
 
 from backend.services.normalization.rxnorm import _clean_lookup_name
-
-
-def _normalize_text(value: str | None) -> str:
-    if not value:
-        return ""
-    return value.strip().lower()
-
-
-def _normalize_ingredient(value: str | None) -> str:
-    norm = _normalize_text(value)
-    if not norm:
-        return ""
-    cleaned = _clean_lookup_name(norm).strip().lower()
-    return cleaned or norm
-
 
 DUPLICATE_THERAPY_CLASS_PATTERNS = {
     "statin": ("statin", "hmg-coa", "hydroxymethylglutaryl-coa"),
@@ -38,12 +24,26 @@ DUPLICATE_THERAPY_CLASS_PATTERNS = {
 }
 
 
-def _get_active_ingredients(med: dict) -> set[str]:
+def _normalize_text(value: str | None) -> str:
+    if not value:
+        return ""
+    return value.strip().lower()
+
+
+def normalize_ingredient(value: str | None) -> str:
+    norm = _normalize_text(value)
+    if not norm:
+        return ""
+    cleaned = _clean_lookup_name(norm).strip().lower()
+    return cleaned or norm
+
+
+def get_active_ingredients(med: dict) -> set[str]:
     related = med.get("related", {})
     ingredients = related.get("IN", [])
 
     normalized = {
-        _normalize_ingredient(item)
+        normalize_ingredient(item)
         for item in ingredients
         if item
     }
@@ -51,11 +51,11 @@ def _get_active_ingredients(med: dict) -> set[str]:
     if normalized:
         return normalized
 
-    fallback = _normalize_ingredient(med.get("generic_name") or med.get("raw_name"))
+    fallback = normalize_ingredient(med.get("generic_name") or med.get("raw_name"))
     return {fallback} if fallback else set()
 
 
-def _therapeutic_class_keys(med: dict) -> set[str]:
+def therapeutic_class_keys(med: dict) -> set[str]:
     concepts = med.get("related_concepts") or med.get("drug_classes") or []
     class_text = " ".join(_normalize_text(item) for item in concepts if item)
     if not class_text:
@@ -68,19 +68,20 @@ def _therapeutic_class_keys(med: dict) -> set[str]:
     return keys
 
 
-def check_duplicate_therapy(medications: list[dict]) -> dict:
+def detect_duplicate_therapy(medications: list[dict]) -> dict:
+    """Return duplicate therapy pairs without finding-family metadata."""
     duplicates = []
 
     for med_a, med_b in combinations(medications, 2):
         if med_a.get("status") != "found" or med_b.get("status") != "found":
             continue
 
-        ingredients_a = _get_active_ingredients(med_a)
-        ingredients_b = _get_active_ingredients(med_b)
+        ingredients_a = get_active_ingredients(med_a)
+        ingredients_b = get_active_ingredients(med_b)
 
         shared_ingredients = sorted(ingredients_a.intersection(ingredients_b))
         shared_classes = sorted(
-            _therapeutic_class_keys(med_a).intersection(_therapeutic_class_keys(med_b)),
+            therapeutic_class_keys(med_a).intersection(therapeutic_class_keys(med_b)),
         )
 
         if not shared_ingredients and not shared_classes:

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.finding_explanation import FindingExplanation
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
+from backend.services.clinical.duplicate_therapy_detection import detect_duplicate_therapy
 
 EMPTY_DUPLICATE_THERAPY_REPORT: dict[str, Any] = {
     "duplicate_therapy_count": 0,
@@ -22,7 +22,7 @@ def evaluate_duplicate_therapy_report(
 
     This is the only authorized runtime producer for duplicate therapy reports.
     """
-    report = check_duplicate_therapy(medications)
+    report = detect_duplicate_therapy(medications)
     explanation = FindingExplanation(
         why="Regimen medications share an active ingredient or therapeutic drug class.",
         reasoning_steps=(

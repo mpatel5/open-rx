@@ -7,24 +7,24 @@
 
 ## Migration dashboard
 
-| Family | CI producer | Legacy disabled | Legacy removed |
-|--------|-------------|-----------------|----------------|
-| Allergies | ✅ | ✅ | ⏳ |
-| Duplicate therapy | ✅ | ✅ | ⏳ |
-| Contraindications | ✅ | ✅ | ⏳ |
-| Interactions | ✅ | ✅ | ⏳ |
-| Renal dose adjustments | ✅ | ✅ | ⏳ |
-| Hepatic dosing | ✅ | ✅ | ⏳ |
-| Pregnancy dose adjustments | ✅ | ✅ | ⏳ |
-| Lactation medication guidance | ✅ | ✅ | ⏳ |
+| Family | CI producer | Legacy disabled | Legacy removed | Shared utils extracted |
+|--------|-------------|-----------------|----------------|------------------------|
+| Allergies | ✅ | ✅ | ⏳ | ⏳ |
+| Duplicate therapy | ✅ | ✅ | ✅ | ✅ |
+| Contraindications | ✅ | ✅ | ⏳ | ⏳ |
+| Interactions | ✅ | ✅ | ⏳ | ⏳ |
+| Renal dose adjustments | ✅ | ✅ | ⏳ | ⏳ |
+| Hepatic dosing | ✅ | ✅ | ⏳ | ⏳ |
+| Pregnancy dose adjustments | ✅ | ✅ | ⏳ | ⏳ |
+| Lactation medication guidance | ✅ | ✅ | ⏳ | ⏳ |
 | Geriatric safety | ❌ | ❌ | ❌ |
 | Deprescribing | ❌ | ❌ | ❌ |
 | Guideline optimization | ❌ | ❌ | ❌ |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Next up:** pregnancy dose adjustments and lactation medication guidance (separate families) → geriatrics → deprescribing → guidelines → alternatives.
+**Next up:** **Legacy Retirement Sprint** (8 families) → geriatrics → deprescribing → guidelines → alternatives.
 
-For each retired dose family (renal, hepatic), describe status as:
+For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
 - Production ownership migrated ✅
 - Governed knowledge migration partial ⏳
@@ -97,7 +97,7 @@ Designated producer today. Update this table when ownership changes.
 | Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | `label_engine.py` / `adjustments.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
-| Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | `duplicate_therapy.py` (impl only) | ✅ | ✅ | ⏳ |
+| Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | `override_engine.py` (impl only) | ✅ | ✅ | ⏳ |
@@ -129,16 +129,69 @@ Target state for every migrated row: **Legacy disabled = ✅**, then remove lega
 Migrate vertically by finding family. Delete legacy code for each family immediately after the deletion checklist passes.
 
 1. **Allergies** — ✅ retired (impl in `allergies.py` pending utils extraction)
-2. **Duplicate therapy** — ✅ retired
+2. **Duplicate therapy** — ✅ legacy removed (`clinical/duplicate_therapy_detection.py`)
 3. **Contraindications** — ✅ retired (impl in `contraindications.py` pending utils extraction)
 4. **Interactions** — ✅ retired (impl in `interactions.py` pending utils extraction)
 5. **Renal dose adjustments** — ✅ retired (impl in `label_engine.py` pending utils extraction)
 6. **Hepatic dosing** — ✅ retired (impl in `label_engine.py` / `override_engine.py` pending utils extraction)
 7. **Pregnancy dose adjustments** — ✅ retired (impl in `override_engine.py` pending utils extraction)
 8. **Lactation medication guidance** — ✅ retired (impl in `lactation.py` pending utils extraction)
-9. Deprescribing / geriatric
-10. Guideline optimization
-11. Therapeutic alternatives (after Alternative Engine contract review)
+
+### Legacy Retirement Sprint (current milestone)
+
+Pause feature migration until all eight **Legacy removed ⏳** rows are **✅**.
+
+For each completed family, in order:
+
+1. Extract shared utilities into neutral modules (retrieval, normalization, label parsing).
+2. Delete the legacy **producer** function (`check_*`, `build_*_report` emission path).
+3. Remove unused adapters from `collect_pipeline_findings` / `LegacyClinicalAdapter` for that family.
+4. Remove obsolete curated loaders or configuration only used by the deleted producer.
+5. Delete dead parity-only tests that exercised the retired producer path.
+6. Verify import count for the deleted producer is **zero** outside tests.
+7. Mark **Legacy removed ✅** in the dashboard and family inventory.
+
+**Suggested sprint order** (simplest dependency chain first):
+
+| # | Family | Producer to delete | Impl module (utils remain) | Key blockers |
+|---|--------|-------------------|---------------------------|--------------|
+| 1 | Duplicate therapy | ~~`check_duplicate_therapy`~~ | ~~`duplicate_therapy.py`~~ | ✅ Complete — utils in `clinical/duplicate_therapy_detection.py` |
+| 2 | Allergies | `check_allergy_conflicts` | `allergies.py` | 15+ shared util imports — extract first |
+| 3 | Interactions | `check_interactions` | `interactions.py` | Curated pair loaders may stay as knowledge |
+| 4 | Contraindications | `check_contraindications` | `contraindications.py` | Overlaps allergy ownership — verify boundaries |
+| 5 | Renal dose adjustments | `build_dose_adjustment_report` renal slice | `label_engine.py`, `adjustments.py` | `regimen_analyzer` already uses CI |
+| 6 | Hepatic dosing | override hepatic slice | `override_engine.py` | Shared with pregnancy dose + geriatric |
+| 7 | Pregnancy dose adjustments | pregnancy override slice | `override_engine.py` | Distinct from `check_pregnancy_dosing` (safety) |
+| 8 | Lactation guidance | `check_lactation_safety` | `lactation.py` | Still called from generator secondary checks + CI impl |
+
+**Generator cleanup (after all families):** remove stub/restore pattern, stop calling `check_lactation_safety` / `check_pregnancy_dosing` in `_run_secondary_clinical_checks` for migrated outputs, slim `LegacyClinicalBundle` to unmigrated families only (deprescribing, geriatric, guidelines).
+
+**Post-sprint roadmap:**
+
+9. **Geriatric safety** — clinical recommendation family (Beers, STOPP/START, anticholinergic burden, fall risk, CNS polypharmacy, QT, sedative burden, age-specific monitoring). Optimization findings, not contraindications.
+10. **Deprescribing** — synthesizes from migrated findings (duplicate therapy, interactions, renal/hepatic dosing, geriatric).
+11. **Guideline optimization** — operates over stable CI findings + patient facts.
+12. **Therapeutic alternatives** — last; consumes findings, guidelines, contraindications, cost, formulary. Not another reasoning engine.
+
+### Architecture (target steady state)
+
+```
+Knowledge Layer
+        ↓
+Clinical Intelligence Families
+        ↓
+Merge
+        ↓
+Policy Engine
+        ↓
+Clinical Findings
+        ↓
+Optimization (deprescribing, geriatrics, guidelines)
+        ↓
+Alternatives
+        ↓
+Reports / API
+```
 
 ### Anti-pattern to avoid
 
@@ -215,15 +268,9 @@ Review contracts and safety-screening path before wiring into `generator.py`.
 
 ## Next development milestone
 
-Migrate additional domains through the generic pipeline **one at a time** per [Finding Ownership and Legacy Retirement](#finding-ownership-and-legacy-retirement):
+**Legacy Retirement Sprint** — turn eight **Legacy removed ⏳** into **✅** per [Legacy Retirement Sprint](#legacy-retirement-sprint-current-milestone).
 
-1. **Allergies** — designate Clinical Intelligence as sole producer, disable legacy emission, delete allergy paths
-2. Duplicate therapy
-3. Renal / hepatic dosing
-4. Pregnancy / lactation dosing
-5. Deprescribing / geriatric
-6. Guideline optimization
-7. Complete remaining interaction and contraindication criteria one at a time
+After sprint: geriatrics → deprescribing → guideline optimization → therapeutic alternatives.
 
 ---
 
@@ -235,7 +282,7 @@ Migrate additional domains through the generic pipeline **one at a time** per [F
 | `test_clinical_intelligence_slice2.py` | 3 passed |
 | `test_clinical_intelligence_slice3.py` | 4 passed |
 | `test_clinical_intelligence_slice4.py` | 2 passed |
-| Full `tests/` | **1026 passed**, **1 failed** (pre-existing) |
+| Full `tests/` | **1124 passed**, 0 failed, 6 skipped, 1 xfailed (pre-existing) |
 
 ### Pre-existing failure
 
