@@ -13,8 +13,8 @@ from unittest.mock import patch
 from backend.services.adaptive.engine import evaluate_adaptive_intake
 from backend.services.adaptive.signals import extract_label_signals
 from backend.services.evidence.mothertobaby import mothertobaby_indicates_pregnancy_concern
-from backend.services.safety.pregnancy_dosing import (
-    check_pregnancy_dosing,
+from backend.services.clinical.reproductive_safety_detection import (
+    build_reproductive_safety_report,
     medlineplus_indicates_pregnancy_concern,
 )
 from tests.med_fixtures import test_med as _med
@@ -446,15 +446,15 @@ def test_medlineplus_alone_sets_adaptive_pregnancy_followups():
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=BACTRIM_MTB,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 def test_pregnant_bactrim_emits_pregnancy_finding_with_sources(_mp, _mtb, _rag):
@@ -466,7 +466,7 @@ def test_pregnant_bactrim_emits_pregnancy_finding_with_sources(_mp, _mtb, _rag):
     meds[0]["related"] = {"IN": ["sulfamethoxazole", "trimethoprim"]}
     meds[0]["ingredients"] = ["sulfamethoxazole", "trimethoprim"]
 
-    report = check_pregnancy_dosing(meds, patient)
+    report = build_reproductive_safety_report(meds, patient)
     assert report["pregnancy_dose_finding_count"] >= 1
     finding = report["findings"][0]
     assert finding.get("match_type") == "mothertobaby_record"
@@ -486,7 +486,7 @@ def test_pregnant_bactrim_emits_pregnancy_finding_with_sources(_mp, _mtb, _rag):
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value={
         "source": "Guideline evidence",
         "reference_url": "https://example.com/rag",
@@ -494,16 +494,16 @@ def test_pregnant_bactrim_emits_pregnancy_finding_with_sources(_mp, _mtb, _rag):
     },
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=BACTRIM_MTB,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 def test_mtb_preferred_over_rag_when_both_available(_mp, _mtb, _rag):
     patient = {"pregnant": True, "sex": "female", "age": 40}
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Bactrim DS", "sulfamethoxazole / trimethoprim")],
         patient,
     )
@@ -513,20 +513,20 @@ def test_mtb_preferred_over_rag_when_both_available(_mp, _mtb, _rag):
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=LISINOPRIL_MTB,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 def test_pregnant_lisinopril_mtb_finding(_mp, _mtb, _rag):
     patient = {"pregnant": True, "sex": "female", "age": 32}
-    report = check_pregnancy_dosing([_med("Lisinopril", "lisinopril")], patient)
+    report = build_reproductive_safety_report([_med("Lisinopril", "lisinopril")], patient)
     assert report["pregnancy_dose_finding_count"] >= 1
     finding = report["findings"][0]
     assert finding.get("match_type") == "mothertobaby_record"
@@ -537,15 +537,15 @@ def test_pregnant_lisinopril_mtb_finding(_mp, _mtb, _rag):
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 @patch("backend.services.evidence.dailymed.fetch_label_sections")
@@ -572,7 +572,7 @@ def test_pregnant_bactrim_dailymed_fallback_when_mtb_missing(
 
     patient = {"pregnant": True, "sex": "female", "age": 40}
     meds = [_med("Bactrim DS", "sulfamethoxazole / trimethoprim")]
-    report = check_pregnancy_dosing(meds, patient)
+    report = build_reproductive_safety_report(meds, patient)
     assert report["pregnancy_dose_finding_count"] >= 1
     finding = report["findings"][0]
     assert finding.get("match_type") == "dailymed_pregnancy"
@@ -594,24 +594,24 @@ def test_pregnant_bactrim_dailymed_fallback_when_mtb_missing(
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=BACTRIM_MEDLINEPLUS,
 )
 def test_medlineplus_alone_emits_pregnancy_finding(_mp, _dm, _mtb, _rag):
     patient = {"pregnant": True, "sex": "female", "age": 32}
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Bactrim DS", "sulfamethoxazole / trimethoprim")],
         patient,
     )
@@ -626,24 +626,24 @@ def test_medlineplus_alone_emits_pregnancy_finding(_mp, _dm, _mtb, _rag):
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=MEDLINEPLUS_NO_PREGNANCY_CUES,
 )
 def test_medlineplus_without_pregnancy_cues_does_not_emit(_mp, _dm, _mtb, _rag):
     patient = {"pregnant": True, "sex": "female", "age": 40}
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Penicillin V Potassium", "penicillin v")],
         patient,
     )
@@ -651,17 +651,17 @@ def test_medlineplus_without_pregnancy_cues_does_not_emit(_mp, _dm, _mtb, _rag):
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=BACTRIM_MTB,
 )
 @patch("backend.services.evidence.dailymed.fetch_label_sections")
 @patch("backend.dose_rule_db.resolve_dose_document")
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=BACTRIM_MEDLINEPLUS,
 )
 def test_multiple_sources_attach_all_evidence(
@@ -686,7 +686,7 @@ def test_multiple_sources_attach_all_evidence(
     mock_fetch_sections.return_value = BACTRIM_PREGNANCY_LABEL
 
     patient = {"pregnant": True, "sex": "female", "age": 40}
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Bactrim DS", "sulfamethoxazole / trimethoprim")],
         patient,
     )
@@ -710,30 +710,30 @@ def test_multiple_sources_attach_all_evidence(
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._dailymed_pregnancy_fallback",
+    "backend.services.clinical.reproductive_safety_detection._dailymed_pregnancy_fallback",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 def test_pregnant_pen_v_alone_without_pregnancy_sources_emits_nothing(
     _mp, _dm_text, _fallback, _mtb, _rag
 ):
     patient = {"pregnant": True, "sex": "female", "age": 40}
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Penicillin V Potassium", "penicillin v")],
         patient,
     )
@@ -741,19 +741,19 @@ def test_pregnant_pen_v_alone_without_pregnancy_sources_emits_nothing(
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=LISINOPRIL_MTB_SOFT_ONLY,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=LISINOPRIL_MEDLINEPLUS,
 )
 def test_lisinopril_prefers_strong_medlineplus_over_soft_mtb_opener(
@@ -761,7 +761,7 @@ def test_lisinopril_prefers_strong_medlineplus_over_soft_mtb_opener(
 ):
     """Soft MTB first-trimester FAQ must not lead when MedlinePlus is stronger."""
     patient = {"pregnant": True, "sex": "female", "age": 32}
-    report = check_pregnancy_dosing([_med("Lisinopril", "lisinopril")], patient)
+    report = build_reproductive_safety_report([_med("Lisinopril", "lisinopril")], patient)
     assert report["pregnancy_dose_finding_count"] >= 1
     finding = report["findings"][0]
     rec = (finding.get("recommendation") or "").lower()
@@ -779,26 +779,26 @@ def test_lisinopril_prefers_strong_medlineplus_over_soft_mtb_opener(
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=LISINOPRIL_MTB_SOFT_OPENER,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=LISINOPRIL_DAILYMED,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=LISINOPRIL_MEDLINEPLUS,
 )
 def test_lisinopril_all_sources_strongest_leads_and_all_linked(
     _mp, _dm, _mtb, _rag
 ):
     patient = {"pregnant": True, "sex": "female", "age": 32}
-    report = check_pregnancy_dosing([_med("Lisinopril", "lisinopril")], patient)
+    report = build_reproductive_safety_report([_med("Lisinopril", "lisinopril")], patient)
     finding = report["findings"][0]
     rec = (finding.get("recommendation") or "").lower()
     assert "not known" not in rec
@@ -824,15 +824,15 @@ def test_lisinopril_all_sources_strongest_leads_and_all_linked(
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 def test_lisinopril_mtb_only_uses_strong_excerpt_from_summary(_mp, _dm, _rag):
@@ -840,11 +840,11 @@ def test_lisinopril_mtb_only_uses_strong_excerpt_from_summary(_mp, _dm, _rag):
     from unittest.mock import patch as _patch
 
     with _patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
         return_value=LISINOPRIL_MTB_SOFT_OPENER,
     ):
         patient = {"pregnant": True, "sex": "female", "age": 32}
-        report = check_pregnancy_dosing([_med("Lisinopril", "lisinopril")], patient)
+        report = build_reproductive_safety_report([_med("Lisinopril", "lisinopril")], patient)
     finding = report["findings"][0]
     rec = (finding.get("recommendation") or "").lower()
     assert any(

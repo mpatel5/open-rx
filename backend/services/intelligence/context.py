@@ -41,3 +41,4 @@ class ClinicalIntelligenceResult:
     hepatic_dose_report: dict[str, Any] = field(default_factory=dict)
     hepatic_override_report: dict[str, Any] = field(default_factory=dict)
     pregnancy_dose_adjustment_report: dict[str, Any] = field(default_factory=dict)
+    reproductive_safety_report: dict[str, Any] = field(default_factory=dict)

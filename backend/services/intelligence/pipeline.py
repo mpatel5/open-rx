@@ -13,6 +13,7 @@ from backend.services.intelligence.stages.interactions import run_interaction_st
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
 from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
 from backend.services.intelligence.stages.pregnancy_dosing import run_pregnancy_dosing_stage
+from backend.services.intelligence.stages.reproductive_safety import run_reproductive_safety_stage
 from backend.services.intelligence.stages.renal_dosing import run_renal_dosing_stage
 from backend.services.intelligence.stages.calculate import calculate_patient_values
 from backend.services.intelligence.stages.compare import compare_workflows
@@ -113,6 +114,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("pregnancy_dosing")
 
+        reproductive_safety_findings, reproductive_safety_report = run_reproductive_safety_stage(
+            patient=context.patient,
+            medications=context.medications,
+            dailymed_cache=context.dailymed_cache,
+            label_sections_cache=context.label_sections_cache,
+        )
+        trace.append("reproductive_safety")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -136,6 +145,7 @@ class ClinicalIntelligencePipeline:
             renal_dose_findings=renal_dose_findings,
             hepatic_dose_findings=hepatic_dose_findings,
             pregnancy_dose_findings=pregnancy_dose_findings,
+            reproductive_safety_findings=reproductive_safety_findings,
         )
         trace.append("merge")
 
@@ -169,4 +179,5 @@ class ClinicalIntelligencePipeline:
             hepatic_dose_report=hepatic_dose_report,
             hepatic_override_report=hepatic_override_report,
             pregnancy_dose_adjustment_report=pregnancy_dose_adjustment_report,
+            reproductive_safety_report=reproductive_safety_report,
         )

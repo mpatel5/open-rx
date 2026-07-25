@@ -42,7 +42,17 @@ def is_contraindication_family_finding(finding: Finding) -> bool:
         return True
     if finding.engine in {"contraindications", "contraindication"}:
         return True
-    if finding.category == "pregnancy" and finding.engine not in {"pregnancy_dosing"}:
+    if finding.category == "pregnancy":
+        extra_family = str((finding.extra or {}).get("finding_family") or "")
+        if extra_family == "reproductive_safety":
+            return False
+        if extra_family == "contraindication":
+            return True
+        if finding.engine in {"pregnancy_dosing", "reproductive_safety"}:
+            return False
+        legacy_type = str((finding.extra or {}).get("legacy_finding_type") or finding.legacy_finding_type or "")
+        if legacy_type == "pregnancy_safety":
+            return False
         matched = str((finding.extra or {}).get("matched_condition") or "").lower()
         return matched == "pregnancy" or matched.startswith("pregnancy")
     return False

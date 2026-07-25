@@ -20,7 +20,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.safety.geriatric_safety import build_geriatric_safety_report
 from backend.services.optimization.alternatives import suggest_combination_pills
@@ -182,7 +181,6 @@ def _run_secondary_clinical_checks(
 ) -> dict[str, dict]:
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
-            "pregnancy_report": executor.submit(check_pregnancy_dosing, medications, patient),
             "dose_adjustment_report": executor.submit(
                 build_dose_adjustment_report,
                 medications,
@@ -240,11 +238,9 @@ def build_clinical_report(
         )
     else:
         secondary_reports = {
-            "pregnancy_report": {"findings": []},
             "dose_adjustment_report": {"renal": {"adjustments": []}, "hepatic_override": {"adjustments": []}},
             "deprescribing_report": {"findings": []},
         }
-    pregnancy_report = secondary_reports["pregnancy_report"]
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
     deprescribing_report = secondary_reports["deprescribing_report"]
 
@@ -282,7 +278,6 @@ def build_clinical_report(
             active_routes=active_routes,
         ),
         legacy_bundle=LegacyClinicalBundle(
-            pregnancy_report=pregnancy_report,
             deprescribing_report=deprescribing_report,
             geriatric_safety_report=geriatric_safety_report,
             guideline_report=guideline_raw,
@@ -304,6 +299,7 @@ def build_clinical_report(
     hepatic_dose_report = ci_result.hepatic_dose_report
     hepatic_override_report = ci_result.hepatic_override_report
     pregnancy_dose_adjustment_report = ci_result.pregnancy_dose_adjustment_report
+    pregnancy_report = ci_result.reproductive_safety_report
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,

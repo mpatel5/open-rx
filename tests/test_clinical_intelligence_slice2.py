@@ -109,7 +109,6 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
                 medications=medications,
             ),
             legacy_bundle=LegacyClinicalBundle(
-                pregnancy_report={"findings": []},
                 deprescribing_report={"findings": []},
                 geriatric_safety_report={"findings": []},
                 guideline_report={"findings": []},
@@ -157,7 +156,6 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
                 medications=medications,
             ),
             legacy_bundle=LegacyClinicalBundle(
-                pregnancy_report={"findings": []},
                 deprescribing_report={"findings": []},
                 geriatric_safety_report={"findings": []},
                 guideline_report={"findings": []},

@@ -14,7 +14,7 @@ from backend.services.dosing.calculators import run_risk_calculators
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
+from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
 from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
@@ -106,20 +106,20 @@ def test_pregnancy_warfarin_dose_suggestions():
     }
     from unittest.mock import patch
     with patch(
-        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
         return_value=mtb,
     ), patch(
         # Keep offline / MotherToBaby-primary (CI must not hit live NLM).
-        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+        "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+        "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
         return_value=None,
     ):
-        report = check_pregnancy_dosing(meds, patient)
+        report = build_reproductive_safety_report(meds, patient)
     finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
     assert finding.get("source") == "MotherToBaby"
     assert "Pregnancy dosing catalog" not in str(finding.get("source") or "")
@@ -140,20 +140,20 @@ def test_pregnancy_hypertension_structured_dose():
     }
     from unittest.mock import patch
     with patch(
-        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
         return_value=mtb,
     ), patch(
         # Keep this unit test offline and MotherToBaby-primary (no live NLM).
-        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+        "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+        "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
         return_value=None,
     ):
-        report = check_pregnancy_dosing(meds, patient)
+        report = build_reproductive_safety_report(meds, patient)
     finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
     assert finding.get("therapeutic_alternatives")
     assert any("labetalol" in item["alternative"].lower() for item in finding["therapeutic_alternatives"])

@@ -19,7 +19,7 @@ from backend.services.evidence.mothertobaby import (
     mothertobaby_rag_sources,
 )
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
+from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
 from tests.med_fixtures import test_med as _med
 
 
@@ -161,23 +161,23 @@ def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
     assert all("Lactation safety catalog" not in str(item.get("source") or "") for item in report["findings"])
 
 
-@patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
-@patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
-@patch("backend.services.safety.pregnancy_dosing._fetch_medlineplus_record", return_value=None)
+@patch("backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence", return_value=None)
+@patch("backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
+@patch("backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record", return_value=None)
 def test_pregnancy_report_includes_mothertobaby_finding(_mock_mp, _mock_fetch, _mock_rag):
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
-    report = check_pregnancy_dosing(meds, patient)
+    report = build_reproductive_safety_report(meds, patient)
     hits = [item for item in report["findings"] if item.get("match_type") == "mothertobaby_record"]
     assert hits
     assert "heart defects" in hits[0]["recommendation"]
 
 
-@patch("backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence", return_value=None)
-@patch("backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record", return_value=None)
-@patch("backend.services.safety.pregnancy_dosing._fetch_medlineplus_record", return_value=None)
+@patch("backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence", return_value=None)
+@patch("backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record", return_value=None)
+@patch("backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record", return_value=None)
 def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_mp, _mock_fetch, _mock_rag):
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Methotrexate 15 mg weekly", "methotrexate")],
         {"pregnant": True, "sex": "female"},
     )
@@ -187,24 +187,24 @@ def test_methotrexate_pregnancy_without_retrieved_sources_emits_nothing(_mock_mp
 
 
 @patch(
-    "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
     return_value=None,
 )
 @patch(
-    "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
     return_value=MTX_RAG,
 )
 def test_methotrexate_pregnancy_source_comes_from_rag(_mock_rag, _mock_mp, _mock_dailymed, _mock_mtb):
     """RAG is used when MotherToBaby live fetch and DailyMed concern are absent."""
-    report = check_pregnancy_dosing(
+    report = build_reproductive_safety_report(
         [_med("Methotrexate 15 mg weekly", "methotrexate")],
         {"pregnant": True, "sex": "female"},
     )

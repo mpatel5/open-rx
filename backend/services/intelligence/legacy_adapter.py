@@ -10,7 +10,6 @@ from backend.services.findings.adapters import (
     adapt_deprescribing_report,
     adapt_geriatric_safety_report,
     adapt_guideline_gap_report,
-    adapt_pregnancy_report,
 )
 from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
@@ -33,7 +32,6 @@ from backend.services.knowledge.snapshot import governed_clinical_mode
 class LegacyClinicalBundle:
     """Inputs for engines not yet owned by Clinical Intelligence families."""
 
-    pregnancy_report: dict[str, Any]
     deprescribing_report: dict[str, Any]
     geriatric_safety_report: dict[str, Any]
     guideline_report: dict[str, Any]
@@ -55,7 +53,6 @@ class LegacyClinicalAdapter:
 
     def produce_findings(self, bundle: LegacyClinicalBundle) -> LegacyClinicalOutput:
         legacy_findings: list[Finding] = []
-        legacy_findings.extend(adapt_pregnancy_report(bundle.pregnancy_report))
         legacy_findings.extend(adapt_deprescribing_report(bundle.deprescribing_report))
         legacy_findings.extend(adapt_geriatric_safety_report(bundle.geriatric_safety_report))
         legacy_findings.extend(adapt_guideline_gap_report(bundle.guideline_report))

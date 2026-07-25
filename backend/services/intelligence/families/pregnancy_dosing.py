@@ -3,7 +3,7 @@
 This family owns dose_adjustment_report["pregnancy_dose"] only.
 
 It does NOT own:
-- pregnancy_report / pregnancy_dose_report (reproductive safety from check_pregnancy_dosing)
+- pregnancy_report / pregnancy_dose_report (reproductive_safety family)
 - category "pregnancy" safety findings (MotherToBaby / DailyMed narrative)
 - pure contraindications during pregnancy (contraindications family)
 

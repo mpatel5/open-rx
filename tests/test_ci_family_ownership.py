@@ -36,6 +36,10 @@ from backend.services.intelligence.families.pregnancy_dosing import (
     evaluate_pregnancy_dose_findings,
     is_pregnancy_dose_family_finding,
 )
+from backend.services.intelligence.families.reproductive_safety import (
+    evaluate_reproductive_safety_findings,
+    is_reproductive_safety_family_finding,
+)
 from backend.services.intelligence.families.renal_dosing import (
     evaluate_renal_dose_findings,
     is_renal_dose_family_finding,
@@ -111,6 +115,12 @@ CI_OWNED_FAMILIES: tuple[CiOwnedFamily, ...] = (
         finding_family="pregnancy_dose",
         belongs=is_pregnancy_dose_family_finding,
         sole_producer="backend.services.intelligence.families.pregnancy_dosing",
+    ),
+    CiOwnedFamily(
+        name="reproductive safety",
+        finding_family="reproductive_safety",
+        belongs=is_reproductive_safety_family_finding,
+        sole_producer="backend.services.intelligence.families.reproductive_safety",
     ),
     CiOwnedFamily(
         name="lactation guidance",
@@ -283,6 +293,36 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
         lactation_findings[0],
     ))
 
+    mtb = {
+        "found": True,
+        "pregnancy_summary": "ACE inhibitors are contraindicated in pregnancy.",
+        "pregnancy_excerpt": "ACE inhibitors are contraindicated in pregnancy.",
+        "pregnancy_severity": "high",
+        "reference_url": "https://mothertobaby.org/fact-sheets/lisinopril-pregnancy/",
+    }
+    with patch(
+        "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
+        return_value=None,
+    ), patch(
+        "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
+        return_value=mtb,
+    ), patch(
+        "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
+        return_value=None,
+    ), patch(
+        "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
+        return_value=None,
+    ):
+        reproductive_findings, _ = evaluate_reproductive_safety_findings(
+            patient={"pregnant": True},
+            medications=[_med("Lisinopril 10 mg", "lisinopril")],
+        )
+    assert reproductive_findings, "expected representative reproductive safety finding"
+    samples.append((
+        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "reproductive_safety"),
+        reproductive_findings[0],
+    ))
+
     return samples
 
 
@@ -295,6 +335,7 @@ def _legacy_impostor(family: CiOwnedFamily) -> Finding:
         "renal_dose": "renal_dose",
         "hepatic_dose": "hepatic_dose",
         "pregnancy_dose": "pregnancy_dose",
+        "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
     }
     return Finding(
@@ -320,6 +361,7 @@ def _ci_finding(family: CiOwnedFamily) -> Finding:
         "renal_dose": "renal_dose",
         "hepatic_dose": "hepatic_dose",
         "pregnancy_dose": "pregnancy_dose",
+        "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
     }[family.finding_family]
     return Finding(
@@ -358,6 +400,8 @@ def _merge_with_ci_family(
         kwargs["hepatic_dose_findings"] = [ci]
     elif family.finding_family == "pregnancy_dose":
         kwargs["pregnancy_dose_findings"] = [ci]
+    elif family.finding_family == "reproductive_safety":
+        kwargs["reproductive_safety_findings"] = [ci]
     elif family.finding_family == "lactation_guidance":
         kwargs["lactation_guidance_findings"] = [ci]
     else:
@@ -365,8 +409,8 @@ def _merge_with_ci_family(
     return merge_findings(**kwargs)
 
 
-def test_ci_owned_registry_covers_eight_families():
-    assert len(CI_OWNED_FAMILIES) == 8
+def test_ci_owned_registry_covers_nine_families():
+    assert len(CI_OWNED_FAMILIES) == 9
     assert {entry.finding_family for entry in CI_OWNED_FAMILIES} == {
         "duplicate_therapy",
         "allergy",
@@ -375,6 +419,7 @@ def test_ci_owned_registry_covers_eight_families():
         "renal_dose",
         "hepatic_dose",
         "pregnancy_dose",
+        "reproductive_safety",
         "lactation_guidance",
     }
 
@@ -421,7 +466,6 @@ def test_merge_rejects_legacy_impostor_for_ci_family(family: CiOwnedFamily):
 def test_legacy_adapter_emits_no_ci_owned_findings():
     output = LegacyClinicalAdapter().produce_findings(
         LegacyClinicalBundle(
-            pregnancy_report={"findings": []},
             deprescribing_report={"findings": []},
             geriatric_safety_report={"findings": []},
             guideline_report={"findings": []},

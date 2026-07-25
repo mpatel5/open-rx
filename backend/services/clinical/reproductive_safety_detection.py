@@ -1,5 +1,5 @@
 """
-OpenRx Module: Pregnancy Safety
+Clinical reproductive safety detection — fetal-risk narrative and pregnancy exposure evidence.
 
 Architecture (parallel to allergy)
 ----------------------------------
@@ -40,10 +40,11 @@ follows warning strength, not a blind MotherToBaby-first preference.
 
 from __future__ import annotations
 
+from typing import Any
+
 from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
 from backend.services.evidence.dailymed import dailymed_drug_info_url, normalize_dailymed_reference_url
 from backend.services.evidence.mothertobaby import (
-    ATTRIBUTION as MOTHERTOBABY_ATTRIBUTION,
     fetch_mothertobaby_record,
     lookup_mothertobaby_sheet,
     mothertobaby_indicates_pregnancy_concern,
@@ -60,43 +61,21 @@ from backend.services.optimization.therapeutic_alternatives import (
 )
 from backend.services.reports.clinical_text import truncate_excerpt
 from backend.services.clinical.allergy_detection import _normalize
-from backend.services.clinical.contraindication_detection import _pregnancy_applicable
 from backend.services.clinical.pregnancy_copy_strength import (
     pick_strongest_copy_candidate,
     pregnancy_copy_strength,
     select_strongest_pregnancy_excerpt,
 )
-
-FACT_SHEETS_INDEX = "https://mothertobaby.org/fact-sheets/"
-
-_PREGNANCY_MARKERS = (
-    "pregnan",
-    "teratogen",
-    "fetal",
-    "embryo",
-    "birth defect",
-    "abortifacient",
-    "reproductive potential",
+from backend.services.clinical.reproductive_safety_context import is_reproductive_safety_applicable
+from backend.services.knowledge.reproductive_safety_catalog import (
+    FACT_SHEETS_INDEX,
+    MOTHERTOBABY_ATTRIBUTION,
+    missing_pregnancy_safety_note,
+    reproductive_safety_coverage_note,
 )
-
-# Pregnancy / avoid-in-pregnancy cues on MedlinePlus title/summary (not any page hit).
-MEDLINEPLUS_PREGNANCY_CUES = (
-    "pregnan",  # pregnancy, pregnant
-    "fetal",
-    "fetus",
-    "birth defect",
-    "teratogen",
-    "trimester",
-    "embryo",
-    "miscarriage",
-    "congenital",
-    "kernicterus",
-    "avoid if you are pregnant",
-    "do not take if you are pregnant",
-    "talk to your doctor if you are pregnant",
-    "talk to your healthcare provider if you are pregnant",
-    "tell your doctor if you are pregnant",
-    "before taking this medicine if you are pregnant",
+from backend.services.knowledge.reproductive_safety_rules import (
+    MEDLINEPLUS_PREGNANCY_CUES,
+    PREGNANCY_LABEL_MARKERS,
 )
 
 
@@ -268,7 +247,7 @@ def _collect_dailymed_pregnancy_text(med: dict, drug_name: str) -> dict | None:
 
     text = " ".join(chunks)
     lower = text.lower()
-    if not any(marker in lower for marker in _PREGNANCY_MARKERS):
+    if not any(marker in lower for marker in PREGNANCY_LABEL_MARKERS):
         # Local dose docs often store only dosing excerpts — fetch SPL sections
         # by catalog setid so pregnancy / embryofetal language is available.
         setid = str(doc.get("setid") or med.get("setid") or "").strip()
@@ -298,13 +277,13 @@ def _collect_dailymed_pregnancy_text(med: dict, drug_name: str) -> dict | None:
                 lower = text.lower()
                 if doc.get("reference_url") is None and fetched.get("_reference_url"):
                     doc = {**doc, "reference_url": fetched.get("_reference_url")}
-        if not any(marker in lower for marker in _PREGNANCY_MARKERS):
+        if not any(marker in lower for marker in PREGNANCY_LABEL_MARKERS):
             return None
 
     excerpt = select_strongest_pregnancy_excerpt(text, max_length=420)
     if not excerpt:
         excerpt = truncate_excerpt(text, max_length=420)
-        for marker in _PREGNANCY_MARKERS:
+        for marker in PREGNANCY_LABEL_MARKERS:
             idx = lower.find(marker)
             if idx >= 0:
                 start = max(0, idx - 80)
@@ -553,7 +532,7 @@ def _dailymed_pregnancy_fallback(med: dict, drug_name: str) -> dict | None:
         medication=drug_name,
         display_name=med.get("raw_name"),
         rule_id=f"dailymed_pregnancy_{ingredient}",
-        engine="pregnancy_dosing",
+        engine="reproductive_safety",
         match_type="dailymed_pregnancy",
         reference_url=reference_url,
         evidence_domain=EvidenceDomain.REPRODUCTIVE_SAFETY,
@@ -624,7 +603,7 @@ def _finding_from_rag(med: dict, drug_name: str, rag: dict) -> dict:
         medication=drug_name,
         display_name=med.get("raw_name"),
         rule_id=f"rag_pregnancy_{_normalize(drug_name)}",
-        engine="pregnancy_dosing",
+        engine="reproductive_safety",
         match_type="guideline_rag",
         reference_url=reference_url,
         evidence_domain=EvidenceDomain.REPRODUCTIVE_SAFETY,
@@ -703,7 +682,7 @@ def _finding_from_mothertobaby(med: dict, drug_name: str, mothertobaby: dict) ->
         medication=drug_name,
         display_name=med.get("raw_name"),
         rule_id=f"mothertobaby_{_normalize(drug_name)}",
-        engine="pregnancy_dosing",
+        engine="reproductive_safety",
         match_type="mothertobaby_record",
         reference_url=reference_url,
         evidence_domain=EvidenceDomain.REPRODUCTIVE_SAFETY,
@@ -758,7 +737,7 @@ def _finding_from_medlineplus(med: dict, drug_name: str, record: dict) -> dict:
         medication=drug_name,
         display_name=med.get("raw_name"),
         rule_id=f"medlineplus_pregnancy_{_normalize(drug_name)}",
-        engine="pregnancy_dosing",
+        engine="reproductive_safety",
         match_type="medlineplus_pregnancy",
         reference_url=reference_url,
         evidence_domain=EvidenceDomain.REPRODUCTIVE_SAFETY,
@@ -926,21 +905,23 @@ def _apply_display_copy(finding: dict, *, text: str, kind: str) -> dict:
     return updated
 
 
-def check_pregnancy_dosing(
+def build_reproductive_safety_report(
     medications: list[dict],
     patient: dict | None = None,
+    *,
+    dailymed_cache: dict[str, Any] | None = None,
+    label_sections_cache: dict[str, Any] | None = None,
 ) -> dict:
+    del dailymed_cache, label_sections_cache  # reserved for API parity with other CI stages
     patient = patient or {}
 
-    if not _pregnancy_applicable(patient):
+    if not is_reproductive_safety_applicable(patient):
         return {
             "pregnancy_dose_finding_count": 0,
             "overall_severity": "none",
             "findings": [],
             "patient_triggers_evaluated": [],
-            "coverage_note": (
-                "Pregnancy safety checks apply when pregnancy is documented on the patient profile."
-            ),
+            "coverage_note": missing_pregnancy_safety_note(),
         }
 
     findings: list[dict] = []
@@ -1031,10 +1012,21 @@ def check_pregnancy_dosing(
         "findings": findings,
         "patient_triggers_evaluated": ["pregnancy"],
         "pregnancy_trimester": patient.get("pregnancy_trimester"),
-        "coverage_note": (
-            "Pregnancy safety evaluated via DailyMed, MotherToBaby, and/or "
-            "MedlinePlus (any one source can fire; patient-facing copy prefers "
-            "the strongest contraindication-style language among available "
-            "excerpts; multiple hits attach as evidence)."
-        ),
+        "coverage_note": reproductive_safety_coverage_note(),
     }
+
+
+def detect_reproductive_safety(
+    medications: list[dict],
+    patient: dict | None = None,
+    *,
+    dailymed_cache: dict[str, Any] | None = None,
+    label_sections_cache: dict[str, Any] | None = None,
+) -> dict:
+    """Alias for build_reproductive_safety_report."""
+    return build_reproductive_safety_report(
+        medications,
+        patient,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+    )

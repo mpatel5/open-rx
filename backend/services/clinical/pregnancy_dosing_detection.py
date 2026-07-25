@@ -7,7 +7,8 @@ medication resolution, label-reference attachment, and report assembly.
 The authoritative finding producer is
 ``backend.services.intelligence.families.pregnancy_dosing``.
 
-Reproductive safety narrative (check_pregnancy_dosing) is intentionally out of scope.
+Reproductive safety narrative is owned by ``clinical.reproductive_safety_detection`` /
+``intelligence.families.reproductive_safety``.
 """
 
 from __future__ import annotations

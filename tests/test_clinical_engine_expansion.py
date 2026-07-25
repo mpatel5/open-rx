@@ -19,7 +19,7 @@ from backend.services.dosing.calculators import (
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
+from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
 from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
@@ -142,20 +142,20 @@ def test_pregnancy_rag_and_override():
     }
     from unittest.mock import patch
     with patch(
-        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
+        "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
+        "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
         return_value=mtb,
     ), patch(
         # Keep offline / MotherToBaby-primary (CI must not hit live NLM).
-        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
+        "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
+        "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
         return_value=None,
     ):
-        pregnancy_report = check_pregnancy_dosing(meds, patient)
+        pregnancy_report = build_reproductive_safety_report(meds, patient)
     assert pregnancy_report["pregnancy_dose_finding_count"] >= 1
     assert all(item.get("match_type") == "mothertobaby_record" for item in pregnancy_report["findings"])
     assert all("catalog" not in str(item.get("source") or "").lower() for item in pregnancy_report["findings"])

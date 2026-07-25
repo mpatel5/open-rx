@@ -6,10 +6,8 @@ import importlib
 import inspect
 import subprocess
 from pathlib import Path
-from unittest.mock import patch
 
 from backend.models.finding import Evidence, Finding
-from backend.services.findings.adapters import adapt_pregnancy_report
 from backend.services.intelligence.families.pregnancy_dosing import (
     CONTRAINDICATION_OWNED_ACTIONS,
     EMPTY_PREGNANCY_DOSE_REPORT,
@@ -20,7 +18,6 @@ from backend.services.intelligence.families.pregnancy_dosing import (
 )
 from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.policy.engine import PolicyEngine
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from tests.med_fixtures import test_med as _med
 
 
@@ -79,69 +76,6 @@ def test_ci_missing_pregnancy_flag_note():
         medications=[_med("Warfarin 5 mg tablet", "warfarin")],
     )
     assert report["adjustment_count"] == 0
-
-
-def test_safety_findings_not_pregnancy_dose_family():
-    patient = {"pregnant": True}
-    mtb = {
-        "found": True,
-        "pregnancy_summary": "ACE inhibitors are contraindicated in pregnancy.",
-        "pregnancy_excerpt": "ACE inhibitors are contraindicated in pregnancy.",
-        "pregnancy_severity": "high",
-        "reference_url": "https://mothertobaby.org/fact-sheets/lisinopril-pregnancy/",
-    }
-    with patch(
-        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
-        return_value=None,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
-        return_value=mtb,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
-        return_value=None,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
-        return_value=None,
-    ):
-        safety_report = check_pregnancy_dosing([_med("Lisinopril 10 mg", "lisinopril")], patient)
-    safety_findings = adapt_pregnancy_report(safety_report)
-    assert safety_findings
-    assert all(f.category == "pregnancy" for f in safety_findings)
-    assert all(not is_pregnancy_dose_family_finding(f) for f in safety_findings)
-    assert all(is_pregnancy_safety_finding(f) for f in safety_findings)
-
-
-def test_dose_and_safety_paths_remain_separate_for_warfarin():
-    patient = {"pregnant": True, "pregnancy_trimester": 1}
-    meds = [_med("Warfarin 5 mg tablet", "warfarin")]
-    dose_findings, dose_report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
-    assert dose_report["adjustment_count"] == 1
-    mtb = {
-        "found": True,
-        "pregnancy_summary": "Warfarin can cause birth defects.",
-        "pregnancy_excerpt": "Warfarin can cause birth defects.",
-        "pregnancy_severity": "high",
-        "reference_url": "https://mothertobaby.org/fact-sheets/warfarin/",
-    }
-    with patch(
-        "backend.services.safety.pregnancy_dosing.retrieve_reproductive_evidence",
-        return_value=None,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing.fetch_mothertobaby_record",
-        return_value=mtb,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing._fetch_medlineplus_record",
-        return_value=None,
-    ), patch(
-        "backend.services.safety.pregnancy_dosing._collect_dailymed_pregnancy_text",
-        return_value=None,
-    ):
-        safety_report = check_pregnancy_dosing(meds, patient)
-    safety_findings = adapt_pregnancy_report(safety_report)
-    assert safety_findings
-    assert dose_findings
-    assert all(f.category == "pregnancy_dose" for f in dose_findings)
-    assert all(f.category == "pregnancy" for f in safety_findings)
 
 
 def test_pregnancy_report_distinct_from_dose_adjustment_block():
@@ -212,7 +146,8 @@ def test_generator_reads_pregnancy_dose_from_ci():
     clinical_source = inspect.getsource(generator.build_clinical_report)
     secondary_source = inspect.getsource(generator._run_secondary_clinical_checks)
     assert "ci_result.pregnancy_dose_adjustment_report" in clinical_source
-    assert "check_pregnancy_dosing" in secondary_source
+    assert "check_pregnancy_dosing" not in secondary_source
+    assert "build_reproductive_safety_report" not in secondary_source
     assert "EMPTY_PREGNANCY_DOSE_REPORT" not in clinical_source
 
 
@@ -271,8 +206,3 @@ def test_override_eval_pregnancy_is_delegate_only():
     source = inspect.getsource(override_engine._eval_pregnancy)
     assert "clinical.pregnancy_dosing_detection" in source
     assert "evaluate_pregnancy_override_adjustments" in source
-
-
-def test_pregnancy_safety_producer_untouched():
-    safety = importlib.import_module("backend.services.safety.pregnancy_dosing")
-    assert hasattr(safety, "check_pregnancy_dosing")
