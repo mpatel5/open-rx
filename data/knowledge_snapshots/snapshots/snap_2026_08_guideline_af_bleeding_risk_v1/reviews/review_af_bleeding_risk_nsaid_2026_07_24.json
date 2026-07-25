@@ -1,0 +1,397 @@
+{
+  "review_id": "review_af_bleeding_risk_nsaid_2026_07_24",
+  "reviewer_type": "engineering_validation",
+  "reviewer_identity": "openrx-engineering-validation@staging",
+  "review_date": "2026-07-24",
+  "review_disposition": "technically_validated_for_parallel_staging",
+  "clinical_review_status": "pending",
+  "validation_method": "automated_and_engineering_review",
+  "reviewer_comments": "Engineering validation only for AF bleeding-risk pair slice; clinical review pending.",
+  "reviewed_at": "2026-07-25T00:44:39.693660+00:00",
+  "criterion_id": "crit_src_6_1_2_bleeding_risk_factor_evaluation_acc_aha_af_2023_9e5fa708",
+  "criterion_content_hash": "bd046d306b1b34f72398e4cbba00a29383dbb462b01cdad6f84d352a035c2317",
+  "snapshot_id": "snap_2026_08_guideline_af_bleeding_risk_v1",
+  "snapshot_content_hash": "d42130dddfbeaee9890875378802867d9bf96eef54a8a7cb8f5b71497f4e1b67",
+  "source_document": {
+    "organization": "American College of Cardiology / American Heart Association",
+    "title": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+    "version": "2023",
+    "publication_date": "2023-11-30",
+    "document_hash": "9e5fa7084a7758f7bf983b10efc98ae9de653b497a5388818380383d65bdfa17",
+    "document_id": "acc_aha_af_2023"
+  },
+  "source_section": "6_1_2_bleeding_risk_factor_evaluation",
+  "source_section_hierarchy": [
+    "6.1.2 Bleeding Risk Factor Evaluation"
+  ],
+  "exact_source_span": "Patients with AF should be evaluated for factors that specifically indicate a higher risk of bleeding, such as previous bleeding and use of drugs that increase bleeding risk, in order to identify possible interventions to prevent bleeding on anticoagulation (Class I; Level of Evidence B-NR).",
+  "extracted_applicability_expression": {
+    "kind": "comparison",
+    "factType": "diagnosis",
+    "operator": "contains",
+    "value": "atrial fibrillation"
+  },
+  "source_derived_recommendation": {
+    "eligiblePatientExpression": {
+      "kind": "comparison",
+      "factType": "diagnosis",
+      "operator": "contains",
+      "value": "atrial fibrillation"
+    },
+    "recommendationAction": "Patients with AF should be evaluated for factors that specifically indicate a higher risk of bleeding, such as previous bleeding and use of drugs that increase bleeding risk, in order to identify possible interventions to prevent bleeding on anticoagulation (Class I; Level of Evidence B-NR).",
+    "sourceActionClassification": "mandatory_evaluation_requirement",
+    "permissiveLanguage": [],
+    "mandatoryLanguage": [
+      "should_be_evaluated"
+    ],
+    "automaticGapEvaluationEligible": false,
+    "qualifyingMedicationClasses": [
+      {
+        "sourcePhrase": "nonsteroidal anti-inflammatory",
+        "conceptId": "nonsteroidal_anti_inflammatory_drug",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Nonsteroidal Anti-inflammatory Drug"
+          ],
+          "rxnormIngredients": [
+            "ibuprofen",
+            "naproxen",
+            "ketorolac",
+            "indomethacin",
+            "diclofenac",
+            "meloxicam",
+            "celecoxib"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "5640",
+              "display": "ibuprofen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "7258",
+              "display": "naproxen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "35827",
+              "display": "ketorolac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "5781",
+              "display": "indomethacin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "3355",
+              "display": "diclofenac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "41493",
+              "display": "meloxicam"
+            },
+            {
+              "system": "rxnorm",
+              "code": "140587",
+              "display": "celecoxib"
+            }
+          ]
+        }
+      },
+      {
+        "sourcePhrase": "anticoagulation",
+        "conceptId": "oral_anticoagulant",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Vitamin K Antagonist",
+            "Direct Factor Xa Inhibitor",
+            "Direct Thrombin Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "warfarin",
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban",
+            "dabigatran"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1364430",
+              "display": "apixaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1114195",
+              "display": "rivaroxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1599538",
+              "display": "edoxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1037042",
+              "display": "dabigatran"
+            }
+          ]
+        }
+      }
+    ],
+    "sourceContextSpans": [
+      "Anticoagulation increases the risk of bleeding, so patients with AF are generally evaluated for bleeding risk as part of shared decision-making about anticoagulation.",
+      "Consideration of factors that specifically indicate a higher risk of bleeding without predicting higher risk of stroke (eg, previous bleeding, anemia, and certain medications) may better inform decision-making about the balance of benefits and harms expected from anticoagulation.",
+      "Assessment of risk factors specific for bleeding may suggest interventions to reduce bleeding risk, such as discontinuing antiplatelet medications or nonsteroidal anti-inflammatory medications or the use of LAAO devices.",
+      "A meta-analysis of 11 RCTs and 61 observational studies for warfarin drug interactions found that the concomitant use of antiplatelet agents (OR, 1.74 [95% CI, 1.56-1.94]), nonsteroidal anti-inflammatory drugs (OR, 1.83 [95% CI, 1.29-2.59]), selective serotonin reuptake inhibitors (OR, 1.62 [95% CI, 1.42-1.85]), or antimicrobial agents (OR, 1.63 [95% CI, 1.45-1.83]) was significantly associated with higher risks of clinically relevant bleeding."
+    ],
+    "clinicalActionSemantics": [
+      "minimize",
+      "requires_evaluation",
+      "increased_bleeding_risk"
+    ],
+    "primaryClinicalActionSemantics": [
+      "requires_evaluation"
+    ],
+    "automaticPairEvaluationEligible": true,
+    "subjectMedicationConcepts": [
+      {
+        "sourcePhrase": "anticoagulation",
+        "conceptId": "oral_anticoagulant",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Vitamin K Antagonist",
+            "Direct Factor Xa Inhibitor",
+            "Direct Thrombin Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "warfarin",
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban",
+            "dabigatran"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1364430",
+              "display": "apixaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1114195",
+              "display": "rivaroxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1599538",
+              "display": "edoxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1037042",
+              "display": "dabigatran"
+            }
+          ]
+        }
+      }
+    ],
+    "objectMedicationConcepts": [
+      {
+        "sourcePhrase": "nonsteroidal anti-inflammatory",
+        "conceptId": "nonsteroidal_anti_inflammatory_drug",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Nonsteroidal Anti-inflammatory Drug"
+          ],
+          "rxnormIngredients": [
+            "ibuprofen",
+            "naproxen",
+            "ketorolac",
+            "indomethacin",
+            "diclofenac",
+            "meloxicam",
+            "celecoxib"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "5640",
+              "display": "ibuprofen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "7258",
+              "display": "naproxen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "35827",
+              "display": "ketorolac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "5781",
+              "display": "indomethacin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "3355",
+              "display": "diclofenac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "41493",
+              "display": "meloxicam"
+            },
+            {
+              "system": "rxnorm",
+              "code": "140587",
+              "display": "celecoxib"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "medication_concepts": [],
+  "evaluator_derivation": {
+    "derivationKind": "concurrent_exposure_requires_review",
+    "description": "Concurrent governed matches for both source-named medication classes require bleeding-risk evaluation and individualized review.",
+    "pairCondition": {
+      "subjectMedicationConcepts": [
+        {
+          "conceptId": "oral_anticoagulant",
+          "sourcePhrase": "anticoagulation",
+          "terminologySystem": "openrx_medication_concept_v1",
+          "terminologyVersion": "clinical_medication_concept_terminology_v2",
+          "rxclassNames": [
+            "Vitamin K Antagonist",
+            "Direct Factor Xa Inhibitor",
+            "Direct Thrombin Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "warfarin",
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban",
+            "dabigatran"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1364430",
+              "display": "apixaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1114195",
+              "display": "rivaroxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1599538",
+              "display": "edoxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1037042",
+              "display": "dabigatran"
+            }
+          ]
+        }
+      ],
+      "objectMedicationConcepts": [
+        {
+          "conceptId": "nonsteroidal_anti_inflammatory_drug",
+          "sourcePhrase": "nonsteroidal anti-inflammatory",
+          "terminologySystem": "openrx_medication_concept_v1",
+          "terminologyVersion": "clinical_medication_concept_terminology_v2",
+          "rxclassNames": [
+            "Nonsteroidal Anti-inflammatory Drug"
+          ],
+          "rxnormIngredients": [
+            "ibuprofen",
+            "naproxen",
+            "ketorolac",
+            "indomethacin",
+            "diclofenac",
+            "meloxicam",
+            "celecoxib"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "5640",
+              "display": "ibuprofen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "7258",
+              "display": "naproxen"
+            },
+            {
+              "system": "rxnorm",
+              "code": "35827",
+              "display": "ketorolac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "5781",
+              "display": "indomethacin"
+            },
+            {
+              "system": "rxnorm",
+              "code": "3355",
+              "display": "diclofenac"
+            },
+            {
+              "system": "rxnorm",
+              "code": "41493",
+              "display": "meloxicam"
+            },
+            {
+              "system": "rxnorm",
+              "code": "140587",
+              "display": "celecoxib"
+            }
+          ]
+        }
+      ]
+    },
+    "clinicalActionSemantics": {
+      "sourcePrimary": "requires_evaluation",
+      "supportiveContext": [
+        "minimize",
+        "requires_evaluation",
+        "increased_bleeding_risk"
+      ],
+      "evaluatorDerivation": "minimize_bleeding_risk",
+      "doesNotImply": [
+        "contraindicated",
+        "mandatory_discontinuation"
+      ]
+    }
+  },
+  "recommendation_class": "class_i",
+  "evidence_level": "B-NR",
+  "source_action_classification": "mandatory_evaluation_requirement"
+}

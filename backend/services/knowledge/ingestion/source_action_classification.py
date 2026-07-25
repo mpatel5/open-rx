@@ -14,6 +14,7 @@ PERMISSIVE_SOURCE_ACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 MANDATORY_SOURCE_ACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bis recommended\b", re.IGNORECASE), "is_recommended"),
     (re.compile(r"\bshould be performed\b", re.IGNORECASE), "should_be_performed"),
+    (re.compile(r"\bshould be evaluated\b", re.IGNORECASE), "should_be_evaluated"),
 )
 
 SourceActionClassification = str
@@ -33,7 +34,10 @@ def classify_source_action(source_text: str) -> dict[str, Any]:
     ]
 
     if mandatory and not permissive:
-        classification: SourceActionClassification = "mandatory_treatment_requirement"
+        if "should_be_evaluated" in mandatory:
+            classification = "mandatory_evaluation_requirement"
+        else:
+            classification = "mandatory_treatment_requirement"
     elif permissive and not mandatory:
         classification = "optional_or_reasonable_strategy"
     elif mandatory and permissive:
@@ -42,9 +46,14 @@ def classify_source_action(source_text: str) -> dict[str, Any]:
         classification = "unclassified"
 
     gap_eligible = classification == "mandatory_treatment_requirement"
+    pair_evaluable = classification in {
+        "mandatory_evaluation_requirement",
+        "mandatory_treatment_requirement",
+    }
     return {
         "sourceActionClassification": classification,
         "permissiveLanguage": permissive,
         "mandatoryLanguage": mandatory,
         "automaticGapEvaluationEligible": gap_eligible,
+        "automaticPairEvaluationEligible": pair_evaluable,
     }

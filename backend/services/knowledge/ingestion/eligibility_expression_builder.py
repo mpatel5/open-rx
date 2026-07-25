@@ -99,7 +99,6 @@ def build_condition_presence_expression(condition_phrase: str) -> dict[str, Any]
     return {
         "kind": "comparison",
         "factType": "diagnosis",
-        "code": normalized,
         "operator": "contains",
         "value": normalized,
     }

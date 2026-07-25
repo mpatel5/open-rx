@@ -229,6 +229,22 @@ def _gap_derivation_match(raw: dict[str, Any], medications: list[dict]) -> bool:
     return not regimen_has_qualifying_medication_concepts(medications, concepts)
 
 
+def _pair_derivation_match(raw: dict[str, Any], medications: list[dict]) -> bool:
+    """Evaluator derivation: concurrent exposure across governed medication concept groups."""
+    from backend.services.knowledge.medication_pair_matcher import pair_concurrent_exposure_match
+
+    derivation = raw.get("evaluatorDerivation") or {}
+    if derivation.get("derivationKind") != "concurrent_exposure_requires_review":
+        return True
+    pair_condition = derivation.get("pairCondition") or {}
+    matched, _subject, _object = pair_concurrent_exposure_match(
+        medications=medications,
+        subject_concepts=pair_condition.get("subjectMedicationConcepts") or [],
+        object_concepts=pair_condition.get("objectMedicationConcepts") or [],
+    )
+    return matched
+
+
 def criterion_regimen_gates_match(
     raw: dict[str, Any],
     *,
@@ -260,8 +276,13 @@ def criterion_regimen_gates_match(
         return False
 
     if raw.get("evaluatorDerivation"):
-        if not _gap_derivation_match(raw, medications):
-            return False
+        if derivation_kind := (raw.get("evaluatorDerivation") or {}).get("derivationKind"):
+            if derivation_kind == "recommended_therapy_absent":
+                if not _gap_derivation_match(raw, medications):
+                    return False
+            elif derivation_kind == "concurrent_exposure_requires_review":
+                if not _pair_derivation_match(raw, medications):
+                    return False
     else:
         if not _calculator_gates_match(raw.get("requiresCalculator") or {}, risk_calculators, patient):
             return False

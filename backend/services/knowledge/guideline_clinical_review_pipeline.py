@@ -17,6 +17,13 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
 
 
+def _criterion_eligible_for_technical_validation(criterion: dict) -> bool:
+    """Return whether a criterion should receive engineering technical-validation metadata."""
+    if criterion.get("automaticGapEvaluationEligible") is not False:
+        return True
+    return criterion.get("automaticPairEvaluationEligible") is True
+
+
 def promote_guideline_snapshot_with_technical_validation(
     *,
     snapshot_id: str,
@@ -52,7 +59,7 @@ def promote_guideline_snapshot_with_technical_validation(
     }
     for path in criteria_files:
         criterion = json.loads(path.read_text())
-        if not criterion.get("automaticGapEvaluationEligible", True):
+        if not _criterion_eligible_for_technical_validation(criterion):
             continue
         promoted = attach_technical_validation_review(criterion, review_record=review_metadata)
         path.write_text(json.dumps(promoted, indent=2) + "\n")
@@ -67,7 +74,7 @@ def promote_guideline_snapshot_with_technical_validation(
     snapshot_hash = snapshot_content_hash(snapshot_id, snapshot_root=root)
     for path in criteria_files:
         criterion = json.loads(path.read_text())
-        if criterion.get("automaticGapEvaluationEligible") is False:
+        if not _criterion_eligible_for_technical_validation(criterion):
             continue
         provenance = dict(criterion.get("sourceProvenance") or {})
         provenance["criterionContentHash"] = criterion_content_hash(criterion)
@@ -83,7 +90,7 @@ def promote_guideline_snapshot_with_technical_validation(
     reviews_dir.mkdir(parents=True, exist_ok=True)
     for path in criteria_files:
         criterion = json.loads(path.read_text())
-        if criterion.get("automaticGapEvaluationEligible") is False:
+        if not _criterion_eligible_for_technical_validation(criterion):
             continue
         review_record = build_clinical_review_record(
             review_id=review_id,

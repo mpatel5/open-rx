@@ -74,11 +74,16 @@ def _is_legacy_af_anticoagulation_gap(finding: Finding) -> bool:
 
 
 def _is_governed_af_anticoagulation_gap(finding: Finding) -> bool:
-    criterion_id = (finding.extra or {}).get("structured_criterion_id") or finding.finding_id
-    return criterion_id in {
-        AF_ANTICOAGULATION_GAP_CRITERION_ID,
-        AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID,
-    }
+    criterion_id = str(
+        (finding.extra or {}).get("structured_criterion_id") or finding.finding_id or ""
+    )
+    if criterion_id == AF_ANTICOAGULATION_GAP_CRITERION_ID:
+        return True
+    if criterion_id == AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID:
+        return True
+    return criterion_id.startswith(
+        "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_"
+    )
 
 
 def compare_af_anticoagulation_gap_parity(

@@ -31,6 +31,60 @@ _SOURCE_PHRASE_TO_CONCEPT: dict[str, dict[str, Any]] = {
         "rxnorm_ingredients": ["dabigatran"],
         "rxnorm_codes": [{"system": "rxnorm", "code": "1037042", "display": "dabigatran"}],
     },
+    "nonsteroidal anti-inflammatory": {
+        "concept_id": "nonsteroidal_anti_inflammatory_drug",
+        "rxclass_names": ["Nonsteroidal Anti-inflammatory Drug"],
+        "rxnorm_ingredients": [
+            "ibuprofen",
+            "naproxen",
+            "ketorolac",
+            "indomethacin",
+            "diclofenac",
+            "meloxicam",
+            "celecoxib",
+        ],
+        "rxnorm_codes": [
+            {"system": "rxnorm", "code": "5640", "display": "ibuprofen"},
+            {"system": "rxnorm", "code": "7258", "display": "naproxen"},
+            {"system": "rxnorm", "code": "35827", "display": "ketorolac"},
+            {"system": "rxnorm", "code": "5781", "display": "indomethacin"},
+            {"system": "rxnorm", "code": "3355", "display": "diclofenac"},
+            {"system": "rxnorm", "code": "41493", "display": "meloxicam"},
+            {"system": "rxnorm", "code": "140587", "display": "celecoxib"},
+        ],
+    },
+    "oral anticoagulation": {
+        "concept_id": "oral_anticoagulant",
+        "rxclass_names": [
+            "Vitamin K Antagonist",
+            "Direct Factor Xa Inhibitor",
+            "Direct Thrombin Inhibitor",
+        ],
+        "rxnorm_ingredients": ["warfarin", "apixaban", "rivaroxaban", "edoxaban", "dabigatran"],
+        "rxnorm_codes": [
+            {"system": "rxnorm", "code": "11289", "display": "warfarin"},
+            {"system": "rxnorm", "code": "1364430", "display": "apixaban"},
+            {"system": "rxnorm", "code": "1114195", "display": "rivaroxaban"},
+            {"system": "rxnorm", "code": "1599538", "display": "edoxaban"},
+            {"system": "rxnorm", "code": "1037042", "display": "dabigatran"},
+        ],
+    },
+    "anticoagulation": {
+        "concept_id": "oral_anticoagulant",
+        "rxclass_names": [
+            "Vitamin K Antagonist",
+            "Direct Factor Xa Inhibitor",
+            "Direct Thrombin Inhibitor",
+        ],
+        "rxnorm_ingredients": ["warfarin", "apixaban", "rivaroxaban", "edoxaban", "dabigatran"],
+        "rxnorm_codes": [
+            {"system": "rxnorm", "code": "11289", "display": "warfarin"},
+            {"system": "rxnorm", "code": "1364430", "display": "apixaban"},
+            {"system": "rxnorm", "code": "1114195", "display": "rivaroxaban"},
+            {"system": "rxnorm", "code": "1599538", "display": "edoxaban"},
+            {"system": "rxnorm", "code": "1037042", "display": "dabigatran"},
+        ],
+    },
 }
 
 
@@ -81,4 +135,13 @@ def extract_qualifying_medication_concepts_from_source(
                 "rxnormIngredients": list(concept["rxnorm_ingredients"]),
             }
         )
+    specific_anticoagulant_ids = {
+        "vitamin_k_antagonist",
+        "direct_factor_xa_inhibitor",
+        "direct_thrombin_inhibitor",
+    }
+    concept_ids = {record["conceptId"] for record in concepts}
+    if concept_ids & specific_anticoagulant_ids and "oral_anticoagulant" in concept_ids:
+        concepts = [record for record in concepts if record["conceptId"] != "oral_anticoagulant"]
+        mappings = [record for record in mappings if record["conceptId"] != "oral_anticoagulant"]
     return concepts, mappings

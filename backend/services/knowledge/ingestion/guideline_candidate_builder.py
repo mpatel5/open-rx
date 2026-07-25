@@ -7,6 +7,8 @@ from typing import Any
 
 from backend.services.knowledge.ingestion.guideline_document import GovernedGuidelineDocument
 from backend.services.knowledge.ingestion.guideline_extractor import ExtractedGuidelineCandidate
+from backend.services.knowledge.ingestion.guideline_pair_extractor import ExtractedGuidelinePairCandidate
+from backend.services.knowledge.ingestion.clinical_action_semantics import severity_cap_for_semantics
 from backend.services.knowledge.ingestion.versions import (
     GUIDELINE_EXTRACTOR_VERSION,
     GUIDELINE_INGESTION_PIPELINE_VERSION,
@@ -159,3 +161,155 @@ def guideline_candidate_to_structured_criterion(
         "sourceActionClassification": candidate.source_action_classification,
     }
     return criterion, evidence
+
+
+def _concept_payload(concepts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "sourcePhrase": concept["sourcePhrase"],
+            "conceptId": concept["conceptId"],
+            "governedIdentifiers": {
+                "rxclassNames": concept.get("rxclassNames") or [],
+                "rxnormIngredients": concept.get("rxnormIngredients") or [],
+                "rxnormCodes": concept.get("rxnormCodes") or [],
+            },
+        }
+        for concept in concepts
+    ]
+
+
+def guideline_pair_candidate_to_structured_criterion(
+    *,
+    document: GovernedGuidelineDocument,
+    candidate: ExtractedGuidelinePairCandidate,
+    knowledge_snapshot_id: str,
+    validation_record_id: str | None = None,
+    related_dailymed_criterion_ids: list[str] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    criterion_id = _criterion_id(document=document, candidate=candidate)
+    evidence_id = f"ev_{criterion_id.removeprefix('crit_')}"
+    source_provenance = build_guideline_source_provenance(
+        document=document,
+        candidate=candidate,
+        knowledge_snapshot_id=knowledge_snapshot_id,
+        validation_record_id=validation_record_id,
+    )
+    source_provenance["sourceContextSpans"] = candidate.source_context_spans
+    source_provenance["clinicalActionSemantics"] = candidate.clinical_action_semantics
+
+    criterion: dict[str, Any] = {
+        "id": criterion_id,
+        "knowledgeSnapshotId": knowledge_snapshot_id,
+        "subjectCodes": [],
+        "criterionType": candidate.criterion_type,
+        "routeId": candidate.route_id,
+        "matchedCondition": candidate.section_key,
+        "applicability": candidate.eligible_patient_expression,
+        "sourceAction": candidate.source_action,
+        "sourceLanguage": candidate.source_span_original,
+        "sourceStrength": candidate.source_strength,
+        "evidenceIds": [evidence_id],
+        "lifecycleStatus": "extracted",
+        "validationMethod": "pending_source_validation",
+        "extractionModelVersion": candidate.extractor_version,
+        "sourceDerivedRecommendation": {
+            **_source_derived_recommendation(candidate),
+            "sourceContextSpans": candidate.source_context_spans,
+            "clinicalActionSemantics": candidate.clinical_action_semantics,
+            "primaryClinicalActionSemantics": candidate.primary_clinical_action_semantics,
+            "automaticPairEvaluationEligible": candidate.automatic_pair_evaluation_eligible,
+            "subjectMedicationConcepts": _concept_payload(candidate.subject_medication_concepts),
+            "objectMedicationConcepts": _concept_payload(candidate.object_medication_concepts),
+        },
+        "medicationPairApplicability": {
+            "subjectMedicationConcepts": candidate.subject_medication_concepts,
+            "objectMedicationConcepts": candidate.object_medication_concepts,
+        },
+        "automaticGapEvaluationEligible": False,
+        "automaticPairEvaluationEligible": candidate.automatic_pair_evaluation_eligible,
+        "reviewRequired": candidate.review_required,
+        "evaluatorDerivation": {
+            "derivationKind": "concurrent_exposure_requires_review",
+            "description": (
+                "Concurrent governed matches for both source-named medication classes "
+                "require bleeding-risk evaluation and individualized review."
+            ),
+            "pairCondition": {
+                "subjectMedicationConcepts": candidate.subject_medication_concepts,
+                "objectMedicationConcepts": candidate.object_medication_concepts,
+            },
+            "clinicalActionSemantics": {
+                "sourcePrimary": (
+                    candidate.primary_clinical_action_semantics[0]
+                    if candidate.primary_clinical_action_semantics
+                    else (
+                        candidate.clinical_action_semantics[0]
+                        if candidate.clinical_action_semantics
+                        else "requires_evaluation"
+                    )
+                ),
+                "supportiveContext": candidate.clinical_action_semantics,
+                "evaluatorDerivation": "minimize_bleeding_risk",
+                "doesNotImply": ["contraindicated", "mandatory_discontinuation"],
+            },
+        },
+        "evaluatorPolicy": {
+            "prioritizationPolicy": "clinical_policy_v1",
+            "severityCap": severity_cap_for_semantics(candidate.clinical_action_semantics),
+            "clinicianRecommendation": (
+                "Review concurrent anticoagulant and NSAID exposure for modifiable bleeding "
+                "risk factors; individualized review is required before changing therapy."
+            ),
+        },
+        "relatedDailyMedCriterionIds": related_dailymed_criterion_ids or [],
+        "relatedDailyMedSnapshotId": "snap_2026_08_dailymed_combined_v1",
+    }
+    if candidate.condition_keywords:
+        criterion["requiresConditionKeywords"] = candidate.condition_keywords
+
+    criterion = stamp_source_extracted_criterion(
+        criterion,
+        source_provenance=source_provenance,
+    )
+    criterion["lifecycleStatus"] = "extracted"
+    criterion["validationMethod"] = "pending_source_validation"
+
+    evidence_records = [
+        {
+            "id": evidence_id,
+            "sourceType": "clinical_guideline",
+            "sourceTitle": document.title,
+            "excerpt": candidate.source_span_original,
+            "organization": document.organization,
+            "sectionTitle": " / ".join(candidate.section_hierarchy) or candidate.section_key,
+            "canonicalUrl": document.source_url or "",
+            "documentVersion": document.version,
+            "retrievedAt": document.retrieved_at,
+            "documentHash": document.document_hash,
+            "recommendationClass": candidate.recommendation_class,
+            "evidenceLevel": candidate.evidence_level,
+            "sourceActionClassification": candidate.source_action_classification,
+            "evidenceRole": "primary_recommendation",
+        }
+    ]
+    for index, span in enumerate(candidate.source_context_spans, start=1):
+        evidence_records.append(
+            {
+                "id": f"{evidence_id}_context_{index}",
+                "sourceType": "clinical_guideline",
+                "sourceTitle": document.title,
+                "excerpt": span,
+                "organization": document.organization,
+                "sectionTitle": " / ".join(candidate.section_hierarchy) or candidate.section_key,
+                "canonicalUrl": document.source_url or "",
+                "documentVersion": document.version,
+                "retrievedAt": document.retrieved_at,
+                "documentHash": document.document_hash,
+                "recommendationClass": candidate.recommendation_class,
+                "evidenceLevel": candidate.evidence_level,
+                "sourceActionClassification": candidate.source_action_classification,
+                "evidenceRole": "supporting_context",
+            }
+        )
+        criterion["evidenceIds"].append(evidence_records[-1]["id"])
+    return criterion, evidence_records

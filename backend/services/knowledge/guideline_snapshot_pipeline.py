@@ -19,6 +19,8 @@ def build_guideline_source_snapshot(
     description: str,
     validation_record_id: str,
     section_keys: tuple[str, ...] | None = None,
+    include_pair_candidates: bool = False,
+    related_dailymed_criterion_ids: list[str] | None = None,
     output_root: Path | None = None,
     mark_active: bool = False,
 ) -> Path:
@@ -32,6 +34,8 @@ def build_guideline_source_snapshot(
         corpus_path=corpus_path,
         knowledge_snapshot_id=snapshot_id,
         section_keys=section_keys,
+        include_pair_candidates=include_pair_candidates,
+        related_dailymed_criterion_ids=related_dailymed_criterion_ids,
     )
     if not criteria:
         raise ValueError(f"No guideline criteria extracted from corpus at {corpus_path}.")

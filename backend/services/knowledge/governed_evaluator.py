@@ -23,9 +23,17 @@ from backend.services.knowledge.regimen_gates import (
 )
 from backend.services.knowledge.guideline_finding_context import (
     build_guideline_gap_presentation,
+    build_guideline_pair_presentation,
     clinician_facing_rationale,
     clinician_facing_recommendation,
+    pair_clinician_facing_rationale,
+    pair_clinician_facing_recommendation,
 )
+from backend.services.knowledge.evidence_reconciliation import (
+    load_dailymed_evidence_for_criteria,
+    reconcile_guideline_and_dailymed_evidence,
+)
+from backend.services.knowledge.medication_pair_matcher import pair_concurrent_exposure_match
 from backend.services.knowledge.provenance_policy import (
     PROVENANCE_SOURCE_EXTRACTED,
     is_production_eligible_criterion,
@@ -66,6 +74,26 @@ def _lifecycle_allowed(raw: dict[str, Any]) -> bool:
     if _include_extracted_lifecycle() and status in {"extracted", "validated"}:
         return True
     return False
+
+
+def _pair_evaluable_criterion(raw: dict[str, Any]) -> bool:
+    if raw.get("automaticPairEvaluationEligible") is False:
+        return False
+    if raw.get("criterionType") != "guideline_medication_pair":
+        return False
+    derivation = raw.get("evaluatorDerivation") or {}
+    return derivation.get("derivationKind") == "concurrent_exposure_requires_review"
+
+
+def _severity_cap_to_finding_severity(raw: dict[str, Any], default_sev: str) -> str:
+    cap = (raw.get("evaluatorPolicy") or {}).get("severityCap")
+    if cap == "high":
+        return "high"
+    if cap == "moderate":
+        return "moderate"
+    if cap == "low":
+        return "low"
+    return default_sev
 
 
 def _gap_evaluable_criterion(raw: dict[str, Any]) -> bool:
@@ -191,6 +219,12 @@ def evaluate_governed_criteria(
             and not _gap_evaluable_criterion(raw)
         ):
             continue
+        if (
+            raw.get("provenanceClassification") == PROVENANCE_SOURCE_EXTRACTED
+            and raw.get("criterionType") == "guideline_medication_pair"
+            and not _pair_evaluable_criterion(raw)
+        ):
+            continue
         criterion = StructuredCriterion.from_dict(raw)
         if criterion.knowledgeSnapshotId != snapshot.snapshot_id:
             continue
@@ -287,6 +321,57 @@ def evaluate_governed_criteria(
                 patient_facts=patient_facts,
                 risk_calculators=risk_calculators,
             )
+        elif raw.get("criterionType") == "guideline_medication_pair":
+            pair_condition = (raw.get("evaluatorDerivation") or {}).get("pairCondition") or {}
+            _matched, subject_names, object_names = pair_concurrent_exposure_match(
+                medications=medications or [],
+                subject_concepts=pair_condition.get("subjectMedicationConcepts") or [],
+                object_concepts=pair_condition.get("objectMedicationConcepts") or [],
+            )
+            guideline_record = next(
+                (
+                    record
+                    for record in evidence_records
+                    if record.get("evidenceRole") == "primary_recommendation"
+                ),
+                evidence_records[0] if evidence_records else None,
+            )
+            dailymed_records = load_dailymed_evidence_for_criteria(
+                raw.get("relatedDailyMedCriterionIds") or [],
+                snapshot_id=str(
+                    raw.get("relatedDailyMedSnapshotId")
+                    or "snap_2026_08_dailymed_combined_v1"
+                ),
+            )
+            semantics = (
+                (raw.get("evaluatorDerivation") or {})
+                .get("clinicalActionSemantics", {})
+                .get("sourcePrimary")
+            )
+            reconciliation = reconcile_guideline_and_dailymed_evidence(
+                guideline_record=guideline_record,
+                dailymed_records=dailymed_records,
+                guideline_semantics=[semantics] if semantics else [],
+            )
+            presentation = build_guideline_pair_presentation(
+                raw=raw,
+                subject_medications=subject_names,
+                object_medications=object_names,
+                reconciliation=reconciliation,
+            )
+            if medication is None and subject_names:
+                medication = subject_names[0]
+            if partner_medication is None and object_names:
+                partner_medication = object_names[0]
+            for record in dailymed_records:
+                evidence_items.append(
+                    Evidence(
+                        source=record.get("sourceTitle") or "DailyMed label",
+                        source_type=record.get("sourceType") or "label",
+                        reference_url=record.get("canonicalUrl") or "",
+                        citation=record.get("excerpt") or "",
+                    )
+                )
         extra = {
             "structured_criterion_id": criterion.id,
             "knowledge_snapshot_id": snapshot.snapshot_id,
@@ -298,22 +383,35 @@ def evaluate_governed_criteria(
         }
         if presentation:
             extra.update(presentation)
-            extra["presentation_layers"] = {
-                "guideline_recommendation": presentation.get("guideline_recommendation"),
-                "patient_eligibility": presentation.get("patient_eligibility"),
-                "therapy_absence_derivation": presentation.get("therapy_absence_derivation"),
-                "clinician_review_recommendation": presentation.get("clinician_review_recommendation"),
-            }
+            if raw.get("criterionType") == "guideline_medication_pair":
+                extra["presentation_layers"] = {
+                    "guideline_recommendation": presentation.get("guideline_recommendation"),
+                    "medication_pair_applicability": presentation.get("medication_pair_applicability"),
+                    "pair_exposure_derivation": presentation.get("pair_exposure_derivation"),
+                    "evidence_reconciliation": presentation.get("evidence_reconciliation"),
+                    "clinician_review_recommendation": presentation.get("clinician_review_recommendation"),
+                }
+            else:
+                extra["presentation_layers"] = {
+                    "guideline_recommendation": presentation.get("guideline_recommendation"),
+                    "patient_eligibility": presentation.get("patient_eligibility"),
+                    "therapy_absence_derivation": presentation.get("therapy_absence_derivation"),
+                    "clinician_review_recommendation": presentation.get("clinician_review_recommendation"),
+                }
         if matched_condition:
             extra["matched_condition"] = matched_condition
         if medication and partner_medication:
             extra["pair_label"] = f"{medication} + {partner_medication}"
-        if presentation:
+        if presentation and raw.get("criterionType") == "guideline_medication_pair":
+            rationale = pair_clinician_facing_rationale(raw, presentation)
+            recommendation = pair_clinician_facing_recommendation(raw)
+        elif presentation:
             rationale = clinician_facing_rationale(raw, presentation)
             recommendation = clinician_facing_recommendation(raw)
         else:
             rationale = criterion.sourceLanguage
             recommendation = criterion.sourceAction
+        sev = _severity_cap_to_finding_severity(raw, sev)
         if patient and "{potassium}" in rationale:
             potassium = (patient.get("labs") or {}).get("potassium")
             if potassium is not None:

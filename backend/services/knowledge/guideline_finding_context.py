@@ -38,6 +38,69 @@ def qualifying_demographic_branch(
     return None
 
 
+def build_guideline_pair_presentation(
+    *,
+    raw: dict[str, Any],
+    subject_medications: list[str],
+    object_medications: list[str],
+    reconciliation: dict[str, Any],
+) -> dict[str, Any]:
+    provenance = raw.get("sourceProvenance") or {}
+    derivation = raw.get("evaluatorDerivation") or {}
+    semantics = derivation.get("clinicalActionSemantics") or {}
+    return {
+        "guideline_recommendation": raw.get("sourceLanguage") or raw.get("sourceAction"),
+        "source_context_spans": provenance.get("sourceContextSpans")
+        or (raw.get("sourceDerivedRecommendation") or {}).get("sourceContextSpans")
+        or [],
+        "medication_pair_applicability": {
+            "subject_medications": subject_medications,
+            "object_medications": object_medications,
+        },
+        "pair_exposure_derivation": derivation.get("derivationKind"),
+        "clinical_action_semantics": semantics,
+        "clinician_review_recommendation": (raw.get("evaluatorPolicy") or {}).get(
+            "clinicianRecommendation"
+        ),
+        "recommendation_class": provenance.get("recommendationClass"),
+        "evidence_level": provenance.get("evidenceLevel"),
+        "guideline_organization": provenance.get("sourceOrganization"),
+        "guideline_version": provenance.get("sourceVersion"),
+        "evidence_reconciliation": reconciliation,
+    }
+
+
+def pair_clinician_facing_recommendation(raw: dict[str, Any]) -> str:
+    policy = raw.get("evaluatorPolicy") or {}
+    return str(
+        policy.get("clinicianRecommendation")
+        or "Review concurrent medication exposure against the source guideline with the clinician."
+    )
+
+
+def pair_clinician_facing_rationale(raw: dict[str, Any], presentation: dict[str, Any]) -> str:
+    source = presentation.get("guideline_recommendation") or raw.get("sourceLanguage") or ""
+    subject = presentation.get("medication_pair_applicability", {}).get("subject_medications") or []
+    obj = presentation.get("medication_pair_applicability", {}).get("object_medications") or []
+    semantics = presentation.get("clinical_action_semantics") or {}
+    parts = [
+        "Guideline source recommendation:",
+        source,
+    ]
+    if subject and obj:
+        parts.append(
+            f"Concurrent exposure detected ({', '.join(subject)} with {', '.join(obj)})."
+        )
+    if semantics.get("doesNotImply"):
+        parts.append(
+            "This finding does not imply "
+            + " or ".join(str(item) for item in semantics["doesNotImply"])
+            + "."
+        )
+    parts.append("Individualized clinician review is required before changing therapy.")
+    return " ".join(part for part in parts if part)
+
+
 def build_guideline_gap_presentation(
     *,
     raw: dict[str, Any],
