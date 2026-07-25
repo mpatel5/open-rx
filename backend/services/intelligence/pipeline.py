@@ -71,7 +71,12 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("merge")
 
-        inferred, reasoning_graph = infer_findings(findings=merged, reasoning_graph=None)
+        inferred, reasoning_graph = infer_findings(
+            findings=merged,
+            patient_facts=patient_facts,
+            medications=context.medications,
+            reasoning_graph=None,
+        )
         trace.append("infer")
 
         return ClinicalIntelligenceResult(

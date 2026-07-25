@@ -1,0 +1,70 @@
+{
+  "graph_id": "clinical_infer_v1",
+  "version": "2026-07-25",
+  "patterns": [
+    {
+      "id": "infer_cns_depressant_fall_risk",
+      "kind": "medication_token_count",
+      "tokens": [
+        "benzodiazepine",
+        "diazepam",
+        "lorazepam",
+        "alprazolam",
+        "clonazepam",
+        "zolpidem",
+        "zaleplon",
+        "eszopiclone",
+        "opioid",
+        "oxycodone",
+        "hydrocodone",
+        "morphine",
+        "gabapentin",
+        "pregabalin"
+      ],
+      "min_count": 3,
+      "emit": {
+        "category": "geriatric_safety",
+        "severity": "moderate",
+        "finding_id": "infer_cns_depressant_fall_risk",
+        "headline": "Elevated fall risk",
+        "recommendation": "Review cumulative CNS depressant burden and consider deprescribing or dose reduction.",
+        "rationale": "Three or more central nervous system depressants increase fall and sedation risk.",
+        "confidence": "moderate"
+      }
+    },
+    {
+      "id": "infer_aki_risk_triple",
+      "kind": "patient_medication_finding_combo",
+      "patient_condition_tokens": ["ckd", "chronic kidney", "renal"],
+      "medication_tokens": ["ibuprofen", "naproxen", "nsaid", "lisinopril", "enalapril", "ramipril", "benazepril"],
+      "required_medication_groups": [
+        ["ibuprofen", "naproxen", "ketorolac", "diclofenac", "meloxicam", "celecoxib", "nsaid"],
+        ["lisinopril", "enalapril", "ramipril", "benazepril", "captopril", "quinapril", "ace inhibitor"]
+      ],
+      "emit": {
+        "category": "interaction",
+        "severity": "high",
+        "finding_id": "infer_aki_risk_triple",
+        "headline": "Increased AKI risk",
+        "recommendation": "Assess renal function and reconsider concurrent NSAID and RAAS inhibitor therapy in CKD.",
+        "rationale": "CKD with concurrent NSAID and ACE inhibitor/ARB therapy increases acute kidney injury risk.",
+        "confidence": "moderate"
+      }
+    },
+    {
+      "id": "infer_actionable_alternative",
+      "kind": "finding_category",
+      "categories": ["contraindication", "pregnancy"],
+      "emit": {
+        "category": "guideline_optimization",
+        "severity": "moderate",
+        "finding_id": "infer_actionable_alternative",
+        "headline": "Actionable alternative may be available",
+        "recommendation": "Evaluate guideline-supported therapeutic alternatives with safety screening.",
+        "rationale": "A medication safety finding may have eligible replacement options.",
+        "confidence": "moderate",
+        "triggers_alternative_engine": true
+      }
+    }
+  ]
+}
