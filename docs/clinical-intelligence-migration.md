@@ -86,7 +86,7 @@ Designated producer today. Update this table when ownership changes.
 | Other drug interactions | various | Legacy | `interactions.py` | — | ❌ | ❌ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
-| Duplicate therapy | class/ingredient overlap | Legacy | `duplicate_therapy.py` | — | ❌ | ❌ |
+| Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | `duplicate_therapy.py` (impl only) | ✅ | ✅ | ⏳ |
 | Renal dose adjustment | `category: renal_dose` | Legacy | `label_engine.py`, dosing | — | ❌ | ❌ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Legacy | `label_engine.py`, dosing | — | ❌ | ❌ |
 | Pregnancy safety (dosing) | `category: pregnancy` | Legacy | `pregnancy_dosing.py` | — | ❌ | ❌ |
