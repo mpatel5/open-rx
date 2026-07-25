@@ -246,51 +246,63 @@
       "clinical_domain": "copd_asthma",
       "route_id": "copd",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_copd_maintenance_inhaler_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_copd_maintenance_inhaler_gap",
       "source_guideline_id": "gold_copd",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "copd_bronchodilator_monotherapy_gap",
       "clinical_domain": "copd_asthma",
       "route_id": "copd",
       "rule_type": "guideline_optimization",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
       "source_guideline_id": "gold_copd",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "asthma_ics_controller_gap",
       "clinical_domain": "copd_asthma",
       "route_id": "asthma",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_asthma_ics_controller_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_asthma_ics_controller_gap",
       "source_guideline_id": "gina_asthma",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "lipid_ascvd_statin_gap",
