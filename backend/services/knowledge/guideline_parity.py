@@ -62,6 +62,9 @@ def compare_hyperkalemia_raas_triple_parity(
 
 
 AF_ANTICOAGULATION_GAP_CRITERION_ID = "crit_guideline_af_anticoagulation_gap"
+AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID = (
+    "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055"
+)
 AF_ANTICOAGULATION_GAP_RULE_ID = "af_anticoagulation_gap"
 
 
@@ -72,7 +75,10 @@ def _is_legacy_af_anticoagulation_gap(finding: Finding) -> bool:
 
 def _is_governed_af_anticoagulation_gap(finding: Finding) -> bool:
     criterion_id = (finding.extra or {}).get("structured_criterion_id") or finding.finding_id
-    return criterion_id == AF_ANTICOAGULATION_GAP_CRITERION_ID
+    return criterion_id in {
+        AF_ANTICOAGULATION_GAP_CRITERION_ID,
+        AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID,
+    }
 
 
 def compare_af_anticoagulation_gap_parity(
@@ -105,6 +111,7 @@ def compare_af_anticoagulation_gap_parity(
     return {
         "slice": "guideline_af_anticoagulation_gap",
         "criterion_id": AF_ANTICOAGULATION_GAP_CRITERION_ID,
+        "source_criterion_id": AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID,
         "legacy_rule_id": AF_ANTICOAGULATION_GAP_RULE_ID,
         "legacy_fired": legacy_fired,
         "governed_fired": governed_fired,

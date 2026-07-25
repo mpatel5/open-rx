@@ -16,9 +16,10 @@ from backend.services.knowledge.combined_snapshot_builder import (
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
 from backend.services.knowledge.ingestion.condition_terminology import (
     list_terminology_concept_ids,
-    resolve_condition_binding,
+    normalize_source_token,
     terminology_version,
 )
+from backend.services.knowledge.ingestion.patient_fact_binding import bind_concept_to_patient_facts
 from backend.services.knowledge.provenance_policy import PROVENANCE_LEGACY_MIGRATED
 from backend.services.knowledge.snapshot import deactivate_knowledge_snapshot
 
@@ -261,7 +262,9 @@ def test_parallel_domain_comparison_against_legacy_slices(merged_snapshot, monke
 
 
 def test_condition_tokens_use_governed_terminology_not_extractor_lists():
-    binding = resolve_condition_binding("pregnancy")
+    concept = normalize_source_token("pregnancy")
+    assert concept is not None
+    binding = bind_concept_to_patient_facts(concept["concept_id"])
     assert binding is not None
-    assert binding["terminology_version"] == terminology_version()
+    assert concept["terminology_version"] == terminology_version()
     assert "pregnancy" in list_terminology_concept_ids()

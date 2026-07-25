@@ -22,6 +22,7 @@ def build_source_extracted_snapshot(
     output_root: Path | None = None,
     allow_promoted_only: bool = True,
     mark_active: bool = False,
+    source_label: str = "DailyMed SPL ingestion pipeline",
 ) -> Path:
     """
     Write a snapshot containing only production-eligible source_extracted criteria.
@@ -78,7 +79,7 @@ def build_source_extracted_snapshot(
         "policy_snapshot_id": "clinical_policy_v1",
         "description": description,
         "validation_status": "source_span_validated",
-        "source": "DailyMed SPL ingestion pipeline",
+        "source": source_label,
         "criterion_count": written_criteria,
         "evidence_count": written_evidence,
     }

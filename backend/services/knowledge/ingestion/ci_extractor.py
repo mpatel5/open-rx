@@ -7,7 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from backend.services.knowledge.ingestion.condition_terminology import resolve_condition_binding
+from backend.services.knowledge.ingestion.condition_terminology import normalize_source_token
+from backend.services.knowledge.ingestion.patient_fact_binding import bind_concept_to_patient_facts
 from backend.services.knowledge.ingestion.versions import CI_EXTRACTOR_VERSION
 
 _CONTRAINDICATION_MARKERS = (
@@ -52,6 +53,7 @@ class ExtractedCiCandidate:
     trigger_id: str | None
     terminology_system: str
     terminology_version: str
+    patient_fact_binding_version: str
     source_strength: str
     source_action: str
     criterion_type: str = "contraindication"
@@ -102,7 +104,10 @@ def extract_ci_candidates_from_section(
 
         normalized_span = _normalize_span(original_span)
         for token in sorted(source_tokens):
-            binding = resolve_condition_binding(token)
+            concept = normalize_source_token(token)
+            if concept is None:
+                continue
+            binding = bind_concept_to_patient_facts(concept["concept_id"])
             if binding is None:
                 continue
             candidates.append(
@@ -111,11 +116,12 @@ def extract_ci_candidates_from_section(
                     source_span_original=original_span,
                     source_span_normalized=normalized_span,
                     matched_condition_token=token,
-                    condition_id=binding["concept_id"],
+                    condition_id=concept["concept_id"],
                     applicability=binding["applicability"],
                     trigger_id=binding.get("trigger_id"),
-                    terminology_system=binding["terminology_system"],
-                    terminology_version=binding["terminology_version"],
+                    terminology_system=concept["terminology_system"],
+                    terminology_version=concept["terminology_version"],
+                    patient_fact_binding_version=binding["binding_version"],
                     source_strength="contraindicated",
                     source_action=normalized_span,
                 )

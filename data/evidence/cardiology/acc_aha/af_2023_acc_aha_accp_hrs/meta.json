@@ -1,0 +1,36 @@
+{
+  "organization": "American College of Cardiology / American Heart Association",
+  "organization_id": "acc_aha",
+  "domain": "cardiology",
+  "guideline_id": "acc_aha_af_2023",
+  "title": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "version": "2023",
+  "published_date": "2023-11-30",
+  "route_id": "atrial_fibrillation",
+  "topic_id": "oral_anticoagulation",
+  "rag_partition": "cardiology/acc_aha/af_2023",
+  "acquisition": {
+    "tier": 4,
+    "method": "manual_upload",
+    "acquired_at": "2026-07-24T20:00:00Z",
+    "source_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
+    "source_filename": "af_2023_guideline_excerpt.txt"
+  },
+  "license": {
+    "status": "source_specific",
+    "notes": "Governed excerpt for OpenRx ingestion validation; verify against current society publication."
+  },
+  "text_extraction": {
+    "method": "manual_excerpt",
+    "char_count": 0,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.knowledge.ingestion.guideline_document",
+  "connector_id": "society_portal_acc_aha_af",
+  "catalog_id": "acc_aha_af_2023",
+  "files": {
+    "source": "extracted.txt",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  }
+}

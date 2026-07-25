@@ -30,6 +30,7 @@ REGISTERED_SOURCES: dict[str, dict[str, Any]] = {
         "conflict_policy": "clinical_policy_v1",
         "allowed_criterion_types": [
             "guideline_optimizer",
+            "guideline_gap",
             "deprescribing",
             "geriatric_safety",
         ],

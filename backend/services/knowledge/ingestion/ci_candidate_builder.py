@@ -68,6 +68,16 @@ def build_ci_source_provenance(
         "matchedConditionToken": candidate.matched_condition_token,
         "terminologySystem": candidate.terminology_system,
         "terminologyVersion": candidate.terminology_version,
+        "patientFactBindingVersion": candidate.patient_fact_binding_version,
+        "terminologyMappings": [
+            {
+                "sourceToken": candidate.matched_condition_token,
+                "conceptId": candidate.condition_id,
+                "terminologySystem": candidate.terminology_system,
+                "terminologyVersion": candidate.terminology_version,
+                "patientFactBindingVersion": candidate.patient_fact_binding_version,
+            }
+        ],
     }
 
 
