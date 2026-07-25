@@ -101,7 +101,7 @@
       "clinical_domain": "hyperkalemia",
       "route_id": "hypertension",
       "rule_type": "guideline_optimization",
-      "migration_status": "promoted",
+      "migration_status": "shadow",
       "catalog_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
       "governed_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
       "source_guideline_id": "fda_raas_hyperkalemia",
@@ -110,11 +110,13 @@
         "passed": false,
         "lastVerified": null,
         "testSuite": [
-          "tests/test_phase1f_guideline_parity.py"
+          "tests/test_phase1f_guideline_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
         ]
       },
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA",
       "catalog_runtime_skipped_when_authoritative": false,
-      "notes": "Catalog bridge criterion in snapshot; next slice should source-extract and move to shadow parity."
+      "notes": "Catalog bridge criterion in snapshot; shadow parity enabled via OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA. Catalog findings remain authoritative until parity passes."
     },
     {
       "rule_id": "hf_missing_sglt2i",

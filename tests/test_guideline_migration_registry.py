@@ -62,13 +62,15 @@ def test_parity_passing_rule_ids_match_governed_authoritative():
     assert parity_passing_rule_ids(registry) == governed_authoritative_rule_ids(registry)
 
 
-def test_hyperkalemia_is_next_recommended_domain_with_promoted_bridge():
+def test_hyperkalemia_is_next_recommended_domain_with_shadow_slice():
     registry = load_migration_coverage_registry()
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
     assert hyperkalemia["clinical_domain"] == "hyperkalemia"
-    assert hyperkalemia["migration_status"] == "promoted"
+    assert hyperkalemia["migration_status"] == "shadow"
+    assert hyperkalemia["runtime_authority_flag"] == "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA"
+    assert hyperkalemia["catalog_runtime_skipped_when_authoritative"] is False
     parity = hyperkalemia["parity"]
     assert parity["status"] == "helpers_available"
     assert parity["passed"] is False
     assert parity["lastVerified"] is None
-    assert "tests/test_phase1f_guideline_parity.py" in parity["testSuite"]
+    assert "tests/test_guideline_gaps_governed_runtime.py" in parity["testSuite"]

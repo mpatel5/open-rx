@@ -12,14 +12,19 @@ from backend.services.knowledge.governed_evaluator import evaluate_governed_crit
 from backend.services.knowledge.guideline_parity import (
     AF_ANTICOAGULATION_GAP_RULE_ID,
     AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID,
+    GUIDELINE_SLICE_CRITERION_ID,
+    LEGACY_RULE_ID as HYPERKALEMIA_RAAS_TRIPLE_RULE_ID,
     _is_governed_af_anticoagulation_gap,
+    _is_governed_hyperkalemia_raas_triple,
     compare_af_anticoagulation_gap_parity,
+    compare_hyperkalemia_raas_triple_parity,
 )
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
 from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 
 GOVERNED_AF_ENV = "OPENRX_GUIDELINE_GAPS_GOVERNED_AF"
 GOVERNED_AF_PARITY_ENV = "OPENRX_GUIDELINE_GAPS_AF_PARITY"
+GOVERNED_HYPERKALEMIA_SHADOW_ENV = "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA"
 
 
 def governed_af_runtime_enabled() -> bool:
@@ -30,6 +35,40 @@ def governed_af_parity_enabled() -> bool:
     if governed_af_runtime_enabled():
         return True
     return os.environ.get(GOVERNED_AF_PARITY_ENV, "").strip().lower() in {"1", "true", "yes"}
+
+
+def governed_hyperkalemia_shadow_enabled() -> bool:
+    return os.environ.get(GOVERNED_HYPERKALEMIA_SHADOW_ENV, "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
+def _gap_evaluable_hyperkalemia_criterion(raw: dict[str, Any]) -> bool:
+    if raw.get("criterionType") != "guideline_optimization":
+        return False
+    if raw.get("automaticGapEvaluationEligible") is False:
+        return False
+    return str(raw.get("id") or "") == GUIDELINE_SLICE_CRITERION_ID
+
+
+def active_governed_hyperkalemia_criterion(snapshot: KnowledgeSnapshot | None) -> dict[str, Any] | None:
+    """Return the evaluable hyperkalemia bridge criterion, if present."""
+    if snapshot is None:
+        return None
+    for raw in snapshot.criteria:
+        if str(raw.get("id") or "") != GUIDELINE_SLICE_CRITERION_ID:
+            continue
+        if not _gap_evaluable_hyperkalemia_criterion(raw):
+            continue
+        return raw
+    return None
+
+
+def governed_hyperkalemia_runtime_available(snapshot: KnowledgeSnapshot | None = None) -> bool:
+    snapshot = snapshot or active_knowledge_snapshot()
+    return active_governed_hyperkalemia_criterion(snapshot) is not None
 
 
 def _gap_evaluable_af_criterion(raw: dict[str, Any]) -> bool:
@@ -106,6 +145,50 @@ def evaluate_governed_af_guideline_gap_findings(
     return [item for item in findings if _is_governed_af_anticoagulation_gap(item)]
 
 
+def _catalog_hyperkalemia_findings(
+    *,
+    medications: list[dict[str, Any]],
+    patient: dict[str, Any] | None,
+    conditions: list[str],
+    active_route_ids: set[str],
+    risk_calculators: dict[str, Any] | None,
+    guideline_recommendations: dict[str, Any] | None,
+    guideline_routes: list[dict[str, Any]] | None,
+    guideline_evidence: list[dict[str, Any]] | None,
+) -> list[Finding]:
+    raw = evaluate_guideline_optimizer_rules(
+        medications,
+        patient,
+        conditions=conditions,
+        active_route_ids=active_route_ids,
+        only_rule_ids={HYPERKALEMIA_RAAS_TRIPLE_RULE_ID},
+        risk_calculators=risk_calculators,
+        guideline_recommendations=guideline_recommendations,
+        guideline_routes=guideline_routes,
+        guideline_evidence=guideline_evidence,
+    )
+    return adapt_guideline_gap_report({"findings": raw})
+
+
+def evaluate_governed_hyperkalemia_guideline_findings(
+    *,
+    patient: dict[str, Any] | None,
+    medications: list[dict[str, Any]],
+    snapshot: KnowledgeSnapshot | None = None,
+    risk_calculators: dict[str, Any] | None = None,
+) -> list[Finding]:
+    snapshot = snapshot or active_knowledge_snapshot()
+    if snapshot is None or active_governed_hyperkalemia_criterion(snapshot) is None:
+        return []
+    findings = evaluate_governed_criteria(
+        patient=patient,
+        medications=medications,
+        snapshot=snapshot,
+        risk_calculators=risk_calculators,
+    )
+    return [item for item in findings if _is_governed_hyperkalemia_raas_triple(item)]
+
+
 def governed_af_finding_to_catalog_entry(finding: Finding) -> dict[str, Any]:
     """Map governed AF finding into legacy optimizer report shape for Family #12."""
     enriched = Finding(
@@ -154,6 +237,17 @@ def build_af_shadow_parity_report(
     )
 
 
+def build_hyperkalemia_shadow_parity_report(
+    *,
+    catalog_findings: list[Finding],
+    governed_findings: list[Finding],
+) -> dict[str, Any]:
+    return compare_hyperkalemia_raas_triple_parity(
+        legacy_findings=catalog_findings,
+        governed_findings=governed_findings,
+    )
+
+
 def merge_governed_af_runtime_findings(
     *,
     catalog_findings: list[dict[str, Any]],
@@ -178,3 +272,25 @@ def merge_governed_af_runtime_findings(
         "legacy_rule_id": AF_ANTICOAGULATION_GAP_RULE_ID,
     }
     return merged, runtime_metadata
+
+
+def build_hyperkalemia_shadow_runtime_metadata(
+    *,
+    catalog_findings: list[Finding],
+    governed_findings: list[Finding],
+) -> dict[str, Any]:
+    """Shadow-only metadata — catalog findings remain authoritative."""
+    return {
+        "enabled": True,
+        "slice": "guideline_hyperkalemia_raas_triple",
+        "authoritative_path": "catalog",
+        "governed_runtime_enabled": False,
+        "governed_finding_count": len(governed_findings),
+        "catalog_hyperkalemia_authoritative": True,
+        "criterion_id": GUIDELINE_SLICE_CRITERION_ID,
+        "legacy_rule_id": HYPERKALEMIA_RAAS_TRIPLE_RULE_ID,
+        "shadow_parity": build_hyperkalemia_shadow_parity_report(
+            catalog_findings=catalog_findings,
+            governed_findings=governed_findings,
+        ),
+    }

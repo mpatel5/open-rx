@@ -255,3 +255,25 @@ Catalog rules are skipped at runtime only when their governed equivalent is
 `governed_authoritative`.
 
 Tests: `tests/test_guideline_migration_registry.py`
+
+---
+
+## Phase 3.1d-2 — Hyperkalemia shadow parity (catalog authoritative)
+
+When `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA=1` and an active snapshot contains
+`crit_guideline_hyperkalemia_raas_triple`:
+
+```
+Hyperkalemia RAAS triple
+    → governed_evaluator (shadow only; parity report in governed_runtime)
+
+Emitted findings
+    → evaluate_guideline_optimizer_rules (catalog authoritative)
+```
+
+Governed hyperkalemia findings are **not** merged into the production finding list.
+Shadow parity compares catalog and governed paths for observability before the
+next checkpoint promotes governed evaluation to authoritative.
+
+Flag: `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA`  
+Registry state: `shadow` for `hyperkalemia_raas_triple`

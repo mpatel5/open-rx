@@ -14,12 +14,17 @@ from backend.services.optimization.therapeutic_alternatives import (
 )
 from backend.services.knowledge.guideline_gaps_governed_runtime import (
     build_af_shadow_parity_report,
+    build_hyperkalemia_shadow_runtime_metadata,
     evaluate_governed_af_guideline_gap_findings,
+    evaluate_governed_hyperkalemia_guideline_findings,
     governed_af_parity_enabled,
     governed_af_runtime_available,
     governed_af_runtime_enabled,
+    governed_hyperkalemia_runtime_available,
+    governed_hyperkalemia_shadow_enabled,
     merge_governed_af_runtime_findings,
     _catalog_af_findings,
+    _catalog_hyperkalemia_findings,
 )
 from backend.services.knowledge.guideline_parity import AF_ANTICOAGULATION_GAP_RULE_ID
 from backend.services.knowledge.snapshot import active_knowledge_snapshot
@@ -144,6 +149,36 @@ def build_guideline_gaps_production(
             "authoritative_path": "catalog_fallback",
             "reason": "governed_runtime_not_enabled",
         }
+
+    if governed_hyperkalemia_shadow_enabled() and governed_hyperkalemia_runtime_available(snapshot):
+        governed_hyperkalemia_findings = evaluate_governed_hyperkalemia_guideline_findings(
+            patient=patient,
+            medications=medications,
+            snapshot=snapshot,
+            risk_calculators=risk_calculators,
+        )
+        catalog_hyperkalemia_findings = _catalog_hyperkalemia_findings(
+            medications=medications,
+            patient=patient,
+            conditions=conditions,
+            active_route_ids=route_ids,
+            risk_calculators=risk_calculators,
+            guideline_recommendations=guideline_recommendations,
+            guideline_routes=guideline_routes,
+            guideline_evidence=guideline_evidence,
+        )
+        governed_runtime["hyperkalemia_shadow"] = build_hyperkalemia_shadow_runtime_metadata(
+            catalog_findings=catalog_hyperkalemia_findings,
+            governed_findings=governed_hyperkalemia_findings,
+        )
+    elif governed_hyperkalemia_runtime_available(snapshot):
+        governed_runtime["hyperkalemia_shadow"] = {
+            "enabled": False,
+            "available": True,
+            "authoritative_path": "catalog",
+            "reason": "shadow_not_enabled",
+        }
+
     attach_therapeutic_alternatives_to_guideline_findings(
         findings,
         medications=medications,
