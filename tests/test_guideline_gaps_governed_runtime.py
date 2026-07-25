@@ -303,7 +303,7 @@ def test_hyperkalemia_governed_authoritative_replaces_catalog(hyperkalemia_shado
         (_REPO_ROOT / "data/reference/guideline_migration/coverage_registry.json").read_text(encoding="utf-8")
     )
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
-    assert hyperkalemia.get("migration_status") == "governed_authoritative"
+    assert hyperkalemia.get("migration_status") == "catalog_retired"
 
     patient = {
         "age": 72,

@@ -29,48 +29,48 @@ def test_registry_validation_passes():
     assert ok, gaps
 
 
-def test_af_slice_is_governed_authoritative():
+def test_all_catalog_rules_are_retired():
+    registry = load_migration_coverage_registry()
+    for rule_id, entry in migration_rule_index(registry).items():
+        assert entry["migration_status"] == "catalog_retired", rule_id
+        assert entry["catalog_runtime_skipped_when_authoritative"] is True
+        parity = entry["parity"]
+        assert parity["status"] == "passing"
+        assert parity["passed"] is True
+
+
+def test_af_slice_has_passing_parity_and_governed_criterion():
     registry = load_migration_coverage_registry()
     af = migration_rule_index(registry)[AF_ANTICOAGULATION_GAP_RULE_ID]
-    assert af["migration_status"] == "governed_authoritative"
-    assert af["catalog_runtime_skipped_when_authoritative"] is True
     assert af["governed_criterion_id"].startswith("crit_src_4_2_1_oral_anticoagulation")
     parity = parity_for_rule(AF_ANTICOAGULATION_GAP_RULE_ID, registry)
     assert parity["status"] == "passing"
     assert parity["passed"] is True
-    assert parity["lastVerified"] == "2026-07-25"
-    assert "tests/test_guideline_gaps_governed_runtime.py" in parity["testSuite"]
 
 
-def test_catalog_skip_ids_match_governed_authoritative_rules():
+def test_catalog_skip_ids_match_retired_rules():
     registry = load_migration_coverage_registry()
-    assert catalog_skip_rule_ids(registry) == governed_authoritative_rule_ids(registry)
-    assert AF_ANTICOAGULATION_GAP_RULE_ID in catalog_skip_rule_ids(registry)
+    assert catalog_skip_rule_ids(registry) == set(migration_rule_index(registry))
 
 
-def test_migration_coverage_summary():
+def test_migration_coverage_summary_complete():
     summary = migration_coverage_summary()
     assert summary["rule_count"] == 15
-    assert summary["governed_authoritative_count"] == 2
-    assert summary["parity_passing_count"] == 2
-    assert summary["catalog_only_count"] >= 9
-    assert summary["recommended_next_domain"] == "heart_failure"
+    assert summary["catalog_retired_count"] == 15
+    assert summary["governed_authoritative_count"] == 0
+    assert summary["catalog_only_count"] == 0
+    assert summary["parity_passing_count"] == 15
+    assert summary["recommended_next_domain"] is None
 
 
-def test_parity_passing_rule_ids_match_governed_authoritative():
+def test_parity_passing_rule_ids_match_retired_rules():
     registry = load_migration_coverage_registry()
-    assert parity_passing_rule_ids(registry) == governed_authoritative_rule_ids(registry)
+    assert parity_passing_rule_ids(registry) == set(migration_rule_index(registry))
 
 
-def test_hyperkalemia_is_governed_authoritative():
+def test_hyperkalemia_retired_with_governed_criterion():
     registry = load_migration_coverage_registry()
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
     assert hyperkalemia["clinical_domain"] == "hyperkalemia"
-    assert hyperkalemia["migration_status"] == "governed_authoritative"
+    assert hyperkalemia["governed_criterion_id"] == "crit_guideline_hyperkalemia_raas_triple"
     assert hyperkalemia["runtime_authority_flag"] == "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA"
-    assert hyperkalemia["catalog_runtime_skipped_when_authoritative"] is True
-    parity = hyperkalemia["parity"]
-    assert parity["status"] == "passing"
-    assert parity["passed"] is True
-    assert parity["lastVerified"] == "2026-07-25"
-    assert "tests/test_guideline_governed_bridge_parity.py" in parity["testSuite"]

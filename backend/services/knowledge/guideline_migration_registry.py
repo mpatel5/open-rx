@@ -163,8 +163,8 @@ def validate_migration_coverage_registry(registry: dict[str, Any] | None = None)
         if status not in MIGRATION_STATUSES:
             gaps.append(f"invalid_migration_status:{rule_id}:{status}")
 
-        if status == "governed_authoritative" and not item.get("governed_criterion_id"):
-            gaps.append(f"governed_authoritative_missing_criterion:{rule_id}")
+        if status in {"governed_authoritative", "catalog_retired"} and not item.get("governed_criterion_id"):
+            gaps.append(f"{status}_missing_criterion:{rule_id}")
 
         if status == "governed_authoritative" and not item.get("catalog_runtime_skipped_when_authoritative"):
             gaps.append(f"governed_authoritative_must_skip_catalog:{rule_id}")
@@ -191,10 +191,10 @@ def validate_migration_coverage_registry(registry: dict[str, Any] | None = None)
             test_suite = parity.get("testSuite")
             if not isinstance(test_suite, list) or not all(isinstance(test, str) for test in test_suite):
                 gaps.append(f"invalid_parity_test_suite:{rule_id}")
-            if status == "governed_authoritative" and parity_status != "passing":
-                gaps.append(f"governed_authoritative_requires_passing_parity:{rule_id}")
-            if status == "governed_authoritative" and parity.get("passed") is not True:
-                gaps.append(f"governed_authoritative_requires_parity_passed:{rule_id}")
+            if status in {"governed_authoritative", "catalog_retired"} and parity_status != "passing":
+                gaps.append(f"{status}_requires_passing_parity:{rule_id}")
+            if status in {"governed_authoritative", "catalog_retired"} and parity.get("passed") is not True:
+                gaps.append(f"{status}_requires_parity_passed:{rule_id}")
             if status == "shadow" and parity_status not in {"helpers_available", "passing", "failing"}:
                 gaps.append(f"shadow_requires_parity_progress:{rule_id}")
 

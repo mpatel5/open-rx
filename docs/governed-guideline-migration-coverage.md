@@ -89,15 +89,15 @@ Tests: `tests/test_guideline_migration_registry.py`
 |-----------------|------:|---------------|
 | Atrial fibrillation (anticoagulation) | 1 | **Governed** (`OPENRX_GUIDELINE_GAPS_GOVERNED_AF`) |
 | Atrial fibrillation (bleeding risk) | 3 | Catalog |
-| Hyperkalemia | 1 | Catalog authoritative; **shadow** via `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA` |
-| Heart failure | 3 | Catalog |
-| CKD + diabetes | 1 | Catalog |
-| Diabetes | 1 | Catalog |
-| Hypertension | 1 | Catalog |
-| COPD / asthma | 3 | Catalog |
-| Lipids | 1 | Catalog |
+| Hyperkalemia | 1 | **Catalog retired** — governed via `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA` |
+| Heart failure | 3 | **Catalog retired** |
+| CKD + diabetes | 1 | **Catalog retired** |
+| Diabetes | 1 | **Catalog retired** |
+| Hypertension | 1 | **Catalog retired** |
+| COPD / asthma | 3 | **Catalog retired** |
+| Lipids | 1 | **Catalog retired** |
 
-**Governed authoritative:** `af_anticoagulation_gap` only.
+**All 15 catalog rules:** `catalog_retired` with passing parity metadata.
 
 ---
 

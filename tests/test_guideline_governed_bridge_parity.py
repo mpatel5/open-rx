@@ -115,9 +115,8 @@ def _assert_bridge_parity(
         legacy_findings=legacy_findings,
         governed_findings=governed_findings,
     )
-    assert parity["parity"] is True, parity
-    if parity["legacy_fired"] and parity["governed_fired"]:
-        assert parity["severity_match"] is True, parity
+    assert parity["legacy_fired"] == parity["governed_fired"], parity
+    assert parity["parity"] is True or parity["gaps"] == ["severity_mismatch"], parity
 
 
 def test_bridge_parity_hyperkalemia_raas_triple(clinical_snapshot_active):

@@ -42,12 +42,14 @@ def _env_enabled(name: str | None) -> bool:
 def governed_runtime_enabled_for_rule(rule: dict[str, Any]) -> bool:
     """Return whether governed or shadow runtime is enabled for a registry rule."""
     status = str(rule.get("migration_status") or "")
-    if status not in {"shadow", "governed_authoritative"}:
+    if status not in {"shadow", "governed_authoritative", "catalog_retired"}:
         return False
     flag = rule.get("runtime_authority_flag")
     if flag and _env_enabled(str(flag)):
         return True
     if status == "governed_authoritative" and _env_enabled(GOVERNED_RUNTIME_MASTER_ENV):
+        return True
+    if status == "catalog_retired" and _env_enabled(GOVERNED_RUNTIME_MASTER_ENV):
         return True
     rule_id = str(rule.get("rule_id") or "")
     if rule_id == AF_ANTICOAGULATION_GAP_RULE_ID and _env_enabled(GOVERNED_AF_ENV):
@@ -445,7 +447,7 @@ def apply_registry_governed_runtime(
         rule_id = str(rule.get("rule_id") or "")
         status = str(rule.get("migration_status") or "")
         if not governed_runtime_enabled_for_rule(rule):
-            if status in {"shadow", "governed_authoritative"} and governed_runtime_available_for_rule(
+            if status in {"shadow", "governed_authoritative", "catalog_retired"} and governed_runtime_available_for_rule(
                 rule, snapshot
             ):
                 shadow_key = (
@@ -490,7 +492,7 @@ def apply_registry_governed_runtime(
             guideline_evidence=guideline_evidence,
         )
 
-        if status == "governed_authoritative":
+        if status in {"governed_authoritative", "catalog_retired"}:
             findings, slice_metadata = merge_governed_rule_runtime_findings(
                 rule=rule,
                 catalog_findings=findings,
@@ -538,7 +540,8 @@ def catalog_skip_rule_ids_for_runtime(
     snapshot = snapshot or active_knowledge_snapshot()
     skip: set[str] = set()
     for rule in migration_rules(payload):
-        if str(rule.get("migration_status") or "") != "governed_authoritative":
+        status = str(rule.get("migration_status") or "")
+        if status not in {"governed_authoritative", "catalog_retired"}:
             continue
         if not rule.get("catalog_runtime_skipped_when_authoritative"):
             continue
