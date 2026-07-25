@@ -59,7 +59,7 @@ from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_pregnancy_dose_findings,
 )
 from backend.services.reports.clinical_text import truncate_excerpt
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 from backend.services.safety.contraindications import _pregnancy_applicable
 from backend.services.safety.pregnancy_copy_strength import (
     pick_strongest_copy_candidate,

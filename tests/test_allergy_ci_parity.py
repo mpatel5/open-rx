@@ -1,35 +1,24 @@
-"""Parity tests — Clinical Intelligence allergy family sole producer."""
+"""Tests — Clinical Intelligence allergy family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
+import inspect
+import subprocess
+from pathlib import Path
 from unittest.mock import patch
 
-from backend.services.findings.adapters import adapt_allergy_report
+import pytest
+
+from backend.models.finding import Evidence, Finding
 from backend.services.intelligence.families.allergies import evaluate_allergy_findings
 from backend.services.intelligence.stages.merge import merge_findings
-from backend.services.safety.allergies import check_allergy_conflicts
 from tests.test_allergy_conflicts import (
     AMOXICILLIN_LABEL,
     AMOXICILLIN_MEDLINEPLUS,
     CEPHALEXIN_LABEL,
     LABETALOL_LABEL,
 )
-
-
-def _legacy_allergy_findings(
-    *,
-    patient: dict,
-    medications: list[dict],
-    dailymed_cache: dict | None = None,
-    label_sections_cache: dict | None = None,
-):
-    report = check_allergy_conflicts(
-        medications,
-        patient.get("allergies") or [],
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-    )
-    return adapt_allergy_report(report), report
 
 
 def _ci_allergy_findings(
@@ -47,50 +36,23 @@ def _ci_allergy_findings(
     )
 
 
-def _parity_signature(finding) -> tuple:
+def _finding_signature(finding) -> tuple:
     extra = finding.extra or {}
     return (
-        finding.finding_id,
         finding.severity,
         (finding.medication or "").lower(),
         finding.match_type,
         finding.rationale,
         bool(extra.get("allergy_caution")),
         finding.recommendation,
+        finding.evidence_source,
     )
-
-
-def assert_allergy_parity(
-    *,
-    patient: dict,
-    medications: list[dict],
-    label_sections_cache: dict | None = None,
-) -> None:
-    legacy_findings, legacy_report = _legacy_allergy_findings(
-        patient=patient,
-        medications=medications,
-        label_sections_cache=label_sections_cache,
-    )
-    ci_findings, ci_report = _ci_allergy_findings(
-        patient=patient,
-        medications=medications,
-        label_sections_cache=label_sections_cache,
-    )
-    assert sorted(_parity_signature(f) for f in legacy_findings) == sorted(
-        _parity_signature(f) for f in ci_findings
-    )
-    assert legacy_report["allergy_conflict_count"] == ci_report["allergy_conflict_count"]
-    assert legacy_report["allergy_caution_count"] == ci_report["allergy_caution_count"]
-    for finding in ci_findings:
-        assert finding.engine == "clinical_intelligence"
-        assert (finding.extra or {}).get("producer") == "clinical_intelligence"
-        assert (finding.extra or {}).get("finding_family") == "allergy"
 
 
 @patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_ci_parity_ingredient_allergy_label(mock_sections, mock_openfda, _mock_mp):
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
+def test_ingredient_allergy_label(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = CEPHALEXIN_LABEL
     mock_openfda.return_value = {}
     patient = {"allergies": ["Penicillin"]}
@@ -103,13 +65,15 @@ def test_ci_parity_ingredient_allergy_label(mock_sections, mock_openfda, _mock_m
         "related_concepts": ["Cephalosporin Antibacterial", "Drug Hypersensitivity"],
     }]
     with patch(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
     ):
-        assert_allergy_parity(
-            patient=patient,
-            medications=medications,
-        )
+        findings, report = _ci_allergy_findings(patient=patient, medications=medications)
+    assert report["allergy_conflict_count"] >= 1
+    assert findings
+    assert findings[0].engine == "clinical_intelligence"
+    assert (findings[0].extra or {}).get("producer") == "clinical_intelligence"
+    assert findings[0].evidence_source == "DailyMed"
 
 
 @patch(
@@ -117,8 +81,8 @@ def test_ci_parity_ingredient_allergy_label(mock_sections, mock_openfda, _mock_m
     return_value=AMOXICILLIN_MEDLINEPLUS,
 )
 @patch("backend.pipeline.cache.get_openfda_label_sections")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_ci_parity_cross_reactivity_medlineplus(mock_sections, mock_openfda, _mock_mp):
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
+def test_cross_reactivity_medlineplus(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = AMOXICILLIN_LABEL
     mock_openfda.return_value = {}
     patient = {"allergies": ["Penicillin"]}
@@ -131,16 +95,19 @@ def test_ci_parity_cross_reactivity_medlineplus(mock_sections, mock_openfda, _mo
         "related_concepts": ["Penicillin Antibacterial", "Drug Hypersensitivity"],
     }]
     with patch(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
     ):
-        assert_allergy_parity(patient=patient, medications=medications)
+        findings, report = _ci_allergy_findings(patient=patient, medications=medications)
+    assert report["allergy_conflict_count"] >= 1
+    assert findings[0].evidence_source == "DailyMed"
+    assert (findings[0].extra or {}).get("medlineplus_status") == "supports"
 
 
 @patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_ci_parity_direct_ingredient_match(mock_sections, mock_openfda, _mock_mp):
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
+def test_direct_ingredient_match(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = {}
     mock_openfda.return_value = {}
     patient = {"allergies": ["Amoxicillin"]}
@@ -153,16 +120,18 @@ def test_ci_parity_direct_ingredient_match(mock_sections, mock_openfda, _mock_mp
         "related_concepts": ["Penicillin Antibacterial"],
     }]
     with patch(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         return_value=({"amoxicillin"}, {"amoxicillin", "penicillin", "penicillins"}, set()),
     ):
-        assert_allergy_parity(patient=patient, medications=medications)
+        findings, report = _ci_allergy_findings(patient=patient, medications=medications)
+    assert report["allergy_conflict_count"] >= 1
+    assert any(f.match_type in {"ingredient", "ingredient_rxcui"} for f in findings)
 
 
 @patch("backend.services.evidence.medlineplus.fetch_medlineplus_drug", return_value=None)
 @patch("backend.pipeline.cache.get_openfda_label_sections")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
-def test_ci_parity_negative_control(mock_sections, mock_openfda, _mock_mp):
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
+def test_negative_control(mock_sections, mock_openfda, _mock_mp):
     mock_sections.return_value = LABETALOL_LABEL
     mock_openfda.return_value = {}
     patient = {"allergies": ["Penicillin G Sodium"]}
@@ -176,17 +145,19 @@ def test_ci_parity_negative_control(mock_sections, mock_openfda, _mock_mp):
         "ingredient_rxcuis": ["6185"],
     }]
     with patch(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         return_value=(
             {"penicillin"},
             {"penicillin", "penicillins", "penicillin antibacterial"},
             {"7980"},
         ),
     ):
-        assert_allergy_parity(patient=patient, medications=medications)
+        findings, report = _ci_allergy_findings(patient=patient, medications=medications)
+    assert report["allergy_conflict_count"] == 0
+    assert not findings
 
 
-def test_ci_parity_empty_allergies():
+def test_empty_allergies():
     patient = {"allergies": []}
     medications = [{
         "status": "found",
@@ -194,12 +165,13 @@ def test_ci_parity_empty_allergies():
         "raw_name": "Aspirin",
         "related": {"IN": ["aspirin"]},
     }]
-    assert_allergy_parity(patient=patient, medications=medications)
+    findings, report = _ci_allergy_findings(patient=patient, medications=medications)
+    assert report["allergy_conflict_count"] == 0
+    assert report["allergy_caution_count"] == 0
+    assert not findings
 
 
 def test_merge_replaces_legacy_allergy_findings():
-    from backend.models.finding import Evidence, Finding
-
     evidence = [Evidence(source="DailyMed", source_type="label", reference_url="https://example.com")]
     legacy = Finding(
         category="allergy",
@@ -233,10 +205,44 @@ def test_merge_replaces_legacy_allergy_findings():
 
 
 def test_generator_does_not_import_legacy_allergy_producer():
-    import inspect
-
     from backend.services.reports import generator
 
     source = inspect.getsource(generator._run_regimen_safety_checks)
+    assert "detect_allergy_conflicts" not in source
     assert "check_allergy_conflicts" not in source
     assert "allergy_report" not in source
+
+
+def test_legacy_producer_module_removed():
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("backend.services.safety.allergies")
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            r"check_allergy_conflicts|backend\.services\.safety\.allergies",
+            "--glob",
+            "*.py",
+            str(repo_root / "backend"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.allergies",
+            fromlist=["evaluate_allergy_findings"],
+        )
+    )
+    assert "clinical.allergy_detection" in source
+    assert "safety.allergies" not in source

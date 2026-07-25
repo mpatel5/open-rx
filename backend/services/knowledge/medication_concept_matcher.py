@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.services.normalization.matcher import find_meds_by_rxclass
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 
 
 def _fold(value: str | None) -> str:

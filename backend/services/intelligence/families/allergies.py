@@ -7,7 +7,7 @@ from typing import Any
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
 from backend.services.findings.adapters import adapt_allergy_report
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.clinical.allergy_detection import detect_allergy_conflicts
 
 EMPTY_ALLERGY_REPORT: dict[str, Any] = {
     "allergy_conflict_count": 0,
@@ -31,7 +31,7 @@ def evaluate_allergy_findings(
     This is the only authorized runtime producer for allergy findings.
     """
     allergies = patient.get("allergies") or []
-    report = check_allergy_conflicts(
+    report = detect_allergy_conflicts(
         medications,
         allergies,
         dailymed_cache=dailymed_cache,

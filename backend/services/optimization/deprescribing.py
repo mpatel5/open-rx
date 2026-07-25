@@ -20,7 +20,7 @@ from backend.services.normalization.matcher import (
     regimen_has_rxclass,
 )
 from backend.services.normalization.sig_parser import get_med_sig
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 
 ANTICHOLINERGIC_KEYWORDS = [
     "diphenhydramine",

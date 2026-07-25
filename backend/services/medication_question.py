@@ -19,7 +19,7 @@ from backend.services.evidence.dailymed import (
     search_dailymed,
     truncate_qa_section_text,
 )
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 _REPRODUCTIVE_QUESTION_RE = re.compile(
     r"pregnan|pregnant|trimester|breastfeed|nursing|lactat|birth defect|fertil",
@@ -2000,7 +2000,7 @@ def build_medication_question_context(
 
     # Allergy-oriented fetch may add contraindications/warnings when SPL parse missed them.
     try:
-        from backend.services.safety.allergies import _get_label_sections_for_med
+        from backend.services.clinical.allergy_detection import _get_label_sections_for_med
 
         med = {
             "raw_name": name,

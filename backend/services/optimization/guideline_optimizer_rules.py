@@ -27,7 +27,7 @@ from backend.services.normalization.matcher import (
     regimen_has_rxclass,
 )
 from backend.services.normalization.matcher import regimen_ingredients
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 
 def _conditions_blob(conditions: list[str]) -> str:

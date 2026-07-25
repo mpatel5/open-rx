@@ -23,7 +23,7 @@ from backend.services.normalization.matcher import (
     regimen_has_rxclass,
     regimen_ingredients,
 )
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 DOCUMENTED_LAB_KEYS = (
     ("creatinine", "Creatinine"),

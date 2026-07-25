@@ -1,7 +1,8 @@
 # Legacy inventory — allergy finding family
 
-**Status:** Legacy production path retired — Clinical Intelligence sole producer  
-**Designated producer:** `backend/services/intelligence/families/allergies.py`
+**Status:** Legacy producer removed — Clinical Intelligence sole producer  
+**Designated producer:** `backend/services/intelligence/families/allergies.py`  
+**Shared utilities:** `backend/services/clinical/allergy_detection.py`
 
 ## Finding types emitted today
 
@@ -16,6 +17,7 @@
 ClinicalIntelligencePipeline.run
   → run_allergy_stage (stages/allergies.py)
   → evaluate_allergy_findings (families/allergies.py)
+  → detect_allergy_conflicts (clinical/allergy_detection.py)
   → merge_findings (strips legacy allergy duplicates)
   → PolicyEngine
 generator.py
@@ -26,16 +28,16 @@ generator.py
 
 ```
 generator._run_regimen_safety_checks → check_allergy_conflicts  ❌ removed
-LegacyClinicalAdapter → adapt_allergy_report via medication_safety_report  ❌ excluded
+backend/services/safety/allergies.py                              ❌ deleted
 ```
 
 ## Source files
 
 | File | Role |
 |------|------|
-| `backend/services/intelligence/families/allergies.py` | **Sole producer** — wraps matching, enriches provenance |
+| `backend/services/intelligence/families/allergies.py` | **Sole producer** — enriches detection with CI metadata |
+| `backend/services/clinical/allergy_detection.py` | Neutral detection utilities (normalization, profiles, label/MP scan) |
 | `backend/services/intelligence/stages/allergies.py` | Pipeline stage |
-| `backend/services/safety/allergies.py` | Implementation detail (`check_allergy_conflicts`) — delete after utils extracted |
 | `backend/services/reports/generator.py` | Uses CI `allergy_report` only |
 | `backend/services/findings/adapters.py` | `adapt_allergy_report` (adapter for findings shape) |
 | `backend/services/adaptive/engine.py` | Uses `evaluate_allergy_findings` |
@@ -48,16 +50,12 @@ LegacyClinicalAdapter → adapt_allergy_report via medication_safety_report  ❌
 - RxNorm ingredient identity (normalization only)
 - No curated cross-reactivity JSON at runtime
 
-## Shared utilities (remain until all consumers migrate)
-
-`_normalize`, `_get_ingredients`, `_get_label_sections_for_med`, `_build_allergy_profile` — imported by 15+ modules. **Do not delete `allergies.py` until utilities are extracted.**
-
 ## Tests
 
 | File | Coverage |
 |------|----------|
-| `tests/test_allergy_ci_parity.py` | CI vs legacy parity, merge dedupe, generator retirement |
-| `tests/test_allergy_conflicts.py` | Matching logic (implementation detail) |
+| `tests/test_allergy_ci_parity.py` | CI behavior, merge dedupe, generator retirement, zero legacy imports |
+| `tests/test_allergy_conflicts.py` | Detection logic (neutral module) |
 | `tests/test_allergy_intake.py` | Profile building |
 | `tests/test_allergy_parsing.py` | Plausibility |
 
@@ -67,7 +65,9 @@ LegacyClinicalAdapter → adapt_allergy_report via medication_safety_report  ❌
 - [x] Generator stops calling `check_allergy_conflicts`
 - [x] Legacy adapter excludes allergy from `medication_safety_report` path
 - [x] `adaptive/engine.py` and `regimen_analyzer.py` use CI module
-- [x] Parity tests: legacy report vs CI findings
-- [ ] Full suite green
-- [ ] Extract shared utils from `allergies.py`
-- [ ] Delete `check_allergy_conflicts` from `allergies.py`
+- [x] Parity tests converted to CI-authoritative behavioral tests
+- [x] Full suite green
+- [x] Shared utils extracted to `clinical/allergy_detection.py`
+- [x] Delete `check_allergy_conflicts` and `safety/allergies.py`
+- [x] Legacy producer import count = 0
+- [ ] Extract class patterns to Knowledge Layer (governed knowledge follow-up)

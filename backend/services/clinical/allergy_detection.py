@@ -1,47 +1,12 @@
 """
-OpenRx Module: Allergies
+Neutral allergy detection utilities for Clinical Intelligence.
 
-Philosophy
-----------
-Do not compare two labels. Compare the patient's allergy against the
-medication via DailyMed OR MedlinePlus (agreement not required).
+Provides reusable mechanics: normalization, ingredient expansion, brand/generic
+resolution, label text helpers, allergy-term matching, class matching, reaction
+normalization, and source lookup helpers.
 
-Intake role split (see allergy_intake.py):
-- DailyMed = primary chip concepts + preferred label evidence for findings
-- MedlinePlus = chip double-check / gap-fill (intake) + OR finding source
-  when DailyMed sections miss but patient pages clearly warn for the allergen
-- RxNorm = ingredient identity / Other autocomplete / optional free-text normalize
-- Never use MED-RT class-set intersection for findings or chip generation
-
-Flow:
-    1. Patient allergy (string or structured intake record)
-    2. Resolve search terms by input_method:
-       - label_derived_option → stored concept + DailyMed expansions (no RxNorm rename)
-       - rxnorm_autocomplete → rxcui / normalized_name / ingredients
-       - patient_reported_text → raw text; best-effort RxNorm only if needed for matching
-    3. Check DailyMed CI / hypersensitivity / warnings (+ same-ingredient identity)
-    4. Check MedlinePlus for allergen × medication allergy/hypersensitivity concern
-    5. Either source alone → Medication Safety allergy finding
-    6. Prefer DailyMed as primary when present; MedlinePlus-only → primary MedlinePlus
-    7. When both hit → DailyMed primary, MedlinePlus supporting (both evidence links)
-
-Same-ingredient identity (patient allergic to amoxicillin and the med IS
-amoxicillin) still flags without requiring the word "allergy" on the label.
-
-HARDCODED
-----------
-• Clinical allergy abbreviations (PCN, Pen VK, sulfa, …) for RxNorm lookup / label search
-• MED-RT disease-tag denylist (never used as label search terms)
-
-DYNAMIC
--------
-• RxNorm allergy → ingredient + synonym resolution (search terms only)
-• DailyMed hypersensitivity / contraindication / warnings label scan
-• MedlinePlus Connect — OR finding source when allergen + allergy cues co-occur
-  on the med's patient page; also attaches as supporting when DailyMed already hit
-• No MED-RT / RxNorm class-set intersection for allergy findings
-• No curated cross-reactivity tables (including sulfonamide catalogs)
-• No openFDA allergy matching
+The authoritative finding producer is
+``backend.services.intelligence.families.allergies``.
 """
 
 from __future__ import annotations
@@ -1111,7 +1076,7 @@ def _direct_ingredient_conflict(
     }
 
 
-def check_allergy_conflicts(
+def detect_allergy_conflicts(
     medications: list[dict],
     allergies: list[str | dict],
     *,

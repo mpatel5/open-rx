@@ -11,7 +11,7 @@ from __future__ import annotations
 from backend.dose_rule_db import ensure_rules_for_medications, load_dose_documents
 from backend.reference_db import ensure_reference_db, load_all_override_rules
 from backend.engine_defaults import calculator_config
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 from backend.services.dosing.lab import enrich_electrolyte_labs
 from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.dosing.parser import (

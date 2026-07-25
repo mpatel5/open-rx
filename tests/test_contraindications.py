@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 from backend.reference_db import load_contraindication_critical_catalog
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.clinical.allergy_detection import detect_allergy_conflicts
 from backend.services.safety.contraindications import (
     _active_patient_triggers,
     _is_contraindication_sentence,
@@ -178,7 +178,7 @@ def test_anuria_thiazide_curated_rule(mock_sections):
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
 def test_hypersensitivity_owned_by_allergy_module_not_contraindications(
     mock_allergy_sections,
     mock_contra_sections,
@@ -194,7 +194,7 @@ def test_hypersensitivity_owned_by_allergy_module_not_contraindications(
         "related_concepts": ["Penicillin Antibacterial"],
     }]
     patient = {"allergies": ["Penicillin"]}
-    allergy = check_allergy_conflicts(meds, patient["allergies"])
+    allergy = detect_allergy_conflicts(meds, patient["allergies"])
     assert allergy["allergy_conflict_count"] >= 1
     assert allergy["conflicts"][0]["evidence_source"] == "DailyMed"
     result = check_contraindications(meds, patient)
@@ -283,7 +283,7 @@ def test_demo_hydrochlorothiazide_anuria_high(mock_sections):
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
 def test_demo_hydrochlorothiazide_sulfa_allergy_requires_dailymed_label(
     mock_allergy_sections,
     mock_contra_sections,
@@ -300,7 +300,7 @@ def test_demo_hydrochlorothiazide_sulfa_allergy_requires_dailymed_label(
     }]
     patient = {"allergies": ["Sulfonamide"]}
 
-    allergy_report = check_allergy_conflicts(meds, patient["allergies"])
+    allergy_report = detect_allergy_conflicts(meds, patient["allergies"])
     assert allergy_report["allergy_conflict_count"] == 0
     assert allergy_report["allergy_caution_count"] == 0
     assert allergy_report["conflicts"] == []
@@ -317,7 +317,7 @@ def test_demo_hydrochlorothiazide_sulfa_allergy_requires_dailymed_label(
         "hypersensitivity": [],
         "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-hctz",
     }
-    allergy_with_label = check_allergy_conflicts(meds, patient["allergies"])
+    allergy_with_label = detect_allergy_conflicts(meds, patient["allergies"])
     assert allergy_with_label["allergy_conflict_count"] == 1
     assert allergy_with_label["conflicts"][0]["match_type"] == "dailymed_label"
     assert allergy_with_label["conflicts"][0]["medication"] == "hydrochlorothiazide"

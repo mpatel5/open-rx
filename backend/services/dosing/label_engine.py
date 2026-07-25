@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from backend.clinical_config import hepatic_severity_config, pediatric_age_max, tdm_lab_keys
 from backend.dose_rule_db import dose_rule_db_stats, dose_rules_for_ingredients, ensure_dose_rule_db, load_dose_documents
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 from backend.services.dosing.calculators import enrich_patient_renal_labs
 from backend.services.findings.emitter import emit_hepatic_adjustment, emit_renal_adjustment
 from backend.services.normalization.sig_parser import get_estimated_daily_dose_mg, get_med_sig
@@ -665,7 +665,7 @@ def _reconcile_renal_severe_impairment_actions(
         return
 
     from backend.reference_db import load_contraindication_critical_catalog
-    from backend.services.safety.allergies import _get_label_sections_for_med
+    from backend.services.clinical.allergy_detection import _get_label_sections_for_med
     from backend.services.safety.contraindications import (
         _active_patient_triggers,
         _scan_label_contraindications,

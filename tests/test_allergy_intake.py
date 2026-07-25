@@ -8,7 +8,7 @@ from backend.services.adaptive.allergy_intake import (
     resolve_allergy_options,
 )
 from backend.services.normalization.rxnorm import _is_pharmacologic_class_entry
-from backend.services.safety.allergies import _build_allergy_profile
+from backend.services.clinical.allergy_detection import _build_allergy_profile
 
 
 def test_is_pharmacologic_class_entry_filters_disease_and_ingredient():
@@ -444,7 +444,7 @@ def test_label_derived_chip_profile_skips_rxnorm_rename(monkeypatch):
         raise AssertionError("chip allergies must not be RxNorm-renamed")
 
     monkeypatch.setattr(
-        "backend.services.safety.allergies.lookup_drug_name",
+        "backend.services.clinical.allergy_detection.lookup_drug_name",
         fail_rxnorm,
     )
     profile = _build_allergy_profile({
@@ -469,7 +469,7 @@ def test_rxnorm_autocomplete_allergy_profile_uses_rxcui(monkeypatch):
         }
 
     monkeypatch.setattr(
-        "backend.services.safety.allergies.lookup_drug_name",
+        "backend.services.clinical.allergy_detection.lookup_drug_name",
         fake_lookup,
     )
     profile = _build_allergy_profile({
@@ -490,7 +490,7 @@ def test_patient_reported_text_allergy_profile_keeps_raw(monkeypatch):
         return set(), ({cleaned} if cleaned else set()), set()
 
     monkeypatch.setattr(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         fake_expand,
     )
     profile = _build_allergy_profile({

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.pipeline.workflow import extract_patient_context, process_input
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.clinical.allergy_detection import detect_allergy_conflicts
 from backend.services.safety.contraindications import check_contraindications
 
 DEMO_PATH = Path(__file__).resolve().parents[1] / "examples" / "demo_inputs" / "test_contraindication_demo.txt"
@@ -73,7 +73,7 @@ def test_contraindication_demo_parses_medications():
 
 
 @patch("backend.services.safety.contraindications._get_label_sections_for_med")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
 def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra_sections):
     mock_contra_sections.return_value = {}
 
@@ -126,7 +126,7 @@ def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra
     assert ("lisinopril", "severe_renal_impairment") not in curated
     assert contra["contraindication_count"] == 3
 
-    allergy = check_allergy_conflicts(meds, patient["allergies"])
+    allergy = detect_allergy_conflicts(meds, patient["allergies"])
     conflict_meds = {item["medication"] for item in allergy["conflicts"]}
     caution_meds = {item["medication"] for item in allergy["cautions"]}
     # SMX is flagged from DailyMed sulfonamide hypersensitivity language.

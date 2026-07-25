@@ -9,7 +9,7 @@
 
 | Family | CI producer | Legacy disabled | Legacy removed | Shared utils extracted |
 |--------|-------------|-----------------|----------------|------------------------|
-| Allergies | ✅ | ✅ | ⏳ | ⏳ |
+| Allergies | ✅ | ✅ | ✅ | ✅ |
 | Duplicate therapy | ✅ | ✅ | ✅ | ✅ |
 | Contraindications | ✅ | ✅ | ⏳ | ⏳ |
 | Interactions | ✅ | ✅ | ⏳ | ⏳ |
@@ -95,8 +95,8 @@ Designated producer today. Update this table when ownership changes.
 | Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | `contraindications.py` (impl only) | ✅ | ✅ | ⏳ |
 | Interactions (full family) | ingredient pairs, `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ✅ | `interactions.py` (impl only) | ✅ | ✅ | ⏳ |
 | Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | `label_engine.py` / `adjustments.py` (impl only) | ✅ | ✅ | ⏳ |
-| Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
-| Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
+| Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
+| Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
@@ -128,7 +128,7 @@ Target state for every migrated row: **Legacy disabled = ✅**, then remove lega
 
 Migrate vertically by finding family. Delete legacy code for each family immediately after the deletion checklist passes.
 
-1. **Allergies** — ✅ retired (impl in `allergies.py` pending utils extraction)
+1. **Allergies** — ✅ legacy removed (`clinical/allergy_detection.py`)
 2. **Duplicate therapy** — ✅ legacy removed (`clinical/duplicate_therapy_detection.py`)
 3. **Contraindications** — ✅ retired (impl in `contraindications.py` pending utils extraction)
 4. **Interactions** — ✅ retired (impl in `interactions.py` pending utils extraction)
@@ -156,7 +156,7 @@ For each completed family, in order:
 | # | Family | Producer to delete | Impl module (utils remain) | Key blockers |
 |---|--------|-------------------|---------------------------|--------------|
 | 1 | Duplicate therapy | ~~`check_duplicate_therapy`~~ | ~~`duplicate_therapy.py`~~ | ✅ Complete — utils in `clinical/duplicate_therapy_detection.py` |
-| 2 | Allergies | `check_allergy_conflicts` | `allergies.py` | 15+ shared util imports — extract first |
+| 2 | Allergies | ~~`check_allergy_conflicts`~~ | ~~`allergies.py`~~ | ✅ Complete — utils in `clinical/allergy_detection.py` |
 | 3 | Interactions | `check_interactions` | `interactions.py` | Curated pair loaders may stay as knowledge |
 | 4 | Contraindications | `check_contraindications` | `contraindications.py` | Overlaps allergy ownership — verify boundaries |
 | 5 | Renal dose adjustments | `build_dose_adjustment_report` renal slice | `label_engine.py`, `adjustments.py` | `regimen_analyzer` already uses CI |

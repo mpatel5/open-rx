@@ -17,7 +17,7 @@ DYNAMIC
 from __future__ import annotations
 
 from backend.reference_db import load_guideline_routes_catalog
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 
 def _conditions_blob(conditions: list[str]) -> str:

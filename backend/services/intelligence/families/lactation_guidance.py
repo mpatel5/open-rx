@@ -14,7 +14,7 @@ from typing import Any
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
 from backend.services.findings.adapters import adapt_lactation_report
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 from backend.services.safety.lactation import check_lactation_safety
 
 EMPTY_LACTATION_REPORT: dict[str, Any] = {

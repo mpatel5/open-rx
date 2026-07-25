@@ -44,7 +44,7 @@ from backend.services.dosing.calculators import (
     enrich_patient_renal_labs,
     run_risk_calculators,
 )
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 try:
     from backend.services.evidence.condition_router import resolve_active_routes

@@ -34,7 +34,7 @@ from backend.services.findings.emitter import (
 )
 from backend.services.reports.clinical_text import truncate_excerpt
 from backend.reference_db import load_contraindication_critical_catalog
-from backend.services.safety.allergies import (
+from backend.services.clinical.allergy_detection import (
     _build_allergy_profile,
     _get_ingredients,
     _get_label_sections_for_med,
@@ -614,7 +614,7 @@ def check_contraindications(
         ):
             _append_finding(findings, seen, entry)
 
-        # Allergy × medication findings are owned by allergies.check_allergy_conflicts
+        # Allergy × medication findings are owned by clinical intelligence allergy family
         # (DailyMed primary + MedlinePlus supporting). Do not twin them here as
         # label_hypersensitivity contraindications.
 

@@ -25,7 +25,7 @@ from backend.clinical_config import diabetes_condition_keywords, get_calculator
 from backend.engine_defaults import rxclass_keyword_group
 from backend.services.calculations import citations_for, compute, try_compute
 from backend.services.calculations.formulas.hepatic import child_pugh_class_from_score
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 from backend.services.normalization.matcher import class_keyword_match, regimen_classes
 
 

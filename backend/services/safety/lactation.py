@@ -38,7 +38,7 @@ from backend.services.findings.emitter import (
     evidence_from_retrieved,
     finding_to_legacy_dict,
 )
-from backend.services.safety.allergies import (
+from backend.services.clinical.allergy_detection import (
     _get_label_sections_for_med,
     _normalize,
 )
