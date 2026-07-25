@@ -124,51 +124,63 @@
       "clinical_domain": "heart_failure",
       "route_id": "heart_failure",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_hf_missing_sglt2i",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_hf_missing_sglt2i",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "hf_missing_beta_blocker",
       "clinical_domain": "heart_failure",
       "route_id": "heart_failure",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_hf_missing_beta_blocker",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_hf_missing_beta_blocker",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "hf_missing_mra",
       "clinical_domain": "heart_failure",
       "route_id": "heart_failure",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_hf_missing_mra",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_hf_missing_mra",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "diabetes_ckd_sglt2i_gap",
