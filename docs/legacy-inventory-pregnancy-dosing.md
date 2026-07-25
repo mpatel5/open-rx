@@ -1,13 +1,14 @@
 # Legacy inventory — pregnancy dose adjustment family
 
-**Status:** CI producer active — legacy dose-block emission disabled in generator path  
+**Status:** Legacy production path retired — Clinical Intelligence sole producer
 **Designated producer:** `backend/services/intelligence/families/pregnancy_dosing.py`
+**Shared utils:** `knowledge/pregnancy_dosing_rules.py`, `knowledge/pregnancy_dosing_catalog.py`, `clinical/pregnancy_context.py`, `clinical/pregnancy_dosing_detection.py`
 
 **Migration state:**
 
 - Production ownership migrated ✅
 - Governed knowledge migration partial ⏳
-- Legacy producer deletion pending ⏳
+- Legacy producer deletion complete ✅
 
 ## Scope boundary (critical)
 
@@ -259,5 +260,5 @@ Curated override rules have `reference_url` and `guideline` but are not immutabl
 - [x] Contraindication-owned actions filtered
 - [x] Parity tests pass
 - [x] Full suite green
-- [ ] Extract shared utils
-- [ ] Delete legacy pregnancy dose producer in override engine
+- [x] Extract shared utils
+- [x] Delete legacy pregnancy dose producer in override engine

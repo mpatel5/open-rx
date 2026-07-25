@@ -17,8 +17,7 @@ from typing import Any
 
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
-from backend.services.dosing.adjustments import build_pregnancy_dose_report
-from backend.services.dosing.override_engine import evaluate_guideline_overrides
+from backend.services.clinical.pregnancy_dosing_detection import build_pregnancy_dose_report
 from backend.services.findings.adapters import adapt_pregnancy_dose_report
 
 EMPTY_PREGNANCY_DOSE_REPORT: dict[str, Any] = {
@@ -106,9 +105,8 @@ def evaluate_pregnancy_dose_findings(
 
     This is the only authorized runtime producer for pregnancy dose-adjustment findings.
     """
-    override_sourced = evaluate_guideline_overrides(medications, patient, skip_rules_ensure=False)
     report = _finalize_pregnancy_report(
-        build_pregnancy_dose_report(medications, patient, override_report=override_sourced),
+        build_pregnancy_dose_report(medications, patient),
     )
     findings = adapt_pregnancy_dose_report({"pregnancy_dose": report})
     enriched: list[Finding] = []

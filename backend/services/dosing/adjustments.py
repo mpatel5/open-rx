@@ -67,9 +67,6 @@ def build_dose_adjustment_report(
         ),
         "weight_based": build_weight_dose_report(medications, patient, override_report=override_report),
         "bsa_based": build_bsa_dose_report(medications, patient, override_report=override_report),
-        "pregnancy_dose": build_pregnancy_dose_report(
-            medications, patient, override_report=override_report,
-        ),
         "pharmacogenomics": build_pharmacogenomics_dose_report(
             medications, patient, override_report=override_report,
         ),
@@ -88,11 +85,15 @@ def build_dose_adjustment_report(
         build_hepatic_dose_report,
         build_hepatic_override_report,
     )
+    from backend.services.clinical.pregnancy_dosing_detection import build_pregnancy_dose_report
     from backend.services.clinical.renal_dosing_detection import build_renal_dose_report
 
     renal = build_renal_dose_report(medications, patient, label_report=label_sourced)
     hepatic = build_hepatic_dose_report(medications, patient, label_report=label_sourced)
     overrides["hepatic_override"] = build_hepatic_override_report(
+        medications, patient, override_report=override_report,
+    )
+    overrides["pregnancy_dose"] = build_pregnancy_dose_report(
         medications, patient, override_report=override_report,
     )
     return {
@@ -299,23 +300,6 @@ def build_bsa_dose_report(
     report["weight_kg"] = vitals.get("weight_kg")
     if report["adjustment_count"] == 0 and vitals.get("bsa_m2") is None:
         report["note"] = "BSA-based guidance requires documented height (cm) and weight (kg)."
-    return report
-
-
-def build_pregnancy_dose_report(
-    medications: list[dict],
-    patient: dict | None = None,
-    *,
-    override_report: dict | None = None,
-) -> dict:
-    patient = patient or {}
-    report = build_family_override_report(
-        "pregnancy_dose", medications, patient, override_report=override_report,
-    )
-    report["pregnant"] = patient.get("pregnant")
-    report["pregnancy_trimester"] = patient.get("pregnancy_trimester")
-    if not patient.get("pregnant") and report["adjustment_count"] == 0:
-        report["note"] = "Pregnancy dose guidance applies when pregnancy is documented."
     return report
 
 

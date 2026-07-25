@@ -665,28 +665,11 @@ def _eval_hepatic(rules: list[dict], medications: list[dict], patient: dict, doc
 
 
 def _eval_pregnancy(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
-    if not patient.get("pregnant"):
-        return []
+    from backend.services.clinical.pregnancy_dosing_detection import (
+        evaluate_pregnancy_override_adjustments,
+    )
 
-    adjustments = []
-    for rule in rules:
-        if rule.get("family") != "pregnancy_dose" or not _triggers_match(rule, patient):
-            continue
-        for med in _find_meds(medications, rule):
-            adj = {
-                "rule_id": rule["rule_id"],
-                "family": "pregnancy_dose",
-                "medication": med.get("generic_name") or med.get("raw_name"),
-                "action": rule.get("action"),
-                "how_to_adjust": rule.get("how_to_adjust"),
-                "pregnant": True,
-                "pregnancy_trimester": patient.get("pregnancy_trimester"),
-                "sig": get_med_sig(med),
-                "severity": rule.get("severity", "moderate"),
-                "guideline": rule.get("guideline"),
-            }
-            adjustments.append(_attach_label_reference(adj, rule, documents, med))
-    return adjustments
+    return evaluate_pregnancy_override_adjustments(rules, medications, patient, documents)
 
 
 def _eval_indication(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:

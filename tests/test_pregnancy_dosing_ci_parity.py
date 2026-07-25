@@ -1,17 +1,20 @@
-"""Parity tests — Clinical Intelligence pregnancy dose-adjustment family sole producer."""
+"""Tests — Clinical Intelligence pregnancy dose-adjustment family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
 import inspect
+import subprocess
+from pathlib import Path
 from unittest.mock import patch
 
 from backend.models.finding import Evidence, Finding
-from backend.services.dosing.adjustments import build_pregnancy_dose_report
-from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.findings.adapters import adapt_pregnancy_report
 from backend.services.intelligence.families.pregnancy_dosing import (
+    CONTRAINDICATION_OWNED_ACTIONS,
     EMPTY_PREGNANCY_DOSE_REPORT,
     evaluate_pregnancy_dose_findings,
+    is_contraindication_owned_pregnancy_action,
     is_pregnancy_dose_family_finding,
     is_pregnancy_safety_finding,
 )
@@ -19,36 +22,6 @@ from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.policy.engine import PolicyEngine
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from tests.med_fixtures import test_med as _med
-
-
-def _adjustment_signature(adjustment: dict) -> tuple:
-    return (
-        adjustment.get("action"),
-        adjustment.get("rule_id"),
-        adjustment.get("medication"),
-        adjustment.get("how_to_adjust"),
-    )
-
-
-def _legacy_pregnancy_dose_report(patient: dict, medications: list[dict]) -> dict:
-    override = evaluate_guideline_overrides(medications, patient, skip_rules_ensure=False)
-    return build_pregnancy_dose_report(medications, patient, override_report=override)
-
-
-def _ci_pregnancy_dose_report(patient: dict, medications: list[dict]) -> dict:
-    _, report = evaluate_pregnancy_dose_findings(patient=patient, medications=medications)
-    return report
-
-
-def assert_pregnancy_dose_parity(*, patient: dict, medications: list[dict]):
-    legacy = _legacy_pregnancy_dose_report(patient, medications)
-    ci = _ci_pregnancy_dose_report(patient, medications)
-    legacy_adj = list(legacy.get("adjustments") or [])
-    ci_adj = list(ci.get("adjustments") or [])
-    assert len(legacy_adj) == len(ci_adj)
-    assert sorted(_adjustment_signature(a) for a in legacy_adj) == sorted(
-        _adjustment_signature(a) for a in ci_adj
-    )
 
 
 def _assert_ci_metadata(findings: list[Finding]):
@@ -60,10 +33,9 @@ def _assert_ci_metadata(findings: list[Finding]):
         assert not is_pregnancy_safety_finding(finding)
 
 
-def test_ci_parity_warfarin_pregnancy_switch():
+def test_ci_warfarin_pregnancy_switch():
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Warfarin 5 mg tablet", "warfarin")]
-    assert_pregnancy_dose_parity(patient=patient, medications=meds)
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     assert report["adjustments"][0]["rule_id"] == "warfarin_pregnancy_switch"
@@ -72,10 +44,9 @@ def test_ci_parity_warfarin_pregnancy_switch():
     _assert_ci_metadata(findings)
 
 
-def test_ci_parity_levothyroxine_pregnancy_monitoring():
+def test_ci_levothyroxine_pregnancy_monitoring():
     patient = {"pregnant": True, "pregnancy_trimester": 2}
     meds = [_med("Levothyroxine 100 mcg daily", "levothyroxine")]
-    assert_pregnancy_dose_parity(patient=patient, medications=meds)
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     assert report["adjustments"][0]["rule_id"] == "levothyroxine_pregnancy_monitor"
@@ -83,10 +54,9 @@ def test_ci_parity_levothyroxine_pregnancy_monitoring():
     _assert_ci_metadata(findings)
 
 
-def test_ci_parity_insulin_pregnancy_titration():
+def test_ci_insulin_pregnancy_titration():
     patient = {"pregnant": True}
     meds = [_med("Insulin glargine 20 units daily", "insulin glargine", extra_classes=["Insulin"])]
-    assert_pregnancy_dose_parity(patient=patient, medications=meds)
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
     assert report["adjustment_count"] == 1
     assert report["adjustments"][0]["rule_id"] == "insulin_pregnancy_titration"
@@ -174,6 +144,24 @@ def test_dose_and_safety_paths_remain_separate_for_warfarin():
     assert all(f.category == "pregnancy" for f in safety_findings)
 
 
+def test_pregnancy_report_distinct_from_dose_adjustment_block():
+    """pregnancy_report (safety narrative) must not alias pregnancy_dose adjustments."""
+    from backend.services.reports import generator
+
+    clinical_source = inspect.getsource(generator.build_clinical_report)
+    assert "pregnancy_dose_adjustment_report" in clinical_source
+    assert "pregnancy_dose_report" in clinical_source
+    assert "public_pregnancy_report(pregnancy_dose_report)" in clinical_source
+    assert '"pregnancy_dose": dict(EMPTY_PREGNANCY_DOSE_REPORT)' in clinical_source
+
+    patient = {"pregnant": True, "pregnancy_trimester": 1}
+    meds = [_med("Warfarin 5 mg tablet", "warfarin")]
+    _, dose_block = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
+    assert "adjustments" in dose_block
+    assert dose_block["adjustment_count"] == 1
+    assert dose_block is not EMPTY_PREGNANCY_DOSE_REPORT or dose_block["adjustment_count"] > 0
+
+
 def test_policy_preserves_pregnancy_dose_findings():
     patient = {"pregnant": True}
     meds = [_med("Warfarin 5 mg tablet", "warfarin")]
@@ -232,3 +220,60 @@ def test_generator_stubs_pregnancy_dose_block_not_safety_report():
 def test_empty_pregnancy_dose_report_shape():
     assert EMPTY_PREGNANCY_DOSE_REPORT["adjustment_count"] == 0
     assert EMPTY_PREGNANCY_DOSE_REPORT["adjustments"] == []
+
+
+def test_contraindication_owned_actions_constant():
+    assert "avoid" in CONTRAINDICATION_OWNED_ACTIONS
+    assert "switch_therapy" not in CONTRAINDICATION_OWNED_ACTIONS
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.pregnancy_dosing",
+            fromlist=["evaluate_pregnancy_dose_findings"],
+        )
+    )
+    assert "clinical.pregnancy_dosing_detection" in source
+    assert "dosing.adjustments" not in source
+    assert "dosing.override_engine" not in source
+    assert "safety.pregnancy_dosing" not in source
+
+
+def test_legacy_adjustments_producer_removed():
+    adjustments = importlib.import_module("backend.services.dosing.adjustments")
+    assert not hasattr(adjustments, "build_pregnancy_dose_report")
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            (
+                r"dosing\.adjustments import.*build_pregnancy|"
+                r"from backend\.services\.dosing\.adjustments import.*build_pregnancy"
+            ),
+            "--glob",
+            "*.py",
+            str(repo_root),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_override_eval_pregnancy_is_delegate_only():
+    override_engine = importlib.import_module("backend.services.dosing.override_engine")
+    source = inspect.getsource(override_engine._eval_pregnancy)
+    assert "clinical.pregnancy_dosing_detection" in source
+    assert "evaluate_pregnancy_override_adjustments" in source
+
+
+def test_pregnancy_safety_producer_untouched():
+    safety = importlib.import_module("backend.services.safety.pregnancy_dosing")
+    assert hasattr(safety, "check_pregnancy_dosing")
