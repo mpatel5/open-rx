@@ -28,6 +28,115 @@
 
 ---
 
+## Finding Ownership and Legacy Retirement
+
+This section is the governing document for the remainder of the migration.
+
+### Core rule
+
+**Every clinical finding has exactly one designated producer.**
+
+A producer is the code path that is authoritative for emitting a finding. Two systems must never compete to produce the same finding in production output.
+
+The **unit of deletion is the producer of a finding**, not necessarily the source file. For example, `contraindications.py` is not "the pregnancy module" — it currently produces many contraindication findings. Only the ACE-inhibitor-in-pregnancy slice has migrated; deleting the entire file would remove unmigrated functionality.
+
+### Ownership transition
+
+When a finding family migrates:
+
+1. **Clinical Intelligence** becomes the designated producer.
+2. **Legacy stops emitting** that finding (not merely deduped at merge time).
+3. **Reports continue unchanged** — same finding IDs, severity, and clinical meaning.
+4. **Parity tests** verify the transition before legacy emission is disabled.
+5. **Legacy implementation for that finding** is removed once nothing references it.
+
+```
+Parity complete → Legacy disabled for finding → Parity re-verified → Legacy code removed → Full suite
+```
+
+### Deletion checklist
+
+Do **not** delete legacy code until **all** items are true for that finding family:
+
+| # | Criterion |
+|---|-----------|
+| 1 | The new pipeline reproduces all existing behavior for that finding family |
+| 2 | Existing tests pass unchanged |
+| 3 | Parity tests pass (legacy vs new, then new-only after legacy disabled) |
+| 4 | Clinical Intelligence is the **only** producer in production output |
+| 5 | Legacy path no longer emits that finding |
+| 6 | Nothing imports the legacy code path for that finding |
+| 7 | `generator.py` uses only the new pipeline for that finding family |
+| 8 | No configuration or registry still references the legacy path |
+
+Then: remove legacy code → run full suite → commit.
+
+**Do not wait** until the entire migration is finished. Delete per finding family as soon as the checklist is complete.
+
+**Do not delete** shared infrastructure (`governed_evaluator.py`, DailyMed cache, `LegacyClinicalAdapter`) until every consumer has migrated. Extract reusable pieces into the new pipeline first; delete shared modules when imports reach zero.
+
+### Finding ownership registry
+
+Designated producer today. Update this table when ownership changes.
+
+| Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
+|----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
+| ACE inhibitor + pregnancy | `crit_ace_inhibitor_pregnancy` | Clinical Intelligence ⏳ | `contraindications.py` | ✅ | ⏳ | ❌ |
+| Warfarin + NSAID interaction | `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ⏳ | `interactions.py` | ✅ | ⏳ | ❌ |
+| Other drug interactions | various | Legacy | `interactions.py` | — | ❌ | ❌ |
+| Allergy conflicts | `category: allergy` | Legacy | `allergies.py` | — | ❌ | ❌ |
+| Allergy caution | `allergy_caution` | Legacy | `allergies.py` | — | ❌ | ❌ |
+| Duplicate therapy | class/ingredient overlap | Legacy | `duplicate_therapy.py` | — | ❌ | ❌ |
+| Renal dose adjustment | `category: renal_dose` | Legacy | `label_engine.py`, dosing | — | ❌ | ❌ |
+| Hepatic dose adjustment | `category: hepatic_dose` | Legacy | `label_engine.py`, dosing | — | ❌ | ❌ |
+| Pregnancy safety (dosing) | `category: pregnancy` | Legacy | `pregnancy_dosing.py` | — | ❌ | ❌ |
+| Lactation safety | `category: lactation` | Legacy | `lactation.py` | — | ❌ | ❌ |
+| Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
+| Geriatric safety | `category: geriatric_safety` | Legacy | `geriatric_safety.py` | — | ❌ | ❌ |
+| Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
+| Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
+| Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
+| Inferred: AKI risk triple | `infer_aki_risk_triple` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
+| Inferred: actionable alternative | `infer_actionable_alternative` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
+
+**Legend:** ✅ complete · ⏳ in progress (parity or merge dedupe only — legacy still emits) · ❌ not started · — not applicable
+
+⏳ on **Designated producer** for pregnancy CI and warfarin–NSAID means: generic Match/Compare produces the finding and merge prefers it, but legacy engines still run and still emit — **not deletion-ready**.
+
+### What "legacy disabled" means
+
+| State | Meaning |
+|-------|---------|
+| ❌ | Legacy still emits this finding; may be the only producer |
+| ⏳ | New pipeline produces finding; legacy still emits but output is deduped at merge (transitional — **not done**) |
+| ✅ | Legacy no longer emits this finding; Clinical Intelligence is sole producer |
+
+Target state for every migrated row: **Legacy disabled = ✅**, then remove legacy code paths.
+
+### Migration order (recommended)
+
+Migrate vertically by finding family. Delete legacy code for each family immediately after the deletion checklist passes.
+
+1. **Allergies** — next; easier to isolate than dosing
+2. **Duplicate therapy**
+3. **Renal dosing**
+4. **Hepatic dosing**
+5. Pregnancy / lactation dosing
+6. Deprescribing / geriatric
+7. Guideline optimization
+8. Remaining interactions and contraindications (per criterion)
+9. Therapeutic alternatives (after Alternative Engine contract review)
+
+### Anti-pattern to avoid
+
+```
+New Pipeline + Legacy Engine + Compatibility Adapter + Feature Flag + Parity Test
+```
+
+…for every domain indefinitely. Every bug with two implementations slows development. Migrate one finding family, disable legacy emission, delete legacy path, move on.
+
+---
+
 ## Slice 1 — Architecture skeleton (complete)
 
 Behaviorally compatible milestone — tagged `clinical-intelligence-slice1-complete`.
@@ -93,14 +202,15 @@ Review contracts and safety-screening path before wiring into `generator.py`.
 
 ## Next development milestone
 
-Migrate additional domains through the generic pipeline **one at a time** with parity validation:
+Migrate additional domains through the generic pipeline **one at a time** per [Finding Ownership and Legacy Retirement](#finding-ownership-and-legacy-retirement):
 
-1. Allergies
+1. **Allergies** — designate Clinical Intelligence as sole producer, disable legacy emission, delete allergy paths
 2. Duplicate therapy
 3. Renal / hepatic dosing
 4. Pregnancy / lactation dosing
 5. Deprescribing / geriatric
 6. Guideline optimization
+7. Complete remaining interaction and contraindication criteria one at a time
 
 ---
 
