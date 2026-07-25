@@ -36,3 +36,4 @@ class ClinicalIntelligenceResult:
     duplicate_therapy_report: dict[str, Any] = field(default_factory=dict)
     contraindication_report: dict[str, Any] = field(default_factory=dict)
     interaction_report: dict[str, Any] = field(default_factory=dict)
+    renal_dose_report: dict[str, Any] = field(default_factory=dict)

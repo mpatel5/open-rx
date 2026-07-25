@@ -22,12 +22,19 @@ from backend.services.intelligence.families.interactions import (
     evaluate_interaction_report,
     is_interaction_family_finding,
 )
+from backend.services.intelligence.families.renal_dosing import (
+    EMPTY_RENAL_DOSE_REPORT,
+    evaluate_renal_dose_findings,
+    evaluate_renal_dose_report,
+    is_renal_dose_family_finding,
+)
 
 __all__ = [
     "EMPTY_ALLERGY_REPORT",
     "EMPTY_CONTRAINDICATION_REPORT",
     "EMPTY_DUPLICATE_THERAPY_REPORT",
     "EMPTY_INTERACTION_REPORT",
+    "EMPTY_RENAL_DOSE_REPORT",
     "evaluate_allergy_findings",
     "evaluate_allergy_report",
     "evaluate_contraindication_findings",
@@ -35,7 +42,10 @@ __all__ = [
     "evaluate_duplicate_therapy_report",
     "evaluate_interaction_findings",
     "evaluate_interaction_report",
+    "evaluate_renal_dose_findings",
+    "evaluate_renal_dose_report",
     "findings_to_allergy_report",
     "is_contraindication_family_finding",
     "is_interaction_family_finding",
+    "is_renal_dose_family_finding",
 ]

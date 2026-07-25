@@ -7,6 +7,7 @@ from backend.services.intelligence.families.contraindications import (
     is_contraindication_family_finding,
 )
 from backend.services.intelligence.families.interactions import is_interaction_family_finding
+from backend.services.intelligence.families.renal_dosing import is_renal_dose_family_finding
 from backend.services.intelligence.stages.match import GENERIC_WORKFLOW_CRITERION_IDS
 from backend.services.knowledge.snapshot import governed_clinical_mode
 
@@ -19,6 +20,7 @@ def merge_findings(
     allergy_findings: list[Finding] | None = None,
     contraindication_findings: list[Finding] | None = None,
     interaction_findings: list[Finding] | None = None,
+    renal_dose_findings: list[Finding] | None = None,
 ) -> list[Finding]:
     mode = governed_clinical_mode()
     if mode == "governed":
@@ -45,6 +47,13 @@ def merge_findings(
             if not is_interaction_family_finding(finding)
         ]
         merged.extend(interaction_findings)
+
+    if renal_dose_findings is not None:
+        merged = [
+            finding for finding in merged
+            if not is_renal_dose_family_finding(finding)
+        ]
+        merged.extend(renal_dose_findings)
 
     if not generic_findings:
         return merged

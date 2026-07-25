@@ -717,6 +717,7 @@ def evaluate_label_dose_rules(
     *,
     skip_rules_ensure: bool = False,
     skip_patient_enrich: bool = False,
+    skip_renal_reconciliation: bool = False,
 ) -> dict:
     from backend.dose_rule_db import ensure_rules_for_medications
 
@@ -737,9 +738,10 @@ def evaluate_label_dose_rules(
             continue
         all_adjustments.extend(evaluator(rule, medications, patient, documents))
 
-    _reconcile_renal_severe_impairment_actions(
-        all_adjustments, medications, patient, documents,
-    )
+    if not skip_renal_reconciliation:
+        _reconcile_renal_severe_impairment_actions(
+            all_adjustments, medications, patient, documents,
+        )
     all_adjustments = _dedupe_renal_adjustments(all_adjustments)
 
     by_family: dict[str, list] = {}

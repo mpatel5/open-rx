@@ -24,6 +24,7 @@ from backend.services.intelligence.families.allergies import EMPTY_ALLERGY_REPOR
 from backend.services.intelligence.families.duplicate_therapy import EMPTY_DUPLICATE_THERAPY_REPORT
 from backend.services.intelligence.families.contraindications import EMPTY_CONTRAINDICATION_REPORT
 from backend.services.intelligence.families.interactions import EMPTY_INTERACTION_REPORT
+from backend.services.intelligence.families.renal_dosing import EMPTY_RENAL_DOSE_REPORT
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
@@ -290,6 +291,10 @@ def build_clinical_report(
     lactation_report = secondary_reports["lactation_report"]
     pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
+    dose_adjustment_report = {
+        **dose_adjustment_report,
+        "renal": dict(EMPTY_RENAL_DOSE_REPORT),
+    }
     deprescribing_report = secondary_reports["deprescribing_report"]
 
     if legacy_clinical_enabled():
@@ -379,10 +384,16 @@ def build_clinical_report(
     duplicate_therapy_report = ci_result.duplicate_therapy_report or dict(EMPTY_DUPLICATE_THERAPY_REPORT)
     contraindication_report = ci_result.contraindication_report or dict(EMPTY_CONTRAINDICATION_REPORT)
     interaction_report = ci_result.interaction_report or dict(EMPTY_INTERACTION_REPORT)
+    renal_dose_report = ci_result.renal_dose_report or dict(EMPTY_RENAL_DOSE_REPORT)
+    dose_adjustment_report = {
+        **dose_adjustment_report,
+        "renal": renal_dose_report,
+    }
     clinical_bundle["allergy_report"] = allergy_report
     clinical_bundle["duplicate_therapy_report"] = duplicate_therapy_report
     clinical_bundle["contraindication_report"] = contraindication_report
     clinical_bundle["interaction_report"] = interaction_report
+    clinical_bundle["dose_adjustment_report"] = dose_adjustment_report
     pill_burden_report = score_pill_burden(
         medications,
         combination_report,

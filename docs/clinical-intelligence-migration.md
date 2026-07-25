@@ -13,7 +13,7 @@
 | Duplicate therapy | ✅ | ✅ | ⏳ |
 | Contraindications | ✅ | ✅ | ⏳ |
 | Interactions | ✅ | ✅ | ⏳ |
-| Renal dosing | ❌ | ❌ | ❌ |
+| Renal dose adjustments | ✅ | ✅ | ⏳ |
 | Hepatic dosing | ❌ | ❌ | ❌ |
 | Pregnancy/lactation dosing | ❌ | ❌ | ❌ |
 | Geriatric safety | ❌ | ❌ | ❌ |
@@ -87,6 +87,7 @@ Designated producer today. Update this table when ownership changes.
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
 | Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | `contraindications.py` (impl only) | ✅ | ✅ | ⏳ |
 | Interactions (full family) | ingredient pairs, `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ✅ | `interactions.py` (impl only) | ✅ | ✅ | ⏳ |
+| Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | `label_engine.py` / `adjustments.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | `duplicate_therapy.py` (impl only) | ✅ | ✅ | ⏳ |
@@ -124,7 +125,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 2. **Duplicate therapy** — ✅ retired
 3. **Contraindications** — ✅ retired (impl in `contraindications.py` pending utils extraction)
 4. **Interactions** — ✅ retired (impl in `interactions.py` pending utils extraction)
-5. **Renal dosing**
+5. **Renal dose adjustments** — ✅ retired (impl in `label_engine.py` pending utils extraction)
 6. **Hepatic dosing**
 7. Pregnancy / lactation dosing
 8. Deprescribing / geriatric
