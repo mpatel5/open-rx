@@ -22,7 +22,7 @@ from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.intelligence.families.allergies import EMPTY_ALLERGY_REPORT
 from backend.services.intelligence.families.duplicate_therapy import EMPTY_DUPLICATE_THERAPY_REPORT
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.intelligence.families.contraindications import EMPTY_CONTRAINDICATION_REPORT
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
@@ -187,13 +187,6 @@ def _run_regimen_safety_checks(
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
             "interaction_report": executor.submit(check_interactions, medications),
-            "contraindication_report": executor.submit(
-                check_contraindications,
-                medications,
-                patient,
-                dailymed_cache=dailymed_cache,
-                label_sections_cache=label_sections_cache,
-            ),
         }
         return {key: future.result() for key, future in futures.items()}
 
@@ -265,10 +258,9 @@ def build_clinical_report(
     else:
         safety_reports = {
             "interaction_report": {"interactions": [], "findings": []},
-            "contraindication_report": {"contraindications": [], "findings": []},
         }
     interaction_report = safety_reports["interaction_report"]
-    contraindication_report = safety_reports["contraindication_report"]
+    contraindication_report = dict(EMPTY_CONTRAINDICATION_REPORT)
     allergy_report = dict(EMPTY_ALLERGY_REPORT)
     duplicate_therapy_report = dict(EMPTY_DUPLICATE_THERAPY_REPORT)
 
@@ -389,8 +381,10 @@ def build_clinical_report(
     governed_slice_parity = ci_result.governed_slice_parity
     allergy_report = ci_result.allergy_report or dict(EMPTY_ALLERGY_REPORT)
     duplicate_therapy_report = ci_result.duplicate_therapy_report or dict(EMPTY_DUPLICATE_THERAPY_REPORT)
+    contraindication_report = ci_result.contraindication_report or dict(EMPTY_CONTRAINDICATION_REPORT)
     clinical_bundle["allergy_report"] = allergy_report
     clinical_bundle["duplicate_therapy_report"] = duplicate_therapy_report
+    clinical_bundle["contraindication_report"] = contraindication_report
     pill_burden_report = score_pill_burden(
         medications,
         combination_report,

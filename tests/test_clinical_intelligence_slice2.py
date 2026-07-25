@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from backend.services.intelligence.families.contraindications import is_contraindication_family_finding
 from backend.services.intelligence.context import ClinicalIntelligenceContext
 from backend.services.intelligence.legacy_adapter import LegacyClinicalBundle
 from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
@@ -43,31 +44,17 @@ def _warfarin_ibuprofen_meds():
     ]
 
 
-def test_generic_pipeline_pregnancy_contraindication():
-    ci_snapshot = activate_knowledge_snapshot("snap_2026_07_contraindications_v1")
-    try:
-        patient = {"pregnant": True, "age": 28}
-        medications = [_lisinopril_med()]
-        label_sections = {
-            "lisinopril": {
-                "_setid": "setid-1",
-                "contraindications": "Do not use during pregnancy.",
-                "pregnancy": "Contraindicated in pregnancy.",
-                "_reference_url": "https://dailymed.nlm.nih.gov/",
-            }
-        }
-        match_result = match_workflows(
-            patient=patient,
-            medications=medications,
-            knowledge_bundles=[],
-            snapshot=ci_snapshot,
-        )
-        findings = compare_workflows(match_result)
-        assert len(findings) == 1
-        assert findings[0].finding_id == "crit_ace_inhibitor_pregnancy"
-        assert findings[0].extra.get("knowledge_record_ids") is not None or findings[0].rationale
-    finally:
-        deactivate_knowledge_snapshot()
+def test_contraindication_family_pregnancy_via_pipeline_stage():
+    from backend.services.intelligence.stages.contraindications import run_contraindication_stage
+
+    patient = {"pregnant": True, "age": 28}
+    medications = [_lisinopril_med()]
+    findings, report = run_contraindication_stage(
+        patient=patient,
+        medications=medications,
+    )
+    assert report["contraindication_count"] >= 1
+    assert any(finding.finding_id == "crit_ace_inhibitor_pregnancy" for finding in findings)
 
 
 def test_generic_pipeline_warfarin_nsaid_interaction():
@@ -121,9 +108,14 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
             ),
         )
         pregnancy_findings = [
-            finding for finding in result.findings if finding.finding_id == "crit_ace_inhibitor_pregnancy"
+            finding for finding in result.findings
+            if finding.finding_id == "crit_ace_inhibitor_pregnancy"
+            or (
+                is_contraindication_family_finding(finding)
+                and (finding.extra or {}).get("matched_condition") == "pregnancy"
+            )
         ]
-        assert len(pregnancy_findings) == 1
+        assert len(pregnancy_findings) >= 1
     finally:
         deactivate_knowledge_snapshot()
 

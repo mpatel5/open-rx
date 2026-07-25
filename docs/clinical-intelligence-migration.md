@@ -81,7 +81,7 @@ Designated producer today. Update this table when ownership changes.
 
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
-| ACE inhibitor + pregnancy | `crit_ace_inhibitor_pregnancy` | Clinical Intelligence ⏳ | `contraindications.py` | ✅ | ⏳ | ❌ |
+| Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | `contraindications.py` (impl only) | ✅ | ✅ | ⏳ |
 | Warfarin + NSAID interaction | `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ⏳ | `interactions.py` | ✅ | ⏳ | ❌ |
 | Other drug interactions | various | Legacy | `interactions.py` | — | ❌ | ❌ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
@@ -117,15 +117,16 @@ Target state for every migrated row: **Legacy disabled = ✅**, then remove lega
 
 Migrate vertically by finding family. Delete legacy code for each family immediately after the deletion checklist passes.
 
-1. **Allergies** — next; easier to isolate than dosing
-2. **Duplicate therapy**
-3. **Renal dosing**
-4. **Hepatic dosing**
-5. Pregnancy / lactation dosing
-6. Deprescribing / geriatric
-7. Guideline optimization
-8. Remaining interactions and contraindications (per criterion)
-9. Therapeutic alternatives (after Alternative Engine contract review)
+1. **Allergies** — ✅ retired (impl in `allergies.py` pending utils extraction)
+2. **Duplicate therapy** — ✅ retired
+3. **Contraindications** — ✅ retired (impl in `contraindications.py` pending utils extraction)
+4. **Interactions** (full family)
+5. **Renal dosing**
+6. **Hepatic dosing**
+7. Pregnancy / lactation dosing
+8. Deprescribing / geriatric
+9. Guideline optimization
+10. Therapeutic alternatives (after Alternative Engine contract review)
 
 ### Anti-pattern to avoid
 

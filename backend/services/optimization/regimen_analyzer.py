@@ -31,7 +31,7 @@ from backend.services.intelligence.families.allergies import (
     evaluate_allergy_findings,
     evaluate_allergy_report,
 )
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.intelligence.families.contraindications import evaluate_contraindication_report
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 from backend.services.safety.interactions import check_interactions
 from backend.pipeline.cache import store_label_sections
@@ -181,9 +181,9 @@ def _run_regimen_safety_checks(
                 label_sections_cache=label_sections_cache,
             ),
             "contraindication_report": executor.submit(
-                check_contraindications,
-                medications,
-                patient,
+                evaluate_contraindication_report,
+                patient=patient,
+                medications=medications,
                 dailymed_cache=dailymed_cache,
                 label_sections_cache=label_sections_cache,
             ),
