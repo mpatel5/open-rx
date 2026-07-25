@@ -164,7 +164,7 @@ For each completed family, in order:
 | 7 | Pregnancy dose adjustments | ~~`build_pregnancy_dose_report` in adjustments~~ | ~~`override_engine._eval_pregnancy`~~ | ✅ Complete — `knowledge/pregnancy_dosing_*` + `clinical/pregnancy_context.py` + `clinical/pregnancy_dosing_detection.py` |
 | 8 | Lactation guidance | ~~`check_lactation_safety`~~ | ~~`safety/lactation.py`~~ | ✅ Complete — `knowledge/lactation_*` + `clinical/lactation_context.py` + `clinical/lactation_detection.py` |
 
-**Generator cleanup (next milestone):** remove stub/restore pattern, stop calling `detect_lactation_guidance` / `check_pregnancy_dosing` in `_run_secondary_clinical_checks` for migrated outputs, slim `LegacyClinicalBundle` to unmigrated families only (deprescribing, geriatric, guidelines).
+**Generator cleanup (Milestone A):** transition scaffolding removed — CI is sole source for the eight retired families; generator reads reports directly from `ClinicalIntelligenceResult`.
 
 **Post-sprint roadmap:**
 

@@ -137,9 +137,9 @@ def test_skips_unresolved_medications():
 def test_generator_does_not_import_legacy_duplicate_producer():
     from backend.services.reports import generator
 
-    source = inspect.getsource(generator._run_regimen_safety_checks)
+    source = inspect.getsource(generator.build_clinical_report)
     assert "check_duplicate_therapy" not in source
-    assert "duplicate_therapy_report" not in source
+    assert "ci_result.duplicate_therapy_report" in source
 
 
 def test_legacy_producer_module_removed():

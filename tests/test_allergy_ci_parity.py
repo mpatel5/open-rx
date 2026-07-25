@@ -207,10 +207,10 @@ def test_merge_replaces_legacy_allergy_findings():
 def test_generator_does_not_import_legacy_allergy_producer():
     from backend.services.reports import generator
 
-    source = inspect.getsource(generator._run_regimen_safety_checks)
+    source = inspect.getsource(generator.build_clinical_report)
     assert "detect_allergy_conflicts" not in source
     assert "check_allergy_conflicts" not in source
-    assert "allergy_report" not in source
+    assert "ci_result.allergy_report" in source
 
 
 def test_legacy_producer_module_removed():

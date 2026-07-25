@@ -395,13 +395,12 @@ def test_merge_replaces_legacy_lactation_findings():
     assert is_lactation_guidance_family_finding(legacy)
 
 
-def test_generator_stubs_lactation_before_legacy_adapter():
+def test_generator_reads_lactation_report_from_ci():
     from backend.services.reports import generator
 
     source = inspect.getsource(generator.build_clinical_report)
-    assert "EMPTY_LACTATION_REPORT" in source
-    assert "lactation_report = dict(EMPTY_LACTATION_REPORT)" in source
     assert "ci_result.lactation_report" in source
+    assert "EMPTY_LACTATION_REPORT" not in source
 
 
 def test_empty_lactation_report_shape():

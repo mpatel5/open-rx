@@ -214,10 +214,10 @@ def test_merge_replaces_legacy_contraindication_findings():
 def test_generator_does_not_import_legacy_contraindication_producer():
     from backend.services.reports import generator
 
-    source = inspect.getsource(generator._run_regimen_safety_checks)
+    source = inspect.getsource(generator.build_clinical_report)
     assert "detect_contraindications" not in source
     assert "check_contraindications" not in source
-    assert "contraindication_report" not in source
+    assert "ci_result.contraindication_report" in source
 
 
 def test_legacy_producer_module_removed():

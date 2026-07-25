@@ -1,4 +1,4 @@
-"""Compatibility adapter for legacy clinical engines during migration."""
+"""Compatibility adapter for unmigrated clinical engines during migration."""
 
 from __future__ import annotations
 
@@ -6,7 +6,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from backend.models.finding import Finding
-from backend.services.findings.adapters import collect_pipeline_findings
+from backend.services.findings.adapters import (
+    adapt_deprescribing_report,
+    adapt_geriatric_safety_report,
+    adapt_guideline_gap_report,
+    adapt_pregnancy_report,
+)
 from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
     compare_thiazide_anuria_parity,
@@ -26,13 +31,13 @@ from backend.services.knowledge.snapshot import governed_clinical_mode
 
 @dataclass
 class LegacyClinicalBundle:
-    medication_safety_report_full: dict[str, Any]
-    dose_adjustment_report: dict[str, Any]
-    lactation_report: dict[str, Any]
+    """Inputs for engines not yet owned by Clinical Intelligence families."""
+
     pregnancy_report: dict[str, Any]
     deprescribing_report: dict[str, Any]
     geriatric_safety_report: dict[str, Any]
     guideline_report: dict[str, Any]
+    dose_adjustment_report: dict[str, Any]
     patient: dict[str, Any]
     medications: list[dict[str, Any]]
     risk_calculators: dict[str, Any] = field(default_factory=dict)
@@ -46,18 +51,14 @@ class LegacyClinicalOutput:
 
 
 class LegacyClinicalAdapter:
-    """Runs existing engine outputs through finding adapters without changing behavior."""
+    """Adapts unmigrated engine outputs; retired families are CI-only."""
 
     def produce_findings(self, bundle: LegacyClinicalBundle) -> LegacyClinicalOutput:
-        legacy_findings = collect_pipeline_findings(
-            medication_safety_report=bundle.medication_safety_report_full,
-            dose_adjustment_report=bundle.dose_adjustment_report,
-            lactation_report=bundle.lactation_report,
-            pregnancy_report=bundle.pregnancy_report,
-            deprescribing_report=bundle.deprescribing_report,
-            geriatric_safety_report=bundle.geriatric_safety_report,
-            guideline_report=bundle.guideline_report,
-        )
+        legacy_findings: list[Finding] = []
+        legacy_findings.extend(adapt_pregnancy_report(bundle.pregnancy_report))
+        legacy_findings.extend(adapt_deprescribing_report(bundle.deprescribing_report))
+        legacy_findings.extend(adapt_geriatric_safety_report(bundle.geriatric_safety_report))
+        legacy_findings.extend(adapt_guideline_gap_report(bundle.guideline_report))
         governed_findings = evaluate_governed_criteria(
             patient=bundle.patient,
             medications=bundle.medications,

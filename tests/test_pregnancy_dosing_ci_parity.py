@@ -150,9 +150,9 @@ def test_pregnancy_report_distinct_from_dose_adjustment_block():
 
     clinical_source = inspect.getsource(generator.build_clinical_report)
     assert "pregnancy_dose_adjustment_report" in clinical_source
-    assert "pregnancy_dose_report" in clinical_source
-    assert "public_pregnancy_report(pregnancy_dose_report)" in clinical_source
-    assert '"pregnancy_dose": dict(EMPTY_PREGNANCY_DOSE_REPORT)' in clinical_source
+    assert "pregnancy_report" in clinical_source
+    assert "public_pregnancy_report(pregnancy_report)" in clinical_source
+    assert "EMPTY_PREGNANCY_DOSE_REPORT" not in clinical_source
 
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Warfarin 5 mg tablet", "warfarin")]
@@ -206,15 +206,14 @@ def test_merge_replaces_legacy_pregnancy_dose_findings():
     assert is_pregnancy_dose_family_finding(legacy)
 
 
-def test_generator_stubs_pregnancy_dose_block_not_safety_report():
+def test_generator_reads_pregnancy_dose_from_ci():
     from backend.services.reports import generator
 
     clinical_source = inspect.getsource(generator.build_clinical_report)
     secondary_source = inspect.getsource(generator._run_secondary_clinical_checks)
-    assert "EMPTY_PREGNANCY_DOSE_REPORT" in clinical_source
-    assert '"pregnancy_dose": dict(EMPTY_PREGNANCY_DOSE_REPORT)' in clinical_source
-    assert "pregnancy_dose_adjustment_report" in clinical_source
+    assert "ci_result.pregnancy_dose_adjustment_report" in clinical_source
     assert "check_pregnancy_dosing" in secondary_source
+    assert "EMPTY_PREGNANCY_DOSE_REPORT" not in clinical_source
 
 
 def test_empty_pregnancy_dose_report_shape():

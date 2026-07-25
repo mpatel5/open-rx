@@ -295,12 +295,12 @@ def test_merge_replaces_legacy_renal_findings():
     assert not is_contraindication_family_finding(legacy)
 
 
-def test_generator_does_not_emit_legacy_renal_in_med_safety_path():
+def test_generator_reads_renal_dose_from_ci():
     from backend.services.reports import generator
 
     source = inspect.getsource(generator.build_clinical_report)
-    assert "EMPTY_RENAL_DOSE_REPORT" in source
-    assert "renal_dose_report" in source
+    assert "ci_result.renal_dose_report" in source
+    assert "EMPTY_RENAL_DOSE_REPORT" not in source
 
 
 def test_contraindication_owned_actions_constant():

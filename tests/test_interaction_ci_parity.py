@@ -353,10 +353,10 @@ def test_generator_does_not_import_legacy_interaction_producer():
 
     from backend.services.reports import generator
 
-    source = inspect.getsource(generator._run_regimen_safety_checks)
+    source = inspect.getsource(generator.build_clinical_report)
     assert "detect_interactions" not in source
     assert "check_interactions" not in source
-    assert "interaction_report" not in source
+    assert "ci_result.interaction_report" in source
 
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("backend.services.safety.interactions")

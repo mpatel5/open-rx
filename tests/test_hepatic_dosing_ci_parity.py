@@ -218,14 +218,13 @@ def test_merge_replaces_legacy_hepatic_findings():
     assert is_hepatic_dose_family_finding(legacy)
 
 
-def test_generator_stubs_hepatic_before_legacy_adapter():
+def test_generator_reads_hepatic_dose_from_ci():
     from backend.services.reports import generator
 
     source = inspect.getsource(generator.build_clinical_report)
-    assert "EMPTY_HEPATIC_DOSE_REPORT" in source
-    assert "EMPTY_HEPATIC_OVERRIDE_REPORT" in source
-    assert "hepatic_dose_report" in source
-    assert "hepatic_override_report" in source
+    assert "ci_result.hepatic_dose_report" in source
+    assert "ci_result.hepatic_override_report" in source
+    assert "EMPTY_HEPATIC_DOSE_REPORT" not in source
 
 
 def test_contraindication_owned_actions_constant():
