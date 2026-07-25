@@ -1,0 +1,48 @@
+{
+  "organization": "AAOS",
+  "organization_id": "aaos",
+  "clinical_domain": "orthopedics",
+  "domain": "orthopedics",
+  "document_slug": "periprosthetic_joint_infection_diagnosis_prevention_2019",
+  "title": "AAOS Evidence-Based Clinical Practice Guideline for Diagnosis and Prevention of Periprosthetic Joint Infections (2019)",
+  "publication_year": 2019,
+  "version": "2019",
+  "source_kind": "guideline",
+  "source_url": null,
+  "retrieved_at": "2026-07-25T18:08:53Z",
+  "document_hash": "4ffc6d50aa8818f4c20e733caea96a2fe93ac19188e24891fe123d954232716d",
+  "extracted_text_hash": "21a90c87b07075711032bb896333eb1bd17da64cd7038cdc4180a29ee9e7d59d",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019/source.pdf",
+  "governed_package_path": "data/evidence/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:53Z",
+    "source_url": null,
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 69,
+    "char_count": 220949,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "orthopedics/aaos"
+}

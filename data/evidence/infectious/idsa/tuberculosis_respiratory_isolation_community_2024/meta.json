@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "tuberculosis_respiratory_isolation_community_2024",
+  "title": "NTCA/IDSA Guidelines for Respiratory Isolation and Restrictions to Reduce Transmission of Pulmonary TB in Community Settings",
+  "publication_year": 2024,
+  "version": "2024",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciae199",
+  "retrieved_at": "2026-07-25T18:07:39Z",
+  "document_hash": "10cb111c129bdad0ffdaf6345b09e751fad41c57f61da1be31130bad9a3fa59d",
+  "extracted_text_hash": "14b8df17a6a96f87acb9668cdab193bace1207b71ba2a95d529e960faa2c1576",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/tuberculosis_respiratory_isolation_community_2024/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/tuberculosis_respiratory_isolation_community_2024",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:39Z",
+    "source_url": "doi:10.1093/cid/ciae199",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 32,
+    "char_count": 185467,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

@@ -1,0 +1,213 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 23,
+  "sections": [
+    {
+      "sectionKey": "1_1_suspected_left_sided_embolic_event",
+      "title": "1.1 Suspected left-sided embolic event",
+      "hierarchy": [
+        "1.1 Suspected left-sided embolic event"
+      ],
+      "charCount": 25,
+      "lineStart": 85536
+    },
+    {
+      "sectionKey": "1_2_suspected_right_sided_embolic_event",
+      "title": "1.2 Suspected right-sided embolic event",
+      "hierarchy": [
+        "1.2 Suspected right-sided embolic event"
+      ],
+      "charCount": 27,
+      "lineStart": 85606
+    },
+    {
+      "sectionKey": "1_3_confirmation_of_perivalvular_complications_echo_cardiac_cta_definite_for",
+      "title": "1.3 Confirmation of perivalvular complications: Echo/Cardiac CTA definite for",
+      "hierarchy": [
+        "1.3 Confirmation of perivalvular complications: Echo/Cardiac CTA definite for"
+      ],
+      "charCount": 62,
+      "lineStart": 85679
+    },
+    {
+      "sectionKey": "1_4_detection_of_perivalvular_complications_echo_cardiac_cta_equivocal_for",
+      "title": "1.4 Detection of perivalvular complications: Echo/Cardiac CTA equivocal for",
+      "hierarchy": [
+        "1.4 Detection of perivalvular complications: Echo/Cardiac CTA equivocal for"
+      ],
+      "charCount": 56,
+      "lineStart": 85826
+    },
+    {
+      "sectionKey": "1_5_detection_of_perivalvular_complications_echo_cardiac_cta_negative_for",
+      "title": "1.5 Detection of perivalvular complications: Echo/Cardiac CTA negative for",
+      "hierarchy": [
+        "1.5 Detection of perivalvular complications: Echo/Cardiac CTA negative for"
+      ],
+      "charCount": 114,
+      "lineStart": 85965
+    },
+    {
+      "sectionKey": "1_6_detection_of_infectious_source_or_focus_persistent_bacteremia",
+      "title": "1.6 Detection of infectious source or focus: Persistent bacteremia",
+      "hierarchy": [
+        "1.6 Detection of infectious source or focus: Persistent bacteremia"
+      ],
+      "charCount": 25,
+      "lineStart": 86166
+    },
+    {
+      "sectionKey": "1_7_detection_of_infectious_source_or_focus_presence_of_hardware",
+      "title": "1.7 Detection of infectious source or focus: Presence of hardware",
+      "hierarchy": [
+        "1.7 Detection of infectious source or focus: Presence of hardware"
+      ],
+      "charCount": 27,
+      "lineStart": 86264
+    },
+    {
+      "sectionKey": "1_8_monitoring_of_therapy",
+      "title": "1.8 Monitoring of therapy",
+      "hierarchy": [
+        "1.8 Monitoring of therapy"
+      ],
+      "charCount": 112,
+      "lineStart": 86363
+    },
+    {
+      "sectionKey": "2_1_gram_positive_bacteremia_with",
+      "title": "2.1 Gram-positive bacteremia with",
+      "hierarchy": [
+        "2.1 Gram-positive bacteremia with"
+      ],
+      "charCount": 67,
+      "lineStart": 86508
+    },
+    {
+      "sectionKey": "2_2_gram_positive_bacteremia_with_negative_echo_atypical_organism_for_ie",
+      "title": "2.2 Gram-positive bacteremia with negative echo—Atypical organism for IE",
+      "hierarchy": [
+        "2.2 Gram-positive bacteremia with negative echo—Atypical organism for IE"
+      ],
+      "charCount": 29,
+      "lineStart": 86616
+    },
+    {
+      "sectionKey": "2_3_gram_negative_bacteremia_with_negative_echo_typical_organism_for_ie",
+      "title": "2.3 Gram-negative bacteremia with negative echo—Typical organism for IE",
+      "hierarchy": [
+        "2.3 Gram-negative bacteremia with negative echo—Typical organism for IE"
+      ],
+      "charCount": 38,
+      "lineStart": 86724
+    },
+    {
+      "sectionKey": "2_4_gram_negative_bacteremia_with_negative_echo_atypical_organism_for_ie",
+      "title": "2.4 Gram-negative bacteremia with negative echo—Atypical organism for IE",
+      "hierarchy": [
+        "2.4 Gram-negative bacteremia with negative echo—Atypical organism for IE"
+      ],
+      "charCount": 37,
+      "lineStart": 86841
+    },
+    {
+      "sectionKey": "2_5_fungemia_with_negative_echo",
+      "title": "2.5 Fungemia with negative echo",
+      "hierarchy": [
+        "2.5 Fungemia with negative echo"
+      ],
+      "charCount": 27,
+      "lineStart": 86958
+    },
+    {
+      "sectionKey": "2_6_inconclusive_echo_or_discrepant_imaging_results",
+      "title": "2.6 Inconclusive echo or discrepant imaging results",
+      "hierarchy": [
+        "2.6 Inconclusive echo or discrepant imaging results"
+      ],
+      "charCount": 27,
+      "lineStart": 87023
+    },
+    {
+      "sectionKey": "2_7_persistent_bacteremia_or_sepsis",
+      "title": "2.7 Persistent bacteremia or sepsis",
+      "hierarchy": [
+        "2.7 Persistent bacteremia or sepsis"
+      ],
+      "charCount": 27,
+      "lineStart": 87108
+    },
+    {
+      "sectionKey": "2_8_persistent_fungemia",
+      "title": "2.8 Persistent fungemia",
+      "hierarchy": [
+        "2.8 Persistent fungemia"
+      ],
+      "charCount": 29,
+      "lineStart": 87177
+    },
+    {
+      "sectionKey": "2_9_blood_cultures_serology_negative_but_mobile_mass_on_echocardiography",
+      "title": "2.9 Blood cultures/serology negative but mobile mass on echocardiography",
+      "hierarchy": [
+        "2.9 Blood cultures/serology negative but mobile mass on echocardiography"
+      ],
+      "charCount": 29,
+      "lineStart": 87236
+    },
+    {
+      "sectionKey": "2_10_elevated_gradient_across_transcatheter_prosthetic_valve_with_suspicion_of",
+      "title": "2.10 Elevated gradient across transcatheter prosthetic valve with suspicion of",
+      "hierarchy": [
+        "2.10 Elevated gradient across transcatheter prosthetic valve with suspicion of"
+      ],
+      "charCount": 25,
+      "lineStart": 87344
+    },
+    {
+      "sectionKey": "2_11_diffuse_moderate_fdg_signal_in_the_prosthesis_in_a_patient_with_fever_or",
+      "title": "2.11 Diffuse moderate FDG signal in the prosthesis in a patient with fever or",
+      "hierarchy": [
+        "2.11 Diffuse moderate FDG signal in the prosthesis in a patient with fever or"
+      ],
+      "charCount": 57,
+      "lineStart": 87455
+    },
+    {
+      "sectionKey": "2_12_absent_fdg_signal_in_the_prosthesis_in_a_patient_with_fever_or_inflammatory",
+      "title": "2.12 Absent FDG signal in the prosthesis in a patient with fever or inflammatory",
+      "hierarchy": [
+        "2.12 Absent FDG signal in the prosthesis in a patient with fever or inflammatory"
+      ],
+      "charCount": 117,
+      "lineStart": 87597
+    },
+    {
+      "sectionKey": "3_1_fever_of_unknown_origin_risk_factors_for_ie_ivda_prior_valve_surgery",
+      "title": "3.1 Fever of unknown origin—Risk factors for IE (IVDA, prior valve surgery,",
+      "hierarchy": [
+        "3.1 Fever of unknown origin—Risk factors for IE (IVDA, prior valve surgery,"
+      ],
+      "charCount": 100,
+      "lineStart": 87803
+    },
+    {
+      "sectionKey": "3_2_fever_of_unknown_origin_no_risk_factors",
+      "title": "3.2 Fever of unknown origin—No risk factors",
+      "hierarchy": [
+        "3.2 Fever of unknown origin—No risk factors"
+      ],
+      "charCount": 42887,
+      "lineStart": 87986
+    },
+    {
+      "sectionKey": "2023_esc_guidelines_for_the_management_of_endocarditis_eur_heart_j",
+      "title": "2023 ESC Guidelines for the management of endocarditis. Eur Heart J",
+      "hierarchy": [
+        "2023 ESC Guidelines for the management of endocarditis. Eur Heart J"
+      ],
+      "charCount": 39444,
+      "lineStart": 131674
+    }
+  ]
+}

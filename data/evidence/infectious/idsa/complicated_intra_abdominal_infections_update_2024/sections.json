@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2024_clinical_practice_guideline_update_by_the_infectious",
+      "title": "2024 Clinical Practice Guideline Update by the Infectious",
+      "hierarchy": [
+        "2024 Clinical Practice Guideline Update by the Infectious"
+      ],
+      "charCount": 614,
+      "lineStart": 0
+    },
+    {
+      "sectionKey": "2024_clinical_practice_guideline_update_by_the",
+      "title": "2024 Clinical Practice Guideline Update by the",
+      "hierarchy": [
+        "2024 Clinical Practice Guideline Update by the"
+      ],
+      "charCount": 40430,
+      "lineStart": 674
+    }
+  ]
+}

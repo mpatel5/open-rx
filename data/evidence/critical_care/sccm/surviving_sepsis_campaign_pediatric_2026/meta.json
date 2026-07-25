@@ -1,0 +1,48 @@
+{
+  "organization": "SCCM",
+  "organization_id": "sccm",
+  "clinical_domain": "critical_care",
+  "domain": "critical_care",
+  "document_slug": "surviving_sepsis_campaign_pediatric_2026",
+  "title": "Surviving Sepsis Campaign International Guidelines for Management of Sepsis and Septic Shock in Children (2026)",
+  "publication_year": 2026,
+  "version": "2026",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1097/PCC.0000000000003927",
+  "retrieved_at": "2026-07-25T18:09:02Z",
+  "document_hash": "55434ffaaa8b662e9739ef34d23e0cf63ed7bb6e7b0509e0bb60206756250aa3",
+  "extracted_text_hash": "4e85244b55acc4c90814d0f799a170232173d0528dbd65ba2e71418a6ffc487e",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026/source.pdf",
+  "governed_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:09:02Z",
+    "source_url": "doi:10.1097/PCC.0000000000003927",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 56,
+    "char_count": 258030,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "critical_care/sccm"
+}

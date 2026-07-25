@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "neurocysticercosis_2017",
+  "title": "IDSA/ASTMH Diagnosis and Treatment of Neurocysticercosis: 2017 Clinical Practice Guidelines",
+  "publication_year": 2017,
+  "version": "2017",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/cix1084",
+  "retrieved_at": "2026-07-25T18:08:30Z",
+  "document_hash": "729a2c2f0432716e7a3e04039d372d624f4dde8f23b52005811972569d2c3160",
+  "extracted_text_hash": "36cc9a8b98c578d98c9909dd8e63d3edb35b1bad2f3fc57132db746fbfe768f0",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/neurocysticercosis_2017/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/neurocysticercosis_2017",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:30Z",
+    "source_url": "doi:10.1093/cid/cix1084",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 28,
+    "char_count": 157750,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

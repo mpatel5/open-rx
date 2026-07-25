@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "9400_w_higgins",
+      "title": "9400 W Higgins",
+      "hierarchy": [
+        "9400 W Higgins"
+      ],
+      "charCount": 166730,
+      "lineStart": 2883
+    },
+    {
+      "sectionKey": "736_subjects_journal_of_orthopaedic_trauma_2016_3_149_55",
+      "title": "736 Subjects. Journal of Orthopaedic Trauma 2016; 3: 149-55",
+      "hierarchy": [
+        "736 Subjects. Journal of Orthopaedic Trauma 2016; 3: 149-55"
+      ],
+      "charCount": 15467,
+      "lineStart": 173084
+    }
+  ]
+}

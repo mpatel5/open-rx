@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2019_ats_idsa_guideline",
+      "title": "2019 ATS/IDSA Guideline",
+      "hierarchy": [
+        "2019 ATS/IDSA Guideline"
+      ],
+      "charCount": 21355,
+      "lineStart": 25570
+    },
+    {
+      "sectionKey": "2007_idsa_ats_severe_cap_criteria_over",
+      "title": "2007 IDSA/ATS severe CAP criteria over",
+      "hierarchy": [
+        "2007 IDSA/ATS severe CAP criteria over"
+      ],
+      "charCount": 104126,
+      "lineStart": 46954
+    }
+  ]
+}

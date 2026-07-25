@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "hiv_chronic_kidney_disease_2014",
+  "title": "IDSA/HIVMA Clinical Practice Guideline for CKD in Patients with HIV: 2014 Update",
+  "publication_year": 2014,
+  "version": "2014",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciu617",
+  "retrieved_at": "2026-07-25T18:08:04Z",
+  "document_hash": "05ae2ef332bee212e8992e59cba82cadc4d9ab8d1c70d35d7ea3881c0f7d2f97",
+  "extracted_text_hash": "72e3422bd828b24f3a295105b3cecf390ef98c50db71bc8f67b076d93c94b7d8",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/hiv_chronic_kidney_disease_2014/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/hiv_chronic_kidney_disease_2014",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:04Z",
+    "source_url": "doi:10.1093/cid/ciu617",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 43,
+    "char_count": 232189,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

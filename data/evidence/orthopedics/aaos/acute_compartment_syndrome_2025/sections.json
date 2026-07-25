@@ -1,0 +1,60 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 6,
+  "sections": [
+    {
+      "sectionKey": "9400_w_higgins",
+      "title": "9400 W Higgins",
+      "hierarchy": [
+        "9400 W Higgins"
+      ],
+      "charCount": 387,
+      "lineStart": 2835
+    },
+    {
+      "sectionKey": "2025_report_for_the_update_of_the_2018_clinical_practice_guideline_on_the_management",
+      "title": "2025 REPORT FOR THE UPDATE OF THE 2018 CLINICAL PRACTICE GUIDELINE ON THE MANAGEMENT",
+      "hierarchy": [
+        "2025 REPORT FOR THE UPDATE OF THE 2018 CLINICAL PRACTICE GUIDELINE ON THE MANAGEMENT"
+      ],
+      "charCount": 20838,
+      "lineStart": 3291
+    },
+    {
+      "sectionKey": "2025_development_group_roster",
+      "title": "2025 DEVELOPMENT GROUP ROSTER",
+      "hierarchy": [
+        "2025 DEVELOPMENT GROUP ROSTER"
+      ],
+      "charCount": 36606,
+      "lineStart": 24760
+    },
+    {
+      "sectionKey": "2025_update_additional_evidence",
+      "title": "2025 UPDATE ADDITIONAL EVIDENCE",
+      "hierarchy": [
+        "2025 UPDATE ADDITIONAL EVIDENCE"
+      ],
+      "charCount": 38131,
+      "lineStart": 120590
+    },
+    {
+      "sectionKey": "18491_injury_severity",
+      "title": "18491 Injury severity",
+      "hierarchy": [
+        "18491 Injury severity"
+      ],
+      "charCount": 7376,
+      "lineStart": 77436
+    },
+    {
+      "sectionKey": "1999_marmara_eartquake",
+      "title": "1999 Marmara eartquake;",
+      "hierarchy": [
+        "1999 Marmara eartquake;"
+      ],
+      "charCount": 98867,
+      "lineStart": 160641
+    }
+  ]
+}

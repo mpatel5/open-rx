@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "prolonged_infusion_beta_lactam_2023",
+  "title": "International Consensus Recommendations for Prolonged-Infusion Beta-Lactam Antibiotics (2023)",
+  "publication_year": 2023,
+  "version": "2023",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1002/phar.2842",
+  "retrieved_at": "2026-07-25T18:08:51Z",
+  "document_hash": "580523a4091122619a686c29fd414bfd3c6353579daff0380fe0b3d53272a220",
+  "extracted_text_hash": "9fda8342a85459c7d49336124eb376ad41e7c701b5a260cb173e7300ad58369d",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/prolonged_infusion_beta_lactam_2023/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/prolonged_infusion_beta_lactam_2023",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:51Z",
+    "source_url": "doi:10.1002/phar.2842",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 38,
+    "char_count": 225557,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-25T07:56:39Z",
+  "generated_at": "2026-07-25T18:09:18Z",
   "entries": [
     {
       "original_path": "/Users/miteshpatel/Downloads/joglar-et-al-2023-2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation-a-report-of.pdf",
@@ -967,8 +967,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ajhp_77_11_835.pdf",
@@ -989,8 +990,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ajrccm_200_7_e45.pdf",
@@ -1011,8 +1013,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "anesthesia-analgesia-tja-2020.pdf",
@@ -1055,8 +1058,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "chronic-hep-b-2009-archived.pdf",
@@ -1099,8 +1103,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciad527.pdf",
@@ -1121,8 +1126,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciae046.pdf",
@@ -1143,8 +1149,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": "Imaging consensus across many societies; primary clinical domain cardiology with infectious relevance."
+      "status": "ingested",
+      "notes": "Imaging consensus across many societies; primary clinical domain cardiology with infectious relevance.",
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciae104-lab-diagnosis-2024.pdf",
@@ -1165,8 +1172,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciae199.pdf",
@@ -1187,8 +1195,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciae346.pdf",
@@ -1209,8 +1218,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": "Focused 2024 update; distinct from full SIS/IDSA complicated intra-abdominal infections guideline in intake."
+      "status": "ingested",
+      "notes": "Focused 2024 update; distinct from full SIS/IDSA complicated intra-abdominal infections guideline in intake.",
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciaf256.pdf",
@@ -1231,8 +1241,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciaf668.pdf",
@@ -1253,8 +1264,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciq146-mrsa-2011-archived.pdf",
@@ -1275,8 +1287,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciq257.pdf",
@@ -1385,8 +1398,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "cis629.pdf",
@@ -1451,8 +1465,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciu296-skin-soft-tissue-infections-2014.pdf",
@@ -1473,8 +1488,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciu617 (1).pdf",
@@ -1539,8 +1555,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "civ482.pdf",
@@ -1561,8 +1578,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "civ933.pdf",
@@ -1583,8 +1601,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciw353.pdf",
@@ -1605,8 +1624,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciw360.pdf",
@@ -1627,8 +1647,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciw376.pdf",
@@ -1671,8 +1692,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciw694.pdf",
@@ -1693,8 +1715,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciw861-healthcare-assoc-ventriculitis-meningitis-2017.pdf",
@@ -1715,8 +1738,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "cix1084-neurocysticercosis-2018.pdf",
@@ -1737,8 +1761,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "cix1085.pdf",
@@ -1781,8 +1806,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "cix669-infectious-diarrhea-2017.pdf",
@@ -1803,8 +1829,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciy745-opat-2018.pdf",
@@ -1825,8 +1852,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "ciy866-influenza-2018.pdf",
@@ -1847,8 +1875,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "healthcare-personnel-hepb-hepc-hiv-2020.pdf",
@@ -1869,8 +1898,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "Maternal Immunizations _ Obstetrics & Gynecology.pdf",
@@ -1891,8 +1921,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "multisociety-guidance-for-sterilization-and-high-level-disinfection.pdf",
@@ -1913,8 +1944,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "new-fever-critically-ill-patients-2023.pdf",
@@ -1935,8 +1967,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "pediatrics.2025075754.pdf",
@@ -1957,8 +1990,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "phar2842-prolonged-infusion-beta-lactams-2023.pdf",
@@ -1979,8 +2013,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": "Distinct from 2026 beta-lactam dose individualization guidance."
+      "status": "ingested",
+      "notes": "Distinct from 2026 beta-lactam dose individualization guidance.",
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "Pharmacotherapy - 2023 - Hong - International consensus recommendations for the use of prolonged\u2010infusion beta\u2010lactam (1).pdf",
@@ -2067,8 +2102,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "prevention-infective-endocarditis-2007.pdf",
@@ -2111,8 +2147,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "Surviving Sepsis Campaign_ International... _ Critical Care Medicine.pdf",
@@ -2133,8 +2170,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": "Adult 2026 edition; distinct from pediatric 2026 and adult 2021 intake."
+      "status": "ingested",
+      "notes": "Adult 2026 edition; distinct from pediatric 2026 and adult 2021 intake.",
+      "ingested_at": "2026-07-25T18:09:18Z"
     },
     {
       "source_filename": "surviving-sepsis-campaign-children-2026.pdf",
@@ -2155,8 +2193,9 @@
       "superseded_by": null,
       "mapping_outcome": "mapped_current",
       "migration_timestamp": "2026-07-25T07:56:39Z",
-      "status": "mapped",
-      "notes": null
+      "status": "ingested",
+      "notes": null,
+      "ingested_at": "2026-07-25T18:09:18Z"
     }
   ]
 }

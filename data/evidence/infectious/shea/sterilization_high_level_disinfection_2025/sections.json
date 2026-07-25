@@ -1,0 +1,15 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 1,
+  "sections": [
+    {
+      "sectionKey": "2_aer_processing_cycles_in_endoscope_channels_127_in_contrast",
+      "title": "2 AER processing cycles in endoscope channels.127 In contrast,",
+      "hierarchy": [
+        "2 AER processing cycles in endoscope channels.127 In contrast,"
+      ],
+      "charCount": 88307,
+      "lineStart": 67626
+    }
+  ]
+}

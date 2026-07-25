@@ -1,0 +1,48 @@
+{
+  "organization": "AAOS",
+  "organization_id": "aaos",
+  "clinical_domain": "orthopedics",
+  "domain": "orthopedics",
+  "document_slug": "acute_compartment_syndrome_2025",
+  "title": "AAOS Management of Acute Compartment Syndrome Evidence-Based Clinical Practice Guideline (2025)",
+  "publication_year": 2025,
+  "version": "2025",
+  "source_kind": "guideline",
+  "source_url": null,
+  "retrieved_at": "2026-07-25T18:07:07Z",
+  "document_hash": "d6bba8752880b2ec40d39df3853ec8df9c54cece7364984a63ce3181647d7368",
+  "extracted_text_hash": "24253a989e4f2fc939b7bc4e2694dd73a59b126cf90355053c17041d9c268a35",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/orthopedics/aaos/acute_compartment_syndrome_2025/source.pdf",
+  "governed_package_path": "data/evidence/orthopedics/aaos/acute_compartment_syndrome_2025",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:07Z",
+    "source_url": null,
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 135,
+    "char_count": 265304,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "orthopedics/aaos"
+}

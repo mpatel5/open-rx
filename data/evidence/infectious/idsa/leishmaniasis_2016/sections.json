@@ -1,0 +1,42 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 4,
+  "sections": [
+    {
+      "sectionKey": "1600_clifton_road_ne_mailstop_d_64",
+      "title": "1600 Clifton Road NE, Mailstop D-64",
+      "hierarchy": [
+        "1600 Clifton Road NE, Mailstop D-64"
+      ],
+      "charCount": 723,
+      "lineStart": 22782
+    },
+    {
+      "sectionKey": "503_robert_grant_avenue",
+      "title": "503 Robert Grant Avenue",
+      "hierarchy": [
+        "503 Robert Grant Avenue"
+      ],
+      "charCount": 148437,
+      "lineStart": 23542
+    },
+    {
+      "sectionKey": "34_israeli_tourists_who_were_treated_with_a_total_l_amb_dose_of",
+      "title": "34 Israeli tourists who were treated with a total L-AmB dose of",
+      "hierarchy": [
+        "34 Israeli tourists who were treated with a total L-AmB dose of"
+      ],
+      "charCount": 199417,
+      "lineStart": 172034
+    },
+    {
+      "sectionKey": "22_october_2016",
+      "title": "22 October 2016.",
+      "hierarchy": [
+        "22 October 2016."
+      ],
+      "charCount": 10870,
+      "lineStart": 371542
+    }
+  ]
+}

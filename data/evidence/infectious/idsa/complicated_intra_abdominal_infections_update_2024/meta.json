@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "complicated_intra_abdominal_infections_update_2024",
+  "title": "IDSA 2024 Clinical Practice Guideline Update on Complicated Intra-abdominal Infections",
+  "publication_year": 2024,
+  "version": "2024",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciae346",
+  "retrieved_at": "2026-07-25T18:07:40Z",
+  "document_hash": "791ca0b8a1ed2fbb0283c492c8ccb0e0279b339810a611827181a1c416a628f0",
+  "extracted_text_hash": "930a4ad5fb2d507c4b280c3f5d99e5031f5f0d8cd17dbcf23d8fa7267c719cee",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/complicated_intra_abdominal_infections_update_2024/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/complicated_intra_abdominal_infections_update_2024",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:40Z",
+    "source_url": "doi:10.1093/cid/ciae346",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 8,
+    "char_count": 41577,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

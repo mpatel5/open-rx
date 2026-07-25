@@ -1,0 +1,48 @@
+{
+  "organization": "SHEA",
+  "organization_id": "shea",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "healthcare_personnel_hep_b_c_hiv_2020",
+  "title": "SHEA Management of Healthcare Personnel Living with Hepatitis B, Hepatitis C, or HIV (2020)",
+  "publication_year": 2020,
+  "version": "2020",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1017/ice.2020.458",
+  "retrieved_at": "2026-07-25T18:08:44Z",
+  "document_hash": "9f1f612bee49abb2519ecacd824919acac3d91493dcc1ff2a5cbfbeee346c405",
+  "extracted_text_hash": "fa0ba930a396eceaa59174bd7e4aca16bf1ded0daba54f0e00f674cc3f6e8b05",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020/source.pdf",
+  "governed_package_path": "data/evidence/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:44Z",
+    "source_url": "doi:10.1017/ice.2020.458",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 9,
+    "char_count": 59957,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/shea"
+}

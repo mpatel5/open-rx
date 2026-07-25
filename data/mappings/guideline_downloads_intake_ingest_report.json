@@ -1,0 +1,325 @@
+{
+  "generated_at": "2026-07-25T18:09:18Z",
+  "source_mapping_report": "data/mappings/guideline_downloads_intake_mapping_report.json",
+  "summary": {
+    "total": 39,
+    "created": 0,
+    "unchanged": 39,
+    "failed": 0,
+    "conflict": 0
+  },
+  "entries": [
+    {
+      "canonical_slug": "acute_compartment_syndrome_2025",
+      "target_path": "Guidelines/orthopedics/aaos/acute_compartment_syndrome_2025/source.pdf",
+      "evidence_package_path": "data/evidence/orthopedics/aaos/acute_compartment_syndrome_2025",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "d6bba8752880b2ec40d39df3853ec8df9c54cece7364984a63ce3181647d7368"
+    },
+    {
+      "canonical_slug": "vancomycin_therapeutic_monitoring_2020",
+      "target_path": "Guidelines/infectious/idsa/vancomycin_therapeutic_monitoring_2020/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/vancomycin_therapeutic_monitoring_2020",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "410f32c11fa577079e0f3da3851d44c860c83e2a56896dbb8f1b09e765a8f59b"
+    },
+    {
+      "canonical_slug": "community_acquired_pneumonia_adults_2019",
+      "target_path": "Guidelines/pulmonary/idsa/community_acquired_pneumonia_adults_2019/source.pdf",
+      "evidence_package_path": "data/evidence/pulmonary/idsa/community_acquired_pneumonia_adults_2019",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "9a9fb359fde3001a8693354afa4478d05eabf7591a58b8eec937cddab8a002b8"
+    },
+    {
+      "canonical_slug": "community_acquired_pneumonia_pediatric_2026",
+      "target_path": "Guidelines/infectious/idsa/community_acquired_pneumonia_pediatric_2026/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/community_acquired_pneumonia_pediatric_2026",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "8e4e8ebd5fa5a5a2d9d16809137a0b6eb61d9d389a6416c041e8dd0b37610fbd"
+    },
+    {
+      "canonical_slug": "ntm_pulmonary_disease_2020",
+      "target_path": "Guidelines/infectious/idsa/ntm_pulmonary_disease_2020/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/ntm_pulmonary_disease_2020",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "9bff721db7086cb46a0c4172789eeaa15668beeceb8a0819dee33e07cc1ddc11"
+    },
+    {
+      "canonical_slug": "diabetes_related_foot_infections_2023",
+      "target_path": "Guidelines/infectious/idsa/diabetes_related_foot_infections_2023/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/diabetes_related_foot_infections_2023",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "c070d8d62ac661ffee3eac9ff16b3d3bad6a1f366e6c06e889565d7f74583d82"
+    },
+    {
+      "canonical_slug": "cardiovascular_infection_imaging_pet_ct_2024",
+      "target_path": "Guidelines/cardiology/multisociety/cardiovascular_infection_imaging_pet_ct_2024/source.pdf",
+      "evidence_package_path": "data/evidence/cardiology/multisociety/cardiovascular_infection_imaging_pet_ct_2024",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "01f3002dab73fe3e747a48c4fb3d5ed06a687db3d0e4b9d354f360f2020e414d"
+    },
+    {
+      "canonical_slug": "microbiology_laboratory_utilization_2024",
+      "target_path": "Guidelines/infectious/idsa/microbiology_laboratory_utilization_2024/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/microbiology_laboratory_utilization_2024",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "9fa73c996998d3e5fd44b174ea6b2135071ea32eedc29ff175061aad5f47f717"
+    },
+    {
+      "canonical_slug": "tuberculosis_respiratory_isolation_community_2024",
+      "target_path": "Guidelines/infectious/idsa/tuberculosis_respiratory_isolation_community_2024/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/tuberculosis_respiratory_isolation_community_2024",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "10cb111c129bdad0ffdaf6345b09e751fad41c57f61da1be31130bad9a3fa59d"
+    },
+    {
+      "canonical_slug": "complicated_intra_abdominal_infections_update_2024",
+      "target_path": "Guidelines/infectious/idsa/complicated_intra_abdominal_infections_update_2024/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/complicated_intra_abdominal_infections_update_2024",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "791ca0b8a1ed2fbb0283c492c8ccb0e0279b339810a611827181a1c416a628f0"
+    },
+    {
+      "canonical_slug": "histoplasmosis_2025",
+      "target_path": "Guidelines/infectious/idsa/histoplasmosis_2025/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/histoplasmosis_2025",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "85d0358c3f533be20e5bffbb6093dcc4ddc143d9dc2cfa62d681087dbad6dd24"
+    },
+    {
+      "canonical_slug": "group_a_streptococcal_pharyngitis_2025",
+      "target_path": "Guidelines/infectious/idsa/group_a_streptococcal_pharyngitis_2025/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/group_a_streptococcal_pharyngitis_2025",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "06ce8296737b59bb5211eda2155f226fa03cd9c2cb9621b8adbc2961dfffe7c3"
+    },
+    {
+      "canonical_slug": "mrsa_infections_2011",
+      "target_path": "Guidelines/infectious/idsa/mrsa_infections_2011/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/mrsa_infections_2011",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "5716138e2571e8acb4f753e9daa53454f72d663bf1203e58741d15b36828f5e9"
+    },
+    {
+      "canonical_slug": "acute_bacterial_rhinosinusitis_2012",
+      "target_path": "Guidelines/infectious/idsa/acute_bacterial_rhinosinusitis_2012/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/acute_bacterial_rhinosinusitis_2012",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "ec7bd1cc55e410edfab34af8ceb15bf7b0f952fb0b0bf5a0cee1c7081e0b6e23"
+    },
+    {
+      "canonical_slug": "vaccination_immunocompromised_host_2013",
+      "target_path": "Guidelines/infectious/idsa/vaccination_immunocompromised_host_2013/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/vaccination_immunocompromised_host_2013",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "7b9814f7026fef8d6a525c89e16c6548a40fd4d599448547c277e3b15c707242"
+    },
+    {
+      "canonical_slug": "skin_and_soft_tissue_infections_2014",
+      "target_path": "Guidelines/infectious/idsa/skin_and_soft_tissue_infections_2014/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/skin_and_soft_tissue_infections_2014",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "b989a5593bc2d201f2e9dfae02b4bd7194268105d082d698e5f9975a491e1ea6"
+    },
+    {
+      "canonical_slug": "hiv_chronic_kidney_disease_2014",
+      "target_path": "Guidelines/infectious/idsa/hiv_chronic_kidney_disease_2014/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/hiv_chronic_kidney_disease_2014",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "05ae2ef332bee212e8992e59cba82cadc4d9ab8d1c70d35d7ea3881c0f7d2f97"
+    },
+    {
+      "canonical_slug": "native_vertebral_osteomyelitis_2015",
+      "target_path": "Guidelines/infectious/idsa/native_vertebral_osteomyelitis_2015/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/native_vertebral_osteomyelitis_2015",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "bcfbafa3972062014558fb847d3b07882f66f50861593b8ddaa736528690f812"
+    },
+    {
+      "canonical_slug": "candidiasis_2016",
+      "target_path": "Guidelines/infectious/idsa/candidiasis_2016/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/candidiasis_2016",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "7d984804693ff2035d90ff570893c84317bdf8509b9cfa92fa61ecea0672421d"
+    },
+    {
+      "canonical_slug": "hap_vap_2016",
+      "target_path": "Guidelines/infectious/idsa/hap_vap_2016/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/hap_vap_2016",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "69fe5dcd48db495a381ffd4583d7810a0eb23ec5081235266a9bc5e97ff4bc17"
+    },
+    {
+      "canonical_slug": "coccidioidomycosis_2016",
+      "target_path": "Guidelines/infectious/idsa/coccidioidomycosis_2016/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/coccidioidomycosis_2016",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "cb75377ceb21c696c25a87d06a08f4ebec17c8d551ecf908ce2a7c09f0f38bd5"
+    },
+    {
+      "canonical_slug": "leishmaniasis_2016",
+      "target_path": "Guidelines/infectious/idsa/leishmaniasis_2016/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/leishmaniasis_2016",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "4e384d4718de176d31ce801f4bbf2a96b992c1c0c0054f2791b117ec61bdfaef"
+    },
+    {
+      "canonical_slug": "tuberculosis_diagnosis_2016",
+      "target_path": "Guidelines/infectious/idsa/tuberculosis_diagnosis_2016/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/tuberculosis_diagnosis_2016",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "8eba5ddb18f066c470a9808394d3a813c3fa27827c2f30efb48f7cf1932db4c9"
+    },
+    {
+      "canonical_slug": "healthcare_associated_ventriculitis_meningitis_2017",
+      "target_path": "Guidelines/infectious/idsa/healthcare_associated_ventriculitis_meningitis_2017/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/healthcare_associated_ventriculitis_meningitis_2017",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "64c65530e497bac6e753e30454d88ba1a9a4ec183f31bfe0519209b9785f9ee3"
+    },
+    {
+      "canonical_slug": "neurocysticercosis_2017",
+      "target_path": "Guidelines/infectious/idsa/neurocysticercosis_2017/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/neurocysticercosis_2017",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "729a2c2f0432716e7a3e04039d372d624f4dde8f23b52005811972569d2c3160"
+    },
+    {
+      "canonical_slug": "hiv_chronic_pain_management_2017",
+      "target_path": "Guidelines/infectious/idsa/hiv_chronic_pain_management_2017/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/hiv_chronic_pain_management_2017",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "ef3c96f7183fd585b397fbd153f8bdc5e070f7407abcfe8722da3048bb2238d2"
+    },
+    {
+      "canonical_slug": "infectious_diarrhea_2017",
+      "target_path": "Guidelines/infectious/idsa/infectious_diarrhea_2017/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/infectious_diarrhea_2017",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "18df98276258fe1a3fc8189e00ddeb54a0106549b372cf297e9191b859aed7ff"
+    },
+    {
+      "canonical_slug": "outpatient_parenteral_antimicrobial_therapy_2018",
+      "target_path": "Guidelines/infectious/idsa/outpatient_parenteral_antimicrobial_therapy_2018/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/outpatient_parenteral_antimicrobial_therapy_2018",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "2677fc41ea1fb6f5ef1b06cf0561d7c48d961ea79a7fa417f5d877b76b79bbed"
+    },
+    {
+      "canonical_slug": "seasonal_influenza_2018",
+      "target_path": "Guidelines/infectious/idsa/seasonal_influenza_2018/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/seasonal_influenza_2018",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "40aceb87e3b4263149211101741c5884ed71b60741808051fb4d75e3c9e69e34"
+    },
+    {
+      "canonical_slug": "healthcare_personnel_hep_b_c_hiv_2020",
+      "target_path": "Guidelines/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "9f1f612bee49abb2519ecacd824919acac3d91493dcc1ff2a5cbfbeee346c405"
+    },
+    {
+      "canonical_slug": "maternal_immunizations_2026",
+      "target_path": "Guidelines/womens_health/acog/maternal_immunizations_2026/source.pdf",
+      "evidence_package_path": "data/evidence/womens_health/acog/maternal_immunizations_2026",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "f341b60d95ee1561a99141bd9de5c5d1f0181a5cd7be830b0c30438054653fbc"
+    },
+    {
+      "canonical_slug": "sterilization_high_level_disinfection_2025",
+      "target_path": "Guidelines/infectious/shea/sterilization_high_level_disinfection_2025/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/shea/sterilization_high_level_disinfection_2025",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "88d45fd69e5b769f88a284d5c00f747b5cd4c358ee0ec8b1025bd35a56816e9b"
+    },
+    {
+      "canonical_slug": "fever_critically_ill_patients_2023",
+      "target_path": "Guidelines/critical_care/sccm/fever_critically_ill_patients_2023/source.pdf",
+      "evidence_package_path": "data/evidence/critical_care/sccm/fever_critically_ill_patients_2023",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "4560d44b23d6c3ded7b2a917b8fde5fc9518cb3e95f17b6f80c769fb22705e1a"
+    },
+    {
+      "canonical_slug": "childhood_adolescent_immunization_schedule_2026",
+      "target_path": "Guidelines/preventive/aap/childhood_adolescent_immunization_schedule_2026/source.pdf",
+      "evidence_package_path": "data/evidence/preventive/aap/childhood_adolescent_immunization_schedule_2026",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "9cf3cd8ccef224e0c1695b3476593aa8670353f9389c6d3c32401958981c367d"
+    },
+    {
+      "canonical_slug": "prolonged_infusion_beta_lactam_2023",
+      "target_path": "Guidelines/infectious/idsa/prolonged_infusion_beta_lactam_2023/source.pdf",
+      "evidence_package_path": "data/evidence/infectious/idsa/prolonged_infusion_beta_lactam_2023",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "580523a4091122619a686c29fd414bfd3c6353579daff0380fe0b3d53272a220"
+    },
+    {
+      "canonical_slug": "periprosthetic_joint_infection_diagnosis_prevention_2019",
+      "target_path": "Guidelines/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019/source.pdf",
+      "evidence_package_path": "data/evidence/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "4ffc6d50aa8818f4c20e733caea96a2fe93ac19188e24891fe123d954232716d"
+    },
+    {
+      "canonical_slug": "surgical_site_infection_extremity_trauma_2022",
+      "target_path": "Guidelines/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022/source.pdf",
+      "evidence_package_path": "data/evidence/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "343f799251f11721f99721241ee6550ba345416116ad54e0024fef32565dace8"
+    },
+    {
+      "canonical_slug": "surviving_sepsis_campaign_adult_2026",
+      "target_path": "Guidelines/critical_care/sccm/surviving_sepsis_campaign_adult_2026/source.pdf",
+      "evidence_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_adult_2026",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "14888b63933651eda0b49d6c108d223efc9139fb19df545bf9e0641ec78a45b2"
+    },
+    {
+      "canonical_slug": "surviving_sepsis_campaign_pediatric_2026",
+      "target_path": "Guidelines/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026/source.pdf",
+      "evidence_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026",
+      "status": "unchanged",
+      "message": "Document hash unchanged; skipped processing.",
+      "document_hash": "55434ffaaa8b662e9739ef34d23e0cf63ed7bb6e7b0509e0bb60206756250aa3"
+    }
+  ]
+}

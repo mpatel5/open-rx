@@ -1,0 +1,105 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 11,
+  "sections": [
+    {
+      "sectionKey": "1_introduction_and_scope_of_guidelines",
+      "title": "1 INTRODUCTION AND SCOPE OF GUIDELINES",
+      "hierarchy": [
+        "1 INTRODUCTION AND SCOPE OF GUIDELINES"
+      ],
+      "charCount": 2858,
+      "lineStart": 4503
+    },
+    {
+      "sectionKey": "2_executive_summary",
+      "title": "2 EXECUTIVE SUMMARY",
+      "hierarchy": [
+        "2 EXECUTIVE SUMMARY"
+      ],
+      "charCount": 50778,
+      "lineStart": 7481
+    },
+    {
+      "sectionKey": "3_background_and_rationale",
+      "title": "3 BACKGROUND AND RATIONALE",
+      "hierarchy": [
+        "3 BACKGROUND AND RATIONALE"
+      ],
+      "charCount": 9753,
+      "lineStart": 58814
+    },
+    {
+      "sectionKey": "4_role_of_isolation_as_a_public_health",
+      "title": "4 ROLE OF ISOLATION AS A PUBLIC HEALTH",
+      "hierarchy": [
+        "4 ROLE OF ISOLATION AS A PUBLIC HEALTH"
+      ],
+      "charCount": 11766,
+      "lineStart": 68708
+    },
+    {
+      "sectionKey": "5_objectives_of_ntca_guidelines",
+      "title": "5 OBJECTIVES OF NTCA GUIDELINES",
+      "hierarchy": [
+        "5 OBJECTIVES OF NTCA GUIDELINES"
+      ],
+      "charCount": 1535,
+      "lineStart": 80654
+    },
+    {
+      "sectionKey": "6_guideline_development_methodology",
+      "title": "6 GUIDELINE DEVELOPMENT METHODOLOGY",
+      "hierarchy": [
+        "6 GUIDELINE DEVELOPMENT METHODOLOGY"
+      ],
+      "charCount": 4915,
+      "lineStart": 82238
+    },
+    {
+      "sectionKey": "7_ethical_framework_for_considering",
+      "title": "7 ETHICAL FRAMEWORK FOR CONSIDERING",
+      "hierarchy": [
+        "7 ETHICAL FRAMEWORK FOR CONSIDERING"
+      ],
+      "charCount": 6301,
+      "lineStart": 87250
+    },
+    {
+      "sectionKey": "8_evidence_summary",
+      "title": "8 EVIDENCE SUMMARY",
+      "hierarchy": [
+        "8 EVIDENCE SUMMARY"
+      ],
+      "charCount": 25339,
+      "lineStart": 93656
+    },
+    {
+      "sectionKey": "9_recommendations",
+      "title": "9 RECOMMENDATIONS",
+      "hierarchy": [
+        "9 RECOMMENDATIONS"
+      ],
+      "charCount": 30848,
+      "lineStart": 119312
+    },
+    {
+      "sectionKey": "10_considerations_for_implementation",
+      "title": "10 CONSIDERATIONS FOR IMPLEMENTATION",
+      "hierarchy": [
+        "10 CONSIDERATIONS FOR IMPLEMENTATION"
+      ],
+      "charCount": 5481,
+      "lineStart": 150516
+    },
+    {
+      "sectionKey": "11_knowledge_gaps_and_future_research",
+      "title": "11 KNOWLEDGE GAPS AND FUTURE RESEARCH",
+      "hierarchy": [
+        "11 KNOWLEDGE GAPS AND FUTURE RESEARCH"
+      ],
+      "charCount": 29096,
+      "lineStart": 156097
+    }
+  ]
+}

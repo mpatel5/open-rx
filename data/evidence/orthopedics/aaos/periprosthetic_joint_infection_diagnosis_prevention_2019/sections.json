@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "9400_w_higgins_rd",
+      "title": "9400 W Higgins Rd",
+      "hierarchy": [
+        "9400 W Higgins Rd"
+      ],
+      "charCount": 108737,
+      "lineStart": 2876
+    },
+    {
+      "sectionKey": "11_ct_measures_had_negative_lr_s_over_5_indicating_a_very_low_decrease_in_probability_of_pji_with_a_negative_test",
+      "title": "11 CT measures had negative LR’s over .5, indicating a very low decrease in probability of PJI with a negative test",
+      "hierarchy": [
+        "11 CT measures had negative LR’s over .5, indicating a very low decrease in probability of PJI with a negative test"
+      ],
+      "charCount": 100418,
+      "lineStart": 115972
+    }
+  ]
+}

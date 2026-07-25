@@ -1,0 +1,123 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 13,
+  "sections": [
+    {
+      "sectionKey": "1_internal_medicine_services_national_institutes_of_health",
+      "title": "1 Internal Medicine Services, National Institutes of Health",
+      "hierarchy": [
+        "1 Internal Medicine Services, National Institutes of Health"
+      ],
+      "charCount": 30,
+      "lineStart": 60404
+    },
+    {
+      "sectionKey": "2_clinical_pharmacy_services_department_of_pharmacy",
+      "title": "2 Clinical Pharmacy Services, Department of Pharmacy,",
+      "hierarchy": [
+        "2 Clinical Pharmacy Services, Department of Pharmacy,"
+      ],
+      "charCount": 34,
+      "lineStart": 60500
+    },
+    {
+      "sectionKey": "3_department_of_medicine_mcmaster_university_hamilton",
+      "title": "3 Department of Medicine, McMaster University, Hamilton,",
+      "hierarchy": [
+        "3 Department of Medicine, McMaster University, Hamilton,"
+      ],
+      "charCount": 11,
+      "lineStart": 60594
+    },
+    {
+      "sectionKey": "4_department_of_internal_medicine_college_of_medicine_and",
+      "title": "4 Department of Internal Medicine, College of Medicine and",
+      "hierarchy": [
+        "4 Department of Internal Medicine, College of Medicine and"
+      ],
+      "charCount": 79,
+      "lineStart": 60668
+    },
+    {
+      "sectionKey": "5_laboratory_of_clinical_immunology_and_microbiology_national",
+      "title": "5 Laboratory of Clinical Immunology and Microbiology, National",
+      "hierarchy": [
+        "5 Laboratory of Clinical Immunology and Microbiology, National"
+      ],
+      "charCount": 60,
+      "lineStart": 60813
+    },
+    {
+      "sectionKey": "6_division_of_hepatobiliary_and_pancreatic_surgery_department",
+      "title": "6 Division of Hepatobiliary and Pancreatic Surgery, Department",
+      "hierarchy": [
+        "6 Division of Hepatobiliary and Pancreatic Surgery, Department"
+      ],
+      "charCount": 81,
+      "lineStart": 60942
+    },
+    {
+      "sectionKey": "7_infectious_diseases_division_university_of_nebraska_medical",
+      "title": "7 Infectious Diseases Division, University of Nebraska Medical",
+      "hierarchy": [
+        "7 Infectious Diseases Division, University of Nebraska Medical"
+      ],
+      "charCount": 18,
+      "lineStart": 61093
+    },
+    {
+      "sectionKey": "8_department_of_anesthesiology_and_critical_care_medicine",
+      "title": "8 Department of Anesthesiology and Critical Care Medicine,",
+      "hierarchy": [
+        "8 Department of Anesthesiology and Critical Care Medicine,"
+      ],
+      "charCount": 53,
+      "lineStart": 61180
+    },
+    {
+      "sectionKey": "9_division_of_clinical_microbiology_department_of_laboratory",
+      "title": "9 Division of Clinical Microbiology, Department of Laboratory",
+      "hierarchy": [
+        "9 Division of Clinical Microbiology, Department of Laboratory"
+      ],
+      "charCount": 38,
+      "lineStart": 61298
+    },
+    {
+      "sectionKey": "10_division_of_infectious_diseases_department_of_medicine",
+      "title": "10 Division of Infectious Diseases, Department of Medicine,",
+      "hierarchy": [
+        "10 Division of Infectious Diseases, Department of Medicine,"
+      ],
+      "charCount": 27,
+      "lineStart": 61406
+    },
+    {
+      "sectionKey": "11_division_of_infectious_diseases_university_of_north_carolina",
+      "title": "11 Division of Infectious Diseases, University of North Carolina,",
+      "hierarchy": [
+        "11 Division of Infectious Diseases, University of North Carolina,"
+      ],
+      "charCount": 16,
+      "lineStart": 61499
+    },
+    {
+      "sectionKey": "12_division_of_infectious_diseases_and_geographic_medicine",
+      "title": "12 Division of Infectious Diseases and Geographic Medicine,",
+      "hierarchy": [
+        "12 Division of Infectious Diseases and Geographic Medicine,"
+      ],
+      "charCount": 16025,
+      "lineStart": 61587
+    },
+    {
+      "sectionKey": "2009_international_clinical_practice_guidelines_from_the",
+      "title": "2009 International Clinical Practice Guidelines from the",
+      "hierarchy": [
+        "2009 International Clinical Practice Guidelines from the"
+      ],
+      "charCount": 8243,
+      "lineStart": 78066
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2017_infectious_diseases_society_of_america_s_clinical_practice",
+      "title": "2017 Infectious Diseases Society of Americaʼs Clinical Practice",
+      "hierarchy": [
+        "2017 Infectious Diseases Society of Americaʼs Clinical Practice"
+      ],
+      "charCount": 455,
+      "lineStart": 0
+    },
+    {
+      "sectionKey": "2017_infectious_diseases_society_of_america_s_clinical",
+      "title": "2017 Infectious Diseases Society of America’s Clinical",
+      "hierarchy": [
+        "2017 Infectious Diseases Society of America’s Clinical"
+      ],
+      "charCount": 199704,
+      "lineStart": 530
+    }
+  ]
+}

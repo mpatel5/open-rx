@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "native_vertebral_osteomyelitis_2015",
+  "title": "IDSA Clinical Practice Guidelines for Diagnosis and Treatment of Native Vertebral Osteomyelitis in Adults (2015)",
+  "publication_year": 2015,
+  "version": "2015",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/civ482",
+  "retrieved_at": "2026-07-25T18:08:06Z",
+  "document_hash": "bcfbafa3972062014558fb847d3b07882f66f50861593b8ddaa736528690f812",
+  "extracted_text_hash": "8224871d9cadbbda9d540d6601ae99c22fa28399bd5a3c899f34e3e6b85f41f3",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/native_vertebral_osteomyelitis_2015/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/native_vertebral_osteomyelitis_2015",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:06Z",
+    "source_url": "doi:10.1093/cid/civ482",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 22,
+    "char_count": 122144,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

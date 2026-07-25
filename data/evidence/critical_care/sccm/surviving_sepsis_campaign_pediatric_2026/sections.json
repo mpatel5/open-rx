@@ -1,0 +1,825 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 91,
+  "sections": [
+    {
+      "sectionKey": "2026_recommendation",
+      "title": "2026 Recommendation",
+      "hierarchy": [
+        "2026 Recommendation"
+      ],
+      "charCount": 105980,
+      "lineStart": 70220
+    },
+    {
+      "sectionKey": "1_division_of_critical_care_department_of_pediatrics_nemours",
+      "title": "1 Division of Critical Care, Department of Pediatrics, Nemours",
+      "hierarchy": [
+        "1 Division of Critical Care, Department of Pediatrics, Nemours"
+      ],
+      "charCount": 36,
+      "lineStart": 178091
+    },
+    {
+      "sectionKey": "2_department_of_pediatrics_and_pathology_anatomy",
+      "title": "2 Department of Pediatrics and Pathology, Anatomy, &",
+      "hierarchy": [
+        "2 Department of Pediatrics and Pathology, Anatomy, &"
+      ],
+      "charCount": 93,
+      "lineStart": 178195
+    },
+    {
+      "sectionKey": "3_infection_immunity_and_inflammation_department_ucl",
+      "title": "3 Infection, Immunity and Inflammation Department, UCL",
+      "hierarchy": [
+        "3 Infection, Immunity and Inflammation Department, UCL"
+      ],
+      "charCount": 66,
+      "lineStart": 178347
+    },
+    {
+      "sectionKey": "4_paediatric_intensive_care_unit_great_ormond_street",
+      "title": "4 Paediatric Intensive Care Unit, Great Ormond Street",
+      "hierarchy": [
+        "4 Paediatric Intensive Care Unit, Great Ormond Street"
+      ],
+      "charCount": 54,
+      "lineStart": 178474
+    },
+    {
+      "sectionKey": "5_department_of_medicine_mcmaster_university_hamilton",
+      "title": "5 Department of Medicine, McMaster University, Hamilton,",
+      "hierarchy": [
+        "5 Department of Medicine, McMaster University, Hamilton,"
+      ],
+      "charCount": 11,
+      "lineStart": 178587
+    },
+    {
+      "sectionKey": "6_department_of_health_research_methods_evidence_and",
+      "title": "6 Department of Health Research Methods, Evidence, and",
+      "hierarchy": [
+        "6 Department of Health Research Methods, Evidence, and"
+      ],
+      "charCount": 50,
+      "lineStart": 178660
+    },
+    {
+      "sectionKey": "7_divisions_of_cardiology_and_critical_care_mcmaster",
+      "title": "7 Divisions of Cardiology and Critical Care, McMaster",
+      "hierarchy": [
+        "7 Divisions of Cardiology and Critical Care, McMaster"
+      ],
+      "charCount": 33,
+      "lineStart": 178770
+    },
+    {
+      "sectionKey": "8_department_of_neonatal_and_pediatric_intensive_care",
+      "title": "8 Department of Neonatal and Pediatric Intensive Care,",
+      "hierarchy": [
+        "8 Department of Neonatal and Pediatric Intensive Care,"
+      ],
+      "charCount": 104,
+      "lineStart": 178862
+    },
+    {
+      "sectionKey": "9_paediatric_intensive_care_unit_king_s_college_hospital_nhs",
+      "title": "9 Paediatric Intensive Care Unit, King’s College Hospital NHS",
+      "hierarchy": [
+        "9 Paediatric Intensive Care Unit, King’s College Hospital NHS"
+      ],
+      "charCount": 41,
+      "lineStart": 179027
+    },
+    {
+      "sectionKey": "10_department_of_paediatrics_university_of_cambridge",
+      "title": "10 Department of Paediatrics, University of Cambridge,",
+      "hierarchy": [
+        "10 Department of Paediatrics, University of Cambridge,"
+      ],
+      "charCount": 26,
+      "lineStart": 179137
+    },
+    {
+      "sectionKey": "11_division_of_pediatric_critical_care_department_of_pediatrics",
+      "title": "11 Division of Pediatric Critical Care, Department of Pediatrics,",
+      "hierarchy": [
+        "11 Division of Pediatric Critical Care, Department of Pediatrics,"
+      ],
+      "charCount": 38,
+      "lineStart": 179223
+    },
+    {
+      "sectionKey": "12_department",
+      "title": "12 Department",
+      "hierarchy": [
+        "12 Department"
+      ],
+      "charCount": 156,
+      "lineStart": 179332
+    },
+    {
+      "sectionKey": "13_critical_care_anaesthesiology_peri_operative_emergency",
+      "title": "13 Critical care, Anaesthesiology, Peri-operative & Emergency",
+      "hierarchy": [
+        "13 Critical care, Anaesthesiology, Peri-operative & Emergency"
+      ],
+      "charCount": 69,
+      "lineStart": 179515
+    },
+    {
+      "sectionKey": "14_department_of_pediatrics_university_of_ottawa_ottawa_on",
+      "title": "14 Department of Pediatrics, University of Ottawa, Ottawa, ON,",
+      "hierarchy": [
+        "14 Department of Pediatrics, University of Ottawa, Ottawa, ON,"
+      ],
+      "charCount": 7,
+      "lineStart": 179652
+    },
+    {
+      "sectionKey": "15_children_s_hospital_of_eastern_ontario_research_institute",
+      "title": "15 Children’s Hospital of Eastern Ontario Research Institute,",
+      "hierarchy": [
+        "15 Children’s Hospital of Eastern Ontario Research Institute,"
+      ],
+      "charCount": 19,
+      "lineStart": 179727
+    },
+    {
+      "sectionKey": "16_critical_care_department_of_pediatrics_university_of_british",
+      "title": "16 Critical Care, Department of Pediatrics, University of British",
+      "hierarchy": [
+        "16 Critical Care, Department of Pediatrics, University of British"
+      ],
+      "charCount": 32,
+      "lineStart": 179813
+    },
+    {
+      "sectionKey": "17_department_of_anesthesiology_new_york_university_new",
+      "title": "17 Department of Anesthesiology, New York University, New",
+      "hierarchy": [
+        "17 Department of Anesthesiology, New York University, New"
+      ],
+      "charCount": 9,
+      "lineStart": 179916
+    },
+    {
+      "sectionKey": "18_department_of_pediatrics_renaissance_school_of_medicine",
+      "title": "18 Department of Pediatrics, Renaissance School of Medicine,",
+      "hierarchy": [
+        "18 Department of Pediatrics, Renaissance School of Medicine,"
+      ],
+      "charCount": 40,
+      "lineStart": 179988
+    },
+    {
+      "sectionKey": "19_department_of_intensive_care_and_neonatology_university",
+      "title": "19 Department of Intensive Care and Neonatology, University",
+      "hierarchy": [
+        "19 Department of Intensive Care and Neonatology, University"
+      ],
+      "charCount": 70,
+      "lineStart": 180094
+    },
+    {
+      "sectionKey": "20_child_health_research_centre_the_university_of_queensland",
+      "title": "20 Child Health Research Centre, The University of Queensland,",
+      "hierarchy": [
+        "20 Child Health Research Centre, The University of Queensland,"
+      ],
+      "charCount": 25,
+      "lineStart": 180230
+    },
+    {
+      "sectionKey": "22_associa_o_de_medicina_intensiva_brasileira_amib_s_o",
+      "title": "22 Associação de Medicina Intensiva Brasileira—AMIB, São",
+      "hierarchy": [
+        "22 Associação de Medicina Intensiva Brasileira—AMIB, São"
+      ],
+      "charCount": 14,
+      "lineStart": 180381
+    },
+    {
+      "sectionKey": "23_department_of_nursing_ann_robert_h_lurie_children_s",
+      "title": "23 Department of Nursing, Ann & Robert H. Lurie Children’s",
+      "hierarchy": [
+        "23 Department of Nursing, Ann & Robert H. Lurie Children’s"
+      ],
+      "charCount": 33,
+      "lineStart": 180457
+    },
+    {
+      "sectionKey": "24_division_of_pediatric_critical_care_department_of_pediatrics",
+      "title": "24 Division of Pediatric Critical Care, Department of Pediatrics,",
+      "hierarchy": [
+        "24 Division of Pediatric Critical Care, Department of Pediatrics,"
+      ],
+      "charCount": 65,
+      "lineStart": 180554
+    },
+    {
+      "sectionKey": "25_division_of_medical_critical_care_department_of_pediatrics",
+      "title": "25 Division of Medical Critical Care, Department of Pediatrics,",
+      "hierarchy": [
+        "25 Division of Medical Critical Care, Department of Pediatrics,"
+      ],
+      "charCount": 39,
+      "lineStart": 180691
+    },
+    {
+      "sectionKey": "27_department_of_paediatrics_and_child_health_university_of",
+      "title": "27 Department of Paediatrics and Child Health, University of",
+      "hierarchy": [
+        "27 Department of Paediatrics and Child Health, University of"
+      ],
+      "charCount": 35,
+      "lineStart": 180841
+    },
+    {
+      "sectionKey": "28_division_of_emergency_medicine_department_of_pediatrics",
+      "title": "28 Division of Emergency Medicine, Department of Pediatrics,",
+      "hierarchy": [
+        "28 Division of Emergency Medicine, Department of Pediatrics,"
+      ],
+      "charCount": 73,
+      "lineStart": 180942
+    },
+    {
+      "sectionKey": "29_division_of_pediatric_critical_care_advance_pediatric_center",
+      "title": "29 Division of Pediatric Critical Care, Advance Pediatric Center,",
+      "hierarchy": [
+        "29 Division of Pediatric Critical Care, Advance Pediatric Center,"
+      ],
+      "charCount": 26,
+      "lineStart": 181082
+    },
+    {
+      "sectionKey": "30_pediatric_intensive_care_unit_emma_children_s_hospital",
+      "title": "30 Pediatric Intensive Care Unit, Emma Children’s Hospital,",
+      "hierarchy": [
+        "30 Pediatric Intensive Care Unit, Emma Children’s Hospital,"
+      ],
+      "charCount": 81,
+      "lineStart": 181179
+    },
+    {
+      "sectionKey": "31_amsterdam_reproduction_and_development_research",
+      "title": "31 Amsterdam Reproduction and Development Research",
+      "hierarchy": [
+        "31 Amsterdam Reproduction and Development Research"
+      ],
+      "charCount": 53,
+      "lineStart": 181326
+    },
+    {
+      "sectionKey": "32_unity_health_toronto_st_michael_s_hospital_toronto_on",
+      "title": "32 Unity Health Toronto—St. Michael’s Hospital, Toronto, ON,",
+      "hierarchy": [
+        "32 Unity Health Toronto—St. Michael’s Hospital, Toronto, ON,"
+      ],
+      "charCount": 7,
+      "lineStart": 181435
+    },
+    {
+      "sectionKey": "33_interdepartmental_division_of_critical_care_university_of",
+      "title": "33 Interdepartmental Division of Critical Care, University of",
+      "hierarchy": [
+        "33 Interdepartmental Division of Critical Care, University of"
+      ],
+      "charCount": 29,
+      "lineStart": 181508
+    },
+    {
+      "sectionKey": "34_li_ka_shing_knowledge_institute_unity_health_toronto",
+      "title": "34 Li Ka Shing Knowledge Institute, Unity Health Toronto,",
+      "hierarchy": [
+        "34 Li Ka Shing Knowledge Institute, Unity Health Toronto,"
+      ],
+      "charCount": 20,
+      "lineStart": 181604
+    },
+    {
+      "sectionKey": "35_susan_b_meister_child_health_evaluation_and_research",
+      "title": "35 Susan B. Meister Child Health Evaluation and Research",
+      "hierarchy": [
+        "35 Susan B. Meister Child Health Evaluation and Research"
+      ],
+      "charCount": 72,
+      "lineStart": 181687
+    },
+    {
+      "sectionKey": "36_department",
+      "title": "36 Department",
+      "hierarchy": [
+        "36 Department"
+      ],
+      "charCount": 162,
+      "lineStart": 181822
+    },
+    {
+      "sectionKey": "37_division_of_pediatric_critical_care_department_of_pediatrics",
+      "title": "37 Division of Pediatric Critical Care, Department of Pediatrics,",
+      "hierarchy": [
+        "37 Division of Pediatric Critical Care, Department of Pediatrics,"
+      ],
+      "charCount": 54,
+      "lineStart": 182010
+    },
+    {
+      "sectionKey": "38_centre_for_human_genetics_university_of_oxford_oxford",
+      "title": "38 Centre for Human Genetics, University of Oxford, Oxford,",
+      "hierarchy": [
+        "38 Centre for Human Genetics, University of Oxford, Oxford,"
+      ],
+      "charCount": 15,
+      "lineStart": 182135
+    },
+    {
+      "sectionKey": "39_paediatric_critical_care_unit_oxford_university_hospitals",
+      "title": "39 Paediatric Critical Care Unit, Oxford University Hospitals",
+      "hierarchy": [
+        "39 Paediatric Critical Care Unit, Oxford University Hospitals"
+      ],
+      "charCount": 45,
+      "lineStart": 182215
+    },
+    {
+      "sectionKey": "40_division_of_critical_care_medicine_department_of",
+      "title": "40 Division of Critical Care Medicine, Department of",
+      "hierarchy": [
+        "40 Division of Critical Care Medicine, Department of"
+      ],
+      "charCount": 97,
+      "lineStart": 182327
+    },
+    {
+      "sectionKey": "41_department_of_anesthesiology_critical_care_and_pediatrics",
+      "title": "41 Department of Anesthesiology, Critical Care, and Pediatrics,",
+      "hierarchy": [
+        "41 Department of Anesthesiology, Critical Care, and Pediatrics,"
+      ],
+      "charCount": 73,
+      "lineStart": 182483
+    },
+    {
+      "sectionKey": "42_university_of_south_carolina_college_of_pharmacy",
+      "title": "42 University of South Carolina, College of Pharmacy,",
+      "hierarchy": [
+        "42 University of South Carolina, College of Pharmacy,"
+      ],
+      "charCount": 13,
+      "lineStart": 182626
+    },
+    {
+      "sectionKey": "43_division_of_pediatrics_and_neonatal_critical_care_aphp",
+      "title": "43 Division of Pediatrics and Neonatal Critical Care, APHP-",
+      "hierarchy": [
+        "43 Division of Pediatrics and Neonatal Critical Care, APHP-"
+      ],
+      "charCount": 67,
+      "lineStart": 182698
+    },
+    {
+      "sectionKey": "44_physiopathology_and_therapeutic_innovation_unit_inserm",
+      "title": "44 Physiopathology and Therapeutic Innovation Unit, INSERM",
+      "hierarchy": [
+        "44 Physiopathology and Therapeutic Innovation Unit, INSERM"
+      ],
+      "charCount": 45,
+      "lineStart": 182830
+    },
+    {
+      "sectionKey": "45_pediatric_intensive_care_unit_bambino_ges_children_s",
+      "title": "45 Pediatric Intensive Care Unit, Bambino Gesù Children’s",
+      "hierarchy": [
+        "45 Pediatric Intensive Care Unit, Bambino Gesù Children’s"
+      ],
+      "charCount": 29,
+      "lineStart": 182939
+    },
+    {
+      "sectionKey": "46_department_of_child_and_adolescent_psychiatry_psychology",
+      "title": "46 Department of Child and Adolescent Psychiatry/Psychology,",
+      "hierarchy": [
+        "46 Department of Child and Adolescent Psychiatry/Psychology,"
+      ],
+      "charCount": 66,
+      "lineStart": 183031
+    },
+    {
+      "sectionKey": "47_faculty_of_medicine_and_institute_for_life_sciences",
+      "title": "47 Faculty of Medicine and Institute for Life Sciences,",
+      "hierarchy": [
+        "47 Faculty of Medicine and Institute for Life Sciences,"
+      ],
+      "charCount": 239,
+      "lineStart": 183164
+    },
+    {
+      "sectionKey": "48_nihr_southampton_clinical_research_facility",
+      "title": "48 NIHR Southampton Clinical Research Facility",
+      "hierarchy": [
+        "48 NIHR Southampton Clinical Research Facility"
+      ],
+      "charCount": 114,
+      "lineStart": 183481
+    },
+    {
+      "sectionKey": "49_department_of_pediatrics_and_intensive_care_universidad",
+      "title": "49 Department of Pediatrics and Intensive Care, Universidad",
+      "hierarchy": [
+        "49 Department of Pediatrics and Intensive Care, Universidad"
+      ],
+      "charCount": 29,
+      "lineStart": 183654
+    },
+    {
+      "sectionKey": "50_department_of_pediatrics_and_intensive_care_fundaci_n",
+      "title": "50 Department of Pediatrics and Intensive Care, Fundación",
+      "hierarchy": [
+        "50 Department of Pediatrics and Intensive Care, Fundación"
+      ],
+      "charCount": 58,
+      "lineStart": 183748
+    },
+    {
+      "sectionKey": "51_division_of_critical_care_medicine_department_of_pediatrics",
+      "title": "51 Division of Critical Care Medicine, Department of Pediatrics,",
+      "hierarchy": [
+        "51 Division of Critical Care Medicine, Department of Pediatrics,"
+      ],
+      "charCount": 60,
+      "lineStart": 183869
+    },
+    {
+      "sectionKey": "53_division_of_pediatric_critical_care_department_of_pediatrics",
+      "title": "53 Division of Pediatric Critical Care, Department of Pediatrics,",
+      "hierarchy": [
+        "53 Division of Pediatric Critical Care, Department of Pediatrics,"
+      ],
+      "charCount": 71,
+      "lineStart": 184052
+    },
+    {
+      "sectionKey": "54_pediatric_critical_care_unit_hospices_civils_de_lyon_lyon",
+      "title": "54 Pediatric Critical Care Unit, Hospices Civils de Lyon, Lyon,",
+      "hierarchy": [
+        "54 Pediatric Critical Care Unit, Hospices Civils de Lyon, Lyon,"
+      ],
+      "charCount": 7,
+      "lineStart": 184195
+    },
+    {
+      "sectionKey": "56_pediatric_critical_care_medicine_department_of_pediatrics",
+      "title": "56 Pediatric Critical Care Medicine, Department of Pediatrics,",
+      "hierarchy": [
+        "56 Pediatric Critical Care Medicine, Department of Pediatrics,"
+      ],
+      "charCount": 39,
+      "lineStart": 184309
+    },
+    {
+      "sectionKey": "57_pediatric",
+      "title": "57 Pediatric",
+      "hierarchy": [
+        "57 Pediatric"
+      ],
+      "charCount": 122,
+      "lineStart": 184416
+    },
+    {
+      "sectionKey": "59_ngo_alliance_for_international_medical_action_dakar",
+      "title": "59 NGO Alliance for International Medical Action, Dakar,",
+      "hierarchy": [
+        "59 NGO Alliance for International Medical Action, Dakar,"
+      ],
+      "charCount": 8,
+      "lineStart": 184628
+    },
+    {
+      "sectionKey": "60_children_s_intensive_care_unit_kk_women_s_and_children_s",
+      "title": "60 Children’s Intensive Care Unit, KK Women’s and Children’s",
+      "hierarchy": [
+        "60 Children’s Intensive Care Unit, KK Women’s and Children’s"
+      ],
+      "charCount": 20,
+      "lineStart": 184698
+    },
+    {
+      "sectionKey": "61_singhealth_dukenus",
+      "title": "61 Singhealth-DukeNUS",
+      "hierarchy": [
+        "61 Singhealth-DukeNUS"
+      ],
+      "charCount": 76,
+      "lineStart": 184784
+    },
+    {
+      "sectionKey": "62_department_of_intensive_care_medicine_radboud_university",
+      "title": "62 Department of Intensive Care Medicine, Radboud University",
+      "hierarchy": [
+        "62 Department of Intensive Care Medicine, Radboud University"
+      ],
+      "charCount": 42,
+      "lineStart": 184890
+    },
+    {
+      "sectionKey": "64_division_of_nursing_science_pregnancy_and_child_health",
+      "title": "64 Division of Nursing Science, Pregnancy and Child Health,",
+      "hierarchy": [
+        "64 Division of Nursing Science, Pregnancy and Child Health,"
+      ],
+      "charCount": 99,
+      "lineStart": 185065
+    },
+    {
+      "sectionKey": "65_nottingham_children_s_hospital_family_health_clinical",
+      "title": "65 Nottingham Children’s Hospital, Family Health Clinical",
+      "hierarchy": [
+        "65 Nottingham Children’s Hospital, Family Health Clinical"
+      ],
+      "charCount": 82,
+      "lineStart": 185230
+    },
+    {
+      "sectionKey": "66_department_of_anesthesiology_critical_care_and_pain",
+      "title": "66 Department of Anesthesiology, Critical Care and Pain",
+      "hierarchy": [
+        "66 Department of Anesthesiology, Critical Care and Pain"
+      ],
+      "charCount": 49,
+      "lineStart": 185376
+    },
+    {
+      "sectionKey": "67_ihu_sepsis_comprehensive_sepsis_centre_pediatric",
+      "title": "67 IHU-SEPSIS Comprehensive Sepsis Centre, Pediatric",
+      "hierarchy": [
+        "67 IHU-SEPSIS Comprehensive Sepsis Centre, Pediatric"
+      ],
+      "charCount": 92,
+      "lineStart": 185486
+    },
+    {
+      "sectionKey": "68_medical_school_paris_saclay_university_le_kremlin_bic_tre",
+      "title": "68 Medical School, Paris Saclay University, Le Kremlin-Bicêtre,",
+      "hierarchy": [
+        "68 Medical School, Paris Saclay University, Le Kremlin-Bicêtre,"
+      ],
+      "charCount": 7,
+      "lineStart": 185637
+    },
+    {
+      "sectionKey": "69_institute_of_integrative_biology_of_the_cell_cnrs_cea",
+      "title": "69 Institute of Integrative Biology of the Cell, CNRS, CEA,",
+      "hierarchy": [
+        "69 Institute of Integrative Biology of the Cell, CNRS, CEA,"
+      ],
+      "charCount": 48,
+      "lineStart": 185713
+    },
+    {
+      "sectionKey": "70_paediatric_intensive_care_st_mary_s_hospital_london",
+      "title": "70 Paediatric Intensive Care, St Mary’s Hospital, London,",
+      "hierarchy": [
+        "70 Paediatric Intensive Care, St Mary’s Hospital, London,"
+      ],
+      "charCount": 15,
+      "lineStart": 185826
+    },
+    {
+      "sectionKey": "71_paediatrics_imperial_college_london_london_united",
+      "title": "71 Paediatrics, Imperial College London, London, United",
+      "hierarchy": [
+        "71 Paediatrics, Imperial College London, London, United"
+      ],
+      "charCount": 8,
+      "lineStart": 185904
+    },
+    {
+      "sectionKey": "72_centre_for_paediatrics_and_child_health_imperial_college",
+      "title": "72 Centre for Paediatrics and Child Health, Imperial College",
+      "hierarchy": [
+        "72 Centre for Paediatrics and Child Health, Imperial College"
+      ],
+      "charCount": 31,
+      "lineStart": 185973
+    },
+    {
+      "sectionKey": "74_children_s_intensive_care_research_program_children",
+      "title": "74 Children’s Intensive Care Research Program, Children",
+      "hierarchy": [
+        "74 Children’s Intensive Care Research Program, Children"
+      ],
+      "charCount": 123,
+      "lineStart": 186129
+    },
+    {
+      "sectionKey": "75_paediatric_intensive_care_queensland_children_s_hospital",
+      "title": "75 Paediatric Intensive Care, Queensland Children’s Hospital,",
+      "hierarchy": [
+        "75 Paediatric Intensive Care, Queensland Children’s Hospital,"
+      ],
+      "charCount": 25,
+      "lineStart": 186315
+    },
+    {
+      "sectionKey": "76_departments_of_anaesthesia_and_pediatrics_harvard",
+      "title": "76 Departments of Anaesthesia and Pediatrics, Harvard",
+      "hierarchy": [
+        "76 Departments of Anaesthesia and Pediatrics, Harvard"
+      ],
+      "charCount": 27,
+      "lineStart": 186407
+    },
+    {
+      "sectionKey": "78_infection_inflammation_and_immunity_teaching_and_research",
+      "title": "78 Infection, Inflammation and Immunity Teaching and Research",
+      "hierarchy": [
+        "78 Infection, Inflammation and Immunity Teaching and Research"
+      ],
+      "charCount": 68,
+      "lineStart": 186558
+    },
+    {
+      "sectionKey": "79_internal_medicine_pulmonary_critical_care_medicine_case",
+      "title": "79 Internal Medicine, Pulmonary Critical Care Medicine, Case",
+      "hierarchy": [
+        "79 Internal Medicine, Pulmonary Critical Care Medicine, Case"
+      ],
+      "charCount": 42,
+      "lineStart": 186694
+    },
+    {
+      "sectionKey": "80_pediatrics_critical_care_medicine_case_western_school_of",
+      "title": "80 Pediatrics, Critical Care Medicine, Case Western School of",
+      "hierarchy": [
+        "80 Pediatrics, Critical Care Medicine, Case Western School of"
+      ],
+      "charCount": 24,
+      "lineStart": 186802
+    },
+    {
+      "sectionKey": "81_cwru_university_hospitals_of_cleveland_blood_heart",
+      "title": "81 CWRU-University Hospitals of Cleveland Blood, Heart,",
+      "hierarchy": [
+        "81 CWRU-University Hospitals of Cleveland Blood, Heart,"
+      ],
+      "charCount": 49,
+      "lineStart": 186893
+    },
+    {
+      "sectionKey": "82_department_of_pediatrics_section_of_pediatric_emergency",
+      "title": "82 Department of Pediatrics, Section of Pediatric Emergency",
+      "hierarchy": [
+        "82 Department of Pediatrics, Section of Pediatric Emergency"
+      ],
+      "charCount": 64,
+      "lineStart": 187003
+    },
+    {
+      "sectionKey": "83_pediatric_infectious_diseases_department_of_pediatrics",
+      "title": "83 Pediatric Infectious Diseases, Department of Pediatrics,",
+      "hierarchy": [
+        "83 Pediatric Infectious Diseases, Department of Pediatrics,"
+      ],
+      "charCount": 59,
+      "lineStart": 187133
+    },
+    {
+      "sectionKey": "84_associate_hospital_epidemiologist_johns_hopkins_hospital",
+      "title": "84 Associate Hospital Epidemiologist, Johns Hopkins Hospital,",
+      "hierarchy": [
+        "84 Associate Hospital Epidemiologist, Johns Hopkins Hospital,"
+      ],
+      "charCount": 14,
+      "lineStart": 187258
+    },
+    {
+      "sectionKey": "85_pediatric_intensive_care_unit_hospital_universitario",
+      "title": "85 Pediatric Intensive Care Unit, Hospital Universitario,",
+      "hierarchy": [
+        "85 Pediatric Intensive Care Unit, Hospital Universitario,"
+      ],
+      "charCount": 45,
+      "lineStart": 187339
+    },
+    {
+      "sectionKey": "86_pediatric_critical_care_unit_hospital_sitio_liban_s_s_o",
+      "title": "86 Pediatric Critical Care Unit, Hospital Sitio Libanês, São",
+      "hierarchy": [
+        "86 Pediatric Critical Care Unit, Hospital Sitio Libanês, São"
+      ],
+      "charCount": 14,
+      "lineStart": 187447
+    },
+    {
+      "sectionKey": "87_pediatric_emergency_department_adventhealth_ocala",
+      "title": "87 Pediatric Emergency Department, AdventHealth Ocala,",
+      "hierarchy": [
+        "87 Pediatric Emergency Department, AdventHealth Ocala,"
+      ],
+      "charCount": 10,
+      "lineStart": 187527
+    },
+    {
+      "sectionKey": "88_department_of_paediatric_intensive_care_evelina_london",
+      "title": "88 Department of Paediatric Intensive Care, Evelina London",
+      "hierarchy": [
+        "88 Department of Paediatric Intensive Care, Evelina London"
+      ],
+      "charCount": 44,
+      "lineStart": 187597
+    },
+    {
+      "sectionKey": "89_department_of_women_and_children_s_health_kings_college",
+      "title": "89 Department of Women and Children’s Health, Kings College",
+      "hierarchy": [
+        "89 Department of Women and Children’s Health, Kings College"
+      ],
+      "charCount": 23,
+      "lineStart": 187705
+    },
+    {
+      "sectionKey": "90_nutrition_support_team_hospices_civils_de_lyon_lyon",
+      "title": "90 Nutrition Support Team, Hospices Civils de Lyon, Lyon,",
+      "hierarchy": [
+        "90 Nutrition Support Team, Hospices Civils de Lyon, Lyon,"
+      ],
+      "charCount": 7,
+      "lineStart": 187793
+    },
+    {
+      "sectionKey": "91_department_of_pediatrics_university_of_washington_seattle",
+      "title": "91 Department of Pediatrics, University of Washington, Seattle,",
+      "hierarchy": [
+        "91 Department of Pediatrics, University of Washington, Seattle,"
+      ],
+      "charCount": 3,
+      "lineStart": 187863
+    },
+    {
+      "sectionKey": "92_pediatric_critical_care_medicine_seattle_children_s_hospital",
+      "title": "92 Pediatric Critical Care Medicine, Seattle Children’s Hospital,",
+      "hierarchy": [
+        "92 Pediatric Critical Care Medicine, Seattle Children’s Hospital,"
+      ],
+      "charCount": 12,
+      "lineStart": 187935
+    },
+    {
+      "sectionKey": "93_center_for_child_health_behavior_and_development_seattle",
+      "title": "93 Center for Child Health, Behavior, and Development, Seattle",
+      "hierarchy": [
+        "93 Center for Child Health, Behavior, and Development, Seattle"
+      ],
+      "charCount": 43,
+      "lineStart": 188018
+    },
+    {
+      "sectionKey": "94_department",
+      "title": "94 Department",
+      "hierarchy": [
+        "94 Department"
+      ],
+      "charCount": 125,
+      "lineStart": 188129
+    },
+    {
+      "sectionKey": "96_department_of_infectious_diseases_st_jude_children_s",
+      "title": "96 Department of Infectious Diseases, St. Jude Children’s",
+      "hierarchy": [
+        "96 Department of Infectious Diseases, St. Jude Children’s"
+      ],
+      "charCount": 31,
+      "lineStart": 188309
+    },
+    {
+      "sectionKey": "97_department_of_pediatrics_university_of_tennessee_health",
+      "title": "97 Department of Pediatrics, University of Tennessee Health",
+      "hierarchy": [
+        "97 Department of Pediatrics, University of Tennessee Health"
+      ],
+      "charCount": 28,
+      "lineStart": 188403
+    },
+    {
+      "sectionKey": "98_department_of_pediatrics_division_of_pediatric_critical",
+      "title": "98 Department of Pediatrics, Division of Pediatric Critical",
+      "hierarchy": [
+        "98 Department of Pediatrics, Division of Pediatric Critical"
+      ],
+      "charCount": 282,
+      "lineStart": 188496
+    },
+    {
+      "sectionKey": "99_department_of_pediatrics_university_of_british_columbia",
+      "title": "99 Department of Pediatrics, University of British Columbia,",
+      "hierarchy": [
+        "99 Department of Pediatrics, University of British Columbia,"
+      ],
+      "charCount": 67440,
+      "lineStart": 188855
+    }
+  ]
+}

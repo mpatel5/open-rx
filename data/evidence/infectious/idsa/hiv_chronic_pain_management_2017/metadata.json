@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "hiv_chronic_pain_management_2017",
+  "title": "HIVMA of IDSA Clinical Practice Guideline for Management of Chronic Pain in Patients Living with HIV (2017)",
+  "publication_year": 2017,
+  "version": "2017",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/cix636",
+  "retrieved_at": "2026-07-25T18:08:32Z",
+  "document_hash": "ef3c96f7183fd585b397fbd153f8bdc5e070f7407abcfe8722da3048bb2238d2",
+  "extracted_text_hash": "2ffde4bd67762c7de03181cfc2ed06c1ec1df89260bba333f8ebbb2107174b09",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/hiv_chronic_pain_management_2017/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/hiv_chronic_pain_management_2017",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:32Z",
+    "source_url": "doi:10.1093/cid/cix636",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 37,
+    "char_count": 240467,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

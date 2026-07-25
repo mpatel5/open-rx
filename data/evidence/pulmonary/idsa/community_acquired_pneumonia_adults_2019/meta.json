@@ -1,0 +1,48 @@
+{
+  "organization": "ATS",
+  "organization_id": "idsa",
+  "clinical_domain": "pulmonary",
+  "domain": "pulmonary",
+  "document_slug": "community_acquired_pneumonia_adults_2019",
+  "title": "ATS/IDSA Diagnosis and Treatment of Adults with Community-Acquired Pneumonia (2019)",
+  "publication_year": 2019,
+  "version": "2019",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1164/rccm.201908-1581ST",
+  "retrieved_at": "2026-07-25T18:07:11Z",
+  "document_hash": "9a9fb359fde3001a8693354afa4478d05eabf7591a58b8eec937cddab8a002b8",
+  "extracted_text_hash": "375113d139fe6e51b41595be10f0a3a5554e39a73411fbb49a56c97a23d44666",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/pulmonary/idsa/community_acquired_pneumonia_adults_2019/source.pdf",
+  "governed_package_path": "data/evidence/pulmonary/idsa/community_acquired_pneumonia_adults_2019",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:11Z",
+    "source_url": "doi:10.1164/rccm.201908-1581ST",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 24,
+    "char_count": 151133,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "pulmonary/idsa"
+}
