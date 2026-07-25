@@ -18,6 +18,13 @@ MigrationStatus = Literal[
     "catalog_retired",
 ]
 
+ParityStatus = Literal[
+    "not_started",
+    "helpers_available",
+    "passing",
+    "failing",
+]
+
 MIGRATION_STATUSES = frozenset(
     {
         "catalog_only",
@@ -27,6 +34,15 @@ MIGRATION_STATUSES = frozenset(
         "shadow",
         "governed_authoritative",
         "catalog_retired",
+    }
+)
+
+PARITY_STATUSES = frozenset(
+    {
+        "not_started",
+        "helpers_available",
+        "passing",
+        "failing",
     }
 )
 
@@ -71,6 +87,19 @@ def governed_authoritative_rule_ids(registry: dict[str, Any] | None = None) -> s
     }
 
 
+def parity_for_rule(rule_id: str, registry: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    return migration_rule_index(registry).get(rule_id, {}).get("parity")
+
+
+def parity_passing_rule_ids(registry: dict[str, Any] | None = None) -> set[str]:
+    passing: set[str] = set()
+    for item in migration_rules(registry):
+        parity = item.get("parity") or {}
+        if parity.get("passed") is True and parity.get("status") == "passing":
+            passing.add(str(item["rule_id"]))
+    return passing
+
+
 def migration_coverage_summary(registry: dict[str, Any] | None = None) -> dict[str, Any]:
     payload = registry or load_migration_coverage_registry()
     rules = migration_rules(payload)
@@ -89,6 +118,7 @@ def migration_coverage_summary(registry: dict[str, Any] | None = None) -> dict[s
         "governed_authoritative_count": by_status.get("governed_authoritative", 0),
         "catalog_only_count": by_status.get("catalog_only", 0),
         "catalog_retired_count": by_status.get("catalog_retired", 0),
+        "parity_passing_count": len(parity_passing_rule_ids(payload)),
         "recommended_next_domain": _recommended_next_domain(rules, payload),
     }
 
@@ -145,6 +175,28 @@ def validate_migration_coverage_registry(registry: dict[str, Any] | None = None)
         catalog_criterion_id = item.get("catalog_criterion_id")
         if catalog_criterion_id and not str(catalog_criterion_id).startswith("crit_guideline_"):
             gaps.append(f"invalid_catalog_criterion_id:{rule_id}")
+
+        parity = item.get("parity")
+        if not isinstance(parity, dict):
+            gaps.append(f"missing_parity_metadata:{rule_id}")
+        else:
+            parity_status = parity.get("status")
+            if parity_status not in PARITY_STATUSES:
+                gaps.append(f"invalid_parity_status:{rule_id}:{parity_status}")
+            if not isinstance(parity.get("passed"), bool):
+                gaps.append(f"invalid_parity_passed:{rule_id}")
+            last_verified = parity.get("lastVerified")
+            if last_verified is not None and not isinstance(last_verified, str):
+                gaps.append(f"invalid_parity_last_verified:{rule_id}")
+            test_suite = parity.get("testSuite")
+            if not isinstance(test_suite, list) or not all(isinstance(test, str) for test in test_suite):
+                gaps.append(f"invalid_parity_test_suite:{rule_id}")
+            if status == "governed_authoritative" and parity_status != "passing":
+                gaps.append(f"governed_authoritative_requires_passing_parity:{rule_id}")
+            if status == "governed_authoritative" and parity.get("passed") is not True:
+                gaps.append(f"governed_authoritative_requires_parity_passed:{rule_id}")
+            if status == "shadow" and parity_status not in {"helpers_available", "passing", "failing"}:
+                gaps.append(f"shadow_requires_parity_progress:{rule_id}")
 
     authoritative = [item for item in registry_rules if item.get("migration_status") == "governed_authoritative"]
     if len(authoritative) != 1:

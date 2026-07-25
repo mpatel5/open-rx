@@ -9,6 +9,8 @@ from backend.services.knowledge.guideline_migration_registry import (
     load_migration_coverage_registry,
     migration_coverage_summary,
     migration_rule_index,
+    parity_for_rule,
+    parity_passing_rule_ids,
     validate_migration_coverage_registry,
 )
 from backend.services.knowledge.guideline_parity import AF_ANTICOAGULATION_GAP_RULE_ID
@@ -33,6 +35,11 @@ def test_af_slice_is_governed_authoritative():
     assert af["migration_status"] == "governed_authoritative"
     assert af["catalog_runtime_skipped_when_authoritative"] is True
     assert af["governed_criterion_id"].startswith("crit_src_4_2_1_oral_anticoagulation")
+    parity = parity_for_rule(AF_ANTICOAGULATION_GAP_RULE_ID, registry)
+    assert parity["status"] == "passing"
+    assert parity["passed"] is True
+    assert parity["lastVerified"] == "2026-07-25"
+    assert "tests/test_guideline_gaps_governed_runtime.py" in parity["testSuite"]
 
 
 def test_catalog_skip_ids_match_governed_authoritative_rules():
@@ -45,8 +52,14 @@ def test_migration_coverage_summary():
     summary = migration_coverage_summary()
     assert summary["rule_count"] == 15
     assert summary["governed_authoritative_count"] == 1
+    assert summary["parity_passing_count"] == 1
     assert summary["catalog_only_count"] >= 10
     assert summary["recommended_next_domain"] == "hyperkalemia"
+
+
+def test_parity_passing_rule_ids_match_governed_authoritative():
+    registry = load_migration_coverage_registry()
+    assert parity_passing_rule_ids(registry) == governed_authoritative_rule_ids(registry)
 
 
 def test_hyperkalemia_is_next_recommended_domain_with_promoted_bridge():
@@ -54,4 +67,8 @@ def test_hyperkalemia_is_next_recommended_domain_with_promoted_bridge():
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
     assert hyperkalemia["clinical_domain"] == "hyperkalemia"
     assert hyperkalemia["migration_status"] == "promoted"
-    assert hyperkalemia["parity_status"] == "parity_helpers_available"
+    parity = hyperkalemia["parity"]
+    assert parity["status"] == "helpers_available"
+    assert parity["passed"] is False
+    assert parity["lastVerified"] is None
+    assert "tests/test_phase1f_guideline_parity.py" in parity["testSuite"]

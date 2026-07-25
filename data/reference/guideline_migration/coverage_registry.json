@@ -1,5 +1,5 @@
 {
-  "registry_version": "1",
+  "registry_version": "2",
   "title": "Governed guideline migration coverage registry",
   "last_updated": "2026-07-25",
   "documentation": "Tracks catalog-to-governed migration status per guideline optimizer rule. Catalog rules are skipped at runtime only when their governed equivalent is governed_authoritative.",
@@ -32,7 +32,16 @@
       "catalog_criterion_id": "crit_guideline_af_anticoagulation_gap",
       "governed_criterion_id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
       "source_guideline_id": "acc_aha_af_2023",
-      "parity_status": "shadow_validated",
+      "parity": {
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_phase1f_guideline_parity.py"
+        ]
+      },
       "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_AF",
       "catalog_runtime_skipped_when_authoritative": true
     },
@@ -45,7 +54,12 @@
       "catalog_criterion_id": "crit_guideline_af_triple_antithrombotic",
       "governed_criterion_id": "crit_src_6_1_2_bleeding_risk_factor_evaluation_acc_aha_af_2023_9e5fa708",
       "source_guideline_id": "acc_aha_af_2023",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -57,7 +71,12 @@
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_nsaid",
       "governed_criterion_id": null,
       "source_guideline_id": "acc_aha_af_2023",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -69,7 +88,12 @@
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
       "governed_criterion_id": null,
       "source_guideline_id": "acc_aha_af_2023",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -81,7 +105,14 @@
       "catalog_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
       "governed_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
       "source_guideline_id": "fda_raas_hyperkalemia",
-      "parity_status": "parity_helpers_available",
+      "parity": {
+        "status": "helpers_available",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": [
+          "tests/test_phase1f_guideline_parity.py"
+        ]
+      },
       "catalog_runtime_skipped_when_authoritative": false,
       "notes": "Catalog bridge criterion in snapshot; next slice should source-extract and move to shadow parity."
     },
@@ -94,7 +125,12 @@
       "catalog_criterion_id": "crit_guideline_hf_missing_sglt2i",
       "governed_criterion_id": null,
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -106,7 +142,12 @@
       "catalog_criterion_id": "crit_guideline_hf_missing_beta_blocker",
       "governed_criterion_id": null,
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -118,7 +159,12 @@
       "catalog_criterion_id": "crit_guideline_hf_missing_mra",
       "governed_criterion_id": null,
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -130,7 +176,12 @@
       "catalog_criterion_id": "crit_guideline_diabetes_ckd_sglt2i_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "ada_kdigo_diabetes_ckd",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -142,7 +193,12 @@
       "catalog_criterion_id": "crit_guideline_diabetes_ascvd_glp1_or_sglt2_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "ada_diabetes",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -154,7 +210,12 @@
       "catalog_criterion_id": "crit_guideline_hypertension_monotherapy_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "acc_aha_hypertension_2017",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -166,7 +227,12 @@
       "catalog_criterion_id": "crit_guideline_copd_maintenance_inhaler_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "gold_copd",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -178,7 +244,12 @@
       "catalog_criterion_id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "gold_copd",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -190,7 +261,12 @@
       "catalog_criterion_id": "crit_guideline_asthma_ics_controller_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "gina_asthma",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     },
     {
@@ -202,7 +278,12 @@
       "catalog_criterion_id": "crit_guideline_lipid_ascvd_statin_gap",
       "governed_criterion_id": null,
       "source_guideline_id": "acc_aha_lipid",
-      "parity_status": "not_started",
+      "parity": {
+        "status": "not_started",
+        "passed": false,
+        "lastVerified": null,
+        "testSuite": []
+      },
       "catalog_runtime_skipped_when_authoritative": false
     }
   ]

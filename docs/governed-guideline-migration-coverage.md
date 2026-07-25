@@ -49,8 +49,34 @@ Each rule entry tracks:
 - `catalog_criterion_id` (bridge criterion in snapshot, if any)
 - `governed_criterion_id` (source-extracted or promoted criterion)
 - `source_guideline_id`
-- `parity_status`
+- `parity` — lightweight audit trail for governed-vs-catalog equivalence (not a lifecycle state)
 - `catalog_runtime_skipped_when_authoritative`
+
+### Parity metadata
+
+Each rule carries a `parity` block:
+
+```json
+{
+  "status": "passing",
+  "passed": true,
+  "lastVerified": "2026-07-25",
+  "testSuite": [
+    "tests/test_guideline_gaps_parity.py",
+    "tests/test_guideline_gaps_governed_runtime.py"
+  ]
+}
+```
+
+| `parity.status` | Meaning |
+|-----------------|---------|
+| `not_started` | No governed parity work yet |
+| `helpers_available` | Parity helpers or fixtures exist; governed runtime not proven |
+| `passing` | Governed path last verified equivalent to catalog |
+| `failing` | Parity regression detected; governed path must not advance |
+
+`parity.passed` and `parity.lastVerified` record the latest successful equivalence check.
+`parity.testSuite` lists the tests that establish or guard parity for that rule.
 
 Validation: `validate_migration_coverage_registry()`  
 Tests: `tests/test_guideline_migration_registry.py`
