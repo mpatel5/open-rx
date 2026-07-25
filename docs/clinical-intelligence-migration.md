@@ -7,21 +7,25 @@
 
 ## Migration dashboard
 
+| Family | CI producer | Legacy disabled | Legacy removed |
+|--------|-------------|-----------------|----------------|
+| Allergies | ✅ | ✅ | ⏳ |
+| Duplicate therapy | ✅ | ✅ | ⏳ |
+| Contraindications | ✅ | ✅ | ⏳ |
+| Interactions | ✅ | ✅ | ⏳ |
+| Renal dosing | ❌ | ❌ | ❌ |
+| Hepatic dosing | ❌ | ❌ | ❌ |
+| Pregnancy/lactation dosing | ❌ | ❌ | ❌ |
+| Geriatric safety | ❌ | ❌ | ❌ |
+| Deprescribing | ❌ | ❌ | ❌ |
+| Guideline optimization | ❌ | ❌ | ❌ |
+| Therapeutic alternatives | Scaffold | ❌ | ❌ |
+
+**Next up:** renal dosing → hepatic → pregnancy/lactation → geriatrics → deprescribing → guidelines → alternatives.
+
 | Component | Legacy | New Pipeline | Parity | Legacy Removed |
 |-----------|--------|--------------|--------|----------------|
-| Pregnancy CI | ✅ | ✅ | ✅ | ❌ |
-| Warfarin + NSAID | ✅ | ✅ | ✅ | ❌ |
-| Allergies | ✅ | ❌ | — | ❌ |
-| Duplicate Therapy | ✅ | ❌ | — | ❌ |
-| Renal dosing | ✅ | ❌ | — | ❌ |
-| Hepatic dosing | ✅ | ❌ | — | ❌ |
-| Pregnancy dosing | ✅ | ❌ | — | ❌ |
-| Pediatric dosing | ✅ | ❌ | — | ❌ |
-| Lactation | ✅ | ❌ | — | ❌ |
-| Deprescribing | ✅ | ❌ | — | ❌ |
-| Geriatric safety | ✅ | ❌ | — | ❌ |
-| Guideline optimization | ✅ | ❌ | — | ❌ |
-| Therapeutic alternatives | ✅ | Scaffold | — | ❌ |
+| Pregnancy CI (governed slice) | ✅ | ✅ | ✅ | ❌ |
 | Infer graph (`clinical_infer_v1`) | — | ✅ | Partial | — |
 
 **Alternative Engine:** scaffold complete under `backend/services/alternatives/`; **not wired** to `generator.py`. Infer may set `triggers_alternative_engine: true` on findings; execution is intentionally deferred.
@@ -82,8 +86,7 @@ Designated producer today. Update this table when ownership changes.
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
 | Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | `contraindications.py` (impl only) | ✅ | ✅ | ⏳ |
-| Warfarin + NSAID interaction | `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ⏳ | `interactions.py` | ✅ | ⏳ | ❌ |
-| Other drug interactions | various | Legacy | `interactions.py` | — | ❌ | ❌ |
+| Interactions (full family) | ingredient pairs, `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ✅ | `interactions.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | `allergies.py` (impl only) | ✅ | ✅ | ⏳ |
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | `duplicate_therapy.py` (impl only) | ✅ | ✅ | ⏳ |
@@ -120,7 +123,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 1. **Allergies** — ✅ retired (impl in `allergies.py` pending utils extraction)
 2. **Duplicate therapy** — ✅ retired
 3. **Contraindications** — ✅ retired (impl in `contraindications.py` pending utils extraction)
-4. **Interactions** (full family)
+4. **Interactions** — ✅ retired (impl in `interactions.py` pending utils extraction)
 5. **Renal dosing**
 6. **Hepatic dosing**
 7. Pregnancy / lactation dosing

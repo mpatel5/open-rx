@@ -33,7 +33,7 @@ from backend.services.intelligence.families.allergies import (
 )
 from backend.services.intelligence.families.contraindications import evaluate_contraindication_report
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
-from backend.services.safety.interactions import check_interactions
+from backend.services.intelligence.families.interactions import evaluate_interaction_report
 from backend.pipeline.cache import store_label_sections
 
 
@@ -168,7 +168,10 @@ def _run_regimen_safety_checks(
 ) -> dict[str, dict]:
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
-            "interaction_report": executor.submit(check_interactions, medications),
+            "interaction_report": executor.submit(
+                evaluate_interaction_report,
+                medications=medications,
+            ),
             "duplicate_therapy_report": executor.submit(
                 evaluate_duplicate_therapy_report,
                 medications=medications,

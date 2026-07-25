@@ -16,16 +16,26 @@ from backend.services.intelligence.families.duplicate_therapy import (
     EMPTY_DUPLICATE_THERAPY_REPORT,
     evaluate_duplicate_therapy_report,
 )
+from backend.services.intelligence.families.interactions import (
+    EMPTY_INTERACTION_REPORT,
+    evaluate_interaction_findings,
+    evaluate_interaction_report,
+    is_interaction_family_finding,
+)
 
 __all__ = [
     "EMPTY_ALLERGY_REPORT",
     "EMPTY_CONTRAINDICATION_REPORT",
     "EMPTY_DUPLICATE_THERAPY_REPORT",
+    "EMPTY_INTERACTION_REPORT",
     "evaluate_allergy_findings",
     "evaluate_allergy_report",
     "evaluate_contraindication_findings",
     "evaluate_contraindication_report",
     "evaluate_duplicate_therapy_report",
+    "evaluate_interaction_findings",
+    "evaluate_interaction_report",
     "findings_to_allergy_report",
     "is_contraindication_family_finding",
+    "is_interaction_family_finding",
 ]

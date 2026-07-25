@@ -1,14 +1,13 @@
-"""Slice 2 tests — pregnancy contraindication and warfarin+NSAID generic pipeline."""
+"""Slice 2 tests — pregnancy contraindication and warfarin+NSAID interaction family."""
 
 from __future__ import annotations
+
+from unittest.mock import patch
 
 from backend.services.intelligence.families.contraindications import is_contraindication_family_finding
 from backend.services.intelligence.context import ClinicalIntelligenceContext
 from backend.services.intelligence.legacy_adapter import LegacyClinicalBundle
 from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
-from backend.services.intelligence.stages.compare import compare_workflows
-from backend.services.intelligence.stages.match import match_workflows
-from backend.services.knowledge.contraindication_parity import compare_ace_pregnancy_parity
 from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
     deactivate_knowledge_snapshot,
@@ -57,23 +56,37 @@ def test_contraindication_family_pregnancy_via_pipeline_stage():
     assert any(finding.finding_id == "crit_ace_inhibitor_pregnancy" for finding in findings)
 
 
-def test_generic_pipeline_warfarin_nsaid_interaction():
-    interaction_snapshot = activate_knowledge_snapshot("snap_2026_07_interactions_v1")
-    try:
-        medications = _warfarin_ibuprofen_meds()
-        match_result = match_workflows(
-            patient={},
-            medications=medications,
-            knowledge_bundles=[],
-            snapshot=interaction_snapshot,
-        )
-        findings = compare_workflows(match_result)
-        assert len(findings) == 1
-        assert findings[0].finding_id == "crit_warfarin_nsaid_bleeding"
-        assert findings[0].extra.get("drug1") == "warfarin"
-        assert findings[0].extra.get("drug2") == "ibuprofen"
-    finally:
-        deactivate_knowledge_snapshot()
+@patch("backend.services.safety.interactions.get_openfda_label_sections")
+def test_interaction_stage_warfarin_nsaid(mock_labels):
+    from backend.services.intelligence.stages.interactions import run_interaction_stage
+
+    def _labels(ingredient: str) -> dict:
+        if ingredient == "warfarin":
+            return {
+                "drug_interactions": (
+                    "Concomitant use of NSAIDs such as ibuprofen increases bleeding risk "
+                    "in patients receiving warfarin."
+                ),
+            }
+        if ingredient == "ibuprofen":
+            return {
+                "drug_interactions": (
+                    "Concomitant use of warfarin increases bleeding risk when combined with ibuprofen."
+                ),
+            }
+        return {}
+
+    mock_labels.side_effect = _labels
+    medications = _warfarin_ibuprofen_meds()
+    findings, report = run_interaction_stage(medications=medications)
+    assert report["interaction_count"] >= 1
+    assert len(findings) >= 1
+    assert any(finding.finding_id == "crit_warfarin_nsaid_bleeding" for finding in findings)
+    warfarin_finding = next(
+        finding for finding in findings if finding.finding_id == "crit_warfarin_nsaid_bleeding"
+    )
+    assert "warfarin" in (warfarin_finding.extra.get("ingredients") or [])
+    assert "ibuprofen" in (warfarin_finding.extra.get("ingredients") or [])
 
 
 def test_pipeline_merge_preserves_parity_for_slice2_workflows():
@@ -119,8 +132,24 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
     finally:
         deactivate_knowledge_snapshot()
 
-    interaction_snapshot = activate_knowledge_snapshot("snap_2026_07_interactions_v1")
-    try:
+    with patch("backend.services.safety.interactions.get_openfda_label_sections") as mock_labels:
+        def _labels(ingredient: str) -> dict:
+            if ingredient == "warfarin":
+                return {
+                    "drug_interactions": (
+                        "Concomitant use of NSAIDs such as ibuprofen increases bleeding risk "
+                        "in patients receiving warfarin."
+                    ),
+                }
+            if ingredient == "ibuprofen":
+                return {
+                    "drug_interactions": (
+                        "Concomitant use of warfarin increases bleeding risk when combined with ibuprofen."
+                    ),
+                }
+            return {}
+
+        mock_labels.side_effect = _labels
         medications = _warfarin_ibuprofen_meds()
         pipeline = ClinicalIntelligencePipeline()
         result = pipeline.run(
@@ -146,5 +175,4 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
         ]
         assert len(warfarin_findings) == 1
         assert warfarin_findings[0].extra.get("why")
-    finally:
-        deactivate_knowledge_snapshot()
+        assert result.interaction_report["interaction_count"] >= 1

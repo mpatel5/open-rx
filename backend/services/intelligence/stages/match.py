@@ -11,9 +11,7 @@ from backend.services.knowledge.governed_evaluator import evaluate_governed_crit
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowledge_snapshot
 
 
-GENERIC_WORKFLOW_CRITERION_IDS = frozenset({
-    "crit_warfarin_nsaid_bleeding",
-})
+GENERIC_WORKFLOW_CRITERION_IDS = frozenset()
 
 
 @dataclass
