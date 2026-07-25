@@ -274,7 +274,9 @@ def test_hf_and_diabetes_ckd_sglt2i_gaps_fire():
 
 
 def test_check_guideline_adherence_uses_ci_guideline_gaps_for_optimizer_rules():
+    from backend.services.intelligence.families.clinical_recommendations import evaluate_clinical_recommendations
     from backend.services.intelligence.families.guideline_gaps import evaluate_guideline_gaps_findings
+    from backend.services.recommendations.apply import apply_recommendations_to_report_findings
 
     conditions = ["Atrial fibrillation (persistent)", "Heart failure with reduced ejection fraction"]
     patient = {
@@ -291,6 +293,12 @@ def test_check_guideline_adherence_uses_ci_guideline_gaps_for_optimizer_rules():
         active_routes=routes,
         risk_calculators={"cha2ds2_vasc": {"score": 3}},
     )
+    recommendations, _ = evaluate_clinical_recommendations(
+        findings=findings,
+        patient=patient,
+        medications=_demo_meds(),
+    )
+    apply_recommendations_to_report_findings(result, recommendations)
     assert result["guideline_finding_count"] > 0
     assert result["overall_severity"] in {"high", "moderate", "low"}
     triple = next(item for item in result["findings"] if item["rule_id"] == "af_triple_antithrombotic")
@@ -304,16 +312,24 @@ def test_check_guideline_adherence_uses_ci_guideline_gaps_for_optimizer_rules():
 
 
 def test_hf_sglt2i_gap_includes_add_alternatives():
+    from backend.services.intelligence.families.clinical_recommendations import evaluate_clinical_recommendations
     from backend.services.intelligence.families.guideline_gaps import evaluate_guideline_gaps_findings
+    from backend.services.recommendations.apply import apply_recommendations_to_report_findings
 
     conditions = ["Heart failure with reduced ejection fraction"]
     patient = {"age": 76, "conditions": conditions, "labs": {"egfr": 42}}
     routes = resolve_active_routes(conditions, patient)
-    _, result = evaluate_guideline_gaps_findings(
+    findings, result = evaluate_guideline_gaps_findings(
         patient=patient,
         medications=_demo_meds(),
         active_routes=routes,
         risk_calculators={},
     )
+    recommendations, _ = evaluate_clinical_recommendations(
+        findings=findings,
+        patient=patient,
+        medications=_demo_meds(),
+    )
+    apply_recommendations_to_report_findings(result, recommendations)
     hf_finding = next(item for item in result["findings"] if item["rule_id"] == "hf_missing_sglt2i")
     assert any("dapagliflozin" in alt["alternative"] for alt in hf_finding["therapeutic_alternatives"])
