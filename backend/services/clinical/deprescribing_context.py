@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from backend.models.finding import Finding
+from backend.models.finding import Evidence, Finding
 from backend.services.clinical.geriatric_context import patient_age
 from backend.services.clinical.hepatic_context import child_pugh_snapshot
 from backend.services.clinical.renal_function import renal_values
@@ -22,6 +22,7 @@ __all__ = [
     "build_deprescribing_context",
     "findings_by_medication",
     "findings_for_family",
+    "findings_from_duplicate_therapy_report",
     "medication_names_for_finding",
     "normalize_patient_goals",
     "resolve_finding_family",
@@ -77,6 +78,43 @@ def resolve_finding_family(finding: Finding) -> str | None:
     if not category:
         return None
     return _CATEGORY_TO_FAMILY.get(category, category)
+
+
+def findings_from_duplicate_therapy_report(report: dict[str, Any] | None) -> list[Finding]:
+    findings: list[Finding] = []
+    for entry in (report or {}).get("duplicates") or []:
+        medications = [
+            str(name)
+            for name in (entry.get("matched_medications") or entry.get("medications") or [])
+            if str(name).strip()
+        ]
+        if not medications and entry.get("medication"):
+            medications = [str(entry["medication"])]
+        findings.append(
+            Finding(
+                category="duplicate_therapy",
+                severity=str(entry.get("severity") or "moderate"),
+                recommendation=str(entry.get("recommendation") or "Review duplicate therapy"),
+                rationale=str(entry.get("rationale") or "Duplicate therapy detected"),
+                confidence=str(entry.get("confidence") or "moderate"),
+                finding_id=str(entry.get("finding_id") or entry.get("rule_id") or f"duplicate_{medications[0]}"),
+                medications=medications or None,
+                evidence=[
+                    Evidence(
+                        source="Clinical Intelligence",
+                        source_type="curated",
+                        reference_url="https://dailymed.nlm.nih.gov/",
+                        citation="Duplicate therapy",
+                    )
+                ],
+                extra={
+                    "finding_family": "duplicate_therapy",
+                    "producer": "clinical_intelligence",
+                    "matched_medications": medications,
+                },
+            )
+        )
+    return findings
 
 
 def medication_names_for_finding(finding: Finding) -> tuple[str, ...]:

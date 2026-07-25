@@ -117,8 +117,8 @@ def test_finding_emitting_registry_excludes_non_emitting_families():
     assert "deprescribing" in CLINICAL_INTELLIGENCE_REGISTRY
     assert NON_FINDING_EMITTING_FAMILIES <= set(CLINICAL_INTELLIGENCE_REGISTRY)
     assert "duplicate_therapy" not in FINDING_EMITTING_FAMILIES
-    assert "deprescribing" not in FINDING_EMITTING_FAMILIES
-    assert len(FINDING_EMITTING_FAMILIES) == 9
+    assert "deprescribing" in FINDING_EMITTING_FAMILIES
+    assert len(FINDING_EMITTING_FAMILIES) == 10
 
 
 def test_migration_doc_points_at_canonical_registry():

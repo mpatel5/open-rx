@@ -26,7 +26,7 @@ maintain a second manually curated list of the same ten families.
 | Reproductive safety | ✅ | ✅ | ✅ | ✅ |
 | Lactation medication guidance | ✅ | ✅ | ✅ | ✅ |
 | Geriatric safety | ✅ | ✅ | ✅ | ✅ |
-| Deprescribing | ⏳ stage wired | ❌ | ❌ | — |
+| Deprescribing | ✅ stage | ✅ | ❌ | — |
 | Guideline optimization | ❌ | ❌ | ❌ |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
@@ -112,7 +112,7 @@ Unmigrated families (still legacy producers):
 
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
-| Deprescribing | `category: deprescribing` | CI stage wired ⏳ (empty report; legacy producer active) | `optimization/deprescribing.py` | — | ❌ | ❌ |
+| Deprescribing | `category: deprescribing` | CI producer ✅ (legacy generator path active) | `optimization/deprescribing.py` | ✅ | ❌ | ❌ |
 | Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
 | Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
 | Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |

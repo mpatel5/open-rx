@@ -32,10 +32,9 @@ PENDING_WIRING_FAMILIES: frozenset[str] = frozenset()
 # Wired in CI but not yet consumed by the report generator (Commit 6).
 GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset({"deprescribing"})
 
-# Families with live CI stages that do not yet emit findings (Commit 5).
+# Families with live CI stages that do not yet emit findings.
 NON_FINDING_EMITTING_FAMILIES: frozenset[str] = frozenset({
     "duplicate_therapy",
-    "deprescribing",
 })
 
 # CI finding families that deprescribing may consume as structured evidence (not re-detect).

@@ -18,6 +18,10 @@ from backend.services.intelligence.families.contraindications import (
     evaluate_contraindication_findings,
     is_contraindication_family_finding,
 )
+from backend.services.intelligence.families.deprescribing import (
+    evaluate_deprescribing_findings,
+    is_deprescribing_family_finding,
+)
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 from backend.services.intelligence.families.geriatric_safety import (
     evaluate_geriatric_safety_findings,
@@ -84,6 +88,7 @@ FAMILY_BELONGS: dict[str, Callable[[Finding], bool]] = {
     "reproductive_safety": is_reproductive_safety_family_finding,
     "lactation_guidance": is_lactation_guidance_family_finding,
     "geriatric_safety": is_geriatric_safety_family_finding,
+    "deprescribing": is_deprescribing_family_finding,
 }
 
 
@@ -274,6 +279,13 @@ def _collect_representative_ci_findings() -> list[tuple[ClinicalIntelligenceFami
     assert geriatric_findings, "expected representative geriatric safety finding"
     samples.append((CLINICAL_INTELLIGENCE_REGISTRY["geriatric_safety"], geriatric_findings[0]))
 
+    deprescribing_findings, _ = evaluate_deprescribing_findings(
+        patient={"age": 72},
+        medications=[_med("Zolpidem 10 mg tablet", "zolpidem")],
+    )
+    assert deprescribing_findings, "expected representative deprescribing finding"
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["deprescribing"], deprescribing_findings[0]))
+
     return samples
 
 
@@ -289,6 +301,7 @@ def _legacy_impostor(entry: ClinicalIntelligenceFamily) -> Finding:
         "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
         "geriatric_safety": "geriatric_safety",
+        "deprescribing": "deprescribing",
     }
     return Finding(
         category=category_by_family[entry.finding_family],
@@ -316,6 +329,7 @@ def _ci_finding(entry: ClinicalIntelligenceFamily) -> Finding:
         "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
         "geriatric_safety": "geriatric_safety",
+        "deprescribing": "deprescribing",
     }[entry.finding_family]
     return Finding(
         category=category,
@@ -351,6 +365,7 @@ def _merge_with_ci_family(
         "reproductive_safety": "reproductive_safety_findings",
         "lactation_guidance": "lactation_guidance_findings",
         "geriatric_safety": "geriatric_safety_findings",
+        "deprescribing": "deprescribing_findings",
     }
     kwarg = merge_kwarg_by_family.get(entry.finding_family)
     if kwarg is None:

@@ -132,9 +132,21 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("geriatric_safety")
 
-        deprescribing_report = run_deprescribing_stage(
+        upstream_deprescribing_findings = [
+            *interaction_findings,
+            *contraindication_findings,
+            *renal_dose_findings,
+            *hepatic_dose_findings,
+            *pregnancy_dose_findings,
+            *reproductive_safety_findings,
+            *lactation_guidance_findings,
+            *geriatric_safety_findings,
+        ]
+        deprescribing_findings, deprescribing_report = run_deprescribing_stage(
             patient=context.patient,
             medications=context.medications,
+            upstream_findings=upstream_deprescribing_findings,
+            duplicate_therapy_report=duplicate_therapy_report,
             risk_calculators=context.risk_calculators,
         )
         trace.append("deprescribing")
@@ -164,6 +176,7 @@ class ClinicalIntelligencePipeline:
             pregnancy_dose_findings=pregnancy_dose_findings,
             reproductive_safety_findings=reproductive_safety_findings,
             geriatric_safety_findings=geriatric_safety_findings,
+            deprescribing_findings=deprescribing_findings,
         )
         trace.append("merge")
 

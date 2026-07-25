@@ -41,8 +41,8 @@ def test_deprescribing_registry_entry_contract():
     assert entry.report_attribute == "deprescribing_report"
     assert entry.engine == "clinical_intelligence"
     assert "deprescribing" not in PENDING_WIRING_FAMILIES
-    assert "deprescribing" in NON_FINDING_EMITTING_FAMILIES
-    assert "deprescribing" not in FINDING_EMITTING_FAMILIES
+    assert "deprescribing" not in NON_FINDING_EMITTING_FAMILIES
+    assert "deprescribing" in FINDING_EMITTING_FAMILIES
 
 
 def test_deprescribing_input_families_are_existing_ci_families():
@@ -104,14 +104,13 @@ def test_deprescribing_stage_runs_after_upstream_ci_families():
         )
 
 
-def test_deprescribing_stage_is_behaviorally_inert():
-    report = run_deprescribing_stage(patient={"age": 82}, medications=[])
-    assert report["findings"] == []
-    assert report["recommendations"] == []
-    assert report["deprescribing_finding_count"] == 0
-    assert report["overall_severity"] == "none"
-    assert report["metadata"]["status"] == "not_implemented"
-    assert report["metadata"]["producer"] == "clinical_intelligence"
+def test_deprescribing_stage_produces_legacy_equivalent_report_when_unwired():
+    _, report = run_deprescribing_stage(
+        patient={"age": 72},
+        medications=[{"generic_name": "zolpidem", "raw_name": "Zolpidem 10 mg", "status": "found"}],
+    )
+    assert report["deprescribing_finding_count"] >= 1
+    assert report["findings"]
 
 
 def _ci_result_attribute_reads(source: str) -> set[str]:
