@@ -11,6 +11,7 @@ from backend.services.intelligence.stages.contraindications import run_contraind
 from backend.services.intelligence.stages.duplicate_therapy import run_duplicate_therapy_stage
 from backend.services.intelligence.stages.interactions import run_interaction_stage
 from backend.services.intelligence.stages.deprescribing import run_deprescribing_stage
+from backend.services.intelligence.stages.guideline_gaps import run_guideline_gaps_stage
 from backend.services.intelligence.stages.geriatric_safety import run_geriatric_safety_stage
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
 from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
@@ -151,6 +152,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("deprescribing")
 
+        guideline_gaps_findings, guideline_gaps_report = run_guideline_gaps_stage(
+            patient=context.patient_for_calculators or context.patient,
+            medications=context.medications,
+            active_routes=context.active_routes,
+            risk_calculators=context.risk_calculators,
+        )
+        trace.append("guideline_gaps")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -177,6 +186,7 @@ class ClinicalIntelligencePipeline:
             reproductive_safety_findings=reproductive_safety_findings,
             geriatric_safety_findings=geriatric_safety_findings,
             deprescribing_findings=deprescribing_findings,
+            guideline_gaps_findings=guideline_gaps_findings,
         )
         trace.append("merge")
 
@@ -213,4 +223,5 @@ class ClinicalIntelligencePipeline:
             reproductive_safety_report=reproductive_safety_report,
             geriatric_safety_report=geriatric_safety_report,
             deprescribing_report=deprescribing_report,
+            guideline_gaps_report=guideline_gaps_report,
         )

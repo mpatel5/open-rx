@@ -1,5 +1,5 @@
 {
-  "documentation": "CURATED — maps patient conditions to society guideline sources for condition-routed RAG retrieval. Indexed sources must match crawler guideline_id or URL/title filters.",
+  "documentation": "CURATED \u2014 maps patient conditions to society guideline sources for condition-routed RAG retrieval. Indexed sources must match crawler guideline_id, evidence-package guideline_id, or URL/title filters.",
   "routes": [
     {
       "route_id": "atrial_fibrillation",
@@ -16,9 +16,15 @@
       ],
       "query_focus": "oral anticoagulation stroke prevention CHA2DS2-VASc bleeding HAS-BLED rate control rhythm control",
       "indexed_sources": [
-        {"guideline_id": "acc_aha_af_2023"},
-        {"source_url_contains": "atrial-fibrillation"},
-        {"document_title_contains": "Atrial Fibrillation"}
+        {
+          "guideline_id": "acc_aha_af_2023"
+        },
+        {
+          "source_url_contains": "atrial-fibrillation"
+        },
+        {
+          "document_title_contains": "Atrial Fibrillation"
+        }
       ],
       "priority": 10
     },
@@ -37,9 +43,15 @@
       ],
       "query_focus": "GDMT ACE inhibitor beta blocker MRA SGLT2 inhibitor diuretic device therapy",
       "indexed_sources": [
-        {"guideline_id": "aha_acc_hfsa_hf_2022"},
-        {"source_url_contains": "heart-failure"},
-        {"document_title_contains": "Heart Failure"}
+        {
+          "guideline_id": "aha_acc_hfsa_hf_2022"
+        },
+        {
+          "source_url_contains": "heart-failure"
+        },
+        {
+          "document_title_contains": "Heart Failure"
+        }
       ],
       "priority": 9
     },
@@ -49,16 +61,40 @@
       "society": "ADA/KDIGO",
       "guideline_title": "ADA Standards of Care + KDIGO Diabetes in CKD",
       "requires_all_keyword_groups": [
-        ["diabetes", "diabetes mellitus", "type 2 diabetes", "type 1 diabetes", "dm2", "dm1"],
-        ["ckd", "chronic kidney", "renal disease", "nephropathy", "kidney disease", "egfr"]
+        [
+          "diabetes",
+          "diabetes mellitus",
+          "type 2 diabetes",
+          "type 1 diabetes",
+          "dm2",
+          "dm1"
+        ],
+        [
+          "ckd",
+          "chronic kidney",
+          "renal disease",
+          "nephropathy",
+          "kidney disease",
+          "egfr"
+        ]
       ],
-      "lab_triggers": {"egfr_lt": 60},
+      "lab_triggers": {
+        "egfr_lt": 60
+      },
       "query_focus": "metformin SGLT2 inhibitor GLP-1 RA glycemic targets renal dose CKD",
       "indexed_sources": [
-        {"guideline_id": "ada_kdigo_diabetes_ckd"},
-        {"guideline_id": "niddk_diabetes_medicines"},
-        {"source_url_contains": "diabetes"},
-        {"document_title_contains": "Diabetes"}
+        {
+          "guideline_id": "ada_kdigo_diabetes_ckd"
+        },
+        {
+          "guideline_id": "niddk_diabetes_medicines"
+        },
+        {
+          "source_url_contains": "diabetes"
+        },
+        {
+          "document_title_contains": "Diabetes"
+        }
       ],
       "priority": 8
     },
@@ -73,12 +109,20 @@
         "type 2 diabetes",
         "type 1 diabetes"
       ],
-      "exclude_when_routes": ["diabetes_ckd"],
+      "exclude_when_routes": [
+        "diabetes_ckd"
+      ],
       "query_focus": "metformin insulin GLP-1 SGLT2 glycemic control cardiovascular risk",
       "indexed_sources": [
-        {"guideline_id": "niddk_diabetes_medicines"},
-        {"source_url_contains": "diabetes"},
-        {"document_title_contains": "Diabetes"}
+        {
+          "guideline_id": "niddk_diabetes_medicines"
+        },
+        {
+          "source_url_contains": "diabetes"
+        },
+        {
+          "document_title_contains": "Diabetes"
+        }
       ],
       "priority": 5
     },
@@ -95,9 +139,15 @@
       ],
       "query_focus": "blood pressure target ACE inhibitor ARB thiazide diuretic combination therapy",
       "indexed_sources": [
-        {"guideline_id": "acc_aha_hypertension_2017"},
-        {"source_url_contains": "high-blood-pressure"},
-        {"document_title_contains": "Hypertension"}
+        {
+          "guideline_id": "acc_aha_hypertension_2017"
+        },
+        {
+          "source_url_contains": "high-blood-pressure"
+        },
+        {
+          "document_title_contains": "Hypertension"
+        }
       ],
       "priority": 7
     },
@@ -115,9 +165,15 @@
       ],
       "query_focus": "antibiotic selection duration resistance empiric therapy nitrofurantoin TMP-SMX",
       "indexed_sources": [
-        {"guideline_id": "idsa_uti"},
-        {"source_url_contains": "uti"},
-        {"document_title_contains": "Urinary Tract"}
+        {
+          "guideline_id": "idsa_uti"
+        },
+        {
+          "source_url_contains": "uti"
+        },
+        {
+          "document_title_contains": "Urinary Tract"
+        }
       ],
       "priority": 6
     },
@@ -134,9 +190,15 @@
       ],
       "query_focus": "bronchodilator LABA LAMA ICS exacerbation inhaler therapy",
       "indexed_sources": [
-        {"guideline_id": "gold_copd"},
-        {"source_url_contains": "goldcopd"},
-        {"document_title_contains": "COPD"}
+        {
+          "guideline_id": "gold_copd"
+        },
+        {
+          "source_url_contains": "goldcopd"
+        },
+        {
+          "document_title_contains": "COPD"
+        }
       ],
       "priority": 6
     },
@@ -152,9 +214,15 @@
       ],
       "query_focus": "inhaled corticosteroid LABA step therapy biologic exacerbation control",
       "indexed_sources": [
-        {"guideline_id": "gina_asthma"},
-        {"source_url_contains": "ginasthma"},
-        {"document_title_contains": "Asthma"}
+        {
+          "guideline_id": "gina_asthma"
+        },
+        {
+          "source_url_contains": "ginasthma"
+        },
+        {
+          "document_title_contains": "Asthma"
+        }
       ],
       "priority": 6
     },
@@ -162,7 +230,7 @@
       "route_id": "pregnancy",
       "display_name": "Pregnancy medication safety",
       "society": "MotherToBaby / OTIS",
-      "guideline_title": "MotherToBaby Fact Sheets — Pregnancy Exposures",
+      "guideline_title": "MotherToBaby Fact Sheets \u2014 Pregnancy Exposures",
       "condition_keywords": [
         "pregnancy",
         "pregnant",
@@ -170,11 +238,20 @@
         "gestation",
         "trimester"
       ],
-      "patient_flags": ["pregnant"],
-      "query_focus": "pregnancy medication safety birth defects miscarriage breastfeeding exposure",
+      "patient_flags": [
+        "pregnant"
+      ],
+      "query_focus": "pregnancy medication safety birth defects miscarriage breastfeeding exposure maternal immunization vaccine Tdap influenza RSV",
       "indexed_sources": [
-        {"source_url_contains": "mothertobaby.org/fact-sheets"},
-        {"document_title_contains": "MotherToBaby"}
+        {
+          "guideline_id": "acog_maternal_immunizations_2026"
+        },
+        {
+          "source_url_contains": "mothertobaby.org/fact-sheets"
+        },
+        {
+          "document_title_contains": "MotherToBaby"
+        }
       ],
       "priority": 11
     },
@@ -182,20 +259,634 @@
       "route_id": "breastfeeding",
       "display_name": "Breastfeeding medication safety",
       "society": "MotherToBaby / OTIS",
-      "guideline_title": "MotherToBaby Fact Sheets — Breastfeeding Exposures",
+      "guideline_title": "MotherToBaby Fact Sheets \u2014 Breastfeeding Exposures",
       "condition_keywords": [
         "breastfeeding",
         "breast feeding",
         "lactation",
         "nursing"
       ],
-      "patient_flags": ["breastfeeding"],
+      "patient_flags": [
+        "breastfeeding"
+      ],
       "query_focus": "breastfeeding lactation medication safety milk infant exposure",
       "indexed_sources": [
-        {"source_url_contains": "mothertobaby.org/fact-sheets"},
-        {"document_title_contains": "MotherToBaby"}
+        {
+          "source_url_contains": "mothertobaby.org/fact-sheets"
+        },
+        {
+          "document_title_contains": "MotherToBaby"
+        }
       ],
       "priority": 11
+    },
+    {
+      "route_id": "sepsis",
+      "display_name": "Sepsis and septic shock",
+      "society": "SCCM",
+      "guideline_title": "Surviving Sepsis Campaign Guidelines",
+      "condition_keywords": [
+        "sepsis",
+        "septic shock",
+        "severe sepsis",
+        "septicemia"
+      ],
+      "query_focus": "sepsis bundle antibiotics vasopressors fluid resuscitation source control",
+      "priority": 8,
+      "indexed_sources": [
+        {
+          "guideline_id": "sccm_surviving_sepsis_campaign_adult_2026"
+        },
+        {
+          "guideline_id": "sccm_surviving_sepsis_campaign_pediatric_2026"
+        },
+        {
+          "guideline_id": "sccm_fever_critically_ill_patients_2023"
+        }
+      ]
+    },
+    {
+      "route_id": "community_acquired_pneumonia",
+      "display_name": "Community-acquired pneumonia",
+      "society": "IDSA/ATS",
+      "guideline_title": "IDSA Community-Acquired Pneumonia Guidelines",
+      "condition_keywords": [
+        "community acquired pneumonia",
+        "community-acquired pneumonia",
+        "pneumonia",
+        "cap"
+      ],
+      "query_focus": "empiric antibiotic duration outpatient inpatient macrolide beta-lactam",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_community_acquired_pneumonia_adults_2019"
+        },
+        {
+          "guideline_id": "idsa_community_acquired_pneumonia_pediatric_2026"
+        }
+      ]
+    },
+    {
+      "route_id": "hospital_acquired_pneumonia",
+      "display_name": "Hospital-acquired and ventilator-associated pneumonia",
+      "society": "IDSA/ATS",
+      "guideline_title": "IDSA/ATS HAP/VAP Guideline",
+      "condition_keywords": [
+        "hospital acquired pneumonia",
+        "hospital-acquired pneumonia",
+        "ventilator associated pneumonia",
+        "ventilator-associated pneumonia",
+        "hap",
+        "vap"
+      ],
+      "query_focus": "empiric antibiotic antipseudomonal MRSA de-escalation duration",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_hap_vap_2016"
+        }
+      ]
+    },
+    {
+      "route_id": "tuberculosis",
+      "display_name": "Tuberculosis",
+      "society": "IDSA/ATS/CDC",
+      "guideline_title": "IDSA/ATS/CDC Tuberculosis Guidelines",
+      "condition_keywords": [
+        "tuberculosis",
+        "mycobacterium tuberculosis",
+        "pulmonary tb",
+        "latent tb"
+      ],
+      "query_focus": "rifampin isoniazid pyrazinamide ethambutol treatment latent active isolation",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_tuberculosis_diagnosis_2016"
+        },
+        {
+          "guideline_id": "idsa_tuberculosis_respiratory_isolation_community_2024"
+        }
+      ]
+    },
+    {
+      "route_id": "mrsa_infection",
+      "display_name": "MRSA infection",
+      "society": "IDSA",
+      "guideline_title": "IDSA MRSA and Vancomycin Monitoring Guidelines",
+      "condition_keywords": [
+        "mrsa",
+        "methicillin resistant staphylococcus",
+        "methicillin-resistant staphylococcus",
+        "staph infection"
+      ],
+      "query_focus": "vancomycin trough AUC monitoring alternative agents linezolid daptomycin",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_mrsa_infections_2011"
+        },
+        {
+          "guideline_id": "idsa_vancomycin_therapeutic_monitoring_2020"
+        }
+      ]
+    },
+    {
+      "route_id": "skin_soft_tissue_infection",
+      "display_name": "Skin and soft tissue infection",
+      "society": "IDSA",
+      "guideline_title": "IDSA Skin and Soft Tissue Infections Guideline",
+      "condition_keywords": [
+        "cellulitis",
+        "skin infection",
+        "soft tissue infection",
+        "abscess",
+        "wound infection",
+        "necrotizing fasciitis"
+      ],
+      "query_focus": "antibiotic selection duration oral vs IV MRSA coverage incision drainage",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_skin_and_soft_tissue_infections_2014"
+        }
+      ]
+    },
+    {
+      "route_id": "histoplasmosis",
+      "display_name": "Histoplasmosis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Histoplasmosis Guideline",
+      "condition_keywords": [
+        "histoplasmosis",
+        "histoplasma"
+      ],
+      "query_focus": "itraconazole amphotericin induction maintenance duration",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_histoplasmosis_2025"
+        }
+      ]
+    },
+    {
+      "route_id": "coccidioidomycosis",
+      "display_name": "Coccidioidomycosis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Coccidioidomycosis Guideline",
+      "condition_keywords": [
+        "coccidioidomycosis",
+        "valley fever",
+        "coccidioides"
+      ],
+      "query_focus": "fluconazole itraconazole amphotericin treatment duration",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_coccidioidomycosis_2016"
+        }
+      ]
+    },
+    {
+      "route_id": "candidiasis",
+      "display_name": "Candidiasis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Candidiasis Guideline",
+      "condition_keywords": [
+        "candidiasis",
+        "candida",
+        "candidemia",
+        "invasive candidiasis"
+      ],
+      "query_focus": "echinocandin fluconazole amphotericin source control duration",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_candidiasis_2016"
+        }
+      ]
+    },
+    {
+      "route_id": "infectious_diarrhea",
+      "display_name": "Infectious diarrhea",
+      "society": "IDSA",
+      "guideline_title": "IDSA Infectious Diarrhea Guideline",
+      "condition_keywords": [
+        "infectious diarrhea",
+        "acute diarrhea",
+        "gastroenteritis",
+        "c diff",
+        "clostridioides difficile",
+        "clostridium difficile"
+      ],
+      "query_focus": "antibiotic stewardship stool testing C diff treatment fluid support",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_infectious_diarrhea_2017"
+        }
+      ]
+    },
+    {
+      "route_id": "meningitis",
+      "display_name": "Meningitis and ventriculitis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Healthcare-Associated Ventriculitis and Meningitis Guideline",
+      "condition_keywords": [
+        "meningitis",
+        "ventriculitis",
+        "encephalitis",
+        "bacterial meningitis"
+      ],
+      "query_focus": "empiric antibiotic dexamethasone duration cerebrospinal fluid",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_healthcare_associated_ventriculitis_meningitis_2017"
+        }
+      ]
+    },
+    {
+      "route_id": "streptococcal_pharyngitis",
+      "display_name": "Group A streptococcal pharyngitis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Group A Streptococcal Pharyngitis Guideline",
+      "condition_keywords": [
+        "strep throat",
+        "streptococcal pharyngitis",
+        "group a strep",
+        "pharyngitis"
+      ],
+      "query_focus": "penicillin amoxicillin duration testing treatment",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_group_a_streptococcal_pharyngitis_2025"
+        }
+      ]
+    },
+    {
+      "route_id": "acute_bacterial_sinusitis",
+      "display_name": "Acute bacterial rhinosinusitis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Acute Bacterial Rhinosinusitis Guideline",
+      "condition_keywords": [
+        "acute bacterial sinusitis",
+        "bacterial sinusitis",
+        "rhinosinusitis",
+        "sinus infection"
+      ],
+      "query_focus": "antibiotic selection duration watchful waiting amoxicillin",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_acute_bacterial_rhinosinusitis_2012"
+        }
+      ]
+    },
+    {
+      "route_id": "influenza",
+      "display_name": "Seasonal influenza",
+      "society": "IDSA",
+      "guideline_title": "IDSA Seasonal Influenza Guideline",
+      "condition_keywords": [
+        "influenza",
+        "flu",
+        "seasonal influenza"
+      ],
+      "query_focus": "oseltamivir baloxavir antiviral chemoprophylaxis high risk",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_seasonal_influenza_2018"
+        }
+      ]
+    },
+    {
+      "route_id": "diabetic_foot_infection",
+      "display_name": "Diabetes-related foot infection",
+      "society": "IDSA/IWGDF",
+      "guideline_title": "IWGDF/IDSA Diabetes-Related Foot Infections Guideline",
+      "condition_keywords": [
+        "diabetic foot",
+        "diabetic foot infection",
+        "foot ulcer",
+        "foot infection"
+      ],
+      "query_focus": "antibiotic selection duration osteomyelitis amputation wound care",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_diabetes_related_foot_infections_2023"
+        }
+      ]
+    },
+    {
+      "route_id": "ntm_pulmonary_disease",
+      "display_name": "NTM pulmonary disease",
+      "society": "IDSA/ATS",
+      "guideline_title": "ATS/IDSA NTM Pulmonary Disease Guideline",
+      "condition_keywords": [
+        "ntm",
+        "nontuberculous mycobacteria",
+        "mycobacterium avium",
+        "mycobacterium abscessus"
+      ],
+      "query_focus": "macrolide ethambutol rifampin amikacin treatment regimen",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_ntm_pulmonary_disease_2020"
+        }
+      ]
+    },
+    {
+      "route_id": "intra_abdominal_infection",
+      "display_name": "Complicated intra-abdominal infection",
+      "society": "IDSA",
+      "guideline_title": "IDSA Complicated Intra-abdominal Infections Guideline",
+      "condition_keywords": [
+        "intra-abdominal infection",
+        "intraabdominal infection",
+        "peritonitis",
+        "appendicitis",
+        "cholangitis",
+        "diverticulitis"
+      ],
+      "query_focus": "source control empiric antibiotic duration anaerobic coverage",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_complicated_intra_abdominal_infections_update_2024"
+        }
+      ]
+    },
+    {
+      "route_id": "vertebral_osteomyelitis",
+      "display_name": "Native vertebral osteomyelitis",
+      "society": "IDSA",
+      "guideline_title": "IDSA Native Vertebral Osteomyelitis Guideline",
+      "condition_keywords": [
+        "vertebral osteomyelitis",
+        "spinal osteomyelitis",
+        "discitis",
+        "spondylodiscitis"
+      ],
+      "query_focus": "antibiotic duration biopsy blood culture surgical intervention",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_native_vertebral_osteomyelitis_2015"
+        }
+      ]
+    },
+    {
+      "route_id": "neurocysticercosis",
+      "display_name": "Neurocysticercosis",
+      "society": "IDSA/ASTMH",
+      "guideline_title": "IDSA/ASTMH Neurocysticercosis Guideline",
+      "condition_keywords": [
+        "neurocysticercosis",
+        "cysticercosis"
+      ],
+      "query_focus": "albendazole praziquantel corticosteroid antiepileptic shunt",
+      "priority": 4,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_neurocysticercosis_2017"
+        }
+      ]
+    },
+    {
+      "route_id": "leishmaniasis",
+      "display_name": "Leishmaniasis",
+      "society": "IDSA/ASTMH",
+      "guideline_title": "IDSA/ASTMH Leishmaniasis Guideline",
+      "condition_keywords": [
+        "leishmaniasis",
+        "leishmania"
+      ],
+      "query_focus": "liposomal amphotericin miltefosine pentavalent antimonial treatment",
+      "priority": 4,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_leishmaniasis_2016"
+        }
+      ]
+    },
+    {
+      "route_id": "hiv_chronic_kidney_disease",
+      "display_name": "HIV with chronic kidney disease",
+      "society": "IDSA/HIVMA",
+      "guideline_title": "IDSA/HIVMA CKD in HIV Guideline",
+      "requires_all_keyword_groups": [
+        [
+          "hiv",
+          "aids",
+          "human immunodeficiency"
+        ],
+        [
+          "ckd",
+          "chronic kidney",
+          "renal disease",
+          "nephropathy",
+          "kidney disease"
+        ]
+      ],
+      "query_focus": "antiretroviral dose adjustment tenofovir nephrotoxicity monitoring",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_hiv_chronic_kidney_disease_2014"
+        }
+      ]
+    },
+    {
+      "route_id": "hiv_chronic_pain",
+      "display_name": "HIV with chronic pain",
+      "society": "HIVMA/IDSA",
+      "guideline_title": "HIVMA Chronic Pain in HIV Guideline",
+      "requires_all_keyword_groups": [
+        [
+          "hiv",
+          "aids",
+          "human immunodeficiency"
+        ],
+        [
+          "chronic pain",
+          "neuropathic pain",
+          "pain syndrome"
+        ]
+      ],
+      "query_focus": "opioid stewardship gabapentin topical analgesia drug interactions",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_hiv_chronic_pain_management_2017"
+        }
+      ]
+    },
+    {
+      "route_id": "immunocompromised_vaccination",
+      "display_name": "Vaccination in immunocompromised host",
+      "society": "IDSA",
+      "guideline_title": "IDSA Vaccination of the Immunocompromised Host Guideline",
+      "condition_keywords": [
+        "immunocompromised",
+        "immunosuppressed",
+        "solid organ transplant",
+        "bone marrow transplant",
+        "neutropenia"
+      ],
+      "query_focus": "live vaccine contraindication timing inactivated vaccine schedule",
+      "priority": 5,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_vaccination_immunocompromised_host_2013"
+        }
+      ]
+    },
+    {
+      "route_id": "immunization_schedule",
+      "display_name": "Childhood and adolescent immunization",
+      "society": "AAP",
+      "guideline_title": "AAP Recommended Immunization Schedule",
+      "condition_keywords": [
+        "immunization schedule",
+        "vaccination schedule",
+        "childhood vaccines",
+        "adolescent vaccines"
+      ],
+      "query_focus": "vaccine schedule catch-up contraindication interval",
+      "priority": 4,
+      "indexed_sources": [
+        {
+          "guideline_id": "aap_childhood_adolescent_immunization_schedule_2026"
+        }
+      ]
+    },
+    {
+      "route_id": "periprosthetic_joint_infection",
+      "display_name": "Periprosthetic joint infection",
+      "society": "AAOS",
+      "guideline_title": "AAOS Periprosthetic Joint Infection Guideline",
+      "condition_keywords": [
+        "periprosthetic joint infection",
+        "pji",
+        "prosthetic joint infection",
+        "joint replacement infection"
+      ],
+      "query_focus": "diagnosis antibiotic prophylaxis debridement exchange arthroplasty",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "aaos_periprosthetic_joint_infection_diagnosis_prevention_2019"
+        }
+      ]
+    },
+    {
+      "route_id": "surgical_site_infection",
+      "display_name": "Surgical site infection",
+      "society": "AAOS",
+      "guideline_title": "AAOS Surgical Site Infection Prevention Guideline",
+      "condition_keywords": [
+        "surgical site infection",
+        "ssi",
+        "postoperative infection",
+        "wound infection after surgery"
+      ],
+      "query_focus": "prophylactic antibiotic duration debridement culture directed therapy",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "aaos_surgical_site_infection_extremity_trauma_2022"
+        }
+      ]
+    },
+    {
+      "route_id": "acute_compartment_syndrome",
+      "display_name": "Acute compartment syndrome",
+      "society": "AAOS",
+      "guideline_title": "AAOS Acute Compartment Syndrome Guideline",
+      "condition_keywords": [
+        "compartment syndrome",
+        "acute compartment syndrome"
+      ],
+      "query_focus": "fasciotomy diagnosis monitoring pain neurovascular compromise",
+      "priority": 6,
+      "indexed_sources": [
+        {
+          "guideline_id": "aaos_acute_compartment_syndrome_2025"
+        }
+      ]
+    },
+    {
+      "route_id": "cardiovascular_infection",
+      "display_name": "Cardiovascular infection",
+      "society": "Multisociety",
+      "guideline_title": "Consensus on Cardiovascular Infection Imaging",
+      "condition_keywords": [
+        "infective endocarditis",
+        "endocarditis",
+        "prosthetic valve infection",
+        "cardiac device infection",
+        "pacemaker infection"
+      ],
+      "query_focus": "PET CT imaging antibiotic duration surgery vegetation",
+      "priority": 7,
+      "indexed_sources": [
+        {
+          "guideline_id": "multisociety_cardiovascular_infection_imaging_pet_ct_2024"
+        }
+      ]
+    },
+    {
+      "route_id": "opat",
+      "display_name": "Outpatient parenteral antimicrobial therapy",
+      "society": "IDSA",
+      "guideline_title": "IDSA OPAT Guideline",
+      "condition_keywords": [
+        "outpatient parenteral antimicrobial",
+        "opat",
+        "home iv antibiotic",
+        "home intravenous antibiotic"
+      ],
+      "query_focus": "line selection monitoring labs follow-up duration safety",
+      "priority": 4,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_outpatient_parenteral_antimicrobial_therapy_2018"
+        }
+      ]
+    },
+    {
+      "route_id": "infectious_disease_reference",
+      "display_name": "Infectious disease reference",
+      "society": "IDSA/SHEA",
+      "guideline_title": "IDSA/SHEA Reference Guidelines",
+      "condition_keywords": [
+        "bacteremia",
+        "serious infection",
+        "antimicrobial stewardship",
+        "antibiotic therapy"
+      ],
+      "query_focus": "antimicrobial selection laboratory diagnostics infection control beta-lactam infusion",
+      "priority": 3,
+      "indexed_sources": [
+        {
+          "guideline_id": "idsa_microbiology_laboratory_utilization_2024"
+        },
+        {
+          "guideline_id": "idsa_prolonged_infusion_beta_lactam_2023"
+        },
+        {
+          "guideline_id": "shea_healthcare_personnel_hep_b_c_hiv_2020"
+        },
+        {
+          "guideline_id": "shea_sterilization_high_level_disinfection_2025"
+        }
+      ]
     },
     {
       "route_id": "fda_label",
@@ -210,8 +901,12 @@
       ],
       "query_focus": "FDA label dosing contraindications warnings interactions renal hepatic",
       "indexed_sources": [
-        {"source_url_contains": "dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"},
-        {"document_title_contains": "FDA DailyMed"}
+        {
+          "source_url_contains": "dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"
+        },
+        {
+          "document_title_contains": "FDA DailyMed"
+        }
       ],
       "priority": 4
     }

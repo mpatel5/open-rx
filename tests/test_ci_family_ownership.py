@@ -27,6 +27,10 @@ from backend.services.intelligence.families.geriatric_safety import (
     evaluate_geriatric_safety_findings,
     is_geriatric_safety_family_finding,
 )
+from backend.services.intelligence.families.guideline_gaps import (
+    evaluate_guideline_gaps_findings,
+    is_guideline_gaps_family_finding,
+)
 from backend.services.intelligence.families.hepatic_dosing import (
     evaluate_hepatic_dose_findings,
     is_hepatic_dose_family_finding,
@@ -89,6 +93,7 @@ FAMILY_BELONGS: dict[str, Callable[[Finding], bool]] = {
     "lactation_guidance": is_lactation_guidance_family_finding,
     "geriatric_safety": is_geriatric_safety_family_finding,
     "deprescribing": is_deprescribing_family_finding,
+    "guideline_gaps": is_guideline_gaps_family_finding,
 }
 
 
@@ -286,6 +291,26 @@ def _collect_representative_ci_findings() -> list[tuple[ClinicalIntelligenceFami
     assert deprescribing_findings, "expected representative deprescribing finding"
     samples.append((CLINICAL_INTELLIGENCE_REGISTRY["deprescribing"], deprescribing_findings[0]))
 
+    with patch(
+        "backend.services.clinical.guideline_gaps_production.retrieve_for_patient",
+        return_value={"guideline_evidence": [], "routes": [], "routing_mode": "condition_routed"},
+    ):
+        guideline_findings, _ = evaluate_guideline_gaps_findings(
+            patient={
+                "age": 68,
+                "conditions": ["Hypertension"],
+                "labs": {"potassium": 5.4},
+            },
+            medications=[
+                _med("Lisinopril 20 mg", "lisinopril"),
+                _med("Spironolactone 25 mg", "spironolactone"),
+            ],
+            active_routes=[{"route_id": "hypertension"}],
+            risk_calculators={},
+        )
+    assert guideline_findings, "expected representative guideline gaps finding"
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["guideline_gaps"], guideline_findings[0]))
+
     return samples
 
 
@@ -302,6 +327,7 @@ def _legacy_impostor(entry: ClinicalIntelligenceFamily) -> Finding:
         "lactation_guidance": "lactation",
         "geriatric_safety": "geriatric_safety",
         "deprescribing": "deprescribing",
+        "guideline_gaps": "guideline_optimization",
     }
     return Finding(
         category=category_by_family[entry.finding_family],
@@ -330,6 +356,7 @@ def _ci_finding(entry: ClinicalIntelligenceFamily) -> Finding:
         "lactation_guidance": "lactation",
         "geriatric_safety": "geriatric_safety",
         "deprescribing": "deprescribing",
+        "guideline_gaps": "guideline_optimization",
     }[entry.finding_family]
     return Finding(
         category=category,
@@ -366,6 +393,7 @@ def _merge_with_ci_family(
         "lactation_guidance": "lactation_guidance_findings",
         "geriatric_safety": "geriatric_safety_findings",
         "deprescribing": "deprescribing_findings",
+        "guideline_gaps": "guideline_gaps_findings",
     }
     kwarg = merge_kwarg_by_family.get(entry.finding_family)
     if kwarg is None:

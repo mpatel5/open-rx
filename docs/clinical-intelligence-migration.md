@@ -27,10 +27,10 @@ maintain a second manually curated list of the same ten families.
 | Lactation medication guidance | ✅ | ✅ | ✅ | ✅ |
 | Geriatric safety | ✅ | ✅ | ✅ | ✅ |
 | Deprescribing | ✅ | ✅ | ✅ | — |
-| Guideline optimization | ❌ | ❌ | ❌ |
+| Guideline gaps / optimization | ✅ | ✅ | ⏳ | — |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Next up:** deprescribing → guidelines → alternatives (all consume stable CI findings).
+**Next up:** guideline gaps legacy removal → therapeutic alternatives (Family #13).
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
@@ -113,7 +113,7 @@ Unmigrated families (still legacy producers):
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
 | Deprescribing | `category: deprescribing` | CI producer ✅ | — | ✅ | ✅ | ✅ |
-| Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
+| Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | CI producer ✅ | `guideline_optimizer_rules.py` (eval only) | ⏳ | ✅ | ⏳ |
 | Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
 | Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 | Inferred: AKI risk triple | `infer_aki_risk_triple` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |

@@ -102,6 +102,8 @@ def check_guideline_adherence(
     ascvd_result: dict | None = None,
     dose_adjustment_report: dict | None = None,
     active_routes: list[dict] | None = None,
+    include_optimizer_findings: bool = True,
+    include_rag_retrieval: bool = True,
 ) -> dict:
     ensure_reference_db()
 
@@ -150,7 +152,7 @@ def check_guideline_adherence(
     rag_routing_mode = None
     guideline_recommendations = {"recommendation_count": 0, "recommendations": [], "by_route": {}}
 
-    if _RAG_AVAILABLE and medications and conditions:
+    if _RAG_AVAILABLE and medications and conditions and include_rag_retrieval:
         try:
             rag_result = retrieve_for_patient(
                 medications,
@@ -178,22 +180,24 @@ def check_guideline_adherence(
             else:
                 rag_routing_mode = "error"
 
-    optimizer_findings = evaluate_guideline_optimizer_rules(
-        medications,
-        patient,
-        conditions=conditions,
-        active_route_ids=active_route_ids,
-        risk_calculators=risk_calculators,
-        guideline_recommendations=guideline_recommendations,
-        guideline_routes=guideline_routes,
-        guideline_evidence=guideline_evidence,
-    )
-    attach_therapeutic_alternatives_to_guideline_findings(
-        optimizer_findings,
-        medications=medications,
-        patient=patient,
-        egfr=(patient.get("labs") or {}).get("egfr"),
-    )
+    optimizer_findings: list[dict] = []
+    if include_optimizer_findings:
+        optimizer_findings = evaluate_guideline_optimizer_rules(
+            medications,
+            patient,
+            conditions=conditions,
+            active_route_ids=active_route_ids,
+            risk_calculators=risk_calculators,
+            guideline_recommendations=guideline_recommendations,
+            guideline_routes=guideline_routes,
+            guideline_evidence=guideline_evidence,
+        )
+        attach_therapeutic_alternatives_to_guideline_findings(
+            optimizer_findings,
+            medications=medications,
+            patient=patient,
+            egfr=(patient.get("labs") or {}).get("egfr"),
+        )
     for finding in optimizer_findings:
         _append_finding(findings, seen, finding)
 

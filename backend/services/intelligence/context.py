@@ -20,7 +20,7 @@ class ClinicalIntelligenceContext:
     risk_calculators: dict[str, Any] | None = None
     dailymed_cache: dict[str, Any] = field(default_factory=dict)
     label_sections_cache: dict[str, Any] = field(default_factory=dict)
-    active_routes: list[str] = field(default_factory=list)
+    active_routes: list[dict[str, Any]] = field(default_factory=list)
     dose_adjustment_report: dict[str, Any] = field(default_factory=dict)
 
 
@@ -45,3 +45,4 @@ class ClinicalIntelligenceResult:
     reproductive_safety_report: dict[str, Any] = field(default_factory=dict)
     geriatric_safety_report: dict[str, Any] = field(default_factory=dict)
     deprescribing_report: dict[str, Any] = field(default_factory=dict)
+    guideline_gaps_report: dict[str, Any] = field(default_factory=dict)

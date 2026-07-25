@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from backend.models.finding import Finding
-from backend.services.findings.adapters import adapt_guideline_gap_report
 from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
     compare_thiazide_anuria_parity,
@@ -46,7 +45,6 @@ class LegacyClinicalAdapter:
 
     def produce_findings(self, bundle: LegacyClinicalBundle) -> LegacyClinicalOutput:
         legacy_findings: list[Finding] = []
-        legacy_findings.extend(adapt_guideline_gap_report(bundle.guideline_report))
         governed_findings = evaluate_governed_criteria(
             patient=bundle.patient,
             medications=bundle.medications,

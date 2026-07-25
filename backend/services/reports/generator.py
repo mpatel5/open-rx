@@ -32,6 +32,7 @@ from backend.services.reports.public_view import (
     public_pregnancy_report,
 )
 from backend.services.intelligence.context import ClinicalIntelligenceContext
+from backend.services.intelligence.families.guideline_gaps import merge_guideline_context_with_ci_report
 from backend.services.intelligence.legacy_adapter import LegacyClinicalBundle
 from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
 from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
@@ -240,6 +241,8 @@ def build_clinical_report(
             ascvd_result=ascvd_result,
             dose_adjustment_report=dose_adjustment_report,
             active_routes=active_routes,
+            include_optimizer_findings=False,
+            include_rag_retrieval=False,
         )
         guideline_raw.pop("dose_adjustment_report", None)
     else:
@@ -281,6 +284,10 @@ def build_clinical_report(
     pregnancy_report = ci_result.reproductive_safety_report
     geriatric_safety_report = ci_result.geriatric_safety_report
     deprescribing_report = ci_result.deprescribing_report
+    guideline_raw = merge_guideline_context_with_ci_report(
+        guideline_raw,
+        ci_result.guideline_gaps_report,
+    )
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,

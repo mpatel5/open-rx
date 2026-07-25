@@ -127,6 +127,12 @@ CLINICAL_INTELLIGENCE_REGISTRY: dict[str, ClinicalIntelligenceFamily] = {
         stage_module="backend.services.intelligence.stages.deprescribing",
         report_attribute="deprescribing_report",
     ),
+    "guideline_gaps": ClinicalIntelligenceFamily(
+        finding_family="guideline_gaps",
+        producer_module="backend.services.intelligence.families.guideline_gaps",
+        stage_module="backend.services.intelligence.stages.guideline_gaps",
+        report_attribute="guideline_gaps_report",
+    ),
 }
 
 FINDING_EMITTING_FAMILIES = frozenset(
@@ -173,9 +179,9 @@ def validate_clinical_intelligence_registry() -> None:
     """Validate registry invariants. Call explicitly from tests or diagnostics."""
     errors: list[str] = []
 
-    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 11:
+    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 12:
         errors.append(
-            f"expected exactly 11 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
+            f"expected exactly 12 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
         )
 
     report_attributes = [entry.report_attribute for entry in registry_entries()]

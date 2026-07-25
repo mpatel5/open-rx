@@ -13,6 +13,7 @@ from backend.services.intelligence.families.pregnancy_dosing import is_pregnancy
 from backend.services.intelligence.families.reproductive_safety import is_reproductive_safety_family_finding
 from backend.services.intelligence.families.geriatric_safety import is_geriatric_safety_family_finding
 from backend.services.intelligence.families.deprescribing import is_deprescribing_family_finding
+from backend.services.intelligence.families.guideline_gaps import is_guideline_gaps_family_finding
 from backend.services.intelligence.families.renal_dosing import is_renal_dose_family_finding
 from backend.services.intelligence.stages.match import GENERIC_WORKFLOW_CRITERION_IDS
 from backend.services.knowledge.snapshot import governed_clinical_mode
@@ -32,6 +33,7 @@ def merge_findings(
     reproductive_safety_findings: list[Finding] | None = None,
     geriatric_safety_findings: list[Finding] | None = None,
     deprescribing_findings: list[Finding] | None = None,
+    guideline_gaps_findings: list[Finding] | None = None,
     lactation_guidance_findings: list[Finding] | None = None,
 ) -> list[Finding]:
     mode = governed_clinical_mode()
@@ -101,6 +103,13 @@ def merge_findings(
             if not is_deprescribing_family_finding(finding)
         ]
         merged.extend(deprescribing_findings)
+
+    if guideline_gaps_findings is not None:
+        merged = [
+            finding for finding in merged
+            if not is_guideline_gaps_family_finding(finding)
+        ]
+        merged.extend(guideline_gaps_findings)
 
     if lactation_guidance_findings is not None:
         merged = [
