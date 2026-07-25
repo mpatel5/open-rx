@@ -1,20 +1,11 @@
 """
-OpenRx Module: Interactions
+Neutral drug-drug interaction detection utilities for Clinical Intelligence.
 
-HARDCODED
-----------
-• INTERACTION_KEYWORDS, NEGATIVE_INTERACTION_PHRASES
-• Ingredient/class label maps (ACE, ARB, thiazide, etc.)
-• Clinical effect summary templates and recommendation-step heuristics
-• Section → severity mapping (boxed warning / contraindications = high)
+Reusable mechanics: ingredient normalization, pair generation, bidirectional
+label scanning, duplicate suppression, and interaction report assembly.
 
-DYNAMIC
--------
-• openFDA / DailyMed drug label sentence scan (cached)
-• RxNorm ingredient normalization across the medication list
-
-Decision source: FDA label scanning only. The curated interaction catalog is
-not used to generate, trigger, or overlay findings.
+The authoritative finding producer is
+``backend.services.intelligence.families.interactions``.
 """
 
 from __future__ import annotations
@@ -24,62 +15,19 @@ from collections import defaultdict
 
 from backend.pipeline.cache import get_openfda_label_sections
 from backend.services.findings.emitter import emit_interaction_finding
+from backend.services.knowledge.interaction_rules import (
+    ACE_INGREDIENTS,
+    ANTICOAGULANT_INGREDIENTS,
+    ARB_INGREDIENTS,
+    INTERACTION_KEYWORDS,
+    LABEL_SECTION_SEVERITY,
+    NEGATIVE_INTERACTION_PHRASES,
+    SEVERITY_PRIORITY,
+    THIAZIDE_INGREDIENTS,
+    TMP_SMX_INGREDIENTS,
+)
 from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import truncate_excerpt
-
-ACE_INGREDIENTS = {
-    "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
-    "fosinopril", "moexipril", "perindopril", "quinapril", "trandolapril",
-}
-
-THIAZIDE_INGREDIENTS = {
-    "hydrochlorothiazide", "chlorthalidone", "indapamide", "metolazone",
-}
-
-ARB_INGREDIENTS = {
-    "losartan", "valsartan", "irbesartan", "candesartan", "olmesartan",
-    "telmisartan", "eprosartan",
-}
-
-# FDA labels often describe interactions using common clinical language.
-# These keywords help distinguish true interaction statements from
-# simple medication mentions.
-#
-# Future:
-# Replace keyword filtering with NLP-based relationship extraction.
-INTERACTION_KEYWORDS = [
-    "interaction", "interactions", "interact",
-    "drug interaction", "drug interactions",
-    "concomitant", "concomitant use",
-    "coadministration", "co-administration",
-    "co-administered", "coadministered",
-    "combined use",
-    "avoid", "avoid use",
-    "contraindicated", "contraindication",
-    "not recommended",
-    "monitor", "monitor closely", "monitoring",
-    "adjust dose", "dose adjustment",
-    "increased risk", "increase the risk", "risk of",
-    "may increase", "may decrease", "may enhance",
-    "may potentiate", "potentiate",
-    "plasma concentrations", "serum concentrations",
-    "auc", "cmax", "clearance", "metabolism",
-    "cyp", "inhibitor", "inducer",
-    "bleeding", "hemorrhage", "qt prolongation",
-    "serotonin syndrome", "hypotension", "hyperkalemia",
-    "hypoglycemia", "renal impairment", "toxicity",
-]
-
-NEGATIVE_INTERACTION_PHRASES = [
-    "no meaningful clinically important",
-    "no clinically important",
-    "no significant interaction",
-    "no pharmacokinetic interaction",
-    "no interaction was observed",
-    "did not affect",
-    "did not alter",
-    "no effect on",
-]
 
 
 def _normalize(value: str | None) -> str:
@@ -602,12 +550,7 @@ def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredi
     if not target_pattern:
         return matches
 
-    section_severity = {
-        "boxed_warning": "high",
-        "contraindications": "high",
-        "drug_interactions": "moderate",
-        "warnings": "low",
-    }
+    section_severity = LABEL_SECTION_SEVERITY
 
     for section_name, value in sections.items():
         text = _section_text(value)
@@ -670,13 +613,6 @@ def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredi
     return matches
 
 
-ANTICOAGULANT_INGREDIENTS = {
-    "warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
-}
-
-TMP_SMX_INGREDIENTS = {"trimethoprim", "sulfamethoxazole"}
-
-
 def _is_anticoagulant(ingredient: str, med_info: dict) -> bool:
     ingredient_l = ingredient.lower()
     if ingredient_l in ANTICOAGULANT_INGREDIENTS:
@@ -720,19 +656,12 @@ _apply_curated_severity_overrides = _apply_label_severity_overrides
 
 
 def _highest_severity(matches: list[dict]) -> str:
-    priority = {
-        "high": 3,
-        "moderate": 2,
-        "low": 1,
-        "needs_review": 0,
-    }
-
     if not matches:
         return "needs_review"
 
     return max(
         matches,
-        key=lambda item: priority.get(item.get("severity", "needs_review"), 0)
+        key=lambda item: SEVERITY_PRIORITY.get(item.get("severity", "needs_review"), 0)
     ).get("severity", "needs_review")
 
 
@@ -740,23 +669,17 @@ def _overall_severity(interactions: list[dict]) -> str:
     if not interactions:
         return "none"
 
-    priority = {
-        "high": 3,
-        "moderate": 2,
-        "low": 1,
-        "needs_review": 0,
-    }
-
     return max(
         interactions,
-        key=lambda item: priority.get(item.get("severity", "needs_review"), 0)
+        key=lambda item: SEVERITY_PRIORITY.get(item.get("severity", "needs_review"), 0)
     ).get("severity", "needs_review")
+
 
 def _top_evidence(matches: list[dict], limit: int = 3) -> list[dict]:
     return _format_interaction_evidence(matches, limit=limit)
 
 
-def check_interactions(medications: list[dict]) -> dict:
+def detect_interactions(medications: list[dict]) -> dict:
     # Normalize medications to active ingredients before checking interactions.
     #
     # Example:

@@ -56,7 +56,7 @@ def test_contraindication_family_pregnancy_via_pipeline_stage():
     assert any(finding.finding_id == "crit_ace_inhibitor_pregnancy" for finding in findings)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_interaction_stage_warfarin_nsaid(mock_labels):
     from backend.services.intelligence.stages.interactions import run_interaction_stage
 
@@ -132,7 +132,7 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
     finally:
         deactivate_knowledge_snapshot()
 
-    with patch("backend.services.safety.interactions.get_openfda_label_sections") as mock_labels:
+    with patch("backend.services.clinical.interaction_detection.get_openfda_label_sections") as mock_labels:
         def _labels(ingredient: str) -> dict:
             if ingredient == "warfarin":
                 return {

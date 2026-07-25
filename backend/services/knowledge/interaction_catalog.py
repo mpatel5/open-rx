@@ -1,14 +1,13 @@
 """
-Curated drug-drug interaction catalog — DISABLED as a decision source.
+Curated drug-drug interaction catalog — static knowledge only.
 
 Historical note: ``curated_drug_interactions.json`` used to silently trigger or
-overlay DDI findings (severity / management / clinical text). Interaction
-findings must now come only from FDA DailyMed / openFDA label scanning.
-MedlinePlus may enrich presentation; it is never sole authority.
+overlay DDI findings. Interaction findings must now come only from FDA DailyMed /
+openFDA label scanning via Clinical Intelligence.
 
 This module retains matching helpers for offline validation scripts and tests
-of matching logic. Production ``check_interactions`` does not call
-``apply_curated_overlay`` or ``find_curated_only_pairs``.
+of matching logic. Production detection does not call ``apply_curated_overlay``
+or ``find_curated_only_pairs``.
 """
 
 from __future__ import annotations

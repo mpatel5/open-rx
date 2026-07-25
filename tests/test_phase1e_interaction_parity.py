@@ -13,7 +13,7 @@ from backend.services.knowledge.snapshot import (
     deactivate_knowledge_snapshot,
 )
 from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 
 WARFARIN_LABEL = {
     "drug_interactions": (
@@ -98,7 +98,7 @@ def test_governed_does_not_fire_for_warfarin_plus_non_nsaid(interaction_snapshot
     assert findings == []
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_interaction_parity_warfarin_ibuprofen(mock_labels, interaction_snapshot_active):
     def _labels(ingredient: str) -> dict:
         if ingredient == "warfarin":
@@ -109,7 +109,7 @@ def test_interaction_parity_warfarin_ibuprofen(mock_labels, interaction_snapshot
 
     mock_labels.side_effect = _labels
     meds = _warfarin_ibuprofen_meds()
-    legacy = adapt_interaction_report(check_interactions(meds))
+    legacy = adapt_interaction_report(detect_interactions(meds))
     governed = evaluate_governed_criteria(
         patient={},
         medications=meds,

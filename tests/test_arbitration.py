@@ -7,7 +7,7 @@ from backend.services.findings.arbitration import (
     classify_disposition,
     classify_finding,
 )
-from backend.services.safety.curated_interactions import _pair_matches_entry
+from backend.services.knowledge.interaction_catalog import _pair_matches_entry
 from backend.services.safety.contraindications import _med_matches_curated_rule
 
 

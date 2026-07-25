@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from backend.services.safety.curated_interactions import (
+from backend.services.knowledge.interaction_catalog import (
     apply_curated_overlay,
     find_curated_only_pairs,
     find_curated_pair,
 )
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 
 
 def _source_blob(item: dict) -> str:
@@ -72,7 +72,7 @@ def test_mtx_bactrim_fires_from_dailymed_label_not_curated():
             "related": {"IN": ["sulfamethoxazole", "trimethoprim"]},
         },
     ]
-    result = check_interactions(medications)
+    result = detect_interactions(medications)
     mtx_hits = [
         item
         for item in result["interactions"]
@@ -94,7 +94,7 @@ def test_mtx_bactrim_fires_from_dailymed_label_not_curated():
         assert evidence, "Label-path findings must carry FDA section evidence"
 
 
-def test_check_interactions_never_emits_pharmacist_curated_or_lexicomp():
+def test_detect_interactions_never_emits_pharmacist_curated_or_lexicomp():
     medications = [
         {
             "status": "found",
@@ -121,7 +121,7 @@ def test_check_interactions_never_emits_pharmacist_curated_or_lexicomp():
             "related": {"IN": ["spironolactone"]},
         },
     ]
-    result = check_interactions(medications)
+    result = detect_interactions(medications)
     assert not any(item.get("curated_pair_id") for item in result["interactions"])
     for item in result["interactions"]:
         blob = _source_blob(item)
@@ -152,7 +152,7 @@ _RXCUI_ENTRY = {
 
 
 def test_rxcui_intersection_matches_despite_unrecognized_names():
-    from backend.services.safety.curated_interactions import _pair_matches_entry
+    from backend.services.knowledge.interaction_catalog import _pair_matches_entry
 
     med_a = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}
     med_b = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
@@ -160,7 +160,7 @@ def test_rxcui_intersection_matches_despite_unrecognized_names():
 
 
 def test_rxcui_matching_is_order_agnostic():
-    from backend.services.safety.curated_interactions import _pair_matches_entry
+    from backend.services.knowledge.interaction_catalog import _pair_matches_entry
 
     med_a = {"drug_classes": [], "ingredient_rxcuis": ["1191"]}
     med_b = {"drug_classes": [], "ingredient_rxcuis": ["11289"]}

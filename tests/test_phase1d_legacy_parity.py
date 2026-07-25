@@ -14,7 +14,7 @@ from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
     deactivate_knowledge_snapshot,
 )
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 from tests.phase1d_ddi_fixtures import (
     IBUPROFEN_DRUG_INTERACTIONS,
     SNAPSHOT_ID,
@@ -116,7 +116,7 @@ def test_source_fidelity_uses_dailymed_span_not_proof_slice_language(
     assert provenance["companionLabelSetId"]
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_legacy_parity_fires_without_proof_slice_id(
     mock_labels,
     source_extracted_ddi_snapshot,
@@ -130,7 +130,7 @@ def test_legacy_parity_fires_without_proof_slice_id(
 
     mock_labels.side_effect = _labels
     meds = _warfarin_ibuprofen_meds()
-    legacy = adapt_interaction_report(check_interactions(meds))
+    legacy = adapt_interaction_report(detect_interactions(meds))
     governed = evaluate_governed_criteria(
         patient={},
         medications=meds,

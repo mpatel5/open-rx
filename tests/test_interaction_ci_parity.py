@@ -1,4 +1,4 @@
-"""Parity tests — Clinical Intelligence interaction family sole producer."""
+"""Tests — Clinical Intelligence interaction family (legacy producer removed)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from backend.services.intelligence.families.interactions import (
     is_interaction_family_finding,
 )
 from backend.services.intelligence.stages.merge import merge_findings
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 
 WARFARIN_LABEL = {
     "drug_interactions": (
@@ -90,16 +90,16 @@ def _label_map(*labels: tuple[str, dict]) -> dict[str, dict]:
 
 def _legacy_findings(medications: list[dict], labels: dict[str, dict] | None = None):
     with patch(
-        "backend.services.safety.interactions.get_openfda_label_sections",
+        "backend.services.clinical.interaction_detection.get_openfda_label_sections",
         side_effect=lambda ingredient: (labels or {}).get(ingredient, {}),
     ):
-        report = check_interactions(medications)
+        report = detect_interactions(medications)
     return adapt_interaction_report(report), report
 
 
 def _ci_findings(medications: list[dict], labels: dict[str, dict] | None = None):
     with patch(
-        "backend.services.safety.interactions.get_openfda_label_sections",
+        "backend.services.clinical.interaction_detection.get_openfda_label_sections",
         side_effect=lambda ingredient: (labels or {}).get(ingredient, {}),
     ):
         return evaluate_interaction_findings(medications=medications)
@@ -142,7 +142,7 @@ def assert_interaction_parity(*, medications: list[dict], labels: dict[str, dict
         assert (finding.extra or {}).get("finding_family") == "interaction"
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_ingredient_pair_warfarin_ibuprofen(mock_labels):
     mock_labels.side_effect = lambda ingredient: _label_map(
         ("warfarin", WARFARIN_LABEL),
@@ -160,7 +160,7 @@ def test_ci_parity_ingredient_pair_warfarin_ibuprofen(mock_labels):
     assert any(f.finding_id == "crit_warfarin_nsaid_bleeding" for f in findings)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_brand_generic_normalization(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("ibuprofen", IBUPROFEN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -171,7 +171,7 @@ def test_ci_parity_brand_generic_normalization(mock_labels):
     assert_interaction_parity(medications=medications, labels=labels)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_combination_product(mock_labels):
     labels = _label_map(
         ("warfarin", WARFARIN_LABEL),
@@ -191,7 +191,7 @@ def test_ci_parity_combination_product(mock_labels):
     assert_interaction_parity(medications=medications, labels=labels)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_duplicate_suppression_bidirectional(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("ibuprofen", IBUPROFEN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -205,7 +205,7 @@ def test_ci_parity_duplicate_suppression_bidirectional(mock_labels):
     assert reverse_report["interaction_count"] == 1
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_bidirectional_lookup(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("aspirin", ASPIRIN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -216,7 +216,7 @@ def test_ci_parity_bidirectional_lookup(mock_labels):
     assert_interaction_parity(medications=medications, labels=labels)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_unknown_medication_skipped(mock_labels):
     mock_labels.return_value = {}
     medications = [
@@ -227,7 +227,7 @@ def test_ci_parity_unknown_medication_skipped(mock_labels):
     assert report["interaction_count"] == 0
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_missing_rxnorm_uses_raw_name(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("aspirin", ASPIRIN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -238,7 +238,7 @@ def test_ci_parity_missing_rxnorm_uses_raw_name(mock_labels):
     assert_interaction_parity(medications=medications, labels=labels)
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_severity_mapping_boxed_warning(mock_labels):
     labels = _label_map(("warfarin", BOXED_WARNING_LABEL), ("ibuprofen", IBUPROFEN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -247,7 +247,7 @@ def test_ci_parity_severity_mapping_boxed_warning(mock_labels):
     assert findings[0].severity == "high"
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_explanation_text(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("ibuprofen", IBUPROFEN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -256,7 +256,7 @@ def test_ci_parity_explanation_text(mock_labels):
     assert "Normalize medications" in (findings[0].extra.get("reasoning_steps") or [""])[0]
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_evidence_provenance(mock_labels):
     labels = _label_map(("warfarin", WARFARIN_LABEL), ("ibuprofen", IBUPROFEN_LABEL))
     mock_labels.side_effect = lambda ingredient: labels.get(ingredient, {})
@@ -265,7 +265,7 @@ def test_ci_parity_evidence_provenance(mock_labels):
     assert report["interactions"][0].get("source") == "FDA DailyMed"
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_report_ordering_multiple_interactions(mock_labels):
     labels = _label_map(
         ("warfarin", WARFARIN_LABEL),
@@ -283,7 +283,7 @@ def test_ci_parity_report_ordering_multiple_interactions(mock_labels):
     assert report["severity"] in {"high", "moderate", "low", "needs_review"}
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_negative_single_drug(mock_labels):
     mock_labels.return_value = WARFARIN_LABEL
     _, report = _ci_findings([_warfarin_med()], {"warfarin": WARFARIN_LABEL})
@@ -291,7 +291,7 @@ def test_ci_parity_negative_single_drug(mock_labels):
     assert report["severity"] == "none"
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_ci_parity_negative_no_label_evidence(mock_labels):
     mock_labels.return_value = {}
     medications = [
@@ -345,8 +345,46 @@ def test_merge_replaces_legacy_interaction_findings():
 
 
 def test_generator_does_not_import_legacy_interaction_producer():
+    import importlib
+    import subprocess
+    from pathlib import Path
+
+    import pytest
+
     from backend.services.reports import generator
 
     source = inspect.getsource(generator._run_regimen_safety_checks)
+    assert "detect_interactions" not in source
     assert "check_interactions" not in source
     assert "interaction_report" not in source
+
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("backend.services.safety.interactions")
+
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            r"check_interactions|backend\.services\.safety\.interactions",
+            "--glob",
+            "*.py",
+            str(repo_root / "backend"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.interactions",
+            fromlist=["evaluate_interaction_findings"],
+        )
+    )
+    assert "clinical.interaction_detection" in source
+    assert "safety.interactions" not in source

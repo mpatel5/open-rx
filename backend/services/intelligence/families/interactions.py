@@ -2,7 +2,7 @@
 
 Architecture (three layers — do not collapse):
 
-1. **Knowledge** — DailyMed/openFDA label interaction statements (``check_interactions``)
+1. **Knowledge** — DailyMed/openFDA label interaction statements (``detect_interactions``)
 2. **Matching** — generic ingredient-pair matcher (no drug-specific branches)
 3. **Clinical interpretation** — severity, ranking, presentation via Policy Engine downstream
 
@@ -17,7 +17,7 @@ from typing import Any
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
 from backend.services.findings.adapters import adapt_interaction_report
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 
 EMPTY_INTERACTION_REPORT: dict[str, Any] = {
     "interaction_count": 0,
@@ -70,7 +70,7 @@ def evaluate_interaction_findings(
 
     This is the only authorized runtime producer for interaction findings.
     """
-    report = check_interactions(medications)
+    report = detect_interactions(medications)
     entries = report.get("interactions") or []
     findings = adapt_interaction_report(report)
     enriched: list[Finding] = []
