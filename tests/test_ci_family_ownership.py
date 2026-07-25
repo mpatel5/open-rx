@@ -7,7 +7,6 @@ Clinical Intelligence family module and carry CI producer metadata.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 from typing import Any
 from unittest.mock import patch
 
@@ -20,6 +19,10 @@ from backend.services.intelligence.families.contraindications import (
     is_contraindication_family_finding,
 )
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
+from backend.services.intelligence.families.geriatric_safety import (
+    evaluate_geriatric_safety_findings,
+    is_geriatric_safety_family_finding,
+)
 from backend.services.intelligence.families.hepatic_dosing import (
     evaluate_hepatic_dose_findings,
     is_hepatic_dose_family_finding,
@@ -36,10 +39,6 @@ from backend.services.intelligence.families.pregnancy_dosing import (
     evaluate_pregnancy_dose_findings,
     is_pregnancy_dose_family_finding,
 )
-from backend.services.intelligence.families.geriatric_safety import (
-    evaluate_geriatric_safety_findings,
-    is_geriatric_safety_family_finding,
-)
 from backend.services.intelligence.families.reproductive_safety import (
     evaluate_reproductive_safety_findings,
     is_reproductive_safety_family_finding,
@@ -49,19 +48,17 @@ from backend.services.intelligence.families.renal_dosing import (
     is_renal_dose_family_finding,
 )
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
+from backend.services.intelligence.registry import (
+    CLINICAL_INTELLIGENCE_REGISTRY,
+    ClinicalIntelligenceFamily,
+    FINDING_EMITTING_FAMILIES,
+    iter_finding_emitting_families,
+    validate_clinical_intelligence_registry,
+)
 from backend.services.intelligence.stages.merge import merge_findings
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
 from tests.test_allergy_conflicts import CEPHALEXIN_LABEL
-
-
-@dataclass(frozen=True)
-class CiOwnedFamily:
-    name: str
-    finding_family: str
-    belongs: Callable[[Finding], bool]
-    sole_producer: str
-    emits_findings: bool = True
 
 
 def _is_allergy_family_finding(finding: Finding) -> bool:
@@ -76,94 +73,55 @@ def _is_duplicate_therapy_family_finding(finding: Finding) -> bool:
     return str((finding.extra or {}).get("finding_family") or "") == "duplicate_therapy"
 
 
-CI_OWNED_FAMILIES: tuple[CiOwnedFamily, ...] = (
-    CiOwnedFamily(
-        name="duplicate therapy",
-        finding_family="duplicate_therapy",
-        belongs=_is_duplicate_therapy_family_finding,
-        sole_producer="backend.services.intelligence.families.duplicate_therapy",
-        emits_findings=False,
-    ),
-    CiOwnedFamily(
-        name="allergy",
-        finding_family="allergy",
-        belongs=_is_allergy_family_finding,
-        sole_producer="backend.services.intelligence.families.allergies",
-    ),
-    CiOwnedFamily(
-        name="interaction",
-        finding_family="interaction",
-        belongs=is_interaction_family_finding,
-        sole_producer="backend.services.intelligence.families.interactions",
-    ),
-    CiOwnedFamily(
-        name="contraindication",
-        finding_family="contraindication",
-        belongs=is_contraindication_family_finding,
-        sole_producer="backend.services.intelligence.families.contraindications",
-    ),
-    CiOwnedFamily(
-        name="renal dosing",
-        finding_family="renal_dose",
-        belongs=is_renal_dose_family_finding,
-        sole_producer="backend.services.intelligence.families.renal_dosing",
-    ),
-    CiOwnedFamily(
-        name="hepatic dosing",
-        finding_family="hepatic_dose",
-        belongs=is_hepatic_dose_family_finding,
-        sole_producer="backend.services.intelligence.families.hepatic_dosing",
-    ),
-    CiOwnedFamily(
-        name="pregnancy dosing",
-        finding_family="pregnancy_dose",
-        belongs=is_pregnancy_dose_family_finding,
-        sole_producer="backend.services.intelligence.families.pregnancy_dosing",
-    ),
-    CiOwnedFamily(
-        name="reproductive safety",
-        finding_family="reproductive_safety",
-        belongs=is_reproductive_safety_family_finding,
-        sole_producer="backend.services.intelligence.families.reproductive_safety",
-    ),
-    CiOwnedFamily(
-        name="lactation guidance",
-        finding_family="lactation_guidance",
-        belongs=is_lactation_guidance_family_finding,
-        sole_producer="backend.services.intelligence.families.lactation_guidance",
-    ),
-    CiOwnedFamily(
-        name="geriatric safety",
-        finding_family="geriatric_safety",
-        belongs=is_geriatric_safety_family_finding,
-        sole_producer="backend.services.intelligence.families.geriatric_safety",
-    ),
-)
+FAMILY_BELONGS: dict[str, Callable[[Finding], bool]] = {
+    "duplicate_therapy": _is_duplicate_therapy_family_finding,
+    "allergy": _is_allergy_family_finding,
+    "interaction": is_interaction_family_finding,
+    "contraindication": is_contraindication_family_finding,
+    "renal_dose": is_renal_dose_family_finding,
+    "hepatic_dose": is_hepatic_dose_family_finding,
+    "pregnancy_dose": is_pregnancy_dose_family_finding,
+    "reproductive_safety": is_reproductive_safety_family_finding,
+    "lactation_guidance": is_lactation_guidance_family_finding,
+    "geriatric_safety": is_geriatric_safety_family_finding,
+}
 
 
 def _assert_ci_owned_finding(finding: Finding, *, expected_family: str) -> None:
-    matches = [entry for entry in CI_OWNED_FAMILIES if entry.belongs(finding)]
+    entry = CLINICAL_INTELLIGENCE_REGISTRY[expected_family]
+    belongs = FAMILY_BELONGS[expected_family]
+    matches = [
+        family
+        for family in CLINICAL_INTELLIGENCE_REGISTRY
+        if FAMILY_BELONGS[family](finding)
+    ]
     assert len(matches) == 1, (
         f"Finding {finding.finding_id!r} must belong to exactly one CI-owned family; "
-        f"matched {[entry.name for entry in matches]}"
+        f"matched {matches}"
     )
-    assert matches[0].finding_family == expected_family
-    assert finding.engine == "clinical_intelligence"
-    assert (finding.extra or {}).get("producer") == "clinical_intelligence"
+    assert matches[0] == expected_family
+    assert belongs(finding)
+    assert finding.engine == entry.engine
+    assert (finding.extra or {}).get("producer") == entry.engine
     assert (finding.extra or {}).get("finding_family") == expected_family
+    assert expected_family in CLINICAL_INTELLIGENCE_REGISTRY
 
 
-def _owned_family_for_finding(finding: Finding) -> CiOwnedFamily | None:
-    matches = [entry for entry in CI_OWNED_FAMILIES if entry.emits_findings and entry.belongs(finding)]
+def _owned_family_for_finding(finding: Finding) -> ClinicalIntelligenceFamily | None:
+    matches = [
+        CLINICAL_INTELLIGENCE_REGISTRY[family]
+        for family in FINDING_EMITTING_FAMILIES
+        if FAMILY_BELONGS[family](finding)
+    ]
     assert len(matches) <= 1, (
         f"Finding {finding.finding_id!r} matched multiple CI-owned families: "
-        f"{[entry.name for entry in matches]}"
+        f"{[entry.finding_family for entry in matches]}"
     )
     return matches[0] if matches else None
 
 
-def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]:
-    samples: list[tuple[CiOwnedFamily, Finding]] = []
+def _collect_representative_ci_findings() -> list[tuple[ClinicalIntelligenceFamily, Finding]]:
+    samples: list[tuple[ClinicalIntelligenceFamily, Finding]] = []
 
     with patch(
         "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
@@ -190,10 +148,7 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
             }],
         )
     assert allergy_findings, "expected representative allergy finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "allergy"),
-        allergy_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["allergy"], allergy_findings[0]))
 
     with patch(
         "backend.services.clinical.interaction_detection.get_openfda_label_sections",
@@ -218,20 +173,14 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
             ],
         )
     assert interaction_findings, "expected representative interaction finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "interaction"),
-        interaction_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["interaction"], interaction_findings[0]))
 
     contra_findings, _ = evaluate_contraindication_findings(
         patient={"pregnant": True, "age": 28},
         medications=[_med("Lisinopril 20 mg", "lisinopril")],
     )
     assert contra_findings, "expected representative contraindication finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "contraindication"),
-        contra_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["contraindication"], contra_findings[0]))
 
     seed_label_fixtures()
     renal_findings, _ = evaluate_renal_dose_findings(
@@ -239,10 +188,7 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
         medications=[_med("Metformin 1000 mg tablet twice daily", "metformin")],
     )
     assert renal_findings, "expected representative renal dose finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "renal_dose"),
-        renal_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["renal_dose"], renal_findings[0]))
 
     hepatic_findings, _, _ = evaluate_hepatic_dose_findings(
         patient={
@@ -258,20 +204,14 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
         medications=[_med("Oxycodone 5 mg tablet", "oxycodone")],
     )
     assert hepatic_findings, "expected representative hepatic dose finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "hepatic_dose"),
-        hepatic_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["hepatic_dose"], hepatic_findings[0]))
 
     pregnancy_findings, _ = evaluate_pregnancy_dose_findings(
         patient={"pregnant": True, "pregnancy_trimester": 1},
         medications=[_med("Warfarin 5 mg tablet", "warfarin")],
     )
     assert pregnancy_findings, "expected representative pregnancy dose finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "pregnancy_dose"),
-        pregnancy_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["pregnancy_dose"], pregnancy_findings[0]))
 
     lactmed = {
         "found": True,
@@ -298,10 +238,7 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
             medications=[_med("Lithium 300 mg", "lithium")],
         )
     assert lactation_findings, "expected representative lactation guidance finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "lactation_guidance"),
-        lactation_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["lactation_guidance"], lactation_findings[0]))
 
     mtb = {
         "found": True,
@@ -328,25 +265,19 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
             medications=[_med("Lisinopril 10 mg", "lisinopril")],
         )
     assert reproductive_findings, "expected representative reproductive safety finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "reproductive_safety"),
-        reproductive_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["reproductive_safety"], reproductive_findings[0]))
 
     geriatric_findings, _ = evaluate_geriatric_safety_findings(
         patient={"age": 72},
         medications=[_med("Diazepam 5 mg tablet", "diazepam")],
     )
     assert geriatric_findings, "expected representative geriatric safety finding"
-    samples.append((
-        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "geriatric_safety"),
-        geriatric_findings[0],
-    ))
+    samples.append((CLINICAL_INTELLIGENCE_REGISTRY["geriatric_safety"], geriatric_findings[0]))
 
     return samples
 
 
-def _legacy_impostor(family: CiOwnedFamily) -> Finding:
+def _legacy_impostor(entry: ClinicalIntelligenceFamily) -> Finding:
     evidence = [Evidence(source="Legacy", source_type="curated", reference_url="https://example.test/")]
     category_by_family = {
         "allergy": "allergy",
@@ -360,20 +291,20 @@ def _legacy_impostor(family: CiOwnedFamily) -> Finding:
         "geriatric_safety": "geriatric_safety",
     }
     return Finding(
-        category=category_by_family[family.finding_family],
+        category=category_by_family[entry.finding_family],
         severity="high",
         recommendation="Legacy impostor",
         rationale="architectural regression",
         evidence=evidence,
         confidence="high",
         medication="test-drug",
-        finding_id=f"legacy-{family.finding_family}",
+        finding_id=f"legacy-{entry.finding_family}",
         engine="legacy",
-        extra={"finding_family": family.finding_family, "producer": "legacy"},
+        extra={"finding_family": entry.finding_family, "producer": "legacy"},
     )
 
 
-def _ci_finding(family: CiOwnedFamily) -> Finding:
+def _ci_finding(entry: ClinicalIntelligenceFamily) -> Finding:
     evidence = [Evidence(source="CI", source_type="consensus", reference_url="https://example.test/ci")]
     category = {
         "allergy": "allergy",
@@ -385,7 +316,7 @@ def _ci_finding(family: CiOwnedFamily) -> Finding:
         "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
         "geriatric_safety": "geriatric_safety",
-    }[family.finding_family]
+    }[entry.finding_family]
     return Finding(
         category=category,
         severity="high",
@@ -394,14 +325,14 @@ def _ci_finding(family: CiOwnedFamily) -> Finding:
         evidence=evidence,
         confidence="high",
         medication="test-drug",
-        finding_id=f"ci-{family.finding_family}",
-        engine="clinical_intelligence",
-        extra={"finding_family": family.finding_family, "producer": "clinical_intelligence"},
+        finding_id=f"ci-{entry.finding_family}",
+        engine=entry.engine,
+        extra={"finding_family": entry.finding_family, "producer": entry.engine},
     )
 
 
 def _merge_with_ci_family(
-    family: CiOwnedFamily,
+    entry: ClinicalIntelligenceFamily,
     *,
     legacy: Finding,
     ci: Finding,
@@ -410,52 +341,36 @@ def _merge_with_ci_family(
         "legacy_findings": [legacy],
         "governed_findings": [],
     }
-    if family.finding_family == "allergy":
-        kwargs["allergy_findings"] = [ci]
-    elif family.finding_family == "interaction":
-        kwargs["interaction_findings"] = [ci]
-    elif family.finding_family == "contraindication":
-        kwargs["contraindication_findings"] = [ci]
-    elif family.finding_family == "renal_dose":
-        kwargs["renal_dose_findings"] = [ci]
-    elif family.finding_family == "hepatic_dose":
-        kwargs["hepatic_dose_findings"] = [ci]
-    elif family.finding_family == "pregnancy_dose":
-        kwargs["pregnancy_dose_findings"] = [ci]
-    elif family.finding_family == "reproductive_safety":
-        kwargs["reproductive_safety_findings"] = [ci]
-    elif family.finding_family == "lactation_guidance":
-        kwargs["lactation_guidance_findings"] = [ci]
-    elif family.finding_family == "geriatric_safety":
-        kwargs["geriatric_safety_findings"] = [ci]
-    else:
-        raise AssertionError(f"No merge hook for family {family.name}")
+    merge_kwarg_by_family = {
+        "allergy": "allergy_findings",
+        "interaction": "interaction_findings",
+        "contraindication": "contraindication_findings",
+        "renal_dose": "renal_dose_findings",
+        "hepatic_dose": "hepatic_dose_findings",
+        "pregnancy_dose": "pregnancy_dose_findings",
+        "reproductive_safety": "reproductive_safety_findings",
+        "lactation_guidance": "lactation_guidance_findings",
+        "geriatric_safety": "geriatric_safety_findings",
+    }
+    kwarg = merge_kwarg_by_family.get(entry.finding_family)
+    if kwarg is None:
+        raise AssertionError(f"No merge hook for family {entry.finding_family}")
+    kwargs[kwarg] = [ci]
     return merge_findings(**kwargs)
 
 
-def test_ci_owned_registry_covers_ten_families():
-    assert len(CI_OWNED_FAMILIES) == 10
-    assert {entry.finding_family for entry in CI_OWNED_FAMILIES} == {
-        "duplicate_therapy",
-        "allergy",
-        "interaction",
-        "contraindication",
-        "renal_dose",
-        "hepatic_dose",
-        "pregnancy_dose",
-        "reproductive_safety",
-        "lactation_guidance",
-        "geriatric_safety",
-    }
+def test_registry_covers_all_ci_families():
+    validate_clinical_intelligence_registry()
+    assert set(CLINICAL_INTELLIGENCE_REGISTRY) == {entry.finding_family for entry in CLINICAL_INTELLIGENCE_REGISTRY.values()}
 
 
 def test_all_clinical_findings_are_ci_owned():
     """Every representative retired-family finding is stamped by exactly one CI family."""
     seen: set[str] = set()
-    for family, finding in _collect_representative_ci_findings():
-        seen.add(family.finding_family)
-        _assert_ci_owned_finding(finding, expected_family=family.finding_family)
-        assert _owned_family_for_finding(finding) is family
+    for entry, finding in _collect_representative_ci_findings():
+        seen.add(entry.finding_family)
+        _assert_ci_owned_finding(finding, expected_family=entry.finding_family)
+        assert _owned_family_for_finding(finding) == entry
 
     duplicate_report = evaluate_duplicate_therapy_report(
         medications=[
@@ -469,23 +384,24 @@ def test_all_clinical_findings_are_ci_owned():
         assert entry["finding_family"] == "duplicate_therapy"
     seen.add("duplicate_therapy")
 
-    assert seen == {entry.finding_family for entry in CI_OWNED_FAMILIES}
+    assert seen == set(CLINICAL_INTELLIGENCE_REGISTRY)
 
 
 @pytest.mark.parametrize(
-    "family",
-    [entry for entry in CI_OWNED_FAMILIES if entry.emits_findings],
+    "entry",
+    list(iter_finding_emitting_families()),
     ids=lambda entry: entry.finding_family,
 )
-def test_merge_rejects_legacy_impostor_for_ci_family(family: CiOwnedFamily):
+def test_merge_rejects_legacy_impostor_for_ci_family(entry: ClinicalIntelligenceFamily):
     merged = _merge_with_ci_family(
-        family,
-        legacy=_legacy_impostor(family),
-        ci=_ci_finding(family),
+        entry,
+        legacy=_legacy_impostor(entry),
+        ci=_ci_finding(entry),
     )
-    owned = [finding for finding in merged if family.belongs(finding)]
+    belongs = FAMILY_BELONGS[entry.finding_family]
+    owned = [finding for finding in merged if belongs(finding)]
     assert len(owned) == 1
-    _assert_ci_owned_finding(owned[0], expected_family=family.finding_family)
+    _assert_ci_owned_finding(owned[0], expected_family=entry.finding_family)
 
 
 def test_legacy_adapter_emits_no_ci_owned_findings():
@@ -503,6 +419,6 @@ def test_legacy_adapter_emits_no_ci_owned_findings():
 
 
 def test_each_ci_owned_family_has_single_producer_module():
-    for family in CI_OWNED_FAMILIES:
-        module = __import__(family.sole_producer, fromlist=["__name__"])
-        assert module.__name__ == family.sole_producer
+    for entry in CLINICAL_INTELLIGENCE_REGISTRY.values():
+        module = __import__(entry.producer_module, fromlist=["__name__"])
+        assert module.__name__ == entry.producer_module

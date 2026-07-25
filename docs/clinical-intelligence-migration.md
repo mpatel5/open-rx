@@ -7,6 +7,13 @@
 
 ## Migration dashboard
 
+The canonical platform map for CI-owned finding families lives in
+`backend/services/intelligence/registry.py` (`CLINICAL_INTELLIGENCE_REGISTRY`).
+Documentation and architectural tests derive family membership from that registry — do not
+maintain a second manually curated list of the same ten families.
+
+<!-- CI_REGISTRY_TABLE -->
+
 | Family | CI producer | Legacy disabled | Legacy removed | Shared utils extracted |
 |--------|-------------|-----------------|----------------|------------------------|
 | Allergies | ✅ | ✅ | ✅ | ✅ |
@@ -16,13 +23,14 @@
 | Renal dose adjustments | ✅ | ✅ | ✅ | ✅ |
 | Hepatic dosing | ✅ | ✅ | ✅ | ✅ |
 | Pregnancy dose adjustments | ✅ | ✅ | ✅ | ✅ |
+| Reproductive safety | ✅ | ✅ | ✅ | ✅ |
 | Lactation medication guidance | ✅ | ✅ | ✅ | ✅ |
-| Geriatric safety | ❌ | ❌ | ❌ |
+| Geriatric safety | ✅ | ✅ | ✅ | ✅ |
 | Deprescribing | ❌ | ❌ | ❌ |
 | Guideline optimization | ❌ | ❌ | ❌ |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Next up:** **Legacy Removal milestone** (generator transition cleanup) → geriatrics → deprescribing → guidelines → alternatives.
+**Next up:** deprescribing → guidelines → alternatives (all consume stable CI findings).
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
@@ -88,22 +96,23 @@ Then: remove legacy code → run full suite → commit.
 
 ### Finding ownership registry
 
-Designated producer today. Update this table when ownership changes.
+The canonical registry is `CLINICAL_INTELLIGENCE_REGISTRY` in
+`backend/services/intelligence/registry.py`. Each entry records:
+
+- `finding_family`
+- `producer_module`
+- `stage_module`
+- `report_attribute`
+- `engine` (`clinical_intelligence`)
+
+Call `validate_clinical_intelligence_registry()` from tests or diagnostics to verify wiring.
+`render_registry_markdown_table()` generates the platform map for documentation regression tests.
+
+Unmigrated families (still legacy producers):
 
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
-| Contraindications (full family) | pregnancy, renal, anuria, label, curated | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Interactions (full family) | ingredient pairs, `crit_warfarin_nsaid_bleeding` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Renal dose adjustments | eGFR/CrCl bands, dialysis, label-reference | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Allergy conflicts | `category: allergy` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Lactation safety | `category: lactation` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
-| Geriatric safety | `category: geriatric_safety` | Legacy | `geriatric_safety.py` | — | ❌ | ❌ |
 | Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
 | Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
 | Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
@@ -136,42 +145,15 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 6. **Hepatic dosing** — ✅ legacy removed (`knowledge/hepatic_dosing_*`, `clinical/hepatic_context.py`, `clinical/hepatic_dosing_detection.py`)
 7. **Pregnancy dose adjustments** — ✅ legacy removed (`knowledge/pregnancy_dosing_*`, `clinical/pregnancy_context.py`, `clinical/pregnancy_dosing_detection.py`)
 8. **Lactation medication guidance** — ✅ legacy removed (`knowledge/lactation_*`, `clinical/lactation_context.py`, `clinical/lactation_detection.py`)
+9. **Reproductive safety** — ✅ legacy removed (`knowledge/reproductive_safety_*`, `clinical/reproductive_safety_context.py`, `clinical/reproductive_safety_detection.py`)
+10. **Geriatric safety** — ✅ legacy removed (`knowledge/geriatric_*`, `clinical/geriatric_context.py`, `clinical/geriatric_detection.py`); `backend/services/safety/` deleted
 
-### Legacy Retirement Sprint (current milestone)
-
-Pause feature migration until all eight **Legacy removed ⏳** rows are **✅**.
-
-For each completed family, in order:
-
-1. Extract shared utilities into neutral modules (retrieval, normalization, label parsing).
-2. Delete the legacy **producer** function (`check_*`, `build_*_report` emission path).
-3. Remove unused adapters from `collect_pipeline_findings` / `LegacyClinicalAdapter` for that family.
-4. Remove obsolete curated loaders or configuration only used by the deleted producer.
-5. Delete dead parity-only tests that exercised the retired producer path.
-6. Verify import count for the deleted producer is **zero** outside tests.
-7. Mark **Legacy removed ✅** in the dashboard and family inventory.
-
-**Suggested sprint order** (simplest dependency chain first):
-
-| # | Family | Producer to delete | Impl module (utils remain) | Key blockers |
-|---|--------|-------------------|---------------------------|--------------|
-| 1 | Duplicate therapy | ~~`check_duplicate_therapy`~~ | ~~`duplicate_therapy.py`~~ | ✅ Complete — utils in `clinical/duplicate_therapy_detection.py` |
-| 2 | Allergies | ~~`check_allergy_conflicts`~~ | ~~`allergies.py`~~ | ✅ Complete — utils in `clinical/allergy_detection.py` |
-| 3 | Interactions | ~~`check_interactions`~~ | ~~`interactions.py`~~ | ✅ Complete — `knowledge/interaction_*` + `clinical/interaction_detection.py` |
-| 4 | Contraindications | ~~`check_contraindications`~~ | ~~`contraindications.py`~~ | ✅ Complete — `knowledge/contraindication_*` + `clinical/contraindication_detection.py` |
-| 5 | Renal dose adjustments | ~~`build_renal_dose_report` in adjustments~~ | ~~`label_engine.py` renal slice~~ | ✅ Complete — `knowledge/renal_dosing_*` + `clinical/renal_function.py` + `clinical/renal_dosing_detection.py` |
-| 6 | Hepatic dosing | ~~`build_hepatic_*_report` in adjustments~~ | ~~`label_engine.py` / `override_engine.py` hepatic slice~~ | ✅ Complete — `knowledge/hepatic_dosing_*` + `clinical/hepatic_context.py` + `clinical/hepatic_dosing_detection.py` |
-| 7 | Pregnancy dose adjustments | ~~`build_pregnancy_dose_report` in adjustments~~ | ~~`override_engine._eval_pregnancy`~~ | ✅ Complete — `knowledge/pregnancy_dosing_*` + `clinical/pregnancy_context.py` + `clinical/pregnancy_dosing_detection.py` |
-| 8 | Lactation guidance | ~~`check_lactation_safety`~~ | ~~`safety/lactation.py`~~ | ✅ Complete — `knowledge/lactation_*` + `clinical/lactation_context.py` + `clinical/lactation_detection.py` |
-
-**Generator cleanup (Milestone A):** transition scaffolding removed — CI is sole source for the eight retired families; generator reads reports directly from `ClinicalIntelligenceResult`.
+**Generator cleanup (Milestone A):** transition scaffolding removed — CI is sole source for retired families; generator reads reports directly from `ClinicalIntelligenceResult`.
 
 **Post-sprint roadmap:**
-
-9. **Geriatric safety** — clinical recommendation family (Beers, STOPP/START, anticholinergic burden, fall risk, CNS polypharmacy, QT, sedative burden, age-specific monitoring). Optimization findings, not contraindications.
-10. **Deprescribing** — synthesizes from migrated findings (duplicate therapy, interactions, renal/hepatic dosing, geriatric).
-11. **Guideline optimization** — operates over stable CI findings + patient facts.
-12. **Therapeutic alternatives** — last; consumes findings, guidelines, contraindications, cost, formulary. Not another reasoning engine.
+11. **Deprescribing** — synthesizes from migrated findings (duplicate therapy, interactions, renal/hepatic dosing, geriatric).
+12. **Guideline optimization** — operates over stable CI findings + patient facts.
+13. **Therapeutic alternatives** — last; consumes findings, guidelines, contraindications, cost, formulary. Not another reasoning engine.
 
 ### Architecture (target steady state)
 
