@@ -77,7 +77,7 @@ def guideline_candidate_to_structured_criterion(
         "criterionType": candidate.criterion_type,
         "routeId": candidate.route_id,
         "matchedCondition": document.topic_id or candidate.section_key,
-        "applicability": candidate.applicability,
+        "applicability": candidate.eligible_patient_expression,
         "sourceAction": candidate.source_action,
         "sourceLanguage": candidate.source_span_original,
         "sourceStrength": candidate.source_strength,
@@ -85,6 +85,31 @@ def guideline_candidate_to_structured_criterion(
         "lifecycleStatus": "extracted",
         "validationMethod": "pending_source_validation",
         "extractionModelVersion": candidate.extractor_version,
+        "sourceDerivedRecommendation": {
+            "eligiblePatientExpression": candidate.eligible_patient_expression,
+            "recommendationAction": candidate.source_action,
+            "qualifyingMedicationClasses": [
+                {
+                    "sourcePhrase": concept["sourcePhrase"],
+                    "conceptId": concept["conceptId"],
+                    "governedIdentifiers": {
+                        "rxclassNames": concept.get("rxclassNames") or [],
+                        "rxnormIngredients": concept.get("rxnormIngredients") or [],
+                        "rxnormCodes": concept.get("rxnormCodes") or [],
+                    },
+                }
+                for concept in candidate.qualifying_medication_concepts
+            ],
+        },
+        "evaluatorDerivation": {
+            "derivationKind": "recommended_therapy_absent",
+            "description": (
+                "Qualifying patient without governed match for a source-named qualifying anticoagulant."
+            ),
+            "gapCondition": {
+                "absentQualifyingMedicationConcepts": candidate.qualifying_medication_concepts,
+            },
+        },
         "evaluatorPolicy": {
             "prioritizationPolicy": "clinical_policy_v1",
             "clinicianRecommendation": (
@@ -92,10 +117,6 @@ def guideline_candidate_to_structured_criterion(
             ),
         },
     }
-    if candidate.requires_calculator:
-        criterion["requiresCalculator"] = candidate.requires_calculator
-    if candidate.absent_rxclass_keywords:
-        criterion["absentRxclassKeywords"] = candidate.absent_rxclass_keywords
     if candidate.condition_keywords:
         criterion["requiresConditionKeywords"] = candidate.condition_keywords
 

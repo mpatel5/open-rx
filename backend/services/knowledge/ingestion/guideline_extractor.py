@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from backend.services.knowledge.ingestion.condition_terminology import normalize_source_token
+from backend.services.knowledge.ingestion.eligibility_expression_builder import (
+    extract_sex_specific_calculator_expression,
+)
 from backend.services.knowledge.ingestion.medication_concept_terminology import (
-    extract_absent_rxclass_keywords_from_source,
+    extract_qualifying_medication_concepts_from_source,
 )
 from backend.services.knowledge.ingestion.patient_fact_binding import bind_concept_to_patient_facts
 from backend.services.knowledge.ingestion.versions import GUIDELINE_EXTRACTOR_VERSION
@@ -19,10 +22,6 @@ _RECOMMENDATION_CLASS_RE = re.compile(
 )
 _STRONG_RECOMMENDATION_RE = re.compile(r"\bis recommended\b", re.IGNORECASE)
 _WEAK_RECOMMENDATION_RE = re.compile(r"\bmay be (?:used|considered)\b", re.IGNORECASE)
-_CHA2DS2_THRESHOLD_RE = re.compile(
-    r"CHA2DS2-?VASc score of (\d+) or greater",
-    re.IGNORECASE,
-)
 _CONDITION_TOKEN_RE = re.compile(
     r"\b(atrial fibrillation|heart failure|pregnancy|renal impairment|anuria)\b",
     re.IGNORECASE,
@@ -39,11 +38,10 @@ class ExtractedGuidelineCandidate:
     evidence_level: str | None
     source_strength: str
     source_action: str
-    applicability: dict[str, Any]
+    eligible_patient_expression: dict[str, Any]
     route_id: str | None
     condition_keywords: list[str]
-    requires_calculator: dict[str, Any]
-    absent_rxclass_keywords: list[str]
+    qualifying_medication_concepts: list[dict[str, Any]]
     terminology_mappings: list[dict[str, Any]]
     patient_fact_binding_version: str | None
     extraction_confidence: str
@@ -67,14 +65,6 @@ def _extract_recommendation_metadata(sentence: str) -> tuple[str | None, str | N
     rec_class = f"class_{match.group('class').lower()}"
     evidence_level = match.group("level").upper()
     return rec_class, evidence_level, rec_class
-
-
-def _extract_calculator_requirements(sentence: str) -> dict[str, Any]:
-    match = _CHA2DS2_THRESHOLD_RE.search(sentence)
-    if not match:
-        return {}
-    threshold = int(match.group(1))
-    return {"cha2ds2_vasc_gte": threshold}
 
 
 def _build_condition_keywords(sentence: str) -> tuple[list[str], list[dict[str, Any]], str | None]:
@@ -140,8 +130,13 @@ def extract_guideline_candidates_from_section(
         if not _STRONG_RECOMMENDATION_RE.search(original_span):
             continue
 
-        calculator_requirements = _extract_calculator_requirements(original_span)
-        absent_keywords, medication_mappings = extract_absent_rxclass_keywords_from_source(original_span)
+        eligible_expression = extract_sex_specific_calculator_expression(original_span)
+        if eligible_expression is None:
+            continue
+
+        qualifying_concepts, medication_mappings = extract_qualifying_medication_concepts_from_source(
+            original_span
+        )
         condition_keywords, condition_mappings, binding_version = _build_condition_keywords(original_span)
         terminology_mappings = condition_mappings + medication_mappings
 
@@ -155,11 +150,10 @@ def extract_guideline_candidates_from_section(
                 evidence_level=evidence_level,
                 source_strength=source_strength,
                 source_action=original_span,
-                applicability={"kind": "all", "expressions": []},
+                eligible_patient_expression=eligible_expression,
                 route_id=route_id,
                 condition_keywords=condition_keywords,
-                requires_calculator=calculator_requirements,
-                absent_rxclass_keywords=absent_keywords,
+                qualifying_medication_concepts=qualifying_concepts,
                 terminology_mappings=terminology_mappings,
                 patient_fact_binding_version=binding_version,
                 extraction_confidence=confidence,

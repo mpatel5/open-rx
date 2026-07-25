@@ -5,6 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from backend.services.evidence.condition_router import resolve_active_routes
+from backend.services.knowledge.medication_concept_matcher import (
+    regimen_has_qualifying_medication_concepts,
+)
 from backend.services.normalization.matcher import (
     find_meds_by_rxclass,
     regimen_has_all_rxclass_groups,
@@ -216,6 +219,16 @@ def legacy_catalog_rule_match(
     return True, []
 
 
+def _gap_derivation_match(raw: dict[str, Any], medications: list[dict]) -> bool:
+    """Evaluator derivation: qualifying patient without governed qualifying therapy."""
+    derivation = raw.get("evaluatorDerivation") or {}
+    gap_condition = derivation.get("gapCondition") or {}
+    concepts = gap_condition.get("absentQualifyingMedicationConcepts") or []
+    if not concepts:
+        return True
+    return not regimen_has_qualifying_medication_concepts(medications, concepts)
+
+
 def criterion_regimen_gates_match(
     raw: dict[str, Any],
     *,
@@ -245,8 +258,17 @@ def criterion_regimen_gates_match(
 
     if not _condition_keywords_match(raw.get("requiresConditionKeywords") or [], conditions):
         return False
-    if not _calculator_gates_match(raw.get("requiresCalculator") or {}, risk_calculators, patient):
-        return False
+
+    if raw.get("evaluatorDerivation"):
+        if not _gap_derivation_match(raw, medications):
+            return False
+    else:
+        if not _calculator_gates_match(raw.get("requiresCalculator") or {}, risk_calculators, patient):
+            return False
+        absent_rxclass = raw.get("absentRxclassKeywords") or []
+        if absent_rxclass and regimen_has_rxclass(medications, absent_rxclass):
+            return False
+
     if not _labs_match(raw.get("requiresLabs") or {}, patient):
         return False
     if not _vitals_match(raw.get("requiresVitals") or {}, patient):
@@ -263,9 +285,10 @@ def criterion_regimen_gates_match(
     if max_agents is not None and _count_antihypertensive_agents(medications) > int(max_agents):
         return False
 
-    absent_rxclass = raw.get("absentRxclassKeywords") or []
-    if absent_rxclass and regimen_has_rxclass(medications, absent_rxclass):
-        return False
+    if not raw.get("evaluatorDerivation"):
+        absent_rxclass = raw.get("absentRxclassKeywords") or []
+        if absent_rxclass and regimen_has_rxclass(medications, absent_rxclass):
+            return False
 
     absent_ingredients = raw.get("absentIngredients") or []
     if absent_ingredients:

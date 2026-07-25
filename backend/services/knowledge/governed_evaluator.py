@@ -53,7 +53,11 @@ def _lifecycle_allowed(raw: dict[str, Any]) -> bool:
     return False
 
 
-def _patient_facts_from_context(patient: dict | None, medications: list[dict] | None) -> dict[str, Any]:
+def _patient_facts_from_context(
+    patient: dict | None,
+    medications: list[dict] | None,
+    risk_calculators: dict | None = None,
+) -> dict[str, Any]:
     patient = patient or {}
     facts: dict[str, Any] = {
         "lab": [],
@@ -62,6 +66,7 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
         "allergy": [],
         "demographic": [],
         "vital": [],
+        "calculator": [],
     }
     labs = patient.get("labs") or {}
     for key, value in labs.items():
@@ -93,6 +98,12 @@ def _patient_facts_from_context(patient: dict | None, medications: list[dict] | 
     for key, value in vitals.items():
         if value is not None:
             facts["vital"].append({"code": key, "value": value, "display": key})
+    for calc_key, calc_payload in (risk_calculators or {}).items():
+        if not isinstance(calc_payload, dict):
+            continue
+        score = calc_payload.get("score")
+        if score is not None:
+            facts["calculator"].append({"code": calc_key, "value": score, "display": calc_key})
     return facts
 
 
@@ -136,7 +147,7 @@ def evaluate_governed_criteria(
     if snapshot is None:
         return []
 
-    patient_facts = _patient_facts_from_context(patient, medications)
+    patient_facts = _patient_facts_from_context(patient, medications, risk_calculators)
     active_routes = active_route_ids_for_patient(patient)
     dose_override_report: dict | None = None
     findings: list[Finding] = []

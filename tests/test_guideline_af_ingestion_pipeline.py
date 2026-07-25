@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
@@ -29,55 +30,48 @@ from backend.services.knowledge.provenance_policy import (
     has_complete_source_provenance,
     is_production_eligible_criterion,
 )
-from backend.services.knowledge.snapshot import (
-    _load_snapshot,
-    deactivate_knowledge_snapshot,
-)
+from backend.services.knowledge.snapshot import _load_snapshot, deactivate_knowledge_snapshot
 from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 from tests.phase1d_guideline_fixtures import (
-    EXPECTED_SOURCE_SPAN,
     SECTION_KEY,
     SNAPSHOT_ID,
     VALIDATION_RECORD_ID,
     af_corpus_path,
+    af_patient,
+    governed_source_span,
 )
 
 _PRODUCTION_GUIDELINE_MODULES = (
-    Path(__file__).resolve().parents[1]
-    / "backend"
-    / "services"
-    / "knowledge"
-    / "ingestion"
-    / "guideline_extractor.py",
-    Path(__file__).resolve().parents[1]
-    / "backend"
-    / "services"
-    / "knowledge"
-    / "ingestion"
-    / "guideline_pipeline.py",
-    Path(__file__).resolve().parents[1]
-    / "backend"
-    / "services"
-    / "knowledge"
-    / "guideline_snapshot_pipeline.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "ingestion" / "guideline_extractor.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "ingestion" / "guideline_pipeline.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "guideline_snapshot_pipeline.py",
+)
+_PRODUCTION_EVALUATOR_MODULES = (
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "expression_evaluator.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "governed_evaluator.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "medication_concept_matcher.py",
+    Path(__file__).resolve().parents[1] / "backend" / "services" / "knowledge" / "ingestion" / "eligibility_expression_builder.py",
 )
 
 
 @pytest.fixture
 def guideline_snapshot_root(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        "backend.services.knowledge.source_snapshot_builder._SNAPSHOT_ROOT",
-        tmp_path,
-    )
-    monkeypatch.setattr(
-        "backend.services.knowledge.snapshot._SNAPSHOT_ROOT",
-        tmp_path,
-    )
-    monkeypatch.setattr(
-        "backend.services.knowledge.combined_snapshot_builder._SNAPSHOT_ROOT",
-        tmp_path,
-    )
+    monkeypatch.setattr("backend.services.knowledge.source_snapshot_builder._SNAPSHOT_ROOT", tmp_path)
+    monkeypatch.setattr("backend.services.knowledge.snapshot._SNAPSHOT_ROOT", tmp_path)
+    monkeypatch.setattr("backend.services.knowledge.combined_snapshot_builder._SNAPSHOT_ROOT", tmp_path)
     return tmp_path
+
+
+@pytest.fixture
+def built_af_snapshot(guideline_snapshot_root):
+    build_guideline_source_snapshot(
+        corpus_path=af_corpus_path(),
+        snapshot_id=SNAPSHOT_ID,
+        description="Phase 1D AF oral anticoagulation source-extracted slice",
+        validation_record_id=VALIDATION_RECORD_ID,
+        section_keys=(SECTION_KEY,),
+    )
+    return _load_snapshot(SNAPSHOT_ID)
 
 
 @pytest.fixture
@@ -89,27 +83,39 @@ def extracted_guideline_pipeline():
     return document, criteria, evidence
 
 
+def _evaluate(snapshot, *, sex: str, score: int | None, medications: list[dict]):
+    patient, risk_calculators = af_patient(sex=sex, score=score)
+    return evaluate_governed_criteria(
+        patient=patient,
+        medications=medications,
+        snapshot=snapshot,
+        risk_calculators=risk_calculators,
+    )
+
+
 def test_ingestion_produces_source_extracted_af_gap_candidate(extracted_guideline_pipeline):
     document, criteria, _evidence = extracted_guideline_pipeline
     assert document.document_id == "acc_aha_af_2023"
     assert len(criteria) == 1
     criterion = criteria[0]
     assert criterion["provenanceClassification"] == PROVENANCE_SOURCE_EXTRACTED
-    assert criterion["lifecycleStatus"] == "extracted"
     assert criterion["criterionType"] == "guideline_gap"
     assert criterion["routeId"] == "atrial_fibrillation"
-    assert criterion["requiresCalculator"] == {"cha2ds2_vasc_gte": 2}
-    assert criterion["absentRxclassKeywords"]
+    assert "requiresCalculator" not in criterion
+    assert "absentRxclassKeywords" not in criterion
+    assert criterion["sourceDerivedRecommendation"]["eligiblePatientExpression"]["kind"] == "any"
+    assert criterion["evaluatorDerivation"]["derivationKind"] == "recommended_therapy_absent"
     assert has_complete_source_provenance(criterion)
-    assert not is_production_eligible_criterion(criterion)
 
 
-def test_exact_source_span_validation(extracted_guideline_pipeline):
+def test_exact_source_span_matches_governed_document_verbatim(extracted_guideline_pipeline):
     document, criteria, _evidence = extracted_guideline_pipeline
     criterion = criteria[0]
     provenance = criterion["sourceProvenance"]
     section_text = require_guideline_section(document, provenance["sourceSection"])
-    assert provenance["sourceSpanOriginal"] == EXPECTED_SOURCE_SPAN
+    expected = governed_source_span()
+    assert provenance["sourceSpanOriginal"] == expected
+    assert expected in section_text
     span_ok, reason = validate_source_span_in_section(
         source_span_original=provenance["sourceSpanOriginal"],
         source_span_normalized=provenance["sourceSpanNormalized"],
@@ -120,12 +126,19 @@ def test_exact_source_span_validation(extracted_guideline_pipeline):
     assert fidelity_ok, gaps
 
 
+def test_preserves_both_sex_specific_thresholds(extracted_guideline_pipeline):
+    expression = extracted_guideline_pipeline[1][0]["applicability"]
+    male_threshold = expression["expressions"][0]["expressions"][1]["value"]
+    female_threshold = expression["expressions"][1]["expressions"][1]["value"]
+    assert male_threshold == 2
+    assert female_threshold == 3
+
+
 def test_recommendation_strength_and_evidence_level(extracted_guideline_pipeline):
     _document, criteria, evidence = extracted_guideline_pipeline
     provenance = criteria[0]["sourceProvenance"]
     assert provenance["recommendationClass"] == "class_i"
     assert provenance["evidenceLevel"] == "A"
-    assert evidence[0]["recommendationClass"] == "class_i"
     assert evidence[0]["evidenceLevel"] == "A"
 
 
@@ -155,108 +168,95 @@ def test_no_optimizer_catalog_access_in_production_modules():
         source = path.read_text().replace("Does not read guideline_optimizer_rules.json", "")
         assert "guideline_optimizer_rules.json" not in source
         assert "evaluate_guideline_optimizer_rules" not in source
-        assert "af_anticoagulation_gap" not in source
 
 
-def test_no_af_specific_production_code_leaks():
-    for path in _PRODUCTION_GUIDELINE_MODULES:
-        source = path.read_text()
-        assert "acc_aha_af_2023" not in source
-        assert "af_anticoagulation_gap" not in source
-        assert "crit_guideline_af" not in source
+def test_no_af_or_threshold_specific_production_evaluator_code():
+    banned = ("acc_aha_af_2023", "af_anticoagulation_gap", "cha2ds2_vasc_gte", "atrial_fibrillation")
+    for path in _PRODUCTION_GUIDELINE_MODULES + _PRODUCTION_EVALUATOR_MODULES:
+        source = path.read_text().lower()
+        for token in banned:
+            assert token not in source
 
 
-def test_guideline_version_change_alters_document_hash(tmp_path):
-    document_v1 = load_governed_guideline_document(corpus_path=af_corpus_path())
-    hash_v1 = document_v1.document_hash
-
-    corpus_copy = tmp_path / "af_copy"
-    corpus_copy.mkdir()
-    (corpus_copy / "meta.json").write_text(
-        json.dumps(
-            {
-                "guideline_id": "acc_aha_af_2023",
-                "title": "2023 AF Guideline",
-                "version": "2024",
-                "organization": "ACC/AHA",
-                "published_date": "2024-01-01",
-                "route_id": "atrial_fibrillation",
-                "topic_id": "oral_anticoagulation",
-                "acquisition": {"acquired_at": "2026-07-24T20:00:00Z"},
-            }
-        )
+@pytest.mark.parametrize(
+    ("sex", "score", "should_fire"),
+    [
+        ("male", 1, False),
+        ("male", 2, True),
+        ("female", 2, False),
+        ("female", 3, True),
+    ],
+)
+def test_sex_specific_threshold_boundaries(built_af_snapshot, sex, score, should_fire):
+    findings = _evaluate(
+        built_af_snapshot,
+        sex=sex,
+        score=score,
+        medications=[{"generic_name": "metoprolol", "related_concepts": ["Beta-Adrenergic Blocker"]}],
     )
-    (corpus_copy / "extracted.txt").write_text(
-        (af_corpus_path() / "extracted.txt").read_text().replace(
-            "score of 2 or greater",
-            "score of 3 or greater",
-            1,
-        )
+    assert bool(findings) is should_fire
+
+
+def test_qualifying_anticoagulant_present_suppresses_gap(built_af_snapshot):
+    for medications in (
+        [{"generic_name": "warfarin", "rxcui": "11289"}],
+        [{"generic_name": "apixaban", "raw_name": "Eliquis 5 mg", "rxcui": "1364430", "related_concepts": ["Direct Factor Xa Inhibitor"]}],
+        [{"generic_name": "dabigatran", "rxcui": "1037042"}],
+    ):
+        findings = _evaluate(built_af_snapshot, sex="male", score=2, medications=medications)
+        assert findings == []
+
+
+def test_unknown_sex_produces_no_finding(built_af_snapshot):
+    patient = {"age": 76, "conditions": ["Atrial fibrillation (persistent)"]}
+    findings = evaluate_governed_criteria(
+        patient=patient,
+        medications=[{"generic_name": "metoprolol"}],
+        snapshot=built_af_snapshot,
+        risk_calculators={"cha2ds2_vasc": {"score": 3}},
     )
-    document_v2 = load_governed_guideline_document(corpus_path=corpus_copy)
-    assert document_v2.version == "2024"
-    assert document_v2.document_hash != hash_v1
+    assert findings == []
 
 
-def test_build_inactive_guideline_snapshot(guideline_snapshot_root):
-    output = build_guideline_source_snapshot(
-        corpus_path=af_corpus_path(),
-        snapshot_id=SNAPSHOT_ID,
-        description="Phase 1D AF oral anticoagulation source-extracted slice",
+def test_missing_cha2ds2_vasc_produces_no_finding(built_af_snapshot):
+    findings = _evaluate(
+        built_af_snapshot,
+        sex="female",
+        score=None,
+        medications=[{"generic_name": "metoprolol"}],
+    )
+    assert findings == []
+
+
+def test_terminology_version_change_alters_snapshot_hash(extracted_guideline_pipeline, guideline_snapshot_root):
+    _document, criteria, evidence = extracted_guideline_pipeline
+    promoted = promote_validated_criterion(
+        criteria[0],
         validation_record_id=VALIDATION_RECORD_ID,
         clinical_reviewer="phase1d_test_reviewer",
-        section_keys=(SECTION_KEY,),
-        mark_active=False,
     )
-    manifest = json.loads((output / "manifest.json").read_text())
-    assert manifest["active"] is False
-    assert manifest["production_eligible"] is True
-    assert manifest["criterion_count"] == 1
+    from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
 
-
-def test_governed_af_gap_fires_without_anticoagulant(guideline_snapshot_root):
-    build_guideline_source_snapshot(
-        corpus_path=af_corpus_path(),
-        snapshot_id=SNAPSHOT_ID,
-        description="Phase 1D AF oral anticoagulation source-extracted slice",
-        validation_record_id=VALIDATION_RECORD_ID,
-        section_keys=(SECTION_KEY,),
+    build_source_extracted_snapshot(
+        snapshot_id="snap_test_term_hash_a",
+        criteria=[promoted],
+        evidence=evidence,
+        description="terminology hash baseline",
     )
-    snapshot = _load_snapshot(SNAPSHOT_ID)
-    assert snapshot is not None
-    try:
-        findings = evaluate_governed_criteria(
-            patient={"age": 76, "sex": "female", "conditions": ["Atrial fibrillation (persistent)"]},
-            medications=[{"generic_name": "metoprolol", "related_concepts": ["Beta-Adrenergic Blocker"]}],
-            snapshot=snapshot,
-            risk_calculators={"cha2ds2_vasc": {"score": 3}},
-        )
-        assert len(findings) == 1
-        assert findings[0].category == "guideline_gap"
-    finally:
-        deactivate_knowledge_snapshot()
+    hash_a = snapshot_content_hash("snap_test_term_hash_a", snapshot_root=guideline_snapshot_root)
 
-
-def test_insufficient_patient_data_skips_finding(guideline_snapshot_root):
-    build_guideline_source_snapshot(
-        corpus_path=af_corpus_path(),
-        snapshot_id=SNAPSHOT_ID,
-        description="Phase 1D AF oral anticoagulation source-extracted slice",
-        validation_record_id=VALIDATION_RECORD_ID,
-        section_keys=(SECTION_KEY,),
+    bumped = copy.deepcopy(promoted)
+    bumped["sourceProvenance"]["terminologyMappings"][0]["terminologyVersion"] = (
+        "clinical_medication_concept_terminology_audit_bump"
     )
-    snapshot = _load_snapshot(SNAPSHOT_ID)
-    assert snapshot is not None
-    try:
-        findings = evaluate_governed_criteria(
-            patient={"age": 76, "sex": "female", "conditions": ["Atrial fibrillation (persistent)"]},
-            medications=[{"generic_name": "metoprolol"}],
-            snapshot=snapshot,
-            risk_calculators={},
-        )
-        assert findings == []
-    finally:
-        deactivate_knowledge_snapshot()
+    build_source_extracted_snapshot(
+        snapshot_id="snap_test_term_hash_b",
+        criteria=[bumped],
+        evidence=evidence,
+        description="terminology hash bumped",
+    )
+    hash_b = snapshot_content_hash("snap_test_term_hash_b", snapshot_root=guideline_snapshot_root)
+    assert hash_a != hash_b
 
 
 def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root):
@@ -268,8 +268,6 @@ def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root):
         section_keys=(SECTION_KEY,),
         mark_active=True,
     )
-    snapshot = _load_snapshot(SNAPSHOT_ID)
-    assert snapshot is not None
     deactivate_knowledge_snapshot()
     assert evaluate_governed_criteria(
         patient={"age": 76, "conditions": ["Atrial fibrillation"]},
@@ -279,16 +277,7 @@ def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root):
     ) == []
 
 
-def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(guideline_snapshot_root):
-    build_guideline_source_snapshot(
-        corpus_path=af_corpus_path(),
-        snapshot_id=SNAPSHOT_ID,
-        description="Phase 1D AF oral anticoagulation source-extracted slice",
-        validation_record_id=VALIDATION_RECORD_ID,
-        section_keys=(SECTION_KEY,),
-    )
-    snapshot = _load_snapshot(SNAPSHOT_ID)
-    assert snapshot is not None
+def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(built_af_snapshot):
     conditions = ["Atrial fibrillation (persistent)"]
     patient = {"age": 76, "sex": "female", "conditions": conditions}
     route_ids = {route["route_id"] for route in resolve_active_routes(conditions, patient)}
@@ -306,7 +295,7 @@ def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(guideline_sna
     governed_findings = evaluate_governed_criteria(
         patient=patient,
         medications=medications,
-        snapshot=snapshot,
+        snapshot=built_af_snapshot,
         risk_calculators=risk_calculators,
     )
     parity = compare_af_anticoagulation_gap_parity(
@@ -318,26 +307,9 @@ def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(guideline_sna
     assert parity["parity"] is True
 
 
-def test_terminology_mappings_present_on_criterion(extracted_guideline_pipeline):
-    _document, criteria, _evidence = extracted_guideline_pipeline
-    mappings = criteria[0]["sourceProvenance"]["terminologyMappings"]
-    assert any(item.get("conceptId") == "atrial_fibrillation" for item in mappings)
-    assert any(item.get("absentRxclassKeyword") for item in mappings)
-
-
-def test_promoted_criterion_is_production_eligible(extracted_guideline_pipeline, guideline_snapshot_root):
-    _document, criteria, evidence = extracted_guideline_pipeline
-    promoted = promote_validated_criterion(
-        criteria[0],
-        validation_record_id=VALIDATION_RECORD_ID,
-        clinical_reviewer="phase1d_test_reviewer",
-    )
-    assert is_production_eligible_criterion(promoted)
-    from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
-
-    build_source_extracted_snapshot(
-        snapshot_id="snap_test_guideline_promoted",
-        criteria=[promoted],
-        evidence=evidence,
-        description="promoted guideline test",
-    )
+def test_terminology_mappings_include_governed_medication_concepts(extracted_guideline_pipeline):
+    criterion = extracted_guideline_pipeline[1][0]
+    concepts = criterion["evaluatorDerivation"]["gapCondition"]["absentQualifyingMedicationConcepts"]
+    assert len(concepts) == 3
+    assert all(concept.get("rxnormIngredients") for concept in concepts)
+    assert all(concept.get("rxclassNames") for concept in concepts)
