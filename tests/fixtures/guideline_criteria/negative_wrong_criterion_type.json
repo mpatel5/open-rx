@@ -1,0 +1,19 @@
+{
+  "id": "crit_fixture_wrong_type",
+  "knowledgeSnapshotId": "snap_fixture_guideline_v1",
+  "subjectCodes": [{"system": "rxnorm", "code": "6809", "display": "metformin"}],
+  "criterionType": "renal_contraindication",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "lab",
+    "code": "egfr",
+    "operator": "<",
+    "value": 30,
+    "unit": "mL/min/1.73m2"
+  },
+  "sourceAction": "Avoid metformin when eGFR is below 30.",
+  "sourceLanguage": "Metformin is contraindicated below eGFR 30.",
+  "evidenceIds": ["ev_fixture_wrong_type"],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review"
+}

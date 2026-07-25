@@ -1,0 +1,153 @@
+# Governed Guideline Criteria Contract
+
+**Phase:** 3.1a  
+**Status:** Contract defined; Family #12 runtime unchanged  
+**Last updated:** 2026-07-25
+
+This document defines the governed guideline recommendation contract — the schema
+profile, validation rules, and lifecycle vocabulary that Phase 3.1b–3.1d build on.
+
+---
+
+## Architectural principle
+
+Phase 3 is **not** “let the RAG model decide whether care violates a guideline.”
+
+It is:
+
+> Use guideline evidence to create reviewed, versioned, executable criteria, then
+> evaluate those criteria deterministically.
+
+RAG assists extraction and evidence discovery. **Approved knowledge snapshots** are
+the governed boundary for executable clinical knowledge.
+
+---
+
+## Three concepts (must stay separate)
+
+| Concept | Meaning | Primary fields |
+|---------|---------|----------------|
+| **Clinical eligibility** | What must be true about the patient before the recommendation applies | `applicability`, `requiresConditionKeywords`, `exclusions`, `routeId`, `matchedCondition` |
+| **Recommended action** | What care should occur when the patient is eligible | `sourceAction`, `sourceLanguage`, `sourceDerivedRecommendation.recommendationAction`, `recommendationClass`, `evidenceLevel` |
+| **Gap interpretation** | How to detect and present a finding when the action is absent or concurrent exposure requires review | `evaluatorDerivation`, catalog match fields (`absentRxclassKeywords`, …), `automaticGapEvaluationEligible` |
+
+Conflating eligibility with gap detection is the primary source of brittle guideline
+logic. The contract enforces separation at the profile layer even when legacy catalog
+criteria store all three in a flat JSON object.
+
+---
+
+## Base type
+
+Guideline criteria are a **profile** over the existing `StructuredCriterion` type
+(`backend/models/structured_criterion.py`). No separate storage format is introduced
+in 3.1a.
+
+Supported `criterionType` values:
+
+- `guideline_gap` — missing therapy, monitoring, or preventive opportunity
+- `guideline_optimization` — suboptimal but not strictly absent therapy
+
+Profiling code: `backend/models/guideline_criterion.py` → `profile_guideline_criterion()`
+
+---
+
+## Contract fields
+
+| Contract field | Snapshot JSON field(s) | Required |
+|----------------|------------------------|----------|
+| `criterion_id` | `id` | Yes |
+| `knowledge_snapshot_id` | `knowledgeSnapshotId` | Yes |
+| `criterion_type` | `criterionType` | Yes |
+| Clinical eligibility | `applicability`, `requiresConditionKeywords`, `exclusions` | Yes (expression may be empty for catalog bridge) |
+| Recommended action | `sourceAction`, `sourceLanguage` | Yes |
+| Gap interpretation | `evaluatorDerivation` and/or catalog match fields | Yes |
+| `evidence_ids` | `evidenceIds` | Yes |
+| `lifecycle_status` | `lifecycleStatus` | Yes |
+| `validation_method` | `validationMethod` | Yes |
+| `review_status` | Derived from `lifecycleStatus` + `clinicalReviewStatus` | Yes |
+| `guideline_id` | `sourceProvenance.labelSetId` or `catalogSourceId` | Source-extracted: yes; legacy: optional |
+| `guideline_version` | `sourceProvenance.sourceVersion` | Source-extracted: yes |
+| `recommendation_class` | `sourceProvenance.recommendationClass`, `sourceStrength` | Recommended |
+| `evidence_level` | `sourceProvenance.evidenceLevel` | Recommended |
+| `source_section` | `sourceProvenance.sourceSection` | Source-extracted: yes |
+| `source_pages` | `sourceProvenance.sourcePages` | Optional |
+| `source_quote_hash` | `sourceProvenance.criterionContentHash` or `documentHash` | Source-extracted: yes |
+| `effective_date` | `effectiveDate`, `sourceProvenance.publicationDate` | Optional |
+| `retired_date` | `retiredDate` | Optional |
+| `provenance_kind` | `provenanceClassification` | Yes |
+
+---
+
+## Review lifecycle
+
+Extraction pipeline states map to governed review vocabulary:
+
+| Review status | Typical `lifecycleStatus` | Meaning |
+|---------------|---------------------------|---------|
+| `candidate` | `extracted`, `validation_pending` | Extracted, not yet clinically reviewed |
+| `reviewed` | `technically_validated`, `validated` | Structurally and clinically reviewed, not yet promoted |
+| `approved` | `active` | May produce patient-time findings when snapshot is active |
+| `rejected` | `rejected` | Will not be promoted |
+| `superseded` | `superseded`, `retired` | Replaced or withdrawn |
+
+Raw RAG output must **not** skip directly to `approved`. The governed boundary is the
+approved knowledge snapshot.
+
+---
+
+## Provenance classes
+
+| Class | Origin | Production eligibility |
+|-------|--------|------------------------|
+| `source_extracted` | Guideline ingestion pipeline | Yes, when lifecycle is `active` and provenance is complete |
+| `legacy_migrated` | `guideline_optimizer_rules.json` via `import_guideline_optimizer_criteria()` | Transitional bridge only; catalog-authored knowledge |
+| `manually_authored_test_only` | Hand-authored proof slices | Test/staging only |
+
+---
+
+## Validation
+
+Validation module: `backend/services/knowledge/guideline_criterion_validation.py`
+
+| Function | Use |
+|----------|-----|
+| `validate_structured_criterion_base()` | Parse as `StructuredCriterion` |
+| `validate_guideline_criterion_contract()` | Full contract; optional `require_source_provenance=True` for promotion |
+| `validate_guideline_criterion_compatibility()` | Lenient check for existing snapshot criteria |
+
+Fixtures: `tests/fixtures/guideline_criteria/`
+
+---
+
+## Current snapshot inventory (3.1a baseline)
+
+**Legacy catalog bridge (15):** `snap_2026_07_clinical_v1/criteria/crit_guideline_*`  
+Imported from `guideline_optimizer_rules.json`; `provenanceClassification=legacy_migrated`.
+
+**Source-extracted proof slice (1):**  
+`crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055` in
+`snap_2026_08_guideline_af_v1`; `provenanceClassification=source_extracted`.
+
+**Family #12 today (unchanged in 3.1a):**
+
+```
+Condition-routed RAG → evaluate_guideline_optimizer_rules() → CI findings
+```
+
+**Target (3.1c):**
+
+```
+Active knowledge snapshot → governed_evaluator → CI findings
+```
+
+---
+
+## Phase 3.1 sequence
+
+| Checkpoint | Scope | Runtime changes |
+|------------|-------|-----------------|
+| **3.1a** ✅ | Contract, validation, fixtures, compatibility tests | None |
+| **3.1b** | Evidence-to-criterion extraction pipeline (candidate → approved snapshot) | None |
+| **3.1c** | Family #12 reads governed criteria with catalog fallback + parity | Yes |
+| **3.1d** | Retire `guideline_optimizer_rules.json` after full parity | Yes |
