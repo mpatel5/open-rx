@@ -1,48 +1,73 @@
 """
-OpenRx Module: Lactation Safety
+Neutral lactation guidance detection utilities for Clinical Intelligence.
 
-RETRIEVED
----------
-• Guideline RAG (MotherToBaby / DailyMed)
-• LactMed® (NCBI Bookshelf) and MotherToBaby API as fallbacks
-• FDA DailyMed lactation label sections
+Reusable mechanics: breastfeeding context, label scan, RAG/LactMed/MotherToBaby
+enrichment, duplicate suppression, consolidation, and report assembly.
 
-NOTE
-----
-No curated lactation safety catalog for patient-facing findings.
+The authoritative finding producer is
+``backend.services.intelligence.families.lactation_guidance``.
+
+Medication contraindication findings belong to the contraindications family.
 """
 
 from __future__ import annotations
 
+from backend.services.clinical.allergy_detection import (
+    _get_label_sections_for_med,
+    _normalize,
+)
+from backend.services.clinical.contraindication_detection import _split_sentences
+from backend.services.clinical.lactation_context import (
+    is_breastfeeding_active,
+    lactation_context_snapshot,
+    missing_breastfeeding_context_note,
+)
 from backend.services.evidence.dailymed import (
     dailymed_drug_info_url,
     normalize_dailymed_reference_url,
 )
 from backend.services.evidence.lactmed import (
-    LACTMED_ATTRIBUTION,
     fetch_lactmed_record,
     lactmed_alternatives_as_suggestions,
 )
-from backend.services.evidence.mothertobaby import (
-    ATTRIBUTION as MOTHERTOBABY_ATTRIBUTION,
-    fetch_mothertobaby_record,
-)
+from backend.services.evidence.mothertobaby import fetch_mothertobaby_record
 from backend.services.evidence.reproductive_rag import retrieve_reproductive_evidence
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_lactation_findings,
-)
-from backend.services.reports.clinical_text import truncate_excerpt
 from backend.services.findings.emitter import (
     emit_finding,
     evidence_from_label,
     evidence_from_retrieved,
     finding_to_legacy_dict,
 )
-from backend.services.clinical.allergy_detection import (
-    _get_label_sections_for_med,
-    _normalize,
+from backend.services.knowledge.lactation_catalog import (
+    coverage_note,
+    lactmed_source_name,
+    mothertobaby_source_name,
 )
-from backend.services.clinical.contraindication_detection import _split_sentences
+from backend.services.knowledge.lactation_rules import (
+    BREASTFEEDING_CONTEXT_TOKENS,
+    LACTATION_CAUTION_MARKERS,
+    LACTATION_RISK_MARKERS,
+    LACTATION_SECTIONS,
+    MEDICATION_PROHIBITED_TOKENS,
+    REVIEW_MARKERS,
+    SOURCE_PRIORITY,
+)
+from backend.services.optimization.therapeutic_alternatives import (
+    attach_therapeutic_alternatives_to_lactation_findings,
+)
+from backend.services.reports.clinical_text import truncate_excerpt
+
+__all__ = [
+    "build_lactation_report",
+    "classify_guidance_scope",
+    "classify_guidance_theme",
+    "consolidate_lactation_findings",
+    "detect_lactation_guidance",
+    "finalize_lactation_report",
+    "is_medication_prohibited_lactation_entry",
+    "needs_review_interpretation",
+]
+
 
 def _dailymed_url_for_drug(drug_name: str | None, med: dict | None = None) -> str | None:
     ingredient = _normalize(
@@ -89,37 +114,6 @@ def _append_dailymed_evidence(
         citation=citation,
         evidence_excerpt=citation,
     )
-
-LACTATION_SECTIONS = ("lactation", "warnings", "specific_populations")
-
-LACTATION_RISK_MARKERS = (
-    "contraindicated during breastfeeding",
-    "contraindicated in nursing",
-    "not recommended during breastfeeding",
-    "not recommended in nursing",
-    "avoid breastfeeding",
-    "avoid use during breastfeeding",
-    "discontinue breastfeeding",
-    "should not be used during breastfeeding",
-    "excreted into human milk",
-    "present in human milk",
-    "detected in human milk",
-    "potential for serious adverse reactions in nursing infants",
-)
-
-LACTATION_CAUTION_MARKERS = (
-    "caution should be exercised",
-    "use caution",
-    "monitor the infant",
-    "consider alternative",
-    "unknown if excreted",
-    "limited data",
-    "insufficient data",
-)
-
-
-def _breastfeeding_active(patient: dict | None) -> bool:
-    return bool((patient or {}).get("breastfeeding"))
 
 
 def _sentence_matches_lactation(sentence: str) -> bool:
@@ -228,24 +222,148 @@ def _append_finding(findings: list[dict], seen: set[tuple], entry: dict) -> None
     findings.append(entry)
 
 
-def check_lactation_safety(
+def is_medication_prohibited_lactation_entry(entry: dict) -> bool:
+    """Absolute medication contraindication without breastfeeding-management context."""
+    text = " ".join(
+        str(entry.get(key) or "")
+        for key in ("recommendation", "label_excerpt")
+    ).lower()
+    if any(token in text for token in BREASTFEEDING_CONTEXT_TOKENS):
+        return False
+    return any(token in text for token in MEDICATION_PROHIBITED_TOKENS)
+
+
+def classify_guidance_theme(entry: dict) -> str:
+    blob = " ".join(
+        str(entry.get(key) or "")
+        for key in ("recommendation", "label_excerpt")
+    ).lower()
+    lactmed = entry.get("lactmed") or {}
+    if isinstance(lactmed, dict):
+        blob = f"{blob} {lactmed.get('summary_of_use') or ''} {lactmed.get('summary_excerpt') or ''}".lower()
+
+    if any(token in blob for token in ("interrupt breast", "temporarily discontinue breast", "pause breast")):
+        return "interrupt_breastfeeding"
+    if any(token in blob for token in ("avoid breast", "discontinue breast", "not breastfeed")):
+        return "avoid_breastfeeding"
+    if "milk supply" in blob:
+        return "monitor_milk_supply"
+    if any(token in blob for token in ("monitor the infant", "monitor infant", "observe the infant", "watch the infant")):
+        return "monitor_infant"
+    if any(token in blob for token in ("before breast", "after breast", "timing", "feed", "nursing")):
+        return "timing_feeds"
+    if any(token in blob for token in ("monitor", "caution", "limited data", "insufficient data")):
+        return "monitor_general"
+    return "general_review"
+
+
+def classify_guidance_scope(entry: dict) -> str:
+    if is_medication_prohibited_lactation_entry(entry):
+        return "medication_prohibited"
+    return "breastfeeding_management"
+
+
+def needs_review_interpretation(entry: dict) -> bool:
+    text = (entry.get("recommendation") or "").lower()
+    if any(marker in text for marker in REVIEW_MARKERS):
+        return True
+    if entry.get("match_type") == "label_lactation" and not entry.get("lactmed") and len(text) < 140:
+        return True
+    return False
+
+
+def _severity_rank(severity: str | None) -> int:
+    return {"high": 3, "moderate": 2, "low": 1}.get(str(severity or "low"), 1)
+
+
+def _source_rank(match_type: str | None) -> int:
+    return SOURCE_PRIORITY.get(str(match_type or ""), 0)
+
+
+def _filter_lactation_entries(entries: list[dict]) -> list[dict]:
+    return [
+        entry
+        for entry in entries
+        if classify_guidance_scope(entry) != "medication_prohibited"
+    ]
+
+
+def _merge_supporting_sources(items: list[dict]) -> list[dict]:
+    sources: list[dict] = []
+    seen: set[tuple] = set()
+    for item in items:
+        key = (
+            item.get("match_type"),
+            item.get("rule_id"),
+            item.get("source"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        sources.append({
+            "match_type": item.get("match_type"),
+            "source": item.get("source"),
+            "rule_id": item.get("rule_id"),
+            "reference_url": item.get("reference_url"),
+        })
+    return sources
+
+
+def consolidate_lactation_findings(entries: list[dict]) -> list[dict]:
+    """Merge same medication + guidance theme from multiple sources into one finding."""
+    filtered = _filter_lactation_entries(entries)
+    grouped: dict[tuple[str, str], list[dict]] = {}
+    for entry in filtered:
+        med = _normalize(entry.get("medication"))
+        theme = classify_guidance_theme(entry)
+        grouped.setdefault((med, theme), []).append(entry)
+
+    consolidated: list[dict] = []
+    for items in grouped.values():
+        if len(items) == 1:
+            consolidated.append(items[0])
+            continue
+        primary = max(
+            items,
+            key=lambda item: (_source_rank(item.get("match_type")), _severity_rank(item.get("severity"))),
+        )
+        merged = dict(primary)
+        merged["supporting_sources"] = _merge_supporting_sources(items)
+        merged["primary_source"] = primary.get("match_type")
+        merged["guidance_theme"] = classify_guidance_theme(primary)
+        consolidated.append(merged)
+    return consolidated
+
+
+def finalize_lactation_report(report: dict) -> dict:
+    findings = consolidate_lactation_findings(list(report.get("findings") or []))
+    return {
+        **report,
+        "findings": findings,
+        "lactation_finding_count": len(findings),
+        "overall_severity": _overall_severity(findings),
+        "patient_context": lactation_context_snapshot(report.get("patient") or {}),
+    }
+
+
+def detect_lactation_guidance(
     medications: list[dict],
     patient: dict | None = None,
     *,
     dailymed_cache: dict[str, dict] | None = None,
     label_sections_cache: dict[str, dict] | None = None,
 ) -> dict:
+    """Detect lactation guidance entries from knowledge sources (no CI findings)."""
     patient = patient or {}
 
-    if not _breastfeeding_active(patient):
+    if not is_breastfeeding_active(patient):
         return {
             "lactation_finding_count": 0,
             "overall_severity": "none",
             "findings": [],
             "patient_triggers_evaluated": [],
-            "coverage_note": (
-                "Lactation safety checks apply when breastfeeding is documented on the patient profile."
-            ),
+            "coverage_note": missing_breastfeeding_context_note(patient) or "",
+            "patient_context": lactation_context_snapshot(patient),
         }
 
     dose_documents = None
@@ -258,6 +376,8 @@ def check_lactation_safety(
 
     findings: list[dict] = []
     seen: set[tuple] = set()
+    lactmed_attr = lactmed_source_name()
+    mtb_attr = mothertobaby_source_name()
 
     for med in medications:
         if med.get("status") != "found":
@@ -320,7 +440,7 @@ def check_lactation_safety(
             recommendation = lactmed.get("summary_excerpt") or lactmed.get("summary_of_use") or ""
             reference_url = lactmed.get("reference_url") or lactmed.get("database_url")
             evidence = evidence_from_retrieved(
-                source=LACTMED_ATTRIBUTION,
+                source=lactmed_attr,
                 reference_url=reference_url or "",
                 citation=recommendation,
                 last_updated=lactmed.get("last_revision"),
@@ -361,7 +481,7 @@ def check_lactation_safety(
                 legacy_fields={
                     "raw_name": med.get("raw_name"),
                     "rxcui": med.get("rxcui"),
-                    "source": LACTMED_ATTRIBUTION,
+                    "source": lactmed_attr,
                 },
             ))
 
@@ -373,7 +493,7 @@ def check_lactation_safety(
             )
             reference_url = mothertobaby.get("reference_url") or mothertobaby.get("database_url")
             evidence = evidence_from_retrieved(
-                source=MOTHERTOBABY_ATTRIBUTION,
+                source=mtb_attr,
                 reference_url=reference_url or "",
                 citation=recommendation,
                 last_updated=mothertobaby.get("last_modified"),
@@ -412,7 +532,7 @@ def check_lactation_safety(
                 legacy_fields={
                     "raw_name": med.get("raw_name"),
                     "rxcui": med.get("rxcui"),
-                    "source": MOTHERTOBABY_ATTRIBUTION,
+                    "source": mtb_attr,
                 },
             ))
 
@@ -427,8 +547,26 @@ def check_lactation_safety(
         "overall_severity": _overall_severity(findings),
         "findings": findings,
         "patient_triggers_evaluated": ["breastfeeding"],
-        "coverage_note": (
-            "Lactation safety evaluated via guideline RAG, LactMed®, MotherToBaby, "
-            "and FDA DailyMed lactation sections — no curated lactation catalog."
-        ),
+        "coverage_note": coverage_note(),
+        "patient": patient,
+        "patient_context": lactation_context_snapshot(patient),
     }
+
+
+def build_lactation_report(
+    medications: list[dict],
+    patient: dict | None = None,
+    *,
+    dailymed_cache: dict[str, dict] | None = None,
+    label_sections_cache: dict[str, dict] | None = None,
+) -> dict:
+    """Assemble consolidated lactation report dict for CI and report consumers."""
+    raw = detect_lactation_guidance(
+        medications,
+        patient,
+        dailymed_cache=dailymed_cache,
+        label_sections_cache=label_sections_cache,
+    )
+    finalized = finalize_lactation_report(raw)
+    patient = finalized.pop("patient", patient)
+    return finalized

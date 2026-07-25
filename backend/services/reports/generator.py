@@ -31,7 +31,7 @@ from backend.services.intelligence.families.hepatic_dosing import (
 from backend.services.intelligence.families.lactation_guidance import EMPTY_LACTATION_REPORT
 from backend.services.intelligence.families.pregnancy_dosing import EMPTY_PREGNANCY_DOSE_REPORT
 from backend.services.intelligence.families.renal_dosing import EMPTY_RENAL_DOSE_REPORT
-from backend.services.safety.lactation import check_lactation_safety
+from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.safety.geriatric_safety import build_geriatric_safety_report
@@ -209,7 +209,7 @@ def _run_secondary_clinical_checks(
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
             "lactation_report": executor.submit(
-                check_lactation_safety,
+                detect_lactation_guidance,
                 medications,
                 patient,
                 dailymed_cache=dailymed_cache,

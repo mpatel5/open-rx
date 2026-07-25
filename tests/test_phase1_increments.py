@@ -13,7 +13,7 @@ from backend.reference_db import seed_reference_db
 from backend.services.dosing.calculators import run_risk_calculators
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.optimization.deprescribing import build_deprescribing_report
-from backend.services.safety.lactation import check_lactation_safety
+from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.dose_rule_fixtures import seed_label_fixtures
@@ -38,19 +38,19 @@ def test_lactation_label_scan_and_alternatives():
         "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fixture-lithium",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value=sections,
     ):
-        report = check_lactation_safety(medications=meds, patient=patient)
+        report = detect_lactation_guidance(medications=meds, patient=patient)
     assert report["lactation_finding_count"] >= 1
     assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])
     assert all("Lactation safety catalog" not in str(item.get("source") or "") for item in report["findings"])
@@ -73,19 +73,19 @@ def test_lactation_codeine_has_alternatives():
         "database_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
-        report = check_lactation_safety(meds, patient)
+        report = detect_lactation_guidance(meds, patient)
     finding = next(item for item in report["findings"] if item.get("match_type") == "lactmed_record")
     assert finding.get("therapeutic_alternatives")
     assert any("acetaminophen" in (alt.get("alternative") or "").lower() for alt in finding["therapeutic_alternatives"])

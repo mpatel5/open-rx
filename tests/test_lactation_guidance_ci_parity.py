@@ -2,22 +2,27 @@
 
 from __future__ import annotations
 
+import importlib
 import inspect
+import subprocess
+from pathlib import Path
 from unittest.mock import patch
 
 from backend.models.finding import Evidence, Finding
-from backend.services.intelligence.families.lactation_guidance import (
-    EMPTY_LACTATION_REPORT,
+from backend.services.clinical.lactation_detection import (
     classify_guidance_scope,
     classify_guidance_theme,
     consolidate_lactation_findings,
+    detect_lactation_guidance,
+    is_medication_prohibited_lactation_entry,
+)
+from backend.services.intelligence.families.lactation_guidance import (
+    EMPTY_LACTATION_REPORT,
     evaluate_lactation_guidance_findings,
     is_lactation_guidance_family_finding,
-    is_medication_prohibited_lactation_entry,
 )
 from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.policy.engine import PolicyEngine
-from backend.services.safety.lactation import check_lactation_safety
 from tests.med_fixtures import test_med as _med
 
 
@@ -58,16 +63,16 @@ def test_ci_unresolved_medication_skipped():
 def test_ci_no_lactation_signal_negative_control():
     patient = {"breastfeeding": True}
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         _, report = evaluate_lactation_guidance_findings(
@@ -89,16 +94,16 @@ def test_ci_lactmed_only_finding():
         "relative_infant_dose_percent": 27,
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -120,16 +125,16 @@ def test_ci_mothertobaby_only_finding():
         "reference_url": "https://mothertobaby.org/fact-sheets/codeine/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=mtb,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -150,16 +155,16 @@ def test_ci_dailymed_label_only_finding():
         ],
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value=sections,
     ):
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -180,16 +185,16 @@ def test_ci_rag_only_finding():
         "guideline_id": "lactation_metronidazole",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=rag,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -215,19 +220,19 @@ def test_ci_consolidates_same_signal_from_multiple_sources():
         "reference_url": "https://mothertobaby.org/fact-sheets/lithium/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=mtb,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
-        legacy = check_lactation_safety(meds, patient)
+        legacy = detect_lactation_guidance(meds, patient)
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
     assert legacy["lactation_finding_count"] >= 2
     assert report["lactation_finding_count"] == 1
@@ -263,16 +268,16 @@ def test_ci_conflicting_recommendations_marked_review():
         "excerpt": "Limited data; use caution while breastfeeding.",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=rag,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, _ = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -310,16 +315,16 @@ def test_ci_evidence_provenance_preserved():
         "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, report = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -337,16 +342,16 @@ def test_policy_preserves_lactation_findings():
         "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
         findings, _ = evaluate_lactation_guidance_findings(patient=patient, medications=meds)
@@ -402,3 +407,46 @@ def test_generator_stubs_lactation_before_legacy_adapter():
 def test_empty_lactation_report_shape():
     assert EMPTY_LACTATION_REPORT["lactation_finding_count"] == 0
     assert EMPTY_LACTATION_REPORT["findings"] == []
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.lactation_guidance",
+            fromlist=["evaluate_lactation_guidance_findings"],
+        )
+    )
+    assert "clinical.lactation_detection" in source
+    assert "safety.lactation" not in source
+
+
+def test_legacy_safety_lactation_producer_removed():
+    safety_pkg = Path(__file__).resolve().parents[1] / "backend" / "services" / "safety"
+    assert not (safety_pkg / "lactation.py").exists()
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            (
+                r"safety\.lactation|"
+                r"check_lactation_safety"
+            ),
+            "--glob",
+            "*.py",
+            str(repo_root / "backend"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_build_lactation_report_absent_from_adjustments():
+    adjustments = importlib.import_module("backend.services.dosing.adjustments")
+    assert not hasattr(adjustments, "build_lactation_report")

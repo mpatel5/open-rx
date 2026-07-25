@@ -280,5 +280,5 @@ Shared utilities to **extract, not delete:** LactMed fetch, MotherToBaby fetch, 
 - [x] Multi-source consolidation + primary_source attribution
 - [x] Parity tests pass
 - [x] Full suite green
-- [ ] Extract shared evidence utils
-- [ ] Delete legacy lactation producer
+- [x] Extract shared evidence utils (`knowledge/lactation_*`, `clinical/lactation_detection.py`)
+- [x] Delete legacy lactation producer (`safety/lactation.py`)

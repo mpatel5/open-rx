@@ -16,13 +16,13 @@
 | Renal dose adjustments | ✅ | ✅ | ✅ | ✅ |
 | Hepatic dosing | ✅ | ✅ | ✅ | ✅ |
 | Pregnancy dose adjustments | ✅ | ✅ | ✅ | ✅ |
-| Lactation medication guidance | ✅ | ✅ | ⏳ | ⏳ |
+| Lactation medication guidance | ✅ | ✅ | ✅ | ✅ |
 | Geriatric safety | ❌ | ❌ | ❌ |
 | Deprescribing | ❌ | ❌ | ❌ |
 | Guideline optimization | ❌ | ❌ | ❌ |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Next up:** **Legacy Retirement Sprint** (8 families) → geriatrics → deprescribing → guidelines → alternatives.
+**Next up:** **Legacy Removal milestone** (generator transition cleanup) → geriatrics → deprescribing → guidelines → alternatives.
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
@@ -101,7 +101,7 @@ Designated producer today. Update this table when ownership changes.
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Lactation safety | `category: lactation` | Clinical Intelligence ✅ | `lactation.py` (impl only) | ✅ | ✅ | ⏳ |
+| Lactation safety | `category: lactation` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
 | Geriatric safety | `category: geriatric_safety` | Legacy | `geriatric_safety.py` | — | ❌ | ❌ |
 | Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
@@ -135,7 +135,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 5. **Renal dose adjustments** — ✅ legacy removed (`knowledge/renal_dosing_*`, `clinical/renal_function.py`, `clinical/renal_dosing_detection.py`)
 6. **Hepatic dosing** — ✅ legacy removed (`knowledge/hepatic_dosing_*`, `clinical/hepatic_context.py`, `clinical/hepatic_dosing_detection.py`)
 7. **Pregnancy dose adjustments** — ✅ legacy removed (`knowledge/pregnancy_dosing_*`, `clinical/pregnancy_context.py`, `clinical/pregnancy_dosing_detection.py`)
-8. **Lactation medication guidance** — ✅ retired (impl in `lactation.py` pending utils extraction)
+8. **Lactation medication guidance** — ✅ legacy removed (`knowledge/lactation_*`, `clinical/lactation_context.py`, `clinical/lactation_detection.py`)
 
 ### Legacy Retirement Sprint (current milestone)
 
@@ -162,9 +162,9 @@ For each completed family, in order:
 | 5 | Renal dose adjustments | ~~`build_renal_dose_report` in adjustments~~ | ~~`label_engine.py` renal slice~~ | ✅ Complete — `knowledge/renal_dosing_*` + `clinical/renal_function.py` + `clinical/renal_dosing_detection.py` |
 | 6 | Hepatic dosing | ~~`build_hepatic_*_report` in adjustments~~ | ~~`label_engine.py` / `override_engine.py` hepatic slice~~ | ✅ Complete — `knowledge/hepatic_dosing_*` + `clinical/hepatic_context.py` + `clinical/hepatic_dosing_detection.py` |
 | 7 | Pregnancy dose adjustments | ~~`build_pregnancy_dose_report` in adjustments~~ | ~~`override_engine._eval_pregnancy`~~ | ✅ Complete — `knowledge/pregnancy_dosing_*` + `clinical/pregnancy_context.py` + `clinical/pregnancy_dosing_detection.py` |
-| 8 | Lactation guidance | `check_lactation_safety` | `lactation.py` | Still called from generator secondary checks + CI impl |
+| 8 | Lactation guidance | ~~`check_lactation_safety`~~ | ~~`safety/lactation.py`~~ | ✅ Complete — `knowledge/lactation_*` + `clinical/lactation_context.py` + `clinical/lactation_detection.py` |
 
-**Generator cleanup (after all families):** remove stub/restore pattern, stop calling `check_lactation_safety` / `check_pregnancy_dosing` in `_run_secondary_clinical_checks` for migrated outputs, slim `LegacyClinicalBundle` to unmigrated families only (deprescribing, geriatric, guidelines).
+**Generator cleanup (next milestone):** remove stub/restore pattern, stop calling `detect_lactation_guidance` / `check_pregnancy_dosing` in `_run_secondary_clinical_checks` for migrated outputs, slim `LegacyClinicalBundle` to unmigrated families only (deprescribing, geriatric, guidelines).
 
 **Post-sprint roadmap:**
 

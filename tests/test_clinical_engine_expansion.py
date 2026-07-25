@@ -18,7 +18,7 @@ from backend.services.dosing.calculators import (
 )
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.optimization.deprescribing import build_deprescribing_report
-from backend.services.safety.lactation import check_lactation_safety
+from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.dose_rule_fixtures import seed_label_fixtures
@@ -178,19 +178,19 @@ def test_lactation_safety_lithium():
         "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
     }
     with patch(
-        "backend.services.safety.lactation.retrieve_reproductive_evidence",
+        "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation.fetch_lactmed_record",
+        "backend.services.clinical.lactation_detection.fetch_lactmed_record",
         return_value=lactmed,
     ), patch(
-        "backend.services.safety.lactation.fetch_mothertobaby_record",
+        "backend.services.clinical.lactation_detection.fetch_mothertobaby_record",
         return_value=None,
     ), patch(
-        "backend.services.safety.lactation._get_label_sections_for_med",
+        "backend.services.clinical.lactation_detection._get_label_sections_for_med",
         return_value={},
     ):
-        report = check_lactation_safety(meds, patient)
+        report = detect_lactation_guidance(meds, patient)
     assert report["lactation_finding_count"] >= 1
     assert report["overall_severity"] == "high"
     assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])

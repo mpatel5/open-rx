@@ -18,7 +18,7 @@ from backend.services.evidence.mothertobaby import (
     lookup_mothertobaby_sheet,
     mothertobaby_rag_sources,
 )
-from backend.services.safety.lactation import check_lactation_safety
+from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
 from tests.med_fixtures import test_med as _med
 
@@ -148,12 +148,12 @@ def test_fetch_mothertobaby_record_lithium(
     assert record["database_url"] == "https://mothertobaby.org/fact-sheets/lithium-pregnancy/"
 
 
-@patch("backend.services.safety.lactation.retrieve_reproductive_evidence", return_value=None)
-@patch("backend.services.safety.lactation.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
+@patch("backend.services.clinical.lactation_detection.retrieve_reproductive_evidence", return_value=None)
+@patch("backend.services.clinical.lactation_detection.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
 def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
-    report = check_lactation_safety(meds, patient)
+    report = detect_lactation_guidance(meds, patient)
     hits = [item for item in report["findings"] if item.get("match_type") == "mothertobaby_record"]
     assert hits
     assert hits[0].get("mothertobaby", {}).get("database_url")

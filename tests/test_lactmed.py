@@ -9,7 +9,7 @@ os.environ["OPENRX_REFERENCES_DB"] = _REF_DB
 os.environ["OPENRX_LACTMED_CACHE_DB"] = os.path.join(tempfile.gettempdir(), "openrx_lactmed_cache_test.db")
 
 from backend.services.evidence.lactmed import _parse_lactmed_html, fetch_lactmed_record
-from backend.services.safety.lactation import check_lactation_safety
+from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from tests.med_fixtures import test_med as _med
 
 
@@ -50,11 +50,11 @@ def test_fetch_lactmed_record_lithium(mock_get, _mock_esearch, _mock_esummary, _
     assert record["reference_url"]
 
 
-@patch("backend.services.safety.lactation.fetch_lactmed_record", return_value=LITHIUM_RECORD)
+@patch("backend.services.clinical.lactation_detection.fetch_lactmed_record", return_value=LITHIUM_RECORD)
 def test_lactation_report_includes_lactmed_finding(_mock_fetch):
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
-    report = check_lactation_safety(meds, patient)
+    report = detect_lactation_guidance(meds, patient)
     lactmed_hits = [item for item in report["findings"] if item.get("match_type") == "lactmed_record"]
     assert lactmed_hits
     assert lactmed_hits[0].get("lactmed", {}).get("alternate_drugs")
