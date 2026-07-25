@@ -31,6 +31,11 @@ def test_source_extracted_requires_complete_provenance():
             "extractionMethod": "dailymed_parser_v1",
             "validationRecordId": "val_001",
             "knowledgeSnapshotId": "snap_prod_v1",
+            "labelSetId": "fixture-warfarin-interaction",
+            "documentHash": "a3f5c8e91b2d4f6a7c8e9d0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+            "retrievedAt": "2026-07-24T23:59:59+00:00",
+            "parserVersion": "spl_parser_v1",
+            "extractorVersion": "ddi_extractor_v1",
         },
     )
     assert criterion["provenanceClassification"] == PROVENANCE_SOURCE_EXTRACTED
