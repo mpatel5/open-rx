@@ -12,7 +12,6 @@ LEGACY_ENGINE_MODULES = {
     "interactions": "backend.services.clinical.interaction_detection",
     "contraindications": "backend.services.clinical.contraindication_detection",
     "therapeutic_alternatives": "backend.services.optimization.therapeutic_alternatives",
-    "guideline_optimizer": "backend.services.optimization.guideline_optimizer",
 }
 
 

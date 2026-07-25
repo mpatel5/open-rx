@@ -16,11 +16,11 @@ NOT ENABLED
 
 CURATED
 -------
-• Guideline optimizer rules in data/reference/guideline_routes/guideline_optimizer_rules.json
+• Assessment gap catalog in data/reference/guideline_routes/assessment_gaps.json
 
 RETRIEVED
 ---------
-• Condition-routed guideline RAG via guidelines_retriever + guideline_routes.json
+• Optional condition-routed guideline RAG when include_rag_retrieval=True (CI owns production)
 """
 
 from __future__ import annotations
@@ -30,14 +30,9 @@ from backend.reference_db import (
     clinical_catalog_stats,
     ensure_reference_db,
     load_assessment_gaps_catalog,
-    load_guideline_optimizer_rules_catalog,
 )
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.optimization.guideline_labs import check_lab_based_rules
-from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_guideline_findings,
-)
 from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
     enrich_patient_renal_labs,
@@ -102,7 +97,6 @@ def check_guideline_adherence(
     ascvd_result: dict | None = None,
     dose_adjustment_report: dict | None = None,
     active_routes: list[dict] | None = None,
-    include_optimizer_findings: bool = True,
     include_rag_retrieval: bool = True,
 ) -> dict:
     ensure_reference_db()
@@ -144,7 +138,6 @@ def check_guideline_adherence(
 
     if active_routes is None:
         active_routes = resolve_active_routes(conditions, patient) if _RAG_AVAILABLE else []
-    active_route_ids = {route["route_id"] for route in active_routes}
 
     # RAG: condition-routed guideline retrieval for this patient's conditions
     guideline_evidence = []
@@ -180,27 +173,6 @@ def check_guideline_adherence(
             else:
                 rag_routing_mode = "error"
 
-    optimizer_findings: list[dict] = []
-    if include_optimizer_findings:
-        optimizer_findings = evaluate_guideline_optimizer_rules(
-            medications,
-            patient,
-            conditions=conditions,
-            active_route_ids=active_route_ids,
-            risk_calculators=risk_calculators,
-            guideline_recommendations=guideline_recommendations,
-            guideline_routes=guideline_routes,
-            guideline_evidence=guideline_evidence,
-        )
-        attach_therapeutic_alternatives_to_guideline_findings(
-            optimizer_findings,
-            medications=medications,
-            patient=patient,
-            egfr=(patient.get("labs") or {}).get("egfr"),
-        )
-    for finding in optimizer_findings:
-        _append_finding(findings, seen, finding)
-
     if deprescribing_findings:
         for finding in deprescribing_findings:
             _append_finding(findings, seen, finding)
@@ -229,9 +201,4 @@ def check_guideline_adherence(
         "guideline_routes": guideline_routes,
         "guideline_recommendations": guideline_recommendations,
         "rag_routing_mode": rag_routing_mode,
-        "guideline_optimizer": {
-            "status": "enabled" if findings else "no_findings",
-            "rules_evaluated": len(load_guideline_optimizer_rules_catalog().get("rules") or []),
-            "active_route_count": len(active_route_ids),
-        },
     }

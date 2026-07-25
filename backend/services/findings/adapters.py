@@ -654,5 +654,4 @@ def collect_pipeline_findings(
     findings.extend(adapt_pregnancy_report(pregnancy_report))
     findings.extend(adapt_deprescribing_report(deprescribing_report))
     findings.extend(adapt_geriatric_safety_report(geriatric_safety_report))
-    findings.extend(adapt_guideline_gap_report(guideline_report))
     return findings

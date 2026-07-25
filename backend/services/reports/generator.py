@@ -241,7 +241,6 @@ def build_clinical_report(
             ascvd_result=ascvd_result,
             dose_adjustment_report=dose_adjustment_report,
             active_routes=active_routes,
-            include_optimizer_findings=False,
             include_rag_retrieval=False,
         )
         guideline_raw.pop("dose_adjustment_report", None)
