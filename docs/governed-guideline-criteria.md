@@ -151,7 +151,7 @@ Active knowledge snapshot → governed_evaluator → CI findings
 | **3.1b** ✅ | Candidate extraction pipeline; reviewable artifacts only | None |
 | **3.1c-1** ✅ | Governed promotion gate; immutable snapshots; explicit activation | None |
 | **3.1c-2** ✅ | Family #12 AF governed runtime with catalog fallback + shadow parity | Opt-in via `OPENRX_GUIDELINE_GAPS_GOVERNED_AF` |
-| **3.1d** | Retire `guideline_optimizer_rules.json` after full parity | Yes |
+| **3.1d** | Catalog retirement program (incremental) | Per-rule registry; catalog deleted only when all rules `catalog_retired` |
 
 ---
 
@@ -241,3 +241,17 @@ Module: `backend/services/knowledge/guideline_gaps_governed_runtime.py`
 Wired through: `backend/services/clinical/guideline_gaps_production.py`
 
 Tests: `tests/test_guideline_gaps_governed_runtime.py`
+
+---
+
+## Phase 3.1d — Migration coverage registry
+
+Registry: `data/reference/guideline_migration/coverage_registry.json`  
+Module: `backend/services/knowledge/guideline_migration_registry.py`  
+Documentation: `docs/governed-guideline-migration-coverage.md`
+
+Tracks per-rule migration status from `catalog_only` through `catalog_retired`.
+Catalog rules are skipped at runtime only when their governed equivalent is
+`governed_authoritative`.
+
+Tests: `tests/test_guideline_migration_registry.py`
