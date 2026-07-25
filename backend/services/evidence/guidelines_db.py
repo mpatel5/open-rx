@@ -131,6 +131,21 @@ def chunk_count() -> int:
         return conn.execute("SELECT COUNT(*) FROM guideline_chunks").fetchone()[0]
 
 
+def delete_chunks_for_source_urls(source_urls: list[str]) -> int:
+    """Remove indexed chunks for the given canonical source URLs."""
+    if not source_urls:
+        return 0
+    _ensure_db()
+    placeholders = ",".join("?" for _ in source_urls)
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.execute(
+            f"DELETE FROM guideline_chunks WHERE source_url IN ({placeholders})",
+            source_urls,
+        )
+        conn.commit()
+        return cursor.rowcount
+
+
 def index_version_label() -> str | None:
     """Return a YYYY-MM label for the newest indexed chunk batch."""
     _ensure_db()

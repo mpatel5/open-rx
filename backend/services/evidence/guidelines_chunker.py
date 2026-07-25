@@ -21,7 +21,10 @@ def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> Lis
 
         if end >= len(words):
             break
-        start = end - chunk_overlap
+        next_start = end - chunk_overlap
+        if next_start <= start:
+            next_start = start + 1
+        start = next_start
 
     return chunks
 
