@@ -341,3 +341,15 @@ Do not let the ⏳ Legacy Removed list grow indefinitely without periodic cleanu
 - [x] Full suite green
 - [ ] Extract shared utils from `label_engine.py`
 - [ ] Delete legacy renal dose producer
+
+## Follow-up: governed knowledge alignment
+
+**Production ownership migrated ✅ · Governed knowledge migration partial ⏳ · Legacy producer deletion pending ⏳**
+
+Renal dose rules still originate from `openrx_dose_rules.db` (DailyMed SPL parser output) with partial provenance (`reference_url`, `rule_id`, `fda_dailymed_excerpt`). They are not yet immutable `KnowledgeRecord` objects with complete 12-field `sourceProvenance`.
+
+**Tracked follow-up:**
+
+> Convert DailyMed renal dose rules into immutable KnowledgeRecords with complete sourceProvenance before declaring knowledge-layer migration complete.
+
+Until that follow-up lands, describe renal dosing as: **production ownership migrated**, not **knowledge-layer migration complete**.
