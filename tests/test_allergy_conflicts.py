@@ -706,7 +706,7 @@ def test_dailymed_present_keeps_dailymed_primary_not_medlineplus(
     from backend.services.reports.safety_issues import build_medication_safety_report
     from backend.services.findings.adapters import collect_pipeline_findings
     from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
-    from backend.services.safety.contraindications import check_contraindications
+    from backend.services.clinical.contraindication_detection import detect_contraindications
 
     mock_sections.return_value = SULFAMETHOXAZOLE_LABEL
     mock_openfda.return_value = {}
@@ -727,11 +727,11 @@ def test_dailymed_present_keeps_dailymed_primary_not_medlineplus(
     }
     patient = {"allergies": [allergy]}
     with patch(
-        "backend.services.safety.contraindications._get_label_sections_for_med",
+        "backend.services.clinical.contraindication_detection._get_label_sections_for_med",
         return_value=SULFAMETHOXAZOLE_LABEL,
     ):
         allergy_report = detect_allergy_conflicts(meds, [allergy])
-        contra_report = check_contraindications(meds, patient)
+        contra_report = detect_contraindications(meds, patient)
 
     safety = build_medication_safety_report(
         contra_report,
@@ -835,7 +835,7 @@ def test_allergy_actions_expose_both_dailymed_and_medlineplus_links(
     from backend.services.findings.adapters import collect_pipeline_findings
     from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
     from backend.services.reports.safety_issues import build_medication_safety_report
-    from backend.services.safety.contraindications import check_contraindications
+    from backend.services.clinical.contraindication_detection import detect_contraindications
 
     mock_sections.return_value = SULFAMETHOXAZOLE_LABEL
     mock_openfda.return_value = {}
@@ -856,11 +856,11 @@ def test_allergy_actions_expose_both_dailymed_and_medlineplus_links(
     }
     patient = {"allergies": [allergy]}
     with patch(
-        "backend.services.safety.contraindications._get_label_sections_for_med",
+        "backend.services.clinical.contraindication_detection._get_label_sections_for_med",
         return_value=SULFAMETHOXAZOLE_LABEL,
     ):
         allergy_report = detect_allergy_conflicts(meds, [allergy])
-        contra_report = check_contraindications(meds, patient)
+        contra_report = detect_contraindications(meds, patient)
 
     safety = build_medication_safety_report(
         contra_report,

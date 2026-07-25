@@ -8,7 +8,7 @@ from backend.services.findings.arbitration import (
     classify_finding,
 )
 from backend.services.knowledge.interaction_catalog import _pair_matches_entry
-from backend.services.safety.contraindications import _med_matches_curated_rule
+from backend.services.clinical.contraindication_detection import _med_matches_curated_rule
 
 
 def test_high_severity_contraindication_is_hard_stop():

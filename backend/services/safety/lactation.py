@@ -42,7 +42,7 @@ from backend.services.clinical.allergy_detection import (
     _get_label_sections_for_med,
     _normalize,
 )
-from backend.services.safety.contraindications import _split_sentences
+from backend.services.clinical.contraindication_detection import _split_sentences
 
 def _dailymed_url_for_drug(drug_name: str | None, med: dict | None = None) -> str | None:
     ingredient = _normalize(

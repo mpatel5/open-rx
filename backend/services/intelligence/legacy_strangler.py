@@ -10,7 +10,7 @@ STRANGLED_CRITERION_IDS = GENERIC_WORKFLOW_CRITERION_IDS
 # Legacy modules scheduled for strangling once parity is green per workflow.
 LEGACY_ENGINE_MODULES = {
     "interactions": "backend.services.clinical.interaction_detection",
-    "contraindications": "backend.services.safety.contraindications",
+    "contraindications": "backend.services.clinical.contraindication_detection",
     "therapeutic_alternatives": "backend.services.optimization.therapeutic_alternatives",
     "guideline_optimizer": "backend.services.optimization.guideline_optimizer",
     "deprescribing": "backend.services.optimization.deprescribing",

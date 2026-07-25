@@ -1,20 +1,26 @@
-"""Parity tests — Clinical Intelligence contraindication family sole producer."""
+"""Tests — Clinical Intelligence contraindication family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
 import inspect
+import subprocess
+from pathlib import Path
 from unittest.mock import patch
 
-from backend.services.findings.adapters import adapt_contraindication_report
+import pytest
+
+from backend.models.finding import Evidence, Finding
+from backend.services.clinical.allergy_detection import detect_allergy_conflicts
 from backend.services.intelligence.families.contraindications import (
     evaluate_contraindication_findings,
     is_contraindication_family_finding,
 )
 from backend.services.intelligence.stages.merge import merge_findings
-from backend.services.safety.contraindications import check_contraindications
 from tests.test_contraindications import (
     LISINOPRIL_LABEL,
     METFORMIN_LABEL,
+    PENICILLIN_LABEL,
 )
 
 LISINOPRIL_MED = {
@@ -51,18 +57,9 @@ METFORMIN_MED = {
 }
 
 
-def _legacy_findings(*, patient: dict, medications: list[dict], label_sections=None):
-    with patch(
-        "backend.services.safety.contraindications._get_label_sections_for_med",
-        return_value=label_sections or {},
-    ):
-        report = check_contraindications(medications, patient)
-    return adapt_contraindication_report(report), report
-
-
 def _ci_findings(*, patient: dict, medications: list[dict], label_sections=None):
     with patch(
-        "backend.services.safety.contraindications._get_label_sections_for_med",
+        "backend.services.clinical.contraindication_detection._get_label_sections_for_med",
         return_value=label_sections or {},
     ):
         return evaluate_contraindication_findings(patient=patient, medications=medications)
@@ -79,92 +76,96 @@ def _parity_signature(finding) -> tuple:
     )
 
 
-def assert_contraindication_parity(*, patient: dict, medications: list[dict], label_sections=None):
-    legacy_findings, legacy_report = _legacy_findings(
-        patient=patient,
-        medications=medications,
-        label_sections=label_sections,
-    )
-    ci_findings, ci_report = _ci_findings(
-        patient=patient,
-        medications=medications,
-        label_sections=label_sections,
-    )
-    assert legacy_report["contraindication_count"] == ci_report["contraindication_count"]
-    assert sorted(_parity_signature(f) for f in legacy_findings) == sorted(
-        _parity_signature(f) for f in ci_findings
-    )
-    for finding in ci_findings:
-        assert finding.engine == "clinical_intelligence"
-        assert (finding.extra or {}).get("producer") == "clinical_intelligence"
-        assert (finding.extra or {}).get("finding_family") == "contraindication"
-
-
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_pregnancy_ace_label(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_pregnancy_ace_label(mock_sections):
     mock_sections.return_value = LISINOPRIL_LABEL
-    assert_contraindication_parity(
-        patient={"pregnant": True, "age": 28},
-        medications=[LISINOPRIL_MED],
-    )
-    findings, _ = _ci_findings(
+    findings, report = _ci_findings(
         patient={"pregnant": True, "age": 28},
         medications=[LISINOPRIL_MED],
         label_sections=LISINOPRIL_LABEL,
     )
+    assert report["contraindication_count"] >= 1
     assert any(f.finding_id == "crit_ace_inhibitor_pregnancy" for f in findings)
+    assert findings[0].engine == "clinical_intelligence"
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_pregnancy_arb_curated(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_pregnancy_arb_curated(mock_sections):
     mock_sections.return_value = {}
-    assert_contraindication_parity(
+    _, report = _ci_findings(
         patient={"pregnant": True, "age": 32},
         medications=[LOSARTAN_MED],
     )
+    assert report["contraindication_count"] >= 1
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_renal_severe_metformin(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_renal_severe_metformin(mock_sections):
     mock_sections.return_value = METFORMIN_LABEL
-    assert_contraindication_parity(
+    _, report = _ci_findings(
         patient={"labs": {"egfr": 22}},
         medications=[METFORMIN_MED],
     )
+    assert report["contraindication_count"] >= 1
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_anuria_thiazide(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_anuria_thiazide(mock_sections):
     mock_sections.return_value = {}
-    assert_contraindication_parity(
+    _, report = _ci_findings(
         patient={"conditions": ["Anuria"]},
         medications=[HCTZ_MED],
     )
+    assert report["contraindication_count"] >= 1
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_negative_not_pregnant(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_negative_not_pregnant(mock_sections):
     mock_sections.return_value = LISINOPRIL_LABEL
-    assert_contraindication_parity(
+    _, report = _ci_findings(
         patient={"age": 45},
         medications=[LISINOPRIL_MED],
+        label_sections=LISINOPRIL_LABEL,
     )
-    _, report = _ci_findings(patient={"age": 45}, medications=[LISINOPRIL_MED], label_sections=LISINOPRIL_LABEL)
     assert report["contraindication_count"] == 0
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-def test_ci_parity_negative_egfr_42_no_severe_renal(mock_sections):
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_negative_egfr_42_no_severe_renal(mock_sections):
     mock_sections.return_value = {}
-    assert_contraindication_parity(
+    _, report = _ci_findings(
         patient={"labs": {"egfr": 42}},
         medications=[METFORMIN_MED],
     )
+    assert report["contraindication_count"] == 0
+
+
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
+def test_allergy_only_case_emits_no_contraindication_family_finding(
+    mock_allergy_sections,
+    mock_contra_sections,
+):
+    mock_allergy_sections.return_value = PENICILLIN_LABEL
+    mock_contra_sections.return_value = PENICILLIN_LABEL
+    meds = [{
+        "status": "found",
+        "generic_name": "amoxicillin",
+        "raw_name": "Amoxil",
+        "related": {"IN": ["amoxicillin"]},
+        "related_concepts": ["Penicillin Antibacterial"],
+    }]
+    patient = {"allergies": ["Penicillin"]}
+    allergy_report = detect_allergy_conflicts(meds, patient["allergies"])
+    assert allergy_report["allergy_conflict_count"] >= 1
+
+    findings, report = _ci_findings(patient=patient, medications=meds, label_sections=PENICILLIN_LABEL)
+    assert report["contraindication_count"] == 0
+    assert not findings
+    assert not any(f.category == "allergy" for f in findings)
 
 
 def test_merge_replaces_legacy_contraindication_findings():
-    from backend.models.finding import Evidence, Finding
-
     evidence = [Evidence(source="FDA label", source_type="label", reference_url="https://example.com")]
     legacy = Finding(
         category="contraindication",
@@ -214,5 +215,41 @@ def test_generator_does_not_import_legacy_contraindication_producer():
     from backend.services.reports import generator
 
     source = inspect.getsource(generator._run_regimen_safety_checks)
+    assert "detect_contraindications" not in source
     assert "check_contraindications" not in source
     assert "contraindication_report" not in source
+
+
+def test_legacy_producer_module_removed():
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("backend.services.safety.contraindications")
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            r"check_contraindications|backend\.services\.safety\.contraindications",
+            "--glob",
+            "*.py",
+            str(repo_root / "backend"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.contraindications",
+            fromlist=["evaluate_contraindication_findings"],
+        )
+    )
+    assert "clinical.contraindication_detection" in source
+    assert "safety.contraindications" not in source

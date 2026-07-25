@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from backend.pipeline.workflow import extract_patient_context, process_input
 from backend.services.clinical.allergy_detection import detect_allergy_conflicts
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.clinical.contraindication_detection import detect_contraindications
 
 DEMO_PATH = Path(__file__).resolve().parents[1] / "examples" / "demo_inputs" / "test_contraindication_demo.txt"
 
@@ -72,7 +72,7 @@ def test_contraindication_demo_parses_medications():
     assert "sulfamethoxazole" in names or any("sulfamethoxazole" in n for n in names)
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
 @patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
 def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra_sections):
     mock_contra_sections.return_value = {}
@@ -112,7 +112,7 @@ def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra
     patient = extract_patient_context(DEMO_PATH.read_text())
     meds = _demo_medications()
 
-    contra = check_contraindications(meds, patient)
+    contra = detect_contraindications(meds, patient)
     curated = {
         (item["medication"], item["matched_condition"])
         for item in contra["contraindications"]

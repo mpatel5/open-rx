@@ -157,7 +157,7 @@ def catalog_trigger_rule_match(
     rule = raw.get("catalogMatchRule")
     if not rule:
         return True, []
-    from backend.services.safety.contraindications import _med_matches_curated_rule
+    from backend.services.clinical.contraindication_detection import _med_matches_curated_rule
 
     names: list[str] = []
     for med in medications or []:

@@ -7,7 +7,7 @@ from typing import Any
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
 from backend.services.findings.adapters import adapt_contraindication_report
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.clinical.contraindication_detection import detect_contraindications
 
 EMPTY_CONTRAINDICATION_REPORT: dict[str, Any] = {
     "contraindication_count": 0,
@@ -60,7 +60,7 @@ def evaluate_contraindication_findings(
 
     This is the only authorized runtime producer for contraindication findings.
     """
-    report = check_contraindications(
+    report = detect_contraindications(
         medications,
         patient,
         dailymed_cache=dailymed_cache,

@@ -16,7 +16,7 @@ from backend.services.knowledge.snapshot import (
     deactivate_knowledge_snapshot,
 )
 from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.clinical.contraindication_detection import detect_contraindications
 
 LISINOPRIL_LABEL = {
     "contraindications": [
@@ -92,12 +92,12 @@ def test_governed_requires_ace_inhibitor_on_regimen(contraindication_snapshot_ac
     assert findings == []
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
 def test_contraindication_parity_ace_pregnancy(mock_sections, contraindication_snapshot_active):
     mock_sections.return_value = LISINOPRIL_LABEL
     patient = {"pregnant": True, "age": 28}
     meds = [_lisinopril_med()]
-    legacy = adapt_contraindication_report(check_contraindications(meds, patient))
+    legacy = adapt_contraindication_report(detect_contraindications(meds, patient))
     governed = evaluate_governed_criteria(
         patient=patient,
         medications=meds,
@@ -168,12 +168,12 @@ def test_governed_thiazide_skips_without_anuria(contraindication_snapshot_active
     assert findings == []
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
 def test_contraindication_parity_thiazide_anuria(mock_sections, contraindication_snapshot_active):
     mock_sections.return_value = {}
     patient = {"conditions": ["Anuria"]}
     meds = [_hctz_med()]
-    legacy = adapt_contraindication_report(check_contraindications(meds, patient))
+    legacy = adapt_contraindication_report(detect_contraindications(meds, patient))
     governed = evaluate_governed_criteria(
         patient=patient,
         medications=meds,

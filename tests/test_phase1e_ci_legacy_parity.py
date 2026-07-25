@@ -14,7 +14,7 @@ from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
     deactivate_knowledge_snapshot,
 )
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.clinical.contraindication_detection import detect_contraindications
 from tests.phase1e_ci_fixtures import (
     CONTRAINDICATIONS_TEXT,
     SNAPSHOT_ID,
@@ -95,7 +95,7 @@ def test_source_fidelity_uses_dailymed_span_not_proof_slice_language(
     assert criterion["provenanceClassification"] == "source_extracted"
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
 def test_legacy_parity_fires_without_proof_slice_id(
     mock_sections,
     source_extracted_ci_snapshot,
@@ -105,7 +105,7 @@ def test_legacy_parity_fires_without_proof_slice_id(
     }
     patient = {"pregnant": True, "age": 28}
     meds = [_lisinopril_med()]
-    legacy = adapt_contraindication_report(check_contraindications(meds, patient))
+    legacy = adapt_contraindication_report(detect_contraindications(meds, patient))
     governed = evaluate_governed_criteria(
         patient=patient,
         medications=meds,

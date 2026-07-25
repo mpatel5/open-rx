@@ -1,24 +1,11 @@
 """
-OpenRx Module: Contraindications
+Neutral contraindication detection utilities for Clinical Intelligence.
 
-HARDCODED
-----------
-• Trigger evaluation and label sentence matching heuristics
-• CONTRAINDICATION_MARKERS and label keyword lists
+Reusable mechanics: patient-state normalization, trigger matching, label
+section scanning, medication resolution, rule applicability, deduplication.
 
-CURATED
--------
-• data/reference/contraindications/critical_contraindication_rules.json
-
-DYNAMIC
--------
-• DailyMed / openFDA contraindication and boxed-warning sections
-• Patient pregnancy, labs, conditions, documented allergies
-• RxNorm ingredient and drug-class resolution
-
-NOT ENABLED
------------
-• Guideline-derived contraindications (society bundles not loaded)
+The authoritative finding producer is
+``backend.services.intelligence.families.contraindications``.
 """
 
 from __future__ import annotations
@@ -26,79 +13,31 @@ from __future__ import annotations
 import re
 
 from backend.models.finding import DEFAULT_REFERENCE_URL
+from backend.reference_db import load_contraindication_critical_catalog
+from backend.services.clinical.allergy_detection import (
+    _get_ingredients,
+    _get_label_sections_for_med,
+    _normalize,
+)
 from backend.services.findings.emitter import (
     emit_catalog_rule_finding,
     emit_finding,
     evidence_from_label,
     finding_to_legacy_dict,
 )
+from backend.services.knowledge.contraindication_catalog import (
+    label_keywords,
+    trigger_definitions,
+    trigger_display,
+    trigger_recommendation,
+)
+from backend.services.knowledge.contraindication_rules import (
+    CONTRAINDICATION_MARKERS,
+    CONTRAINDICATION_SECTIONS,
+    NEGATIVE_CONTRAINDICATION_PHRASES,
+    SEVERITY_PRIORITY,
+)
 from backend.services.reports.clinical_text import truncate_excerpt
-from backend.reference_db import load_contraindication_critical_catalog
-from backend.services.clinical.allergy_detection import (
-    _build_allergy_profile,
-    _get_ingredients,
-    _get_label_sections_for_med,
-    _normalize,
-    _scan_terms,
-)
-
-CONTRAINDICATION_SECTIONS = ("contraindications", "boxed_warning")
-
-CONTRAINDICATION_MARKERS = (
-    "contraindicated",
-    "contraindication",
-    "do not use in",
-    "do not use during",
-    "do not use ",
-    "do not administer to",
-    "should not be used in",
-    "must not be used in",
-    "not recommended in patients with",
-    "is contraindicated in",
-)
-
-NEGATIVE_CONTRAINDICATION_PHRASES = (
-    "not contraindicated",
-    "no contraindication",
-    "without evidence of clinically significant",
-    "no known contraindication",
-)
-
-HYPERSENSITIVITY_LABEL_TERMS = (
-    "hypersensitivity",
-    "allergic reaction",
-    "allergy to",
-    "history of allergy",
-    "anaphylaxis",
-)
-
-
-def _trigger_definitions(catalog: dict) -> dict[str, dict]:
-    return catalog.get("triggers") or {}
-
-
-def _label_keywords(catalog: dict, trigger_id: str) -> tuple[str, ...]:
-    trigger = _trigger_definitions(catalog).get(trigger_id) or {}
-    return tuple(trigger.get("label_keywords") or [])
-
-
-def _trigger_recommendation(catalog: dict, trigger_id: str) -> str:
-    trigger = _trigger_definitions(catalog).get(trigger_id) or {}
-    if trigger.get("recommendation"):
-        return str(trigger["recommendation"])
-    return f"Avoid use when {trigger_id.replace('_', ' ')} is present."
-
-
-def _trigger_display(catalog: dict, trigger_id: str) -> str:
-    trigger = _trigger_definitions(catalog).get(trigger_id) or {}
-    if trigger.get("description"):
-        return str(trigger["description"])
-    return trigger_id.replace("_", " ".title())
-
-
-def load_contraindication_rules() -> list[dict]:
-    catalog = load_contraindication_critical_catalog()
-    return list(catalog.get("rules") or [])
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -135,7 +74,7 @@ def _active_patient_triggers(patient: dict | None, catalog: dict) -> set[str]:
     active: set[str] = set()
     labs = patient.get("labs") or {}
     condition_blob = _condition_text(patient)
-    triggers = _trigger_definitions(catalog)
+    triggers = trigger_definitions(catalog)
 
     for trigger_id, definition in triggers.items():
         if trigger_id == "pregnancy" or str(trigger_id).startswith("pregnancy"):
@@ -169,7 +108,7 @@ def _active_patient_triggers(patient: dict | None, catalog: dict) -> set[str]:
 
 def _sentence_matches_trigger(sentence: str, trigger_id: str, catalog: dict) -> bool:
     lower = sentence.lower()
-    keywords = _label_keywords(catalog, trigger_id)
+    keywords = label_keywords(catalog, trigger_id)
     return any(keyword in lower for keyword in keywords)
 
 
@@ -197,7 +136,7 @@ def _recommendation_for_trigger(
         cleaned = _clean_label_sentence(sentence)
         if len(cleaned) >= 20:
             return cleaned
-    return _trigger_recommendation(catalog, trigger_id)
+    return trigger_recommendation(catalog, trigger_id)
 
 
 def _evidence_source_label(source: str, match_type: str) -> str:
@@ -231,15 +170,15 @@ def _merge_contraindication_findings(
         match_type = entry.get("match_type") or "unknown"
 
         if key not in grouped:
-            default_summary = _trigger_recommendation(catalog, condition)
-            if condition not in (_trigger_definitions(catalog) or {}):
+            default_summary = trigger_recommendation(catalog, condition)
+            if condition not in trigger_definitions(catalog):
                 default_summary = entry.get("recommendation") or default_summary
             grouped[key] = {
                 "medication": medication,
                 "raw_name": entry.get("raw_name"),
                 "rxcui": entry.get("rxcui"),
                 "matched_condition": condition,
-                "trigger_display": _trigger_display(catalog, condition),
+                "trigger_display": trigger_display(catalog, condition),
                 "severity": entry.get("severity", "high"),
                 "summary": entry.get("recommendation") or default_summary,
                 "recommendation": entry.get("recommendation") or default_summary,
@@ -322,7 +261,7 @@ def _emit_curated_contraindication(
 ) -> dict:
     drug_name = med.get("generic_name") or med.get("raw_name")
     category = _contraindication_category(trigger_id)
-    recommendation = rule.get("recommendation") or _trigger_recommendation(catalog, trigger_id)
+    recommendation = rule.get("recommendation") or trigger_recommendation(catalog, trigger_id)
     return emit_catalog_rule_finding(
         category=category,
         rule=rule,
@@ -330,7 +269,7 @@ def _emit_curated_contraindication(
         engine="contraindications",
         match_type="curated_rule",
         recommendation=recommendation,
-        rationale=_trigger_display(catalog, trigger_id),
+        rationale=trigger_display(catalog, trigger_id),
         medication=drug_name,
         display_name=med.get("raw_name"),
         legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
@@ -340,7 +279,7 @@ def _emit_curated_contraindication(
             "matched_condition": trigger_id,
             "matched_value": matched_value,
             "source": "Critical contraindication catalog",
-            "trigger_display": _trigger_display(catalog, trigger_id),
+            "trigger_display": trigger_display(catalog, trigger_id),
         },
         extra={"matched_condition": trigger_id, "matched_value": matched_value},
     )
@@ -356,7 +295,7 @@ def _emit_label_contraindication(entry: dict, catalog: dict) -> dict:
         category=category,
         severity=entry.get("severity", "high"),
         recommendation=recommendation,
-        rationale=_trigger_display(catalog, trigger_id),
+        rationale=trigger_display(catalog, trigger_id),
         evidence=evidence_from_label(
             source=entry.get("source") or "FDA DailyMed SPL",
             reference_url=reference_url,
@@ -374,7 +313,7 @@ def _emit_label_contraindication(entry: dict, catalog: dict) -> dict:
             "matched_condition": trigger_id,
             "section": entry.get("section"),
             "label_excerpt": label_excerpt,
-            "trigger_display": _trigger_display(catalog, trigger_id),
+            "trigger_display": trigger_display(catalog, trigger_id),
         },
     )
     return finding_to_legacy_dict(finding, legacy_fields=dict(entry))
@@ -481,56 +420,6 @@ def _scan_label_contraindications(
     return findings
 
 
-def _scan_allergy_contraindications(
-    med: dict,
-    sections: dict,
-    allergies: list[str | dict],
-    medications: list[dict],
-    catalog: dict,
-) -> list[dict]:
-    if not allergies or not sections or sections.get("error"):
-        return []
-
-    drug_name = med.get("generic_name") or med.get("raw_name")
-    reference_url = sections.get("_reference_url")
-    findings: list[dict] = []
-    profiles = [_build_allergy_profile(allergy, medications) for allergy in allergies]
-
-    for profile in profiles:
-        terms = _scan_terms(profile)
-        if not terms:
-            continue
-
-        for section_name in CONTRAINDICATION_SECTIONS:
-            for text in sections.get(section_name, []):
-                for sentence in _split_sentences(text):
-                    lower = sentence.lower()
-                    if not _is_contraindication_sentence(sentence):
-                        continue
-                    if not any(term in lower for term in HYPERSENSITIVITY_LABEL_TERMS):
-                        continue
-                    if not any(term in lower for term in terms):
-                        continue
-                    findings.append(_emit_label_contraindication({
-                        "medication": drug_name,
-                        "raw_name": med.get("raw_name"),
-                        "rxcui": med.get("rxcui"),
-                        "matched_condition": profile["original"],
-                        "severity": "high",
-                        "source": "FDA DailyMed SPL",
-                        "section": section_name,
-                        "label_excerpt": _summarize_sentence(sentence),
-                        "reference_url": reference_url,
-                        "recommendation": (
-                            f"Avoid {drug_name} in patients with documented "
-                            f"'{profile['original']}' hypersensitivity."
-                        ),
-                        "match_type": "label_hypersensitivity",
-                    }, catalog))
-                    break
-    return findings
-
-
 def _evaluate_curated_rules(
     med: dict,
     active_triggers: set[str],
@@ -556,14 +445,16 @@ def _evaluate_curated_rules(
 def _overall_severity(findings: list[dict]) -> str:
     if not findings:
         return "none"
-    priority = {"high": 3, "moderate": 2, "low": 1}
-    return max(findings, key=lambda item: priority.get(item.get("severity", "low"), 0)).get(
+    return max(
+        findings,
+        key=lambda item: SEVERITY_PRIORITY.get(item.get("severity", "low"), 0),
+    ).get(
         "severity",
         "high",
     )
 
 
-def check_contraindications(
+def detect_contraindications(
     medications: list[dict],
     patient: dict | None = None,
     *,

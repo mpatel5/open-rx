@@ -666,7 +666,7 @@ def _reconcile_renal_severe_impairment_actions(
 
     from backend.reference_db import load_contraindication_critical_catalog
     from backend.services.clinical.allergy_detection import _get_label_sections_for_med
-    from backend.services.safety.contraindications import (
+    from backend.services.clinical.contraindication_detection import (
         _active_patient_triggers,
         _scan_label_contraindications,
     )
