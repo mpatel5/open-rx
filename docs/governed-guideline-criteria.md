@@ -149,7 +149,8 @@ Active knowledge snapshot → governed_evaluator → CI findings
 |------------|-------|-----------------|
 | **3.1a** ✅ | Contract, validation, fixtures, compatibility tests | None |
 | **3.1b** ✅ | Candidate extraction pipeline; reviewable artifacts only | None |
-| **3.1c** | Family #12 reads governed criteria with catalog fallback + parity | Yes |
+| **3.1c-1** ✅ | Governed promotion gate; immutable snapshots; explicit activation | None |
+| **3.1c-2** | Family #12 governed evaluation with catalog fallback + parity | Yes |
 | **3.1d** | Retire `guideline_optimizer_rules.json` after full parity | Yes |
 
 ---
@@ -179,3 +180,40 @@ Orchestration: `backend/services/knowledge/guideline_candidate_pipeline.py`
 - Optional persistence: `data/knowledge_candidates/{guideline_id}/candidates/*.json`
 
 Tests: `tests/test_guideline_candidate_pipeline.py`
+
+---
+
+## Phase 3.1c-1 — Governed promotion gate
+
+Human-reviewed promotion is the only path from candidate artifact to executable knowledge.
+
+```
+reviewed candidate
+    ↓
+promotion validation
+    ↓
+approved StructuredCriterion
+    ↓
+new immutable knowledge snapshot (active=false)
+    ↓
+explicit activation
+```
+
+Modules:
+
+- `backend/services/knowledge/guideline_candidate_promotion_validation.py`
+- `backend/services/knowledge/guideline_candidate_promotion.py`
+
+Promotion requirements:
+
+- `review_status=reviewed`
+- Complete source provenance
+- Contract validation (strict for gap-eligible candidates)
+- Unambiguous eligibility and recommended action fields
+- New `snapshot_id` only — existing snapshots are never overwritten
+- Candidate lineage via `promotionRecord.promotedFromCandidateId`
+- Reviewer identity, review timestamp, promotion timestamp, and source hashes recorded
+- Extraction pipeline cannot call promotion or activation
+- Rollback via `rollback_guideline_snapshot_activation()` while retaining snapshot bundles
+
+Tests: `tests/test_guideline_candidate_promotion.py`
