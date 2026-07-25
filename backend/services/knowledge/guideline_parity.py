@@ -86,6 +86,84 @@ def _is_governed_af_anticoagulation_gap(finding: Finding) -> bool:
     )
 
 
+def is_governed_finding_for_rule(finding: Finding, *, rule_id: str, criterion_id: str | None) -> bool:
+    extra = finding.extra or {}
+    structured_id = str(extra.get("structured_criterion_id") or finding.finding_id or "")
+    if criterion_id and structured_id == criterion_id:
+        return True
+    if extra.get("matched_condition") == rule_id:
+        return True
+    if extra.get("catalogSourceId") == rule_id:
+        return True
+    if finding.rule_id == rule_id:
+        return True
+    if rule_id == AF_ANTICOAGULATION_GAP_RULE_ID and _is_governed_af_anticoagulation_gap(finding):
+        return True
+    if rule_id == LEGACY_RULE_ID and _is_governed_hyperkalemia_raas_triple(finding):
+        return True
+    return False
+
+
+def compare_registry_rule_parity(
+    *,
+    rule_id: str,
+    criterion_id: str | None,
+    legacy_findings: list[Finding],
+    governed_findings: list[Finding],
+) -> dict[str, Any]:
+    """Compare catalog optimizer output with governed criterion output for one rule."""
+    if rule_id == AF_ANTICOAGULATION_GAP_RULE_ID:
+        return compare_af_anticoagulation_gap_parity(
+            legacy_findings=legacy_findings,
+            governed_findings=governed_findings,
+        )
+    if rule_id == LEGACY_RULE_ID:
+        return compare_hyperkalemia_raas_triple_parity(
+            legacy_findings=legacy_findings,
+            governed_findings=governed_findings,
+        )
+
+    legacy_matches = [
+        item
+        for item in legacy_findings
+        if str(item.rule_id or (item.extra or {}).get("rule_id") or "") == rule_id
+    ]
+    governed_matches = [
+        item
+        for item in governed_findings
+        if is_governed_finding_for_rule(item, rule_id=rule_id, criterion_id=criterion_id)
+    ]
+
+    legacy_fired = bool(legacy_matches)
+    governed_fired = bool(governed_matches)
+    parity = legacy_fired == governed_fired
+
+    severity_match = None
+    if legacy_fired and governed_fired:
+        severity_match = legacy_matches[0].severity == governed_matches[0].severity
+
+    gaps: list[str] = []
+    if legacy_fired and not governed_fired:
+        gaps.append("legacy_fired_without_governed_match")
+    if governed_fired and not legacy_fired:
+        gaps.append("governed_fired_without_legacy_match")
+    if legacy_fired and governed_fired and severity_match is False:
+        gaps.append("severity_mismatch")
+
+    return {
+        "slice": rule_id,
+        "criterion_id": criterion_id,
+        "legacy_rule_id": rule_id,
+        "legacy_fired": legacy_fired,
+        "governed_fired": governed_fired,
+        "parity": parity,
+        "severity_match": severity_match,
+        "legacy_finding_ids": [item.resolved_finding_id() for item in legacy_matches],
+        "governed_finding_ids": [item.resolved_finding_id() for item in governed_matches],
+        "gaps": gaps,
+    }
+
+
 def compare_af_anticoagulation_gap_parity(
     *,
     legacy_findings: list[Finding],

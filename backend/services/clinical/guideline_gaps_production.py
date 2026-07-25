@@ -13,20 +13,9 @@ from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_guideline_findings,
 )
 from backend.services.knowledge.guideline_gaps_governed_runtime import (
-    build_af_shadow_parity_report,
-    build_hyperkalemia_shadow_runtime_metadata,
-    evaluate_governed_af_guideline_gap_findings,
-    evaluate_governed_hyperkalemia_guideline_findings,
-    governed_af_parity_enabled,
-    governed_af_runtime_available,
-    governed_af_runtime_enabled,
-    governed_hyperkalemia_runtime_available,
-    governed_hyperkalemia_shadow_enabled,
-    merge_governed_af_runtime_findings,
-    _catalog_af_findings,
-    _catalog_hyperkalemia_findings,
+    apply_registry_governed_runtime,
+    catalog_skip_rule_ids_for_runtime,
 )
-from backend.services.knowledge.guideline_parity import AF_ANTICOAGULATION_GAP_RULE_ID
 from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
 
@@ -98,6 +87,9 @@ def build_guideline_gaps_production(
             else:
                 rag_routing_mode = "error"
 
+    snapshot = active_knowledge_snapshot()
+    skip_rule_ids = catalog_skip_rule_ids_for_runtime(snapshot=snapshot) or None
+
     findings = evaluate_guideline_optimizer_rules(
         medications,
         patient,
@@ -107,77 +99,23 @@ def build_guideline_gaps_production(
         guideline_recommendations=guideline_recommendations,
         guideline_routes=guideline_routes,
         guideline_evidence=guideline_evidence,
-        skip_rule_ids=(
-            {AF_ANTICOAGULATION_GAP_RULE_ID}
-            if governed_af_runtime_enabled() and governed_af_runtime_available()
-            else None
-        ),
+        skip_rule_ids=skip_rule_ids,
     )
 
     governed_runtime: dict[str, Any] = {"enabled": False}
-    snapshot = active_knowledge_snapshot()
-    if governed_af_runtime_enabled() and governed_af_runtime_available(snapshot):
-        governed_af_findings = evaluate_governed_af_guideline_gap_findings(
-            patient=patient,
-            medications=medications,
-            snapshot=snapshot,
-            risk_calculators=risk_calculators,
-        )
-        findings, governed_runtime = merge_governed_af_runtime_findings(
-            catalog_findings=findings,
-            governed_findings=governed_af_findings,
-        )
-        if governed_af_parity_enabled():
-            catalog_af_findings = _catalog_af_findings(
-                medications=medications,
-                patient=patient,
-                conditions=conditions,
-                active_route_ids=route_ids,
-                risk_calculators=risk_calculators,
-                guideline_recommendations=guideline_recommendations,
-                guideline_routes=guideline_routes,
-                guideline_evidence=guideline_evidence,
-            )
-            governed_runtime["shadow_parity"] = build_af_shadow_parity_report(
-                catalog_findings=catalog_af_findings,
-                governed_findings=governed_af_findings,
-            )
-    elif governed_af_runtime_available(snapshot):
-        governed_runtime = {
-            "enabled": False,
-            "available": True,
-            "authoritative_path": "catalog_fallback",
-            "reason": "governed_runtime_not_enabled",
-        }
-
-    if governed_hyperkalemia_shadow_enabled() and governed_hyperkalemia_runtime_available(snapshot):
-        governed_hyperkalemia_findings = evaluate_governed_hyperkalemia_guideline_findings(
-            patient=patient,
-            medications=medications,
-            snapshot=snapshot,
-            risk_calculators=risk_calculators,
-        )
-        catalog_hyperkalemia_findings = _catalog_hyperkalemia_findings(
-            medications=medications,
-            patient=patient,
-            conditions=conditions,
-            active_route_ids=route_ids,
-            risk_calculators=risk_calculators,
-            guideline_recommendations=guideline_recommendations,
-            guideline_routes=guideline_routes,
-            guideline_evidence=guideline_evidence,
-        )
-        governed_runtime["hyperkalemia_shadow"] = build_hyperkalemia_shadow_runtime_metadata(
-            catalog_findings=catalog_hyperkalemia_findings,
-            governed_findings=governed_hyperkalemia_findings,
-        )
-    elif governed_hyperkalemia_runtime_available(snapshot):
-        governed_runtime["hyperkalemia_shadow"] = {
-            "enabled": False,
-            "available": True,
-            "authoritative_path": "catalog",
-            "reason": "shadow_not_enabled",
-        }
+    findings, governed_runtime = apply_registry_governed_runtime(
+        findings=findings,
+        governed_runtime=governed_runtime,
+        patient=patient,
+        medications=medications,
+        conditions=conditions,
+        active_route_ids=route_ids,
+        risk_calculators=risk_calculators,
+        guideline_recommendations=guideline_recommendations,
+        guideline_routes=guideline_routes,
+        guideline_evidence=guideline_evidence,
+        snapshot=snapshot,
+    )
 
     attach_therapeutic_alternatives_to_guideline_findings(
         findings,

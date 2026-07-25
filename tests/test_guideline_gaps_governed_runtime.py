@@ -293,3 +293,97 @@ def test_ci_family_surfaces_hyperkalemia_shadow_metadata(hyperkalemia_shadow_env
     shadow = report.get("governed_runtime", {}).get("hyperkalemia_shadow") or {}
     assert shadow.get("shadow_parity", {}).get("parity") is True
     assert any(item.rule_id == "hyperkalemia_raas_triple" for item in findings)
+
+
+def test_hyperkalemia_governed_authoritative_replaces_catalog(monkeypatch):
+    """Exercises authoritative merge when registry marks hyperkalemia governed."""
+    from backend.services.evidence.condition_router import resolve_active_routes
+    from backend.services.knowledge.guideline_migration_registry import migration_rule_index
+    from backend.services.knowledge.snapshot import active_knowledge_snapshot
+
+    registry_path = _REPO_ROOT / "data/reference/guideline_migration/coverage_registry.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
+    if hyperkalemia.get("migration_status") != "governed_authoritative":
+        pytest.skip("hyperkalemia not yet governed_authoritative in registry")
+
+    monkeypatch.setenv(GOVERNED_HYPERKALEMIA_SHADOW_ENV, "1")
+    monkeypatch.setenv("OPENRX_GOVERNED_PARALLEL", "1")
+    monkeypatch.setenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", _HYPERKALEMIA_SNAPSHOT_ID)
+    active_knowledge_snapshot.cache_clear()
+
+    patient = {
+        "age": 72,
+        "conditions": ["Hypertension", "Chronic kidney disease stage 3"],
+        "labs": {"potassium": 5.2, "egfr": 48},
+    }
+    routes = resolve_active_routes(patient["conditions"], patient)
+    medications = [
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "related": {"IN": ["lisinopril"]},
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "spironolactone",
+            "related": {"IN": ["spironolactone"]},
+            "related_concepts": ["Aldosterone Antagonist"],
+        },
+    ]
+    with patch(
+        "backend.services.clinical.guideline_gaps_production.retrieve_for_patient",
+        return_value={"guideline_evidence": [], "routes": routes, "routing_mode": "condition_routed"},
+    ):
+        result = build_guideline_gaps_production(medications=medications, patient=patient)
+
+    hyperkalemia_entries = [
+        item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
+    ]
+    assert len(hyperkalemia_entries) == 1
+    assert hyperkalemia_entries[0].get("match_type") == "governed_guideline_criterion"
+    assert result.governed_runtime.get("enabled") is True
+    active_knowledge_snapshot.cache_clear()
+
+
+def test_hyperkalemia_missing_snapshot_falls_back_to_catalog(monkeypatch):
+    from backend.services.evidence.condition_router import resolve_active_routes
+    from backend.services.knowledge.snapshot import active_knowledge_snapshot
+
+    monkeypatch.setenv(GOVERNED_HYPERKALEMIA_SHADOW_ENV, "1")
+    monkeypatch.delenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", raising=False)
+    active_knowledge_snapshot.cache_clear()
+
+    patient = {
+        "age": 72,
+        "conditions": ["Hypertension", "Chronic kidney disease stage 3"],
+        "labs": {"potassium": 5.2, "egfr": 48},
+    }
+    routes = resolve_active_routes(patient["conditions"], patient)
+    medications = [
+        {
+            "status": "found",
+            "generic_name": "lisinopril",
+            "related": {"IN": ["lisinopril"]},
+            "related_concepts": ["ACE Inhibitor"],
+        },
+        {
+            "status": "found",
+            "generic_name": "spironolactone",
+            "related": {"IN": ["spironolactone"]},
+            "related_concepts": ["Aldosterone Antagonist"],
+        },
+    ]
+    with patch(
+        "backend.services.clinical.guideline_gaps_production.retrieve_for_patient",
+        return_value={"guideline_evidence": [], "routes": routes, "routing_mode": "condition_routed"},
+    ):
+        result = build_guideline_gaps_production(medications=medications, patient=patient)
+
+    hyperkalemia_entries = [
+        item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
+    ]
+    assert len(hyperkalemia_entries) == 1
+    assert hyperkalemia_entries[0].get("match_type") != "governed_guideline_criterion"
+    active_knowledge_snapshot.cache_clear()

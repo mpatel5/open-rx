@@ -17,6 +17,9 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
+  "evaluatorPolicy": {
+    "severityCap": "moderate"
+  },
   "catalogSource": "guideline_optimizer_rules.json",
   "catalogSourceId": "hf_missing_sglt2i",
   "absentRxclassKeywords": [

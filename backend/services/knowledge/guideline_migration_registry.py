@@ -72,7 +72,7 @@ def catalog_skip_rule_ids(registry: dict[str, Any] | None = None) -> set[str]:
     """Catalog rules that must be skipped because governed runtime is authoritative."""
     skip: set[str] = set()
     for item in migration_rules(registry):
-        if item.get("migration_status") != "governed_authoritative":
+        if item.get("migration_status") not in {"governed_authoritative", "catalog_retired"}:
             continue
         if item.get("catalog_runtime_skipped_when_authoritative"):
             skip.add(str(item["rule_id"]))
@@ -197,9 +197,5 @@ def validate_migration_coverage_registry(registry: dict[str, Any] | None = None)
                 gaps.append(f"governed_authoritative_requires_parity_passed:{rule_id}")
             if status == "shadow" and parity_status not in {"helpers_available", "passing", "failing"}:
                 gaps.append(f"shadow_requires_parity_progress:{rule_id}")
-
-    authoritative = [item for item in registry_rules if item.get("migration_status") == "governed_authoritative"]
-    if len(authoritative) != 1:
-        gaps.append(f"expected_one_governed_authoritative_slice:found={len(authoritative)}")
 
     return not gaps, gaps
