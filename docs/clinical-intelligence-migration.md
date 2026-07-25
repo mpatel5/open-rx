@@ -1,8 +1,8 @@
 # Clinical Intelligence migration report
 
 **Branch:** `feature/clinical-intelligence`  
-**Slice completed:** 1 (architecture skeleton), 2 (pregnancy CI + warfarin/NSAID generic Match/Compare)  
-**Status:** In progress
+**Slice completed:** 1–4 (architecture, Match/Compare workflows, Infer graph, Alternative Engine scaffold)  
+**Status:** Slice 5 registry + Slice 6 ingest tooling added; legacy engines still active
 
 ## Slice 1 — Architecture skeleton (complete)
 
