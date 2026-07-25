@@ -233,7 +233,7 @@ def _select_mothertobaby_pregnancy_excerpt(
     soft “does taking X increase birth defects / not known” FAQ answers when
     both exist on the same page.
     """
-    from backend.services.safety.pregnancy_copy_strength import (
+    from backend.services.clinical.pregnancy_copy_strength import (
         pregnancy_copy_strength,
         select_strongest_pregnancy_excerpt,
     )

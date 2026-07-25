@@ -110,7 +110,7 @@ LegacyClinicalAdapter.collect_pipeline_findings
 | `data/reference/contraindications/pregnancy_dose_rules.json` | **Deprecated** — fixtures/validation only |
 | `backend/reference_db.py` | `load_pregnancy_dose_rules_catalog()` |
 | `backend/services/safety/pregnancy_dosing.py` | **Safety producer** (Path B) — not dose adjustments |
-| `backend/services/safety/pregnancy_copy_strength.py` | Display copy ranking for safety findings |
+| `backend/services/clinical/pregnancy_copy_strength.py` | Display copy ranking for safety findings |
 | `backend/services/evidence/mothertobaby.py` | MotherToBaby API (safety path) |
 | `backend/services/evidence/medlineplus.py` | MedlinePlus pregnancy cues (safety path) |
 | `backend/services/evidence/reproductive_rag.py` | Guideline RAG fallback (safety path) |

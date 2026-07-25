@@ -188,7 +188,7 @@ def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
     Prefer the IMPORTANT WARNING / #section-warning block (ACEI boxed-style
     language), then pregnancy mentions in precautions / list items.
     """
-    from backend.services.safety.pregnancy_copy_strength import (
+    from backend.services.clinical.pregnancy_copy_strength import (
         select_strongest_pregnancy_excerpt,
     )
 
