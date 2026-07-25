@@ -187,34 +187,42 @@
       "clinical_domain": "ckd_diabetes",
       "route_id": "diabetes_ckd",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_diabetes_ckd_sglt2i_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_diabetes_ckd_sglt2i_gap",
       "source_guideline_id": "ada_kdigo_diabetes_ckd",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "diabetes_ascvd_glp1_or_sglt2_gap",
       "clinical_domain": "diabetes",
       "route_id": "diabetes",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_diabetes_ascvd_glp1_or_sglt2_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_diabetes_ascvd_glp1_or_sglt2_gap",
       "source_guideline_id": "ada_diabetes",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "hypertension_monotherapy_gap",
