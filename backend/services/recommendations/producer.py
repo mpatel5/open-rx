@@ -16,6 +16,15 @@ from backend.services.optimization.therapeutic_alternatives import (
 )
 
 
+def _patient_summary_from_suggestion(text: str | None) -> str | None:
+    if not text:
+        return None
+    simplified = text.replace("Consider ", "Your care team may suggest ").strip()
+    if not simplified.endswith("."):
+        simplified = f"{simplified}."
+    return simplified
+
+
 def _finding_family(finding: Finding) -> str:
     extra = finding.extra or {}
     return str(extra.get("finding_family") or finding.category or "")
@@ -101,7 +110,9 @@ def _recommendation_from_legacy_entry(
         ],
         confidence="moderate",
         estimated_risk=entry.get("caution"),
-        patient_facing_summary=provider_summary,
+        estimated_benefit=entry.get("context") or entry.get("estimated_benefit"),
+        cost_impact=entry.get("cost_impact"),
+        patient_facing_summary=_patient_summary_from_suggestion(provider_summary),
         provider_summary=provider_summary,
         legacy_alternative={**entry, "rule_id": entry.get("rule_id")},
     )

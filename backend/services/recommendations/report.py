@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.services.recommendations.governance import build_governed_recommendations_report
 from backend.models.recommendation_contract import ClinicalRecommendation, validate_clinical_recommendation
 
 
@@ -27,6 +28,7 @@ def build_clinical_recommendations_report(
         "recommendation_count": len(recommendations),
         "recommendations": serialized,
         "by_finding": by_finding,
+        "governed": build_governed_recommendations_report(recommendations),
         "metadata": {
             "status": "active",
             "producer": "clinical_intelligence",

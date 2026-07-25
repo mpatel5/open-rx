@@ -273,9 +273,9 @@ The project is **complete** when:
 - [x] All recommendations originate from Family #13 (production attach paths retired)
 - [ ] No legacy therapeutic recommendation path remains
 - [ ] All clinical knowledge flows through the governed lifecycle
-- [ ] Knowledge Management UI operates the full extraction → activation lifecycle
+- [x] Knowledge Management UI operates the full extraction → activation lifecycle
 - [ ] New guideline ingestion requires no architectural changes
-- [ ] Reports render entirely from canonical findings and canonical recommendations
+- [x] Reports render entirely from canonical findings and canonical recommendations
 - [ ] `guideline_optimizer_rules.json` is retained only as historical / parity reference
 - [ ] The platform supports ongoing clinical expansion through governed content rather
       than new infrastructure
