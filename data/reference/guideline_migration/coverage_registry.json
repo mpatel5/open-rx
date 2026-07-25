@@ -50,51 +50,63 @@
       "clinical_domain": "atrial_fibrillation_bleeding_risk",
       "route_id": "atrial_fibrillation",
       "rule_type": "guideline_optimization",
-      "migration_status": "promoted",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_af_triple_antithrombotic",
-      "governed_criterion_id": "crit_src_6_1_2_bleeding_risk_factor_evaluation_acc_aha_af_2023_9e5fa708",
+      "governed_criterion_id": "crit_guideline_af_triple_antithrombotic",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "af_anticoagulant_nsaid",
       "clinical_domain": "atrial_fibrillation_bleeding_risk",
       "route_id": "atrial_fibrillation",
       "rule_type": "guideline_optimization",
-      "migration_status": "promoted",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_nsaid",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_af_anticoagulant_nsaid",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "af_anticoagulant_antiplatelet_nsaid_triple",
       "clinical_domain": "atrial_fibrillation_bleeding_risk",
       "route_id": "atrial_fibrillation",
       "rule_type": "guideline_optimization",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "hyperkalemia_raas_triple",
