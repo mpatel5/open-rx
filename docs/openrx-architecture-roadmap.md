@@ -1,10 +1,14 @@
 # OpenRx Architecture Roadmap
 
 **Branch:** `feature/clinical-intelligence`  
+**Milestone:** `v0.9.0-governed-runtime`  
 **Last updated:** 2026-07-25
 
 This document is the high-level architecture roadmap. Family-level migration detail lives in
 [clinical-intelligence-migration.md](./clinical-intelligence-migration.md).
+
+**Post-milestone program charter:** [openrx-completion-charter.md](./openrx-completion-charter.md) —
+canonical plan for all remaining work (Phases 3.2–3.7). Execute against the charter, not ad-hoc tasks.
 
 ---
 

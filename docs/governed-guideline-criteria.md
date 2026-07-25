@@ -276,4 +276,17 @@ Shadow parity compares catalog and governed paths for observability before the
 next checkpoint promotes governed evaluation to authoritative.
 
 Flag: `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA`  
-Registry state: `shadow` for `hyperkalemia_raas_triple`
+Registry state: `catalog_retired` for `hyperkalemia_raas_triple` (see `v0.9.0-governed-runtime`)
+
+---
+
+## Phase 3.1 complete — legacy catalog frozen
+
+Phase 3.1 is complete as of tag `v0.9.0-governed-runtime`. All 15 catalog rules are
+`catalog_retired` in the migration registry. Runtime execution is registry-driven.
+
+`guideline_optimizer_rules.json` is **frozen** — historical reference and parity
+fixtures only. New clinical knowledge must flow through the governed lifecycle
+(documented in [openrx-completion-charter.md](./openrx-completion-charter.md)).
+
+**Next program phase:** 3.2 Clinical Recommendation Engine (Family #13).

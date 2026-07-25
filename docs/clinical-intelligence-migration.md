@@ -4,7 +4,7 @@
 **Architecture roadmap:** [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md)  
 **Phase 1 (CI migration):** ✅ Complete — families 1–11  
 **Phase 2 (Guideline intelligence):** ✅ Complete — repository, indexing, routing, Family #12, legacy optimizer retirement (`bf48753`, `dca6ae1`)  
-**Phase 3 (Evidence-derived CI):** 🔄 Current — governed guideline criteria, Family #13, knowledge management UI  
+**Phase 3 (Evidence-derived CI):** Phase 3.1 ✅ complete (`v0.9.0-governed-runtime`); Phase 3.2+ per [openrx-completion-charter.md](./openrx-completion-charter.md)  
 **Slice 1 rollback tag:** `clinical-intelligence-slice1-complete` → `30856aa`
 
 ## Migration dashboard
@@ -32,7 +32,7 @@ maintain a second manually curated list of the same twelve families.
 | Guideline gaps / optimization | ✅ | ✅ | ✅ | — |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Phase 2 complete.** **Next up (Phase 3):** governed guideline criteria extraction → therapeutic alternatives (Family #13) → knowledge management UI. See [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md).
+**Phase 2 complete.** **Phase 3.1 complete.** **Next:** [openrx-completion-charter.md](./openrx-completion-charter.md) — Family #13 (Clinical Recommendations), Knowledge Management UI, content expansion.
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
