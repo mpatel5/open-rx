@@ -29,7 +29,7 @@ Full connector tiers, source metadata, and partition layout: [evidence_acquisiti
 
 ## Target clinical architecture (frozen — Clinical Intelligence refactor)
 
-Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md)
+Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md) · Roadmap: [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md) (Phase 1–2 ✅, Phase 3 current)
 
 ```
                Knowledge Layer

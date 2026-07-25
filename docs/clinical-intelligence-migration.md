@@ -1,8 +1,10 @@
 # Clinical Intelligence migration report
 
 **Branch:** `feature/clinical-intelligence`  
-**Slices completed:** 1–4 (architecture, Match/Compare workflows, Infer graph, Alternative Engine scaffold)  
-**Status:** Slice 5 registry + Slice 6 ingest tooling added; legacy engines still active  
+**Architecture roadmap:** [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md)  
+**Phase 1 (CI migration):** ✅ Complete — families 1–11  
+**Phase 2 (Guideline intelligence):** ✅ Complete — repository, indexing, routing, Family #12, legacy optimizer retirement (`bf48753`, `dca6ae1`)  
+**Phase 3 (Evidence-derived CI):** 🔄 Current — governed guideline criteria, Family #13, knowledge management UI  
 **Slice 1 rollback tag:** `clinical-intelligence-slice1-complete` → `30856aa`
 
 ## Migration dashboard
@@ -10,7 +12,7 @@
 The canonical platform map for CI-owned finding families lives in
 `backend/services/intelligence/registry.py` (`CLINICAL_INTELLIGENCE_REGISTRY`).
 Documentation and architectural tests derive family membership from that registry — do not
-maintain a second manually curated list of the same ten families.
+maintain a second manually curated list of the same twelve families.
 
 <!-- CI_REGISTRY_TABLE -->
 
@@ -30,7 +32,7 @@ maintain a second manually curated list of the same ten families.
 | Guideline gaps / optimization | ✅ | ✅ | ✅ | — |
 | Therapeutic alternatives | Scaffold | ❌ | ❌ |
 
-**Next up:** governed guideline criteria extraction (Phase 3) → therapeutic alternatives (Family #13).
+**Phase 2 complete.** **Next up (Phase 3):** governed guideline criteria extraction → therapeutic alternatives (Family #13) → knowledge management UI. See [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md).
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
@@ -108,20 +110,16 @@ The canonical registry is `CLINICAL_INTELLIGENCE_REGISTRY` in
 Call `validate_clinical_intelligence_registry()` from tests or diagnostics to verify wiring.
 `render_registry_markdown_table()` generates the platform map for documentation regression tests.
 
-Unmigrated families (still legacy producers):
+Remaining unmigrated finding producers:
 
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
-| Deprescribing | `category: deprescribing` | CI producer ✅ | — | ✅ | ✅ | ✅ |
-| Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | CI producer ✅ | — | ✅ | ✅ | ✅ |
 | Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
 | Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 | Inferred: AKI risk triple | `infer_aki_risk_triple` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 | Inferred: actionable alternative | `infer_actionable_alternative` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 
-**Legend:** ✅ complete · ⏳ in progress (parity or merge dedupe only — legacy still emits) · ❌ not started · — not applicable
-
-⏳ on **Designated producer** for pregnancy CI and warfarin–NSAID means: generic Match/Compare produces the finding and merge prefers it, but legacy engines still run and still emit — **not deletion-ready**.
+**Legend:** ✅ complete · ⏳ in progress · ❌ not started · — not applicable
 
 ### What "legacy disabled" means
 
@@ -150,17 +148,19 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 
 **Generator cleanup (Milestone A):** transition scaffolding removed — CI is sole source for retired families; generator reads reports directly from `ClinicalIntelligenceResult`.
 
-**Post-sprint roadmap:**
-11. **Deprescribing** — synthesizes from migrated findings (duplicate therapy, interactions, renal/hepatic dosing, geriatric).
-12. **Guideline optimization** — operates over stable CI findings + patient facts.
-13. **Therapeutic alternatives** — last; consumes findings, guidelines, contraindications, cost, formulary. Not another reasoning engine.
+**Completed post-sprint:**
+11. **Deprescribing** — ✅ CI Family #11; synthesizes from upstream CI findings.
+12. **Guideline gaps** — ✅ CI Family #12; consumes governed corpus via condition-routed RAG (`bf48753`, `dca6ae1`).
 
-### Architecture (target steady state)
+**Phase 3:**
+13. **Therapeutic alternatives** — Family #13; consumes findings, guidelines, contraindications, cost, formulary.
+
+### Architecture (steady state — Phase 2 complete)
 
 ```
 Knowledge Layer
         ↓
-Clinical Intelligence Families
+Clinical Intelligence Families (1–12)
         ↓
 Merge
         ↓
@@ -168,12 +168,12 @@ Policy Engine
         ↓
 Clinical Findings
         ↓
-Optimization (deprescribing, geriatrics, guidelines)
-        ↓
-Alternatives
+Optimization scoring + Therapeutic alternatives (Phase 3)
         ↓
 Reports / API
 ```
+
+Guideline evidence: Repository → evidence packages → embeddings → condition-routed retrieval → CI Family #12 → findings.
 
 ### Anti-pattern to avoid
 
@@ -213,10 +213,10 @@ Behaviorally compatible milestone — tagged `clinical-intelligence-slice1-compl
 
 ### Remaining legacy components
 
-- `backend/services/safety/*` — interactions, allergies, contraindications, duplicate therapy
-- `backend/services/optimization/*` — deprescribing, guideline optimizer, therapeutic alternatives
-- `backend/services/knowledge/governed_evaluator.py` — criteria evaluation (becoming Match/Compare core)
-- Curated JSON catalogs under `data/reference/`
+- `backend/services/optimization/therapeutic_alternatives.py` — Family #13 (not yet CI-owned)
+- `backend/services/knowledge/governed_evaluator.py` — criteria evaluation (Match/Compare core; Phase 3 expansion)
+- `guideline_optimizer_rules.json` — comparison catalog (retained until governed criteria replace it)
+- `guideline_optimizer.py` — optimization **scoring** only (not a finding producer)
 
 ---
 
@@ -248,11 +248,13 @@ Review contracts and safety-screening path before wiring into `generator.py`.
 
 ---
 
-## Next development milestone
+## Next development milestone (Phase 3)
 
-**Legacy Retirement Sprint** — turn eight **Legacy removed ⏳** into **✅** per [Legacy Retirement Sprint](#legacy-retirement-sprint-current-milestone).
+1. **Governed guideline criteria** — extract executable criteria from indexed evidence; replace `guideline_optimizer_rules.json` progressively.
+2. **CI Family #13 — Therapeutic alternatives** — wire `backend/services/alternatives/` into generator.
+3. **Knowledge management UI** — operational interface for guideline uploads, review, versioning, and ingestion status.
 
-After sprint: geriatrics → deprescribing → guideline optimization → therapeutic alternatives.
+See [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md).
 
 ---
 
@@ -260,11 +262,9 @@ After sprint: geriatrics → deprescribing → guideline optimization → therap
 
 | Suite | Result |
 |-------|--------|
-| `test_clinical_intelligence_slice1.py` | 5 passed |
-| `test_clinical_intelligence_slice2.py` | 3 passed |
-| `test_clinical_intelligence_slice3.py` | 4 passed |
-| `test_clinical_intelligence_slice4.py` | 2 passed |
-| Full `tests/` | **1124 passed**, 0 failed, 6 skipped, 1 xfailed (pre-existing) |
+| Guideline gaps parity + retirement | `test_guideline_gaps_parity.py`, `test_guideline_gaps_legacy_removal.py` |
+| CI registry (12 families) | `test_clinical_intelligence_registry.py` |
+| Full `tests/` | **1343+ passed** (2 pre-existing failures in `test_phase1c_snapshot_deactivation.py`; 1 xfail in `test_source_first_cutover.py`) |
 
 ### Pre-existing failure
 
