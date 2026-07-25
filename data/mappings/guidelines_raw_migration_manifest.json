@@ -1,0 +1,264 @@
+{
+  "generated_at": "2026-07-25T01:24:43Z",
+  "dry_run": false,
+  "entries": [
+    {
+      "original_path": "Guidelines/Diabetes/dc26s001.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s001_2026/source.pdf",
+      "original_filename": "dc26s001.pdf",
+      "canonical_document_slug": "soc_2026_dc26s001_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s001_2026",
+      "sha256": "a3ac7cf3bf0a6cdaf76fe3d87236f250bf45b2e81bcd934be9faef8c8bf16981",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s002.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s002_2026/source.pdf",
+      "original_filename": "dc26s002.pdf",
+      "canonical_document_slug": "soc_2026_dc26s002_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s002_2026",
+      "sha256": "7919056ccfb9dc91ea04ac2704a97167f21992447b064f6dc45f496515ce2856",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s003.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s003_2026/source.pdf",
+      "original_filename": "dc26s003.pdf",
+      "canonical_document_slug": "soc_2026_dc26s003_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s003_2026",
+      "sha256": "70830ce9b92820598a1eab2f0e8e9921d528870971e025f5a0b0b6aed2f7faf1",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s004.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s004_2026/source.pdf",
+      "original_filename": "dc26s004.pdf",
+      "canonical_document_slug": "soc_2026_dc26s004_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s004_2026",
+      "sha256": "66abdb9af235144592604fc826639e7832b1ed439e13f05cd9dadbdb7812786a",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s005.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s005_2026/source.pdf",
+      "original_filename": "dc26s005.pdf",
+      "canonical_document_slug": "soc_2026_dc26s005_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s005_2026",
+      "sha256": "5e1d56156b02e617c72e9f0ee375538b5531b4ce91dfca1e9311da46e7e017e5",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s006.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s006_2026/source.pdf",
+      "original_filename": "dc26s006.pdf",
+      "canonical_document_slug": "soc_2026_dc26s006_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s006_2026",
+      "sha256": "dae5cb8016cb485700725030f80564bcb662e1c772bc3ac5f010ee09efb39c85",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s007.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s007_2026/source.pdf",
+      "original_filename": "dc26s007.pdf",
+      "canonical_document_slug": "soc_2026_dc26s007_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s007_2026",
+      "sha256": "bf22b9225f1befad5577838c1f24a039308d897400d151101899787c4801e2d2",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s008.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s008_2026/source.pdf",
+      "original_filename": "dc26s008.pdf",
+      "canonical_document_slug": "soc_2026_dc26s008_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s008_2026",
+      "sha256": "55fe98d55156c927671ac8f96c4f4f9bfa526240bdc3cf624b619af3ad42ef9c",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s009.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s009_2026/source.pdf",
+      "original_filename": "dc26s009.pdf",
+      "canonical_document_slug": "soc_2026_dc26s009_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s009_2026",
+      "sha256": "22c8c30cc6120414a52e9a3fe05a98c30af5af62a3018608fed141ffb2cf90d1",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s010.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s010_2026/source.pdf",
+      "original_filename": "dc26s010.pdf",
+      "canonical_document_slug": "soc_2026_dc26s010_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s010_2026",
+      "sha256": "1438a4c166a15ed59503c94297594920739e82596f98edf5b88b68c9e4571c3c",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s011.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s011_2026/source.pdf",
+      "original_filename": "dc26s011.pdf",
+      "canonical_document_slug": "soc_2026_dc26s011_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s011_2026",
+      "sha256": "9b39edf550cb58bfb01f5b9a93a60445e82281088909e5d115007ab70237b039",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s012.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s012_2026/source.pdf",
+      "original_filename": "dc26s012.pdf",
+      "canonical_document_slug": "soc_2026_dc26s012_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s012_2026",
+      "sha256": "b96015bb4995434602e0c626a079aac2b5b8c85e75d8a3a7d32de9f1e87957de",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s013.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s013_2026/source.pdf",
+      "original_filename": "dc26s013.pdf",
+      "canonical_document_slug": "soc_2026_dc26s013_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s013_2026",
+      "sha256": "36bd77e16bbf733385d852a29d8f9f0eaa6d2e0900c0c335837c74a574f26183",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s014.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s014_2026/source.pdf",
+      "original_filename": "dc26s014.pdf",
+      "canonical_document_slug": "soc_2026_dc26s014_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s014_2026",
+      "sha256": "db3836909077f4f650ee6d0ce069cbf206961349f6bdeee030832ccf14bac3aa",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s015.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s015_2026/source.pdf",
+      "original_filename": "dc26s015.pdf",
+      "canonical_document_slug": "soc_2026_dc26s015_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s015_2026",
+      "sha256": "00d69c199d5a7f57cb40dded34ec2b40f20960feaf4ee1339243e87a6bbc7c58",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s016.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s016_2026/source.pdf",
+      "original_filename": "dc26s016.pdf",
+      "canonical_document_slug": "soc_2026_dc26s016_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s016_2026",
+      "sha256": "ffbefa4a2ff8122931a4bf20e338792a9301dfae6952a01620d115ceb42ee964",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26s017.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26s017_2026/source.pdf",
+      "original_filename": "dc26s017.pdf",
+      "canonical_document_slug": "soc_2026_dc26s017_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26s017_2026",
+      "sha256": "7728b0ac59fac7de1a05cbb79e594a8cc7e2c34439fdfd008d48ae06ac7f18f6",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26sdis.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26sdis_2026/source.pdf",
+      "original_filename": "dc26sdis.pdf",
+      "canonical_document_slug": "soc_2026_dc26sdis_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26sdis_2026",
+      "sha256": "e8c3159d08fd4d527ca6c670af5b314a4eefae3f410ce416f2d88075c2891b27",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26sint.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26sint_2026/source.pdf",
+      "original_filename": "dc26sint.pdf",
+      "canonical_document_slug": "soc_2026_dc26sint_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26sint_2026",
+      "sha256": "6c3910a1d15a03df4c95dc0a8da457981091c11100c33daa3aa71c20f3d9e6a4",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dc26srev.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dc26srev_2026/source.pdf",
+      "original_filename": "dc26srev.pdf",
+      "canonical_document_slug": "soc_2026_dc26srev_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dc26srev_2026",
+      "sha256": "c4029896205e50123fc2eff2663e1fd8e0e68fd5f815199157d80c8334ca2692",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Diabetes/dca_soc_2026_suppl.pdf",
+      "destination_path": "Guidelines/diabetes/ada/soc_2026_dca_soc_2026_suppl_2026/source.pdf",
+      "original_filename": "dca_soc_2026_suppl.pdf",
+      "canonical_document_slug": "soc_2026_dca_soc_2026_suppl_2026",
+      "evidence_package_path": "data/evidence/diabetes/ada/soc_2026_dca_soc_2026_suppl_2026",
+      "sha256": "20992c075aecc3d11c865558fbf8c51d66a21b33e0c0303d627dbc2504568b9c",
+      "migration_timestamp": "2026-07-25T01:24:43Z",
+      "status": "migrated",
+      "notes": null
+    },
+    {
+      "original_path": "Guidelines/Medication Safety/AGS/Beers_Criteria_2023/J American Geriatrics Society - 2023 -  - American Geriatrics Society 2023 updated AGS Beers Criteria  for potentially.pdf",
+      "destination_path": "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf",
+      "original_filename": "J American Geriatrics Society - 2023 -  - American Geriatrics Society 2023 updated AGS Beers Criteria  for potentially.pdf",
+      "canonical_document_slug": "beers_criteria_2023",
+      "evidence_package_path": "",
+      "sha256": "bb87c1ed2981b7e91b012daefe6bad80e9f0472310e4b312fd61c8f6865c37f2",
+      "migration_timestamp": null,
+      "status": "skipped_no_processed_package",
+      "notes": "No processed evidence package exists for beers_criteria_2023."
+    },
+    {
+      "original_path": "Guidelines/Medication Safety/AGS/Beers_Criteria_2023/J American Geriatrics Society - 2025 -  - Alternative Treatments to Selected Medications in the 2023 American Geriatrics.pdf",
+      "destination_path": "",
+      "original_filename": "J American Geriatrics Society - 2025 -  - Alternative Treatments to Selected Medications in the 2023 American Geriatrics.pdf",
+      "canonical_document_slug": "",
+      "evidence_package_path": "",
+      "sha256": "2e78be3e46058ffc50963af0edf2263984ab539e4ef32108209279809bc6b409",
+      "migration_timestamp": null,
+      "status": "skipped_ambiguous",
+      "notes": "Companion AGS PDF with no canonical processed-package mapping."
+    }
+  ],
+  "summary": {
+    "planned": 0,
+    "migrated": 21,
+    "skipped": 2
+  }
+}
