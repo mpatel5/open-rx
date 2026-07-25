@@ -52,9 +52,6 @@ from backend.services.knowledge.lactation_rules import (
     REVIEW_MARKERS,
     SOURCE_PRIORITY,
 )
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_lactation_findings,
-)
 from backend.services.reports.clinical_text import truncate_excerpt
 
 __all__ = [
@@ -535,12 +532,6 @@ def detect_lactation_guidance(
                     "source": mtb_attr,
                 },
             ))
-
-    attach_therapeutic_alternatives_to_lactation_findings(
-        findings,
-        medications=medications,
-        patient=patient,
-    )
 
     return {
         "lactation_finding_count": len(findings),

@@ -30,9 +30,9 @@ maintain a second manually curated list of the same twelve families.
 | Geriatric safety | ✅ | ✅ | ✅ | ✅ |
 | Deprescribing | ✅ | ✅ | ✅ | — |
 | Guideline gaps / optimization | ✅ | ✅ | ✅ | — |
-| Therapeutic alternatives | Scaffold | ❌ | ❌ |
+| Therapeutic alternatives | Family #13 | ✅ | ✅ |
 
-**Phase 2 complete.** **Phase 3.1 complete.** **Next:** [openrx-completion-charter.md](./openrx-completion-charter.md) — Family #13 (Clinical Recommendations), Knowledge Management UI, content expansion.
+**Phase 2 complete.** **Phase 3.1 complete.** **Phase 3.2 in progress** (Family #13 wired). **Next:** Knowledge Management UI, content expansion — see [openrx-completion-charter.md](./openrx-completion-charter.md).
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 
@@ -114,7 +114,7 @@ Remaining unmigrated finding producers:
 
 | Finding family | Criterion / signal | Designated producer | Legacy module (today) | Parity | Legacy disabled | Legacy removed |
 |----------------|-------------------|---------------------|----------------------|--------|-----------------|----------------|
-| Therapeutic alternatives | curated swaps | Legacy (scaffold: Alternative Engine) | `therapeutic_alternatives.py` | — | ❌ | ❌ |
+| Therapeutic alternatives | curated swaps | Family #13 (`clinical_recommendations`) | `recommendations/producer.py` | `clinical_recommendations_report` | ✅ | ✅ |
 | Inferred: CNS fall risk | `infer_cns_depressant_fall_risk` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 | Inferred: AKI risk triple | `infer_aki_risk_triple` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
 | Inferred: actionable alternative | `infer_actionable_alternative` | Clinical Intelligence (Infer) | — | Partial | N/A | N/A |
@@ -213,7 +213,8 @@ Behaviorally compatible milestone — tagged `clinical-intelligence-slice1-compl
 
 ### Remaining legacy components
 
-- `backend/services/optimization/therapeutic_alternatives.py` — Family #13 (not yet CI-owned)
+- `backend/services/recommendations/` — Family #13 producer, report builder, legacy apply helpers
+- `backend/services/optimization/therapeutic_alternatives.py` — catalog rule engine (retained for parity; attach helpers deprecated)
 - `backend/services/knowledge/governed_evaluator.py` — criteria evaluation (Match/Compare core; Phase 3 expansion)
 - `guideline_optimizer_rules.json` — comparison catalog (retained until governed criteria replace it)
 - `guideline_optimizer.py` — optimization **scoring** only (not a finding producer)

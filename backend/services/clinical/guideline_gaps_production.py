@@ -9,9 +9,6 @@ from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.evidence.guideline_recommendations import build_guideline_recommendations
 from backend.services.evidence.guidelines_retriever import retrieve_for_patient
 from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_guideline_findings,
-)
 from backend.services.knowledge.guideline_gaps_governed_runtime import (
     apply_registry_governed_runtime,
     catalog_skip_rule_ids_for_runtime,
@@ -115,13 +112,6 @@ def build_guideline_gaps_production(
         guideline_routes=guideline_routes,
         guideline_evidence=guideline_evidence,
         snapshot=snapshot,
-    )
-
-    attach_therapeutic_alternatives_to_guideline_findings(
-        findings,
-        medications=medications,
-        patient=patient,
-        egfr=(patient.get("labs") or {}).get("egfr"),
     )
 
     return GuidelineGapsProductionResult(

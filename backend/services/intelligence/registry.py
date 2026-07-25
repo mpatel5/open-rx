@@ -35,6 +35,12 @@ GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset()
 # Families with live CI stages that do not yet emit findings.
 NON_FINDING_EMITTING_FAMILIES: frozenset[str] = frozenset({
     "duplicate_therapy",
+    "clinical_recommendations",
+})
+
+# Family #13 emits recommendations, not findings.
+RECOMMENDATION_EMITTING_FAMILIES: frozenset[str] = frozenset({
+    "clinical_recommendations",
 })
 
 # CI finding families that deprescribing may consume as structured evidence (not re-detect).
@@ -133,6 +139,12 @@ CLINICAL_INTELLIGENCE_REGISTRY: dict[str, ClinicalIntelligenceFamily] = {
         stage_module="backend.services.intelligence.stages.guideline_gaps",
         report_attribute="guideline_gaps_report",
     ),
+    "clinical_recommendations": ClinicalIntelligenceFamily(
+        finding_family="clinical_recommendations",
+        producer_module="backend.services.intelligence.families.clinical_recommendations",
+        stage_module="backend.services.intelligence.stages.clinical_recommendations",
+        report_attribute="clinical_recommendations_report",
+    ),
 }
 
 FINDING_EMITTING_FAMILIES = frozenset(
@@ -179,9 +191,9 @@ def validate_clinical_intelligence_registry() -> None:
     """Validate registry invariants. Call explicitly from tests or diagnostics."""
     errors: list[str] = []
 
-    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 12:
+    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 13:
         errors.append(
-            f"expected exactly 12 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
+            f"expected exactly 13 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
         )
 
     report_attributes = [entry.report_attribute for entry in registry_entries()]

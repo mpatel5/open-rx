@@ -59,6 +59,10 @@ from backend.services.reports.safety_issues import (
     build_medication_safety_report,
     build_safety_issue_report,
 )
+from backend.services.recommendations.apply import (
+    apply_recommendations_to_report_findings,
+    apply_recommendations_to_safety_report,
+)
 from backend.services.reports.executive_summary import build_executive_summary
 from backend.services.reports.medication_plan import build_medication_optimization_plan
 from backend.services.reports.cost_optimization import build_cost_optimization_report
@@ -287,6 +291,11 @@ def build_clinical_report(
         guideline_raw,
         ci_result.guideline_gaps_report,
     )
+    apply_recommendations_to_report_findings(
+        guideline_raw,
+        ci_result.clinical_recommendations,
+    )
+    clinical_recommendations_report = ci_result.clinical_recommendations_report
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,
@@ -299,6 +308,12 @@ def build_clinical_report(
         dose_adjustment_report,
         allergy_report,
         interaction_report,
+        medications=medications,
+        patient=patient,
+    )
+    apply_recommendations_to_safety_report(
+        medication_safety_report_full,
+        ci_result.clinical_recommendations,
         medications=medications,
         patient=patient,
     )
@@ -644,6 +659,7 @@ def build_clinical_report(
         "medication_optimization_plan": medication_optimization_plan,
         "executive_summary": executive_summary,
         "ranked_findings": ranked_findings,
+        "clinical_recommendations_report": clinical_recommendations_report,
         "lab_assessment": lab_assessment,
         "optimization_pathways": optimization_pathways,
         "validation_benchmark": validation_benchmark,

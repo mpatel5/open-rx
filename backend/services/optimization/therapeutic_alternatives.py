@@ -1,5 +1,5 @@
 """
-OpenRx Module: Therapeutic Alternatives
+OpenRx Module: Therapeutic Alternatives (catalog engine)
 
 HARDCODED
 ----------
@@ -17,6 +17,10 @@ DYNAMIC
 NOT ENABLED
 -----------
 • Full guideline-directed therapy comparison (ADA/ACC/KDIGO) — extend JSON, not Python
+
+Family #13 (``backend.services.recommendations``) is the sole production path for
+attaching therapeutic alternatives. The ``attach_*`` helpers below are retained for
+catalog rule evaluation and parity tests only.
 """
 
 from __future__ import annotations

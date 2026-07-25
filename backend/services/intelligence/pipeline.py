@@ -12,6 +12,7 @@ from backend.services.intelligence.stages.duplicate_therapy import run_duplicate
 from backend.services.intelligence.stages.interactions import run_interaction_stage
 from backend.services.intelligence.stages.deprescribing import run_deprescribing_stage
 from backend.services.intelligence.stages.guideline_gaps import run_guideline_gaps_stage
+from backend.services.intelligence.stages.clinical_recommendations import run_clinical_recommendations_stage
 from backend.services.intelligence.stages.geriatric_safety import run_geriatric_safety_stage
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
 from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
@@ -25,6 +26,7 @@ from backend.services.intelligence.stages.match import match_workflows
 from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.intelligence.stages.normalize import normalize_patient_facts
 from backend.services.intelligence.stages.resolve import resolve_knowledge
+from backend.services.recommendations.apply import apply_recommendations_to_findings
 
 
 class ClinicalIntelligencePipeline:
@@ -198,6 +200,15 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("infer")
 
+        clinical_recommendations, clinical_recommendations_report = run_clinical_recommendations_stage(
+            findings=inferred,
+            patient=context.patient,
+            medications=context.medications,
+            lactation_report=lactation_report,
+        )
+        trace.append("clinical_recommendations")
+        apply_recommendations_to_findings(inferred, clinical_recommendations)
+
         return ClinicalIntelligenceResult(
             findings=inferred,
             patient_facts=patient_facts,
@@ -224,4 +235,6 @@ class ClinicalIntelligencePipeline:
             geriatric_safety_report=geriatric_safety_report,
             deprescribing_report=deprescribing_report,
             guideline_gaps_report=guideline_gaps_report,
+            clinical_recommendations=clinical_recommendations,
+            clinical_recommendations_report=clinical_recommendations_report,
         )

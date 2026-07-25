@@ -8,6 +8,7 @@ from typing import Any
 from backend.models.finding import Finding
 from backend.models.knowledge_record import KnowledgeBundle
 from backend.models.reasoning_graph import ReasoningGraph
+from backend.models.recommendation_contract import ClinicalRecommendation
 
 
 @dataclass
@@ -46,3 +47,5 @@ class ClinicalIntelligenceResult:
     geriatric_safety_report: dict[str, Any] = field(default_factory=dict)
     deprescribing_report: dict[str, Any] = field(default_factory=dict)
     guideline_gaps_report: dict[str, Any] = field(default_factory=dict)
+    clinical_recommendations: list[ClinicalRecommendation] = field(default_factory=list)
+    clinical_recommendations_report: dict[str, Any] = field(default_factory=dict)

@@ -56,9 +56,6 @@ from backend.services.findings.emitter import (
     evidence_from_retrieved,
     finding_to_legacy_dict,
 )
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_pregnancy_dose_findings,
-)
 from backend.services.reports.clinical_text import truncate_excerpt
 from backend.services.clinical.allergy_detection import _normalize
 from backend.services.clinical.pregnancy_copy_strength import (
@@ -999,12 +996,6 @@ def build_reproductive_safety_report(
                     record=mp_record,
                 )
             )
-
-    attach_therapeutic_alternatives_to_pregnancy_dose_findings(
-        findings,
-        medications=medications,
-        patient=patient,
-    )
 
     return {
         "pregnancy_dose_finding_count": len(findings),

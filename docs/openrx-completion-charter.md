@@ -269,8 +269,8 @@ catalog to add or change clinical behavior.
 
 The project is **complete** when:
 
-- [ ] All 13 Clinical Intelligence families exist
-- [ ] All recommendations originate from Family #13
+- [x] All 13 Clinical Intelligence families exist
+- [x] All recommendations originate from Family #13 (production attach paths retired)
 - [ ] No legacy therapeutic recommendation path remains
 - [ ] All clinical knowledge flows through the governed lifecycle
 - [ ] Knowledge Management UI operates the full extraction → activation lifecycle

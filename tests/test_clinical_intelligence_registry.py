@@ -31,7 +31,7 @@ def test_validate_clinical_intelligence_registry_passes():
 
 def test_registry_covers_all_ci_families():
     validate_clinical_intelligence_registry()
-    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 12
+    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 13
     assert {entry.finding_family for entry in registry_entries()} == set(CLINICAL_INTELLIGENCE_REGISTRY)
     assert PENDING_WIRING_FAMILIES <= set(CLINICAL_INTELLIGENCE_REGISTRY)
 

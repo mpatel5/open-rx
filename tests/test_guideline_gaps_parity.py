@@ -187,6 +187,9 @@ def test_ci_preserves_provenance_and_report_structure():
 
 
 def test_ci_report_includes_therapeutic_alternatives_when_legacy_did():
+    from backend.services.intelligence.families.clinical_recommendations import evaluate_clinical_recommendations
+    from backend.services.recommendations.apply import apply_recommendations_to_report_findings
+
     conditions = ["Atrial fibrillation (persistent)", "Heart failure with reduced ejection fraction"]
     patient = {
         "age": 76,
@@ -200,12 +203,18 @@ def test_ci_report_includes_therapeutic_alternatives_when_legacy_did():
         "backend.services.clinical.guideline_gaps_production.retrieve_for_patient",
         return_value={"guideline_evidence": [], "routes": routes, "routing_mode": "condition_routed"},
     ):
-        _, ci_report = evaluate_guideline_gaps_findings(
+        findings, ci_report = evaluate_guideline_gaps_findings(
             patient=patient,
             medications=_demo_meds(),
             active_routes=routes,
             risk_calculators={"cha2ds2_vasc": {"score": 3}},
         )
+        recommendations, _ = evaluate_clinical_recommendations(
+            findings=findings,
+            patient=patient,
+            medications=_demo_meds(),
+        )
+        apply_recommendations_to_report_findings(ci_report, recommendations)
 
     triple = next(
         item for item in ci_report["findings"] if item["rule_id"] == "af_triple_antithrombotic"
