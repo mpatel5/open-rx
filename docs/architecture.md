@@ -27,7 +27,38 @@ OpenRx separates **acquiring** evidence, **retrieving** it, **computing** findin
 
 Full connector tiers, source metadata, and partition layout: [evidence_acquisition.md](./evidence_acquisition.md).
 
-## Target clinical architecture
+## Target clinical architecture (frozen — Clinical Intelligence refactor)
+
+Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md)
+
+```
+               Knowledge Layer
+────────────────────────────────────────
+ DailyMed │ Guidelines │ RxNorm │ MedlinePlus │ Cost Plus │ …
+────────────────────────────────────────
+        Immutable Knowledge Records
+                    │
+         Clinical Intelligence
+────────────────────────────────────────
+ Normalize → Calculate → Resolve Knowledge
+      → Match → Compare → Infer → Merge
+────────────────────────────────────────
+              Policy Engine
+────────────────────────────────────────
+ Severity │ Ranking │ Confidence │ Conflicts │ Ordering
+────────────────────────────────────────
+            Clinical Findings
+                    │
+         Alternative Engine (Finding-triggered)
+                    │
+    Provider Report │ Patient Report │ LLM Explanation
+```
+
+**Invariants:** Knowledge records are immutable. Clinical Intelligence never assigns severity. Policy never reads source documents. Alternative Engine requires a parent Finding.
+
+Legacy domain engines remain active behind `LegacyClinicalAdapter` until parity gates pass.
+
+## Target clinical architecture (prior diagram)
 
 ```
 Patient
