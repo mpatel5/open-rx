@@ -35,6 +35,7 @@ from backend.services.intelligence.families.contraindications import evaluate_co
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 from backend.services.intelligence.families.interactions import evaluate_interaction_report
 from backend.services.intelligence.families.hepatic_dosing import evaluate_hepatic_dose_reports
+from backend.services.intelligence.families.pregnancy_dosing import evaluate_pregnancy_dose_report
 from backend.services.intelligence.families.renal_dosing import evaluate_renal_dose_report
 from backend.pipeline.cache import store_label_sections
 
@@ -330,6 +331,10 @@ def analyze_regimen(
             patient=calculators_patient,
             medications=medications,
         ),
+    )
+    dose_adjustment_report["pregnancy_dose"] = evaluate_pregnancy_dose_report(
+        patient=calculators_patient,
+        medications=medications,
     )
     deprescribing_report = build_deprescribing_report(
         medications,

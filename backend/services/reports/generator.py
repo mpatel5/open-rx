@@ -28,6 +28,7 @@ from backend.services.intelligence.families.hepatic_dosing import (
     EMPTY_HEPATIC_DOSE_REPORT,
     EMPTY_HEPATIC_OVERRIDE_REPORT,
 )
+from backend.services.intelligence.families.pregnancy_dosing import EMPTY_PREGNANCY_DOSE_REPORT
 from backend.services.intelligence.families.renal_dosing import EMPTY_RENAL_DOSE_REPORT
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
@@ -300,6 +301,7 @@ def build_clinical_report(
         "renal": dict(EMPTY_RENAL_DOSE_REPORT),
         "hepatic": dict(EMPTY_HEPATIC_DOSE_REPORT),
         "hepatic_override": dict(EMPTY_HEPATIC_OVERRIDE_REPORT),
+        "pregnancy_dose": dict(EMPTY_PREGNANCY_DOSE_REPORT),
     }
     deprescribing_report = secondary_reports["deprescribing_report"]
 
@@ -393,11 +395,15 @@ def build_clinical_report(
     renal_dose_report = ci_result.renal_dose_report or dict(EMPTY_RENAL_DOSE_REPORT)
     hepatic_dose_report = ci_result.hepatic_dose_report or dict(EMPTY_HEPATIC_DOSE_REPORT)
     hepatic_override_report = ci_result.hepatic_override_report or dict(EMPTY_HEPATIC_OVERRIDE_REPORT)
+    pregnancy_dose_adjustment_report = (
+        ci_result.pregnancy_dose_adjustment_report or dict(EMPTY_PREGNANCY_DOSE_REPORT)
+    )
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,
         "hepatic": hepatic_dose_report,
         "hepatic_override": hepatic_override_report,
+        "pregnancy_dose": pregnancy_dose_adjustment_report,
     }
     clinical_bundle["allergy_report"] = allergy_report
     clinical_bundle["duplicate_therapy_report"] = duplicate_therapy_report

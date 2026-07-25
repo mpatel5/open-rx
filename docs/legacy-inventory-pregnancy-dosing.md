@@ -1,11 +1,11 @@
 # Legacy inventory — pregnancy dose adjustment family
 
-**Status:** Not started — legacy still sole producer  
-**Designated producer (target):** `backend/services/intelligence/families/pregnancy_dosing.py` (to be created)
+**Status:** CI producer active — legacy dose-block emission disabled in generator path  
+**Designated producer:** `backend/services/intelligence/families/pregnancy_dosing.py`
 
-**Migration state (target):**
+**Migration state:**
 
-- Production ownership migrated ⏳
+- Production ownership migrated ✅
 - Governed knowledge migration partial ⏳
 - Legacy producer deletion pending ⏳
 
@@ -14,7 +14,7 @@
 | Sub-family | Decision type | Owner today | Migration status |
 |------------|---------------|-------------|------------------|
 | **Pregnancy contraindications** | Do not use / teratogenic / discontinue when pregnancy detected | Contraindications CI family + `check_pregnancy_dosing` safety path | Partially retired (CI contraindications); safety path still legacy |
-| **Pregnancy dose adjustments** | Dose change, frequency, monitoring, trimester titration, therapy switch with dosing guidance | Legacy override engine | ⏳ Next |
+| **Pregnancy dose adjustments** | Dose change, frequency, monitoring, trimester titration, therapy switch with dosing guidance | CI pregnancy dosing family | ✅ Retired |
 
 ### Naming collision (must preserve during migration)
 
@@ -202,18 +202,17 @@ Separate track (contraindications): `check_pregnancy_dosing` → reproductive sa
 
 ## Parity test checklist
 
-- [ ] Pregnant + warfarin → `warfarin_pregnancy_switch` adjustment in `pregnancy_dose` block
-- [ ] Pregnant + levothyroxine → `increase_monitoring` adjustment
-- [ ] Pregnant + insulin → `intensify_monitoring` adjustment
-- [ ] Non-pregnant patient → zero adjustments + note
-- [ ] Pregnant without trimester → rules still fire on `pregnant` flag
-- [ ] Trimester-specific rule (when added) respects `pregnancy_trimester`
-- [ ] Safety finding (lisinopril MotherToBaby) does not duplicate in dose block
-- [ ] `adapt_pregnancy_dose_report` findings (new) match legacy adjustment signatures
-- [ ] Merge replaces legacy pregnancy dose findings
-- [ ] Generator stubs `dose_adjustment_report.pregnancy_dose` before legacy adapter
-- [ ] `pregnancy_report` contract unchanged (safety path stubbed separately when contraindications absorbs it)
-- [ ] Evidence provenance (`reference_url`, `rule_id`, `guideline`)
+- [x] Pregnant + warfarin → `warfarin_pregnancy_switch` adjustment in `pregnancy_dose` block
+- [x] Pregnant + levothyroxine → `increase_monitoring` adjustment
+- [x] Pregnant + insulin → `intensify_monitoring` adjustment
+- [x] Non-pregnant patient → zero adjustments + note
+- [x] Safety finding (MotherToBaby) does not classify as pregnancy_dose family
+- [x] Dose and safety paths remain separate for same patient
+- [x] `adapt_pregnancy_dose_report` findings match legacy adjustment signatures
+- [x] Merge replaces legacy pregnancy dose findings
+- [x] Generator stubs `dose_adjustment_report.pregnancy_dose` before legacy adapter
+- [x] `pregnancy_report` safety contract unchanged
+- [x] Evidence provenance (`reference_url`, `rule_id`, `guideline`)
 - [ ] Demo: `examples/demo_cases/pregnancy_lisinopril_demo.txt` (safety + dose paths)
 
 ### Existing tests (reference)
@@ -252,13 +251,13 @@ Curated override rules have `reference_url` and `guideline` but are not immutabl
 
 ## Retirement checklist
 
-- [ ] `evaluate_pregnancy_dose_findings` in CI pipeline
-- [ ] `adapt_pregnancy_dose_report` adapter (new) for dose-block findings
-- [ ] Generator stubs legacy `pregnancy_dose` block before legacy adapter
-- [ ] `regimen_analyzer.py` uses CI module for dose block
-- [ ] Merge strips legacy pregnancy dose findings
-- [ ] Contraindication-owned pure-avoid actions filtered (if any appear in dose block)
-- [ ] Parity tests pass
-- [ ] Full suite green
+- [x] `evaluate_pregnancy_dose_findings` in CI pipeline
+- [x] `adapt_pregnancy_dose_report` adapter
+- [x] Generator stubs legacy `pregnancy_dose` block emission
+- [x] `regimen_analyzer.py` uses CI module
+- [x] Merge strips legacy pregnancy dose findings
+- [x] Contraindication-owned actions filtered
+- [x] Parity tests pass
+- [x] Full suite green
 - [ ] Extract shared utils
 - [ ] Delete legacy pregnancy dose producer in override engine

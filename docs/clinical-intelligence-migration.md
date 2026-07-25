@@ -15,7 +15,7 @@
 | Interactions | ✅ | ✅ | ⏳ |
 | Renal dose adjustments | ✅ | ✅ | ⏳ |
 | Hepatic dosing | ✅ | ✅ | ⏳ |
-| Pregnancy dose adjustments | ❌ | ❌ | ❌ |
+| Pregnancy dose adjustments | ✅ | ✅ | ⏳ |
 | Lactation medication guidance | ❌ | ❌ | ❌ |
 | Geriatric safety | ❌ | ❌ | ❌ |
 | Deprescribing | ❌ | ❌ | ❌ |
@@ -100,7 +100,7 @@ Designated producer today. Update this table when ownership changes.
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | `duplicate_therapy.py` (impl only) | ✅ | ✅ | ⏳ |
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
-| Pregnancy safety (dosing) | `category: pregnancy` | Legacy | `pregnancy_dosing.py` | — | ❌ | ❌ |
+| Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | `override_engine.py` (impl only) | ✅ | ✅ | ⏳ |
 | Lactation safety | `category: lactation` | Legacy | `lactation.py` | — | ❌ | ❌ |
 | Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
 | Geriatric safety | `category: geriatric_safety` | Legacy | `geriatric_safety.py` | — | ❌ | ❌ |
@@ -134,7 +134,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 4. **Interactions** — ✅ retired (impl in `interactions.py` pending utils extraction)
 5. **Renal dose adjustments** — ✅ retired (impl in `label_engine.py` pending utils extraction)
 6. **Hepatic dosing** — ✅ retired (impl in `label_engine.py` / `override_engine.py` pending utils extraction)
-7. **Pregnancy dose adjustments** — separate family from lactation
+7. **Pregnancy dose adjustments** — ✅ retired (impl in `override_engine.py` pending utils extraction)
 8. **Lactation medication guidance** — separate family from pregnancy
 9. Deprescribing / geriatric
 10. Guideline optimization

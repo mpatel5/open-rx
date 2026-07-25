@@ -11,6 +11,7 @@ CATEGORY_RANK = {
     "allergy": 88,
     "interaction": 85,
     "renal_dose": 80,
+    "pregnancy_dose": 79,
     "hepatic_dose": 78,
     "guideline_gap": 60,
     "guideline_optimization": 55,
