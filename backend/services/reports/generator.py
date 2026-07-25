@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.intelligence.families.allergies import EMPTY_ALLERGY_REPORT
 from backend.services.safety.contraindications import check_contraindications
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
@@ -184,18 +184,10 @@ def _run_regimen_safety_checks(
     dailymed_cache: dict,
     label_sections_cache: dict,
 ) -> dict[str, dict]:
-    allergies = patient.get("allergies", [])
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
             "interaction_report": executor.submit(check_interactions, medications),
             "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
-            "allergy_report": executor.submit(
-                check_allergy_conflicts,
-                medications,
-                allergies,
-                dailymed_cache=dailymed_cache,
-                label_sections_cache=label_sections_cache,
-            ),
             "contraindication_report": executor.submit(
                 check_contraindications,
                 medications,
@@ -275,13 +267,12 @@ def build_clinical_report(
         safety_reports = {
             "interaction_report": {"interactions": [], "findings": []},
             "duplicate_therapy_report": {"findings": []},
-            "allergy_report": {"conflicts": [], "findings": []},
             "contraindication_report": {"contraindications": [], "findings": []},
         }
     interaction_report = safety_reports["interaction_report"]
     duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
-    allergy_report = safety_reports["allergy_report"]
     contraindication_report = safety_reports["contraindication_report"]
+    allergy_report = dict(EMPTY_ALLERGY_REPORT)
 
     patient_for_calculators = enrich_patient_renal_labs(dict(patient))
     ascvd_result = calculate_ascvd_risk(patient_for_calculators, medications)
@@ -398,6 +389,8 @@ def build_clinical_report(
     policy_result = PolicyEngine().apply(ci_result.findings)
     ranked_findings = policy_result.findings
     governed_slice_parity = ci_result.governed_slice_parity
+    allergy_report = ci_result.allergy_report or dict(EMPTY_ALLERGY_REPORT)
+    clinical_bundle["allergy_report"] = allergy_report
     findings_catalog = build_findings_catalog_from_findings(ranked_findings)
     validate_findings_catalog(findings_catalog)
     lactation_report = public_lactation_report(lactation_report)

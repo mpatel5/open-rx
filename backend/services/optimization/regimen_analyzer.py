@@ -27,7 +27,10 @@ from backend.services.reports.cost_optimization import (
     estimate_regimen_monthly_cost,
     filter_cost_report,
 )
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.intelligence.families.allergies import (
+    evaluate_allergy_findings,
+    evaluate_allergy_report,
+)
 from backend.services.safety.contraindications import check_contraindications
 from backend.services.safety.duplicate_therapy import check_duplicate_therapy
 from backend.services.safety.interactions import check_interactions
@@ -163,15 +166,14 @@ def _run_regimen_safety_checks(
     dailymed_cache: dict,
     label_sections_cache: dict,
 ) -> dict[str, dict]:
-    allergies = patient.get("allergies", [])
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
             "interaction_report": executor.submit(check_interactions, medications),
             "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
             "allergy_report": executor.submit(
-                check_allergy_conflicts,
-                medications,
-                allergies,
+                evaluate_allergy_report,
+                patient=patient,
+                medications=medications,
                 dailymed_cache=dailymed_cache,
                 label_sections_cache=label_sections_cache,
             ),

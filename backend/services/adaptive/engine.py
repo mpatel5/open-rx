@@ -22,7 +22,7 @@ from backend.services.adaptive.questions import (
     _allergy_conflict_activation,
     questions_for_activations,
 )
-from backend.services.safety.allergies import check_allergy_conflicts
+from backend.services.intelligence.families.allergies import evaluate_allergy_findings
 
 # Lab thresholds used only to decide whether more interview questions are needed.
 _ALT_HIGH = 120.0
@@ -58,7 +58,7 @@ def _allergy_conflict_medications(
 
     Chip-driven gate: both are required —
       1) patient selected an allergy chip / allergen, and
-      2) ``check_allergy_conflicts`` matches that allergen to a regimen med
+      2) Clinical Intelligence allergy evaluation matches that allergen to a regimen med
          via DailyMed and/or MedlinePlus (OR; agreement not required).
 
     Never starts an allergy interview merely because a med belongs to a class
@@ -88,9 +88,9 @@ def _allergy_conflict_medications(
     if not meds:
         return {}
 
-    report = check_allergy_conflicts(
-        meds,
-        allergies,
+    _, report = evaluate_allergy_findings(
+        patient={"allergies": allergies},
+        medications=meds,
         label_sections_cache=label_sections_cache,
     )
 
