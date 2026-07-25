@@ -17,7 +17,7 @@ from backend.services.dosing.calculators import (
     enrich_patient_bsa,
 )
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
 from backend.services.normalization.sig_parser import parse_medication_sig
@@ -199,6 +199,6 @@ def test_lactation_safety_lithium():
 def test_deprescribing_zolpidem_elderly():
     patient = {"age": 78}
     meds = [_med("Zolpidem 10 mg tablet", "zolpidem")]
-    report = build_deprescribing_report(meds, patient)
+    report = build_deprescribing_report(patient=patient, medications=meds)
     assert report["deprescribing_finding_count"] >= 1
     assert any(item["rule_id"] == "beers_zolpidem_elderly" for item in report["findings"])

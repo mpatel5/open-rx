@@ -109,7 +109,6 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
                 medications=medications,
             ),
             legacy_bundle=LegacyClinicalBundle(
-                deprescribing_report={"findings": []},
                 guideline_report={"findings": []},
                 dose_adjustment_report={},
                 patient=patient,
@@ -155,7 +154,6 @@ def test_pipeline_merge_preserves_parity_for_slice2_workflows():
                 medications=medications,
             ),
             legacy_bundle=LegacyClinicalBundle(
-                deprescribing_report={"findings": []},
                 guideline_report={"findings": []},
                 dose_adjustment_report={},
                 patient={},

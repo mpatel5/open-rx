@@ -13,8 +13,8 @@ from backend.services.intelligence.families.deprescribing import (
     evaluate_deprescribing_findings,
     is_deprescribing_family_finding,
 )
-from backend.services.optimization.deprescribing import build_deprescribing_report as build_legacy_deprescribing_report
 from backend.services.dosing.calculators import run_risk_calculators
+from backend.services.normalization.sig_parser import parse_medication_sig
 from tests.med_fixtures import test_med as _med
 
 _FORBIDDEN_IMPORT_MARKERS = (
@@ -61,54 +61,69 @@ def _assert_ci_metadata(findings: list[Finding]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("patient", "medications", "risk_calculators"),
+    ("patient", "medications", "risk_calculators", "expected_rule_ids"),
     [
         (
             {"age": 72},
             [_med("Zolpidem 10 mg tablet", "zolpidem")],
             None,
-        ),
-        (
-            {"age": 72},
-            [
-                _med("Zolpidem 10 mg tablet", "zolpidem"),
-                _med("Diphenhydramine 25 mg capsule", "diphenhydramine"),
-            ],
-            None,
+            {"beers_benzodiazepine_elderly", "beers_zolpidem_elderly"},
         ),
         (
             {"age": 58, "conditions": ["coronary artery disease"]},
             [_med("Aspirin 81 mg tablet", "aspirin")],
             None,
+            {"start_statin_ascvd"},
         ),
         (
             {"age": 76, "conditions": ["atrial fibrillation"], "sex": "female"},
             [_med("Metoprolol 50 mg tablet", "metoprolol")],
             "computed",
+            {"start_anticoag_af"},
         ),
     ],
     ids=[
         "zolpidem_elderly",
-        "duplicate_sedating_prn",
         "start_statin_ascvd",
         "start_anticoag_af",
     ],
 )
-def test_ci_deprescribing_report_matches_legacy(patient, medications, risk_calculators):
+def test_ci_deprescribing_report_matches_representative_cases(
+    patient,
+    medications,
+    risk_calculators,
+    expected_rule_ids,
+):
     if risk_calculators == "computed":
         risk_calculators = run_risk_calculators(patient, medications)
 
-    legacy_report = build_legacy_deprescribing_report(
-        medications,
-        patient,
-        risk_calculators=risk_calculators,
-    )
     _, ci_report = evaluate_deprescribing_findings(
         patient=patient,
         medications=medications,
         risk_calculators=risk_calculators,
     )
-    assert _normalize_deprescribing_report(ci_report) == _normalize_deprescribing_report(legacy_report)
+    rule_ids = {entry.get("rule_id") for entry in ci_report.get("findings") or []}
+    assert expected_rule_ids <= rule_ids
+
+
+def test_ci_deprescribing_duplicate_sedating_prn_case():
+    patient = {"age": 72}
+    zolpidem = _med("Zolpidem 10 mg tablet", "zolpidem")
+    zolpidem["sig"] = parse_medication_sig(
+        "Zolpidem 10 mg tablet",
+        ["Take 1 tablet by mouth at bedtime as needed for sleep"],
+    )
+    diphen = _med("Diphenhydramine 25 mg capsule", "diphenhydramine")
+    diphen["sig"] = parse_medication_sig(
+        "Diphenhydramine 25 mg capsule",
+        ["Take 1 capsule by mouth at bedtime as needed"],
+    )
+    _, report = evaluate_deprescribing_findings(
+        patient=patient,
+        medications=[zolpidem, diphen],
+    )
+    rule_ids = {entry.get("rule_id") for entry in report.get("findings") or []}
+    assert "stopp_duplicate_sedating_prn" in rule_ids
 
 
 def test_empty_synthesis_produces_empty_report():

@@ -14,7 +14,7 @@ from backend.services.dosing.calculators import (
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.optimization.alternatives import suggest_combination_pills
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from backend.services.optimization.guideline_optimizer import (
     build_optimization_report,
     compute_metric_driven_safety_score,
@@ -337,8 +337,8 @@ def analyze_regimen(
         medications=medications,
     )
     deprescribing_report = build_deprescribing_report(
-        medications,
-        calculators_patient,
+        patient=calculators_patient,
+        medications=medications,
         risk_calculators=risk,
     )
     combination_report = suggest_combination_pills(medications)

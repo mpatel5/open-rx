@@ -422,7 +422,6 @@ def test_merge_rejects_legacy_impostor_for_ci_family(entry: ClinicalIntelligence
 def test_legacy_adapter_emits_no_ci_owned_findings():
     output = LegacyClinicalAdapter().produce_findings(
         LegacyClinicalBundle(
-            deprescribing_report={"findings": []},
             guideline_report={"findings": []},
             dose_adjustment_report={},
             patient={},

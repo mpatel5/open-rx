@@ -34,7 +34,6 @@ from backend.reference_db import (
 )
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.optimization.guideline_labs import check_lab_based_rules
-from backend.services.optimization.deprescribing import evaluate_deprescribing_rules
 from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_guideline_findings,
@@ -198,11 +197,8 @@ def check_guideline_adherence(
     for finding in optimizer_findings:
         _append_finding(findings, seen, finding)
 
-    if deprescribing_findings is not None:
+    if deprescribing_findings:
         for finding in deprescribing_findings:
-            _append_finding(findings, seen, finding)
-    else:
-        for finding in evaluate_deprescribing_rules(medications, patient, risk_calculators=risk_calculators):
             _append_finding(findings, seen, finding)
 
     severities = [item["severity"] for item in findings]

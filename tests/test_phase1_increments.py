@@ -12,7 +12,7 @@ os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
 from backend.reference_db import seed_reference_db
 from backend.services.dosing.calculators import run_risk_calculators
 from backend.services.dosing.override_engine import evaluate_guideline_overrides
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
 from backend.services.normalization.sig_parser import parse_medication_sig
@@ -171,14 +171,14 @@ def test_deprescribing_duplicate_sedating_prn():
         "Diphenhydramine 25 mg capsule",
         ["Take 1 capsule by mouth at bedtime as needed"],
     )
-    report = build_deprescribing_report([zolpidem, diphen], patient)
+    report = build_deprescribing_report(patient=patient, medications=[zolpidem, diphen])
     assert any(item["rule_id"] == "stopp_duplicate_sedating_prn" for item in report["findings"])
 
 
 def test_deprescribing_start_statin_ascvd():
     patient = {"age": 58, "conditions": ["coronary artery disease"]}
     meds = [_med("Aspirin 81 mg tablet", "aspirin")]
-    report = build_deprescribing_report(meds, patient)
+    report = build_deprescribing_report(patient=patient, medications=meds)
     assert any(item["rule_id"] == "start_statin_ascvd" for item in report["findings"])
 
 
@@ -186,7 +186,7 @@ def test_deprescribing_start_anticoag_af():
     patient = {"age": 76, "conditions": ["atrial fibrillation"]}
     meds = [_med("Metoprolol 50 mg tablet", "metoprolol")]
     risk = run_risk_calculators({**patient, "sex": "female"}, meds)
-    report = build_deprescribing_report(meds, patient, risk_calculators=risk)
+    report = build_deprescribing_report(patient=patient, medications=meds, risk_calculators=risk)
     assert any(item["rule_id"] == "start_anticoag_af" for item in report["findings"])
 
 
@@ -202,7 +202,7 @@ def test_deprescribing_start_anticoag_af_does_not_fire_with_warfarin():
         }
     ]
     risk = run_risk_calculators({**patient, "sex": "female"}, meds)
-    report = build_deprescribing_report(meds, patient, risk_calculators=risk)
+    report = build_deprescribing_report(patient=patient, medications=meds, risk_calculators=risk)
     assert not any(item["rule_id"] == "start_anticoag_af" for item in report["findings"])
 
 

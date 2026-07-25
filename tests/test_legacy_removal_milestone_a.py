@@ -36,12 +36,13 @@ def test_generator_secondary_checks_exclude_retired_producers():
         "build_pregnancy_dose_report",
         "check_pregnancy_dosing",
         "build_geriatric_safety_report",
+        "build_deprescribing_report",
     )
     for token in retired:
         assert token not in source
 
 
-def test_generator_reads_ten_family_reports_from_ci_result():
+def test_generator_reads_all_family_reports_from_ci_result():
     from backend.services.reports import generator
 
     source = inspect.getsource(generator.build_clinical_report)
@@ -57,6 +58,7 @@ def test_generator_reads_ten_family_reports_from_ci_result():
         "ci_result.pregnancy_dose_adjustment_report",
         "ci_result.reproductive_safety_report",
         "ci_result.geriatric_safety_report",
+        "ci_result.deprescribing_report",
     ):
         assert attr in source
     assert "or dict(EMPTY_" not in source
@@ -70,7 +72,7 @@ def test_legacy_bundle_excludes_retired_family_reports():
     assert "lactation_report" not in fields
     assert "pregnancy_report" not in fields
     assert "geriatric_safety_report" not in fields
-    assert "deprescribing_report" in fields
+    assert "deprescribing_report" not in fields
     assert "guideline_report" in fields
 
 
@@ -84,7 +86,7 @@ def test_legacy_adapter_does_not_adapt_retired_family_reports():
     assert "adapt_geriatric_safety_report" not in source
     assert "adapt_medication_safety_report" not in source
     assert "adapt_hepatic_dose_report" not in source
-    assert "adapt_deprescribing_report" in source
+    assert "adapt_deprescribing_report" not in source
 
 
 def test_retired_producer_import_count_zero_in_generator():

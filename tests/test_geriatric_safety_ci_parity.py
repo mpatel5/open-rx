@@ -15,7 +15,7 @@ from backend.services.intelligence.families.geriatric_safety import (
 )
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
 from backend.services.intelligence.stages.merge import merge_findings
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from tests.med_fixtures import test_med as _med
 
 
@@ -43,7 +43,10 @@ def test_deprescribing_does_not_own_geriatric_safety_findings():
     patient = {"age": 72}
     meds = [_med("Diazepam 5 mg tablet", "diazepam")]
     geriatric_findings, _ = evaluate_geriatric_safety_findings(patient=patient, medications=meds)
-    deprescribing_report = build_deprescribing_report(meds, patient)
+    deprescribing_report = build_deprescribing_report(
+        patient=patient,
+        medications=meds,
+    )
     assert geriatric_findings
     assert all(is_geriatric_safety_family_finding(f) for f in geriatric_findings)
     assert all(not is_geriatric_safety_family_finding(f) for f in deprescribing_report.get("findings", []))
@@ -60,7 +63,6 @@ def test_generator_reads_geriatric_safety_from_ci():
 def test_legacy_adapter_emits_no_geriatric_safety_findings():
     output = LegacyClinicalAdapter().produce_findings(
         LegacyClinicalBundle(
-            deprescribing_report={"findings": []},
             guideline_report={"findings": []},
             dose_adjustment_report={},
             patient={},

@@ -11,7 +11,7 @@ from backend.services.knowledge.snapshot import (
     activate_knowledge_snapshot,
     deactivate_knowledge_snapshot,
 )
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from backend.services.clinical.geriatric_detection import build_geriatric_safety_report
 
 
@@ -24,7 +24,7 @@ def test_legacy_and_governed_beers_benzodiazepine_parity():
             {"status": "found", "generic_name": "lorazepam", "related_concepts": ["Benzodiazepine"]},
         ]
 
-        legacy_report = build_deprescribing_report(medications, patient)
+        legacy_report = build_deprescribing_report(patient=patient, medications=medications)
         legacy_findings = adapt_deprescribing_report(legacy_report)
         governed_findings = evaluate_governed_criteria(
             patient=patient,

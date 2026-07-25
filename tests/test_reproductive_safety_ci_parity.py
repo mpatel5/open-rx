@@ -114,7 +114,6 @@ def test_generator_reads_reproductive_safety_from_ci():
 def test_legacy_adapter_emits_no_reproductive_safety_findings():
     output = LegacyClinicalAdapter().produce_findings(
         LegacyClinicalBundle(
-            deprescribing_report={"findings": []},
             guideline_report={"findings": []},
             dose_adjustment_report={},
             patient={},

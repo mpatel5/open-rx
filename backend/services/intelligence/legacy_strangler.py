@@ -13,7 +13,6 @@ LEGACY_ENGINE_MODULES = {
     "contraindications": "backend.services.clinical.contraindication_detection",
     "therapeutic_alternatives": "backend.services.optimization.therapeutic_alternatives",
     "guideline_optimizer": "backend.services.optimization.guideline_optimizer",
-    "deprescribing": "backend.services.optimization.deprescribing",
 }
 
 

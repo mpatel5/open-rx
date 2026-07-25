@@ -124,7 +124,6 @@ def _ci_result_attribute_reads(source: str) -> set[str]:
     return attributes
 
 
-@pytest.mark.xfail(reason="Commit 6: generator reads ci_result.deprescribing_report", strict=True)
 def test_generator_reads_deprescribing_report_from_ci_result():
     from backend.services.reports import generator
 

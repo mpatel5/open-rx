@@ -20,7 +20,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
-from backend.services.optimization.deprescribing import build_deprescribing_report
 from backend.services.optimization.alternatives import suggest_combination_pills
 from backend.services.optimization.guidelines import check_guideline_adherence
 from backend.services.optimization.guideline_optimizer import build_optimization_report
@@ -178,22 +177,13 @@ def _run_secondary_clinical_checks(
     ascvd_result: dict,
     risk_calculators: dict,
 ) -> dict[str, dict]:
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {
-            "dose_adjustment_report": executor.submit(
-                build_dose_adjustment_report,
-                medications,
-                patient_for_calculators,
-                ascvd_result=ascvd_result,
-            ),
-            "deprescribing_report": executor.submit(
-                build_deprescribing_report,
-                medications,
-                patient_for_calculators,
-                risk_calculators=risk_calculators,
-            ),
-        }
-        return {key: future.result() for key, future in futures.items()}
+    del risk_calculators
+    dose_adjustment_report = build_dose_adjustment_report(
+        medications,
+        patient_for_calculators,
+        ascvd_result=ascvd_result,
+    )
+    return {"dose_adjustment_report": dose_adjustment_report}
 
 
 def build_clinical_report(
@@ -238,16 +228,14 @@ def build_clinical_report(
     else:
         secondary_reports = {
             "dose_adjustment_report": {"renal": {"adjustments": []}, "hepatic_override": {"adjustments": []}},
-            "deprescribing_report": {"findings": []},
         }
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
-    deprescribing_report = secondary_reports["deprescribing_report"]
 
     if legacy_clinical_enabled():
         guideline_raw = check_guideline_adherence(
             medications,
             patient_for_calculators,
-            deprescribing_findings=deprescribing_report.get("findings"),
+            deprescribing_findings=[],
             risk_calculators=risk_calculators,
             ascvd_result=ascvd_result,
             dose_adjustment_report=dose_adjustment_report,
@@ -271,7 +259,6 @@ def build_clinical_report(
             dose_adjustment_report=dose_adjustment_report,
         ),
         legacy_bundle=LegacyClinicalBundle(
-            deprescribing_report=deprescribing_report,
             guideline_report=guideline_raw,
             dose_adjustment_report=dose_adjustment_report,
             patient=patient,
@@ -293,6 +280,7 @@ def build_clinical_report(
     pregnancy_dose_adjustment_report = ci_result.pregnancy_dose_adjustment_report
     pregnancy_report = ci_result.reproductive_safety_report
     geriatric_safety_report = ci_result.geriatric_safety_report
+    deprescribing_report = ci_result.deprescribing_report
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,

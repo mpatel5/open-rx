@@ -6,15 +6,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from backend.models.finding import Finding
-from backend.services.findings.adapters import (
-    adapt_deprescribing_report,
-    adapt_guideline_gap_report,
-)
+from backend.services.findings.adapters import adapt_guideline_gap_report
 from backend.services.knowledge.contraindication_parity import (
     compare_ace_pregnancy_parity,
     compare_thiazide_anuria_parity,
 )
-from backend.services.knowledge.deprescribing_parity import compare_beers_benzodiazepine_parity
 from backend.services.knowledge.dose_override_parity import compare_zolpidem_geriatric_max_parity
 from backend.services.knowledge.geriatric_parity import compare_long_acting_benzodiazepine_parity
 from backend.services.knowledge.guideline_parity import (
@@ -31,7 +27,6 @@ from backend.services.knowledge.snapshot import governed_clinical_mode
 class LegacyClinicalBundle:
     """Inputs for engines not yet owned by Clinical Intelligence families."""
 
-    deprescribing_report: dict[str, Any]
     guideline_report: dict[str, Any]
     dose_adjustment_report: dict[str, Any]
     patient: dict[str, Any]
@@ -51,7 +46,6 @@ class LegacyClinicalAdapter:
 
     def produce_findings(self, bundle: LegacyClinicalBundle) -> LegacyClinicalOutput:
         legacy_findings: list[Finding] = []
-        legacy_findings.extend(adapt_deprescribing_report(bundle.deprescribing_report))
         legacy_findings.extend(adapt_guideline_gap_report(bundle.guideline_report))
         governed_findings = evaluate_governed_criteria(
             patient=bundle.patient,
@@ -101,10 +95,6 @@ class LegacyClinicalAdapter:
                 governed_findings=governed_findings,
             ),
             "guideline_af_anticoagulation_gap": compare_af_anticoagulation_gap_parity(
-                legacy_findings=legacy_findings,
-                governed_findings=governed_findings,
-            ),
-            "deprescribing_beers_benzodiazepine": compare_beers_benzodiazepine_parity(
                 legacy_findings=legacy_findings,
                 governed_findings=governed_findings,
             ),

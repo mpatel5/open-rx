@@ -29,8 +29,8 @@ _STAGE_TRACE_OVERRIDES = {
 # Families declared in the registry before producer/stage wiring lands.
 PENDING_WIRING_FAMILIES: frozenset[str] = frozenset()
 
-# Wired in CI but not yet consumed by the report generator (Commit 6).
-GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset({"deprescribing"})
+# Wired in CI but not yet consumed by the report generator.
+GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset()
 
 # Families with live CI stages that do not yet emit findings.
 NON_FINDING_EMITTING_FAMILIES: frozenset[str] = frozenset({
