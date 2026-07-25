@@ -10,6 +10,7 @@ from backend.services.intelligence.stages.allergies import run_allergy_stage
 from backend.services.intelligence.stages.contraindications import run_contraindication_stage
 from backend.services.intelligence.stages.duplicate_therapy import run_duplicate_therapy_stage
 from backend.services.intelligence.stages.interactions import run_interaction_stage
+from backend.services.intelligence.stages.deprescribing import run_deprescribing_stage
 from backend.services.intelligence.stages.geriatric_safety import run_geriatric_safety_stage
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
 from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
@@ -131,6 +132,13 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("geriatric_safety")
 
+        deprescribing_report = run_deprescribing_stage(
+            patient=context.patient,
+            medications=context.medications,
+            risk_calculators=context.risk_calculators,
+        )
+        trace.append("deprescribing")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -191,4 +199,5 @@ class ClinicalIntelligencePipeline:
             pregnancy_dose_adjustment_report=pregnancy_dose_adjustment_report,
             reproductive_safety_report=reproductive_safety_report,
             geriatric_safety_report=geriatric_safety_report,
+            deprescribing_report=deprescribing_report,
         )

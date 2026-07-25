@@ -52,7 +52,6 @@ from backend.services.intelligence.registry import (
     CLINICAL_INTELLIGENCE_REGISTRY,
     ClinicalIntelligenceFamily,
     FINDING_EMITTING_FAMILIES,
-    PENDING_WIRING_FAMILIES,
     iter_finding_emitting_families,
     validate_clinical_intelligence_registry,
 )
@@ -385,7 +384,7 @@ def test_all_clinical_findings_are_ci_owned():
         assert entry["finding_family"] == "duplicate_therapy"
     seen.add("duplicate_therapy")
 
-    assert seen == set(CLINICAL_INTELLIGENCE_REGISTRY) - PENDING_WIRING_FAMILIES
+    assert seen == FINDING_EMITTING_FAMILIES | {"duplicate_therapy"}
 
 
 @pytest.mark.parametrize(

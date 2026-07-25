@@ -44,3 +44,4 @@ class ClinicalIntelligenceResult:
     pregnancy_dose_adjustment_report: dict[str, Any] = field(default_factory=dict)
     reproductive_safety_report: dict[str, Any] = field(default_factory=dict)
     geriatric_safety_report: dict[str, Any] = field(default_factory=dict)
+    deprescribing_report: dict[str, Any] = field(default_factory=dict)

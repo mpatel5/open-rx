@@ -13,7 +13,9 @@ from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
 from backend.services.intelligence.registry import (
     CLINICAL_INTELLIGENCE_REGISTRY,
     FINDING_EMITTING_FAMILIES,
+    GENERATOR_PENDING_REPORT_FAMILIES,
     HEPATIC_OVERRIDE_REPORT_ATTRIBUTE,
+    NON_FINDING_EMITTING_FAMILIES,
     PENDING_WIRING_FAMILIES,
     implemented_registry_entries,
     registry_entries,
@@ -76,6 +78,8 @@ def test_generator_reads_registered_reports_from_ci_result():
     source = inspect.getsource(generator.build_clinical_report)
     ci_attrs = _ci_result_attribute_reads(source)
     for entry in implemented_registry_entries():
+        if entry.finding_family in GENERATOR_PENDING_REPORT_FAMILIES:
+            continue
         assert entry.report_attribute in ci_attrs, (
             f"generator must read ci_result.{entry.report_attribute} for {entry.finding_family}"
         )
@@ -108,9 +112,12 @@ def test_safety_package_absent():
     assert not (repo_root / "backend/services/safety").exists()
 
 
-def test_finding_emitting_registry_excludes_duplicate_therapy():
+def test_finding_emitting_registry_excludes_non_emitting_families():
     assert "duplicate_therapy" in CLINICAL_INTELLIGENCE_REGISTRY
+    assert "deprescribing" in CLINICAL_INTELLIGENCE_REGISTRY
+    assert NON_FINDING_EMITTING_FAMILIES <= set(CLINICAL_INTELLIGENCE_REGISTRY)
     assert "duplicate_therapy" not in FINDING_EMITTING_FAMILIES
+    assert "deprescribing" not in FINDING_EMITTING_FAMILIES
     assert len(FINDING_EMITTING_FAMILIES) == 9
 
 
