@@ -15,7 +15,7 @@ from backend.services.findings.adapters import adapt_geriatric_safety_report, co
 from backend.services.findings.ranking import rank_findings
 from backend.services.normalization.sig_parser import parse_medication_sig
 from backend.services.reports.evidence_metadata import validate_curated_catalog_rules
-from backend.services.safety.geriatric_safety import build_geriatric_safety_report
+from backend.services.clinical.geriatric_detection import build_geriatric_safety_report
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
 

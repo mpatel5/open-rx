@@ -35,6 +35,12 @@ from backend.services.intelligence.families.lactation_guidance import (
     evaluate_lactation_guidance_report,
     is_lactation_guidance_family_finding,
 )
+from backend.services.intelligence.families.geriatric_safety import (
+    EMPTY_GERIATRIC_SAFETY_REPORT,
+    evaluate_geriatric_safety_findings,
+    evaluate_geriatric_safety_report,
+    is_geriatric_safety_family_finding,
+)
 from backend.services.intelligence.families.reproductive_safety import (
     EMPTY_REPRODUCTIVE_SAFETY_REPORT,
     evaluate_reproductive_safety_findings,
@@ -59,6 +65,7 @@ __all__ = [
     "EMPTY_CONTRAINDICATION_REPORT",
     "EMPTY_DUPLICATE_THERAPY_REPORT",
     "EMPTY_INTERACTION_REPORT",
+    "EMPTY_GERIATRIC_SAFETY_REPORT",
     "EMPTY_HEPATIC_DOSE_REPORT",
     "EMPTY_HEPATIC_OVERRIDE_REPORT",
     "EMPTY_LACTATION_REPORT",
@@ -72,6 +79,8 @@ __all__ = [
     "evaluate_duplicate_therapy_report",
     "evaluate_interaction_findings",
     "evaluate_interaction_report",
+    "evaluate_geriatric_safety_findings",
+    "evaluate_geriatric_safety_report",
     "evaluate_hepatic_dose_findings",
     "evaluate_hepatic_dose_reports",
     "evaluate_lactation_guidance_findings",
@@ -85,6 +94,7 @@ __all__ = [
     "findings_to_allergy_report",
     "is_contraindication_family_finding",
     "is_interaction_family_finding",
+    "is_geriatric_safety_family_finding",
     "is_hepatic_dose_family_finding",
     "is_lactation_guidance_family_finding",
     "is_pregnancy_dose_family_finding",

@@ -21,6 +21,7 @@ class ClinicalIntelligenceContext:
     dailymed_cache: dict[str, Any] = field(default_factory=dict)
     label_sections_cache: dict[str, Any] = field(default_factory=dict)
     active_routes: list[str] = field(default_factory=list)
+    dose_adjustment_report: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -42,3 +43,4 @@ class ClinicalIntelligenceResult:
     hepatic_override_report: dict[str, Any] = field(default_factory=dict)
     pregnancy_dose_adjustment_report: dict[str, Any] = field(default_factory=dict)
     reproductive_safety_report: dict[str, Any] = field(default_factory=dict)
+    geriatric_safety_report: dict[str, Any] = field(default_factory=dict)

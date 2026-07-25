@@ -199,18 +199,18 @@ def legacy_catalog_rule_match(
             )
         return match_dose_override_rule(legacy, override_report=report)
     if criterion_type == "deprescribing":
-        from backend.services.optimization.deprescribing import _rule_matches
+        from backend.services.clinical.regimen_rule_evaluators import match_regimen_catalog_rule
 
-        return _rule_matches(
+        return match_regimen_catalog_rule(
             legacy,
             medications,
             patient,
             risk_calculators=risk_calculators,
         )
     if criterion_type == "geriatric_safety":
-        from backend.services.safety.geriatric_safety import _geriatric_rule_matches
+        from backend.services.clinical.geriatric_detection import geriatric_rule_matches
 
-        return _geriatric_rule_matches(
+        return geriatric_rule_matches(
             legacy,
             medications,
             patient,

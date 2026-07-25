@@ -36,6 +36,10 @@ from backend.services.intelligence.families.pregnancy_dosing import (
     evaluate_pregnancy_dose_findings,
     is_pregnancy_dose_family_finding,
 )
+from backend.services.intelligence.families.geriatric_safety import (
+    evaluate_geriatric_safety_findings,
+    is_geriatric_safety_family_finding,
+)
 from backend.services.intelligence.families.reproductive_safety import (
     evaluate_reproductive_safety_findings,
     is_reproductive_safety_family_finding,
@@ -127,6 +131,12 @@ CI_OWNED_FAMILIES: tuple[CiOwnedFamily, ...] = (
         finding_family="lactation_guidance",
         belongs=is_lactation_guidance_family_finding,
         sole_producer="backend.services.intelligence.families.lactation_guidance",
+    ),
+    CiOwnedFamily(
+        name="geriatric safety",
+        finding_family="geriatric_safety",
+        belongs=is_geriatric_safety_family_finding,
+        sole_producer="backend.services.intelligence.families.geriatric_safety",
     ),
 )
 
@@ -323,6 +333,16 @@ def _collect_representative_ci_findings() -> list[tuple[CiOwnedFamily, Finding]]
         reproductive_findings[0],
     ))
 
+    geriatric_findings, _ = evaluate_geriatric_safety_findings(
+        patient={"age": 72},
+        medications=[_med("Diazepam 5 mg tablet", "diazepam")],
+    )
+    assert geriatric_findings, "expected representative geriatric safety finding"
+    samples.append((
+        next(entry for entry in CI_OWNED_FAMILIES if entry.finding_family == "geriatric_safety"),
+        geriatric_findings[0],
+    ))
+
     return samples
 
 
@@ -337,6 +357,7 @@ def _legacy_impostor(family: CiOwnedFamily) -> Finding:
         "pregnancy_dose": "pregnancy_dose",
         "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
+        "geriatric_safety": "geriatric_safety",
     }
     return Finding(
         category=category_by_family[family.finding_family],
@@ -363,6 +384,7 @@ def _ci_finding(family: CiOwnedFamily) -> Finding:
         "pregnancy_dose": "pregnancy_dose",
         "reproductive_safety": "pregnancy",
         "lactation_guidance": "lactation",
+        "geriatric_safety": "geriatric_safety",
     }[family.finding_family]
     return Finding(
         category=category,
@@ -404,13 +426,15 @@ def _merge_with_ci_family(
         kwargs["reproductive_safety_findings"] = [ci]
     elif family.finding_family == "lactation_guidance":
         kwargs["lactation_guidance_findings"] = [ci]
+    elif family.finding_family == "geriatric_safety":
+        kwargs["geriatric_safety_findings"] = [ci]
     else:
         raise AssertionError(f"No merge hook for family {family.name}")
     return merge_findings(**kwargs)
 
 
-def test_ci_owned_registry_covers_nine_families():
-    assert len(CI_OWNED_FAMILIES) == 9
+def test_ci_owned_registry_covers_ten_families():
+    assert len(CI_OWNED_FAMILIES) == 10
     assert {entry.finding_family for entry in CI_OWNED_FAMILIES} == {
         "duplicate_therapy",
         "allergy",
@@ -421,6 +445,7 @@ def test_ci_owned_registry_covers_nine_families():
         "pregnancy_dose",
         "reproductive_safety",
         "lactation_guidance",
+        "geriatric_safety",
     }
 
 
@@ -467,7 +492,6 @@ def test_legacy_adapter_emits_no_ci_owned_findings():
     output = LegacyClinicalAdapter().produce_findings(
         LegacyClinicalBundle(
             deprescribing_report={"findings": []},
-            geriatric_safety_report={"findings": []},
             guideline_report={"findings": []},
             dose_adjustment_report={},
             patient={},

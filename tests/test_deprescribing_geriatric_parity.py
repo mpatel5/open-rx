@@ -12,7 +12,7 @@ from backend.services.knowledge.snapshot import (
     deactivate_knowledge_snapshot,
 )
 from backend.services.optimization.deprescribing import build_deprescribing_report
-from backend.services.safety.geriatric_safety import build_geriatric_safety_report
+from backend.services.clinical.geriatric_detection import build_geriatric_safety_report
 
 
 def test_legacy_and_governed_beers_benzodiazepine_parity():

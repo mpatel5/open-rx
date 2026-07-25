@@ -21,7 +21,6 @@ from backend.services.evidence.dailymed import fetch_label_sections, search_dail
 from backend.services.optimization.formulary import build_formulary_report
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.optimization.deprescribing import build_deprescribing_report
-from backend.services.safety.geriatric_safety import build_geriatric_safety_report
 from backend.services.optimization.alternatives import suggest_combination_pills
 from backend.services.optimization.guidelines import check_guideline_adherence
 from backend.services.optimization.guideline_optimizer import build_optimization_report
@@ -255,15 +254,8 @@ def build_clinical_report(
             active_routes=active_routes,
         )
         guideline_raw.pop("dose_adjustment_report", None)
-        geriatric_safety_report = build_geriatric_safety_report(
-            medications,
-            patient_for_calculators,
-            dose_adjustment_report=dose_adjustment_report,
-            risk_calculators=risk_calculators,
-        )
     else:
         guideline_raw = {"findings": []}
-        geriatric_safety_report = {"findings": []}
 
     ci_result = ClinicalIntelligencePipeline().run(
         ClinicalIntelligenceContext(
@@ -276,10 +268,10 @@ def build_clinical_report(
             dailymed_cache=dailymed_cache,
             label_sections_cache=label_sections_cache,
             active_routes=active_routes,
+            dose_adjustment_report=dose_adjustment_report,
         ),
         legacy_bundle=LegacyClinicalBundle(
             deprescribing_report=deprescribing_report,
-            geriatric_safety_report=geriatric_safety_report,
             guideline_report=guideline_raw,
             dose_adjustment_report=dose_adjustment_report,
             patient=patient,
@@ -300,6 +292,7 @@ def build_clinical_report(
     hepatic_override_report = ci_result.hepatic_override_report
     pregnancy_dose_adjustment_report = ci_result.pregnancy_dose_adjustment_report
     pregnancy_report = ci_result.reproductive_safety_report
+    geriatric_safety_report = ci_result.geriatric_safety_report
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,

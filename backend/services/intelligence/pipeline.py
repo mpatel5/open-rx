@@ -10,6 +10,7 @@ from backend.services.intelligence.stages.allergies import run_allergy_stage
 from backend.services.intelligence.stages.contraindications import run_contraindication_stage
 from backend.services.intelligence.stages.duplicate_therapy import run_duplicate_therapy_stage
 from backend.services.intelligence.stages.interactions import run_interaction_stage
+from backend.services.intelligence.stages.geriatric_safety import run_geriatric_safety_stage
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
 from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
 from backend.services.intelligence.stages.pregnancy_dosing import run_pregnancy_dosing_stage
@@ -122,6 +123,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("reproductive_safety")
 
+        geriatric_safety_findings, geriatric_safety_report = run_geriatric_safety_stage(
+            patient=context.patient_for_calculators or context.patient,
+            medications=context.medications,
+            dose_adjustment_report=context.dose_adjustment_report,
+            risk_calculators=context.risk_calculators,
+        )
+        trace.append("geriatric_safety")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -146,6 +155,7 @@ class ClinicalIntelligencePipeline:
             hepatic_dose_findings=hepatic_dose_findings,
             pregnancy_dose_findings=pregnancy_dose_findings,
             reproductive_safety_findings=reproductive_safety_findings,
+            geriatric_safety_findings=geriatric_safety_findings,
         )
         trace.append("merge")
 
@@ -180,4 +190,5 @@ class ClinicalIntelligencePipeline:
             hepatic_override_report=hepatic_override_report,
             pregnancy_dose_adjustment_report=pregnancy_dose_adjustment_report,
             reproductive_safety_report=reproductive_safety_report,
+            geriatric_safety_report=geriatric_safety_report,
         )
