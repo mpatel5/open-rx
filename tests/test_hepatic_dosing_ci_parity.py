@@ -1,11 +1,15 @@
-"""Parity tests — Clinical Intelligence hepatic dose-adjustment family sole producer."""
+"""Tests — Clinical Intelligence hepatic dose-adjustment family (legacy producer removed)."""
 
 from __future__ import annotations
 
+import importlib
 import inspect
+import subprocess
+from pathlib import Path
+
+import pytest
 
 from backend.models.finding import Evidence, Finding
-from backend.services.dosing.adjustments import build_dose_adjustment_report
 from backend.services.dosing.calculators import calculate_child_pugh
 from backend.services.intelligence.families.hepatic_dosing import (
     CONTRAINDICATION_OWNED_ACTIONS,
@@ -42,18 +46,6 @@ def _adjustment_signature(adjustment: dict) -> tuple:
     )
 
 
-def _non_contraindicated_adjustments(adjustments: list[dict]) -> list[dict]:
-    return [
-        adj for adj in adjustments
-        if not is_contraindication_owned_hepatic_action(adj)
-    ]
-
-
-def _legacy_hepatic_adjustments(patient: dict, medications: list[dict]) -> list[dict]:
-    report = build_dose_adjustment_report(medications, patient)
-    return _hepatic_adjustments(report)
-
-
 def _ci_hepatic_adjustments(patient: dict, medications: list[dict]) -> list[dict]:
     _, hepatic_report, hepatic_override_report = evaluate_hepatic_dose_findings(
         patient=patient,
@@ -63,15 +55,6 @@ def _ci_hepatic_adjustments(patient: dict, medications: list[dict]) -> list[dict
         "hepatic": hepatic_report,
         "hepatic_override": hepatic_override_report,
     })
-
-
-def assert_hepatic_parity(*, patient: dict, medications: list[dict]):
-    legacy_adj = _non_contraindicated_adjustments(_legacy_hepatic_adjustments(patient, medications))
-    ci_adj = _ci_hepatic_adjustments(patient, medications)
-    assert len(legacy_adj) == len(ci_adj)
-    assert sorted(_adjustment_signature(a) for a in legacy_adj) == sorted(
-        _adjustment_signature(a) for a in ci_adj
-    )
 
 
 def _assert_ci_metadata(findings: list[Finding]):
@@ -84,8 +67,6 @@ def _assert_ci_metadata(findings: list[Finding]):
 def test_ci_parity_child_pugh_b_oxycodone_reduce_dose():
     patient = dict(_CHILD_PUGH_B_PATIENT)
     meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
-    assert_hepatic_parity(patient=patient, medications=meds)
-
     cp = calculate_child_pugh(patient)
     assert cp and cp["class"] == "B"
 
@@ -176,7 +157,6 @@ def test_ci_evidence_provenance_child_pugh_override():
 def test_ci_morphine_child_pugh_b_c_reduce_dose():
     patient = dict(_CHILD_PUGH_B_PATIENT)
     meds = [_med("Morphine 15 mg tablet", "morphine")]
-    assert_hepatic_parity(patient=patient, medications=meds)
     _, _, override_report = evaluate_hepatic_dose_findings(patient=patient, medications=meds)
     assert override_report["adjustment_count"] >= 1
     assert override_report["adjustments"][0]["action"] == "reduce_dose"
@@ -251,3 +231,44 @@ def test_generator_stubs_hepatic_before_legacy_adapter():
 def test_contraindication_owned_actions_constant():
     assert "avoid" in CONTRAINDICATION_OWNED_ACTIONS
     assert "avoid_or_reduce" not in CONTRAINDICATION_OWNED_ACTIONS
+
+
+def test_ci_family_imports_neutral_detection_only():
+    source = inspect.getsource(
+        __import__(
+            "backend.services.intelligence.families.hepatic_dosing",
+            fromlist=["evaluate_hepatic_dose_findings"],
+        )
+    )
+    assert "clinical.hepatic_dosing_detection" in source
+    assert "dosing.adjustments" not in source
+    assert "dosing.label_engine" not in source
+    assert "dosing.override_engine" not in source
+
+
+def test_legacy_adjustments_producer_removed():
+    adjustments = importlib.import_module("backend.services.dosing.adjustments")
+    assert not hasattr(adjustments, "build_hepatic_dose_report")
+    assert not hasattr(adjustments, "build_hepatic_override_report")
+
+
+def test_legacy_producer_import_count_zero():
+    repo_root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "rg",
+            "-l",
+            (
+                r"dosing\.adjustments import.*build_hepatic|"
+                r"from backend\.services\.dosing\.adjustments import.*build_hepatic"
+            ),
+            "--glob",
+            "*.py",
+            str(repo_root),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    matches = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    assert matches == []

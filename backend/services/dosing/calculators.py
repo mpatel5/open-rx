@@ -173,22 +173,9 @@ def child_pugh_severity_from_class(child_pugh_class: str | None) -> str | None:
 
 
 def resolve_hepatic_severity(patient: dict) -> tuple[str | None, dict]:
-    """
-    Prefer Child-Pugh class when score can be calculated; otherwise fall back to
-    bilirubin/albumin/INR heuristic from label_engine.
-    """
-    cp = calculate_child_pugh(patient)
-    if cp and cp.get("class"):
-        details = {
-            "child_pugh_score": cp.get("score"),
-            "child_pugh_class": cp.get("class"),
-            **(cp.get("components") or {}),
-        }
-        return child_pugh_severity_from_class(cp["class"]), details
+    from backend.services.clinical.hepatic_context import resolve_hepatic_severity as _resolve
 
-    from backend.services.dosing.label_engine import _estimate_hepatic_severity
-
-    return _estimate_hepatic_severity(patient)
+    return _resolve(patient)
 
 
 def calculate_ckd_epi_egfr(patient: dict) -> dict | None:

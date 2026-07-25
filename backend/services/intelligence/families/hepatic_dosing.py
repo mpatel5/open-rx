@@ -11,12 +11,10 @@ from typing import Any
 
 from backend.models.finding import Finding
 from backend.models.finding_explanation import FindingExplanation
-from backend.services.dosing.adjustments import (
+from backend.services.clinical.hepatic_dosing_detection import (
     build_hepatic_dose_report,
     build_hepatic_override_report,
 )
-from backend.services.dosing.label_engine import evaluate_label_dose_rules
-from backend.services.dosing.override_engine import evaluate_guideline_overrides
 from backend.services.findings.adapters import adapt_hepatic_dose_report
 from backend.services.reports.hepatic_dosing import _hepatic_adjustments
 
@@ -100,20 +98,12 @@ def evaluate_hepatic_dose_findings(
 
     This is the only authorized runtime producer for hepatic dose-adjustment findings.
     """
-    label_sourced = evaluate_label_dose_rules(
-        medications,
-        patient,
-        skip_rules_ensure=False,
-        skip_patient_enrich=True,
-        skip_renal_reconciliation=True,
-    )
     hepatic_report = _finalize_hepatic_report(
-        build_hepatic_dose_report(medications, patient, label_report=label_sourced),
+        build_hepatic_dose_report(medications, patient),
     )
 
-    override_sourced = evaluate_guideline_overrides(medications, patient, skip_rules_ensure=False)
     hepatic_override_report = _finalize_hepatic_report(
-        build_hepatic_override_report(medications, patient, override_report=override_sourced),
+        build_hepatic_override_report(medications, patient),
     )
 
     dose_shape = {

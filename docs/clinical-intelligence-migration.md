@@ -14,7 +14,7 @@
 | Contraindications | ✅ | ✅ | ✅ | ✅ |
 | Interactions | ✅ | ✅ | ✅ | ✅ |
 | Renal dose adjustments | ✅ | ✅ | ✅ | ✅ |
-| Hepatic dosing | ✅ | ✅ | ⏳ | ⏳ |
+| Hepatic dosing | ✅ | ✅ | ✅ | ✅ |
 | Pregnancy dose adjustments | ✅ | ✅ | ⏳ | ⏳ |
 | Lactation medication guidance | ✅ | ✅ | ⏳ | ⏳ |
 | Geriatric safety | ❌ | ❌ | ❌ |
@@ -99,7 +99,7 @@ Designated producer today. Update this table when ownership changes.
 | Allergy caution | `allergy_caution` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Duplicate therapy | class/ingredient overlap | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
-| Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
+| Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | — | ✅ | ✅ | ✅ |
 | Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | `override_engine.py` (impl only) | ✅ | ✅ | ⏳ |
 | Lactation safety | `category: lactation` | Clinical Intelligence ✅ | `lactation.py` (impl only) | ✅ | ✅ | ⏳ |
 | Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
@@ -133,7 +133,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 3. **Interactions** — ✅ legacy removed (`knowledge/interaction_*`, `clinical/interaction_detection.py`)
 4. **Contraindications** — ✅ legacy removed (`knowledge/contraindication_*`, `clinical/contraindication_detection.py`)
 5. **Renal dose adjustments** — ✅ legacy removed (`knowledge/renal_dosing_*`, `clinical/renal_function.py`, `clinical/renal_dosing_detection.py`)
-6. **Hepatic dosing** — ✅ retired (impl in `label_engine.py` / `override_engine.py` pending utils extraction)
+6. **Hepatic dosing** — ✅ legacy removed (`knowledge/hepatic_dosing_*`, `clinical/hepatic_context.py`, `clinical/hepatic_dosing_detection.py`)
 7. **Pregnancy dose adjustments** — ✅ retired (impl in `override_engine.py` pending utils extraction)
 8. **Lactation medication guidance** — ✅ retired (impl in `lactation.py` pending utils extraction)
 
@@ -160,7 +160,7 @@ For each completed family, in order:
 | 3 | Interactions | ~~`check_interactions`~~ | ~~`interactions.py`~~ | ✅ Complete — `knowledge/interaction_*` + `clinical/interaction_detection.py` |
 | 4 | Contraindications | ~~`check_contraindications`~~ | ~~`contraindications.py`~~ | ✅ Complete — `knowledge/contraindication_*` + `clinical/contraindication_detection.py` |
 | 5 | Renal dose adjustments | ~~`build_renal_dose_report` in adjustments~~ | ~~`label_engine.py` renal slice~~ | ✅ Complete — `knowledge/renal_dosing_*` + `clinical/renal_function.py` + `clinical/renal_dosing_detection.py` |
-| 6 | Hepatic dosing | override hepatic slice | `override_engine.py` | Shared with pregnancy dose + geriatric |
+| 6 | Hepatic dosing | ~~`build_hepatic_*_report` in adjustments~~ | ~~`label_engine.py` / `override_engine.py` hepatic slice~~ | ✅ Complete — `knowledge/hepatic_dosing_*` + `clinical/hepatic_context.py` + `clinical/hepatic_dosing_detection.py` |
 | 7 | Pregnancy dose adjustments | pregnancy override slice | `override_engine.py` | Distinct from `check_pregnancy_dosing` (safety) |
 | 8 | Lactation guidance | `check_lactation_safety` | `lactation.py` | Still called from generator secondary checks + CI impl |
 

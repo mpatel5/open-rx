@@ -4,9 +4,13 @@ Evaluate FDA label-sourced dose rules from openrx_dose_rules.db.
 
 from __future__ import annotations
 
-from backend.clinical_config import hepatic_severity_config, pediatric_age_max, tdm_lab_keys
+from backend.clinical_config import pediatric_age_max, tdm_lab_keys
 from backend.dose_rule_db import dose_rule_db_stats, dose_rules_for_ingredients, ensure_dose_rule_db, load_dose_documents
 from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
+from backend.services.clinical.hepatic_dosing_detection import (
+    HEPATIC_LABEL_EVALUATOR,
+    eval_label_reference_hepatic,
+)
 from backend.services.clinical.renal_dosing_detection import (
     RENAL_EVALUATORS,
     dedupe_renal_adjustments,
@@ -14,50 +18,11 @@ from backend.services.clinical.renal_dosing_detection import (
 )
 from backend.services.clinical.renal_function import pick_renal_band, renal_values
 from backend.services.dosing.calculators import enrich_patient_renal_labs
-from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.normalization.sig_parser import get_estimated_daily_dose_mg, get_med_sig
 
 PEDIATRIC_AGE_MAX = pediatric_age_max()
 
 TDM_LAB_KEYS = tdm_lab_keys()
-
-
-def _score_lab_value(value: float, rules: list[dict]) -> int:
-    score = 0
-    for rule in rules:
-        if "min" in rule and value >= rule["min"]:
-            score = max(score, int(rule["points"]))
-        if "max_exclusive" in rule and value < rule["max_exclusive"]:
-            score = max(score, int(rule["points"]))
-    return score
-
-
-def _estimate_hepatic_severity(patient: dict) -> tuple[str | None, dict]:
-    cfg = hepatic_severity_config()
-    labs = patient.get("labs") or {}
-    bilirubin, albumin, inr = labs.get("bilirubin"), labs.get("albumin"), labs.get("inr")
-    if bilirubin is None and albumin is None and inr is None:
-        return None, {}
-    score, details = 0, {}
-    if bilirubin is not None:
-        details["bilirubin_mg_dl"] = bilirubin
-        score += _score_lab_value(bilirubin, cfg.get("bilirubin_mg_dl") or [])
-    if albumin is not None:
-        details["albumin_g_dl"] = albumin
-        for rule in cfg.get("albumin_g_dl") or []:
-            if albumin < rule.get("max_exclusive", 0):
-                score += int(rule["points"])
-                break
-    if inr is not None:
-        details["inr"] = inr
-        score += _score_lab_value(inr, cfg.get("inr") or [])
-    if score >= cfg.get("severe_min_score", 4):
-        return "severe", details
-    if score >= cfg.get("moderate_min_score", 2):
-        return "moderate", details
-    if score >= cfg.get("mild_min_score", 1):
-        return "mild", details
-    return "none", details
 
 
 def _classify_level(value: float, rule: dict) -> str:
@@ -251,39 +216,6 @@ def _eval_tdm(rule: dict, medications: list[dict], patient: dict, documents: dic
     return adjustments
 
 
-def _eval_hepatic(rule: dict, medications: list[dict], patient: dict, documents: dict) -> list[dict]:
-    severity, lab_summary = _estimate_hepatic_severity(patient)
-    if severity is None or severity in {"none", "mild"}:
-        return []
-    payload = rule["payload"]
-    if severity == "moderate" and payload.get("severity_level") == "severe":
-        return []
-
-    adjustments = []
-    for med in _match_medications(medications, payload["ingredients"]):
-        adj = {
-            "rule_id": rule["rule_id"],
-            "family": rule["family"],
-            "source": rule["source"],
-            "medication": med.get("generic_name") or med.get("raw_name"),
-            "matched_ingredient": med["matched_ingredient"],
-            "hepatic_severity": severity,
-            "lab_summary": lab_summary,
-            "action": payload["action"],
-            "max_recommended_dose": payload["max_daily_dose"],
-            "how_to_adjust": payload["how_to_adjust"],
-            "guideline": payload.get("guideline"),
-            "reference_url": payload.get("reference_url"),
-            "sig": get_med_sig(med),
-            "severity": "high" if payload["action"] == "avoid" else "moderate",
-        }
-        adjustments.append(emit_hepatic_adjustment(
-            _attach_label_excerpt(adj, med["matched_ingredient"], documents),
-            source_family="label_hepatic",
-        ))
-    return adjustments
-
-
 def _eval_pediatric(rule: dict, medications: list[dict], patient: dict, documents: dict) -> list[dict]:
     if not _is_pediatric(patient):
         return []
@@ -360,35 +292,14 @@ def _eval_label_reference(rule: dict, medications: list[dict], patient: dict, do
     if topic == "renal":
         return eval_label_reference_renal(rule, medications, patient, documents)
 
-    severity, _ = _estimate_hepatic_severity(patient)
-    if severity is None or severity in {"none", "mild"}:
-        return []
-
-    adjustments = []
-    for med in _match_medications(medications, payload["ingredients"]):
-        adj = {
-            "rule_id": rule["rule_id"],
-            "family": rule["family"],
-            "source": rule["source"],
-            "medication": med.get("generic_name") or med.get("raw_name"),
-            "matched_ingredient": med["matched_ingredient"],
-            "action": "review_label",
-            "max_recommended_dose": "See FDA label",
-            "how_to_adjust": payload.get("how_to_adjust"),
-            "guideline": payload.get("guideline"),
-            "reference_url": payload.get("reference_url"),
-            "sig": get_med_sig(med),
-            "severity": "moderate",
-        }
-        adjustments.append(_attach_label_excerpt(adj, med["matched_ingredient"], documents))
-    return adjustments
+    return eval_label_reference_hepatic(rule, medications, patient, documents)
 
 
 EVALUATORS = {
     "renal_band": RENAL_EVALUATORS["renal_band"],
     "dialysis": RENAL_EVALUATORS["dialysis"],
     "tdm": _eval_tdm,
-    "hepatic": _eval_hepatic,
+    "hepatic": HEPATIC_LABEL_EVALUATOR,
     "pediatric_daily": _eval_pediatric,
     "pediatric_per_dose": _eval_pediatric,
     "insulin_egfr": _eval_insulin_egfr,

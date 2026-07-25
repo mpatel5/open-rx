@@ -1,20 +1,21 @@
 # Legacy inventory — hepatic dose adjustment family
 
-**Status:** CI producer active — legacy emission disabled in generator path  
+**Status:** Legacy production path retired — Clinical Intelligence sole producer
 **Designated producer:** `backend/services/intelligence/families/hepatic_dosing.py`
+**Shared utils:** `knowledge/hepatic_dosing_rules.py`, `knowledge/hepatic_dosing_catalog.py`, `clinical/hepatic_context.py`, `clinical/hepatic_dosing_detection.py`
 
 **Migration state:**
 
 - Production ownership migrated ✅
 - Governed knowledge migration partial ⏳
-- Legacy producer deletion pending ⏳
+- Legacy producer deletion complete ✅
 
 ## Scope boundary (critical)
 
 | Sub-family | Decision type | Owner today | Migration status |
 |------------|---------------|-------------|------------------|
 | **Hepatic contraindications** | Don't use (significant hepatic impairment, decompensated cirrhosis) | Contraindications CI family | ✅ Retired |
-| **Hepatic dose adjustments** | Reduce dose, max dose, interval, monitoring, label review | CI hepatic family | ✅ Retired |
+| **Hepatic dose adjustments** | Reduce dose, max dose, interval, monitoring, label review | Clinical Intelligence CI family | ✅ Retired |
 
 ### Out of scope (contraindications family)
 

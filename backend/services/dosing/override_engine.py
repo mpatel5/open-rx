@@ -13,7 +13,6 @@ from backend.reference_db import ensure_reference_db, load_all_override_rules
 from backend.engine_defaults import calculator_config
 from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 from backend.services.dosing.lab import enrich_electrolyte_labs
-from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.dosing.parser import (
     find_interaction_clause,
     parse_apixaban_dose_reduction_criteria,
@@ -660,33 +659,9 @@ def _eval_bsa(rules: list[dict], medications: list[dict], patient: dict, documen
 
 
 def _eval_hepatic(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
-    cp = calculate_child_pugh(patient)
-    child_class = (cp or {}).get("class")
-    if not child_class:
-        return []
+    from backend.services.clinical.hepatic_dosing_detection import evaluate_hepatic_override_adjustments
 
-    adjustments = []
-    for rule in rules:
-        if rule.get("family") != "hepatic" or not _triggers_match(rule, patient):
-            continue
-        for med in _find_meds(medications, rule):
-            adj = {
-                "rule_id": rule["rule_id"],
-                "family": "hepatic",
-                "medication": med.get("generic_name") or med.get("raw_name"),
-                "action": rule.get("action"),
-                "how_to_adjust": rule.get("how_to_adjust"),
-                "child_pugh_score": cp.get("score"),
-                "child_pugh_class": child_class,
-                "sig": get_med_sig(med),
-                "severity": rule.get("severity", "moderate"),
-                "guideline": rule.get("guideline"),
-            }
-            adjustments.append(emit_hepatic_adjustment(
-                _attach_label_reference(adj, rule, documents, med),
-                source_family="child_pugh_override",
-            ))
-    return adjustments
+    return evaluate_hepatic_override_adjustments(rules, medications, patient, documents)
 
 
 def _eval_pregnancy(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
