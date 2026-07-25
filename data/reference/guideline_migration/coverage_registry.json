@@ -241,17 +241,21 @@
       "clinical_domain": "hypertension",
       "route_id": "hypertension",
       "rule_type": "guideline_optimization",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_hypertension_monotherapy_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_hypertension_monotherapy_gap",
       "source_guideline_id": "acc_aha_hypertension_2017",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     },
     {
       "rule_id": "copd_maintenance_inhaler_gap",
@@ -321,17 +325,21 @@
       "clinical_domain": "lipids",
       "route_id": "diabetes",
       "rule_type": "guideline_gap",
-      "migration_status": "catalog_only",
+      "migration_status": "governed_authoritative",
       "catalog_criterion_id": "crit_guideline_lipid_ascvd_statin_gap",
-      "governed_criterion_id": null,
+      "governed_criterion_id": "crit_guideline_lipid_ascvd_statin_gap",
       "source_guideline_id": "acc_aha_lipid",
       "parity": {
-        "status": "not_started",
-        "passed": false,
-        "lastVerified": null,
-        "testSuite": []
+        "status": "passing",
+        "passed": true,
+        "lastVerified": "2026-07-25",
+        "testSuite": [
+          "tests/test_guideline_governed_bridge_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py"
+        ]
       },
-      "catalog_runtime_skipped_when_authoritative": false
+      "catalog_runtime_skipped_when_authoritative": true,
+      "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME"
     }
   ]
 }
