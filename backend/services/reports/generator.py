@@ -39,25 +39,12 @@ from backend.services.reports.public_view import (
     public_lactation_report,
     public_pregnancy_report,
 )
-from backend.services.findings.adapters import collect_pipeline_findings
-from backend.services.findings.ranking import rank_findings
-from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
-from backend.services.knowledge.contraindication_parity import (
-    compare_ace_pregnancy_parity,
-    compare_thiazide_anuria_parity,
-)
-from backend.services.knowledge.deprescribing_parity import compare_beers_benzodiazepine_parity
-from backend.services.knowledge.dose_override_parity import compare_zolpidem_geriatric_max_parity
-from backend.services.knowledge.geriatric_parity import compare_long_acting_benzodiazepine_parity
-from backend.services.knowledge.guideline_parity import (
-    compare_af_anticoagulation_gap_parity,
-    compare_hyperkalemia_raas_triple_parity,
-)
-from backend.services.knowledge.interaction_parity import compare_warfarin_nsaid_parity
-from backend.services.knowledge.renal_parity import compare_renal_metformin_parity
+from backend.services.intelligence.context import ClinicalIntelligenceContext
+from backend.services.intelligence.legacy_adapter import LegacyClinicalBundle
+from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
 from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
 from backend.services.knowledge.report_sanitizer import apply_governed_clinical_policy
-from backend.services.knowledge.snapshot import governed_clinical_mode
+from backend.services.policy.engine import PolicyEngine
 from backend.services.reports.optimization_safety import (
     deprescribing_finding_count,
     geriatric_safety_finding_count,
@@ -383,68 +370,34 @@ def build_clinical_report(
         dose_adjustment_report,
         interaction_report,
     )
-    pipeline_findings = collect_pipeline_findings(
-        medication_safety_report=medication_safety_report_full,
-        dose_adjustment_report=dose_adjustment_report,
-        lactation_report=lactation_report,
-        pregnancy_report=pregnancy_dose_report,
-        deprescribing_report=deprescribing_report,
-        geriatric_safety_report=geriatric_safety_report,
-        guideline_report=guideline_raw,
+    ci_result = ClinicalIntelligencePipeline().run(
+        ClinicalIntelligenceContext(
+            normalized_result=normalized_result,
+            patient=patient,
+            medications=medications,
+            patient_for_calculators=patient_for_calculators,
+            ascvd_result=ascvd_result,
+            risk_calculators=risk_calculators,
+            dailymed_cache=dailymed_cache,
+            label_sections_cache=label_sections_cache,
+            active_routes=active_routes,
+        ),
+        legacy_bundle=LegacyClinicalBundle(
+            medication_safety_report_full=medication_safety_report_full,
+            dose_adjustment_report=dose_adjustment_report,
+            lactation_report=lactation_report,
+            pregnancy_report=pregnancy_dose_report,
+            deprescribing_report=deprescribing_report,
+            geriatric_safety_report=geriatric_safety_report,
+            guideline_report=guideline_raw,
+            patient=patient,
+            medications=medications,
+            risk_calculators=risk_calculators,
+        ),
     )
-    legacy_pipeline_findings = list(pipeline_findings)
-    governed_findings = evaluate_governed_criteria(
-        patient=patient,
-        medications=medications,
-        risk_calculators=risk_calculators,
-    )
-    mode = governed_clinical_mode()
-    governed_slice_parity = None
-    if mode == "parallel":
-        governed_slice_parity = {
-            "renal_metformin_egfr30": compare_renal_metformin_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-                patient=patient,
-            ),
-            "interaction_warfarin_nsaid": compare_warfarin_nsaid_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "contraindication_ace_pregnancy": compare_ace_pregnancy_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "contraindication_thiazide_anuria": compare_thiazide_anuria_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "guideline_hyperkalemia_raas_triple": compare_hyperkalemia_raas_triple_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "guideline_af_anticoagulation_gap": compare_af_anticoagulation_gap_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "deprescribing_beers_benzodiazepine": compare_beers_benzodiazepine_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "geriatric_long_acting_benzodiazepine": compare_long_acting_benzodiazepine_parity(
-                legacy_findings=legacy_pipeline_findings,
-                governed_findings=governed_findings,
-            ),
-            "dose_override_zolpidem_geriatric_max": compare_zolpidem_geriatric_max_parity(
-                legacy_adjustments=(dose_adjustment_report.get("geriatric") or {}).get("adjustments") or [],
-                governed_findings=governed_findings,
-            ),
-        }
-    if mode == "governed":
-        pipeline_findings = governed_findings
-    elif mode == "parallel" and governed_findings:
-        pipeline_findings = list(pipeline_findings) + governed_findings
-    ranked_findings = rank_findings(pipeline_findings)
+    policy_result = PolicyEngine().apply(ci_result.findings)
+    ranked_findings = policy_result.findings
+    governed_slice_parity = ci_result.governed_slice_parity
     findings_catalog = build_findings_catalog_from_findings(ranked_findings)
     validate_findings_catalog(findings_catalog)
     lactation_report = public_lactation_report(lactation_report)
