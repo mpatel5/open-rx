@@ -103,6 +103,7 @@ def build_guideline_gaps_report_from_production(
             "rules_evaluated": len(catalog.get("rules") or []),
             "active_route_count": len(production.active_route_ids),
         },
+        "governed_runtime": production.governed_runtime,
         "metadata": {
             "status": "active",
             "producer": "clinical_intelligence",

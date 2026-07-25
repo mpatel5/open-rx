@@ -12,6 +12,17 @@ from backend.services.optimization.guideline_optimizer_rules import evaluate_gui
 from backend.services.optimization.therapeutic_alternatives import (
     attach_therapeutic_alternatives_to_guideline_findings,
 )
+from backend.services.knowledge.guideline_gaps_governed_runtime import (
+    build_af_shadow_parity_report,
+    evaluate_governed_af_guideline_gap_findings,
+    governed_af_parity_enabled,
+    governed_af_runtime_available,
+    governed_af_runtime_enabled,
+    merge_governed_af_runtime_findings,
+    _catalog_af_findings,
+)
+from backend.services.knowledge.guideline_parity import AF_ANTICOAGULATION_GAP_RULE_ID
+from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
 
 @dataclass
@@ -23,6 +34,7 @@ class GuidelineGapsProductionResult:
     guideline_routes: list[dict[str, Any]] = field(default_factory=list)
     guideline_recommendations: dict[str, Any] = field(default_factory=dict)
     rag_routing_mode: str | None = None
+    governed_runtime: dict[str, Any] = field(default_factory=dict)
 
 
 def _patient_conditions(patient: dict[str, Any] | None) -> list[str]:
@@ -90,7 +102,48 @@ def build_guideline_gaps_production(
         guideline_recommendations=guideline_recommendations,
         guideline_routes=guideline_routes,
         guideline_evidence=guideline_evidence,
+        skip_rule_ids=(
+            {AF_ANTICOAGULATION_GAP_RULE_ID}
+            if governed_af_runtime_enabled() and governed_af_runtime_available()
+            else None
+        ),
     )
+
+    governed_runtime: dict[str, Any] = {"enabled": False}
+    snapshot = active_knowledge_snapshot()
+    if governed_af_runtime_enabled() and governed_af_runtime_available(snapshot):
+        governed_af_findings = evaluate_governed_af_guideline_gap_findings(
+            patient=patient,
+            medications=medications,
+            snapshot=snapshot,
+            risk_calculators=risk_calculators,
+        )
+        findings, governed_runtime = merge_governed_af_runtime_findings(
+            catalog_findings=findings,
+            governed_findings=governed_af_findings,
+        )
+        if governed_af_parity_enabled():
+            catalog_af_findings = _catalog_af_findings(
+                medications=medications,
+                patient=patient,
+                conditions=conditions,
+                active_route_ids=route_ids,
+                risk_calculators=risk_calculators,
+                guideline_recommendations=guideline_recommendations,
+                guideline_routes=guideline_routes,
+                guideline_evidence=guideline_evidence,
+            )
+            governed_runtime["shadow_parity"] = build_af_shadow_parity_report(
+                catalog_findings=catalog_af_findings,
+                governed_findings=governed_af_findings,
+            )
+    elif governed_af_runtime_available(snapshot):
+        governed_runtime = {
+            "enabled": False,
+            "available": True,
+            "authoritative_path": "catalog_fallback",
+            "reason": "governed_runtime_not_enabled",
+        }
     attach_therapeutic_alternatives_to_guideline_findings(
         findings,
         medications=medications,
@@ -106,4 +159,5 @@ def build_guideline_gaps_production(
         guideline_routes=guideline_routes,
         guideline_recommendations=guideline_recommendations,
         rag_routing_mode=rag_routing_mode,
+        governed_runtime=governed_runtime,
     )

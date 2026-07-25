@@ -150,7 +150,7 @@ Active knowledge snapshot → governed_evaluator → CI findings
 | **3.1a** ✅ | Contract, validation, fixtures, compatibility tests | None |
 | **3.1b** ✅ | Candidate extraction pipeline; reviewable artifacts only | None |
 | **3.1c-1** ✅ | Governed promotion gate; immutable snapshots; explicit activation | None |
-| **3.1c-2** | Family #12 governed evaluation with catalog fallback + parity | Yes |
+| **3.1c-2** ✅ | Family #12 AF governed runtime with catalog fallback + shadow parity | Opt-in via `OPENRX_GUIDELINE_GAPS_GOVERNED_AF` |
 | **3.1d** | Retire `guideline_optimizer_rules.json` after full parity | Yes |
 
 ---
@@ -217,3 +217,27 @@ Promotion requirements:
 - Rollback via `rollback_guideline_snapshot_activation()` while retaining snapshot bundles
 
 Tests: `tests/test_guideline_candidate_promotion.py`
+
+---
+
+## Phase 3.1c-2 — Family #12 governed AF runtime (narrow slice)
+
+When `OPENRX_GUIDELINE_GAPS_GOVERNED_AF=1` and an active snapshot contains the
+source-extracted AF anticoagulation criterion:
+
+```
+AF anticoagulation gap
+    → governed_evaluator (authoritative)
+
+All other guideline rules
+    → evaluate_guideline_optimizer_rules (catalog fallback)
+```
+
+Shadow parity runs automatically when governed AF runtime is enabled, comparing
+catalog and governed AF paths without making governed evaluation universally
+authoritative across all guideline criteria.
+
+Module: `backend/services/knowledge/guideline_gaps_governed_runtime.py`  
+Wired through: `backend/services/clinical/guideline_gaps_production.py`
+
+Tests: `tests/test_guideline_gaps_governed_runtime.py`
