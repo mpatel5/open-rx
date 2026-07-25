@@ -1,0 +1,15 @@
+{
+  "id": "ev_src_4_2_2_rate_control_acc_aha_af_2023_acca9055",
+  "sourceType": "clinical_guideline",
+  "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "excerpt": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+  "organization": "American College of Cardiology / American Heart Association",
+  "sectionTitle": "4.2.2 Rate Control",
+  "canonicalUrl": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
+  "documentVersion": "2023",
+  "retrievedAt": "2026-07-24T20:00:00Z",
+  "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
+  "recommendationClass": "class_iia",
+  "evidenceLevel": "B-R",
+  "sourceActionClassification": "optional_or_reasonable_strategy"
+}

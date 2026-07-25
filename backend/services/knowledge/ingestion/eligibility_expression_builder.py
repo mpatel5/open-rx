@@ -84,6 +84,36 @@ def build_sex_specific_calculator_threshold_expression(
     }
 
 
+_PATIENTS_WITH_CONDITION_RE = re.compile(
+    r"\b(?:for\s+)?patients with\s+(?P<condition>[^,;.]+)",
+    re.IGNORECASE,
+)
+_IN_PATIENTS_WITH_CONDITION_RE = re.compile(
+    r"\bin patients with\s+(?P<condition>[^,;.]+)",
+    re.IGNORECASE,
+)
+
+
+def build_condition_presence_expression(condition_phrase: str) -> dict[str, Any]:
+    normalized = re.sub(r"\s+", " ", condition_phrase or "").strip().lower()
+    return {
+        "kind": "comparison",
+        "factType": "diagnosis",
+        "code": normalized,
+        "operator": "contains",
+        "value": normalized,
+    }
+
+
+def extract_condition_presence_expression(source_text: str) -> dict[str, Any] | None:
+    """Extract a simple diagnosis-presence expression from source language."""
+    for pattern in (_PATIENTS_WITH_CONDITION_RE, _IN_PATIENTS_WITH_CONDITION_RE):
+        match = pattern.search(source_text)
+        if match:
+            return build_condition_presence_expression(match.group("condition"))
+    return None
+
+
 def extract_sex_specific_calculator_expression(source_text: str) -> dict[str, Any] | None:
     """Extract a sex-specific calculator threshold expression from source language."""
     match = _SEX_SPECIFIC_CALCULATOR_RE.search(source_text)

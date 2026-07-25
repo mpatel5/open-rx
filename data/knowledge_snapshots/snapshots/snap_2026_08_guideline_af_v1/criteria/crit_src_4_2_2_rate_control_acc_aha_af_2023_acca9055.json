@@ -1,0 +1,84 @@
+{
+  "id": "crit_src_4_2_2_rate_control_acc_aha_af_2023_acca9055",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_recommendation",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "oral_anticoagulation",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "diagnosis",
+    "code": "atrial fibrillation (class iia",
+    "operator": "contains",
+    "value": "atrial fibrillation (class iia"
+  },
+  "sourceAction": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+  "sourceLanguage": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+  "sourceStrength": "class_iia",
+  "evidenceIds": [
+    "ev_src_4_2_2_rate_control_acc_aha_af_2023_acca9055"
+  ],
+  "lifecycleStatus": "extracted",
+  "validationMethod": "pending_source_validation",
+  "extractionModelVersion": "guideline_extractor_v3",
+  "sourceDerivedRecommendation": {
+    "eligiblePatientExpression": {
+      "kind": "comparison",
+      "factType": "diagnosis",
+      "code": "atrial fibrillation (class iia",
+      "operator": "contains",
+      "value": "atrial fibrillation (class iia"
+    },
+    "recommendationAction": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+    "sourceActionClassification": "optional_or_reasonable_strategy",
+    "permissiveLanguage": [
+      "may_be_used"
+    ],
+    "mandatoryLanguage": [],
+    "automaticGapEvaluationEligible": false
+  },
+  "automaticGapEvaluationEligible": false,
+  "reviewRequired": true,
+  "requiresConditionKeywords": [
+    "atrial fibrillation"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2023",
+    "sourceSection": "4_2_2_rate_control",
+    "sourceSpan": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+    "sourceSpanOriginal": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+    "sourceSpanNormalized": "Beta-blockers or nondihydropyridine calcium channel blockers may be used for ventricular rate control in patients with atrial fibrillation (Class IIa; Level of Evidence B-R).",
+    "extractionMethod": "guideline_ingestion_pipeline_v1/guideline_extractor_v3",
+    "validationRecordId": "val_phase1d_af_oral_anticoagulation",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
+    "retrievedAt": "2026-07-24T20:00:00Z",
+    "parserVersion": "guideline_section_parser_v1",
+    "extractorVersion": "guideline_extractor_v3",
+    "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+    "sourceOrganization": "American College of Cardiology / American Heart Association",
+    "publicationDate": "2023-11-30",
+    "sectionHierarchy": [
+      "4.2.2 Rate Control"
+    ],
+    "recommendationClass": "class_iia",
+    "evidenceLevel": "B-R",
+    "sourceActionClassification": "optional_or_reasonable_strategy",
+    "terminologyMappings": [
+      {
+        "sourceToken": "atrial fibrillation",
+        "conceptId": "atrial_fibrillation",
+        "terminologySystem": "openrx_clinical_condition_v1",
+        "terminologyVersion": "clinical_condition_terminology_v2",
+        "patientFactBindingVersion": "clinical_patient_fact_binding_v1"
+      }
+    ],
+    "patientFactBindingVersion": "clinical_patient_fact_binding_v1"
+  },
+  "sourceFidelityValidated": true
+}

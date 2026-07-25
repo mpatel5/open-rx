@@ -58,8 +58,12 @@ def _compare(operator: str, left: Any, right: Any, *, fact_type: str | None = No
         if operator == ">=":
             return left_num >= right_num
     except (TypeError, ValueError):
+        if operator == "contains":
+            return str(right).lower() in str(left).lower()
         if operator == "==":
             return str(left).lower() == str(right).lower()
+    if operator == "contains":
+        return str(right).lower() in str(left).lower()
     return False
 
 

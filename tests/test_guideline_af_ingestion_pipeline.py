@@ -63,7 +63,8 @@ def guideline_snapshot_root(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def built_af_snapshot(guideline_snapshot_root):
+def built_af_snapshot(guideline_snapshot_root, monkeypatch):
+    monkeypatch.setenv("OPENRX_GOVERNED_PARALLEL", "1")
     build_guideline_source_snapshot(
         corpus_path=af_corpus_path(),
         snapshot_id=SNAPSHOT_ID,
@@ -71,8 +72,20 @@ def built_af_snapshot(guideline_snapshot_root):
         validation_record_id=VALIDATION_RECORD_ID,
         section_keys=(SECTION_KEY,),
     )
-    return _load_snapshot(SNAPSHOT_ID)
+    from backend.services.knowledge.guideline_clinical_review_pipeline import (
+        promote_guideline_snapshot_with_technical_validation,
+    )
 
+    promote_guideline_snapshot_with_technical_validation(
+        snapshot_id=SNAPSHOT_ID,
+        review_id="review_af_oral_anticoagulation_2026_07_24",
+        reviewer_identity="openrx-engineering-validation@staging",
+        review_date="2026-07-24",
+        disposition="technically_validated_for_parallel_staging",
+        reviewer_comments="Engineering validation fixture.",
+        output_root=guideline_snapshot_root,
+    )
+    return _load_snapshot(SNAPSHOT_ID)
 
 @pytest.fixture
 def extracted_guideline_pipeline():
@@ -96,8 +109,11 @@ def _evaluate(snapshot, *, sex: str, score: int | None, medications: list[dict])
 def test_ingestion_produces_source_extracted_af_gap_candidate(extracted_guideline_pipeline):
     document, criteria, _evidence = extracted_guideline_pipeline
     assert document.document_id == "acc_aha_af_2023"
-    assert len(criteria) == 1
-    criterion = criteria[0]
+    gap = [item for item in criteria if item.get("criterionType") == "guideline_gap"]
+    non_directive = [item for item in criteria if item.get("criterionType") == "guideline_recommendation"]
+    assert len(gap) == 1
+    assert len(non_directive) == 1
+    criterion = gap[0]
     assert criterion["provenanceClassification"] == PROVENANCE_SOURCE_EXTRACTED
     assert criterion["criterionType"] == "guideline_gap"
     assert criterion["routeId"] == "atrial_fibrillation"
@@ -148,7 +164,7 @@ def test_missing_section_failure():
         require_guideline_section(document, "nonexistent_section")
 
 
-def test_ambiguous_recommendation_rejected():
+def test_non_directive_rate_control_extracted_without_gap_derivation():
     rate_section = (
         "Beta-blockers or nondihydropyridine calcium channel blockers may be used for "
         "ventricular rate control in patients with atrial fibrillation "
@@ -160,7 +176,11 @@ def test_ambiguous_recommendation_rejected():
         section_hierarchy=["4.2.2 Rate Control"],
         route_id="atrial_fibrillation",
     )
-    assert candidates == []
+    assert len(candidates) == 1
+    candidate = candidates[0]
+    assert candidate.criterion_type == "guideline_recommendation"
+    assert candidate.automatic_gap_evaluation_eligible is False
+    assert candidate.source_action_classification == "optional_or_reasonable_strategy"
 
 
 def test_no_optimizer_catalog_access_in_production_modules():

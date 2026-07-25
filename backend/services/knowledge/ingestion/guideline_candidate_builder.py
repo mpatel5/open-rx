@@ -49,9 +49,35 @@ def build_guideline_source_provenance(
         "sectionHierarchy": candidate.section_hierarchy,
         "recommendationClass": candidate.recommendation_class,
         "evidenceLevel": candidate.evidence_level,
+        "sourceActionClassification": candidate.source_action_classification,
         "terminologyMappings": candidate.terminology_mappings,
         "patientFactBindingVersion": candidate.patient_fact_binding_version,
     }
+
+
+def _source_derived_recommendation(candidate: ExtractedGuidelineCandidate) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "eligiblePatientExpression": candidate.eligible_patient_expression,
+        "recommendationAction": candidate.source_action,
+        "sourceActionClassification": candidate.source_action_classification,
+        "permissiveLanguage": candidate.permissive_language,
+        "mandatoryLanguage": candidate.mandatory_language,
+        "automaticGapEvaluationEligible": candidate.automatic_gap_evaluation_eligible,
+    }
+    if candidate.qualifying_medication_concepts:
+        payload["qualifyingMedicationClasses"] = [
+            {
+                "sourcePhrase": concept["sourcePhrase"],
+                "conceptId": concept["conceptId"],
+                "governedIdentifiers": {
+                    "rxclassNames": concept.get("rxclassNames") or [],
+                    "rxnormIngredients": concept.get("rxnormIngredients") or [],
+                    "rxnormCodes": concept.get("rxnormCodes") or [],
+                },
+            }
+            for concept in candidate.qualifying_medication_concepts
+        ]
+    return payload
 
 
 def guideline_candidate_to_structured_criterion(
@@ -85,38 +111,28 @@ def guideline_candidate_to_structured_criterion(
         "lifecycleStatus": "extracted",
         "validationMethod": "pending_source_validation",
         "extractionModelVersion": candidate.extractor_version,
-        "sourceDerivedRecommendation": {
-            "eligiblePatientExpression": candidate.eligible_patient_expression,
-            "recommendationAction": candidate.source_action,
-            "qualifyingMedicationClasses": [
-                {
-                    "sourcePhrase": concept["sourcePhrase"],
-                    "conceptId": concept["conceptId"],
-                    "governedIdentifiers": {
-                        "rxclassNames": concept.get("rxclassNames") or [],
-                        "rxnormIngredients": concept.get("rxnormIngredients") or [],
-                        "rxnormCodes": concept.get("rxnormCodes") or [],
-                    },
-                }
-                for concept in candidate.qualifying_medication_concepts
-            ],
-        },
-        "evaluatorDerivation": {
+        "sourceDerivedRecommendation": _source_derived_recommendation(candidate),
+        "automaticGapEvaluationEligible": candidate.automatic_gap_evaluation_eligible,
+        "reviewRequired": candidate.review_required,
+    }
+
+    if candidate.automatic_gap_evaluation_eligible:
+        criterion["evaluatorDerivation"] = {
             "derivationKind": "recommended_therapy_absent",
             "description": (
-                "Qualifying patient without governed match for a source-named qualifying anticoagulant."
+                "Qualifying patient without governed match for a source-named qualifying therapy."
             ),
             "gapCondition": {
                 "absentQualifyingMedicationConcepts": candidate.qualifying_medication_concepts,
             },
-        },
-        "evaluatorPolicy": {
+        }
+        criterion["evaluatorPolicy"] = {
             "prioritizationPolicy": "clinical_policy_v1",
             "clinicianRecommendation": (
-                "Review whether oral anticoagulation is indicated and absent from the medication list."
+                "Review whether the source-recommended therapy is indicated and absent from the medication list."
             ),
-        },
-    }
+        }
+
     if candidate.condition_keywords:
         criterion["requiresConditionKeywords"] = candidate.condition_keywords
 
@@ -140,5 +156,6 @@ def guideline_candidate_to_structured_criterion(
         "documentHash": document.document_hash,
         "recommendationClass": candidate.recommendation_class,
         "evidenceLevel": candidate.evidence_level,
+        "sourceActionClassification": candidate.source_action_classification,
     }
     return criterion, evidence

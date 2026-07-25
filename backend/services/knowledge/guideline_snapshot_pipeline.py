@@ -8,10 +8,7 @@ from typing import Any
 from backend.services.knowledge.ingestion.guideline_document import assert_guideline_source_registered
 from backend.services.knowledge.ingestion.guideline_pipeline import ingest_guideline_document_candidates
 from backend.services.knowledge.ingestion.guideline_section_selector import require_guideline_section
-from backend.services.knowledge.ingestion.validation import (
-    promote_validated_criterion,
-    validate_source_fidelity,
-)
+from backend.services.knowledge.ingestion.validation import validate_source_fidelity
 from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
 
 
@@ -21,7 +18,6 @@ def build_guideline_source_snapshot(
     snapshot_id: str,
     description: str,
     validation_record_id: str,
-    clinical_reviewer: str = "automated_pipeline_promotion",
     section_keys: tuple[str, ...] | None = None,
     output_root: Path | None = None,
     mark_active: bool = False,
@@ -40,7 +36,7 @@ def build_guideline_source_snapshot(
     if not criteria:
         raise ValueError(f"No guideline criteria extracted from corpus at {corpus_path}.")
 
-    promoted: list[dict[str, Any]] = []
+    validated: list[dict[str, Any]] = []
     for criterion in criteria:
         section_key = (criterion.get("sourceProvenance") or {}).get("sourceSection", "")
         section_text = require_guideline_section(document, str(section_key))
@@ -52,20 +48,18 @@ def build_guideline_source_snapshot(
             raise ValueError(
                 f"Source fidelity validation failed for {criterion.get('id')}: {gaps}"
             )
-        promoted.append(
-            promote_validated_criterion(
-                criterion,
-                validation_record_id=validation_record_id,
-                clinical_reviewer=clinical_reviewer,
-            )
-        )
+        provenance = dict(criterion.get("sourceProvenance") or {})
+        provenance["validationRecordId"] = validation_record_id
+        criterion["sourceProvenance"] = provenance
+        validated.append(criterion)
 
     return build_source_extracted_snapshot(
         snapshot_id=snapshot_id,
-        criteria=promoted,
+        criteria=validated,
         evidence=evidence,
         description=description,
         output_root=output_root,
+        allow_promoted_only=False,
         mark_active=mark_active,
         source_label="Guideline source-extracted ingestion pipeline",
     )

@@ -71,7 +71,7 @@
           }
         },
         "therapy_absence_derivation": "recommended_therapy_absent",
-        "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list.",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
         "recommendation_class": "class_i",
         "evidence_level": "A",
         "guideline_organization": "American College of Cardiology / American Heart Association",
@@ -81,7 +81,7 @@
           "score": 2,
           "components": null
         },
-        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying anticoagulant.",
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
         "presentation_layers": {
           "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
           "patient_eligibility": {
@@ -131,7 +131,7 @@
             }
           },
           "therapy_absence_derivation": "recommended_therapy_absent",
-          "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list."
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
         },
         "matched_condition": "oral_anticoagulation"
       },
@@ -208,7 +208,7 @@
           }
         },
         "therapy_absence_derivation": "recommended_therapy_absent",
-        "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list.",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
         "recommendation_class": "class_i",
         "evidence_level": "A",
         "guideline_organization": "American College of Cardiology / American Heart Association",
@@ -218,7 +218,7 @@
           "score": 3,
           "components": null
         },
-        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying anticoagulant.",
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
         "presentation_layers": {
           "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
           "patient_eligibility": {
@@ -268,7 +268,7 @@
             }
           },
           "therapy_absence_derivation": "recommended_therapy_absent",
-          "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list."
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
         },
         "matched_condition": "oral_anticoagulation"
       },
@@ -399,7 +399,7 @@
           }
         },
         "therapy_absence_derivation": "recommended_therapy_absent",
-        "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list.",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
         "recommendation_class": "class_i",
         "evidence_level": "A",
         "guideline_organization": "American College of Cardiology / American Heart Association",
@@ -409,7 +409,7 @@
           "score": 2,
           "components": null
         },
-        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying anticoagulant.",
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
         "presentation_layers": {
           "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
           "patient_eligibility": {
@@ -459,7 +459,7 @@
             }
           },
           "therapy_absence_derivation": "recommended_therapy_absent",
-          "clinician_review_recommendation": "Review whether oral anticoagulation is indicated and absent from the medication list."
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
         },
         "matched_condition": "oral_anticoagulation"
       },

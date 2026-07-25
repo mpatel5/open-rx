@@ -4,14 +4,15 @@
   "production_eligible": true,
   "active": false,
   "policy_snapshot_id": "clinical_policy_v1",
-  "description": "Phase 1D AF oral anticoagulation source-extracted slice",
+  "description": "Phase 1D AF guideline slice with anticoagulation gap and non-directive rate-control proof record",
   "validation_status": "source_span_validated",
   "source": "Guideline source-extracted ingestion pipeline",
-  "criterion_count": 1,
-  "evidence_count": 1,
-  "clinical_review_status": "approved_for_parallel_staging",
+  "criterion_count": 2,
+  "evidence_count": 2,
+  "clinical_review_status": "pending",
+  "technical_validation_status": "technically_validated_for_parallel_staging",
   "clinical_review_record_ids": [
     "review_af_oral_anticoagulation_2026_07_24"
   ],
-  "snapshot_content_hash": "4b192ef86ede0cb48bd958d797b1e5128b6085faaa1006398a1a839afc5caced"
+  "snapshot_content_hash": "fc5bb8e4315af29666696a96d386a770c633f7cc2d3904e3321774441867494a"
 }

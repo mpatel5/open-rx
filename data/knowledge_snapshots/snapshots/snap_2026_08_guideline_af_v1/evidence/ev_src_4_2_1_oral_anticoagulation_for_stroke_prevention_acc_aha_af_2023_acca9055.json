@@ -10,5 +10,6 @@
   "retrievedAt": "2026-07-24T20:00:00Z",
   "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
   "recommendationClass": "class_i",
-  "evidenceLevel": "A"
+  "evidenceLevel": "A",
+  "sourceActionClassification": "mandatory_treatment_requirement"
 }

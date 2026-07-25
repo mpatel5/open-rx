@@ -54,9 +54,9 @@
   "evidenceIds": [
     "ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055"
   ],
-  "lifecycleStatus": "active",
-  "validationMethod": "human_pharmacist_review",
-  "extractionModelVersion": "guideline_extractor_v2",
+  "lifecycleStatus": "technically_validated",
+  "validationMethod": "automated_and_engineering_review",
+  "extractionModelVersion": "guideline_extractor_v3",
   "sourceDerivedRecommendation": {
     "eligiblePatientExpression": {
       "kind": "any",
@@ -102,6 +102,12 @@
       ]
     },
     "recommendationAction": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+    "sourceActionClassification": "mandatory_treatment_requirement",
+    "permissiveLanguage": [],
+    "mandatoryLanguage": [
+      "is_recommended"
+    ],
+    "automaticGapEvaluationEligible": true,
     "qualifyingMedicationClasses": [
       {
         "sourcePhrase": "vitamin k antagonist",
@@ -174,9 +180,11 @@
       }
     ]
   },
+  "automaticGapEvaluationEligible": true,
+  "reviewRequired": true,
   "evaluatorDerivation": {
     "derivationKind": "recommended_therapy_absent",
-    "description": "Qualifying patient without governed match for a source-named qualifying anticoagulant.",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
     "gapCondition": {
       "absentQualifyingMedicationConcepts": [
         {
@@ -253,7 +261,7 @@
   },
   "evaluatorPolicy": {
     "prioritizationPolicy": "clinical_policy_v1",
-    "clinicianRecommendation": "Review whether oral anticoagulation is indicated and absent from the medication list."
+    "clinicianRecommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
   },
   "requiresConditionKeywords": [
     "atrial fibrillation"
@@ -268,14 +276,14 @@
     "sourceSpan": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
     "sourceSpanOriginal": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
     "sourceSpanNormalized": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
-    "extractionMethod": "guideline_ingestion_pipeline_v1/guideline_extractor_v2",
+    "extractionMethod": "guideline_ingestion_pipeline_v1/guideline_extractor_v3",
     "validationRecordId": "val_phase1d_af_oral_anticoagulation",
     "knowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
     "labelSetId": "acc_aha_af_2023",
     "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
     "retrievedAt": "2026-07-24T20:00:00Z",
     "parserVersion": "guideline_section_parser_v1",
-    "extractorVersion": "guideline_extractor_v2",
+    "extractorVersion": "guideline_extractor_v3",
     "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
     "sourceOrganization": "American College of Cardiology / American Heart Association",
     "publicationDate": "2023-11-30",
@@ -284,6 +292,7 @@
     ],
     "recommendationClass": "class_i",
     "evidenceLevel": "A",
+    "sourceActionClassification": "mandatory_treatment_requirement",
     "terminologyMappings": [
       {
         "sourceToken": "atrial fibrillation",
@@ -332,13 +341,16 @@
       }
     ],
     "patientFactBindingVersion": "clinical_patient_fact_binding_v1",
-    "clinicalReviewer": "PharmD Clinical Reviewer (OpenRx staging)",
     "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",
-    "clinicalReviewDisposition": "approved_for_parallel_staging",
+    "clinicalReviewDisposition": "technically_validated_for_parallel_staging",
+    "clinicalReviewStatus": "pending",
     "clinicalReviewDate": "2026-07-24",
-    "criterionContentHash": "a6e4615c1ec91cbc6dcb6e9b7266b1265e9ea95ed56876aca6250d1846a7a023",
-    "snapshotContentHashAtReview": "2f9d0276fc80d9b5d0470352f48bb0aaf99556f73b07374be084ab63231d2405"
+    "reviewerType": "engineering_validation",
+    "reviewerIdentity": "openrx-engineering-validation@staging",
+    "criterionContentHash": "508f581c7625c2026caa00c7e9ed356e23b6d2a1d86bc74b5f01043c8cede91d",
+    "snapshotContentHashAtReview": "688a093b5534e476a1797c2ca74a505992b3b26e675ef0e742435b98adcb9db2"
   },
   "sourceFidelityValidated": true,
-  "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24"
+  "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",
+  "clinicalReviewStatus": "pending"
 }

@@ -49,13 +49,34 @@ def _include_extracted_lifecycle() -> bool:
     }
 
 
+def _parallel_staging_mode() -> bool:
+    return os.environ.get("OPENRX_GOVERNED_PARALLEL", "").strip() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
 def _lifecycle_allowed(raw: dict[str, Any]) -> bool:
     status = raw.get("lifecycleStatus")
     if status == "active":
         return True
+    if _parallel_staging_mode() and status == "technically_validated":
+        return True
     if _include_extracted_lifecycle() and status in {"extracted", "validated"}:
         return True
     return False
+
+
+def _gap_evaluable_criterion(raw: dict[str, Any]) -> bool:
+    if raw.get("automaticGapEvaluationEligible") is False:
+        return False
+    if raw.get("criterionType") == "guideline_recommendation":
+        return False
+    derivation = raw.get("evaluatorDerivation") or {}
+    if derivation.get("derivationKind") != "recommended_therapy_absent":
+        return False
+    return True
 
 
 def _patient_facts_from_context(
@@ -163,6 +184,12 @@ def evaluate_governed_criteria(
             if not is_production_eligible_criterion(raw):
                 continue
         elif not _lifecycle_allowed(raw):
+            continue
+        if (
+            raw.get("provenanceClassification") == PROVENANCE_SOURCE_EXTRACTED
+            and raw.get("criterionType") == "guideline_gap"
+            and not _gap_evaluable_criterion(raw)
+        ):
             continue
         criterion = StructuredCriterion.from_dict(raw)
         if criterion.knowledgeSnapshotId != snapshot.snapshot_id:

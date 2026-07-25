@@ -14,7 +14,7 @@ from backend.services.knowledge.clinical_review import (
 )
 from backend.services.knowledge.combined_snapshot_builder import snapshot_content_hash
 from backend.services.knowledge.guideline_clinical_review_pipeline import (
-    promote_guideline_snapshot_with_clinical_review,
+    promote_guideline_snapshot_with_technical_validation,
 )
 from backend.services.knowledge.guideline_parallel_staging import (
     AF_CRITERION_ID,
@@ -27,6 +27,7 @@ from tests.phase1d_guideline_fixtures import SNAPSHOT_ID, af_corpus_path
 
 
 REVIEW_ID = "review_af_oral_anticoagulation_2026_07_24"
+REVIEWER_IDENTITY = "openrx-engineering-validation@staging"
 
 
 @pytest.fixture
@@ -49,7 +50,7 @@ def test_cha2ds2_vasc_contract_uses_patient_sex_field():
     assert contract["eligibility_expression_binding"]["code"] == "sex"
 
 
-def test_clinical_review_record_contains_required_fields():
+def test_technical_validation_record_contains_required_fields():
     criterion_path = (
         af_corpus_path().parents[3]
         / "knowledge_snapshots"
@@ -61,17 +62,20 @@ def test_clinical_review_record_contains_required_fields():
     criterion = json.loads(criterion_path.read_text())
     record = build_clinical_review_record(
         review_id=REVIEW_ID,
-        reviewer_identity="PharmD Clinical Reviewer (OpenRx staging)",
+        reviewer_identity=REVIEWER_IDENTITY,
         review_date="2026-07-24",
-        disposition="approved_for_parallel_staging",
+        disposition="technically_validated_for_parallel_staging",
         reviewer_comments=(
-            "Source span, sex-specific thresholds, and governed medication concepts reviewed. "
-            "Approved for parallel staging; not merged into combined production snapshot."
+            "Source span, sex-specific thresholds, and governed medication concepts validated "
+            "by engineering review. Clinical pharmacist review pending."
         ),
         criterion=criterion,
         snapshot_id=SNAPSHOT_ID,
     )
-    assert record["review_disposition"] == "approved_for_parallel_staging"
+    assert record["review_disposition"] == "technically_validated_for_parallel_staging"
+    assert record["reviewer_type"] == "engineering_validation"
+    assert record["validation_method"] == "automated_and_engineering_review"
+    assert record["clinical_review_status"] == "pending"
     assert record["exact_source_span"]
     assert record["extracted_applicability_expression"]["kind"] == "any"
     assert len(record["medication_concepts"]) == 3
@@ -116,7 +120,7 @@ def test_governed_finding_includes_review_metadata(staging_env):
     assert finding.recommendation != finding.extra.get("guideline_recommendation")
 
 
-def test_promote_snapshot_with_clinical_review(tmp_path):
+def test_promote_snapshot_with_technical_validation(tmp_path):
     source = (
         af_corpus_path().parents[3]
         / "knowledge_snapshots"
@@ -128,17 +132,21 @@ def test_promote_snapshot_with_clinical_review(tmp_path):
     import shutil
 
     shutil.copytree(source, target)
-    promote_guideline_snapshot_with_clinical_review(
+    promote_guideline_snapshot_with_technical_validation(
         snapshot_id=SNAPSHOT_ID,
         review_id=REVIEW_ID,
-        reviewer_identity="PharmD Clinical Reviewer (OpenRx staging)",
+        reviewer_identity=REVIEWER_IDENTITY,
         review_date="2026-07-24",
-        disposition="approved_for_parallel_staging",
-        reviewer_comments="Staging sign-off.",
+        disposition="technically_validated_for_parallel_staging",
+        reviewer_comments="Engineering staging sign-off; clinical review pending.",
         output_root=tmp_path,
     )
     criterion = json.loads((target / "criteria" / f"{AF_CRITERION_ID}.json").read_text())
     assert criterion["clinicalReviewRecordId"] == REVIEW_ID
+    assert criterion["lifecycleStatus"] == "technically_validated"
+    assert criterion["validationMethod"] == "automated_and_engineering_review"
+    assert criterion["clinicalReviewStatus"] == "pending"
     assert (target / "reviews" / f"{REVIEW_ID}.json").exists()
     manifest = json.loads((target / "manifest.json").read_text())
-    assert manifest["clinical_review_status"] == "approved_for_parallel_staging"
+    assert manifest["clinical_review_status"] == "pending"
+    assert manifest["technical_validation_status"] == "technically_validated_for_parallel_staging"

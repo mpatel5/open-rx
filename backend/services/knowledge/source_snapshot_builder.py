@@ -7,10 +7,24 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from backend.services.knowledge.provenance_policy import is_production_eligible_criterion
+from backend.services.knowledge.provenance_policy import (
+    PROVENANCE_SOURCE_EXTRACTED,
+    has_complete_source_provenance,
+    is_production_eligible_criterion,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
+
+
+def _snapshot_criterion_eligible(raw: dict[str, Any], *, require_active_lifecycle: bool) -> bool:
+    if require_active_lifecycle:
+        return is_production_eligible_criterion(raw)
+    return (
+        raw.get("provenanceClassification") == PROVENANCE_SOURCE_EXTRACTED
+        and not raw.get("compatibilityBridge")
+        and has_complete_source_provenance(raw)
+    )
 
 
 def build_source_extracted_snapshot(
@@ -41,9 +55,9 @@ def build_source_extracted_snapshot(
     for raw in criteria:
         if allow_promoted_only and raw.get("lifecycleStatus") != "active":
             continue
-        if not is_production_eligible_criterion(raw):
+        if not _snapshot_criterion_eligible(raw, require_active_lifecycle=allow_promoted_only):
             raise ValueError(
-                f"Criterion {raw.get('id')} is not production-eligible for source snapshot."
+                f"Criterion {raw.get('id')} is not eligible for source snapshot."
             )
         eligible.append(raw)
 
