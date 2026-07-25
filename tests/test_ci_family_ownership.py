@@ -52,6 +52,7 @@ from backend.services.intelligence.registry import (
     CLINICAL_INTELLIGENCE_REGISTRY,
     ClinicalIntelligenceFamily,
     FINDING_EMITTING_FAMILIES,
+    PENDING_WIRING_FAMILIES,
     iter_finding_emitting_families,
     validate_clinical_intelligence_registry,
 )
@@ -92,7 +93,7 @@ def _assert_ci_owned_finding(finding: Finding, *, expected_family: str) -> None:
     belongs = FAMILY_BELONGS[expected_family]
     matches = [
         family
-        for family in CLINICAL_INTELLIGENCE_REGISTRY
+        for family in FINDING_EMITTING_FAMILIES
         if FAMILY_BELONGS[family](finding)
     ]
     assert len(matches) == 1, (
@@ -384,7 +385,7 @@ def test_all_clinical_findings_are_ci_owned():
         assert entry["finding_family"] == "duplicate_therapy"
     seen.add("duplicate_therapy")
 
-    assert seen == set(CLINICAL_INTELLIGENCE_REGISTRY)
+    assert seen == set(CLINICAL_INTELLIGENCE_REGISTRY) - PENDING_WIRING_FAMILIES
 
 
 @pytest.mark.parametrize(
@@ -419,6 +420,8 @@ def test_legacy_adapter_emits_no_ci_owned_findings():
 
 
 def test_each_ci_owned_family_has_single_producer_module():
-    for entry in CLINICAL_INTELLIGENCE_REGISTRY.values():
+    from backend.services.intelligence.registry import implemented_registry_entries
+
+    for entry in implemented_registry_entries():
         module = __import__(entry.producer_module, fromlist=["__name__"])
         assert module.__name__ == entry.producer_module

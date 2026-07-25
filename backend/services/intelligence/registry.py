@@ -26,6 +26,22 @@ _STAGE_TRACE_OVERRIDES = {
     "interactions": "interaction",
 }
 
+# Families declared in the registry before producer/stage wiring lands (Commit 2+).
+PENDING_WIRING_FAMILIES: frozenset[str] = frozenset({"deprescribing"})
+
+# CI finding families that deprescribing may consume as structured evidence (not re-detect).
+DEPRESCRIBING_CI_INPUT_FAMILIES: frozenset[str] = frozenset({
+    "geriatric_safety",
+    "interaction",
+    "duplicate_therapy",
+    "contraindication",
+    "renal_dose",
+    "hepatic_dose",
+    "pregnancy_dose",
+    "reproductive_safety",
+    "lactation_guidance",
+})
+
 
 @dataclass(frozen=True)
 class ClinicalIntelligenceFamily:
@@ -97,17 +113,32 @@ CLINICAL_INTELLIGENCE_REGISTRY: dict[str, ClinicalIntelligenceFamily] = {
         stage_module="backend.services.intelligence.stages.geriatric_safety",
         report_attribute="geriatric_safety_report",
     ),
+    "deprescribing": ClinicalIntelligenceFamily(
+        finding_family="deprescribing",
+        producer_module="backend.services.intelligence.families.deprescribing",
+        stage_module="backend.services.intelligence.stages.deprescribing",
+        report_attribute="deprescribing_report",
+    ),
 }
 
 FINDING_EMITTING_FAMILIES = frozenset(
     family
     for family in CLINICAL_INTELLIGENCE_REGISTRY
-    if family != "duplicate_therapy"
+    if family != "duplicate_therapy" and family not in PENDING_WIRING_FAMILIES
 )
 
 
 def registry_entries() -> tuple[ClinicalIntelligenceFamily, ...]:
     return tuple(CLINICAL_INTELLIGENCE_REGISTRY.values())
+
+
+def implemented_registry_entries() -> tuple[ClinicalIntelligenceFamily, ...]:
+    """Registry entries whose producer/stage modules and CI result wiring are live."""
+    return tuple(
+        entry
+        for family, entry in CLINICAL_INTELLIGENCE_REGISTRY.items()
+        if family not in PENDING_WIRING_FAMILIES
+    )
 
 
 def stage_trace_for(entry: ClinicalIntelligenceFamily) -> str:
@@ -134,9 +165,9 @@ def validate_clinical_intelligence_registry() -> None:
     """Validate registry invariants. Call explicitly from tests or diagnostics."""
     errors: list[str] = []
 
-    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 10:
+    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 11:
         errors.append(
-            f"expected exactly 10 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
+            f"expected exactly 11 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
         )
 
     report_attributes = [entry.report_attribute for entry in registry_entries()]
@@ -165,10 +196,14 @@ def validate_clinical_intelligence_registry() -> None:
                     f"{entry.finding_family}: forbidden module marker {marker!r} in registry path",
                 )
         if entry.report_attribute not in result_fields:
+            if entry.finding_family in PENDING_WIRING_FAMILIES:
+                continue
             errors.append(
                 f"{entry.finding_family}: report attribute {entry.report_attribute!r} "
                 "missing from ClinicalIntelligenceResult",
             )
+        if entry.finding_family in PENDING_WIRING_FAMILIES:
+            continue
         for module_path in (entry.producer_module, entry.stage_module):
             try:
                 importlib.import_module(module_path)

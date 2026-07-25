@@ -14,6 +14,8 @@ from backend.services.intelligence.registry import (
     CLINICAL_INTELLIGENCE_REGISTRY,
     FINDING_EMITTING_FAMILIES,
     HEPATIC_OVERRIDE_REPORT_ATTRIBUTE,
+    PENDING_WIRING_FAMILIES,
+    implemented_registry_entries,
     registry_entries,
     render_registry_markdown_table,
     stage_trace_for,
@@ -27,17 +29,18 @@ def test_validate_clinical_intelligence_registry_passes():
 
 def test_registry_covers_all_ci_families():
     validate_clinical_intelligence_registry()
-    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 10
+    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 11
     assert {entry.finding_family for entry in registry_entries()} == set(CLINICAL_INTELLIGENCE_REGISTRY)
+    assert PENDING_WIRING_FAMILIES <= set(CLINICAL_INTELLIGENCE_REGISTRY)
 
 
-@pytest.mark.parametrize("entry", registry_entries(), ids=lambda entry: entry.finding_family)
+@pytest.mark.parametrize("entry", implemented_registry_entries(), ids=lambda entry: entry.finding_family)
 def test_registry_producer_module_exists(entry):
     module = __import__(entry.producer_module, fromlist=["__name__"])
     assert module.__name__ == entry.producer_module
 
 
-@pytest.mark.parametrize("entry", registry_entries(), ids=lambda entry: entry.finding_family)
+@pytest.mark.parametrize("entry", implemented_registry_entries(), ids=lambda entry: entry.finding_family)
 def test_registry_stage_module_exists(entry):
     module = __import__(entry.stage_module, fromlist=["__name__"])
     assert module.__name__ == entry.stage_module
@@ -45,13 +48,13 @@ def test_registry_stage_module_exists(entry):
 
 def test_pipeline_includes_registered_stages():
     source = inspect.getsource(ClinicalIntelligencePipeline.run)
-    for entry in registry_entries():
+    for entry in implemented_registry_entries():
         assert f'trace.append("{stage_trace_for(entry)}")' in source
 
 
 def test_ci_result_exposes_registered_report_attributes():
     result_fields = {field.name for field in ClinicalIntelligenceResult.__dataclass_fields__.values()}
-    for entry in registry_entries():
+    for entry in implemented_registry_entries():
         assert entry.report_attribute in result_fields
     assert HEPATIC_OVERRIDE_REPORT_ATTRIBUTE in result_fields
 
@@ -72,7 +75,7 @@ def test_generator_reads_registered_reports_from_ci_result():
 
     source = inspect.getsource(generator.build_clinical_report)
     ci_attrs = _ci_result_attribute_reads(source)
-    for entry in registry_entries():
+    for entry in implemented_registry_entries():
         assert entry.report_attribute in ci_attrs, (
             f"generator must read ci_result.{entry.report_attribute} for {entry.finding_family}"
         )
