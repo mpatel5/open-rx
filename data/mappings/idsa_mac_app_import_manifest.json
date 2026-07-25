@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-07-25T02:15:41Z",
+  "dry_run": false,
+  "app_db": "/Users/miteshpatel/Library/Containers/org.idsociety.guidelines/Data/Documents/guidelineDb.db",
+  "catalog_guidelines": 86,
+  "with_pdf_url": 21,
+  "summary": {
+    "downloaded": 12,
+    "skipped_already_present": 8,
+    "failed": 1
+  },
+  "entries": [
+    {
+      "title": "2017 HRS Expert Consensus Statement on Cardiovascular Implantable Electronic Device Lead Management and Extraction",
+      "url": "https://www.idsociety.org/practice-guideline/hrs-cardiovascular-implantable-electronic-device-lead-management-and-extraction/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/2017-hrs-expert-consensus-statement-on-cardiovascular-implantable-electronic-device-lead-management-and-extraction.pdf",
+      "destination": "Guidelines/infectious/idsa/hrs_cardiovascular_implantable_electronic_device_lead_management_and_extraction/source.pdf",
+      "status": "downloaded",
+      "sha256": "03520b75f7a4a2b8bee1d5b73659dbd680af46f25066b45bb78869ab3bc29524",
+      "bytes": 4273073,
+      "migration_timestamp": "2026-07-25T02:15:32Z"
+    },
+    {
+      "title": "Clinical Practice Guidance for Testing, Managing, and Treating Hepatitis C Virus Infection: 2023 Update by AASLD-IDSA ",
+      "url": "https://www.idsociety.org/practice-guideline/hcv-guidance/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/hcv/ciad319.pdf",
+      "destination": "Guidelines/infectious/idsa/hcv_guidance/source.pdf",
+      "status": "downloaded",
+      "sha256": "3f98d06d9b590a1377a4a9da6439c22709c55fbf33b23f0a8f40cef1efcb31d6",
+      "bytes": 1026806,
+      "migration_timestamp": "2026-07-25T02:15:33Z"
+    },
+    {
+      "title": "Clinical Practice Guideline for Outpatient Management of Fever and Neutropenia in Adults Treated for Malignancy: Update by ASCO/IDSA",
+      "url": "https://www.idsociety.org/practice-guideline/fever-and-neutropenia-in-adults-with-cancer/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/outpatient-management-of-fever-and-neutropenia.pdf",
+      "destination": "Guidelines/infectious/idsa/fever_and_neutropenia_in_adults_with_cancer/source.pdf",
+      "status": "downloaded",
+      "sha256": "9303a32b0cf40684129e6045c0b60e51fcab787f663e6b5654e8f14b1431f931",
+      "bytes": 1332220,
+      "migration_timestamp": "2026-07-25T02:15:34Z"
+    },
+    {
+      "title": "Clinical Practice Guideline: Tonsillectomy in Children (Update)",
+      "url": "https://www.idsociety.org/practice-guideline/tonsillectomy-in-children/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/2019-tonsillectomy-in-children-update.pdf",
+      "destination": "Guidelines/infectious/idsa/tonsillectomy_in_children/source.pdf",
+      "status": "downloaded",
+      "sha256": "7dde0f59f9d7457fadeff58d213a65e63f32ab4709d6350af7638efa2849d8ba",
+      "bytes": 813688,
+      "migration_timestamp": "2026-07-25T02:15:34Z"
+    },
+    {
+      "title": "Clinical Practice Guidelines for the Management of Clostridioides difficile Infection in Adults: 2021 Update by SHEA/IDSA ",
+      "url": "https://www.idsociety.org/practice-guideline/clostridioides-difficile-2021-focused-update/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/cdi-2021-focused-update.pdf",
+      "destination": "Guidelines/infectious/idsa/clostridioides_difficile_2021_focused_update/source.pdf",
+      "status": "downloaded",
+      "sha256": "c8127e9a1c9940dacbf05c638b59a9d4f83e4f1940d3361d4e9a342dedf0b45d",
+      "bytes": 1943904,
+      "migration_timestamp": "2026-07-25T02:15:35Z"
+    },
+    {
+      "title": "Clinical Practice Guidelines of Antimicrobial Prophylaxis for Adult Patients With Cancer-Related Immunosuppression: Update by ASCO/IDSA ",
+      "url": "https://www.idsociety.org/practice-guideline/antimicrobial-prophylaxis-for-adult-patients-with-cancer-related-immunosuppression/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/jco.18.00374.pdf",
+      "destination": "Guidelines/infectious/idsa/antimicrobial_prophylaxis_for_adult_patients_with_cancer_related_immunosuppression/source.pdf",
+      "status": "downloaded",
+      "sha256": "7574e61698c858921170e2c62565219a49ddb8ae9b4f9d5b095b47d90dd8c7ea",
+      "bytes": 617357,
+      "migration_timestamp": "2026-07-25T02:15:36Z"
+    },
+    {
+      "title": "Control of Tuberculosis",
+      "url": "https://www.idsociety.org/practice-guideline/control-of-tuberculosis/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/control-tb.pdf",
+      "destination": "Guidelines/infectious/idsa/control_of_tuberculosis/source.pdf",
+      "status": "downloaded",
+      "sha256": "39e87933aa8e02da97063da67fe84ec33567465e8d1b476b85896987d9408bef",
+      "bytes": 527184,
+      "migration_timestamp": "2026-07-25T02:15:36Z"
+    },
+    {
+      "title": "Early Care of Adults With Suspected Sepsis in the Emergency Department and Out-of-Hospital Environment: A Consensus-Based Task Force Report",
+      "url": "https://www.idsociety.org/practice-guideline/acep-sepsis-report/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/2021-idsa-acep-sepsis-report.pdf",
+      "destination": "Guidelines/infectious/idsa/acep_sepsis_report/source.pdf",
+      "status": "downloaded",
+      "sha256": "1e06621fcccb7f73e165fc312ce1061d78f52486679b34171ca6a5405f1e2791",
+      "bytes": 569224,
+      "migration_timestamp": "2026-07-25T02:15:37Z"
+    },
+    {
+      "title": "Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents with HIV",
+      "url": "https://www.idsociety.org/practice-guideline/prevention-and-treatment-of-opportunistic-infections-among-adults-and-adolescents/",
+      "pdf_url": "https://www.idsociety.org/contentassets/7ab3d1e72a9d4868be6d6c2c2553818e/adult_oi.pdf",
+      "destination": "Guidelines/infectious/idsa/prevention_and_treatment_of_opportunistic_infections_among_adults_and_adolescents/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "Guidelines for the Prevention and Treatment of Opportunistic Infections in HIV-Exposed and HIV-Infected Children",
+      "url": "https://www.idsociety.org/practice-guideline/prevention-and-treatment-of-opportunistic-infections-among-children-with-hiv/",
+      "pdf_url": "https://www.idsociety.org/contentassets/7c02cfbffbce475ab489c2d568535532/oi_guidelines_pediatrics.pdf",
+      "destination": "Guidelines/infectious/idsa/prevention_and_treatment_of_opportunistic_infections_among_children_with_hiv/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "Guidelines for the Prevention of Infections Associated With Combat-Related Injuries: 2011 Update",
+      "url": "https://www.idsociety.org/practice-guideline/combat-related-infections/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/2011-combat-infections-guideline-j-trauma.pdf",
+      "destination": "Guidelines/infectious/idsa/combat_related_infections/source.pdf",
+      "status": "downloaded",
+      "sha256": "9098a4f5500fcc2221a597fd6ce3b4d7145ed0199567222f4134af0a7dc657c8",
+      "bytes": 880310,
+      "migration_timestamp": "2026-07-25T02:15:38Z"
+    },
+    {
+      "title": "IDSA 2023 Guidance on the Treatment of Antimicrobial Resistant Gram-Negative Infections",
+      "url": "https://www.idsociety.org/practice-guideline/amr-guidance/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/amr-guidance/1.0/idsa-amr-guidance-v3.0.pdf",
+      "destination": "Guidelines/infectious/idsa/amr_guidance/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "IDSA Guidelines on the Diagnosis of COVID-19: Molecular Diagnostic Testing",
+      "url": "https://www.idsociety.org/practice-guideline/covid-19-guideline-diagnostics/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/covid-19/diagnostics/idsa-covid-19-gl-dx-v3.0.0.pdf",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_diagnostics/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "IDSA Guidelines on the Diagnosis of COVID-19: Serologic Testing",
+      "url": "https://www.idsociety.org/practice-guideline/covid-19-guideline-serology/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/covid-19/serology/idsa-covid-19-gl-serology-v1.0.pdf",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_serology/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "IDSA Guidelines on the Treatment and Management of Patients with COVID-19",
+      "url": "https://www.idsociety.org/practice-guideline/covid-19-guideline-treatment-and-management/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/covid-19/treatment/idsa-covid-19-gl-tx-and-mgmt-v11.0.0.pdf",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_treatment_and_management/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "Infectious Diseases Society of America Guidelines on Infection Prevention for Healthcare Personnel Caring for Patients with Suspected or Known COVID-19",
+      "url": "https://www.idsociety.org/practice-guideline/covid-19-guideline-infection-prevention/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/covid-19/infection-prevention/idsa-covid-19-gl-ip-v2.0.0.pdf",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_infection_prevention/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "Infective Endocarditis in Adults: Diagnosis, Antimicrobial Therapy, and Management of Complications",
+      "url": "https://www.idsociety.org/practice-guideline/endocarditis-management/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/infective-endocarditis-in-adults-diagnosis-antimicrobial-therapy-and-management-of-complications.pdf",
+      "destination": "Guidelines/infectious/idsa/endocarditis_management/source.pdf",
+      "status": "downloaded",
+      "sha256": "32243dacb5f60373893ef7a60781f607314f627b024348ec378c89e96b0ede2e",
+      "bytes": 3159346,
+      "migration_timestamp": "2026-07-25T02:15:39Z"
+    },
+    {
+      "title": "Opportunistic Infections in Stem Cell Transplant Recipients",
+      "url": "https://www.idsociety.org/practice-guideline/opportunistic-infections-in-stem-cell-transplant-recipients/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/oi-in-stem-cell-transplant-recipients.pdf",
+      "destination": "Guidelines/infectious/idsa/opportunistic_infections_in_stem_cell_transplant_recipients/source.pdf",
+      "status": "downloaded",
+      "sha256": "7e92e0ca5c240ed04a93d8e5047518ee85f43c1479953c475ba2a1298bdf3df1",
+      "bytes": 1497626,
+      "migration_timestamp": "2026-07-25T02:15:39Z"
+    },
+    {
+      "title": "Outbreak Response and Incident Management: SHEA Guidance and Resources for Healthcare Epidemiologists in United States Acute-Care Hospitals",
+      "url": "https://www.idsociety.org/practice-guideline/sheacdc-outbreak-response-training-program-expert-guidance/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/outbreak-response-and-incident-management-shea-guidance-and-resources-for-healthcare-epidemiologists-in-unisted-states-acute-care-hospitals.pdf",
+      "destination": "Guidelines/infectious/idsa/sheacdc_outbreak_response_training_program_expert_guidance/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "title": "PIDS/IDSA 2023 Guidelines for Diagnosing and Managing Acute Bacterial Arthritis in Pediatrics",
+      "url": "https://www.idsociety.org/practice-guideline/acute-bacterial-arthritis-in-pediatrics2/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/aba-in-pediatrics/clinical-practice-guideline-by-the-pediatric-infectious-diseases-society-pids-and-the-infectious-diseases-society-of-america-idsa--2023-guideline-on-diagnosis-and-management-of-acute-bacterial-arthritis-in-pediatrics-.pdf",
+      "destination": "Guidelines/infectious/idsa/acute_bacterial_arthritis_in_pediatrics2/source.pdf",
+      "status": "failed",
+      "notes": "Not a PDF (text/html; charset=utf-8)"
+    },
+    {
+      "title": "PIDS/IDSA Guideline on Diagnosis and Management of Acute Hematogenous Osteomyelitis in Pediatrics",
+      "url": "https://www.idsociety.org/practice-guideline/bone-and-joint-infections---osteomyelitis/",
+      "pdf_url": "https://www.idsociety.org/globalassets/idsa/practice-guidelines/piab027.pdf",
+      "destination": "Guidelines/infectious/idsa/bone_and_joint_infections_osteomyelitis/source.pdf",
+      "status": "downloaded",
+      "sha256": "1a48446ca9736ba3544c772ea7ac2eddc5b9b349d755252197513abbe0b6e74f",
+      "bytes": 1239679,
+      "migration_timestamp": "2026-07-25T02:15:41Z"
+    }
+  ]
+}

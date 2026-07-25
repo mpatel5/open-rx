@@ -1,0 +1,1170 @@
+{
+  "generated_at": "2026-07-25T02:09:53Z",
+  "dry_run": false,
+  "from_letter": "a",
+  "summary": {
+    "skipped_no_source": 19,
+    "needs_manual": 62,
+    "skipped_already_present": 18,
+    "downloaded": 14
+  },
+  "entries": [
+    {
+      "path": "/practice-guideline/hrs-cardiovascular-implantable-electronic-device-lead-management-and-extraction/",
+      "title": "2017 HRS Expert Consensus Statement on Cardiovascular Implantable Electronic Device Lead Management and Extraction",
+      "slug": "hrs_cardiovascular_implantable_electronic_device_lead_management_and_extraction",
+      "destination": "Guidelines/infectious/idsa/hrs_cardiovascular_implantable_electronic_device_lead_management_and_extraction/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/nervous-system-lyme-disease/",
+      "title": "AAN Treatment of Nervous System Lyme Disease Guideline",
+      "slug": "nervous_system_lyme_disease",
+      "destination": "Guidelines/infectious/idsa/nervous_system_lyme_disease/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1212/01.wnl.0000265517.66976.28"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/lyme-disease/",
+      "title": "AAN/ACR/IDSA 2020 Guidelines for the Prevention, Diagnosis and Treatment of Lyme Disease",
+      "slug": "lyme_disease",
+      "destination": "Guidelines/infectious/idsa/lyme_disease/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/tonsillectomy-in-children/",
+      "title": "AAO-HNSF Clinical Practice Guideline Update on Tonsillectomy in Children",
+      "slug": "tonsillectomy_in_children",
+      "destination": "Guidelines/infectious/idsa/tonsillectomy_in_children/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1177/0194599818801757"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/aaos-dental-procedures-guideline/",
+      "title": "AAOS Clinical Practice Guideline for the Prevention of Total Hip and Knee Arthroplasty Periprosthetic Joint Infection in Patients Undergoing Dental Procedures",
+      "slug": "aaos_dental_procedures_guideline",
+      "destination": "Guidelines/infectious/idsa/aaos_dental_procedures_guideline/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/periprosthetic-joint-infections/",
+      "title": "AAOS Diagnosis and Prevention of Periprosthetic Joint Infections",
+      "slug": "periprosthetic_joint_infections",
+      "destination": "Guidelines/infectious/idsa/periprosthetic_joint_infections/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/prevention-of-surgical-site-infections-after-major-extremity-trauma/",
+      "title": "AAOS Prevention of Surgical Site Infections After Major Extremity Trauma",
+      "slug": "prevention_of_surgical_site_infections_after_major_extremity_trauma",
+      "destination": "Guidelines/infectious/idsa/prevention_of_surgical_site_infections_after_major_extremity_trauma/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/recommended-childhood-and-adolescent-immunization-schedule-united-states-2026-policy-statement/",
+      "title": "AAP Recommended Childhood and Adolescent Immunization Schedule: 2026 United States Policy Statement",
+      "slug": "recommended_childhood_and_adolescent_immunization_schedule_united_states_2026_policy_state",
+      "destination": "Guidelines/infectious/idsa/recommended_childhood_and_adolescent_immunization_schedule_united_states_2026_policy_state/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1542/peds.2025-075754"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/hcv-guidance/",
+      "title": "AASLD/IDSA 2023 Clinical Practice Guidance Update for Testing, Managing, and Treating Hepatitis C Virus Infection",
+      "slug": "hcv_guidance",
+      "destination": "Guidelines/infectious/idsa/hcv_guidance/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciad319"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/hepatitis-b/",
+      "title": "AASLD/IDSA Practice Guideline Update on Treatment of Chronic Hepatitis B",
+      "slug": "hepatitis_b",
+      "destination": "Guidelines/infectious/idsa/hepatitis_b/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/hepatitis-b/hepatitis-b/",
+      "title": "AASLD/IDSA Practice Guideline Update on Treatment of Chronic Hepatitis B",
+      "slug": "hepatitis_b",
+      "destination": "Guidelines/infectious/idsa/hepatitis_b/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/beta-lactam-antibiotic-dose-individualization-in-acutely-ill-patients/",
+      "title": "ACCP Consensus Guidance for Beta-Lactam Antibiotic Dose Individualization in Acutely Ill Patients",
+      "slug": "beta_lactam_antibiotic_dose_individualization_in_acutely_ill_patients",
+      "destination": "Guidelines/infectious/idsa/beta_lactam_antibiotic_dose_individualization_in_acutely_ill_patients/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1002/phar.70181"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/accp_prolonged_infusion_beta_lactums/",
+      "title": "ACCP International Consensus Recommendations for the Use of Prolonged-Infusion Beta-Lactam Antibiotics",
+      "slug": "accp_prolonged_infusion_beta_lactums",
+      "destination": "Guidelines/infectious/idsa/accp_prolonged_infusion_beta_lactums/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1002/phar.2842"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/acep-sepsis-report/",
+      "title": "ACEP Consensus-Based Task Force Report on Early Care of Adults with Suspected Sepsis in the Emergency Department and Out-of-Hospital Environment",
+      "slug": "acep_sepsis_report",
+      "destination": "Guidelines/infectious/idsa/acep_sepsis_report/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1016/j.annemergmed.2021.02.006"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/maternal-immunizations/",
+      "title": "ACOG 2026 Maternal Immunization Schedule",
+      "slug": "maternal_immunizations",
+      "destination": "Guidelines/infectious/idsa/maternal_immunizations/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/management-of-dyslipidemia-in-adults-receiving-art/",
+      "title": "ACTG/IDSA Guidelines for the Evaluation and Management of Dyslipidemia in HIV-Infected Adults Receiving ART",
+      "slug": "management_of_dyslipidemia_in_adults_receiving_art",
+      "destination": "Guidelines/infectious/idsa/management_of_dyslipidemia_in_adults_receiving_art/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/378131"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/endocarditis-prevention/",
+      "title": "AHA Guideline on the Prevention of Infective Endocarditis",
+      "slug": "endocarditis_prevention",
+      "destination": "Guidelines/infectious/idsa/endocarditis_prevention/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/endocarditis-management/",
+      "title": "AHA Guidelines on Infective Endocarditis in Adults: Diagnosis, Antimicrobial Therapy, and Management of Complications",
+      "slug": "endocarditis_management",
+      "destination": "Guidelines/infectious/idsa/endocarditis_management/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/fever-and-neutropenia-in-adults-with-cancer/",
+      "title": "ASCO/IDSA Clinical Practice Guideline Update for Outpatient Management of Fever and Neutropenia in Adults Treated for Malignancy",
+      "slug": "fever_and_neutropenia_in_adults_with_cancer",
+      "destination": "Guidelines/infectious/idsa/fever_and_neutropenia_in_adults_with_cancer/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/antimicrobial-prophylaxis-for-adult-patients-with-cancer-related-immunosuppression/",
+      "title": "ASCO/IDSA Clinical Practice Guidelines of Antimicrobial Prophylaxis for Adult Patients with Cancer-Related Immunosuppression",
+      "slug": "antimicrobial_prophylaxis_for_adult_patients_with_cancer_related_immunosuppression",
+      "destination": "Guidelines/infectious/idsa/antimicrobial_prophylaxis_for_adult_patients_with_cancer_related_immunosuppression/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1200/JOP.18.00366"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/vancomycin/",
+      "title": "ASHP/PIDS/SIDP/IDSA Revised Consensus Guideline and Review for Therapeutic Monitoring of Vancomycin for Serious Methicillin-Resistant Staphylococcus aureus Infections",
+      "slug": "vancomycin",
+      "destination": "Guidelines/infectious/idsa/vancomycin/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/ajhp/zxaa036"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/antimicrobial-prophylaxis-in-surgery/",
+      "title": "ASHP/SIS/SHEA/IDSA Guidelines for Antimicrobial Prophylaxis in Surgery",
+      "slug": "antimicrobial_prophylaxis_in_surgery",
+      "destination": "Guidelines/infectious/idsa/antimicrobial_prophylaxis_in_surgery/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.2146/ajhp120568"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/Diagnosis-and-Management-of-Cryptococcosis/",
+      "title": "ASM/ECMM/ISHAM Global Guideline for the Diagnosis and Management of Cryptococcosis",
+      "slug": "diagnosis_and_management_of_cryptococcosis",
+      "pdf_url": "https://handle.uba.uva.nl/personal/pure/en/publications/global-guideline-for-the-diagnosis-and-management-of-cryptococcosis(6d0dcf41-58fd-4e01-96f4-e35ee12322c9).html",
+      "destination": "Guidelines/infectious/idsa/diagnosis_and_management_of_cryptococcosis/source.pdf",
+      "sha256": "f8e45cadf7ef73a941f6129e2b546c416512d23f83270032647fc5b97a888967",
+      "bytes": 843976,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:08:34Z",
+      "doi": "https://doi.org/10.1016/S1473-3099(23)00731-4"
+    },
+    {
+      "path": "/practice-guideline/cardiovascular-infection/",
+      "title": "ASNC Imaging Indications Series on 8F-FDG PET/CT and Radiolabeled Leukocyte SPECT/CT Imaging for the Evaluation of Cardiovascular Infection in the Multimodality Context",
+      "slug": "cardiovascular_infection",
+      "destination": "Guidelines/infectious/idsa/cardiovascular_infection/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciae046"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/neurocysticercosis/",
+      "title": "ASTMH/IDSA 2017 Clinical Practice Guideline Update for the Diagnosis and Treatment of Neurocysticercosis",
+      "slug": "neurocysticercosis",
+      "destination": "Guidelines/infectious/idsa/neurocysticercosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cix1084"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/leishmaniasis/",
+      "title": "ASTMH/IDSA Clinical Practice Guidelines for the Diagnosis and Treatment of Leishmaniasis",
+      "slug": "leishmaniasis",
+      "destination": "Guidelines/infectious/idsa/leishmaniasis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw670"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/treatment-of-drug-susceptible-tb/treatment-of-drug-resistant-and-drug-susceptible-tb-2025-update/",
+      "title": "ATS/CDC/ERS/IDSA Clinical Practice Guideline Update on the Treatment of Drug-Susceptible and Drug-Resistant Tuberculosis",
+      "slug": "treatment_of_drug_resistant_and_drug_susceptible_tb_2025_update",
+      "pdf_url": "https://discovery.ucl.ac.uk/id/eprint/10209599/3/Lipman_NCHHSTP_final%20accepted%20document%20Nov%202024.pdf",
+      "destination": "Guidelines/infectious/idsa/treatment_of_drug_resistant_and_drug_susceptible_tb_2025_update/source.pdf",
+      "sha256": "3e1d43f19df11bc0d0e8d1e27d645b6a89f2a9f825ed9cb3e9ba13331d8bfccf",
+      "bytes": 1061821,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:08:39Z",
+      "doi": "https://doi.org/10.1164/rccm.202410-2096ST"
+    },
+    {
+      "path": "/practice-guideline/treatment-of-drug-resistant-tb/",
+      "title": "ATS/CDC/ERS/IDSA Clinical Practice Guidelines on the Treatment of Drug-Resistant Tuberculosis",
+      "slug": "treatment_of_drug_resistant_tb",
+      "destination": "Guidelines/infectious/idsa/treatment_of_drug_resistant_tb/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/diagnosis-of-tb-in-adults-and-children/",
+      "title": "ATS/CDC/IDSA Clinical Practice Guidelines for the Diagnosis of Tuberculosis in Adults and Children",
+      "slug": "diagnosis_of_tb_in_adults_and_children",
+      "destination": "Guidelines/infectious/idsa/diagnosis_of_tb_in_adults_and_children/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw694"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/control-of-tuberculosis/",
+      "title": "ATS/CDC/IDSA Controlling Tuberculosis in the United States Statement",
+      "slug": "control_of_tuberculosis",
+      "destination": "Guidelines/infectious/idsa/control_of_tuberculosis/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/treatment-of-drug-susceptible-tb/",
+      "title": "ATS/CDC/IDSA Guidelines for Treatment of Drug-Susceptible Tuberculosis",
+      "slug": "treatment_of_drug_susceptible_tb",
+      "destination": "Guidelines/infectious/idsa/treatment_of_drug_susceptible_tb/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw376"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/nontuberculous-mycobacterial-ntm-diseases/",
+      "title": "ATS/ERS/ESCMID/IDSA Clinical Practice Guideline on the Treatment of Nontuberculous Mycobacterial Pulmonary Disease",
+      "slug": "nontuberculous_mycobacterial_ntm_diseases",
+      "destination": "Guidelines/infectious/idsa/nontuberculous_mycobacterial_ntm_diseases/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciaa1062",
+        "https://doi.org/10.1093/cid/ciaa241"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/hap_vap/",
+      "title": "ATS/IDSA 2016 Clinical Practice Guidelines for the Management of Adults With Hospital-Acquired and Ventilator-Associated Pneumonia",
+      "slug": "hap_vap",
+      "destination": "Guidelines/infectious/idsa/hap_vap/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw353",
+        "https://doi.org/10.1093/cid/ciw799",
+        "https://doi.org/10.1093/cid/cix587"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/community-acquired-pneumonia-cap-in-adults/",
+      "title": "ATS/IDSA Guidelines for Diagnosis and Treatment of Adults with Community-Acquired Pneumonia",
+      "slug": "community_acquired_pneumonia_cap_in_adults",
+      "destination": "Guidelines/infectious/idsa/community_acquired_pneumonia_cap_in_adults/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/opportunistic-infections-in-stem-cell-transplant-recipients/",
+      "title": "CDC/IDSA/ASBMT Guidelines for Preventing Opportunistic Infections Among Hematopoietic Stem Cell Transplant Recipients",
+      "slug": "opportunistic_infections_in_stem_cell_transplant_recipients",
+      "destination": "Guidelines/infectious/idsa/opportunistic_infections_in_stem_cell_transplant_recipients/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1016/S1083-8791(00)70002-4"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/chronic-kidney-disease-in-hiv/",
+      "title": "HIVMA/IDSA 2014 Clinical Practice Guideline Update for the Management of Chronic Kidney Disease in Patients Infected With HIV",
+      "slug": "chronic_kidney_disease_in_hiv",
+      "destination": "Guidelines/infectious/idsa/chronic_kidney_disease_in_hiv/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciu617"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/hiv-chronic-pain-management/",
+      "title": "HIVMA/IDSA 2017 Clinical Practice Guideline for the Management of Chronic Pain in Patients Living With HIV",
+      "slug": "hiv_chronic_pain_management",
+      "destination": "Guidelines/infectious/idsa/hiv_chronic_pain_management/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cix636"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/primary-care-management-of-people-with-hiv/",
+      "title": "HIVMA/IDSA 2024 Primary Care Guidance Update for Providers Who Care for Persons with Human Immunodeficiency Virus",
+      "slug": "primary_care_management_of_people_with_hiv",
+      "pdf_url": "https://escholarship.org/content/qt2595546v/qt2595546v.pdf",
+      "destination": "Guidelines/infectious/idsa/primary_care_management_of_people_with_hiv/source.pdf",
+      "sha256": "1976830c3dfc754c720fbfcc1f16a792de6df9ccbf68d103f3e4a6512b785c89",
+      "bytes": 2524924,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:08:49Z",
+      "doi": "https://doi.org/10.1093/cid/ciae479"
+    },
+    {
+      "path": "/practice-guideline/histoplasmosis/",
+      "title": "IDSA 2007 Clinical Practice Guideline Update for the Management of Patients with Histoplasmosis",
+      "slug": "histoplasmosis",
+      "destination": "Guidelines/infectious/idsa/histoplasmosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/521259"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/sporotrichosis/",
+      "title": "IDSA 2007 Clinical Practice Guideline Update for the Management of Sporotrichosis",
+      "slug": "sporotrichosis",
+      "destination": "Guidelines/infectious/idsa/sporotrichosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/522765"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/fever-and-infection-in-long-term-care-facilities/",
+      "title": "IDSA 2008 Clinical Practice Guideline Update for the Evaluation of Fever and Infection in Older Adult Residents of Long-Term Care Facilities",
+      "slug": "fever_and_infection_in_long_term_care_facilities",
+      "destination": "Guidelines/infectious/idsa/fever_and_infection_in_long_term_care_facilities/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/595683"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/Blastomycosis/",
+      "title": "IDSA 2008 Clinical Practice Guideline Update for the Management of Blastomycosis",
+      "slug": "blastomycosis",
+      "destination": "Guidelines/infectious/idsa/blastomycosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/588300"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/catheter-associated-urinary-tract-infection/",
+      "title": "IDSA 2009 Clinical Practice Guideline Update for the Diagnosis, Prevention, and Treatment of Catheter-Associated Urinary Tract Infection in Adults",
+      "slug": "catheter_associated_urinary_tract_infection",
+      "destination": "Guidelines/infectious/idsa/catheter_associated_urinary_tract_infection/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/650482"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/iv-catheter/",
+      "title": "IDSA 2009 Clinical Practice Guidelines for the Diagnosis and Management of Intravascular Catheter-Related Infection",
+      "slug": "iv_catheter",
+      "destination": "Guidelines/infectious/idsa/iv_catheter/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/cryptococcal-disease/",
+      "title": "IDSA 2010 Clinical Practice Guideline Update for the Management of Cryptococcal Disease",
+      "slug": "cryptococcal_disease",
+      "destination": "Guidelines/infectious/idsa/cryptococcal_disease/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/649858"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/uncomplicated-cystitis-and-pyelonephritis-uti/",
+      "title": "IDSA 2010 Clinical Practice Guideline Update for the Treatment of Acute Uncomplicated Cystitis and Pyelonephritis in Women",
+      "slug": "uncomplicated_cystitis_and_pyelonephritis_uti",
+      "destination": "Guidelines/infectious/idsa/uncomplicated_cystitis_and_pyelonephritis_uti/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciq257"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/neutropenic-patients-with-cancer/",
+      "title": "IDSA 2010 Clinical Practice Guideline Update for the Use of Antimicrobial Agents in Neutropenic Patients with Cancer",
+      "slug": "neutropenic_patients_with_cancer",
+      "destination": "Guidelines/infectious/idsa/neutropenic_patients_with_cancer/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cir073"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/streptococcal-pharyngitis/",
+      "title": "IDSA 2012 Clinical Practice Guideline Update for the Diagnosis and Management of Group A Streptococcal Pharyngitis",
+      "slug": "streptococcal_pharyngitis",
+      "destination": "Guidelines/infectious/idsa/streptococcal_pharyngitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cis629",
+        "https://doi.org/10.1093/cid/ciu172"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/vaccination-of-the-immunocompromised-host/",
+      "title": "IDSA 2013 Guideline for Vaccination of the Immunocompromised Host",
+      "slug": "vaccination_of_the_immunocompromised_host",
+      "destination": "Guidelines/infectious/idsa/vaccination_of_the_immunocompromised_host/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cit684",
+        "https://doi.org/10.1093/cid/ciu257"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/skin-and-soft-tissue-infections/",
+      "title": "IDSA 2014 Guidelines for the Diagnosis and Management of Skin and Soft Tissue Infections",
+      "slug": "skin_and_soft_tissue_infections",
+      "destination": "Guidelines/infectious/idsa/skin_and_soft_tissue_infections/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciu296"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/vertebral-osteomyelitis/",
+      "title": "IDSA 2015 Clinical Practice Guidelines for the Diagnosis and Treatment of Native Vertebral Osteomyelitis in Adults",
+      "slug": "vertebral_osteomyelitis",
+      "destination": "Guidelines/infectious/idsa/vertebral_osteomyelitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/civ482"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/coccidioidomycosis/",
+      "title": "IDSA 2016 Clinical Practice Guideline for the Treatment of Coccidioidomycosis",
+      "slug": "coccidioidomycosis",
+      "destination": "Guidelines/infectious/idsa/coccidioidomycosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw360"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/aspergillosis/",
+      "title": "IDSA 2016 Clinical Practice Guideline Update for the Diagnosis and Management of Aspergillosis",
+      "slug": "aspergillosis",
+      "destination": "Guidelines/infectious/idsa/aspergillosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw326"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/candidiasis/",
+      "title": "IDSA 2016 Clinical Practice Guideline Update for the Management of Candidiasis",
+      "slug": "candidiasis",
+      "destination": "Guidelines/infectious/idsa/candidiasis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/civ933"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/healthcare-associated-ventriculitis-and-meningitis/",
+      "title": "IDSA 2017 Clinical Practice Guidelines for Healthcare-Associated Ventriculitis and Meningitis",
+      "slug": "healthcare_associated_ventriculitis_and_meningitis",
+      "destination": "Guidelines/infectious/idsa/healthcare_associated_ventriculitis_and_meningitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciw861"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/infectious-diarrhea/",
+      "title": "IDSA 2017 Clinical Practice Guidelines for the Diagnosis and Management of Infectious Diarrhea",
+      "slug": "infectious_diarrhea",
+      "destination": "Guidelines/infectious/idsa/infectious_diarrhea/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cix669"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/influenza/",
+      "title": "IDSA 2018 Clinical Practice Guideline Update for the Diagnosis, Treatment, Chemoprophylaxis, and Institutional Outbreak Management of Seasonal Influenza",
+      "slug": "influenza",
+      "destination": "Guidelines/infectious/idsa/influenza/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciy866",
+        "https://doi.org/10.1093/cid/ciz044"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/outpatient-antimicrobial-parenteral-therapy/",
+      "title": "IDSA 2018 Clinical Practice Guidelines for the Management of Outpatient Parenteral Antimicrobial Therapy",
+      "slug": "outpatient_antimicrobial_parenteral_therapy",
+      "destination": "Guidelines/infectious/idsa/outpatient_antimicrobial_parenteral_therapy/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciy745"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/asymptomatic-bacteriuria/",
+      "title": "IDSA 2019 Clinical Practice Guideline Update for the Management of Asymptomatic Bacteriuria",
+      "slug": "asymptomatic_bacteriuria",
+      "destination": "Guidelines/infectious/idsa/asymptomatic_bacteriuria/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciy1121"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/babesiosis/",
+      "title": "IDSA 2020 Guideline on Diagnosis and Management of Babesiosis",
+      "slug": "babesiosis",
+      "destination": "Guidelines/infectious/idsa/babesiosis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciaa1216",
+        "https://doi.org/10.1093/cid/ciab275"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/amr-guidance/",
+      "title": "IDSA 2024 Guidance on the Treatment of Antimicrobial Resistant Gram-Negative Infections",
+      "slug": "amr_guidance",
+      "destination": "Guidelines/infectious/idsa/amr_guidance/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/intra-abdominal-infections/",
+      "title": "IDSA 2024 Guideline Update on the Risk Assessment, Diagnostic Imaging, and Microbiological Evaluation of Complicated Intra-abdominal Infections in Adults, Children, and Pregnant People",
+      "slug": "intra_abdominal_infections",
+      "destination": "Guidelines/infectious/idsa/intra_abdominal_infections/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciae346",
+        "https://doi.org/10.1093/cid/ciae347",
+        "https://doi.org/10.1093/cid/ciae348"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/complicated-urinary-tract-infections/",
+      "title": "IDSA 2025 Guideline Update on Complicated Urinary Tract Infections",
+      "slug": "complicated_urinary_tract_infections",
+      "destination": "Guidelines/infectious/idsa/complicated_urinary_tract_infections/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/histoplasmosis-2025/",
+      "title": "IDSA 2025 Guideline Update on the Treatment of Asymptomatic Histoplasma Pulmonary Nodules (Histoplasmomas) and Mild or Moderate Acute Pulmonary Histoplasmosis in Adults, Children, and Pregnant People",
+      "slug": "histoplasmosis_2025",
+      "destination": "Guidelines/infectious/idsa/histoplasmosis_2025/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciaf256",
+        "https://doi.org/10.1093/cid/ciaf257",
+        "https://doi.org/10.1093/cid/ciaf258"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/Seasonal-RTI-Vaccinations-in-Immunocompromised-Patients/",
+      "title": "IDSA 2025 Guidelines on the Use of Vaccines for the Prevention of Seasonal COVID-19, Influenza, and RSV Infections in Immunocompromised Patients",
+      "slug": "seasonal_rti_vaccinations_in_immunocompromised_patients",
+      "destination": "Guidelines/infectious/idsa/seasonal_rti_vaccinations_in_immunocompromised_patients/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/2026-idsa-clinical-practice-guidelines-on-prevention-of-invasive-aspergillosis-in-adult-solid-organ-transplant-recipients/",
+      "title": "IDSA 2026 Clinical Practice Guideline Update on the Prevention of Invasive Aspergillosis in Adult Solid Organ Transplant Recipients",
+      "slug": "2026_idsa_clinical_practice_guidelines_on_prevention_of_invasive_aspergillosis_in_adult_so",
+      "destination": "Guidelines/infectious/idsa/2026_idsa_clinical_practice_guidelines_on_prevention_of_invasive_aspergillosis_in_adult_so/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/streptococcal-pharyngitis2/",
+      "title": "IDSA Clinical Practice Guideline Update on Group\u202fA\u202fStreptococcal (GAS) Pharyngitis",
+      "slug": "streptococcal_pharyngitis2",
+      "destination": "Guidelines/infectious/idsa/streptococcal_pharyngitis2/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciaf668"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/bacterial-meningitis/",
+      "title": "IDSA Clinical Practice Guidelines for the Management of Bacterial Meningitis",
+      "slug": "bacterial_meningitis",
+      "destination": "Guidelines/infectious/idsa/bacterial_meningitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/425368"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/rhinosinusitis/",
+      "title": "IDSA Guideline for Acute Bacterial Rhinosinusitis in Children and Adults",
+      "slug": "rhinosinusitis",
+      "destination": "Guidelines/infectious/idsa/rhinosinusitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cis370"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/prosthetic-joint-infection/",
+      "title": "IDSA Guidelines for the Diagnosis and Management of Prosthetic Joint Infection",
+      "slug": "prosthetic_joint_infection",
+      "destination": "Guidelines/infectious/idsa/prosthetic_joint_infection/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cis803"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/encephalitis/",
+      "title": "IDSA Guidelines for the Management of Encephalitis",
+      "slug": "encephalitis",
+      "destination": "Guidelines/infectious/idsa/encephalitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/589747"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/prevention-of-catheter-related-infections/",
+      "title": "IDSA Guidelines for the Prevention of Intravascular Catheter-Related Infections",
+      "slug": "prevention_of_catheter_related_infections",
+      "destination": "Guidelines/infectious/idsa/prevention_of_catheter_related_infections/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cir257"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/mrsa/",
+      "title": "IDSA Guidelines for the Treatment of Methicillin-Resistant Staphylococcus aureus Infections (MRSA) in Adults and Children",
+      "slug": "mrsa",
+      "destination": "Guidelines/infectious/idsa/mrsa/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciq146",
+        "https://doi.org/10.1093/cid/cir353"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/covid-19-guideline-infection-prevention/",
+      "title": "IDSA Guidelines on Infection Prevention for Healthcare Personnel Caring for Patients with Suspected or Known COVID-19",
+      "slug": "covid_19_guideline_infection_prevention",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_infection_prevention/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/covid-19-guideline-antigen-testing/",
+      "title": "IDSA Guidelines on the Diagnosis of COVID-19: Antigen Testing",
+      "slug": "covid_19_guideline_antigen_testing",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_antigen_testing/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/covid-19-guideline-diagnostics/",
+      "title": "IDSA Guidelines on the Diagnosis of COVID-19: Molecular Diagnostic Testing",
+      "slug": "covid_19_guideline_diagnostics",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_diagnostics/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/covid-19-guideline-serology/",
+      "title": "IDSA Guidelines on the Diagnosis of COVID-19: Serologic Testing",
+      "slug": "covid_19_guideline_serology",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_serology/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/the-practice-of-travel-medicine/",
+      "title": "IDSA Guidelines on the Practice of Travel Medicine",
+      "slug": "the_practice_of_travel_medicine",
+      "destination": "Guidelines/infectious/idsa/the_practice_of_travel_medicine/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/508782"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/covid-19-guideline-treatment-and-management/",
+      "title": "IDSA Guidelines on the Treatment and Management of Patients with COVID-19",
+      "slug": "covid_19_guideline_treatment_and_management",
+      "destination": "Guidelines/infectious/idsa/covid_19_guideline_treatment_and_management/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/immunization-of-infants-children-adolescents-and-adults/",
+      "title": "IDSA Immunization Program Guidelines: Recommendations for Infants, Children, Adolescents, and Adults",
+      "slug": "immunization_of_infants_children_adolescents_and_adults",
+      "destination": "Guidelines/infectious/idsa/immunization_of_infants_children_adolescents_and_adults/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/605430",
+        "https://doi.org/10.1086/647973",
+        "https://doi.org/10.1086/647974"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/laboratory-diagnosis-of-infectious-diseases/",
+      "title": "IDSA/ASM 2024 Guide to Utilization of the Microbiology Laboratory for Diagnosis of Infectious Diseases",
+      "slug": "laboratory_diagnosis_of_infectious_diseases",
+      "destination": "Guidelines/infectious/idsa/laboratory_diagnosis_of_infectious_diseases/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciae104"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/community-acquired-pneumonia-cap-in-infants-and-children/",
+      "title": "IDSA/PIDS 2011 Guidelines for the Management of Community-Acquired Pneumonia (CAP) in Infants and Children Older Than 3 Months of Age",
+      "slug": "community_acquired_pneumonia_cap_in_infants_and_children",
+      "destination": "Guidelines/infectious/idsa/community_acquired_pneumonia_cap_in_infants_and_children/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cir531"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/community-acquired-pneumonia-in-infants-and-children/",
+      "title": "IDSA/PIDS 2026 Guidelines for the Management of Community-Acquired Pneumonia (CAP) in Infants and Children Older Than 3 Months of Age",
+      "slug": "community_acquired_pneumonia_in_infants_and_children",
+      "destination": "Guidelines/infectious/idsa/community_acquired_pneumonia_in_infants_and_children/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/immunomodulators/",
+      "title": "Immunomodulators",
+      "slug": "immunomodulators",
+      "destination": "Guidelines/infectious/idsa/immunomodulators/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/diabetic-foot-infections/",
+      "title": "IWGDF/IDSA Guidelines on the Diagnosis and Treatment of Diabetes-Related Foot Infections",
+      "slug": "diabetic_foot_infections",
+      "destination": "Guidelines/infectious/idsa/diabetic_foot_infections/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciad527"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/prevention-and-treatment-of-opportunistic-infections-among-children-with-hiv/",
+      "title": "NIH/CDC/HIVMA/PIDS Guidelines for the Prevention and Treatment of Opportunistic Infections in HIV-Exposed and HIV-Infected Children",
+      "slug": "prevention_and_treatment_of_opportunistic_infections_among_children_with_hiv",
+      "destination": "Guidelines/infectious/idsa/prevention_and_treatment_of_opportunistic_infections_among_children_with_hiv/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/prevention-and-treatment-of-opportunistic-infections-among-adults-and-adolescents/",
+      "title": "NIH/HIVMA/IDSA Guidelines for the Prevention and Treatment of Opportunistic Infections in Adults and Adolescents with HIV",
+      "slug": "prevention_and_treatment_of_opportunistic_infections_among_adults_and_adolescents",
+      "destination": "Guidelines/infectious/idsa/prevention_and_treatment_of_opportunistic_infections_among_adults_and_adolescents/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/ntca-tb-guideline/",
+      "title": "NTCA Guidelines for Respiratory Isolation and Restrictions to Reduce Transmission of Pulmonary Tuberculosis in Community Settings",
+      "slug": "ntca_tb_guideline",
+      "destination": "Guidelines/infectious/idsa/ntca_tb_guideline/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciae199"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/sheacdc-outbreak-response-training-program-expert-guidance/",
+      "title": "Outbreak Response and Incident Management: SHEA Guidance and Resources for Healthcare Epidemiologists in United States Acute-Care Hospitals",
+      "slug": "sheacdc_outbreak_response_training_program_expert_guidance",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/8C035426B3C86E075BBB0AFFAE42F0AC/S0899823X17002124a.pdf/div-class-title-outbreak-response-and-incident-management-shea-guidance-and-resources-for-healthcare-epidemiologists-in-united-states-acute-care-hospitals-div.pdf",
+      "destination": "Guidelines/infectious/idsa/sheacdc_outbreak_response_training_program_expert_guidance/source.pdf",
+      "sha256": "fe68d75697498da1a91d99705d605d979f75d354e29f324a06ede5960df0464a",
+      "bytes": 848385,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:30Z",
+      "doi": "https://doi.org/10.1017/ice.2017.212"
+    },
+    {
+      "path": "/practice-guideline/acute-bacterial-arthritis-in-pediatrics2/",
+      "title": "PIDS/IDSA 2023 Guidelines for Diagnosing and Managing Acute Bacterial Arthritis in Pediatrics",
+      "slug": "acute_bacterial_arthritis_in_pediatrics2",
+      "destination": "Guidelines/infectious/idsa/acute_bacterial_arthritis_in_pediatrics2/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/jpids/piad089",
+        "https://doi.org/10.1093/jpids/piae065"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/bone-and-joint-infections---osteomyelitis/",
+      "title": "PIDS/IDSA Guideline on Diagnosis and Management of Acute Hematogenous Osteomyelitis in Pediatrics",
+      "slug": "bone_and_joint_infections_osteomyelitis",
+      "destination": "Guidelines/infectious/idsa/bone_and_joint_infections_osteomyelitis/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/jpids/piab027"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/surviving-sepsis-campaign-adult-guidelines-2021/",
+      "title": "SCCM 2021 Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock",
+      "slug": "surviving_sepsis_campaign_adult_guidelines_2021",
+      "pdf_url": "https://link.springer.com/content/pdf/10.1007/s00134-021-06506-y.pdf",
+      "destination": "Guidelines/infectious/idsa/surviving_sepsis_campaign_adult_guidelines_2021/source.pdf",
+      "sha256": "a078c9b64b7d1cb426cbb300208be220138078edfd6cfb8a10aefd81bef41ccd",
+      "bytes": 6608873,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:35Z",
+      "doi": "https://doi.org/10.1007/s00134-021-06506-y"
+    },
+    {
+      "path": "/practice-guideline/new-fever-in-critically-ill-patients/",
+      "title": "SCCM/IDSA Guidelines for Evaluating New Fever in Adult Patients in the ICU",
+      "slug": "new_fever_in_critically_ill_patients",
+      "destination": "Guidelines/infectious/idsa/new_fever_in_critically_ill_patients/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/infection-prevention-and-control-of-candida-auris-in-pediatric-settings/",
+      "title": "SHEA Infection Prevention and Control of Candida auris in Pediatric Settings",
+      "slug": "infection_prevention_and_control_of_candida_auris_in_pediatric_settings",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/D1012137F51BF268BC89FE5DBCC1DA8A/S2732494X26104197a.pdf/div-class-title-infection-prevention-and-control-of-em-class-italic-candida-auris-em-in-pediatric-settings-div.pdf",
+      "destination": "Guidelines/infectious/idsa/infection_prevention_and_control_of_candida_auris_in_pediatric_settings/source.pdf",
+      "sha256": "633a440d5bcddd93c071c7546c8ef7eacdde0dbb5438a98a80460d279860df93",
+      "bytes": 498795,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:37Z",
+      "doi": "https://doi.org/10.1017/ash.2026.10419"
+    },
+    {
+      "path": "/practice-guideline/management-of-healthcare-personnel-living-with-hepatitis-b-hepatitis-c-or-human-immunodeficiency-virus-in-us-healthcare-institutions/",
+      "title": "SHEA Management of Healthcare Personnel Living with Hepatitis B, Hepatitis C, or Human Immunodeficiency Virus in US Healthcare Institutions Guidance",
+      "slug": "management_of_healthcare_personnel_living_with_hepatitis_b_hepatitis_c_or_human_immunodefi",
+      "destination": "Guidelines/infectious/idsa/management_of_healthcare_personnel_living_with_hepatitis_b_hepatitis_c_or_human_immunodefi/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/intra-abdominal-infections/infection-prevention-in-nursing-homes/",
+      "title": "SHEA Multisociety Guidance for Infection Prevention and Control in Nursing Homes",
+      "slug": "infection_prevention_in_nursing_homes",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/88B28E99CD7FDB3668DDAE9C3D2184A0/S0899823X25102523a.pdf/div-class-title-multisociety-guidance-for-infection-prevention-and-control-in-nursing-homes-div.pdf",
+      "destination": "Guidelines/infectious/idsa/infection_prevention_in_nursing_homes/source.pdf",
+      "sha256": "aaf4a30274506898b9376239299e3ed4e6927410b717fbd4a9a296621c3603ac",
+      "bytes": 689291,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:39Z",
+      "doi": "https://doi.org/10.1017/ice.2025.10252"
+    },
+    {
+      "path": "/practice-guideline/shea-multisociety-guidance-for-sterilization-and-high-level-disinfection/",
+      "title": "SHEA Multisociety Guidance for Sterilization and High-Level Disinfection",
+      "slug": "shea_multisociety_guidance_for_sterilization_and_high_level_disinfection",
+      "destination": "Guidelines/infectious/idsa/shea_multisociety_guidance_for_sterilization_and_high_level_disinfection/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/shea-neonatal-intensive-care-unit-nicu-white-paper-series-practical-approaches-to-clostridioides-difficile-prevention/",
+      "title": "SHEA Neonatal Intensive Care Unit (NICU) White Paper Series: Practical Approaches to Clostridioides difficile Prevention",
+      "slug": "shea_neonatal_intensive_care_unit_nicu_white_paper_series_practical_approaches_to_clostrid",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/58A118CA053D3275655703216DD64610/S0899823X1800209Xa.pdf/div-class-title-shea-neonatal-intensive-care-unit-nicu-white-paper-series-practical-approaches-to-span-class-italic-clostridioides-difficile-span-prevention-div.pdf",
+      "destination": "Guidelines/infectious/idsa/shea_neonatal_intensive_care_unit_nicu_white_paper_series_practical_approaches_to_clostrid/source.pdf",
+      "sha256": "919ee542bdc2f26c311f90d3d78cac24b0e56ceffae0a9e3316c7293426a8286",
+      "bytes": 167326,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:41Z",
+      "doi": "https://doi.org/10.1017/ice.2018.209"
+    },
+    {
+      "path": "/practice-guideline/shea-neonatal-intensive-care-unit-nicu-white-paper-series-practical-approaches-to-staphylococcus-aureus-disease-prevention/",
+      "title": "SHEA Neonatal Intensive Care Unit (NICU) White Paper Series: Practical Approaches to Staphylococcus aureus Disease Prevention",
+      "slug": "shea_neonatal_intensive_care_unit_nicu_white_paper_series_practical_approaches_to_staphylo",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B54E657100142EEE0FD4AEE4CC5D824E/S0899823X20000513a.pdf/div-class-title-shea-neonatal-intensive-care-unit-nicu-white-paper-series-practical-approaches-to-span-class-italic-staphylococcus-aureus-span-disease-prevention-div.pdf",
+      "destination": "Guidelines/infectious/idsa/shea_neonatal_intensive_care_unit_nicu_white_paper_series_practical_approaches_to_staphylo/source.pdf",
+      "sha256": "5daebc32493b70a62dd9773efd08768f8f286ace18897df3c26e5b9391044030",
+      "bytes": 301325,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:41Z",
+      "doi": "https://doi.org/10.1017/ice.2020.51"
+    },
+    {
+      "path": "/practice-guideline/reliability-of-nonlocalizing-signs-and-symptoms-as-indicators-of-the-presence-of-infection-in-nursing-home-residents/",
+      "title": "SHEA Reliability of Nonlocalizing Signs and Symptoms as Indicators of the Presence of Infection in Nursing-Home Residents Guidance",
+      "slug": "reliability_of_nonlocalizing_signs_and_symptoms_as_indicators_of_the_presence_of_infection",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7293386E2E61A4224C7F71C66D48B835/S0899823X20012829a.pdf/div-class-title-reliability-of-nonlocalizing-signs-and-symptoms-as-indicators-of-the-presence-of-infection-in-nursing-home-residents-div.pdf",
+      "destination": "Guidelines/infectious/idsa/reliability_of_nonlocalizing_signs_and_symptoms_as_indicators_of_the_presence_of_infection/source.pdf",
+      "sha256": "c4837e084e630c1dbad3ef80a15b92fd4271fc3376c248520a539816dd3b9279",
+      "bytes": 522299,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:42Z",
+      "doi": "https://doi.org/10.1017/ice.2020.1282"
+    },
+    {
+      "path": "/practice-guideline/public-health-emergencies/",
+      "title": "SHEA Statement on Stewardship During Public Health Emergencies",
+      "slug": "public_health_emergencies",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/C38220B116C139D007872C85A19968EA/S0899823X22001945a.pdf/div-class-title-shea-statement-on-antibiotic-stewardship-in-hospitals-during-public-health-emergencies-div.pdf",
+      "destination": "Guidelines/infectious/idsa/public_health_emergencies/source.pdf",
+      "sha256": "802d04f05e6e9415b7eeafc06064349fd39cdb7180481bcba21c50a33acddbc3",
+      "bytes": 738089,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:43Z",
+      "doi": "https://doi.org/10.1017/ice.2022.194"
+    },
+    {
+      "path": "/practice-guideline/compendium-of-strategies-to-prevent-hais/",
+      "title": "SHEA/AHA/APIC/IDSA Joint Commission Compendium of Strategies to Prevent HAIs\u00a02022 Updates",
+      "slug": "compendium_of_strategies_to_prevent_hais",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FCD05235C79DC57F0E7F54D7EC314C2C/S0899823X2200304Xa.pdf/div-class-title-shea-idsa-apic-practice-recommendation-strategies-to-prevent-healthcare-associated-infections-through-hand-hygiene-2022-update-div.pdf",
+      "destination": "Guidelines/infectious/idsa/compendium_of_strategies_to_prevent_hais/source.pdf",
+      "sha256": "bedab649f83e60ed1fa73ac1b605a2b4c8eeeedbbb1963b8a630e0cf2562eb45",
+      "bytes": 585986,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:45Z",
+      "doi": "http://doi.org/10.1017/ice.2022.304"
+    },
+    {
+      "path": "/practice-guideline/infection-prevention-and-control-programs/",
+      "title": "SHEA/APIC/IDSA/PIDS Multisociety Position Paper: Raising the Bar - Necessary Resources and Structure for Effective Healthcare Facility Infection Prevention and Control Programs",
+      "slug": "infection_prevention_and_control_programs",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/C311429CFF522A0F94E6D9B5643017A6/S0899823X2500073Xa.pdf/div-class-title-shea-apic-idsa-pids-multisociety-position-paper-raising-the-bar-necessary-resources-and-structure-for-effective-healthcare-facility-infection-prevention-and-control-programs-div.pdf",
+      "destination": "Guidelines/infectious/idsa/infection_prevention_and_control_programs/source.pdf",
+      "sha256": "6ffa5633c24f370ee72999412f5d13f91f19c822520dec4a3f95634ea6ea0944",
+      "bytes": 3055075,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:46Z",
+      "doi": "https://doi.org/10.1017/ice.2025.73"
+    },
+    {
+      "path": "/practice-guideline/clostridium-difficile/",
+      "title": "SHEA/IDSA 2017 Clinical Practice Guideline Update for Clostridium difficile Infection in Adults and Children",
+      "slug": "clostridium_difficile",
+      "destination": "Guidelines/infectious/idsa/clostridium_difficile/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/cix1085"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/clostridioides-difficile-2021-focused-update/",
+      "title": "SHEA/IDSA 2021 Clinical Practice Guideline Update for the Management of Clostridioides difficile Infection in Adults",
+      "slug": "clostridioides_difficile_2021_focused_update",
+      "destination": "Guidelines/infectious/idsa/clostridioides_difficile_2021_focused_update/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1093/cid/ciab549"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/implementing-an-ASP/",
+      "title": "SHEA/IDSA Clinical Practice Guidelines for Implementing an Antibiotic Stewardship Program",
+      "slug": "implementing_an_asp",
+      "destination": "Guidelines/infectious/idsa/implementing_an_asp/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/antimicrobial-stewardship/",
+      "title": "SHEA/IDSA Guidelines for Developing an Institutional Program to Enhance Antimicrobial Stewardship",
+      "slug": "antimicrobial_stewardship",
+      "destination": "Guidelines/infectious/idsa/antimicrobial_stewardship/source.pdf",
+      "status": "needs_manual",
+      "dois": [
+        "https://doi.org/10.1086/510393"
+      ],
+      "notes": "No open-access PDF found; download journal PDF manually."
+    },
+    {
+      "path": "/practice-guideline/knowledge-and-skills/",
+      "title": "SHEA/SIDP/PIDS/IDSA Guidance for the Knowledge and Skills Required for Antimicrobial Stewardship Leaders",
+      "slug": "knowledge_and_skills",
+      "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3B710B07D042BDF0A2B3D2090E1B9665/S2732494X26103441a.pdf/div-class-title-guidance-for-the-knowledge-and-skills-required-for-antimicrobial-stewardship-leaders-an-update-from-the-society-for-healthcare-epidemiology-of-america-infectious-diseases-society-of-america-pediatric-infectious-diseases-society-and-the-society-of-infectious-diseases-pharmacists-div.pdf",
+      "destination": "Guidelines/infectious/idsa/knowledge_and_skills/source.pdf",
+      "sha256": "68ee38cb1380ed8b521c41ba97bc2188348b2a72f9e74460751810f7ea7d734b",
+      "bytes": 396177,
+      "status": "downloaded",
+      "source": "unpaywall",
+      "migration_timestamp": "2026-07-25T02:09:50Z",
+      "doi": "https://doi.org/10.1017/ash.2026.10344"
+    },
+    {
+      "path": "/practice-guideline/combat-related-infections/",
+      "title": "SIS 2011 Guideline Update for the Prevention of Infections Associated with Combat-Related Injuries",
+      "slug": "combat_related_infections",
+      "destination": "Guidelines/infectious/idsa/combat_related_infections/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/intra-abdominal-infections/sisidsa-guidelines-on-diagnosing-and-managing-complicated-intra-abdominal-infections-in-adults-and-children-archived/",
+      "title": "SIS/IDSA Guidelines on Diagnosing and Managing Complicated Intra-abdominal Infections in Adults and Children",
+      "slug": "sisidsa_guidelines_on_diagnosing_and_managing_complicated_intra_abdominal_infections_in_ad",
+      "destination": "Guidelines/infectious/idsa/sisidsa_guidelines_on_diagnosing_and_managing_complicated_intra_abdominal_infections_in_ad/source.pdf",
+      "status": "skipped_already_present"
+    },
+    {
+      "path": "/practice-guideline/staphylococcus-aureus-bacteremia/",
+      "title": "Staphylococcus aureus Bacteremia",
+      "slug": "staphylococcus_aureus_bacteremia",
+      "destination": "Guidelines/infectious/idsa/staphylococcus_aureus_bacteremia/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/surviving-sepsis-campaign-adult-guidelines-2026/",
+      "title": "Surviving Sepsis Campaign International Guidelines for the Management of Sepsis and Septic Shock in Children 2026",
+      "slug": "surviving_sepsis_campaign_adult_guidelines_2026",
+      "destination": "Guidelines/infectious/idsa/surviving_sepsis_campaign_adult_guidelines_2026/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    },
+    {
+      "path": "/practice-guideline/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026/",
+      "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026",
+      "slug": "surviving_sepsis_campaign_international_guidelines_for_management_of_sepsis_and_septic_sho",
+      "destination": "Guidelines/infectious/idsa/surviving_sepsis_campaign_international_guidelines_for_management_of_sepsis_and_septic_sho/source.pdf",
+      "status": "skipped_no_source",
+      "notes": "No IDSA PDF or journal DOI on guideline page."
+    }
+  ]
+}

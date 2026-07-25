@@ -1,0 +1,754 @@
+{
+  "generated_at": "2026-07-25T03:31:24Z",
+  "entries": [
+    {
+      "original_path": "/Users/miteshpatel/Downloads/joglar-et-al-2023-2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation-a-report-of.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/af_2023_acc_aha_accp_hrs/source.pdf",
+      "title": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/af_2023_acc_aha_accp_hrs",
+      "sha256": "945117e49ffa8aeca1e948b09c58854aa6585b83a39e536803d9ed8a5bb2d061",
+      "migration_timestamp": "2026-07-25T01:37:24Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/1-s2.0-S266660222500148X.pdf",
+      "destination_path": "Guidelines/cardiology/ahj_plus/af_rhythm_control_guideline_changes_editorial_2025/source.pdf",
+      "title": "New recommendations for rhythm control\u2014What has changed in the 2023 ACC/AHA/ACCP/HRS and 2024 ESC guidelines for atrial fibrillation",
+      "evidence_package_path": "data/evidence/cardiology/ahj_plus/af_rhythm_control_guideline_changes_editorial_2025",
+      "sha256": "e88d445ab752b5f6227224f921402b5c31cd462889653a3fd805530d02b1dac3",
+      "migration_timestamp": "2026-07-25T01:37:24Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/heidenreich-et-al-2022-2022-aha-acc-hfsa-guideline-for-the-management-of-heart-failure-a-report-of-the-american-college.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/hf_2022_aha_acc_hfsa/source.pdf",
+      "title": "2022 AHA/ACC/HFSA Guideline for the Management of Heart Failure",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/hf_2022_aha_acc_hfsa",
+      "sha256": "a001424713587655eba6cab6f219831e90ce2030f61e20b49a2bac1496538853",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ndumele-et-al-2026-2026-aha-acc-ada-asn-guideline-for-the-prevention-detection-evaluation-and-management-of.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/ckm_2026_aha_acc_ada_asn/source.pdf",
+      "title": "2026 AHA/ACC/ADA/ASN Guideline for Cardiovascular-Kidney-Metabolic Health",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/ckm_2026_aha_acc_ada_asn",
+      "sha256": "5c961d8ce377d6d1e6c65934e057d029b7b1b11ee8a25eeb5275121f2c18c2ce",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/jones-et-al-2025-2025-aha-acc-aanp-aapa-abc-accp-acpm-ags-ama-aspc-nma-pcna-sgim-guideline-for-the-prevention-detection (1).pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/hypertension_2025_aha_acc/source.pdf",
+      "title": "2025 AHA/ACC Guideline for the Prevention, Detection, Evaluation and Management of High Blood Pressure",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/hypertension_2025_aha_acc",
+      "sha256": "78e9a63da71deba68952e1555023d820be2eeeea9ba48f36a80b5d67453a57f0",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": "Circulation publication (2025.152:e114-e218); Hypertension journal edition skipped as alternate print."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/prabhakaran-et-al-2026-2026-guideline-for-the-early-management-of-patients-with-acute-ischemic-stroke-a-guideline-from.pdf",
+      "destination_path": "Guidelines/neurology/aha_asa/ais_2026_aha_acc_aha_asa/source.pdf",
+      "title": "2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke",
+      "evidence_package_path": "data/evidence/neurology/aha_asa/ais_2026_aha_acc_aha_asa",
+      "sha256": "962626492dab7078ee6faa12bdf7737928d41772e0034aa1dca8ea8e4800af00",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/blumenthal-et-al-2026-2026-acc-aha-aacvpr-abc-acpm-ada-ags-apha-aspc-nla-pcna-guideline-on-the-management-of.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/dyslipidemia_2026_acc_aha/source.pdf",
+      "title": "2026 ACC/AHA Guideline on the Management of Dyslipidemia",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/dyslipidemia_2026_acc_aha",
+      "sha256": "c9b4de9783570eafbe5690d8b22418eac696b7ff2f5ba5077a229b42edc2f82b",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/preventiontaskforce_data_api_wi.pdf",
+      "destination_path": "data/reference/evidence_acquisition/preventiontaskforce_data_api_wi.pdf",
+      "title": "Prevention TaskForce API Instructions for Use",
+      "evidence_package_path": null,
+      "sha256": "e68034856db2044f1ac890fd955727323662a7c18d22afea50c8c786ec8a6095",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "imported",
+      "notes": "API documentation (not a clinical guideline)."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/joglar-et-al-2023-2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation-a-report-of.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/af_2023_acc_aha_accp_hrs/source.pdf",
+      "sha256": "945117e49ffa8aeca1e948b09c58854aa6585b83a39e536803d9ed8a5bb2d061",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "skipped_already_present",
+      "notes": "Identical to Guidelines/cardiology/acc_aha/af_2023_acc_aha_accp_hrs/source.pdf"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ndumele-et-al-2026-2026-aha-acc-ada-asn-guideline-for-the-prevention-detection-evaluation-and-management-of (1).pdf",
+      "destination_path": null,
+      "sha256": "5c961d8ce377d6d1e6c65934e057d029b7b1b11ee8a25eeb5275121f2c18c2ce",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "skipped_duplicate_source",
+      "notes": "Byte-identical duplicate of ndumele CKM 2026 PDF"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/jones-et-al-2025-2025-aha-acc-aanp-aapa-abc-accp-acpm-ags-ama-aspc-nma-pcna-sgim-guideline-for-the-prevention-detection.pdf",
+      "destination_path": null,
+      "sha256": "32cfb68f7b73aaad9def3d2f8e33a4211736157446924c869dce51367de0f599",
+      "migration_timestamp": "2026-07-25T01:54:22Z",
+      "status": "skipped_alternate_publication",
+      "notes": "Hypertension journal edition (2025.82:e212-e316); Circulation edition imported as canonical."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/tolchin-et-al-2025-management-of-functional-seizures-practice-guideline-executive-summary.pdf",
+      "destination_path": "Guidelines/neurology/aan/functional_seizures_2025_executive_summary/source.pdf",
+      "title": "Management of Functional Seizures Practice Guideline Executive Summary (AAN 2025)",
+      "evidence_package_path": "data/evidence/neurology/aan/functional_seizures_2025_executive_summary",
+      "sha256": "871c79435055ca44564380614535d14e65ddaac0796c8a0747b366287b6ce43f",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ciae403.pdf",
+      "destination_path": "Guidelines/infectious/idsa/amr_guidance_2024/source.pdf",
+      "title": "IDSA 2024 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections",
+      "evidence_package_path": "data/evidence/infectious/idsa/amr_guidance_2024",
+      "sha256": "84e8b99cb13294c1a9850d5e50cfbc6882e1509aacf6372972199e42eb477fde",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported",
+      "notes": "CID 2024 (ciae403); newer than app-cached AMR v3.0 at amr_guidance/"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/piad089.pdf",
+      "destination_path": "Guidelines/infectious/idsa/acute_bacterial_arthritis_in_pediatrics_2023/source.pdf",
+      "title": "PIDS/IDSA 2023 Guideline on Diagnosis and Management of Acute Bacterial Arthritis in Pediatrics",
+      "evidence_package_path": "data/evidence/infectious/idsa/acute_bacterial_arthritis_in_pediatrics_2023",
+      "sha256": "6e988fb759f03e39a5da133eecc4f3928054ec04d6f14b561d8ed783ebfe701a",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/s41999-023-00777-y.pdf",
+      "destination_path": "Guidelines/medication_safety/eugs/stopp_start_criteria_v3_2023/source.pdf",
+      "title": "STOPP/START Criteria for Potentially Inappropriate Prescribing in Older People: Version 3",
+      "evidence_package_path": "data/evidence/medication_safety/eugs/stopp_start_criteria_v3_2023",
+      "sha256": "96510972841b7702bdcf5c25f9b76249992cc90b89bd269a708e3e3ffe4ff2ab",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GINA-Severe-Asthma-Guide-2026-WEB-WMS.pdf",
+      "destination_path": "Guidelines/pulmonary/gina/severe_asthma_guide_2026/source.pdf",
+      "title": "GINA Severe Asthma Guide 2026",
+      "evidence_package_path": "data/evidence/pulmonary/gina/severe_asthma_guide_2026",
+      "sha256": "0356699b57b18034e260b87a13c95fcc06d7f14b7b3fd3d6b2d253626daa05b8",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GINA-Summary-Guide-2026-WEB-WMS.pdf",
+      "destination_path": "Guidelines/pulmonary/gina/summary_guide_2026/source.pdf",
+      "title": "GINA Summary Guide 2026",
+      "evidence_package_path": "data/evidence/pulmonary/gina/summary_guide_2026",
+      "sha256": "b728ba31de6693823b85754b664d09f24f0c3845ca0f2934b547ad4f9891a422",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GOLD-2025-Report-v1.0-15Nov2024_WMV.pdf",
+      "destination_path": "Guidelines/pulmonary/gold/gold_report_2025/source.pdf",
+      "title": "GOLD 2025 Report: Global Strategy for Prevention, Diagnosis and Management of COPD",
+      "evidence_package_path": "data/evidence/pulmonary/gold/gold_report_2025",
+      "sha256": "a1a47993d068ebb40071f63ac5f0696ca6ffef768872746970251987e0c5714a",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/KDIGO-2022-Clinical-Practice-Guideline-for-Diabetes-Management-in-CKD.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/diabetes_management_in_ckd_2022/source.pdf",
+      "title": "KDIGO 2022 Clinical Practice Guideline for Diabetes Management in CKD",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/diabetes_management_in_ckd_2022",
+      "sha256": "d2889a8b699ea103129c9f8f8df56c53557993741702e3140e3bd37fb96eb1fb",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/KDIGO-2024-CKD-Guideline.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/ckd_2024/source.pdf",
+      "title": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/ckd_2024",
+      "sha256": "0b77a9e32ca6c7bbccbddf902be4427bf8bc0d2dd7e3ffbc18042f602f371b27",
+      "migration_timestamp": "2026-07-25T02:26:50Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/bible-et-al-2021-2021-american-thyroid-association-guidelines-for-management-of-patients-with-anaplastic-thyroid-cancer.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/anaplastic_thyroid_cancer_2021/source.pdf",
+      "title": "2021 ATA Guidelines for Management of Patients with Anaplastic Thyroid Cancer",
+      "evidence_package_path": "data/evidence/endocrinology/ata/anaplastic_thyroid_cancer_2021",
+      "sha256": "fb6db39a7d734c3557eec2ac1622db86978cadfbcb4e9c213daca6ca691ca318",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/jonklaas-et-al-2014-guidelines-for-the-treatment-of-hypothyroidism-prepared-by-the-american-thyroid-association-task.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hypothyroidism_2014/source.pdf",
+      "title": "ATA Guidelines for the Treatment of Hypothyroidism (2014)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hypothyroidism_2014",
+      "sha256": "8bf5dc88e92ef5bf1379ad1d53e966c81af4052c7d746abb2c876912227541fc",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/burch-et-al-2022-management-of-thyroid-eye-disease-a-consensus-statement-by-the-american-thyroid-association-and-the.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_eye_disease_2022/source.pdf",
+      "title": "ATA/ETA Consensus Statement on Management of Thyroid Eye Disease (2022)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_eye_disease_2022",
+      "sha256": "a9274291e0a764391d72bf7a5692ff06bc08fedc7ec10676f0ceda358d03d211",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ross-et-al-2016-2016-american-thyroid-association-guidelines-for-diagnosis-and-management-of-hyperthyroidism-and-other.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hyperthyroidism_2016/source.pdf",
+      "title": "2016 ATA Guidelines for Diagnosis and Management of Hyperthyroidism and Other Causes of Thyrotoxicosis",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hyperthyroidism_2016",
+      "sha256": "8e5c8528cc8c1b5188cf9b6b364697569c409a194fadc6c09dd2a0fc102908ac",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ringel-et-al-2025-2025-american-thyroid-association-management-guidelines-for-adult-patients-with-differentiated.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/differentiated_thyroid_cancer_2025/source.pdf",
+      "title": "2025 ATA Management Guidelines for Adult Patients with Differentiated Thyroid Cancer",
+      "evidence_package_path": "data/evidence/endocrinology/ata/differentiated_thyroid_cancer_2025",
+      "sha256": "4ad44f51e7c583f5d6d7ce1f5701e8294007a1d4e4930ffb169826220146373c",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/korevaar-et-al-2026-american-thyroid-association-2026-guidelines-for-thyroid-disease-in-preconception-pregnancy-and.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026/source.pdf",
+      "title": "ATA 2026 Guidelines for Thyroid Disease in Preconception, Pregnancy, and Postpartum",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026",
+      "sha256": "e60f7f5ec19d28b4df2dd1d82f96dcb9b520913270e9307c796d6db4549ca763",
+      "migration_timestamp": "2026-07-25T02:32:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/oskoui-et-al-2019-practice-guideline-update-summary-acute-treatment-of-migraine-in-children-and-adolescents.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_acute_treatment_pediatric_2019/source.pdf",
+      "title": "AAN/AHS Practice Guideline Update Summary: Acute Treatment of Migraine in Children and Adolescents (2019)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_acute_treatment_pediatric_2019",
+      "sha256": "3403acb574a60b826e02223a88fa137d27584b997bb1b5fc6dd60b9cb879c734",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/silberstein-et-al-2012-evidence-based-guideline-update-pharmacologic-treatment-for-episodic-migraine-prevention-in.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_prevention_adults_2012/source.pdf",
+      "title": "AAN/AHS Evidence-Based Guideline Update: Pharmacologic Treatment for Episodic Migraine Prevention in Adults (2012)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_prevention_adults_2012",
+      "sha256": "3f5cfc4dccb44c6dfa54a5e0cc50612befd809a461eab5bdf0c8d8a3fcfe910c",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/oskoui-et-al-2019-practice-guideline-update-summary-pharmacologic-treatment-for-pediatric-migraine-prevention.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_prevention_pediatric_2019/source.pdf",
+      "title": "AAN/AHS Practice Guideline Update Summary: Pharmacologic Treatment for Pediatric Migraine Prevention (2019)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_prevention_pediatric_2019",
+      "sha256": "092f5b885886ae3460016930c8fdcbea634c53fe7b6d006d57194bf695b2d725",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/kanner-et-al-2018-practice-guideline-update-summary-efficacy-and-tolerability-of-the-new-antiepileptic-drugs-i.pdf",
+      "destination_path": "Guidelines/neurology/aan/new_antiepileptic_drugs_new_onset_epilepsy_2018/source.pdf",
+      "title": "AAN/AES Practice Guideline Update Summary: New Antiepileptic Drugs I \u2014 Treatment of New-Onset Epilepsy (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/new_antiepileptic_drugs_new_onset_epilepsy_2018",
+      "sha256": "b905868b5a74e454d6400cb7baca23c00d36c8c28ce87e799bf1fce8f1d739d5",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/kanner-et-al-2018-practice-guideline-update-summary-efficacy-and-tolerability-of-the-new-antiepileptic-drugs-ii.pdf",
+      "destination_path": "Guidelines/neurology/aan/new_antiepileptic_drugs_treatment_resistant_epilepsy_2018/source.pdf",
+      "title": "AAN/AES Practice Guideline Update Summary: New Antiepileptic Drugs II \u2014 Treatment-Resistant Epilepsy (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/new_antiepileptic_drugs_treatment_resistant_epilepsy_2018",
+      "sha256": "0d82c0dd0d6d49950aa2a7b3a295ccefd30d0983570713a33f2694c0f0a08523",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/birbeck-et-al-2012-evidence-based-guideline-antiepileptic-drug-selection-for-people-with-hiv-aids.pdf",
+      "destination_path": "Guidelines/neurology/aan/antiepileptic_drug_selection_hiv_aids_2012/source.pdf",
+      "title": "AAN/ILAE Evidence-Based Guideline: Antiepileptic Drug Selection for People with HIV/AIDS (2012)",
+      "evidence_package_path": "data/evidence/neurology/aan/antiepileptic_drug_selection_hiv_aids_2012",
+      "sha256": "b632da0e6d5eaf0a2858720adf4c5348709b230d14d96d92ce2be03c3bbc3f1f",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/bible-et-al-2021-2021-american-thyroid-association-guidelines-for-management-of-patients-with-anaplastic-thyroid-cancer.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/anaplastic_thyroid_cancer_2021/source.pdf",
+      "title": "2021 ATA Guidelines for Management of Patients with Anaplastic Thyroid Cancer",
+      "evidence_package_path": "data/evidence/endocrinology/ata/anaplastic_thyroid_cancer_2021",
+      "sha256": "fb6db39a7d734c3557eec2ac1622db86978cadfbcb4e9c213daca6ca691ca318",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/jonklaas-et-al-2014-guidelines-for-the-treatment-of-hypothyroidism-prepared-by-the-american-thyroid-association-task.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hypothyroidism_2014/source.pdf",
+      "title": "ATA Guidelines for the Treatment of Hypothyroidism (2014)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hypothyroidism_2014",
+      "sha256": "8bf5dc88e92ef5bf1379ad1d53e966c81af4052c7d746abb2c876912227541fc",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/burch-et-al-2022-management-of-thyroid-eye-disease-a-consensus-statement-by-the-american-thyroid-association-and-the.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_eye_disease_2022/source.pdf",
+      "title": "ATA/ETA Consensus Statement on Management of Thyroid Eye Disease (2022)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_eye_disease_2022",
+      "sha256": "a9274291e0a764391d72bf7a5692ff06bc08fedc7ec10676f0ceda358d03d211",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ross-et-al-2016-2016-american-thyroid-association-guidelines-for-diagnosis-and-management-of-hyperthyroidism-and-other.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hyperthyroidism_2016/source.pdf",
+      "title": "2016 ATA Guidelines for Diagnosis and Management of Hyperthyroidism and Other Causes of Thyrotoxicosis",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hyperthyroidism_2016",
+      "sha256": "8e5c8528cc8c1b5188cf9b6b364697569c409a194fadc6c09dd2a0fc102908ac",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ringel-et-al-2025-2025-american-thyroid-association-management-guidelines-for-adult-patients-with-differentiated.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/differentiated_thyroid_cancer_2025/source.pdf",
+      "title": "2025 ATA Management Guidelines for Adult Patients with Differentiated Thyroid Cancer",
+      "evidence_package_path": "data/evidence/endocrinology/ata/differentiated_thyroid_cancer_2025",
+      "sha256": "4ad44f51e7c583f5d6d7ce1f5701e8294007a1d4e4930ffb169826220146373c",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/korevaar-et-al-2026-american-thyroid-association-2026-guidelines-for-thyroid-disease-in-preconception-pregnancy-and.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026/source.pdf",
+      "title": "ATA 2026 Guidelines for Thyroid Disease in Preconception, Pregnancy, and Postpartum",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026",
+      "sha256": "e60f7f5ec19d28b4df2dd1d82f96dcb9b520913270e9307c796d6db4549ca763",
+      "migration_timestamp": "2026-07-25T02:38:22Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/minden-et-al-2013-evidence-based-guideline-assessment-and-management-of-psychiatric-disorders-in-individuals-with-ms.pdf",
+      "destination_path": "Guidelines/neurology/aan/psychiatric_disorders_ms_2013/source.pdf",
+      "title": "AAN Evidence-Based Guideline: Assessment and Management of Psychiatric Disorders in Individuals with MS (2013)",
+      "evidence_package_path": "data/evidence/neurology/aan/psychiatric_disorders_ms_2013",
+      "sha256": "3fbd4f1fd626c9af28c6f5bf557a4335cd2880297bf76607592d9afd49febd14",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/rae-grant-et-al-2018-comprehensive-systematic-review-summary-disease-modifying-therapies-for-adults-with-multiple.pdf",
+      "destination_path": "Guidelines/neurology/aan/disease_modifying_therapies_adults_ms_systematic_review_2018/source.pdf",
+      "title": "AAN Comprehensive Systematic Review Summary: Disease-Modifying Therapies for Adults with Multiple Sclerosis (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/disease_modifying_therapies_adults_ms_systematic_review_2018",
+      "sha256": "0224765d422c0ea678f01729ac881940f20bf40131c5870e61a7ea383c7770a0",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/rae-grant-et-al-2018-practice-guideline-recommendations-summary-disease-modifying-therapies-for-adults-with-multiple.pdf",
+      "destination_path": "Guidelines/neurology/aan/disease_modifying_therapies_adults_ms_2018/source.pdf",
+      "title": "AAN Practice Guideline Recommendations Summary: Disease-Modifying Therapies for Adults with Multiple Sclerosis (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/disease_modifying_therapies_adults_ms_2018",
+      "sha256": "32e28ae2f2d1b146c458b2730482ffb4bea10e9b137e10834c47d18bb1e35f8a",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/yadav-et-al-2014-summary-of-evidence-based-guideline-complementary-and-alternative-medicine-in-multiple-sclerosis.pdf",
+      "destination_path": "Guidelines/neurology/aan/complementary_alternative_medicine_ms_2014/source.pdf",
+      "title": "AAN Evidence-Based Guideline Summary: Complementary and Alternative Medicine in Multiple Sclerosis (2014)",
+      "evidence_package_path": "data/evidence/neurology/aan/complementary_alternative_medicine_ms_2014",
+      "sha256": "1c7615eedd035f2639331ce423bf10e3dc0367e63ee210d20e991168d327b193",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/farez-et-al-2019-practice-guideline-update-summary-vaccine-preventable-infections-and-immunization-in-multiple-sclerosis.pdf",
+      "destination_path": "Guidelines/neurology/aan/vaccine_preventable_infections_immunization_ms_2019/source.pdf",
+      "title": "AAN Practice Guideline Update Summary: Vaccine-Preventable Infections and Immunization in Multiple Sclerosis (2019)",
+      "evidence_package_path": "data/evidence/neurology/aan/vaccine_preventable_infections_immunization_ms_2019",
+      "sha256": "c98e0932acb74f7680b012a5971330dd166432f69353320b3a7671d2c7576b72",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/oskoui-et-al-2019-practice-guideline-update-summary-acute-treatment-of-migraine-in-children-and-adolescents.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_acute_treatment_pediatric_2019/source.pdf",
+      "title": "AAN/AHS Pediatric Migraine Acute Treatment (2019)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_acute_treatment_pediatric_2019",
+      "sha256": "3403acb574a60b826e02223a88fa137d27584b997bb1b5fc6dd60b9cb879c734",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/silberstein-et-al-2012-evidence-based-guideline-update-pharmacologic-treatment-for-episodic-migraine-prevention-in.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_prevention_adults_2012/source.pdf",
+      "title": "AAN/AHS Adult Migraine Prevention (2012)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_prevention_adults_2012",
+      "sha256": "3f5cfc4dccb44c6dfa54a5e0cc50612befd809a461eab5bdf0c8d8a3fcfe910c",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/oskoui-et-al-2019-practice-guideline-update-summary-pharmacologic-treatment-for-pediatric-migraine-prevention.pdf",
+      "destination_path": "Guidelines/neurology/aan/migraine_prevention_pediatric_2019/source.pdf",
+      "title": "AAN/AHS Pediatric Migraine Prevention (2019)",
+      "evidence_package_path": "data/evidence/neurology/aan/migraine_prevention_pediatric_2019",
+      "sha256": "092f5b885886ae3460016930c8fdcbea634c53fe7b6d006d57194bf695b2d725",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/kanner-et-al-2018-practice-guideline-update-summary-efficacy-and-tolerability-of-the-new-antiepileptic-drugs-i.pdf",
+      "destination_path": "Guidelines/neurology/aan/new_antiepileptic_drugs_new_onset_epilepsy_2018/source.pdf",
+      "title": "AAN/AES New AEDs I (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/new_antiepileptic_drugs_new_onset_epilepsy_2018",
+      "sha256": "b905868b5a74e454d6400cb7baca23c00d36c8c28ce87e799bf1fce8f1d739d5",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/kanner-et-al-2018-practice-guideline-update-summary-efficacy-and-tolerability-of-the-new-antiepileptic-drugs-ii.pdf",
+      "destination_path": "Guidelines/neurology/aan/new_antiepileptic_drugs_treatment_resistant_epilepsy_2018/source.pdf",
+      "title": "AAN/AES New AEDs II (2018)",
+      "evidence_package_path": "data/evidence/neurology/aan/new_antiepileptic_drugs_treatment_resistant_epilepsy_2018",
+      "sha256": "0d82c0dd0d6d49950aa2a7b3a295ccefd30d0983570713a33f2694c0f0a08523",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/birbeck-et-al-2012-evidence-based-guideline-antiepileptic-drug-selection-for-people-with-hiv-aids.pdf",
+      "destination_path": "Guidelines/neurology/aan/antiepileptic_drug_selection_hiv_aids_2012/source.pdf",
+      "title": "AAN AED Selection HIV/AIDS (2012)",
+      "evidence_package_path": "data/evidence/neurology/aan/antiepileptic_drug_selection_hiv_aids_2012",
+      "sha256": "b632da0e6d5eaf0a2858720adf4c5348709b230d14d96d92ce2be03c3bbc3f1f",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/bible-et-al-2021-2021-american-thyroid-association-guidelines-for-management-of-patients-with-anaplastic-thyroid-cancer.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/anaplastic_thyroid_cancer_2021/source.pdf",
+      "title": "ATA Anaplastic Thyroid Cancer (2021)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/anaplastic_thyroid_cancer_2021",
+      "sha256": "fb6db39a7d734c3557eec2ac1622db86978cadfbcb4e9c213daca6ca691ca318",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/jonklaas-et-al-2014-guidelines-for-the-treatment-of-hypothyroidism-prepared-by-the-american-thyroid-association-task.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hypothyroidism_2014/source.pdf",
+      "title": "ATA Hypothyroidism (2014)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hypothyroidism_2014",
+      "sha256": "8bf5dc88e92ef5bf1379ad1d53e966c81af4052c7d746abb2c876912227541fc",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/burch-et-al-2022-management-of-thyroid-eye-disease-a-consensus-statement-by-the-american-thyroid-association-and-the.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_eye_disease_2022/source.pdf",
+      "title": "ATA/ETA Thyroid Eye Disease (2022)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_eye_disease_2022",
+      "sha256": "a9274291e0a764391d72bf7a5692ff06bc08fedc7ec10676f0ceda358d03d211",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ross-et-al-2016-2016-american-thyroid-association-guidelines-for-diagnosis-and-management-of-hyperthyroidism-and-other.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/hyperthyroidism_2016/source.pdf",
+      "title": "ATA Hyperthyroidism (2016)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/hyperthyroidism_2016",
+      "sha256": "8e5c8528cc8c1b5188cf9b6b364697569c409a194fadc6c09dd2a0fc102908ac",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ringel-et-al-2025-2025-american-thyroid-association-management-guidelines-for-adult-patients-with-differentiated.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/differentiated_thyroid_cancer_2025/source.pdf",
+      "title": "ATA Differentiated Thyroid Cancer (2025)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/differentiated_thyroid_cancer_2025",
+      "sha256": "4ad44f51e7c583f5d6d7ce1f5701e8294007a1d4e4930ffb169826220146373c",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/korevaar-et-al-2026-american-thyroid-association-2026-guidelines-for-thyroid-disease-in-preconception-pregnancy-and.pdf",
+      "destination_path": "Guidelines/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026/source.pdf",
+      "title": "ATA Thyroid in Pregnancy (2026)",
+      "evidence_package_path": "data/evidence/endocrinology/ata/thyroid_disease_preconception_pregnancy_postpartum_2026",
+      "sha256": "e60f7f5ec19d28b4df2dd1d82f96dcb9b520913270e9307c796d6db4549ca763",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/tolchin-et-al-2025-management-of-functional-seizures-practice-guideline-executive-summary.pdf",
+      "destination_path": "Guidelines/neurology/aan/functional_seizures_2025_executive_summary/source.pdf",
+      "title": "AAN Functional Seizures Executive Summary (2025)",
+      "evidence_package_path": "data/evidence/neurology/aan/functional_seizures_2025_executive_summary",
+      "sha256": "871c79435055ca44564380614535d14e65ddaac0796c8a0747b366287b6ce43f",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/ciae403.pdf",
+      "destination_path": "Guidelines/infectious/idsa/amr_guidance_2024/source.pdf",
+      "title": "IDSA AMR Guidance 2024",
+      "evidence_package_path": "data/evidence/infectious/idsa/amr_guidance_2024",
+      "sha256": "84e8b99cb13294c1a9850d5e50cfbc6882e1509aacf6372972199e42eb477fde",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/piad089.pdf",
+      "destination_path": "Guidelines/infectious/idsa/acute_bacterial_arthritis_in_pediatrics_2023/source.pdf",
+      "title": "PIDS/IDSA Pediatric Bacterial Arthritis (2023)",
+      "evidence_package_path": "data/evidence/infectious/idsa/acute_bacterial_arthritis_in_pediatrics_2023",
+      "sha256": "6e988fb759f03e39a5da133eecc4f3928054ec04d6f14b561d8ed783ebfe701a",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/s41999-023-00777-y.pdf",
+      "destination_path": "Guidelines/medication_safety/eugs/stopp_start_criteria_v3_2023/source.pdf",
+      "title": "STOPP/START v3 (2023)",
+      "evidence_package_path": "data/evidence/medication_safety/eugs/stopp_start_criteria_v3_2023",
+      "sha256": "96510972841b7702bdcf5c25f9b76249992cc90b89bd269a708e3e3ffe4ff2ab",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GINA-Severe-Asthma-Guide-2026-WEB-WMS.pdf",
+      "destination_path": "Guidelines/pulmonary/gina/severe_asthma_guide_2026/source.pdf",
+      "title": "GINA Severe Asthma Guide 2026",
+      "evidence_package_path": "data/evidence/pulmonary/gina/severe_asthma_guide_2026",
+      "sha256": "0356699b57b18034e260b87a13c95fcc06d7f14b7b3fd3d6b2d253626daa05b8",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GINA-Summary-Guide-2026-WEB-WMS.pdf",
+      "destination_path": "Guidelines/pulmonary/gina/summary_guide_2026/source.pdf",
+      "title": "GINA Summary Guide 2026",
+      "evidence_package_path": "data/evidence/pulmonary/gina/summary_guide_2026",
+      "sha256": "b728ba31de6693823b85754b664d09f24f0c3845ca0f2934b547ad4f9891a422",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/GOLD-2025-Report-v1.0-15Nov2024_WMV.pdf",
+      "destination_path": "Guidelines/pulmonary/gold/gold_report_2025/source.pdf",
+      "title": "GOLD Report 2025",
+      "evidence_package_path": "data/evidence/pulmonary/gold/gold_report_2025",
+      "sha256": "a1a47993d068ebb40071f63ac5f0696ca6ffef768872746970251987e0c5714a",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/KDIGO-2022-Clinical-Practice-Guideline-for-Diabetes-Management-in-CKD.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/diabetes_management_in_ckd_2022/source.pdf",
+      "title": "KDIGO Diabetes in CKD (2022)",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/diabetes_management_in_ckd_2022",
+      "sha256": "d2889a8b699ea103129c9f8f8df56c53557993741702e3140e3bd37fb96eb1fb",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/KDIGO-2024-CKD-Guideline.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/ckd_2024/source.pdf",
+      "title": "KDIGO CKD (2024)",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/ckd_2024",
+      "sha256": "0b77a9e32ca6c7bbccbddf902be4427bf8bc0d2dd7e3ffbc18042f602f371b27",
+      "migration_timestamp": "2026-07-25T02:41:44Z",
+      "status": "skipped_already_present"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/KDIGO-2021-Blood-Pressure-in-CKD-Guideline.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/blood_pressure_in_ckd_2021/source.pdf",
+      "title": "KDIGO 2021 Clinical Practice Guideline for the Management of Blood Pressure in CKD",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/blood_pressure_in_ckd_2021",
+      "sha256": "3717244e8a539e710f32180720b442cf0d1dda12810cecbe61e4e8cfb54f7b23",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/KDIGO-2024-ANCA-Vasculitis-Guideline-Update.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/anca_associated_vasculitis_2024/source.pdf",
+      "title": "KDIGO 2024 Clinical Practice Guideline for ANCA-Associated Vasculitis",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/anca_associated_vasculitis_2024",
+      "sha256": "f1b71336d847a2aab8e44129c099a09d1c383580ea38f31187c45be8f9bfdec8",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/KDIGO-2026-AKI-AKD-Guideline-Public-Review-Draft-March-2026.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/aki_akd_2026_public_review_draft/source.pdf",
+      "title": "KDIGO 2026 Clinical Practice Guideline for AKI and AKD (Public Review Draft)",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/aki_akd_2026_public_review_draft",
+      "sha256": "a0cf2b6db03a17f3e0c96a746032885b3b14a96786fcc9bb971aeeceff1b8fab",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported",
+      "notes": "Public review draft, March 2026 \u2014 not final published guideline."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/KDIGO-2026-Anemia-in-CKD-Guideline.pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/anemia_in_ckd_2026/source.pdf",
+      "title": "KDIGO 2026 Clinical Practice Guideline for the Management of Anemia in CKD",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/anemia_in_ckd_2026",
+      "sha256": "5e72c6f6f5f880e5d842fb8a461585770ba7dac3549da4625745b43f8bc131e1",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/iverson-et-al-2010-practice-parameter-update-evaluation-and-management-of-driving-risk-in-dementia.pdf",
+      "destination_path": "Guidelines/neurology/aan/driving_risk_dementia_2010/source.pdf",
+      "title": "AAN Practice Parameter Update: Evaluation and Management of Driving Risk in Dementia (2010)",
+      "evidence_package_path": "data/evidence/neurology/aan/driving_risk_dementia_2010",
+      "sha256": "375b600d8a2e2d7a84329c27c84203140ca482bd00074baa2ee7c04d6435dfb8",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/knopman-et-al-2001-practice-parameter-diagnosis-of-dementia-(an-evidence-based-review).pdf",
+      "destination_path": "Guidelines/neurology/aan/dementia_diagnosis_2001/source.pdf",
+      "title": "AAN Practice Parameter: Diagnosis of Dementia (2001)",
+      "evidence_package_path": "data/evidence/neurology/aan/dementia_diagnosis_2001",
+      "sha256": "ebe24a3732d47662344436fe3d152941731be69fd0f671820e92136e49941f94",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/guidelines/thurman-et-al-2008-practice-parameter-assessing-patients-in-a-neurology-practice-for-risk-of-falls-(an-evidence-based.pdf",
+      "destination_path": "Guidelines/neurology/aan/falls_risk_neurology_practice_2008/source.pdf",
+      "title": "AAN Practice Parameter: Assessing Patients in a Neurology Practice for Risk of Falls (2008)",
+      "evidence_package_path": "data/evidence/neurology/aan/falls_risk_neurology_practice_2008",
+      "sha256": "acdf70b83bfa879cf410f4ce380c7873a424132aa310bb9e32bc1826fc805e5d",
+      "migration_timestamp": "2026-07-25T02:45:10Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/KDIGO-2026-AKI-AKD-Guideline-Public-Review-Draft-Data-Supplement (1).pdf",
+      "destination_path": "Guidelines/nephrology/kdigo/aki_akd_2026_public_review_draft_data_supplement/source.pdf",
+      "title": "KDIGO 2026 AKI/AKD Guideline Public Review Draft \u2014 Data Supplement",
+      "evidence_package_path": "data/evidence/nephrology/kdigo/aki_akd_2026_public_review_draft_data_supplement",
+      "sha256": "cc487826f7a040b5026abaa7bc37ef9e093b6dd6a2374ca72f120b8b647c0f48",
+      "migration_timestamp": "2026-07-25T02:52:59Z",
+      "status": "imported",
+      "notes": "Supplement to aki_akd_2026_public_review_draft"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/jones-et-al-2025-2025-aha-acc-aanp-aapa-abc-accp-acpm-ags-ama-aspc-nma-pcna-sgim-guideline-for-the-prevention-detection.pdf",
+      "destination_path": "Guidelines/cardiology/acc_aha/hypertension_2025_aha_acc_hypertension_journal/source.pdf",
+      "title": "2025 AHA/ACC Hypertension Guideline (Hypertension journal edition)",
+      "evidence_package_path": "data/evidence/cardiology/acc_aha/hypertension_2025_aha_acc_hypertension_journal",
+      "sha256": "32cfb68f7b73aaad9def3d2f8e33a4211736157446924c869dce51367de0f599",
+      "migration_timestamp": "2026-07-25T02:52:59Z",
+      "status": "imported",
+      "notes": "Alternate publication; canonical Circulation edition at hypertension_2025_aha_acc/"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/39-9-1267.pdf",
+      "destination_path": "Guidelines/infectious/idsa/bacterial_meningitis_2004/source.pdf",
+      "title": "IDSA Practice Guidelines for the Management of Bacterial Meningitis (2004)",
+      "evidence_package_path": "data/evidence/infectious/idsa/bacterial_meningitis_2004",
+      "sha256": "2539f3574c439bddb9415ca753541237d3af00a4aeb46f406f662322f7671ca6",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/44-2-159.pdf",
+      "destination_path": "Guidelines/infectious/idsa/institutional_antimicrobial_stewardship_program_2007/source.pdf",
+      "title": "IDSA/SHEA Guidelines for Developing an Institutional Program to Enhance Antimicrobial Stewardship (2007)",
+      "evidence_package_path": "data/evidence/infectious/idsa/institutional_antimicrobial_stewardship_program_2007",
+      "sha256": "700459954144e4d34110aa14d483a85b13f9c05c0b3f3b5116a5093311d26319",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported",
+      "notes": "Original 2007 ASP institutional program guideline; distinct from 2016 implementing_an_asp update."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/Management of Postmenopausal Osteoporosis _ Obstetrics & Gynecology.pdf",
+      "destination_path": "Guidelines/womens_health/acog/postmenopausal_osteoporosis_2022/source.pdf",
+      "title": "ACOG Clinical Practice Guideline No. 2: Management of Postmenopausal Osteoporosis (2022)",
+      "evidence_package_path": "data/evidence/womens_health/acog/postmenopausal_osteoporosis_2022",
+      "sha256": "039b7c31e84dca1bef79ba952452239d759c645c2a292e844f69926e943e43c2",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/ajhp_70_3_195.pdf",
+      "destination_path": "Guidelines/infectious/idsa/surgical_antimicrobial_prophylaxis_2013/source.pdf",
+      "title": "Clinical Practice Guidelines for Antimicrobial Prophylaxis in Surgery (ASHP/IDSA/SIS, 2013)",
+      "evidence_package_path": "data/evidence/infectious/idsa/surgical_antimicrobial_prophylaxis_2013",
+      "sha256": "b3260144ee395e3fb555cb97fb55ad2ee35dd07ff0eddc59ef3834e24775dfd0",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/ciab275.pdf",
+      "destination_path": "Guidelines/infectious/idsa/babesiosis_2020_corrigendum/source.pdf",
+      "title": "IDSA Babesiosis 2020 Guideline Corrigendum",
+      "evidence_package_path": "data/evidence/infectious/idsa/babesiosis_2020_corrigendum",
+      "sha256": "1c0a66457d7b745c309ee8aeccd2be793a723ffd25998be216ce484f37601c62",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported",
+      "notes": "3-page corrigendum to the 2020 babesiosis guideline."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/ciw326.pdf",
+      "destination_path": "Guidelines/infectious/idsa/aspergillosis_diagnosis_and_management_2016/source.pdf",
+      "title": "IDSA Practice Guidelines for the Diagnosis and Management of Aspergillosis: 2016 Update",
+      "evidence_package_path": "data/evidence/infectious/idsa/aspergillosis_diagnosis_and_management_2016",
+      "sha256": "50a1882592ee899c871eb0949e47045cfa5e51cbed6f7398afa5e8653850aafc",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported",
+      "notes": "Distinct from 2026 invasive aspergillosis prevention guideline."
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/ciy1121.pdf",
+      "destination_path": "Guidelines/infectious/idsa/asymptomatic_bacteriuria_2019/source.pdf",
+      "title": "IDSA Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update",
+      "evidence_package_path": "data/evidence/infectious/idsa/asymptomatic_bacteriuria_2019",
+      "sha256": "4dece98ef84f60d55d84f62ec07dca4a412fe833c0a5d1d34fabf7468a986e01",
+      "migration_timestamp": "2026-07-25T03:28:53Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/46-12-1801.pdf",
+      "destination_path": "Guidelines/infectious/idsa/blastomycosis_2008/source.pdf",
+      "title": "IDSA Clinical Practice Guidelines for the Management of Blastomycosis: 2008 Update",
+      "evidence_package_path": "data/evidence/infectious/idsa/blastomycosis_2008",
+      "sha256": "8badbf3617e3126a7b3661a1c2e35e0ff84eb63f961cd196d63d7b4599f6a8bc",
+      "migration_timestamp": "2026-07-25T03:31:24Z",
+      "status": "imported"
+    },
+    {
+      "original_path": "/Users/miteshpatel/Downloads/Guidelines/phar.70181-beta-lactam-dose-individualization.pdf",
+      "destination_path": "Guidelines/infectious/idsa/beta_lactam_dose_individualization_2026/source.pdf",
+      "title": "Consensus Guidance for Beta-Lactam Antibiotic Dose Individualization in Acutely Ill Patients (2026)",
+      "evidence_package_path": "data/evidence/infectious/idsa/beta_lactam_dose_individualization_2026",
+      "sha256": "4472d591d9e2e1daec78b8287011b31c1c37d120c78554c340765c2137bf1a5c",
+      "migration_timestamp": "2026-07-25T03:31:24Z",
+      "status": "imported",
+      "notes": "Endorsed by ACCP, ESCMID, IDSA, SCCM, SIDP, and others. Canonical phar.70181 edition; duplicate Barreto downloads skipped."
+    }
+  ]
+}

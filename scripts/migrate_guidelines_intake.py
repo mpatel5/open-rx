@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2))
     else:
         print(f"planned={report['summary']['planned']} migrated={report['summary']['migrated']} skipped={report['summary']['skipped']}")
+        if report.get("domain_casing_fix"):
+            print(f"DOMAIN {report['domain_casing_fix']}")
         for entry in report["entries"]:
             if entry["status"] == "planned":
                 print(f"PLAN {entry['original_path']} -> {entry['destination_path']}")

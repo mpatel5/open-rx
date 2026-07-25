@@ -16,9 +16,12 @@ from backend.services.evidence.acquisition.guideline_raw_migration import (
     build_ada_filename_index,
     evidence_package_path,
     execute_guidelines_raw_migration,
+    fix_diabetes_domain_casing,
+    ismp_governed_intake_path,
     plan_ada_migrations,
     plan_ags_migrations,
     plan_guidelines_raw_migration,
+    plan_ismp_migrations,
     raw_intake_path,
     sha256_file,
 )
@@ -45,6 +48,7 @@ def migration_roots(tmp_path, monkeypatch):
     for path in (guidelines_root, ismp_root, evidence_root, snapshots_root, reference_root, db_root):
         path.mkdir(parents=True)
     monkeypatch.setattr(migration, "GUIDELINES_ROOT", guidelines_root)
+    monkeypatch.setattr(migration, "ISMP_ROOT", ismp_root)
     monkeypatch.setattr(migration, "EVIDENCE_ROOT", evidence_root)
     monkeypatch.setattr(migration, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(migration, "DEFAULT_MANIFEST_PATH", manifest_path)
@@ -53,6 +57,7 @@ def migration_roots(tmp_path, monkeypatch):
     monkeypatch.setattr(guideline_ingest, "EVIDENCE_ROOT", evidence_root)
     return {
         "guidelines": guidelines_root,
+        "ismp": ismp_root,
         "evidence": evidence_root,
         "snapshots": snapshots_root,
         "reference": reference_root,
@@ -116,7 +121,7 @@ def test_ada_multi_document_mapping(migration_roots):
     assert {entry.canonical_document_slug for entry in entries} == set(slugs)
 
 
-def test_beers_criteria_skipped_without_processed_package(migration_roots):
+def test_beers_criteria_planned_without_processed_package(migration_roots):
     beers_dir = migration_roots["guidelines"] / "Medication Safety" / "AGS" / "Beers_Criteria_2023"
     primary = beers_dir / "American Geriatrics Society 2023 updated AGS Beers Criteria.pdf"
     companion = beers_dir / "Alternative Treatments 2025.pdf"
@@ -124,10 +129,13 @@ def test_beers_criteria_skipped_without_processed_package(migration_roots):
     _make_pdf(companion, "beers companion")
     entries = plan_ags_migrations()
     assert len(entries) == 2
-    primary_entry = next(entry for entry in entries if "2023 updated AGS Beers" in entry.original_filename)
-    assert primary_entry.status == "skipped_no_processed_package"
-    assert primary_entry.canonical_document_slug == "beers_criteria_2023"
+    primary_entry = next(entry for entry in entries if entry.canonical_document_slug == "beers_criteria_2023")
+    assert primary_entry.status == "planned"
     assert primary_entry.destination_path == "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf"
+    companion_entry = next(
+        entry for entry in entries if entry.canonical_document_slug == "beers_criteria_2023_alternative_treatments_2025"
+    )
+    assert companion_entry.status == "planned"
 
 
 def test_beers_criteria_planned_when_processed_package_exists(migration_roots):
@@ -236,7 +244,7 @@ def test_missing_processed_package_raises_for_ada(migration_roots):
         plan_ada_migrations()
 
 
-def test_plan_guidelines_raw_migration_combines_sources(migration_roots, monkeypatch):
+def test_plan_guidelines_raw_migration_combines_sources(migration_roots):
     _write_package(
         migration_roots["evidence"],
         "diabetes",
@@ -247,7 +255,36 @@ def test_plan_guidelines_raw_migration_combines_sources(migration_roots, monkeyp
     _make_pdf(migration_roots["guidelines"] / "Diabetes" / "dc26s001.pdf")
     beers_dir = migration_roots["guidelines"] / "Medication Safety" / "AGS" / "Beers_Criteria_2023"
     _make_pdf(beers_dir / "American Geriatrics Society 2023 updated AGS Beers Criteria.pdf")
+    _make_pdf(migration_roots["ismp"] / "ISMP_ConfusedDrugNames.pdf")
     entries = plan_guidelines_raw_migration()
-    assert len(entries) == 2
-    assert sum(1 for entry in entries if entry.status == "planned") == 1
-    assert sum(1 for entry in entries if entry.status == "skipped_no_processed_package") == 1
+    assert len(entries) == 3
+    assert sum(1 for entry in entries if entry.status == "planned") == 3
+
+
+def test_ismp_governed_intake_path_mirroring(migration_roots):
+    ismp_pdf = migration_roots["ismp"] / "Safety Sheet" / "6285443ea071552e53024eb4_Novolog-13.1.pdf"
+    _make_pdf(ismp_pdf)
+    destination = ismp_governed_intake_path(ismp_pdf)
+    assert destination == (
+        migration_roots["guidelines"]
+        / "medication_safety"
+        / "ismp"
+        / "safety_sheet"
+        / "6285443ea071552e53024eb4_novolog_13_1"
+        / "source.pdf"
+    )
+
+
+def test_fix_diabetes_domain_casing(migration_roots):
+    diabetes_dir = migration_roots["guidelines"] / "Diabetes"
+    diabetes_dir.mkdir(parents=True)
+    (diabetes_dir / "ada").mkdir()
+    planned = fix_diabetes_domain_casing(dry_run=True)
+    assert planned == "Guidelines/Diabetes -> Guidelines/diabetes"
+    fix_diabetes_domain_casing(dry_run=False)
+    diabetes_names = [
+        child.name
+        for child in migration_roots["guidelines"].iterdir()
+        if child.is_dir() and child.name.lower() == "diabetes"
+    ]
+    assert diabetes_names == ["diabetes"]

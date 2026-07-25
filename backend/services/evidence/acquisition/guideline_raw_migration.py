@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 from backend.paths import PROJECT_ROOT
+from backend.services.evidence.acquisition.document_store import slugify
 
 GUIDELINES_ROOT = PROJECT_ROOT / "Guidelines"
+ISMP_ROOT = PROJECT_ROOT / "ISMP"
 EVIDENCE_ROOT = PROJECT_ROOT / "data" / "evidence"
 DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "data" / "mappings" / "guidelines_raw_migration_manifest.json"
 
@@ -59,6 +61,42 @@ def evidence_package_path(domain: str, organization: str, document_slug: str) ->
 
 def raw_intake_path(domain: str, organization: str, document_slug: str) -> Path:
     return GUIDELINES_ROOT / domain / organization / document_slug / "source.pdf"
+
+
+def ismp_governed_intake_path(ismp_pdf: Path) -> Path:
+    """Map a legacy ``ISMP/`` PDF to governed ``Guidelines/medication_safety/ismp/...`` intake."""
+    relative = ismp_pdf.relative_to(ISMP_ROOT.resolve())
+    parent_parts = list(relative.parent.parts) if relative.parent != Path(".") else []
+    slug_parts = [slugify(part) for part in parent_parts if part not in {".", ""}]
+    slug_parts.append(slugify(relative.stem))
+    return GUIDELINES_ROOT.joinpath("medication_safety", "ismp", *slug_parts, "source.pdf")
+
+
+def diabetes_domain_needs_casing_fix() -> bool:
+    for child in GUIDELINES_ROOT.iterdir():
+        if child.is_dir() and child.name.lower() == "diabetes" and child.name != "diabetes":
+            return True
+    return False
+
+
+def fix_diabetes_domain_casing(*, dry_run: bool = True) -> str | None:
+    """Rename ``Guidelines/Diabetes/`` to ``Guidelines/diabetes/`` on case-insensitive filesystems."""
+    if not diabetes_domain_needs_casing_fix():
+        return None
+    src = next(
+        child
+        for child in GUIDELINES_ROOT.iterdir()
+        if child.is_dir() and child.name.lower() == "diabetes"
+    )
+    dst = GUIDELINES_ROOT / "diabetes"
+    tmp = GUIDELINES_ROOT / "_diabetes_domain_rename_tmp"
+    if dry_run:
+        return f"{src.relative_to(PROJECT_ROOT)} -> {dst.relative_to(PROJECT_ROOT)}"
+    if tmp.exists():
+        raise ValueError(f"Temporary rename path already exists: {tmp}")
+    src.rename(tmp)
+    tmp.rename(dst)
+    return f"{src.relative_to(PROJECT_ROOT)} -> {dst.relative_to(PROJECT_ROOT)}"
 
 
 def _load_package_meta(package_dir: Path) -> dict[str, Any]:
@@ -149,11 +187,13 @@ def plan_ags_migrations() -> list[MigrationEntry]:
         return []
 
     entries: list[MigrationEntry] = []
-    slug = "beers_criteria_2023"
-    processed = find_ags_processed_package(slug)
+    slug_by_filename: list[tuple[str, str]] = [
+        ("2023 updated AGS Beers Criteria", "beers_criteria_2023"),
+        ("Alternative Treatments", "beers_criteria_2023_alternative_treatments_2025"),
+    ]
     for pdf_path in sorted(beers_dir.glob("*.pdf")):
-        is_primary_2023 = "2023 updated AGS Beers Criteria" in pdf_path.name
-        if not is_primary_2023:
+        slug = next((slug for needle, slug in slug_by_filename if needle in pdf_path.name), None)
+        if slug is None:
             entries.append(
                 MigrationEntry(
                     original_path=str(pdf_path.relative_to(PROJECT_ROOT)),
@@ -164,30 +204,13 @@ def plan_ags_migrations() -> list[MigrationEntry]:
                     sha256=sha256_file(pdf_path),
                     migration_timestamp=None,
                     status="skipped_ambiguous",
-                    notes="Companion AGS PDF with no canonical processed-package mapping.",
+                    notes="Unrecognized AGS Beers PDF filename.",
                 )
             )
             continue
 
-        if processed is None:
-            entries.append(
-                MigrationEntry(
-                    original_path=str(pdf_path.relative_to(PROJECT_ROOT)),
-                    destination_path=str(
-                        raw_intake_path("medication_safety", "ags", slug).relative_to(PROJECT_ROOT)
-                    ),
-                    original_filename=pdf_path.name,
-                    canonical_document_slug=slug,
-                    evidence_package_path="",
-                    sha256=sha256_file(pdf_path),
-                    migration_timestamp=None,
-                    status="skipped_no_processed_package",
-                    notes="No processed evidence package exists for beers_criteria_2023.",
-                )
-            )
-            continue
-
-        if processed.name != slug:
+        processed = find_ags_processed_package(slug)
+        if processed is not None and processed.name != slug:
             entries.append(
                 MigrationEntry(
                     original_path=str(pdf_path.relative_to(PROJECT_ROOT)),
@@ -204,23 +227,72 @@ def plan_ags_migrations() -> list[MigrationEntry]:
             continue
 
         destination = raw_intake_path("medication_safety", "ags", slug)
+        evidence_path = (
+            str(processed.relative_to(PROJECT_ROOT))
+            if processed is not None
+            else str(evidence_package_path("medication_safety", "ags", slug).relative_to(PROJECT_ROOT))
+        )
+        notes = None
+        if processed is None:
+            notes = "No processed evidence package yet; migrating raw intake only."
         entries.append(
             MigrationEntry(
                 original_path=str(pdf_path.relative_to(PROJECT_ROOT)),
                 destination_path=str(destination.relative_to(PROJECT_ROOT)),
                 original_filename=pdf_path.name,
                 canonical_document_slug=slug,
-                evidence_package_path=str(processed.relative_to(PROJECT_ROOT)),
+                evidence_package_path=evidence_path,
                 sha256=sha256_file(pdf_path),
                 migration_timestamp=None,
                 status="planned",
+                notes=notes,
+            )
+        )
+    return entries
+
+
+def plan_ismp_migrations() -> list[MigrationEntry]:
+    if not ISMP_ROOT.exists():
+        return []
+
+    entries: list[MigrationEntry] = []
+    destination_seen: dict[str, str] = {}
+    for pdf_path in sorted(ISMP_ROOT.rglob("*.pdf")):
+        destination = ismp_governed_intake_path(pdf_path)
+        destination_key = str(destination)
+        if destination_key in destination_seen:
+            raise ValueError(
+                f"Multiple ISMP PDFs map to the same destination: {destination_seen[destination_key]} and {pdf_path}"
+            )
+        destination_seen[destination_key] = str(pdf_path)
+        if destination.exists():
+            existing_hash = sha256_file(destination)
+            new_hash = sha256_file(pdf_path)
+            if existing_hash != new_hash:
+                raise ValueError(f"Destination already contains a different PDF: {destination}")
+
+        relative_parts = destination.relative_to(GUIDELINES_ROOT).parts
+        document_slug = "/".join(relative_parts[2:-1])  # medication_safety/ismp/<slug>/source.pdf
+        entries.append(
+            MigrationEntry(
+                original_path=str(pdf_path.relative_to(PROJECT_ROOT)),
+                destination_path=str(destination.relative_to(PROJECT_ROOT)),
+                original_filename=pdf_path.name,
+                canonical_document_slug=document_slug,
+                evidence_package_path=str(
+                    (EVIDENCE_ROOT / "medication_safety" / "ismp" / document_slug).relative_to(PROJECT_ROOT)
+                ),
+                sha256=sha256_file(pdf_path),
+                migration_timestamp=None,
+                status="planned",
+                notes="Legacy ISMP/ intake migration.",
             )
         )
     return entries
 
 
 def plan_guidelines_raw_migration() -> list[MigrationEntry]:
-    return plan_ada_migrations() + plan_ags_migrations()
+    return plan_ada_migrations() + plan_ags_migrations() + plan_ismp_migrations()
 
 
 BLOCKING_STATUSES = frozenset(
@@ -247,6 +319,7 @@ def execute_guidelines_raw_migration(
 ) -> dict[str, Any]:
     manifest_path = manifest_path or DEFAULT_MANIFEST_PATH
     planned = plan_guidelines_raw_migration()
+    domain_casing_fix = fix_diabetes_domain_casing(dry_run=dry_run)
     if blocking_entries(planned) and not dry_run:
         raise ValueError(
             "Blocking migration mappings present; refusing to execute. "
@@ -318,6 +391,7 @@ def execute_guidelines_raw_migration(
     report = {
         "generated_at": utc_now_iso(),
         "dry_run": dry_run,
+        "domain_casing_fix": domain_casing_fix,
         "entries": [entry.__dict__ for entry in executed],
         "summary": {
             "planned": sum(1 for entry in executed if entry.status == "planned"),
