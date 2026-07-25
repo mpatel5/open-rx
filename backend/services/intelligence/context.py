@@ -1,0 +1,34 @@
+"""Clinical Intelligence pipeline context and results."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from backend.models.finding import Finding
+from backend.models.knowledge_record import KnowledgeBundle
+from backend.models.reasoning_graph import ReasoningGraph
+
+
+@dataclass
+class ClinicalIntelligenceContext:
+    normalized_result: dict[str, Any]
+    patient: dict[str, Any]
+    medications: list[dict[str, Any]]
+    patient_for_calculators: dict[str, Any] | None = None
+    ascvd_result: dict[str, Any] | None = None
+    risk_calculators: dict[str, Any] | None = None
+    dailymed_cache: dict[str, Any] = field(default_factory=dict)
+    label_sections_cache: dict[str, Any] = field(default_factory=dict)
+    active_routes: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ClinicalIntelligenceResult:
+    findings: list[Finding]
+    patient_facts: dict[str, Any] = field(default_factory=dict)
+    calculated_values: dict[str, Any] = field(default_factory=dict)
+    knowledge_bundles: list[KnowledgeBundle] = field(default_factory=list)
+    reasoning_graph: ReasoningGraph | None = None
+    governed_slice_parity: dict[str, Any] | None = None
+    stage_trace: list[str] = field(default_factory=list)

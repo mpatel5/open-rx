@@ -1,0 +1,78 @@
+"""Clinical Intelligence pipeline orchestrator."""
+
+from __future__ import annotations
+
+from backend.models.reasoning_graph import ReasoningGraph
+from backend.services.intelligence.context import ClinicalIntelligenceContext, ClinicalIntelligenceResult
+from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
+from backend.services.intelligence.stages.calculate import calculate_patient_values
+from backend.services.intelligence.stages.infer import infer_findings
+from backend.services.intelligence.stages.merge import merge_findings
+from backend.services.intelligence.stages.normalize import normalize_patient_facts
+from backend.services.intelligence.stages.resolve import resolve_knowledge
+
+
+class ClinicalIntelligencePipeline:
+    """
+    Generic clinical reasoning pipeline.
+
+    Slice 1 delegates match/compare to legacy adapters while establishing stage boundaries.
+    """
+
+    def __init__(self, *, legacy_adapter: LegacyClinicalAdapter | None = None) -> None:
+        self._legacy_adapter = legacy_adapter or LegacyClinicalAdapter()
+
+    def run(
+        self,
+        context: ClinicalIntelligenceContext,
+        *,
+        legacy_bundle: LegacyClinicalBundle,
+    ) -> ClinicalIntelligenceResult:
+        trace: list[str] = []
+
+        patient_facts = normalize_patient_facts(
+            patient=context.patient,
+            medications=context.medications,
+        )
+        trace.append("normalize")
+
+        calculators_patient, ascvd_result, calculated_values = calculate_patient_values(
+            patient=context.patient,
+            medications=context.medications,
+            patient_for_calculators=context.patient_for_calculators,
+            ascvd_result=context.ascvd_result,
+        )
+        trace.append("calculate")
+
+        knowledge_bundles = resolve_knowledge(
+            medications=context.medications,
+            label_sections_cache=context.label_sections_cache,
+        )
+        trace.append("resolve_knowledge")
+
+        legacy_output = self._legacy_adapter.produce_findings(legacy_bundle)
+        trace.extend(["match", "compare"])
+
+        merged = merge_findings(
+            legacy_findings=legacy_output.legacy_findings,
+            governed_findings=legacy_output.governed_findings,
+        )
+        trace.append("merge")
+
+        inferred, reasoning_graph = infer_findings(findings=merged, reasoning_graph=None)
+        trace.append("infer")
+
+        return ClinicalIntelligenceResult(
+            findings=inferred,
+            patient_facts=patient_facts,
+            calculated_values={
+                **calculated_values,
+                "patient_for_calculators": calculators_patient,
+                "ascvd_result": ascvd_result,
+                "risk_calculators": calculated_values.get("risk_calculators"),
+            },
+            knowledge_bundles=knowledge_bundles,
+            reasoning_graph=reasoning_graph or ReasoningGraph.build(nodes=[], edges=[]),
+            governed_slice_parity=legacy_output.governed_slice_parity,
+            stage_trace=trace,
+        )
