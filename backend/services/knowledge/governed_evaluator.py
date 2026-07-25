@@ -21,6 +21,11 @@ from backend.services.knowledge.regimen_gates import (
     legacy_catalog_rule_match,
     matched_medications_for_criterion,
 )
+from backend.services.knowledge.guideline_finding_context import (
+    build_guideline_gap_presentation,
+    clinician_facing_rationale,
+    clinician_facing_recommendation,
+)
 from backend.services.knowledge.provenance_policy import (
     PROVENANCE_SOURCE_EXTRACTED,
     is_production_eligible_criterion,
@@ -248,6 +253,13 @@ def evaluate_governed_criteria(
                 reference_url = item.reference_url
                 break
         matched_condition = raw.get("matchedCondition") or raw.get("triggerId") or raw.get("routeId")
+        presentation = None
+        if raw.get("criterionType") == "guideline_gap" and raw.get("evaluatorDerivation"):
+            presentation = build_guideline_gap_presentation(
+                raw=raw,
+                patient_facts=patient_facts,
+                risk_calculators=risk_calculators,
+            )
         extra = {
             "structured_criterion_id": criterion.id,
             "knowledge_snapshot_id": snapshot.snapshot_id,
@@ -257,11 +269,24 @@ def evaluate_governed_criteria(
             "drug1": medication,
             "drug2": partner_medication,
         }
+        if presentation:
+            extra.update(presentation)
+            extra["presentation_layers"] = {
+                "guideline_recommendation": presentation.get("guideline_recommendation"),
+                "patient_eligibility": presentation.get("patient_eligibility"),
+                "therapy_absence_derivation": presentation.get("therapy_absence_derivation"),
+                "clinician_review_recommendation": presentation.get("clinician_review_recommendation"),
+            }
         if matched_condition:
             extra["matched_condition"] = matched_condition
         if medication and partner_medication:
             extra["pair_label"] = f"{medication} + {partner_medication}"
-        rationale = criterion.sourceLanguage
+        if presentation:
+            rationale = clinician_facing_rationale(raw, presentation)
+            recommendation = clinician_facing_recommendation(raw)
+        else:
+            rationale = criterion.sourceLanguage
+            recommendation = criterion.sourceAction
         if patient and "{potassium}" in rationale:
             potassium = (patient.get("labs") or {}).get("potassium")
             if potassium is not None:
@@ -273,7 +298,7 @@ def evaluate_governed_criteria(
         findings.append(Finding(
             category=criterion.criterionType,
             severity=sev,
-            recommendation=criterion.sourceAction,
+            recommendation=recommendation,
             rationale=rationale,
             evidence=evidence_items,
             confidence="high",

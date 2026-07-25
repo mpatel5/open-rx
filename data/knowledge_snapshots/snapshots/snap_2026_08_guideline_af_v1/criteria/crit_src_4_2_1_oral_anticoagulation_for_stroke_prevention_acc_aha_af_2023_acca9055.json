@@ -332,7 +332,13 @@
       }
     ],
     "patientFactBindingVersion": "clinical_patient_fact_binding_v1",
-    "clinicalReviewer": "phase1d_pipeline_promotion_v2"
+    "clinicalReviewer": "PharmD Clinical Reviewer (OpenRx staging)",
+    "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",
+    "clinicalReviewDisposition": "approved_for_parallel_staging",
+    "clinicalReviewDate": "2026-07-24",
+    "criterionContentHash": "a6e4615c1ec91cbc6dcb6e9b7266b1265e9ea95ed56876aca6250d1846a7a023",
+    "snapshotContentHashAtReview": "2f9d0276fc80d9b5d0470352f48bb0aaf99556f73b07374be084ab63231d2405"
   },
-  "sourceFidelityValidated": true
+  "sourceFidelityValidated": true,
+  "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24"
 }

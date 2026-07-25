@@ -1,0 +1,92 @@
+"""Promote a reviewed guideline snapshot with clinical review records."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from backend.services.knowledge.clinical_review import (
+    attach_clinical_review_to_criterion,
+    build_clinical_review_record,
+    criterion_content_hash,
+    write_clinical_review_record,
+)
+from backend.services.knowledge.combined_snapshot_builder import snapshot_content_hash
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
+
+
+def promote_guideline_snapshot_with_clinical_review(
+    *,
+    snapshot_id: str,
+    review_id: str,
+    reviewer_identity: str,
+    review_date: str,
+    disposition: str,
+    reviewer_comments: str,
+    output_root: Path | None = None,
+) -> Path:
+    """Attach clinical review metadata to criteria and rewrite the snapshot bundle."""
+    root = output_root or _SNAPSHOT_ROOT
+    source_dir = root / "snapshots" / snapshot_id
+    if not source_dir.exists():
+        raise FileNotFoundError(f"Snapshot {snapshot_id!r} not found at {source_dir}.")
+
+    criteria_dir = source_dir / "criteria"
+    criteria_files = sorted(criteria_dir.glob("*.json"))
+    if not criteria_files:
+        raise ValueError(f"Snapshot {snapshot_id!r} has no criteria to review.")
+
+    review_metadata = {
+        "review_id": review_id,
+        "review_disposition": disposition,
+        "review_date": review_date,
+        "reviewer_identity": reviewer_identity,
+    }
+    for path in criteria_files:
+        criterion = json.loads(path.read_text())
+        promoted = attach_clinical_review_to_criterion(criterion, review_record=review_metadata)
+        path.write_text(json.dumps(promoted, indent=2) + "\n")
+
+    manifest_path = source_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["clinical_review_status"] = disposition
+    manifest["clinical_review_record_ids"] = [review_id]
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    snapshot_hash = snapshot_content_hash(snapshot_id, snapshot_root=root)
+    for path in criteria_files:
+        criterion = json.loads(path.read_text())
+        provenance = dict(criterion.get("sourceProvenance") or {})
+        provenance["criterionContentHash"] = criterion_content_hash(criterion)
+        provenance["snapshotContentHashAtReview"] = snapshot_hash
+        criterion["sourceProvenance"] = provenance
+        path.write_text(json.dumps(criterion, indent=2) + "\n")
+
+    manifest["snapshot_content_hash"] = snapshot_content_hash(snapshot_id, snapshot_root=root)
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+    snapshot_hash = snapshot_content_hash(snapshot_id, snapshot_root=root)
+    reviews_dir = source_dir / "reviews"
+    reviews_dir.mkdir(parents=True, exist_ok=True)
+    for path in criteria_files:
+        criterion = json.loads(path.read_text())
+        review_record = build_clinical_review_record(
+            review_id=review_id,
+            reviewer_identity=reviewer_identity,
+            review_date=review_date,
+            disposition=disposition,
+            reviewer_comments=reviewer_comments,
+            criterion=criterion,
+            snapshot_id=snapshot_id,
+            snapshot_root=root,
+        )
+        review_record["criterion_content_hash"] = criterion_content_hash(criterion)
+        review_record["snapshot_content_hash"] = snapshot_hash
+        write_clinical_review_record(
+            snapshot_id=snapshot_id,
+            review_record=review_record,
+            snapshot_root=root,
+        )
+    return source_dir

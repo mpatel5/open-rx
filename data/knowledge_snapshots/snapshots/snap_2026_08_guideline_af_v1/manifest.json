@@ -8,5 +8,10 @@
   "validation_status": "source_span_validated",
   "source": "Guideline source-extracted ingestion pipeline",
   "criterion_count": 1,
-  "evidence_count": 1
+  "evidence_count": 1,
+  "clinical_review_status": "approved_for_parallel_staging",
+  "clinical_review_record_ids": [
+    "review_af_oral_anticoagulation_2026_07_24"
+  ],
+  "snapshot_content_hash": "4b192ef86ede0cb48bd958d797b1e5128b6085faaa1006398a1a839afc5caced"
 }

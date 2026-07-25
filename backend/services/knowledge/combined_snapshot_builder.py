@@ -50,6 +50,14 @@ def _canonical_json(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
+def _manifest_hash_payload(manifest_path: Path) -> str:
+    manifest = json.loads(manifest_path.read_text())
+    if isinstance(manifest, dict):
+        manifest = dict(manifest)
+        manifest.pop("snapshot_content_hash", None)
+    return _canonical_json(manifest)
+
+
 def snapshot_content_hash(snapshot_id: str, *, snapshot_root: Path | None = None) -> str:
     root = snapshot_root or _SNAPSHOT_ROOT
     base = root / "snapshots" / snapshot_id
@@ -59,7 +67,7 @@ def snapshot_content_hash(snapshot_id: str, *, snapshot_root: Path | None = None
     entries: list[str] = []
     manifest_path = base / "manifest.json"
     if manifest_path.exists():
-        entries.append(f"manifest:{manifest_path.read_text()}")
+        entries.append(f"manifest:{_manifest_hash_payload(manifest_path)}")
     for folder in ("criteria", "evidence"):
         target = base / folder
         if not target.is_dir():
