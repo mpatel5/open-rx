@@ -4,6 +4,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
@@ -1490,3 +1491,189 @@ def extract_actions(
     priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
     actions.sort(key=lambda item: (priority_rank.get(item.get("priority") or "Low", 9), item.get("id") or ""))
     return actions
+
+
+# ── Knowledge Management (Phase 3.3) ───────────────────────────────────────────
+
+class KnowledgeReviewRequest(BaseModel):
+    disposition: str = Field(..., description="reviewed or rejected")
+
+
+class KnowledgePromoteRequest(BaseModel):
+    guideline_id: str
+    candidate_ids: list[str]
+    snapshot_id: str
+    description: str = "Promoted via Knowledge Management UI"
+
+
+class KnowledgeActivateRequest(BaseModel):
+    snapshot_id: str
+
+
+def _require_clinician(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    provider = validate_session(_bearer_token(authorization))
+    if not provider:
+        raise HTTPException(status_code=401, detail="Invalid or expired session.")
+    return provider
+
+
+@app.get("/api/knowledge/dashboard")
+def knowledge_dashboard(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import build_knowledge_dashboard
+
+    return build_knowledge_dashboard()
+
+
+@app.get("/api/knowledge/snapshots")
+def knowledge_snapshots(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import list_snapshot_history
+
+    return {"snapshots": list_snapshot_history()}
+
+
+@app.get("/api/knowledge/snapshots/active")
+def knowledge_active_snapshot(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import get_active_snapshot_status
+
+    return get_active_snapshot_status()
+
+
+@app.post("/api/knowledge/snapshots/activate")
+def knowledge_activate_snapshot(
+    request: KnowledgeActivateRequest,
+    authorization: str | None = Header(default=None),
+):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import activate_snapshot
+
+    try:
+        return activate_snapshot(request.snapshot_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/snapshots/rollback")
+def knowledge_rollback_snapshot(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import rollback_activation
+
+    return rollback_activation()
+
+
+@app.get("/api/knowledge/candidates")
+def knowledge_candidate_packages(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import list_candidate_packages
+
+    return {"packages": list_candidate_packages()}
+
+
+@app.get("/api/knowledge/candidates/{guideline_id}")
+def knowledge_candidates_for_guideline(
+    guideline_id: str,
+    authorization: str | None = Header(default=None),
+):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import list_candidates_for_guideline
+
+    return {"guideline_id": guideline_id, "candidates": list_candidates_for_guideline(guideline_id)}
+
+
+@app.get("/api/knowledge/candidates/{guideline_id}/{candidate_id}")
+def knowledge_candidate_detail(
+    guideline_id: str,
+    candidate_id: str,
+    authorization: str | None = Header(default=None),
+):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import get_candidate_detail
+
+    try:
+        return get_candidate_detail(guideline_id, candidate_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/candidates/{guideline_id}/{candidate_id}/review")
+def knowledge_review_candidate(
+    guideline_id: str,
+    candidate_id: str,
+    request: KnowledgeReviewRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    from backend.services.knowledge.management import review_candidate
+
+    try:
+        return review_candidate(
+            guideline_id,
+            candidate_id,
+            disposition=request.disposition,
+            reviewer_identity=provider.get("email") or provider.get("npi") or "clinician",
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/promote")
+def knowledge_promote_candidates(
+    request: KnowledgePromoteRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    from backend.services.knowledge.management import promote_candidates
+
+    try:
+        return promote_candidates(
+            request.guideline_id,
+            request.candidate_ids,
+            snapshot_id=request.snapshot_id,
+            description=request.description,
+            reviewer_identity=provider.get("email") or provider.get("npi") or "clinician",
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/registry")
+def knowledge_migration_registry(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import get_migration_registry_summary
+
+    return get_migration_registry_summary()
+
+
+@app.get("/api/knowledge/feature-flags")
+def knowledge_feature_flags(authorization: str | None = Header(default=None)):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import get_runtime_feature_flags
+
+    return {"flags": get_runtime_feature_flags()}
+
+
+@app.get("/api/knowledge/promotions")
+def knowledge_promotion_history(
+    guideline_id: str | None = Query(default=None),
+    authorization: str | None = Header(default=None),
+):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import list_promotion_history
+
+    return {"promotions": list_promotion_history(guideline_id)}
+
+
+@app.get("/api/knowledge/provenance/{criterion_id}")
+def knowledge_provenance(
+    criterion_id: str,
+    authorization: str | None = Header(default=None),
+):
+    _require_clinician(authorization)
+    from backend.services.knowledge.management import get_provenance_for_criterion
+
+    try:
+        return get_provenance_for_criterion(criterion_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -639,3 +639,77 @@
   display: flex;
   gap: 8px;
 }
+
+.cmc-km-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cmc-km-section {
+  margin-bottom: 28px;
+}
+
+.cmc-km-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmc-km-list--compact .cmc-km-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cmc-km-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.cmc-km-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cmc-km-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+}
+
+.cmc-km-pill--active {
+  background: #e8f5ee;
+  color: #1b5e3b;
+}
+
+.cmc-km-error {
+  color: #9b1c1c;
+}
+
+.cmc-km-success {
+  color: #1b5e3b;
+}
+
+.cmc-km-actions,
+.cmc-km-refresh {
+  margin-top: 8px;
+}

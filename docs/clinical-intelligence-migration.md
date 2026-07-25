@@ -32,7 +32,7 @@ maintain a second manually curated list of the same twelve families.
 | Guideline gaps / optimization | ✅ | ✅ | ✅ | — |
 | Therapeutic alternatives | Family #13 | ✅ | ✅ |
 
-**Phase 2 complete.** **Phase 3.1 complete.** **Phase 3.2 in progress** (Family #13 wired). **Next:** Knowledge Management UI, content expansion — see [openrx-completion-charter.md](./openrx-completion-charter.md).
+**Phase 2 complete.** **Phase 3.1 complete.** **Phase 3.2 complete.** **Phase 3.3–3.5 in progress** — see [knowledge-management-ui.md](./knowledge-management-ui.md), [recommendation-governance.md](./recommendation-governance.md), [content-expansion-bridge-to-source.md](./content-expansion-bridge-to-source.md).
 
 For each retired dose family (renal, hepatic, pregnancy dose), describe status as:
 

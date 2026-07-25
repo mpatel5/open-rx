@@ -77,6 +77,49 @@ function postJson(path, body) {
   });
 }
 
+export function fetchKnowledgeDashboard() {
+  return request("/api/knowledge/dashboard");
+}
+
+export function fetchKnowledgeRegistry() {
+  return request("/api/knowledge/registry");
+}
+
+export function fetchKnowledgeSnapshots() {
+  return request("/api/knowledge/snapshots");
+}
+
+export function activateKnowledgeSnapshot(snapshotId) {
+  return postJson("/api/knowledge/snapshots/activate", { snapshot_id: snapshotId });
+}
+
+export function rollbackKnowledgeSnapshot() {
+  return request("/api/knowledge/snapshots/rollback", { method: "POST" });
+}
+
+export function fetchKnowledgeCandidates() {
+  return request("/api/knowledge/candidates");
+}
+
+export function fetchKnowledgeCandidateDetail(guidelineId, candidateId) {
+  return request(`/api/knowledge/candidates/${encodeURIComponent(guidelineId)}/${encodeURIComponent(candidateId)}`);
+}
+
+export function reviewKnowledgeCandidate(guidelineId, candidateId, disposition) {
+  return postJson(
+    `/api/knowledge/candidates/${encodeURIComponent(guidelineId)}/${encodeURIComponent(candidateId)}/review`,
+    { disposition },
+  );
+}
+
+export function promoteKnowledgeCandidates(payload) {
+  return postJson("/api/knowledge/promote", payload);
+}
+
+export function fetchKnowledgeProvenance(criterionId) {
+  return request(`/api/knowledge/provenance/${encodeURIComponent(criterionId)}`);
+}
+
 export function analyzeFile(file) {
   const formData = new FormData();
   formData.append("file", file);
