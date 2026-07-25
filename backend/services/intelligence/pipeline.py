@@ -11,6 +11,7 @@ from backend.services.intelligence.stages.contraindications import run_contraind
 from backend.services.intelligence.stages.duplicate_therapy import run_duplicate_therapy_stage
 from backend.services.intelligence.stages.interactions import run_interaction_stage
 from backend.services.intelligence.stages.hepatic_dosing import run_hepatic_dosing_stage
+from backend.services.intelligence.stages.lactation_guidance import run_lactation_guidance_stage
 from backend.services.intelligence.stages.pregnancy_dosing import run_pregnancy_dosing_stage
 from backend.services.intelligence.stages.renal_dosing import run_renal_dosing_stage
 from backend.services.intelligence.stages.calculate import calculate_patient_values
@@ -68,6 +69,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("allergy")
 
+        lactation_guidance_findings, lactation_report = run_lactation_guidance_stage(
+            patient=context.patient,
+            medications=context.medications,
+            dailymed_cache=context.dailymed_cache,
+            label_sections_cache=context.label_sections_cache,
+        )
+        trace.append("lactation_guidance")
+
         duplicate_therapy_report = run_duplicate_therapy_stage(
             medications=context.medications,
         )
@@ -121,6 +130,7 @@ class ClinicalIntelligencePipeline:
             governed_findings=legacy_output.governed_findings,
             generic_findings=generic_findings,
             allergy_findings=allergy_findings,
+            lactation_guidance_findings=lactation_guidance_findings,
             contraindication_findings=contraindication_findings,
             interaction_findings=interaction_findings,
             renal_dose_findings=renal_dose_findings,
@@ -151,6 +161,7 @@ class ClinicalIntelligencePipeline:
             governed_slice_parity=legacy_output.governed_slice_parity,
             stage_trace=trace,
             allergy_report=allergy_report or findings_to_allergy_report(allergy_findings),
+            lactation_report=lactation_report,
             duplicate_therapy_report=duplicate_therapy_report,
             contraindication_report=contraindication_report,
             interaction_report=interaction_report,

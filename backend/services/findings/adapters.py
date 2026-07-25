@@ -339,6 +339,14 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             extra["lactmed"] = entry["lactmed"]
         if entry.get("mothertobaby"):
             extra["mothertobaby"] = entry["mothertobaby"]
+        if entry.get("rag"):
+            extra["rag"] = entry["rag"]
+        if entry.get("supporting_sources"):
+            extra["supporting_sources"] = entry["supporting_sources"]
+        if entry.get("primary_source"):
+            extra["primary_source"] = entry["primary_source"]
+        if entry.get("guidance_theme"):
+            extra["guidance_theme"] = entry["guidance_theme"]
         findings.append(_finalize_finding(Finding(
             category="lactation",
             severity=entry.get("severity") or "moderate",

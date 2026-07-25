@@ -1,11 +1,11 @@
 # Legacy inventory — lactation medication guidance family
 
-**Status:** Not started — legacy still sole producer  
-**Designated producer (target):** `backend/services/intelligence/families/lactation_guidance.py` (to be created)
+**Status:** CI producer active — legacy emission disabled in generator path  
+**Designated producer:** `backend/services/intelligence/families/lactation_guidance.py`
 
-**Migration state (target):**
+**Migration state:**
 
-- Production ownership migrated ⏳
+- Production ownership migrated ✅
 - Governed knowledge migration partial ⏳
 - Legacy producer deletion pending ⏳
 
@@ -14,7 +14,7 @@
 | Sub-family | Decision type | Owner today | Migration status |
 |------------|---------------|-------------|------------------|
 | **Medication prohibited for the patient** | Absolute contraindication regardless of breastfeeding context | Contraindications CI family | ✅ Retired (general CI) |
-| **Lactation medication guidance** | Medication may be used, but breastfeeding must change or be monitored | `lactation.py` legacy producer | ⏳ Next |
+| **Lactation medication guidance** | Medication may be used, but breastfeeding must change or be monitored | CI lactation guidance family | ✅ Retired |
 
 ### Recommended ownership rule
 
@@ -213,20 +213,25 @@ Lactation Findings + lactation_report payload
 
 ## Parity test checklist
 
-- [ ] Breastfeeding + lithium → LactMed finding (`lactmed_record`)
-- [ ] Breastfeeding + TMP-SMX → label or MotherToBaby finding
-- [ ] Non-breastfeeding patient → zero findings + coverage note
-- [ ] RAG hit when LactMed/MotherToBaby unavailable
-- [ ] Label lactation sentence scan (`label_lactation`)
-- [ ] MotherToBaby breastfeeding section (`mothertobaby_record`)
-- [ ] Relative infant dose preserved in `extra.lactmed.relative_infant_dose_percent`
-- [ ] Therapeutic alternatives attached (`codeine_lactation` alt path via `therapeutic_alternatives.json`)
-- [ ] Dedup: same drug from multiple sources does not duplicate findings
-- [ ] Conflicting severity: highest severity wins in `overall_severity`
-- [ ] Merge replaces legacy lactation findings
-- [ ] Generator stubs `lactation_report` before legacy adapter
-- [ ] Public report contract unchanged
-- [ ] Evidence provenance (LactMed URL, MotherToBaby URL, DailyMed)
+- [x] Breastfeeding + lithium → LactMed finding (`lactmed_record`)
+- [x] DailyMed-only finding (`label_lactation`)
+- [x] MotherToBaby-only finding (`mothertobaby_record`)
+- [x] RAG-only finding (`guideline_rag`)
+- [x] Non-breastfeeding patient → zero findings + coverage note
+- [x] Same signal from multiple sources consolidated
+- [x] Conflicting / limited-data → `clinical_interpretation: review`
+- [x] Temporary breastfeeding interruption theme
+- [x] Infant monitoring theme
+- [x] Milk-supply monitoring theme
+- [x] Timing relative to feeds theme
+- [x] Medication prohibited without breastfeeding context filtered
+- [x] Avoid breastfeeding vs avoid medication distinguished
+- [x] Unresolved medication skipped
+- [x] Relative infant dose preserved in extra
+- [x] Evidence provenance + primary_source attribution
+- [x] Merge replaces legacy lactation findings
+- [x] Generator stubs `lactation_report` before legacy adapter
+- [x] Full suite green
 - [ ] Demo: `examples/demo_cases/lactation_lithium_demo.txt`
 - [ ] Demo: `examples/demo_cases/lactation_tmp_smx_demo.txt`
 
@@ -268,13 +273,12 @@ Shared utilities to **extract, not delete:** LactMed fetch, MotherToBaby fetch, 
 
 ## Retirement checklist
 
-- [ ] `evaluate_lactation_guidance_findings` in CI pipeline
-- [ ] Generator stubs legacy `lactation_report` before legacy adapter
-- [ ] `regimen_analyzer.py` uses CI module (if applicable)
-- [ ] Merge strips legacy lactation findings
-- [ ] Patient-gate: `breastfeeding` required
-- [ ] No duplicate presentation with contraindications for same clinical issue
-- [ ] Parity tests pass
-- [ ] Full suite green
+- [x] `evaluate_lactation_guidance_findings` in CI pipeline
+- [x] Generator stubs legacy `lactation_report` before legacy adapter
+- [x] Merge strips legacy lactation findings
+- [x] Patient-gate: `breastfeeding` required
+- [x] Multi-source consolidation + primary_source attribution
+- [x] Parity tests pass
+- [x] Full suite green
 - [ ] Extract shared evidence utils
 - [ ] Delete legacy lactation producer

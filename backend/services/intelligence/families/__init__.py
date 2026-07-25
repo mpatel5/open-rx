@@ -29,6 +29,12 @@ from backend.services.intelligence.families.hepatic_dosing import (
     evaluate_hepatic_dose_reports,
     is_hepatic_dose_family_finding,
 )
+from backend.services.intelligence.families.lactation_guidance import (
+    EMPTY_LACTATION_REPORT,
+    evaluate_lactation_guidance_findings,
+    evaluate_lactation_guidance_report,
+    is_lactation_guidance_family_finding,
+)
 from backend.services.intelligence.families.pregnancy_dosing import (
     EMPTY_PREGNANCY_DOSE_REPORT,
     evaluate_pregnancy_dose_findings,
@@ -49,6 +55,7 @@ __all__ = [
     "EMPTY_INTERACTION_REPORT",
     "EMPTY_HEPATIC_DOSE_REPORT",
     "EMPTY_HEPATIC_OVERRIDE_REPORT",
+    "EMPTY_LACTATION_REPORT",
     "EMPTY_PREGNANCY_DOSE_REPORT",
     "EMPTY_RENAL_DOSE_REPORT",
     "evaluate_allergy_findings",
@@ -60,6 +67,8 @@ __all__ = [
     "evaluate_interaction_report",
     "evaluate_hepatic_dose_findings",
     "evaluate_hepatic_dose_reports",
+    "evaluate_lactation_guidance_findings",
+    "evaluate_lactation_guidance_report",
     "evaluate_pregnancy_dose_findings",
     "evaluate_pregnancy_dose_report",
     "evaluate_renal_dose_findings",
@@ -68,6 +77,7 @@ __all__ = [
     "is_contraindication_family_finding",
     "is_interaction_family_finding",
     "is_hepatic_dose_family_finding",
+    "is_lactation_guidance_family_finding",
     "is_pregnancy_dose_family_finding",
     "is_renal_dose_family_finding",
 ]

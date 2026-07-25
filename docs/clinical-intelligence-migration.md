@@ -16,7 +16,7 @@
 | Renal dose adjustments | ✅ | ✅ | ⏳ |
 | Hepatic dosing | ✅ | ✅ | ⏳ |
 | Pregnancy dose adjustments | ✅ | ✅ | ⏳ |
-| Lactation medication guidance | ❌ | ❌ | ❌ |
+| Lactation medication guidance | ✅ | ✅ | ⏳ |
 | Geriatric safety | ❌ | ❌ | ❌ |
 | Deprescribing | ❌ | ❌ | ❌ |
 | Guideline optimization | ❌ | ❌ | ❌ |
@@ -135,7 +135,7 @@ Migrate vertically by finding family. Delete legacy code for each family immedia
 5. **Renal dose adjustments** — ✅ retired (impl in `label_engine.py` pending utils extraction)
 6. **Hepatic dosing** — ✅ retired (impl in `label_engine.py` / `override_engine.py` pending utils extraction)
 7. **Pregnancy dose adjustments** — ✅ retired (impl in `override_engine.py` pending utils extraction)
-8. **Lactation medication guidance** — separate family from pregnancy
+8. **Lactation medication guidance** — ✅ retired (impl in `lactation.py` pending utils extraction)
 9. Deprescribing / geriatric
 10. Guideline optimization
 11. Therapeutic alternatives (after Alternative Engine contract review)

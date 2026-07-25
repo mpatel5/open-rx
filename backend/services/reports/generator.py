@@ -28,6 +28,7 @@ from backend.services.intelligence.families.hepatic_dosing import (
     EMPTY_HEPATIC_DOSE_REPORT,
     EMPTY_HEPATIC_OVERRIDE_REPORT,
 )
+from backend.services.intelligence.families.lactation_guidance import EMPTY_LACTATION_REPORT
 from backend.services.intelligence.families.pregnancy_dosing import EMPTY_PREGNANCY_DOSE_REPORT
 from backend.services.intelligence.families.renal_dosing import EMPTY_RENAL_DOSE_REPORT
 from backend.services.safety.lactation import check_lactation_safety
@@ -296,6 +297,7 @@ def build_clinical_report(
     lactation_report = secondary_reports["lactation_report"]
     pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
+    lactation_report = dict(EMPTY_LACTATION_REPORT)
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": dict(EMPTY_RENAL_DOSE_REPORT),
@@ -389,6 +391,7 @@ def build_clinical_report(
     ranked_findings = policy_result.findings
     governed_slice_parity = ci_result.governed_slice_parity
     allergy_report = ci_result.allergy_report or dict(EMPTY_ALLERGY_REPORT)
+    lactation_report = ci_result.lactation_report or dict(EMPTY_LACTATION_REPORT)
     duplicate_therapy_report = ci_result.duplicate_therapy_report or dict(EMPTY_DUPLICATE_THERAPY_REPORT)
     contraindication_report = ci_result.contraindication_report or dict(EMPTY_CONTRAINDICATION_REPORT)
     interaction_report = ci_result.interaction_report or dict(EMPTY_INTERACTION_REPORT)
@@ -406,6 +409,7 @@ def build_clinical_report(
         "pregnancy_dose": pregnancy_dose_adjustment_report,
     }
     clinical_bundle["allergy_report"] = allergy_report
+    clinical_bundle["lactation_report"] = lactation_report
     clinical_bundle["duplicate_therapy_report"] = duplicate_therapy_report
     clinical_bundle["contraindication_report"] = contraindication_report
     clinical_bundle["interaction_report"] = interaction_report
