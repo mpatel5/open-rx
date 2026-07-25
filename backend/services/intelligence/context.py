@@ -34,3 +34,4 @@ class ClinicalIntelligenceResult:
     stage_trace: list[str] = field(default_factory=list)
     allergy_report: dict[str, Any] = field(default_factory=dict)
     duplicate_therapy_report: dict[str, Any] = field(default_factory=dict)
+    contraindication_report: dict[str, Any] = field(default_factory=dict)

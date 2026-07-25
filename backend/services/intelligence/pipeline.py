@@ -7,6 +7,7 @@ from backend.services.intelligence.context import ClinicalIntelligenceContext, C
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
 from backend.services.intelligence.families.allergies import findings_to_allergy_report
 from backend.services.intelligence.stages.allergies import run_allergy_stage
+from backend.services.intelligence.stages.contraindications import run_contraindication_stage
 from backend.services.intelligence.stages.duplicate_therapy import run_duplicate_therapy_stage
 from backend.services.intelligence.stages.calculate import calculate_patient_values
 from backend.services.intelligence.stages.compare import compare_workflows
@@ -68,6 +69,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("duplicate_therapy")
 
+        contraindication_findings, contraindication_report = run_contraindication_stage(
+            patient=context.patient,
+            medications=context.medications,
+            dailymed_cache=context.dailymed_cache,
+            label_sections_cache=context.label_sections_cache,
+        )
+        trace.append("contraindication")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -85,6 +94,7 @@ class ClinicalIntelligencePipeline:
             governed_findings=legacy_output.governed_findings,
             generic_findings=generic_findings,
             allergy_findings=allergy_findings,
+            contraindication_findings=contraindication_findings,
         )
         trace.append("merge")
 
@@ -111,4 +121,5 @@ class ClinicalIntelligencePipeline:
             stage_trace=trace,
             allergy_report=allergy_report or findings_to_allergy_report(allergy_findings),
             duplicate_therapy_report=duplicate_therapy_report,
+            contraindication_report=contraindication_report,
         )

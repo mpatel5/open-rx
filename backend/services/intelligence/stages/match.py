@@ -12,7 +12,6 @@ from backend.services.knowledge.snapshot import KnowledgeSnapshot, active_knowle
 
 
 GENERIC_WORKFLOW_CRITERION_IDS = frozenset({
-    "crit_ace_inhibitor_pregnancy",
     "crit_warfarin_nsaid_bleeding",
 })
 
