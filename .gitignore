@@ -46,7 +46,8 @@ htmlcov/
 .ipynb_checkpoints/
 
 # Local reference material (not for GitHub)
-ISMP/
+ISMP/**
+!ISMP/README.md
 Licenses/
 
 # Evidence acquisition binaries (keep meta.json + extracted.txt in git)
@@ -57,4 +58,5 @@ data/evidence/uploads/failed/
 !tests/fixtures/evidence/**/*.pdf
 
 # Operator-downloaded society guideline PDFs (licensed; Tier 6 source)
-Guidelines/
+Guidelines/**
+!Guidelines/README.md

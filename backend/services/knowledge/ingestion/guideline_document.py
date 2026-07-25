@@ -9,11 +9,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend.services.knowledge.ingestion.guideline_sections import parse_guideline_sections
 from backend.services.knowledge.ingestion.source_registry import assert_source_registered
-from backend.services.knowledge.ingestion.versions import GUIDELINE_SECTION_PARSER_VERSION
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _EVIDENCE_ROOT = _REPO_ROOT / "data" / "evidence"
+_METADATA_FILENAMES = ("metadata.json", "meta.json")
 
 
 @dataclass
@@ -41,34 +42,32 @@ def _normalize_span(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def _parse_sections(raw_text: str) -> tuple[dict[str, str], dict[str, list[str]]]:
-    section_text: dict[str, str] = {}
-    section_hierarchy: dict[str, list[str]] = {}
-    current_key = "document"
-    current_title = "Document"
-    current_lines: list[str] = []
-    hierarchy_stack: list[str] = []
+def _load_package_metadata(corpus_path: Path) -> dict[str, Any]:
+    for name in _METADATA_FILENAMES:
+        meta_path = corpus_path / name
+        if meta_path.exists():
+            return json.loads(meta_path.read_text(encoding="utf-8"))
+    raise FileNotFoundError(f"Guideline corpus missing metadata at {corpus_path}.")
 
-    def flush() -> None:
-        nonlocal current_lines
-        body = _normalize_span("\n".join(current_lines))
-        if body:
-            section_text[current_key] = body
-            section_hierarchy[current_key] = list(hierarchy_stack)
-        current_lines = []
 
-    for line in raw_text.splitlines():
-        heading = re.match(r"^##\s+(.+)$", line.strip())
-        if heading:
-            flush()
-            current_title = heading.group(1).strip()
-            current_key = re.sub(r"[^a-z0-9]+", "_", current_title.lower()).strip("_")
-            hierarchy_stack = [current_title]
-            continue
-        if line.strip():
-            current_lines.append(line.strip())
-    flush()
-    return section_text, section_hierarchy
+def _load_sections(corpus_path: Path, raw_text: str) -> tuple[dict[str, str], dict[str, list[str]]]:
+    sections_path = corpus_path / "sections.json"
+    if sections_path.exists():
+        payload = json.loads(sections_path.read_text(encoding="utf-8"))
+        section_text: dict[str, str] = {}
+        section_hierarchy: dict[str, list[str]] = {}
+        parsed_text, parsed_hierarchy = parse_guideline_sections(raw_text)
+        for item in payload.get("sections") or []:
+            section_key = str(item.get("sectionKey") or "")
+            if not section_key:
+                continue
+            hierarchy = list(item.get("hierarchy") or [])
+            section_hierarchy[section_key] = hierarchy
+            section_text[section_key] = parsed_text.get(section_key, "")
+        if section_text:
+            return section_text, section_hierarchy
+    return parse_guideline_sections(raw_text)
+
 
 
 def load_governed_guideline_document(
@@ -78,15 +77,14 @@ def load_governed_guideline_document(
 ) -> GovernedGuidelineDocument:
     """Load a versioned guideline excerpt from the governed evidence corpus."""
     assert_source_registered("clinical_guideline")
-    meta_path = corpus_path / "meta.json"
     extracted_path = corpus_path / "extracted.txt"
-    if not meta_path.exists() or not extracted_path.exists():
-        raise FileNotFoundError(f"Guideline corpus missing meta or extracted text at {corpus_path}.")
+    if not extracted_path.exists():
+        raise FileNotFoundError(f"Guideline corpus missing extracted text at {corpus_path}.")
 
-    meta = json.loads(meta_path.read_text())
+    meta = _load_package_metadata(corpus_path)
     raw_text = extracted_path.read_text()
-    document_hash = hashlib.sha256(raw_text.encode()).hexdigest()
-    section_text, section_hierarchy = _parse_sections(raw_text)
+    document_hash = str(meta.get("extracted_text_hash") or hashlib.sha256(raw_text.encode()).hexdigest())
+    section_text, section_hierarchy = _load_sections(corpus_path, raw_text)
     acquisition = meta.get("acquisition") or {}
 
     return GovernedGuidelineDocument(

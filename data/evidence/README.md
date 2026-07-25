@@ -29,8 +29,32 @@ Society portal URLs live in `guideline_society_portals.json` as **discovery / co
 |------|---------|
 | 6 Manual upload | `python -m backend.services.evidence.acquisition.manual_upload` |
 | 4 Official PDF (curated allowlist) | `python -m backend.services.evidence.acquisition.official_pdf` |
+| 6 Guideline / ISMP raw PDF intake | `python scripts/ingest_guideline.py Guidelines/<domain>/<org>/<slug>/source.pdf` |
 
-See `uploads/README.md`, `ACQUISITION_LOG.md`, and `data/reference/evidence_acquisition/tier4_official_pdfs.json`. PDFs under `data/evidence/` are gitignored; keep `meta.json` + `extracted.txt`.
+### Raw vs processed vs executable knowledge
+
+| Location | Role |
+|----------|------|
+| `Guidelines/` | Raw PDF intake and immutable source archive for society guidelines |
+| `ISMP/` | Raw ISMP PDF intake archive |
+| `data/evidence/` | Processed, governed evidence packages (`metadata.json`, `extracted.txt`, `sections.json`, …) |
+| `data/knowledge_snapshots/` | Reviewed executable criteria and evidence records |
+| `Licenses/` | License agreements referenced from package metadata; not moved into evidence packages |
+
+Raw documents enter through `Guidelines/` or another source-specific raw folder. Processed source evidence lives in `data/evidence/`. Reviewed executable knowledge lives in `data/knowledge_snapshots/`.
+
+### Governed guideline evidence package
+
+After `scripts/ingest_guideline.py` processes a raw PDF, the matching package under `data/evidence/<domain>/<organization>/<document_slug>/` contains:
+
+- `source.pdf` — exact copy of the archived raw PDF
+- `extracted.txt` — text extraction output
+- `metadata.json` — governed document metadata (`meta.json` retained as a compatibility alias)
+- `sections.json` — detected section headings and keys
+- `document_hash.txt` — SHA-256 of `source.pdf`
+- `extraction_report.json` — extraction diagnostics and warnings
+
+Ingestion does **not** generate or activate clinical criteria. Use the existing guideline snapshot pipeline separately after the evidence package is ready.
 
 ## Cost and education
 

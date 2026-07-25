@@ -109,6 +109,46 @@ Registry of planned/active connectors: [`data/reference/evidence_acquisition/sou
 
 ---
 
+## Raw intake vs processed evidence vs executable knowledge
+
+| Location | Role |
+|----------|------|
+| `Guidelines/` | Raw PDF intake and immutable source archive for society guidelines |
+| `ISMP/` | Raw ISMP PDF intake archive |
+| `data/evidence/` | Processed, governed evidence packages |
+| `data/knowledge_snapshots/` | Reviewed executable criteria |
+| `Licenses/` | License agreements referenced from metadata; not moved into evidence packages |
+
+> Raw documents enter through `Guidelines/` or another source-specific raw folder. Processed source evidence lives in `data/evidence/`. Reviewed executable knowledge lives in `data/knowledge_snapshots/`.
+
+Guideline / ISMP intake command:
+
+```bash
+python scripts/ingest_guideline.py Guidelines/cardiology/acc_aha/af_2023_acc_aha_accp_hrs/source.pdf
+```
+
+ISMP example:
+
+```bash
+python scripts/ingest_guideline.py "ISMP/Safety Sheet/warfarin.pdf"
+```
+
+Processed packages preserve the specialty-first layout:
+
+```text
+data/evidence/<clinical_domain>/<organization>/<document_slug>/
+  source.pdf
+  extracted.txt
+  metadata.json
+  sections.json
+  document_hash.txt
+  extraction_report.json
+```
+
+Ingestion never overwrites an existing package silently. Identical PDF hashes are reported as unchanged. Different content requires a new versioned document slug (for example `soc_2027/` beside `soc_2026/`). Raw PDF ingestion does **not** generate or activate clinical criteria.
+
+---
+
 ## Partitioned RAG
 
 Hybrid retrieval scopes search to a partition tree under `data/evidence/` (not a single global vector DB).

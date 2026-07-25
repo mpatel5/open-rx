@@ -147,6 +147,8 @@ Do **not** strip curated DDI/Beers catalogs in Phase 0/2.
 
 Connector priority (prefer lower tier): **1** official API → **2** official bulk → **3** PMC XML → **4** official PDF via society portals → **5** licensed APIs → **6** manual upload. Registry: `data/reference/evidence_acquisition/source_connectors.json`. Partitioned stores: `data/evidence/`. Stub module: `backend/services/evidence/acquisition/`.
 
+**Storage contract:** Raw documents enter through `Guidelines/` or another source-specific raw folder (`ISMP/` for ISMP PDFs). Processed source evidence lives in `data/evidence/`. Reviewed executable knowledge lives in `data/knowledge_snapshots/`. License agreements remain in `Licenses/` and are referenced from evidence metadata.
+
 `guideline_society_portals.json` remains the **portal registry for Tier 4 discovery / connector config** — not a “scrape everything” plan. DailyMed bulk SPL is already Tier 2. MedlinePlus Connect is Patient Education (link/API), not scraping third-party body text.
 
 Details: [evidence_acquisition.md](./evidence_acquisition.md).
