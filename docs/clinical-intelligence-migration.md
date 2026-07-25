@@ -101,7 +101,7 @@ Designated producer today. Update this table when ownership changes.
 | Renal dose adjustment | `category: renal_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Hepatic dose adjustment | `category: hepatic_dose` | Clinical Intelligence ✅ | `label_engine.py`, dosing (impl only) | ✅ | ✅ | ⏳ |
 | Pregnancy dose adjustment | `category: pregnancy_dose` | Clinical Intelligence ✅ | `override_engine.py` (impl only) | ✅ | ✅ | ⏳ |
-| Lactation safety | `category: lactation` | Legacy | `lactation.py` | — | ❌ | ❌ |
+| Lactation safety | `category: lactation` | Clinical Intelligence ✅ | `lactation.py` (impl only) | ✅ | ✅ | ⏳ |
 | Deprescribing | `category: deprescribing` | Legacy | `deprescribing.py` | — | ❌ | ❌ |
 | Geriatric safety | `category: geriatric_safety` | Legacy | `geriatric_safety.py` | — | ❌ | ❌ |
 | Guideline gaps / optimization | `guideline_gap`, `guideline_optimization` | Legacy | `guideline_optimizer.py`, governed | — | ❌ | ❌ |
