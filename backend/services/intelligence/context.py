@@ -37,3 +37,5 @@ class ClinicalIntelligenceResult:
     contraindication_report: dict[str, Any] = field(default_factory=dict)
     interaction_report: dict[str, Any] = field(default_factory=dict)
     renal_dose_report: dict[str, Any] = field(default_factory=dict)
+    hepatic_dose_report: dict[str, Any] = field(default_factory=dict)
+    hepatic_override_report: dict[str, Any] = field(default_factory=dict)

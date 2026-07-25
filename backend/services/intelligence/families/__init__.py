@@ -22,6 +22,13 @@ from backend.services.intelligence.families.interactions import (
     evaluate_interaction_report,
     is_interaction_family_finding,
 )
+from backend.services.intelligence.families.hepatic_dosing import (
+    EMPTY_HEPATIC_DOSE_REPORT,
+    EMPTY_HEPATIC_OVERRIDE_REPORT,
+    evaluate_hepatic_dose_findings,
+    evaluate_hepatic_dose_reports,
+    is_hepatic_dose_family_finding,
+)
 from backend.services.intelligence.families.renal_dosing import (
     EMPTY_RENAL_DOSE_REPORT,
     evaluate_renal_dose_findings,
@@ -34,6 +41,8 @@ __all__ = [
     "EMPTY_CONTRAINDICATION_REPORT",
     "EMPTY_DUPLICATE_THERAPY_REPORT",
     "EMPTY_INTERACTION_REPORT",
+    "EMPTY_HEPATIC_DOSE_REPORT",
+    "EMPTY_HEPATIC_OVERRIDE_REPORT",
     "EMPTY_RENAL_DOSE_REPORT",
     "evaluate_allergy_findings",
     "evaluate_allergy_report",
@@ -42,10 +51,13 @@ __all__ = [
     "evaluate_duplicate_therapy_report",
     "evaluate_interaction_findings",
     "evaluate_interaction_report",
+    "evaluate_hepatic_dose_findings",
+    "evaluate_hepatic_dose_reports",
     "evaluate_renal_dose_findings",
     "evaluate_renal_dose_report",
     "findings_to_allergy_report",
     "is_contraindication_family_finding",
     "is_interaction_family_finding",
+    "is_hepatic_dose_family_finding",
     "is_renal_dose_family_finding",
 ]

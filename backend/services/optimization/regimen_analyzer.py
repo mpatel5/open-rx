@@ -34,6 +34,7 @@ from backend.services.intelligence.families.allergies import (
 from backend.services.intelligence.families.contraindications import evaluate_contraindication_report
 from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
 from backend.services.intelligence.families.interactions import evaluate_interaction_report
+from backend.services.intelligence.families.hepatic_dosing import evaluate_hepatic_dose_reports
 from backend.services.intelligence.families.renal_dosing import evaluate_renal_dose_report
 from backend.pipeline.cache import store_label_sections
 
@@ -323,6 +324,12 @@ def analyze_regimen(
     dose_adjustment_report["renal"] = evaluate_renal_dose_report(
         patient=calculators_patient,
         medications=medications,
+    )
+    dose_adjustment_report.update(
+        evaluate_hepatic_dose_reports(
+            patient=calculators_patient,
+            medications=medications,
+        ),
     )
     deprescribing_report = build_deprescribing_report(
         medications,

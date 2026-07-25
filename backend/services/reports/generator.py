@@ -24,6 +24,10 @@ from backend.services.intelligence.families.allergies import EMPTY_ALLERGY_REPOR
 from backend.services.intelligence.families.duplicate_therapy import EMPTY_DUPLICATE_THERAPY_REPORT
 from backend.services.intelligence.families.contraindications import EMPTY_CONTRAINDICATION_REPORT
 from backend.services.intelligence.families.interactions import EMPTY_INTERACTION_REPORT
+from backend.services.intelligence.families.hepatic_dosing import (
+    EMPTY_HEPATIC_DOSE_REPORT,
+    EMPTY_HEPATIC_OVERRIDE_REPORT,
+)
 from backend.services.intelligence.families.renal_dosing import EMPTY_RENAL_DOSE_REPORT
 from backend.services.safety.lactation import check_lactation_safety
 from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
@@ -294,6 +298,8 @@ def build_clinical_report(
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": dict(EMPTY_RENAL_DOSE_REPORT),
+        "hepatic": dict(EMPTY_HEPATIC_DOSE_REPORT),
+        "hepatic_override": dict(EMPTY_HEPATIC_OVERRIDE_REPORT),
     }
     deprescribing_report = secondary_reports["deprescribing_report"]
 
@@ -385,9 +391,13 @@ def build_clinical_report(
     contraindication_report = ci_result.contraindication_report or dict(EMPTY_CONTRAINDICATION_REPORT)
     interaction_report = ci_result.interaction_report or dict(EMPTY_INTERACTION_REPORT)
     renal_dose_report = ci_result.renal_dose_report or dict(EMPTY_RENAL_DOSE_REPORT)
+    hepatic_dose_report = ci_result.hepatic_dose_report or dict(EMPTY_HEPATIC_DOSE_REPORT)
+    hepatic_override_report = ci_result.hepatic_override_report or dict(EMPTY_HEPATIC_OVERRIDE_REPORT)
     dose_adjustment_report = {
         **dose_adjustment_report,
         "renal": renal_dose_report,
+        "hepatic": hepatic_dose_report,
+        "hepatic_override": hepatic_override_report,
     }
     clinical_bundle["allergy_report"] = allergy_report
     clinical_bundle["duplicate_therapy_report"] = duplicate_therapy_report
