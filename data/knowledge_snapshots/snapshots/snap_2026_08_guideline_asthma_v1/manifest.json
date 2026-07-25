@@ -1,0 +1,12 @@
+{
+  "snapshot_id": "snap_2026_08_guideline_asthma_v1",
+  "snapshot_kind": "source_extracted_production",
+  "production_eligible": true,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Asthma ICS controller gap \u2014 source-extracted promotion (Phase 3.5)",
+  "validation_status": "source_span_validated",
+  "source": "Bridge-to-source domain promotion (Phase 3.5)",
+  "criterion_count": 1,
+  "evidence_count": 1
+}

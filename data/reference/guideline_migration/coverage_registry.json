@@ -306,7 +306,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_asthma_ics_controller_gap",
-      "governed_criterion_id": "crit_guideline_asthma_ics_controller_gap",
+      "governed_criterion_id": "crit_src_asthma_ics_controller_gap",
       "source_guideline_id": "gina_asthma",
       "parity": {
         "status": "passing",
