@@ -6,7 +6,9 @@ from backend.models.reasoning_graph import ReasoningGraph
 from backend.services.intelligence.context import ClinicalIntelligenceContext, ClinicalIntelligenceResult
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
 from backend.services.intelligence.stages.calculate import calculate_patient_values
+from backend.services.intelligence.stages.compare import compare_workflows
 from backend.services.intelligence.stages.infer import infer_findings
+from backend.services.intelligence.stages.match import match_workflows
 from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.intelligence.stages.normalize import normalize_patient_facts
 from backend.services.intelligence.stages.resolve import resolve_knowledge
@@ -50,12 +52,22 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("resolve_knowledge")
 
+        match_result = match_workflows(
+            patient=context.patient,
+            medications=context.medications,
+            knowledge_bundles=knowledge_bundles,
+            risk_calculators=context.risk_calculators,
+        )
+        generic_findings = compare_workflows(match_result)
+        trace.append("match")
+        trace.append("compare")
+
         legacy_output = self._legacy_adapter.produce_findings(legacy_bundle)
-        trace.extend(["match", "compare"])
 
         merged = merge_findings(
             legacy_findings=legacy_output.legacy_findings,
             governed_findings=legacy_output.governed_findings,
+            generic_findings=generic_findings,
         )
         trace.append("merge")
 

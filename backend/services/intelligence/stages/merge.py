@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from backend.models.finding import Finding
+from backend.services.intelligence.stages.match import GENERIC_WORKFLOW_CRITERION_IDS
 from backend.services.knowledge.snapshot import governed_clinical_mode
 
 
@@ -10,10 +11,31 @@ def merge_findings(
     *,
     legacy_findings: list[Finding],
     governed_findings: list[Finding],
+    generic_findings: list[Finding] | None = None,
 ) -> list[Finding]:
     mode = governed_clinical_mode()
     if mode == "governed":
-        return list(governed_findings)
-    if mode == "parallel" and governed_findings:
-        return list(legacy_findings) + list(governed_findings)
-    return list(legacy_findings)
+        merged = list(governed_findings)
+    elif mode == "parallel" and governed_findings:
+        merged = list(legacy_findings) + list(governed_findings)
+    else:
+        merged = list(legacy_findings)
+
+    if not generic_findings:
+        return merged
+
+    generic_ids = {
+        finding.finding_id
+        for finding in generic_findings
+        if finding.finding_id in GENERIC_WORKFLOW_CRITERION_IDS
+    }
+    if not generic_ids:
+        return merged
+
+    filtered = [
+        finding
+        for finding in merged
+        if finding.finding_id not in generic_ids
+    ]
+    return filtered + list(generic_findings)
+
