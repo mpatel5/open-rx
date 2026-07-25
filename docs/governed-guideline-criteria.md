@@ -148,6 +148,34 @@ Active knowledge snapshot → governed_evaluator → CI findings
 | Checkpoint | Scope | Runtime changes |
 |------------|-------|-----------------|
 | **3.1a** ✅ | Contract, validation, fixtures, compatibility tests | None |
-| **3.1b** | Evidence-to-criterion extraction pipeline (candidate → approved snapshot) | None |
+| **3.1b** ✅ | Candidate extraction pipeline; reviewable artifacts only | None |
 | **3.1c** | Family #12 reads governed criteria with catalog fallback + parity | Yes |
 | **3.1d** | Retire `guideline_optimizer_rules.json` after full parity | Yes |
+
+---
+
+## Phase 3.1b — Candidate extraction pipeline
+
+Extraction may propose clinical knowledge, but only human-reviewed **promotion** may make it
+executable.
+
+```
+sections.json
+    ↓
+Recommendation candidate extraction  (`guideline_candidate_extractor.py`)
+    ↓
+Normalization                        (`guideline_candidate_normalizer.py`)
+    ↓
+Contract validation                  (`guideline_candidate_validation.py`)
+    ↓
+Reviewable candidate artifact        (`GuidelineCriterionCandidate`)
+```
+
+Orchestration: `backend/services/knowledge/guideline_candidate_pipeline.py`
+
+- Candidates use `knowledgeSnapshotId=candidate_unpromoted` and never activate snapshots.
+- Operational review states: `candidate`, `reviewed`, `rejected`.
+- `approved` is reserved for the separate promotion gate (3.1c+).
+- Optional persistence: `data/knowledge_candidates/{guideline_id}/candidates/*.json`
+
+Tests: `tests/test_guideline_candidate_pipeline.py`

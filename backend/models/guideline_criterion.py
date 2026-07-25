@@ -20,7 +20,7 @@ from typing import Any, Literal
 
 from backend.models.structured_criterion import CriterionExpression, StructuredCriterion
 
-GuidelineCriterionType = Literal["guideline_gap", "guideline_optimization"]
+GuidelineCriterionType = Literal["guideline_gap", "guideline_optimization", "guideline_recommendation"]
 GuidelineRecommendationClass = Literal[
     "class_i",
     "class_iia",
@@ -44,7 +44,9 @@ GuidelineProvenanceKind = Literal[
     "manually_authored_test_only",
 ]
 
-GUIDELINE_CRITERION_TYPES = frozenset({"guideline_gap", "guideline_optimization"})
+GUIDELINE_CRITERION_TYPES = frozenset(
+    {"guideline_gap", "guideline_optimization", "guideline_recommendation"}
+)
 
 # Maps extraction/review pipeline states to governed review status vocabulary.
 LIFECYCLE_TO_REVIEW_STATUS: dict[str, GuidelineReviewStatus] = {

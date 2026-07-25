@@ -143,7 +143,7 @@ Instead of manually maintaining rule catalogs, OpenRx will generate governed cli
 | Checkpoint | Status | Deliverable |
 |------------|--------|-------------|
 | **3.1a** Guideline criterion contract | ✅ | `docs/governed-guideline-criteria.md`, `backend/models/guideline_criterion.py`, validation + compatibility tests |
-| **3.1b** Evidence-to-criterion extraction | Pending | Candidate → review → approved snapshot pipeline |
+| **3.1b** Evidence-to-criterion extraction | ✅ | Candidate pipeline (`guideline_candidate_pipeline.py`), reviewable artifacts, extraction governance tests |
 | **3.1c** Family #12 runtime promotion | Pending | `governed_evaluator` with catalog fallback + parity |
 | **3.1d** Curated catalog retirement | Pending | Remove `guideline_optimizer_rules.json` from production path |
 
