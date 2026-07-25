@@ -5,6 +5,8 @@ from __future__ import annotations
 from backend.models.reasoning_graph import ReasoningGraph
 from backend.services.intelligence.context import ClinicalIntelligenceContext, ClinicalIntelligenceResult
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
+from backend.services.intelligence.families.allergies import findings_to_allergy_report
+from backend.services.intelligence.stages.allergies import run_allergy_stage
 from backend.services.intelligence.stages.calculate import calculate_patient_values
 from backend.services.intelligence.stages.compare import compare_workflows
 from backend.services.intelligence.stages.infer import infer_findings
@@ -52,6 +54,14 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("resolve_knowledge")
 
+        allergy_findings, allergy_report = run_allergy_stage(
+            patient=context.patient,
+            medications=context.medications,
+            dailymed_cache=context.dailymed_cache,
+            label_sections_cache=context.label_sections_cache,
+        )
+        trace.append("allergy")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -68,6 +78,7 @@ class ClinicalIntelligencePipeline:
             legacy_findings=legacy_output.legacy_findings,
             governed_findings=legacy_output.governed_findings,
             generic_findings=generic_findings,
+            allergy_findings=allergy_findings,
         )
         trace.append("merge")
 
@@ -92,4 +103,5 @@ class ClinicalIntelligencePipeline:
             reasoning_graph=reasoning_graph or ReasoningGraph.build(nodes=[], edges=[]),
             governed_slice_parity=legacy_output.governed_slice_parity,
             stage_trace=trace,
+            allergy_report=allergy_report or findings_to_allergy_report(allergy_findings),
         )

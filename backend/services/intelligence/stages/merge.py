@@ -12,6 +12,7 @@ def merge_findings(
     legacy_findings: list[Finding],
     governed_findings: list[Finding],
     generic_findings: list[Finding] | None = None,
+    allergy_findings: list[Finding] | None = None,
 ) -> list[Finding]:
     mode = governed_clinical_mode()
     if mode == "governed":
@@ -20,6 +21,10 @@ def merge_findings(
         merged = list(legacy_findings) + list(governed_findings)
     else:
         merged = list(legacy_findings)
+
+    if allergy_findings is not None:
+        merged = [finding for finding in merged if finding.category != "allergy"]
+        merged.extend(allergy_findings)
 
     if not generic_findings:
         return merged
