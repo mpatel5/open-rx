@@ -180,16 +180,16 @@ function actionToFinding(action, rank) {
 
 function costOpportunityToFinding(opportunity, rank) {
   const title = opportunity.issue
-    ? `Cost: ${opportunity.issue}`
+    ? opportunity.issue
     : `Cost savings: ${opportunity.medication || "regimen"}`;
   return {
     id: `cost-${rank}-${opportunity.medication || "regimen"}`,
     rank,
     severity: "low",
     title,
-    subtitle: opportunity.suggestion || "Review lower-cost alternative.",
-    reason: opportunity.issue || "Cash-price optimization opportunity identified.",
-    recommendation: opportunity.suggestion || "Discuss lower-cost equivalent with patient.",
+    subtitle: opportunity.suggestion || opportunity.alternative || "Review lower-cost alternative.",
+    reason: opportunity.rationale || opportunity.issue || "Cash-price optimization opportunity identified.",
+    recommendation: opportunity.suggestion || opportunity.alternative || "Discuss lower-cost equivalent with patient.",
     evidence: opportunity.url
       ? [{ label: "Cost Plus Drugs", url: opportunity.url }]
       : [{ label: "Cost Plus Drugs pricing", url: null, chart: true }],
@@ -200,6 +200,82 @@ function costOpportunityToFinding(opportunity, rank) {
     urgency: "Routine",
     status: "open",
     sourceAction: null,
+  };
+}
+
+function isCashCostOpportunity(opportunity) {
+  return opportunity && opportunity.clinical_value !== true;
+}
+
+function findingDedupKeys(finding) {
+  const keys = new Set();
+  if (finding?.id) keys.add(`id:${finding.id}`);
+  if (finding?.structuredCriterionId) keys.add(`crit:${finding.structuredCriterionId}`);
+  const source = finding?.sourceFinding || finding?.sourceAction;
+  if (source?.id) keys.add(`id:${source.id}`);
+  if (source?.rule_id) keys.add(`rule:${source.rule_id}`);
+  if (source?.structuredCriterionId) keys.add(`crit:${source.structuredCriterionId}`);
+  return keys;
+}
+
+function opportunityDedupKeys(opportunity) {
+  const keys = new Set();
+  if (opportunity?.id) keys.add(`id:${opportunity.id}`);
+  if (opportunity?.rule_id) keys.add(`rule:${opportunity.rule_id}`);
+  const criterionId = (
+    opportunity?.structured_criterion_id
+    || opportunity?.structuredCriterionId
+    || opportunity?.criterion_id
+  );
+  if (criterionId) keys.add(`crit:${criterionId}`);
+  return keys;
+}
+
+function sharesStableFindingKey(opportunity, findings) {
+  const oppKeys = opportunityDedupKeys(opportunity);
+  if (!oppKeys.size) return false;
+  const clinicalKeys = new Set();
+  for (const finding of findings) {
+    if (finding.kind === "cost") continue;
+    for (const key of findingDedupKeys(finding)) clinicalKeys.add(key);
+  }
+  for (const key of oppKeys) {
+    if (clinicalKeys.has(key)) return true;
+  }
+  return false;
+}
+
+function duplicatesClinicalFinding(opportunity, findings) {
+  if (sharesStableFindingKey(opportunity, findings)) return true;
+  const issue = String(opportunity?.issue || "").toLowerCase().trim();
+  if (!issue) return false;
+  return findings.some((finding) => {
+    if (finding.kind === "cost") return false;
+    const hay = `${finding.title} ${finding.reason} ${finding.recommendation}`.toLowerCase();
+    return hay.includes(issue) || (issue.includes("sglt2") && hay.includes("sglt2"));
+  });
+}
+
+function clinicalValueOpportunityToFinding(opportunity, rank) {
+  return {
+    id: opportunity.rule_id
+      ? `clinical-value-${opportunity.rule_id}`
+      : `clinical-value-${rank}`,
+    rank,
+    severity: "medium",
+    title: opportunity.issue || opportunity.medication || "Clinical optimization",
+    subtitle: opportunity.alternative || opportunity.rationale || "Review clinical optimization.",
+    reason: opportunity.rationale || opportunity.issue || "Clinical-value optimization identified.",
+    recommendation: opportunity.alternative || opportunity.recommendation || "Review with patient chart.",
+    evidence: [],
+    kind: "optimization",
+    hasPreventableRisk: false,
+    medication: opportunity.medication || null,
+    priority: "Medium",
+    urgency: "Routine",
+    status: "open",
+    integrityWarning: "Clinical-value item surfaced from cost pipeline without a canonical clinical finding.",
+    sourceAction: opportunity,
   };
 }
 
@@ -246,8 +322,13 @@ export function buildFindingsSummaryFromReport(report) {
 }
 
 export function buildFindingsFromReport(report) {
+  return buildFindingsResultFromReport(report).findings;
+}
+
+export function buildFindingsResultFromReport(report) {
   const summary = report?.summary || {};
   let findings = [];
+  const integrityWarnings = [...(summary.cost?.integrity_warnings || [])];
 
   if (shouldPreferClinicalFindings(summary)) {
     findings = [...summary.clinical_findings]
@@ -263,16 +344,40 @@ export function buildFindingsFromReport(report) {
       .map((finding) => String(finding.medication || "").toLowerCase())
       .filter(Boolean)
   );
-  const costOps = report?.summary?.cost?.opportunities || [];
+  const costOps = summary.cost?.opportunities || [];
   let rank = findings.length;
   for (const opportunity of costOps) {
+    if (!isCashCostOpportunity(opportunity)) {
+      if (!sharesStableFindingKey(opportunity, findings) && !duplicatesClinicalFinding(opportunity, findings)) {
+        rank += 1;
+        findings.push(clinicalValueOpportunityToFinding(opportunity, rank));
+        integrityWarnings.push({
+          code: "clinical_value_orphan",
+          message: "Clinical-value cost opportunity had no matching canonical clinical finding.",
+          medication: opportunity.medication,
+          issue: opportunity.issue,
+          rule_id: opportunity.rule_id || null,
+          structured_criterion_id: (
+            opportunity.structured_criterion_id
+            || opportunity.structuredCriterionId
+            || opportunity.criterion_id
+            || null
+          ),
+        });
+      }
+      continue;
+    }
+    if (duplicatesClinicalFinding(opportunity, findings)) continue;
     const med = String(opportunity?.medication || "").toLowerCase();
     if (med && coveredMeds.has(med)) continue;
     rank += 1;
     findings.push(costOpportunityToFinding(opportunity, rank));
   }
 
-  return findings.map((finding, index) => ({ ...finding, rank: index + 1 }));
+  return {
+    findings: findings.map((finding, index) => ({ ...finding, rank: index + 1 })),
+    integrityWarnings,
+  };
 }
 
 export function estimatedAnnualSavings(report) {
@@ -387,10 +492,11 @@ export function buildPatientInfoFromReport(report, intakeProfile = null) {
 }
 
 export function buildMissionControlModel(report, intakeProfile = null) {
-  const findings = buildFindingsFromReport(report);
+  const { findings, integrityWarnings } = buildFindingsResultFromReport(report);
   return {
     patient: buildPatientFromReport(report, intakeProfile),
     findings,
+    integrityWarnings,
     metrics: buildMetricsFromFindings(findings, report),
     patientInfo: buildPatientInfoFromReport(report, intakeProfile),
   };

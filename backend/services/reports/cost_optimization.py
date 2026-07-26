@@ -417,7 +417,8 @@ def build_cost_optimization_report(
             continue
         drug1 = dup.get("drug1") or dup.get("generic1") or "Statin A"
         drug2 = dup.get("drug2") or dup.get("generic2") or "Statin B"
-        opportunities.append({
+        statin_savings = _monthly_price(price_by_generic.get("simvastatin") or {})
+        statin_opportunity = {
             "priority": "high",
             "medication": f"{drug1} + {drug2}",
             "issue": "Duplicate statin therapy",
@@ -430,7 +431,10 @@ def build_cost_optimization_report(
                 "statin is appropriately dosed."
             ),
             "clinical_value": True,
-        })
+        }
+        if statin_savings is not None:
+            statin_opportunity["estimated_monthly_savings"] = round(statin_savings, 2)
+        opportunities.append(statin_opportunity)
 
     glipizide_item = price_by_generic.get("glipizide")
     if glipizide_item and ("ckd" in conditions or (egfr is not None and egfr < 60)):
@@ -448,28 +452,6 @@ def build_cost_optimization_report(
             ),
             "clinical_value": True,
         })
-
-    for finding in (guideline_report or {}).get("findings") or []:
-        text = " ".join([
-            str(finding.get("recommendation") or ""),
-            str(finding.get("rule_id") or ""),
-        ]).lower()
-        if "sglt2" not in text:
-            continue
-        opportunities.append({
-            "priority": "moderate",
-            "medication": "Diabetes regimen",
-            "issue": "Missing SGLT2 inhibitor for diabetic kidney disease",
-            "current": "Regimen without SGLT2 inhibitor",
-            "alternative": "Add empagliflozin, dapagliflozin, or other guideline-supported SGLT2 inhibitor",
-            "estimated_savings_note": "Higher monthly cost may be offset by fewer complications and hospitalizations",
-            "rationale": (
-                "ADA/KDIGO recommend SGLT2 inhibitors with proven cardiorenal benefit in type 2 diabetes "
-                "and CKD. This is a clinical-value optimization, not a lowest-cost substitution."
-            ),
-            "clinical_value": True,
-        })
-        break
 
     omeprazole_item = price_by_generic.get("omeprazole")
     if omeprazole_item:
@@ -615,6 +597,14 @@ def build_cost_optimization_report(
         combination_report=combination_report,
     )
 
+    from backend.services.reports.cost_opportunity_validation import (
+        build_integrity_warnings,
+        partition_cost_opportunities,
+    )
+
+    accepted_opportunities, rejected_opportunities = partition_cost_opportunities(opportunities)
+    integrity_warnings = build_integrity_warnings(rejected_opportunities)
+
     return {
         "title": "Cost Optimization Findings",
         "source": (cost_report or {}).get("source") or "Cost Plus Drugs",
@@ -636,7 +626,8 @@ def build_cost_optimization_report(
             "and may be waived with membership. "
             "Recommendations prioritize clinical value over lowest acquisition cost."
         ),
-        "opportunities": opportunities[:8],
+        "opportunities": accepted_opportunities[:8],
+        "integrity_warnings": integrity_warnings,
     }
 
 

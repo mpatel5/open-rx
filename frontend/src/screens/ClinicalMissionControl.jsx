@@ -78,7 +78,9 @@ export default function ClinicalMissionControl({
     }
     openAssistantScope({
       id: `evidence-${finding.id}`,
-      label: `Evidence: ${finding.title}`,
+      label: finding.kind === "cost"
+        ? `Cost evidence: ${finding.title}`
+        : `Evidence: ${finding.title}`,
       prompt: scopedPromptForFinding(finding),
     });
   }

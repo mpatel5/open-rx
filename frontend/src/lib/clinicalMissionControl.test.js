@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildFindingsFromReport,
+  buildFindingsResultFromReport,
   buildMetricsFromFindings,
   buildMissionControlModel,
   estimatedAnnualSavings,
@@ -146,6 +147,132 @@ describe("clinicalMissionControl", () => {
     assert.equal(findings[0].analysisId, "analysis-123");
     assert.match(findings[0].recommendation, /Discontinue ibuprofen/);
     assert.equal(findings[0].evidence[0].url, "https://example.com/label");
+  });
+
+  it("does not surface clinical-value opportunities or duplicate guideline gaps as cost findings", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "cf-1",
+            rank: 1,
+            severity: "medium",
+            category: "guideline_gap",
+            title: "Consider SGLT2 inhibitor",
+            summary: "CKD cardiorenal benefit",
+            reason: "Missing SGLT2 inhibitor for diabetic kidney disease",
+            structuredCriterionId: "crit_guideline_diabetes_ckd_sglt2i_gap",
+            recommendation: {
+              clinicianPrompt: "Add SGLT2 inhibitor when eGFR allows.",
+            },
+            evidence: [
+              {
+                id: "ev-ada",
+                sourceType: "guideline_rag",
+                sourceTitle: "ADA Standards of Care",
+                excerpt: "SGLT2 inhibitors recommended for CKD in type 2 diabetes.",
+              },
+            ],
+          },
+        ],
+        cost: {
+          opportunities: [
+            {
+              medication: "Diabetes regimen",
+              issue: "Missing SGLT2 inhibitor for diabetic kidney disease",
+              clinical_value: true,
+              rule_id: "diabetes_ckd_sglt2i_gap",
+              structured_criterion_id: "crit_guideline_diabetes_ckd_sglt2i_gap",
+            },
+            {
+              medication: "Atorvastatin",
+              issue: "Brand priced higher than generic",
+              suggestion: "Switch to generic atorvastatin.",
+              estimated_monthly_savings: 12,
+            },
+          ],
+        },
+      },
+    };
+
+    const { findings, integrityWarnings } = buildFindingsResultFromReport(report);
+    assert.equal(findings.length, 2);
+    assert.equal(findings.filter((finding) => finding.title.includes("SGLT2")).length, 1);
+    assert.equal(findings[0].kind, "optimization");
+    assert.equal(findings[0].structuredCriterionId, "crit_guideline_diabetes_ckd_sglt2i_gap");
+    assert.equal(findings[0].evidence[0].label, "ADA Standards of Care");
+    assert.equal(findings[1].kind, "cost");
+    assert.equal(findings[1].title, "Brand priced higher than generic");
+    assert.ok(!findings.some((finding) => finding.title.startsWith("Cost:")));
+    assert.ok(!findings.some((finding) => finding.kind === "cost" && finding.title.includes("SGLT2")));
+  });
+
+  it("deduplicates cost opportunities using stable rule and criterion IDs", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "cf-hf",
+            rule_id: "hf_missing_sglt2i",
+            rank: 1,
+            severity: "medium",
+            category: "guideline_gap",
+            title: "Add SGLT2 inhibitor for heart failure",
+            reason: "Eligible HF patient without SGLT2 inhibitor",
+            structuredCriterionId: "crit_guideline_hf_missing_sglt2i",
+            recommendation: { clinicianPrompt: "Consider SGLT2 inhibitor." },
+            evidence: [],
+          },
+        ],
+        cost: {
+          opportunities: [
+            {
+              medication: "Heart failure regimen",
+              issue: "Different wording for the same HF gap",
+              rule_id: "hf_missing_sglt2i",
+              estimated_monthly_savings: 40,
+            },
+          ],
+        },
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].structuredCriterionId, "crit_guideline_hf_missing_sglt2i");
+  });
+
+  it("surfaces integrity warnings for orphaned clinical_value opportunities", () => {
+    const report = {
+      summary: {
+        clinical_findings: [],
+        actions: [],
+        cost: {
+          opportunities: [
+            {
+              medication: "Glipizide",
+              issue: "Low acquisition cost but higher hypoglycemia risk",
+              clinical_value: true,
+              rule_id: "glipizide_ckd_risk",
+            },
+          ],
+          integrity_warnings: [
+            {
+              code: "guideline_gap_cannot_be_cost_evidence",
+              message: "A guideline/clinical gap was blocked from cost opportunities.",
+              issue: "Low acquisition cost but higher hypoglycemia risk",
+            },
+          ],
+        },
+      },
+    };
+
+    const model = buildMissionControlModel(report);
+    assert.equal(model.findings.length, 1);
+    assert.equal(model.findings[0].kind, "optimization");
+    assert.ok(model.findings[0].integrityWarning);
+    assert.ok(model.integrityWarnings.length >= 2);
+    assert.ok(model.integrityWarnings.some((warning) => warning.code === "clinical_value_orphan"));
   });
 
   it("falls back to legacy actions when clinical_findings is empty", () => {

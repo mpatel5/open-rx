@@ -1299,6 +1299,16 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "medication": item.get("medication"),
             "issue": item.get("issue"),
             "suggestion": item.get("suggestion") or item.get("recommendation"),
+            "alternative": item.get("alternative"),
+            "rationale": item.get("rationale"),
+            "clinical_value": item.get("clinical_value"),
+            "rule_id": item.get("rule_id"),
+            "structured_criterion_id": (
+                item.get("structured_criterion_id") or item.get("criterion_id")
+            ),
+            "estimated_monthly_cost": item.get("estimated_monthly_cost"),
+            "estimated_monthly_savings": item.get("estimated_monthly_savings"),
+            "url": item.get("url"),
         })
     cheaper = (
         cost_report.get("cheaper_alternatives")
@@ -1330,6 +1340,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
         "medication_prices": slim_prices,
         "opportunities": opportunities,
+        "integrity_warnings": cost_report.get("integrity_warnings") or [],
         "cheaper_alternatives": {
             "headline": cheaper.get("headline")
             or "Cheaper alternatives to discuss with your doctor or pharmacist",

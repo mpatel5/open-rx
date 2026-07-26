@@ -105,6 +105,68 @@ def test_build_cheaper_alternatives_patient_tone():
     assert suggestion["price_source"] == "Cost Plus Drugs"
 
 
+def test_guideline_sglt2_gap_is_not_promoted_as_cost_opportunity():
+    report = build_cost_optimization_report(
+        cost_report={"cost_items": []},
+        medications=[{"generic_name": "metformin", "status": "found"}],
+        guideline_report={
+            "findings": [
+                {
+                    "recommendation": "Consider SGLT2 inhibitor for diabetic kidney disease",
+                    "rule_id": "diabetes_ckd_sglt2i_gap",
+                },
+            ],
+        },
+        patient={"conditions": ["Type 2 diabetes", "CKD"], "labs": {"egfr": 45}},
+    )
+    issues = [str(item.get("issue") or "") for item in report.get("opportunities") or []]
+    assert not any("sglt2" in issue.lower() for issue in issues)
+    assert not any(
+        warning.get("code") == "guideline_gap_cannot_be_cost_evidence"
+        for warning in report.get("integrity_warnings") or []
+    )
+
+
+def test_clinical_value_opportunities_without_economic_evidence_are_rejected():
+    report = build_cost_optimization_report(
+        cost_report={
+            "cost_items": [
+                {
+                    "generic_name": "glipizide",
+                    "raw_name": "Glipizide",
+                    "best_match": {"price_without_shipping": 3.0},
+                },
+            ],
+        },
+        medications=[{"generic_name": "glipizide", "status": "found"}],
+        patient={"conditions": ["Type 2 diabetes", "CKD"], "labs": {"egfr": 45}},
+    )
+    issues = [str(item.get("issue") or "") for item in report.get("opportunities") or []]
+    assert not any("hypoglycemia" in issue.lower() for issue in issues)
+    assert any(
+        warning.get("code") == "guideline_gap_cannot_be_cost_evidence"
+        for warning in report.get("integrity_warnings") or []
+    )
+
+
+def test_priced_opportunities_pass_canonical_validation():
+    report = build_cost_optimization_report(
+        cost_report={
+            "cost_items": [
+                {
+                    "generic_name": "omeprazole",
+                    "raw_name": "Omeprazole",
+                    "best_match": {"display_name": "Omeprazole", "price_without_shipping": 5.0},
+                },
+            ],
+        },
+        medications=[{"generic_name": "omeprazole", "status": "found"}],
+    )
+    opportunities = report.get("opportunities") or []
+    assert opportunities
+    assert all(item.get("estimated_monthly_cost") is not None for item in opportunities)
+
+
 def test_cost_optimization_report_includes_cheaper_alternatives():
     medications, cost_report = _lisinopril_hctz_fixture()
     with patch(
