@@ -439,9 +439,10 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
         "topic": "missed doses",
         "question_ids": {"missed_dose", "forgot_today"},
         "question_patterns": (
-            re.compile(r"missed dose", re.I),
+            re.compile(r"miss(?:ed)?(?: a)? dose", re.I),
             re.compile(r"forgot.*dose", re.I),
-            re.compile(r"skip.*dose", re.I),
+            re.compile(r"forgot(?:ten)? to take", re.I),
+            re.compile(r"skip(?:ped)?(?: my| today's)? dose", re.I),
         ),
         "label_patterns": (
             re.compile(r"\bmiss(ed|ing)?\b", re.I),
@@ -1222,6 +1223,19 @@ def _format_dual_source_patient_answer(
         if dietary and dietary not in lines:
             lines.append(dietary)
 
+    if gap_id == "missed_dose":
+        if source == "label":
+            extra_pool = label_sentences
+        elif source == "medlineplus":
+            extra_pool = mp_sentences
+        else:
+            extra_pool = list(dict.fromkeys(label_sentences + mp_sentences))
+        for sentence in extra_pool:
+            if sentence.strip().lower() == lead.strip().lower():
+                continue
+            if sentence not in lines:
+                lines.append(sentence)
+
     lines.append("")
     lines.append(_answered_consult_line(gap_id, med, spec))
     return "\n".join(lines)
@@ -1949,6 +1963,14 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
                 medication=medication,
                 label_title=label_title,
             )
+
+        gap_answer = format_label_gap_answer(
+            gap_id=str(topic_gap),
+            medication=medication,
+            label_title=label_title,
+        )
+        if gap_answer:
+            return gap_answer
 
     followup = _try_medlineplus_followup_answer(
         question=question,

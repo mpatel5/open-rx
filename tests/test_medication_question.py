@@ -90,6 +90,52 @@ def test_hydralazine_missed_dose_uses_honest_label_gap_answer():
     assert "do not take extra doses" in answer.lower() or "According to MedlinePlus" in answer
 
 
+def test_lisinopril_forgot_to_take_without_dose_word():
+    ctx = build_medication_question_context(
+        medication="Lisinopril",
+        question="I forgot to take my lisinopril today. What should I do?",
+        question_id=None,
+        facts={},
+    )
+    answer = try_deterministic_medication_answer(ctx)
+    assert answer is not None
+    assert "couldn't find enough information" not in answer.lower()
+    assert "missed dose" in answer.lower() or "as soon as you remember" in answer.lower()
+
+
+def test_forgot_today_question_id_returns_missed_dose_guidance():
+    ctx = build_medication_question_context(
+        medication="Lisinopril",
+        question="I forgot to take my dose today. What should I do?",
+        question_id="forgot_today",
+        facts={},
+    )
+    answer = try_deterministic_medication_answer(ctx)
+    assert "couldn't find enough information" not in answer.lower()
+    assert "as soon as you remember" in answer.lower()
+
+
+def test_lisinopril_missed_dose_prefers_medlineplus_over_generic_guidance():
+    ctx = build_medication_question_context(
+        medication="Lisinopril",
+        question="I forgot to take my dose today. What should I do?",
+        question_id="forgot_today",
+        facts={},
+    )
+    ctx["medlineplus_record"] = {
+        **(ctx.get("medlineplus_record") or {}),
+        "topic_excerpt": (
+            "Take the missed dose as soon as you remember it. However, if it is almost "
+            "time for the next dose, skip the missed dose and continue your regular "
+            "dosing schedule. Do not take a double dose to make up for a missed one."
+        ),
+    }
+    answer = try_deterministic_medication_answer(ctx)
+    assert "According to MedlinePlus" in answer
+    assert "does not include specific instructions for missed doses" not in answer
+    assert "as soon as you remember" in answer.lower()
+
+
 def test_label_gap_pattern_covers_storage_and_crush():
     from backend.services.medication_question import format_label_gap_answer
 

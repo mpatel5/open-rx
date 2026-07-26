@@ -364,6 +364,14 @@ def extract_medlineplus_matching_text(
     }
 
 
+def _topic_fields_have_text(fields: dict[str, Any] | None) -> bool:
+    if not isinstance(fields, dict):
+        return False
+    return bool(
+        str(fields.get("topic_excerpt") or fields.get("topic_summary") or "").strip()
+    )
+
+
 def enrich_medlineplus_topic(
     record: dict[str, Any] | None,
     *,
@@ -375,7 +383,7 @@ def enrich_medlineplus_topic(
         return record
     if not patterns:
         return record
-    if record.get("topic_excerpt") or record.get("topic_summary"):
+    if _topic_fields_have_text(record):
         return record
 
     url = str(record.get("reference_url") or record.get("database_url") or "")
@@ -383,15 +391,13 @@ def enrich_medlineplus_topic(
     if not cleaned or not _is_druginfo_meds_url(cleaned):
         return record
 
-    cache_key = f"medlineplus:topic:{cache_suffix}:v1:{cleaned}"
+    cache_key = f"medlineplus:topic:{cache_suffix}:v2:{cleaned}"
     cached = get_cached(cache_key, source=CACHE_SOURCE)
-    if isinstance(cached, dict) and (
-        "topic_summary" in cached or "topic_excerpt" in cached
-    ):
+    if isinstance(cached, dict) and _topic_fields_have_text(cached):
         enriched = dict(record)
         enriched.update({
-            "topic_summary": cached.get("topic_summary") or "",
-            "topic_excerpt": cached.get("topic_excerpt") or "",
+            "topic_summary": str(cached.get("topic_summary") or "").strip(),
+            "topic_excerpt": str(cached.get("topic_excerpt") or "").strip(),
         })
         return enriched
 
@@ -400,12 +406,11 @@ def enrich_medlineplus_topic(
     except (requests.RequestException, ValueError, TypeError):
         page_html = None
     if not page_html:
-        empty = {"topic_summary": "", "topic_excerpt": ""}
-        set_cached(cache_key, CACHE_SOURCE, empty)
-        return {**record, **empty}
+        return {**record, "topic_summary": "", "topic_excerpt": ""}
 
     fields = extract_medlineplus_matching_text(page_html, patterns)
-    set_cached(cache_key, CACHE_SOURCE, fields)
+    if _topic_fields_have_text(fields):
+        set_cached(cache_key, CACHE_SOURCE, fields)
     return {**record, **fields}
 
 

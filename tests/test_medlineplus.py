@@ -18,6 +18,7 @@ from backend.services.evidence.medlineplus import (  # noqa: E402
     _pick_best_entry,
     enrich_medlineplus_administration,
     enrich_medlineplus_pregnancy,
+    enrich_medlineplus_topic,
     extract_medlineplus_administration_text,
     extract_medlineplus_pregnancy_text,
     extract_medlineplus_side_effects_text,
@@ -241,6 +242,45 @@ def test_extract_medlineplus_matching_text_finds_missed_dose():
     excerpt = fields.get("topic_excerpt") or ""
     assert "miss a dose" in excerpt.lower()
     assert "high blood pressure" not in excerpt.lower()
+
+
+LISINOPRIL_MISSED_DOSE_HTML = """
+<html><body>
+<div class="section-body" id="section-6">
+  <p>Take the missed dose as soon as you remember it. However, if it is almost time
+  for the next dose, skip the missed dose and continue your regular dosing schedule.
+  Do not take a double dose to make up for a missed one.</p>
+</div>
+</body></html>
+"""
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch(
+    "backend.services.evidence.medlineplus.get_cached",
+    return_value={"topic_summary": "", "topic_excerpt": ""},
+)
+@patch("backend.services.evidence.medlineplus._fetch_drug_page_html")
+def test_enrich_medlineplus_topic_ignores_empty_cache_and_refetches(
+    mock_page, _get_cached, mock_set_cached
+):
+    mock_page.return_value = LISINOPRIL_MISSED_DOSE_HTML
+    record = {
+        "found": True,
+        "title": "Lisinopril",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "database_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "is_drug_page": True,
+    }
+    enriched = enrich_medlineplus_topic(
+        record,
+        patterns=(re.compile(r"miss(?:ed)?(?: a)? dose", re.I),),
+        cache_suffix="missed_dose",
+    )
+    assert enriched is not None
+    excerpt = (enriched.get("topic_excerpt") or "").lower()
+    assert "take the missed dose as soon as you remember" in excerpt
+    mock_set_cached.assert_called_once()
 
 
 def test_enrich_medlineplus_pregnancy_skips_when_already_present():

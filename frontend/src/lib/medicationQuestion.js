@@ -47,8 +47,18 @@ export const MEDICATION_QUESTION_TOPICS = [
       { id: "with_food", label: "With or without food?", category: "administration" },
       { id: "best_time", label: "Best time of day", category: "administration" },
       { id: "morning_night", label: "Morning or night?", category: "administration" },
-      { id: "missed_dose", label: "Missed dose", category: "administration" },
-      { id: "forgot_today", label: "Forgot today's dose", category: "administration" },
+      {
+        id: "missed_dose",
+        label: "Missed dose",
+        category: "administration",
+        questionText: "What should I do if I miss a dose?",
+      },
+      {
+        id: "forgot_today",
+        label: "Forgot today's dose",
+        category: "administration",
+        questionText: "I forgot to take my dose today. What should I do?",
+      },
       { id: "took_too_much", label: "Took too much", category: "administration" },
       { id: "crush_split", label: "Crush or split it?", category: "administration" },
       { id: "open_capsule", label: "Can I open the capsule?", category: "administration" },
@@ -252,8 +262,10 @@ export function resolveMedicationQuestionId(questionText, questionId = null) {
   ) {
     return "storage";
   }
-  if (/\bmissed dose\b|forgot(?:ten)?(?: to take)?(?: my| today's)? dose/.test(q)) {
-    return "missed_dose";
+  if (
+    /\bmiss(?:ed)?(?: a)? dose\b|forgot(?:ten)?(?: to take)?(?: my| today's)?(?: dose)?|skip(?:ped)?(?: my| today's)? dose|forgot to take/.test(q)
+  ) {
+    return /\btoday\b/.test(q) ? "forgot_today" : "missed_dose";
   }
   if (/\btravel|airport|flying|flight|vacation\b/.test(q)) {
     return "travel";
