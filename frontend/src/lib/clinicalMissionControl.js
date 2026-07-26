@@ -1,3 +1,12 @@
+import {
+  buildClinicalTimeline,
+  buildExecutiveWorkspaceFromReport,
+  buildExtendedPatientInfo,
+  buildImmediateActions,
+  buildMedicationReviewCards,
+  buildRecommendationCards,
+  groupFindingsByClinicalBand,
+} from "./clinicalCommandCenter.js";
 import { evidenceLinksForAction } from "./evidenceLinks.js";
 import { documentedLabsFromReport, missingLabsFromReport } from "./missingLabs.js";
 
@@ -493,12 +502,19 @@ export function buildPatientInfoFromReport(report, intakeProfile = null) {
 
 export function buildMissionControlModel(report, intakeProfile = null) {
   const { findings, integrityWarnings } = buildFindingsResultFromReport(report);
+  const patientInfo = buildPatientInfoFromReport(report, intakeProfile);
   return {
     patient: buildPatientFromReport(report, intakeProfile),
     findings,
     integrityWarnings,
     metrics: buildMetricsFromFindings(findings, report),
-    patientInfo: buildPatientInfoFromReport(report, intakeProfile),
+    patientInfo: buildExtendedPatientInfo(patientInfo, report, intakeProfile),
+    executive: buildExecutiveWorkspaceFromReport(report, findings),
+    findingBands: groupFindingsByClinicalBand(findings),
+    immediateActions: buildImmediateActions(report, findings),
+    recommendations: buildRecommendationCards(report, findings),
+    medicationReviews: buildMedicationReviewCards(report, findings),
+    timeline: buildClinicalTimeline(report),
   };
 }
 

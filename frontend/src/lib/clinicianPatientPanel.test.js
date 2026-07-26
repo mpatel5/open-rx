@@ -124,9 +124,18 @@ describe("clinicianPatientPanel", () => {
 });
 
 describe("clinician navigation", () => {
-  it("removes Inbox and keeps Tasks as a separate destination", () => {
+  it("routes clinician workflow screens and keeps knowledge out of the nav", () => {
     const ids = CLINICIAN_NAV_ITEMS.map((item) => item.id);
-    assert.deepEqual(ids, ["patients", "tasks", "guidelines"]);
-    assert.equal(CLINICIAN_NAV_ITEMS.find((item) => item.id === "tasks")?.screen, "clinician-tasks");
+    assert.deepEqual(ids, [
+      "dashboard",
+      "patients",
+      "tasks",
+      "inbox",
+      "reports",
+      "analytics",
+      "settings",
+    ]);
+    assert.ok(!ids.includes("guidelines"));
+    assert.equal(CLINICIAN_NAV_ITEMS.find((item) => item.id === "inbox")?.screen, "clinician-inbox");
   });
 });

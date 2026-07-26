@@ -120,7 +120,7 @@ def _dev_npi_result(clean: str) -> dict | None:
     return {
         "verified": True,
         "npi": clean,
-        "name": "Dev Clinician",
+        "name": "Alice Smith",
         "credential": "MD",
         "taxonomy": "Internal Medicine",
         "error": None,

@@ -1214,6 +1214,16 @@ def build_frontend_summary(result: dict) -> dict:
             (result.get("clinical_recommendations_report") or {}).get("governed") or {}
         ).get("api")
         or [],
+        "executive_summary": {
+            "clinical_narrative": executive.get("clinical_narrative"),
+            "overall_risk": executive.get("overall_risk"),
+            "overall_risk_label": executive.get("overall_risk_label"),
+            "top_priorities": executive.get("top_priorities") or [],
+            "key_findings": executive.get("key_findings") or [],
+            "optimization_score_display": executive.get("optimization_score_display"),
+            "pill_burden": executive.get("pill_burden"),
+        },
+        "timeline": (result.get("patient_report") or {}).get("change_timeline"),
         "analysis_version": clinical_bundle["analysis_version"],
         "clinical_findings": clinical_bundle["clinical_findings"],
         "evidence_gate": clinical_bundle["evidence_gate"],

@@ -100,13 +100,23 @@ body {
   gap: 12px;
 }
 
-.topbar-user {
+.topbar-user,
+.topbar-clinician-name {
   font-size: 13px;
   color: var(--ink-muted);
+}
+
+.topbar-user {
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.topbar-clinician-name {
+  margin-left: 8px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .topbar-signin {

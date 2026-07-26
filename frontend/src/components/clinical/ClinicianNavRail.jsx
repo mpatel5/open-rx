@@ -20,6 +20,8 @@ export default function ClinicianNavRail({
             type="button"
             className={`cmc-nav-item${item.id === activeId ? " cmc-nav-item--active" : ""}`}
             aria-current={item.id === activeId ? "page" : undefined}
+            disabled={Boolean(item.disabled)}
+            title={item.disabled ? "Coming soon" : undefined}
             onClick={() => onNavigate?.(item)}
           >
             {item.label}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import Landing from "./screens/Landing";
 import StartReview from "./screens/StartReview";
@@ -6,6 +6,12 @@ import Intake from "./screens/Intake";
 import ClinicianReport from "./screens/ClinicianReport";
 import ClinicalMissionControl from "./screens/ClinicalMissionControl";
 import ClinicianHome from "./screens/ClinicianHome";
+import ClinicianPatients from "./screens/ClinicianPatients";
+import ClinicianInbox from "./screens/ClinicianInbox";
+import ClinicianReports from "./screens/ClinicianReports";
+import ClinicianAnalytics from "./screens/ClinicianAnalytics";
+import ClinicianSettings from "./screens/ClinicianSettings";
+import { formatClinicianDisplayName } from "./lib/clinicianDisplay";
 import ClinicianTasks from "./screens/ClinicianTasks";
 import ClinicianGuidelines from "./screens/ClinicianGuidelines";
 import PatientReport from "./screens/PatientReport";
@@ -49,6 +55,16 @@ import {
   upsertDraftIntake,
 } from "./lib/clinicianDraftIntakes";
 import { loadCompletedReviewRows } from "./lib/clinicianPatientPanel";
+import { sortAttentionRows } from "./lib/clinicalCommandCenter";
+import {
+  loadClinicianWorkspace,
+  markInboxRead,
+  recordFindingDisposition,
+  saveClinicianWorkspace,
+  updateSettings,
+  updateTaskStatus,
+} from "./lib/clinicianWorkspace";
+import { buildSparcDemoCase, ensureSparcDemoCase, SPARC_DEMO_CASE_ID } from "./lib/sparcDemoCase";
 import {
   buildPatientCase,
   deletePatientCase,
@@ -140,6 +156,7 @@ function App() {
   const [clinicianDraftIntakes, setClinicianDraftIntakes] = useState([]);
   const [activeDraftId, setActiveDraftId] = useState(null);
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
+  const [clinicianWorkspace, setClinicianWorkspace] = useState(() => loadClinicianWorkspace(null));
   const [patientInitialCase, setPatientInitialCase] = useState(null);
   const [patientCases, setPatientCases] = useState(loadPatientCases);
 
@@ -197,6 +214,90 @@ function App() {
       cancelled = true;
     };
   }, [authToken, provider?.verified, role]);
+
+  useEffect(() => {
+    if (!provider?.verified || !provider?.email) return;
+    const workspace = loadClinicianWorkspace(provider.email);
+    setClinicianWorkspace(workspace);
+    setClinicianCases((current) => {
+      const seeded = ensureSparcDemoCase(current, workspace.settings);
+      if (seeded.length === current.length) return current;
+      try {
+        localStorage.setItem("openrx.clinician_cases", JSON.stringify(seeded));
+      } catch {
+        return current;
+      }
+      return seeded;
+    });
+  }, [provider?.email, provider?.verified]);
+
+  const clinicianAttentionRows = useMemo(
+    () => sortAttentionRows(loadCompletedReviewRows(clinicianCases)),
+    [clinicianCases]
+  );
+
+  function persistClinicianWorkspace(nextWorkspace) {
+    const saved = saveClinicianWorkspace(provider?.email, nextWorkspace);
+    setClinicianWorkspace(saved);
+    return saved;
+  }
+
+  function handleClinicianSettingsChange(patch) {
+    const next = updateSettings(clinicianWorkspace, patch);
+    persistClinicianWorkspace(next);
+    if (patch.showDemoPatient === true) {
+      setClinicianCases((current) => {
+        const seeded = ensureSparcDemoCase(current, next.settings);
+        if (seeded.length === current.length) return current;
+        try {
+          localStorage.setItem("openrx.clinician_cases", JSON.stringify(seeded));
+        } catch {
+          return current;
+        }
+        return seeded;
+      });
+    }
+    if (patch.showDemoPatient === false) {
+      setClinicianCases((current) => current.filter((item) => item.id !== SPARC_DEMO_CASE_ID));
+    }
+  }
+
+  function reloadSparcDemoCase() {
+    const withoutDemo = clinicianCases.filter((item) => item.id !== SPARC_DEMO_CASE_ID);
+    const next = [buildSparcDemoCase(), ...withoutDemo];
+    try {
+      localStorage.setItem("openrx.clinician_cases", JSON.stringify(next));
+    } catch {
+      return;
+    }
+    setClinicianCases(next);
+  }
+
+  function openClinicianCaseById(caseId) {
+    const entry = clinicianCases.find((item) => item.id === caseId);
+    if (entry) openClinicianCase(entry);
+  }
+
+  function handleFindingDisposition(finding, status) {
+    const caseId = report?.caseId || providerInitialCase?.id;
+    if (!caseId || !finding?.id) return;
+    const patientName = report?.summary?.patient?.name || "Patient";
+    persistClinicianWorkspace(recordFindingDisposition({
+      workspace: clinicianWorkspace,
+      caseId,
+      patientName,
+      finding,
+      status,
+    }));
+  }
+
+  function handleCompleteTask(taskId) {
+    persistClinicianWorkspace(updateTaskStatus(clinicianWorkspace, taskId, "completed"));
+  }
+
+  function handleInboxMarkRead(inboxId) {
+    persistClinicianWorkspace(markInboxRead(clinicianWorkspace, inboxId));
+  }
 
   function chooseRole(nextRole) {
     clearAllAuthState();
@@ -525,13 +626,24 @@ function App() {
 
   const isClinicianShell = role === "clinician" && (
     screen === "clinician-home"
+    || screen === "clinician-patients"
     || screen === "provider-home"
     || screen === "clinical-mission-control"
     || screen === "clinician-tasks"
+    || screen === "clinician-inbox"
+    || screen === "clinician-reports"
+    || screen === "clinician-analytics"
+    || screen === "clinician-settings"
     || screen === "clinician-guidelines"
     || screen === "report"
     || screen === "note"
   );
+
+  const clinicianDisplayName = formatClinicianDisplayName(provider);
+  const activeCaseId = report?.caseId || providerInitialCase?.id || null;
+  const activeCaseDispositions = activeCaseId
+    ? (clinicianWorkspace.dispositions?.[activeCaseId] || {})
+    : {};
 
   return (
     <div className="shell">
@@ -543,7 +655,14 @@ function App() {
           <span className="role-chip role-chip--patient">Patient</span>
         )}
         {role === "clinician" && provider?.verified && (
-          <span className="role-chip role-chip--clinician">Clinician</span>
+          <>
+            <span className="role-chip role-chip--clinician">Clinician</span>
+            {clinicianDisplayName && (
+              <span className="topbar-clinician-name">
+                {clinicianDisplayName}
+              </span>
+            )}
+          </>
         )}
         <div className="topbar-actions">
           {role === "clinician" && provider?.verified && authToken ? (
@@ -641,7 +760,18 @@ function App() {
 
         {screen === "clinician-home" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianHome
-            completedReviews={loadCompletedReviewRows(clinicianCases)}
+            completedReviews={clinicianAttentionRows}
+            draftIntakes={clinicianDraftIntakes}
+            clinicianName={clinicianDisplayName}
+            onNavigate={handleClinicianNav}
+            onOpenCompletedReview={openCompletedReviewFromPanel}
+            onStartNewReview={startNewClinicianIntake}
+          />
+        )}
+
+        {screen === "clinician-patients" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianPatients
+            completedReviews={clinicianAttentionRows}
             draftIntakes={clinicianDraftIntakes}
             onNavigate={handleClinicianNav}
             onOpenCompletedReview={openCompletedReviewFromPanel}
@@ -651,7 +781,46 @@ function App() {
         )}
 
         {screen === "clinician-tasks" && role === "clinician" && provider?.verified && authToken && (
-          <ClinicianTasks onNavigate={handleClinicianNav} />
+          <ClinicianTasks
+            workspace={clinicianWorkspace}
+            onNavigate={handleClinicianNav}
+            onOpenCase={openClinicianCaseById}
+            onCompleteTask={handleCompleteTask}
+          />
+        )}
+
+        {screen === "clinician-inbox" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianInbox
+            workspace={clinicianWorkspace}
+            onNavigate={handleClinicianNav}
+            onOpenCase={openClinicianCaseById}
+            onMarkRead={handleInboxMarkRead}
+          />
+        )}
+
+        {screen === "clinician-reports" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianReports
+            completedReviews={clinicianAttentionRows}
+            onNavigate={handleClinicianNav}
+            onOpenCompletedReview={openCompletedReviewFromPanel}
+          />
+        )}
+
+        {screen === "clinician-analytics" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianAnalytics
+            attentionRows={clinicianAttentionRows}
+            workspace={clinicianWorkspace}
+            onNavigate={handleClinicianNav}
+          />
+        )}
+
+        {screen === "clinician-settings" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianSettings
+            settings={clinicianWorkspace.settings}
+            onNavigate={handleClinicianNav}
+            onChangeSettings={handleClinicianSettingsChange}
+            onResetDemoPatient={reloadSparcDemoCase}
+          />
         )}
 
         {screen === "clinician-guidelines" && role === "clinician" && provider?.verified && authToken && (
@@ -729,6 +898,10 @@ function App() {
           <ClinicalMissionControl
             report={report}
             intakeProfile={intakeProfile || report.intakeProfile}
+            clinicianName={clinicianDisplayName}
+            caseId={activeCaseId}
+            savedDispositions={activeCaseDispositions}
+            onDispositionChange={handleFindingDisposition}
             onNavigate={handleClinicianNav}
             onOpenFullReport={openClinicianReportDashboard}
             onDraftNote={() => {

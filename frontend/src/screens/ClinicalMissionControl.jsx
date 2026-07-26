@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
 import PatientHeader from "../components/clinical/PatientHeader";
 import MetricStrip from "../components/clinical/MetricStrip";
@@ -9,13 +9,271 @@ import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
 import {
   assistantContextFromReport,
   buildMissionControlModel,
+  formatCurrency,
   scopedPromptForFinding,
 } from "../lib/clinicalMissionControl";
 import "../styles/clinical-mission-control.css";
 
+const FINDING_BANDS = [
+  { key: "immediate", label: "Immediate" },
+  { key: "review", label: "Review" },
+  { key: "monitor", label: "Monitor" },
+  { key: "continue", label: "Continue" },
+];
+
+function ExecutiveSummarySection({ executive, metrics }) {
+  if (!executive) return null;
+
+  return (
+    <section className="cmc-executive-summary" aria-labelledby="cmc-executive-title">
+      <div className="cmc-section-heading">
+        <h2 id="cmc-executive-title" className="cmc-section-title">Executive summary</h2>
+        <p className="muted">Clinical intelligence overview for this visit.</p>
+      </div>
+      <div className="cmc-executive-grid">
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Overall risk</p>
+          <p className="cmc-executive-risk">{executive.overallRisk}</p>
+        </article>
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Findings</p>
+          <p className="cmc-metric-value">{executive.findingCount}</p>
+        </article>
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Recommendations</p>
+          <p className="cmc-metric-value">{executive.recommendationCount}</p>
+        </article>
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Immediate review</p>
+          <p className="cmc-metric-value">{executive.immediateReviewCount}</p>
+        </article>
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Medication burden</p>
+          <p className="cmc-metric-value">{executive.pillBurden || "—"}</p>
+        </article>
+        <article className="cmc-executive-card">
+          <p className="cmc-metric-label">Est. annual savings</p>
+          <p className="cmc-metric-value">
+            {formatCurrency(metrics?.estimatedAnnualSavings)}
+          </p>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function ClinicalStorySection({ story, onAsk }) {
+  if (!story) return null;
+
+  return (
+    <section className="cmc-clinical-story" aria-labelledby="cmc-story-title">
+      <div className="cmc-section-heading">
+        <h2 id="cmc-story-title" className="cmc-section-title">Clinical story</h2>
+        <button type="button" className="secondary-button" onClick={onAsk}>
+          Explain this story
+        </button>
+      </div>
+      <div className="cmc-story-body">
+        {story.split(/\n{2,}/).map((paragraph) => (
+          <p key={paragraph.slice(0, 40)}>{paragraph.trim()}</p>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ImmediateActionsSection({ actions }) {
+  if (!actions?.length) return null;
+
+  return (
+    <section className="cmc-immediate-actions" aria-labelledby="cmc-immediate-title">
+      <h2 id="cmc-immediate-title" className="cmc-section-title">Immediate actions</h2>
+      <ul className="cmc-action-checklist">
+        {actions.map((action) => (
+          <li key={action}>{action}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FindingsByBandSection({
+  bands,
+  expandedId,
+  dispositions,
+  onToggle,
+  onAccept,
+  onModify,
+  onDismiss,
+  onViewEvidence,
+  onAskOpenRx,
+}) {
+  const hasFindings = FINDING_BANDS.some(({ key }) => bands?.[key]?.length);
+  if (!hasFindings) {
+    return (
+      <section className="cmc-priorities" aria-labelledby="cmc-priorities-title">
+        <h2 id="cmc-priorities-title" className="cmc-section-title">Clinical findings</h2>
+        <p className="muted">No actionable findings — regimen looks appropriate.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="cmc-priorities" aria-labelledby="cmc-priorities-title">
+      <h2 id="cmc-priorities-title" className="cmc-section-title">Clinical findings</h2>
+      {FINDING_BANDS.map(({ key, label }) => {
+        const findings = bands?.[key] || [];
+        if (!findings.length) return null;
+        return (
+          <div key={key} className="cmc-finding-band">
+            <h3 className="cmc-finding-band-title">{label}</h3>
+            <div className="cmc-findings-list">
+              {findings.map((finding) => (
+                <PriorityFinding
+                  key={finding.id}
+                  finding={finding}
+                  expanded={expandedId === finding.id}
+                  disposition={dispositions[finding.id]}
+                  onToggle={() => onToggle(finding.id)}
+                  onAccept={() => onAccept(finding)}
+                  onModify={() => onModify(finding)}
+                  onDismiss={() => onDismiss(finding)}
+                  onViewEvidence={() => onViewEvidence(finding)}
+                  onAskOpenRx={() => onAskOpenRx(finding)}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function RecommendationsSection({ recommendations }) {
+  if (!recommendations?.length) return null;
+
+  return (
+    <section className="cmc-recommendations" aria-labelledby="cmc-recommendations-title">
+      <h2 id="cmc-recommendations-title" className="cmc-section-title">Recommendations</h2>
+      <div className="cmc-recommendation-list">
+        {recommendations.map((rec) => (
+          <article key={rec.id} className="cmc-recommendation-card">
+            <p className="cmc-recommendation-kicker">Recommended action</p>
+            <h3>{rec.title}</h3>
+            {rec.expectedBenefit && (
+              <>
+                <p className="cmc-recommendation-label">Expected benefit</p>
+                <p>{rec.expectedBenefit}</p>
+              </>
+            )}
+            {rec.supportingFindings?.length > 0 && (
+              <>
+                <p className="cmc-recommendation-label">Supporting findings</p>
+                <ul>
+                  {rec.supportingFindings.map((item) => (
+                    <li key={String(item)}>{typeof item === "string" ? item : item.title || item.label}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {rec.evidence?.length > 0 && (
+              <>
+                <p className="cmc-recommendation-label">Evidence</p>
+                <ul>
+                  {rec.evidence.map((item) => (
+                    <li key={item.label || item.sourceTitle || item}>{item.label || item.sourceTitle || String(item)}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function MedicationReviewSection({ cards }) {
+  if (!cards?.length) return null;
+
+  return (
+    <section className="cmc-medication-review" aria-labelledby="cmc-med-review-title">
+      <h2 id="cmc-med-review-title" className="cmc-section-title">Medication review</h2>
+      <div className="cmc-med-review-list">
+        {cards.map((card) => (
+          <details key={card.name} className="cmc-med-review-card">
+            <summary>
+              <span className="cmc-med-review-name">{card.name}</span>
+              <span className="cmc-med-review-disposition">{card.disposition}</span>
+            </summary>
+            <div className="cmc-med-review-body">
+              {card.benefits?.length > 0 && (
+                <div>
+                  <p className="cmc-recommendation-label">Benefits</p>
+                  <ul>{card.benefits.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              )}
+              {card.concerns?.length > 0 && (
+                <div>
+                  <p className="cmc-recommendation-label">Concerns</p>
+                  <ul>{card.concerns.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              )}
+              {card.interactionCount > 0 && (
+                <p className="cmc-med-review-meta">Interactions: {card.interactionCount}</p>
+              )}
+              {card.monitoring?.length > 0 && (
+                <div>
+                  <p className="cmc-recommendation-label">Monitoring</p>
+                  <ul>{card.monitoring.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              )}
+              {card.evidence?.length > 0 && (
+                <div>
+                  <p className="cmc-recommendation-label">Evidence</p>
+                  <ul>
+                    {card.evidence.map((item) => (
+                      <li key={`${item.label}-${item.url || "chart"}`}>{item.label}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ClinicalTimelineSection({ timeline }) {
+  if (!timeline?.length) return null;
+
+  return (
+    <section className="cmc-timeline" aria-labelledby="cmc-timeline-title">
+      <h2 id="cmc-timeline-title" className="cmc-section-title">Clinical timeline</h2>
+      {timeline.map((section) => (
+        <div key={section.label} className="cmc-timeline-band">
+          <h3>{section.label}</h3>
+          <ul>
+            {section.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default function ClinicalMissionControl({
   report,
   intakeProfile,
+  clinicianName = null,
+  caseId = null,
+  savedDispositions = {},
+  onDispositionChange,
   onNavigate,
   onOpenFullReport,
   onDraftNote,
@@ -31,15 +289,20 @@ export default function ClinicalMissionControl({
   );
 
   const [expandedId, setExpandedId] = useState(model.findings[0]?.id || null);
-  const [dispositions, setDispositions] = useState({});
+  const [dispositions, setDispositions] = useState(savedDispositions);
   const [assistantScope, setAssistantScope] = useState(null);
+
+  useEffect(() => {
+    setDispositions(savedDispositions);
+  }, [caseId, savedDispositions]);
+
+  function applyDisposition(finding, status) {
+    setDispositions((current) => ({ ...current, [finding.id]: status }));
+    onDispositionChange?.(finding, status);
+  }
 
   function toggleFinding(id) {
     setExpandedId((current) => (current === id ? null : id));
-  }
-
-  function setDisposition(id, status) {
-    setDispositions((current) => ({ ...current, [id]: status }));
   }
 
   function openAssistantScope(scope) {
@@ -47,7 +310,7 @@ export default function ClinicalMissionControl({
   }
 
   function handleAccept(finding) {
-    setDisposition(finding.id, "accepted");
+    applyDisposition(finding, "accepted");
     openAssistantScope({
       id: `accept-${finding.id}`,
       label: `Accepted: ${finding.title}`,
@@ -56,7 +319,7 @@ export default function ClinicalMissionControl({
   }
 
   function handleModify(finding) {
-    setDisposition(finding.id, "modified");
+    applyDisposition(finding, "modified");
     openAssistantScope({
       id: `modify-${finding.id}`,
       label: `Modify: ${finding.title}`,
@@ -65,7 +328,7 @@ export default function ClinicalMissionControl({
   }
 
   function handleDismiss(finding) {
-    setDisposition(finding.id, "dismissed");
+    applyDisposition(finding, "dismissed");
     setExpandedId((current) => (current === finding.id ? null : current));
   }
 
@@ -102,6 +365,18 @@ export default function ClinicalMissionControl({
     });
   }
 
+  function handleExplainStory() {
+    openAssistantScope({
+      id: "clinical-story",
+      label: "Clinical story",
+      prompt: [
+        "Explain this patient's clinical story in plain language for a busy clinician.",
+        model.executive?.clinicalStory || "",
+        "Tie the narrative to the prioritized findings and what to do first.",
+      ].join("\n\n"),
+    });
+  }
+
   return (
     <div className="cmc-shell">
       <ClinicianNavRail
@@ -112,15 +387,18 @@ export default function ClinicalMissionControl({
           <button
             type="button"
             className="secondary-button cmc-nav-back"
-            onClick={() => onNavigate({ id: "patients", screen: "clinician-home" })}
+            onClick={() => onNavigate({ id: "dashboard", screen: "clinician-home" })}
           >
-            All patients
+            Dashboard
           </button>
         ) : null}
       />
 
       <main className="cmc-workspace">
         <div className="cmc-workspace-toolbar no-print">
+          {clinicianName && (
+            <p className="cmc-dashboard-clinician cmc-workspace-clinician">{clinicianName}</p>
+          )}
           <div className="cmc-workspace-actions">
             {onOpenFullReport && (
               <button type="button" className="secondary-button" onClick={onOpenFullReport}>
@@ -142,30 +420,33 @@ export default function ClinicalMissionControl({
 
         <PatientHeader patient={model.patient} />
         <MetricStrip metrics={model.metrics} findings={model.findings} />
+        <ExecutiveSummarySection executive={model.executive} metrics={model.metrics} />
+        <ClinicalStorySection story={model.executive?.clinicalStory} onAsk={handleExplainStory} />
+        <ImmediateActionsSection actions={model.immediateActions} />
+        <FindingsByBandSection
+          bands={model.findingBands}
+          expandedId={expandedId}
+          dispositions={dispositions}
+          onToggle={toggleFinding}
+          onAccept={handleAccept}
+          onModify={handleModify}
+          onDismiss={handleDismiss}
+          onViewEvidence={handleViewEvidence}
+          onAskOpenRx={handleAskOpenRx}
+        />
+        <RecommendationsSection recommendations={model.recommendations} />
+        <MedicationReviewSection cards={model.medicationReviews} />
+        <ClinicalTimelineSection timeline={model.timeline} />
 
-        <section className="cmc-priorities" aria-labelledby="cmc-priorities-title">
-          <h2 id="cmc-priorities-title" className="cmc-section-title">Today&apos;s priorities</h2>
-          {model.findings.length === 0 ? (
-            <p className="muted">No actionable findings — regimen looks appropriate.</p>
-          ) : (
-            <div className="cmc-findings-list">
-              {model.findings.map((finding) => (
-                <PriorityFinding
-                  key={finding.id}
-                  finding={finding}
-                  expanded={expandedId === finding.id}
-                  disposition={dispositions[finding.id]}
-                  onToggle={() => toggleFinding(finding.id)}
-                  onAccept={() => handleAccept(finding)}
-                  onModify={() => handleModify(finding)}
-                  onDismiss={() => handleDismiss(finding)}
-                  onViewEvidence={() => handleViewEvidence(finding)}
-                  onAskOpenRx={() => handleAskOpenRx(finding)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        {model.integrityWarnings?.length > 0 && (
+          <section className="cmc-integrity-warnings" aria-label="Data integrity warnings">
+            {model.integrityWarnings.map((warning) => (
+              <p key={`${warning.code}-${warning.issue || warning.message}`} className="cmc-integrity-warning">
+                {warning.message}
+              </p>
+            ))}
+          </section>
+        )}
 
         <IntentShortcuts onSelectIntent={handleIntent} />
 
