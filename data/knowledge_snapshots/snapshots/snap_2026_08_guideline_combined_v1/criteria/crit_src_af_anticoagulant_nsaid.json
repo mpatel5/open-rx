@@ -1,0 +1,73 @@
+{
+  "id": "crit_src_af_anticoagulant_nsaid",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_anticoagulant_nsaid",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Avoid chronic NSAID use with anticoagulation when possible; prefer non-pharmacologic or acetaminophen-based analgesia.",
+  "sourceLanguage": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+  "evidenceIds": [
+    "ev_src_af_anticoagulant_nsaid"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "requiresAllRxclassGroups": [
+    [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    [
+      "nonsteroidal anti-inflammatory"
+    ]
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Avoid chronic NSAID use with anticoagulation when possible; prefer non-pharmacologic or acetaminophen-based analgesia.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2024",
+    "sourceSection": "bleeding_risk_antithrombotic_optimization",
+    "sourceSpan": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+    "sourceSpanOriginal": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+    "sourceSpanNormalized": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_af_bleeding_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "eee7335b62b0616ed4ff26390aadfb18b0a136360f1e5387c43549f695144318",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
+    "sourceOrganization": "ACC/AHA",
+    "sectionHierarchy": [
+      "Bleeding Risk"
+    ],
+    "sourceQuoteHash": "e6351ed0",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

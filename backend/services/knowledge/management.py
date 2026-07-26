@@ -287,6 +287,8 @@ def get_provenance_for_criterion(criterion_id: str) -> dict[str, Any]:
 
 
 def build_knowledge_dashboard() -> dict[str, Any]:
+    from backend.services.knowledge.production_ops import build_production_health_report
+
     return {
         "active_snapshot": get_active_snapshot_status(),
         "snapshots": list_snapshot_history()[:20],
@@ -294,5 +296,6 @@ def build_knowledge_dashboard() -> dict[str, Any]:
         "migration_registry": get_migration_registry_summary(),
         "feature_flags": get_runtime_feature_flags(),
         "promotion_history": list_promotion_history()[:20],
+        "production_health": build_production_health_report(),
         "generated_at": datetime.now(UTC).isoformat(),
     }

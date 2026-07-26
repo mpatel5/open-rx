@@ -52,7 +52,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_af_triple_antithrombotic",
-      "governed_criterion_id": "crit_guideline_af_triple_antithrombotic",
+      "governed_criterion_id": "crit_src_af_triple_antithrombotic",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
         "status": "passing",
@@ -73,7 +73,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_nsaid",
-      "governed_criterion_id": "crit_guideline_af_anticoagulant_nsaid",
+      "governed_criterion_id": "crit_src_af_anticoagulant_nsaid",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
         "status": "passing",
@@ -94,7 +94,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
-      "governed_criterion_id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
+      "governed_criterion_id": "crit_src_af_anticoagulant_antiplatelet_nsaid_triple",
       "source_guideline_id": "acc_aha_af_2023",
       "parity": {
         "status": "passing",
@@ -115,7 +115,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
-      "governed_criterion_id": "crit_guideline_hyperkalemia_raas_triple",
+      "governed_criterion_id": "crit_src_hyperkalemia_raas_triple",
       "source_guideline_id": "fda_raas_hyperkalemia",
       "parity": {
         "status": "passing",
@@ -138,7 +138,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_hf_missing_sglt2i",
-      "governed_criterion_id": "crit_guideline_hf_missing_sglt2i",
+      "governed_criterion_id": "crit_src_hf_missing_sglt2i",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
         "status": "passing",
@@ -159,7 +159,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_hf_missing_beta_blocker",
-      "governed_criterion_id": "crit_guideline_hf_missing_beta_blocker",
+      "governed_criterion_id": "crit_src_hf_missing_beta_blocker",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
         "status": "passing",
@@ -180,7 +180,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_hf_missing_mra",
-      "governed_criterion_id": "crit_guideline_hf_missing_mra",
+      "governed_criterion_id": "crit_src_hf_missing_mra",
       "source_guideline_id": "aha_acc_hfsa_hf_2022",
       "parity": {
         "status": "passing",
@@ -201,7 +201,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_diabetes_ckd_sglt2i_gap",
-      "governed_criterion_id": "crit_guideline_diabetes_ckd_sglt2i_gap",
+      "governed_criterion_id": "crit_src_diabetes_ckd_sglt2i_gap",
       "source_guideline_id": "ada_kdigo_diabetes_ckd",
       "parity": {
         "status": "passing",
@@ -222,7 +222,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_diabetes_ascvd_glp1_or_sglt2_gap",
-      "governed_criterion_id": "crit_guideline_diabetes_ascvd_glp1_or_sglt2_gap",
+      "governed_criterion_id": "crit_src_diabetes_ascvd_glp1_or_sglt2_gap",
       "source_guideline_id": "ada_diabetes",
       "parity": {
         "status": "passing",
@@ -243,7 +243,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_hypertension_monotherapy_gap",
-      "governed_criterion_id": "crit_guideline_hypertension_monotherapy_gap",
+      "governed_criterion_id": "crit_src_hypertension_monotherapy_gap",
       "source_guideline_id": "acc_aha_hypertension_2017",
       "parity": {
         "status": "passing",
@@ -264,7 +264,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_copd_maintenance_inhaler_gap",
-      "governed_criterion_id": "crit_guideline_copd_maintenance_inhaler_gap",
+      "governed_criterion_id": "crit_src_copd_maintenance_inhaler_gap",
       "source_guideline_id": "gold_copd",
       "parity": {
         "status": "passing",
@@ -285,7 +285,7 @@
       "rule_type": "guideline_optimization",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
-      "governed_criterion_id": "crit_guideline_copd_bronchodilator_monotherapy_gap",
+      "governed_criterion_id": "crit_src_copd_bronchodilator_monotherapy_gap",
       "source_guideline_id": "gold_copd",
       "parity": {
         "status": "passing",
@@ -327,7 +327,7 @@
       "rule_type": "guideline_gap",
       "migration_status": "catalog_retired",
       "catalog_criterion_id": "crit_guideline_lipid_ascvd_statin_gap",
-      "governed_criterion_id": "crit_guideline_lipid_ascvd_statin_gap",
+      "governed_criterion_id": "crit_src_lipid_ascvd_statin_gap",
       "source_guideline_id": "acc_aha_lipid",
       "parity": {
         "status": "passing",

@@ -44,8 +44,21 @@ def test_build_knowledge_dashboard_shape():
     ],
 )
 def test_knowledge_api_requires_auth(route):
+    import os
+    import tempfile
+
     from fastapi.testclient import TestClient
+
+    auth_db = os.path.join(tempfile.gettempdir(), "openrx_test_km_api_auth.db")
+    os.environ["OPENRX_PLATFORM_AUTH_DB"] = auth_db
+    os.environ["OPENRX_AUTH_DEV_MODE"] = "1"
+
     from backend.api import app
+    from backend.services.identity.platform_auth import init_platform_auth_db
+
+    if os.path.exists(auth_db):
+        os.remove(auth_db)
+    init_platform_auth_db()
 
     client = TestClient(app)
     response = client.get(route)

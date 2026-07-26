@@ -1,11 +1,22 @@
 """Curated therapeutic alternatives on safety findings."""
 
-from backend.services.optimization.therapeutic_alternatives import suggest_therapeutic_alternatives
+from backend.services.recommendations.catalog import suggest_therapeutic_alternatives
+from backend.services.recommendations.standalone import apply_family13_to_safety_report
 from backend.services.reports.safety_issues import build_medication_safety_report
 
 
+def _build_with_recommendations(*args, **kwargs):
+    report = build_medication_safety_report(*args, **kwargs)
+    apply_family13_to_safety_report(
+        report,
+        medications=kwargs.get("medications"),
+        patient=kwargs.get("patient"),
+    )
+    return report
+
+
 def test_pregnancy_ace_inhibitor_suggests_labetalol():
-    report = build_medication_safety_report(
+    report = _build_with_recommendations(
         {
             "contraindications": [{
                 "medication": "lisinopril",
@@ -34,7 +45,7 @@ def test_pregnancy_ace_inhibitor_suggests_labetalol():
 
 
 def test_metformin_severe_renal_suggests_insulin():
-    report = build_medication_safety_report(
+    report = _build_with_recommendations(
         {
             "contraindications": [{
                 "medication": "metformin",
@@ -70,7 +81,7 @@ def test_metformin_severe_renal_suggests_insulin():
 
 
 def test_tmp_smx_sulfa_allergy_suggests_nitrofurantoin():
-    report = build_medication_safety_report(
+    report = _build_with_recommendations(
         {"contraindications": []},
         {"renal": {"adjustments": []}},
         {
@@ -111,9 +122,9 @@ def test_alternatives_not_suggested_without_matching_context():
 
 
 def test_optimizer_af_triple_antithrombotic_suggests_deescalation():
-    from backend.services.optimization.therapeutic_alternatives import (
-        attach_therapeutic_alternatives_to_guideline_finding,
-    )
+    from backend.services.findings.adapters import adapt_guideline_gap_report
+    from backend.services.recommendations.apply import apply_recommendations_to_report_findings
+    from backend.services.recommendations.producer import produce_recommendations_for_finding
 
     finding = {
         "rule_id": "af_triple_antithrombotic",
@@ -122,11 +133,13 @@ def test_optimizer_af_triple_antithrombotic_suggests_deescalation():
         "reason": "Anticoagulant plus two antiplatelet agents increases bleeding risk.",
         "matched_medications": ["Warfarin 5 mg", "Clopidogrel 75 mg", "Aspirin 81 mg"],
     }
-    attach_therapeutic_alternatives_to_guideline_finding(
-        finding,
+    findings = adapt_guideline_gap_report({"findings": [finding]})
+    recommendations = produce_recommendations_for_finding(
+        findings[0],
         medications=_demo_meds(),
         patient={"age": 76, "labs": {"egfr": 42}},
     )
+    apply_recommendations_to_report_findings({"findings": [finding]}, recommendations)
     assert finding.get("therapeutic_alternatives")
     assert any(
         "monotherapy" in (alt.get("alternative") or "").lower()

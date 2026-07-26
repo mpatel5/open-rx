@@ -11,8 +11,10 @@ from jwt import PyJWKClient
 
 GOOGLE_CLIENT_ID = os.environ.get("OPENRX_GOOGLE_CLIENT_ID", "").strip()
 APPLE_CLIENT_ID = os.environ.get("OPENRX_APPLE_CLIENT_ID", "").strip()
+MICROSOFT_CLIENT_ID = os.environ.get("OPENRX_MICROSOFT_CLIENT_ID", "").strip()
 _APPLE_JWKS_URL = "https://appleid.apple.com/auth/keys"
 _GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+_MICROSOFT_JWKS_URL = "https://login.microsoftonline.com/common/discovery/v2.0/keys"
 
 
 class OAuthVerificationError(Exception):
@@ -24,6 +26,54 @@ class OAuthVerificationError(Exception):
 @lru_cache(maxsize=1)
 def _apple_jwks_client() -> PyJWKClient:
     return PyJWKClient(_APPLE_JWKS_URL)
+
+
+@lru_cache(maxsize=1)
+def _microsoft_jwks_client() -> PyJWKClient:
+    return PyJWKClient(_MICROSOFT_JWKS_URL)
+
+
+def verify_microsoft_id_token(id_token: str) -> dict:
+    clean = (id_token or "").strip()
+    if not clean:
+        raise OAuthVerificationError("Microsoft sign-in token is required.")
+    if not MICROSOFT_CLIENT_ID:
+        raise OAuthVerificationError(
+            "Microsoft sign-in is not configured on this server.",
+            status_code=503,
+        )
+
+    try:
+        signing_key = _microsoft_jwks_client().get_signing_key_from_jwt(clean)
+        payload = jwt.decode(
+            clean,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=MICROSOFT_CLIENT_ID,
+            options={"verify_iss": False},
+        )
+    except jwt.PyJWTError as exc:
+        raise OAuthVerificationError("Microsoft sign-in could not be verified.", status_code=401) from exc
+
+    issuer = (payload.get("iss") or "").strip()
+    if not issuer.startswith("https://login.microsoftonline.com/"):
+        raise OAuthVerificationError("Microsoft sign-in issuer mismatch.", status_code=401)
+
+    email = (
+        (payload.get("preferred_username") or payload.get("email") or "").strip().lower()
+    )
+    subject = (payload.get("oid") or payload.get("sub") or "").strip()
+    if not email or not subject:
+        raise OAuthVerificationError(
+            "Microsoft sign-in did not include an email address.",
+            status_code=401,
+        )
+
+    return {
+        "email": email,
+        "subject": subject,
+        "name": (payload.get("name") or "").strip() or None,
+    }
 
 
 def verify_google_id_token(id_token: str) -> dict:

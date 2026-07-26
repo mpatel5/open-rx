@@ -47,7 +47,11 @@ async function request(path, options = {}) {
 
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, { ...options, headers });
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+      credentials: path.startsWith("/api/knowledge/") ? "include" : options.credentials,
+    });
   } catch {
     throw new Error(
       "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"

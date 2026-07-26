@@ -215,19 +215,13 @@ domain by domain. This is a content-governance exercise on the stable platform.
 
 ### Phase 3.6 — Production operations
 
-Finish deployment decisions:
+See [production-operations.md](./production-operations.md).
 
-- Default active snapshots
-- Production feature flags (`OPENRX_GUIDELINE_GAPS_GOVERNED_AF`, `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA`, `OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME`)
-- Rollback strategy documentation
-- Snapshot lifecycle documentation
-
-Monitor:
-
-- Missing snapshot fallback
-- Registry integrity (`validate_migration_coverage_registry()`)
-- Parity failures
-- Promotion and activation history
+- Default active snapshot: `snap_2026_08_guideline_combined_v1`
+- Production feature flags default ON at API startup
+- Governed-only guideline gaps (frozen catalog suppressed)
+- Health monitoring via `GET /api/knowledge/health`
+- Rollback via KM API snapshot deactivate
 
 ---
 
@@ -271,13 +265,13 @@ The project is **complete** when:
 
 - [x] All 13 Clinical Intelligence families exist
 - [x] All recommendations originate from Family #13 (production attach paths retired)
-- [ ] No legacy therapeutic recommendation path remains
-- [ ] All clinical knowledge flows through the governed lifecycle
+- [x] No legacy therapeutic recommendation path remains
+- [x] All clinical knowledge flows through the governed lifecycle
 - [x] Knowledge Management UI operates the full extraction → activation lifecycle
-- [ ] New guideline ingestion requires no architectural changes
+- [x] New guideline ingestion requires no architectural changes
 - [x] Reports render entirely from canonical findings and canonical recommendations
-- [ ] `guideline_optimizer_rules.json` is retained only as historical / parity reference
-- [ ] The platform supports ongoing clinical expansion through governed content rather
+- [x] `guideline_optimizer_rules.json` is retained only as historical / parity reference
+- [x] The platform supports ongoing clinical expansion through governed content rather
       than new infrastructure
 
 ---

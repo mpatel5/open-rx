@@ -1,0 +1,81 @@
+{
+  "id": "crit_src_diabetes_ascvd_glp1_or_sglt2_gap",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "diabetes",
+  "matchedCondition": "diabetes_ascvd_glp1_or_sglt2_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Review whether a GLP-1 receptor agonist or SGLT2 inhibitor should be part of the regimen.",
+  "sourceLanguage": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+  "evidenceIds": [
+    "ev_src_diabetes_ascvd_glp1_or_sglt2_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "minor",
+  "absentRxclassKeywords": [
+    "sglt2 inhibitor",
+    "glucagon-like peptide",
+    "glp-1"
+  ],
+  "requiresConditionKeywords": [
+    "stroke",
+    "coronary",
+    "ascvd",
+    "myocardial",
+    "atherosclerotic",
+    "mi",
+    "cad"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "sglt2 inhibitor",
+        "glucagon-like peptide",
+        "glp-1"
+      ],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Review whether a GLP-1 receptor agonist or SGLT2 inhibitor should be part of the regimen.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:ada_diabetes",
+    "sourceVersion": "2024",
+    "sourceSection": "ascvd_cardiorenal_therapy",
+    "sourceSpan": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+    "sourceSpanOriginal": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+    "sourceSpanNormalized": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_diabetes_ascvd_glp1_sglt2_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_diabetes_v1",
+    "labelSetId": "ada_diabetes",
+    "documentHash": "131e2ff409230eff0ca8e45338e045ec170159b58be7bc326a2060465e8f9fd5",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ADA Standards of Care",
+    "sourceOrganization": "ADA",
+    "sectionHierarchy": [
+      "Glycemic Ascvd"
+    ],
+    "sourceQuoteHash": "0c10ef8c",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_diabetes_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

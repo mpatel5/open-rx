@@ -38,8 +38,9 @@ Families 1–12 (findings) → merge → infer → Family #13 (recommendations) 
 `ClinicalRecommendation.to_legacy_alternative()` maps to the historical
 `therapeutic_alternatives` dict shape for backward-compatible report surfaces.
 
-Production attach paths (`attach_therapeutic_alternatives_*`) are retired; the catalog
-rule engine in `therapeutic_alternatives.py` remains for catalog evaluation only.
+Production attach paths (`attach_therapeutic_alternatives_*`) are retired. Catalog rule
+evaluation lives in `backend/services/recommendations/catalog.py`; Family #13 applies
+recommendations via `backend/services/recommendations/apply.py`.
 
 ## Related docs
 

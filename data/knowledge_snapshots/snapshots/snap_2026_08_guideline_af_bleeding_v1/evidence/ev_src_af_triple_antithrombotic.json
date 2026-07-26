@@ -1,0 +1,11 @@
+{
+  "id": "ev_src_af_triple_antithrombotic",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
+  "excerpt": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+  "organization": "ACC/AHA",
+  "sectionTitle": "Bleeding Risk",
+  "canonicalUrl": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
+  "retrievedAt": "2026-06-27",
+  "documentHash": "55cf008ac93cb6c5e2463a22c25f8b5b5f864630f6a5ad0b09e6b061d005c434"
+}

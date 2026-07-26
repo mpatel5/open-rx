@@ -10,7 +10,7 @@ from backend.models.recommendation_contract import (
     RecommendationProvenance,
     stable_recommendation_id,
 )
-from backend.services.optimization.therapeutic_alternatives import (
+from backend.services.recommendations.catalog import (
     drug_classes_for_medication,
     suggest_therapeutic_alternatives,
 )

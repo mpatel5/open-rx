@@ -1,0 +1,11 @@
+{
+  "id": "ev_src_lipid_ascvd_statin_gap",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "ACC/AHA Cholesterol Guideline",
+  "excerpt": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+  "organization": "ACC/AHA",
+  "sectionTitle": "Ascvd Statin",
+  "canonicalUrl": "https://www.heart.org/en/health-topics/cholesterol/about-cholesterol",
+  "retrievedAt": "2026-06-27",
+  "documentHash": "fc8fdf1077fa36642caee1023b3caf93713be95e66a0b9845cd4bf75d8e64180"
+}

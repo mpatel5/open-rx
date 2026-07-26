@@ -88,3 +88,29 @@ def test_update_migration_registry_criterion(tmp_path, asthma_bridge_bundle):
     rule = payload["rules"][0]
     assert rule["governed_criterion_id"] == "crit_src_asthma_ics_controller_gap"
     assert rule["migration_status"] == "catalog_retired"
+
+
+def test_promote_configured_bridge_domains_updates_registry(tmp_path):
+    from backend.services.knowledge.bridge_to_source_promotion import promote_configured_bridge_domains
+
+    registry_path = tmp_path / "coverage_registry.json"
+    registry_path.write_text(
+        json.dumps({
+            "registry_version": "3",
+            "rules": [
+                {"rule_id": "lipid_ascvd_statin_gap", "governed_criterion_id": "crit_guideline_lipid_ascvd_statin_gap"},
+            ],
+        }),
+        encoding="utf-8",
+    )
+    snapshot_root = tmp_path / "knowledge_snapshots"
+    promote_configured_bridge_domains(
+        snapshot_root=snapshot_root,
+        registry_path=registry_path,
+        skip_existing_snapshots=False,
+        domain_snapshot_ids=["snap_2026_08_guideline_lipids_v1"],
+    )
+    payload = json.loads(registry_path.read_text(encoding="utf-8"))
+    by_id = {rule["rule_id"]: rule["governed_criterion_id"] for rule in payload["rules"]}
+    assert by_id["lipid_ascvd_statin_gap"] == "crit_src_lipid_ascvd_statin_gap"
+    assert (snapshot_root / "snapshots" / "snap_2026_08_guideline_lipids_v1" / "manifest.json").exists()

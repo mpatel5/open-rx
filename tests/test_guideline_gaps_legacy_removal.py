@@ -55,6 +55,14 @@ def test_guidelines_module_has_no_optimizer_finding_producer():
     assert matches == []
 
 
+def test_therapeutic_alternatives_module_is_catalog_shim_only():
+    from backend.services.optimization import therapeutic_alternatives
+
+    source = inspect.getsource(therapeutic_alternatives)
+    assert "attach_therapeutic" not in source
+    assert "suggest_therapeutic_alternatives" in source
+
+
 def test_legacy_strangler_no_longer_lists_guideline_optimizer_engine():
     from backend.services.intelligence.legacy_strangler import LEGACY_ENGINE_MODULES
 

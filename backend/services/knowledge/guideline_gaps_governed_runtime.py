@@ -547,7 +547,5 @@ def catalog_skip_rule_ids_for_runtime(
             continue
         if not governed_runtime_enabled_for_rule(rule):
             continue
-        if not governed_runtime_available_for_rule(rule, snapshot):
-            continue
         skip.add(str(rule.get("rule_id") or ""))
     return skip

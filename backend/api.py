@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -43,6 +43,43 @@ from backend.services.identity.patient_auth import (  # noqa: E402
     oauth_login as patient_oauth_login,
     validate_session as validate_patient_session,
 )
+from backend.services.identity.platform_auth import (  # noqa: E402
+    PlatformAuthError,
+    dev_oauth_login as platform_dev_oauth_login,
+    get_dev_auth_info as platform_dev_auth_info,
+    init_platform_auth_db,
+    login as platform_login,
+    logout as platform_logout,
+    oauth_config as platform_oauth_config,
+    oauth_login as platform_oauth_login,
+    request_password_reset as platform_request_password_reset,
+    reset_password as platform_reset_password,
+    validate_session as validate_platform_session,
+    verify_email as platform_verify_email,
+)
+from backend.services.identity.platform_csrf import (  # noqa: E402
+    CSRF_COOKIE_NAME,
+    CSRF_HEADER_NAME,
+    csrf_cookie_flags,
+    new_csrf_token,
+    validate_csrf,
+)
+from backend.services.identity.platform_rate_limit import RateLimitError  # noqa: E402
+from backend.services.identity.platform_rbac import (  # noqa: E402
+    PERM_KM_ACTIVATE,
+    PERM_KM_PROMOTE,
+    PERM_KM_REVIEW,
+    PERM_KM_VIEW,
+    has_permission,
+    primary_workspace_route,
+)
+from backend.services.identity.platform_sessions import (  # noqa: E402
+    clear_session_cookie,
+    read_csrf_token,
+    read_session_token,
+    session_cookie_secure,
+    set_session_cookie,
+)
 from backend.services.identity.nppes import lookup_npi  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
@@ -61,8 +98,12 @@ app = FastAPI(title="OpenRx API")
 
 @app.on_event("startup")
 def _init_auth_databases():
+    from backend.services.knowledge.production_ops import apply_production_defaults
+
     init_clinician_auth_db()
     init_patient_auth_db()
+    init_platform_auth_db()
+    apply_production_defaults()
 
 
 app.add_middleware(
@@ -332,6 +373,51 @@ def _patient_auth_error(exc: PatientAuthError) -> HTTPException:
     return HTTPException(status_code=exc.status_code, detail=str(exc))
 
 
+def _platform_auth_error(exc: PlatformAuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _rate_limit_error(exc: RateLimitError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _set_csrf_cookie(response: Response, token: str | None = None) -> str:
+    value = token or new_csrf_token()
+    response.set_cookie(CSRF_COOKIE_NAME, value, **csrf_cookie_flags(secure=session_cookie_secure()))
+    return value
+
+
+def _require_csrf(request: Request) -> None:
+    if not validate_csrf(
+        cookie_value=read_csrf_token(request),
+        header_value=request.headers.get(CSRF_HEADER_NAME),
+    ):
+        raise HTTPException(status_code=403, detail="CSRF validation failed.")
+
+
+def _current_platform_user(request: Request) -> dict | None:
+    return validate_platform_session(read_session_token(request))
+
+
+def _require_platform_user(request: Request) -> dict[str, Any]:
+    user = _current_platform_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return user
+
+
+def _require_permission(request: Request, permission: str) -> dict[str, Any]:
+    user = _require_platform_user(request)
+    if not has_permission(user.get("roles", []), permission):
+        raise HTTPException(status_code=403, detail="Access denied.")
+    return user
+
+
+def _attach_platform_session(response: Response, session_token: str) -> None:
+    set_session_cookie(response, session_token)
+    _set_csrf_cookie(response)
+
+
 def _bearer_token(authorization: str | None) -> str | None:
     if not authorization:
         return None
@@ -479,6 +565,163 @@ def clinician_reset_password(request: ClinicianResetPasswordRequest):
         return reset_password(token=request.token, password=request.password)
     except AuthError as exc:
         raise _auth_error(exc)
+
+
+class PlatformOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+    id_token: str = Field(min_length=10, max_length=8192)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PlatformDevOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+
+
+class PlatformLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class PlatformForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+
+
+class PlatformResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=256)
+    password: str = Field(min_length=8, max_length=256)
+
+
+@app.get("/api/auth/oauth-config")
+def platform_auth_oauth_config(response: Response):
+    """Public OAuth client configuration for unified OpenRx sign-in."""
+    csrf_token = _set_csrf_cookie(response)
+    return {"ok": True, "csrf_token": csrf_token, **platform_oauth_config()}
+
+
+@app.post("/api/auth/csrf")
+def platform_auth_refresh_csrf(request: Request, response: Response):
+    """Issue a fresh CSRF token for cookie-authenticated requests."""
+    _require_csrf(request)
+    token = _set_csrf_cookie(response)
+    return {"ok": True, "csrf_token": token}
+
+
+@app.post("/api/auth/oauth")
+def platform_auth_oauth(request: PlatformOAuthRequest, http_request: Request, response: Response):
+    """Sign in with a verified Google or Microsoft identity token."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_oauth_login(
+            provider=request.provider,
+            id_token=request.id_token,
+            name=request.name,
+        )
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+    _attach_platform_session(response, session_token)
+    return payload
+
+
+@app.post("/api/auth/oauth/dev")
+def platform_auth_oauth_dev(request: PlatformDevOAuthRequest, http_request: Request, response: Response):
+    """Local dev sign-in when OAuth client IDs are not configured."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_dev_oauth_login(provider=request.provider)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    _attach_platform_session(response, session_token)
+    return payload
+
+
+@app.post("/api/auth/login")
+def platform_auth_login(request: PlatformLoginRequest, http_request: Request, response: Response):
+    """Sign in with email and password after the account email is verified."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_login(email=request.email, password=request.password)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+    _attach_platform_session(response, session_token)
+    return payload
+
+
+@app.get("/api/auth/me")
+def platform_auth_me(http_request: Request):
+    """Return the signed-in platform user from the session cookie."""
+    user = _current_platform_user(http_request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return {
+        "ok": True,
+        "user": user,
+        "workspace_route": primary_workspace_route(user.get("roles", [])),
+    }
+
+
+@app.post("/api/auth/logout")
+def platform_auth_logout(http_request: Request, response: Response):
+    """Sign out and clear the platform session cookie."""
+    _require_csrf(http_request)
+    platform_logout(read_session_token(http_request))
+    clear_session_cookie(response)
+    response.delete_cookie(
+        CSRF_COOKIE_NAME,
+        path="/",
+        secure=session_cookie_secure(),
+        samesite="lax",
+    )
+    return {"ok": True}
+
+
+@app.get("/api/auth/verify-email")
+def platform_auth_verify_email(token: str):
+    """Activate a platform account after the user clicks the verification link."""
+    try:
+        return platform_verify_email(token)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+
+
+@app.post("/api/auth/forgot-password")
+def platform_auth_forgot_password(
+    request: PlatformForgotPasswordRequest,
+    http_request: Request,
+):
+    """Send a password reset link when a verified account exists."""
+    _require_csrf(http_request)
+    try:
+        return platform_request_password_reset(email=request.email)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+
+
+@app.post("/api/auth/reset-password")
+def platform_auth_reset_password(
+    request: PlatformResetPasswordRequest,
+    http_request: Request,
+):
+    """Set a new password using a one-time reset token."""
+    _require_csrf(http_request)
+    try:
+        return platform_reset_password(token=request.token, password=request.password)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+
+
+@app.get("/api/auth/dev-info")
+def platform_auth_dev_info():
+    """Expose local dev login credentials when auth email delivery is disabled."""
+    info = platform_dev_auth_info()
+    if not info:
+        raise HTTPException(status_code=404, detail="Not available.")
+    return {"ok": True, **info}
 
 
 def _normalize_manual_medications(items):
@@ -965,7 +1208,12 @@ def build_frontend_summary(result: dict) -> dict:
             recommendation_registry,
             guideline_report=result.get("guideline_report"),
             findings_catalog=result.get("findings_catalog"),
+            clinical_recommendations_report=result.get("clinical_recommendations_report"),
         ),
+        "clinical_recommendations": (
+            (result.get("clinical_recommendations_report") or {}).get("governed") or {}
+        ).get("api")
+        or [],
         "analysis_version": clinical_bundle["analysis_version"],
         "clinical_findings": clinical_bundle["clinical_findings"],
         "evidence_gate": clinical_bundle["evidence_gate"],
@@ -1111,8 +1359,13 @@ def _priority_from_severity(severity: str | None) -> str:
 def _actions_from_guideline_findings(
     guideline_report: dict | None,
     findings_catalog: dict | None = None,
+    clinical_recommendations_report: dict | None = None,
 ) -> list[dict]:
     """Surface high-value guideline optimizer findings in conversational FindingCards."""
+    from backend.services.recommendations.render import (
+        enrich_action_with_governed,
+        governed_alternatives_for_rule,
+    )
     from backend.services.reports.executive_summary import format_immediate_action
 
     actions: list[dict] = []
@@ -1145,7 +1398,12 @@ def _actions_from_guideline_findings(
             or payload.get("rule_type")
             or "guideline_optimization",
         })
-        actions.append({
+        governed_alts = governed_alternatives_for_rule(
+            clinical_recommendations_report,
+            rule_id,
+            surface="provider",
+        )
+        actions.append(enrich_action_with_governed({
             "id": f"GUIDELINE-{rule_id}",
             "priority": _priority_from_severity(severity),
             "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
@@ -1156,7 +1414,7 @@ def _actions_from_guideline_findings(
             "expected_benefit": None,
             "risk_if_ignored": None,
             "monitoring": [],
-            "alternatives": payload.get("therapeutic_alternatives") or [],
+            "alternatives": governed_alts or payload.get("therapeutic_alternatives") or [],
             "evidence": payload.get("evidence") or [],
             "confidence": None,
             "confidence_label": None,
@@ -1166,7 +1424,7 @@ def _actions_from_guideline_findings(
             "source": "guideline_optimizer",
             "rule_id": rule_id,
             "headline": payload.get("headline"),
-        })
+        }, clinical_recommendations_report, surface="provider"))
     return actions
 
 
@@ -1410,6 +1668,7 @@ def extract_actions(
     *,
     guideline_report: dict | None = None,
     findings_catalog: dict | None = None,
+    clinical_recommendations_report: dict | None = None,
 ) -> list[dict]:
     actions = []
 
@@ -1452,7 +1711,11 @@ def extract_actions(
     }
 
     # Prefer guideline optimizer actions before raw catalog fallback.
-    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
+    guideline_actions = _actions_from_guideline_findings(
+        guideline_report,
+        findings_catalog,
+        clinical_recommendations_report,
+    )
     for item in guideline_actions:
         title = (item.get("action") or "").lower()
         if title and title in existing_titles:
@@ -1517,25 +1780,29 @@ def _require_clinician(authorization: str | None = Header(default=None)) -> dict
     return provider
 
 
+def _knowledge_actor_identity(user: dict[str, Any]) -> str:
+    return user.get("email") or f"account:{user.get('id')}"
+
+
 @app.get("/api/knowledge/dashboard")
-def knowledge_dashboard(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_dashboard(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import build_knowledge_dashboard
 
     return build_knowledge_dashboard()
 
 
 @app.get("/api/knowledge/snapshots")
-def knowledge_snapshots(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_snapshots(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import list_snapshot_history
 
     return {"snapshots": list_snapshot_history()}
 
 
 @app.get("/api/knowledge/snapshots/active")
-def knowledge_active_snapshot(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_active_snapshot(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import get_active_snapshot_status
 
     return get_active_snapshot_status()
@@ -1544,9 +1811,9 @@ def knowledge_active_snapshot(authorization: str | None = Header(default=None)):
 @app.post("/api/knowledge/snapshots/activate")
 def knowledge_activate_snapshot(
     request: KnowledgeActivateRequest,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    _require_clinician(authorization)
+    _require_permission(http_request, PERM_KM_ACTIVATE)
     from backend.services.knowledge.management import activate_snapshot
 
     try:
@@ -1556,16 +1823,16 @@ def knowledge_activate_snapshot(
 
 
 @app.post("/api/knowledge/snapshots/rollback")
-def knowledge_rollback_snapshot(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_rollback_snapshot(http_request: Request):
+    _require_permission(http_request, PERM_KM_ACTIVATE)
     from backend.services.knowledge.management import rollback_activation
 
     return rollback_activation()
 
 
 @app.get("/api/knowledge/candidates")
-def knowledge_candidate_packages(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_candidate_packages(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import list_candidate_packages
 
     return {"packages": list_candidate_packages()}
@@ -1574,9 +1841,9 @@ def knowledge_candidate_packages(authorization: str | None = Header(default=None
 @app.get("/api/knowledge/candidates/{guideline_id}")
 def knowledge_candidates_for_guideline(
     guideline_id: str,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    _require_clinician(authorization)
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import list_candidates_for_guideline
 
     return {"guideline_id": guideline_id, "candidates": list_candidates_for_guideline(guideline_id)}
@@ -1586,9 +1853,9 @@ def knowledge_candidates_for_guideline(
 def knowledge_candidate_detail(
     guideline_id: str,
     candidate_id: str,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    _require_clinician(authorization)
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import get_candidate_detail
 
     try:
@@ -1602,9 +1869,9 @@ def knowledge_review_candidate(
     guideline_id: str,
     candidate_id: str,
     request: KnowledgeReviewRequest,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    provider = _require_clinician(authorization)
+    user = _require_permission(http_request, PERM_KM_REVIEW)
     from backend.services.knowledge.management import review_candidate
 
     try:
@@ -1612,7 +1879,7 @@ def knowledge_review_candidate(
             guideline_id,
             candidate_id,
             disposition=request.disposition,
-            reviewer_identity=provider.get("email") or provider.get("npi") or "clinician",
+            reviewer_identity=_knowledge_actor_identity(user),
         )
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -1621,9 +1888,9 @@ def knowledge_review_candidate(
 @app.post("/api/knowledge/promote")
 def knowledge_promote_candidates(
     request: KnowledgePromoteRequest,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    provider = _require_clinician(authorization)
+    user = _require_permission(http_request, PERM_KM_PROMOTE)
     from backend.services.knowledge.management import promote_candidates
 
     try:
@@ -1632,34 +1899,50 @@ def knowledge_promote_candidates(
             request.candidate_ids,
             snapshot_id=request.snapshot_id,
             description=request.description,
-            reviewer_identity=provider.get("email") or provider.get("npi") or "clinician",
+            reviewer_identity=_knowledge_actor_identity(user),
         )
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/knowledge/registry")
-def knowledge_migration_registry(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_migration_registry(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import get_migration_registry_summary
 
     return get_migration_registry_summary()
 
 
 @app.get("/api/knowledge/feature-flags")
-def knowledge_feature_flags(authorization: str | None = Header(default=None)):
-    _require_clinician(authorization)
+def knowledge_feature_flags(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import get_runtime_feature_flags
 
     return {"flags": get_runtime_feature_flags()}
 
 
+@app.get("/api/knowledge/health")
+def knowledge_production_health(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.production_ops import build_production_health_report
+
+    return build_production_health_report()
+
+
+@app.post("/api/knowledge/production/bootstrap")
+def knowledge_production_bootstrap(http_request: Request):
+    _require_permission(http_request, PERM_KM_ACTIVATE)
+    from backend.services.knowledge.production_ops import bootstrap_production_operations
+
+    return bootstrap_production_operations(activate_snapshot=True)
+
+
 @app.get("/api/knowledge/promotions")
 def knowledge_promotion_history(
+    http_request: Request,
     guideline_id: str | None = Query(default=None),
-    authorization: str | None = Header(default=None),
 ):
-    _require_clinician(authorization)
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import list_promotion_history
 
     return {"promotions": list_promotion_history(guideline_id)}
@@ -1668,9 +1951,9 @@ def knowledge_promotion_history(
 @app.get("/api/knowledge/provenance/{criterion_id}")
 def knowledge_provenance(
     criterion_id: str,
-    authorization: str | None = Header(default=None),
+    http_request: Request,
 ):
-    _require_clinician(authorization)
+    _require_permission(http_request, PERM_KM_VIEW)
     from backend.services.knowledge.management import get_provenance_for_criterion
 
     try:

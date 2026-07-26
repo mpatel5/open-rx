@@ -54,7 +54,7 @@
   "evidenceIds": [
     "ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055"
   ],
-  "lifecycleStatus": "technically_validated",
+  "lifecycleStatus": "active",
   "validationMethod": "automated_and_engineering_review",
   "extractionModelVersion": "guideline_extractor_v3",
   "sourceDerivedRecommendation": {

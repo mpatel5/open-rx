@@ -30,3 +30,29 @@ def _request_evidence_scope():
     begin_request_evidence()
     yield
     reset_request_evidence()
+
+
+@pytest.fixture(autouse=True)
+def _neutralize_production_runtime(monkeypatch):
+    """Tests default to legacy-isolated mode unless they opt into production snapshot/flags."""
+    monkeypatch.setenv("OPENRX_DISABLE_PRODUCTION_DEFAULTS", "1")
+    for name in (
+        "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME",
+        "OPENRX_GUIDELINE_GAPS_GOVERNED_AF",
+        "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA",
+        "OPENRX_GUIDELINE_GAPS_AF_PARITY",
+        "OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(
+        "backend.services.knowledge.snapshot._read_active_pointer",
+        lambda: {
+            "active_snapshot_id": None,
+            "active_policy_snapshot_id": "clinical_policy_v1",
+        },
+    )
+    from backend.services.knowledge.snapshot import active_knowledge_snapshot
+
+    active_knowledge_snapshot.cache_clear()
+    yield
+    active_knowledge_snapshot.cache_clear()

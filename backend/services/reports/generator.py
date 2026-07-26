@@ -546,6 +546,7 @@ def build_clinical_report(
         cost_optimization_report=cost_optimization_report,
         recommended_regimen=recommended_regimen,
         recommendation_registry=recommendation_registry,
+        clinical_recommendations_report=clinical_recommendations_report,
     )
     optimization_pathways = build_optimization_pathways_preview(
         recommended_regimen=recommended_regimen,

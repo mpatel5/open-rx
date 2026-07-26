@@ -1,0 +1,75 @@
+{
+  "id": "crit_src_hf_missing_mra",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_mra",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider adding spironolactone or eplerenone when potassium and renal function allow.",
+  "sourceLanguage": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+  "evidenceIds": [
+    "ev_src_hf_missing_mra"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "absentRxclassKeywords": [
+    "aldosterone antagonist",
+    "potassium-sparing diuretic"
+  ],
+  "absentIngredients": [
+    "spironolactone",
+    "eplerenone",
+    "finerenone"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "aldosterone antagonist",
+        "potassium-sparing diuretic"
+      ],
+      "absentIngredients": [
+        "spironolactone",
+        "eplerenone",
+        "finerenone"
+      ]
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Consider adding spironolactone or eplerenone when potassium and renal function allow.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:aha_acc_hfsa_hf_2022",
+    "sourceVersion": "2024",
+    "sourceSection": "heart_failure_guideline_directed_therapy",
+    "sourceSpan": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+    "sourceSpanOriginal": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+    "sourceSpanNormalized": "Mineralocorticoid receptor antagonist therapy reduces morbidity and mortality in selected HFrEF patients.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_hf_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+    "labelSetId": "aha_acc_hfsa_hf_2022",
+    "documentHash": "255f137ff992af71739f32c353c023fc6e791f954e9888838e6b824cb4c0a734",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "AHA/ACC/HFSA 2022 Heart Failure",
+    "sourceOrganization": "AHA/ACC/HFSA",
+    "sectionHierarchy": [
+      "Hf Gdmt"
+    ],
+    "sourceQuoteHash": "4452756d"
+  }
+}

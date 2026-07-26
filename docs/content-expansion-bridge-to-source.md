@@ -1,6 +1,6 @@
 # Content Expansion — Bridge to Source (Phase 3.5)
 
-**Status:** Active (asthma domain complete)  
+**Status:** Complete (all 15 registry rules source-extracted)  
 **Module:** `backend/services/knowledge/bridge_to_source_promotion.py`
 
 Converts `crit_guideline_*` bridge criteria to production-eligible `crit_src_*` criteria using governed evidence spans already attached to bridge artifacts.
@@ -14,15 +14,26 @@ Bridge criterion + evidence → promote_bridge_criterion_to_source_extracted()
 
 No new architecture — uses `build_source_extracted_snapshot()` and `stamp_source_extracted_criterion()`.
 
-## Completed domains
+## Domain snapshots
 
-| Domain | Rule | Source snapshot | Governed criterion |
-|--------|------|-----------------|-------------------|
-| Asthma (COPD/asthma) | `asthma_ics_controller_gap` | `snap_2026_08_guideline_asthma_v1` | `crit_src_asthma_ics_controller_gap` |
+| Domain | Snapshot | Rules |
+|--------|----------|-------|
+| AF anticoagulation | `snap_2026_08_guideline_af_v1` | `af_anticoagulation_gap` (corpus extraction) |
+| AF bleeding risk | `snap_2026_08_guideline_af_bleeding_v1` | `af_triple_antithrombotic`, `af_anticoagulant_nsaid`, `af_anticoagulant_antiplatelet_nsaid_triple` |
+| Hyperkalemia | `snap_2026_08_guideline_hyperkalemia_v1` | `hyperkalemia_raas_triple` |
+| Heart failure | `snap_2026_08_guideline_heart_failure_v1` | `hf_missing_sglt2i`, `hf_missing_beta_blocker`, `hf_missing_mra` |
+| CKD + diabetes | `snap_2026_08_guideline_ckd_diabetes_v1` | `diabetes_ckd_sglt2i_gap` |
+| Diabetes ASCVD | `snap_2026_08_guideline_diabetes_v1` | `diabetes_ascvd_glp1_or_sglt2_gap` |
+| COPD | `snap_2026_08_guideline_copd_v1` | `copd_maintenance_inhaler_gap`, `copd_bronchodilator_monotherapy_gap` |
+| Asthma | `snap_2026_08_guideline_asthma_v1` | `asthma_ics_controller_gap` |
+| Hypertension | `snap_2026_08_guideline_hypertension_v1` | `hypertension_monotherapy_gap` |
+| Lipids | `snap_2026_08_guideline_lipids_v1` | `lipid_ascvd_statin_gap` |
 
-## Remaining domains
+Run bulk promotion:
 
-Follow `recommended_domain_order` in `coverage_registry.json`. Domains with existing `crit_src_*` snapshots (e.g. AF anticoagulation) are already source-extracted; remaining bridge-only rules use this promotion path or full corpus extraction when available.
+```bash
+python -c "from backend.services.knowledge.bridge_to_source_promotion import promote_configured_bridge_domains; promote_configured_bridge_domains()"
+```
 
 ## Related docs
 

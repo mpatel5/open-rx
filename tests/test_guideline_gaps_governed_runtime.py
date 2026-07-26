@@ -339,7 +339,7 @@ def test_hyperkalemia_governed_authoritative_replaces_catalog(hyperkalemia_shado
     assert result.governed_runtime.get("enabled") is True
 
 
-def test_hyperkalemia_missing_snapshot_falls_back_to_catalog(monkeypatch):
+def test_hyperkalemia_missing_snapshot_suppresses_catalog_without_fallback(monkeypatch):
     from backend.services.evidence.condition_router import resolve_active_routes
     from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
@@ -376,6 +376,7 @@ def test_hyperkalemia_missing_snapshot_falls_back_to_catalog(monkeypatch):
     hyperkalemia_entries = [
         item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
     ]
-    assert len(hyperkalemia_entries) == 1
-    assert hyperkalemia_entries[0].get("match_type") != "governed_guideline_criterion"
+    assert hyperkalemia_entries == []
+    runtime = result.governed_runtime.get("hyperkalemia_raas_triple") or {}
+    assert runtime.get("reason") == "criterion_unavailable_in_active_snapshot"
     active_knowledge_snapshot.cache_clear()

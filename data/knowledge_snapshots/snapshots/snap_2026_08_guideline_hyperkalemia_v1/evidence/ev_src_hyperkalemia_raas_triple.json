@@ -1,0 +1,11 @@
+{
+  "id": "ev_src_hyperkalemia_raas_triple",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "FDA labeling / ACC-AHA potassium monitoring",
+  "excerpt": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
+  "organization": "ACC/AHA",
+  "sectionTitle": "Hyperkalemia monitoring",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+  "retrievedAt": "2026-07-20",
+  "documentHash": "100ee3f45505cc421eb59d199ab7fccbef6ab45b504007df92110044c8d0bc4b"
+}

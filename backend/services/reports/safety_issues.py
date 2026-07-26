@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import re
 
-from backend.services.recommendations.apply import attach_catalog_alternatives_to_finding_dict
 from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import (
     clean_clinical_text,
@@ -876,14 +875,6 @@ def build_medication_safety_report(
             finding["evidence"] = _sort_evidence(finding["evidence"])
             finding["evidence_sources"] = _evidence_labels(finding["evidence"])
             finding.pop("_dedup_key", None)
-            attach_catalog_alternatives_to_finding_dict(
-                finding,
-                medication=bucket.medication,
-                display_name=bucket.display_name,
-                medications=patient_medications,
-                patient=patient,
-                egfr=egfr,
-            )
             findings.append(_public_finding(finding))
         findings.sort(
             key=lambda item: (

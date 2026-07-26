@@ -95,3 +95,11 @@ def verification_email_url(token: str) -> str:
 
 def password_reset_email_url(token: str) -> str:
     return f"{APP_BASE_URL}/?auth=reset&token={token}"
+
+
+def platform_verification_email_url(token: str) -> str:
+    return f"{APP_BASE_URL}/sign-in/verify-email?token={token}"
+
+
+def platform_password_reset_email_url(token: str) -> str:
+    return f"{APP_BASE_URL}/sign-in/reset-password?token={token}"

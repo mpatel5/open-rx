@@ -68,9 +68,19 @@ def test_parity_passing_rule_ids_match_retired_rules():
     assert parity_passing_rule_ids(registry) == set(migration_rule_index(registry))
 
 
-def test_hyperkalemia_retired_with_governed_criterion():
+def test_hyperkalemia_retired_with_source_extracted_criterion():
     registry = load_migration_coverage_registry()
     hyperkalemia = migration_rule_index(registry)["hyperkalemia_raas_triple"]
     assert hyperkalemia["clinical_domain"] == "hyperkalemia"
-    assert hyperkalemia["governed_criterion_id"] == "crit_guideline_hyperkalemia_raas_triple"
+    assert hyperkalemia["governed_criterion_id"] == "crit_src_hyperkalemia_raas_triple"
     assert hyperkalemia["runtime_authority_flag"] == "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA"
+
+
+def test_bridge_promoted_rules_use_source_extracted_criterion_ids():
+    registry = load_migration_coverage_registry()
+    for rule_id, entry in migration_rule_index(registry).items():
+        governed_id = entry["governed_criterion_id"]
+        if rule_id == AF_ANTICOAGULATION_GAP_RULE_ID:
+            assert governed_id.startswith("crit_src_4_2_1_oral_anticoagulation")
+        else:
+            assert governed_id.startswith("crit_src_"), rule_id

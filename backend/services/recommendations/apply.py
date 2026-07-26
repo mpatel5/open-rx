@@ -7,10 +7,6 @@ from typing import Any
 
 from backend.models.finding import Finding
 from backend.models.recommendation_contract import ClinicalRecommendation
-from backend.services.optimization.therapeutic_alternatives import (
-    drug_classes_for_medication,
-    suggest_therapeutic_alternatives,
-)
 
 
 def _normalize(value: str | None) -> str:
@@ -71,30 +67,6 @@ def _legacy_alternatives_for_medication(
     return alts
 
 
-def attach_catalog_alternatives_to_finding_dict(
-    finding: dict,
-    *,
-    medication: str,
-    display_name: str | None = None,
-    medications: list[dict[str, Any]] | None = None,
-    patient: dict[str, Any] | None = None,
-    egfr: float | None = None,
-    catalog: dict[str, Any] | None = None,
-) -> None:
-    """Standalone catalog attach for legacy report builders outside the CI pipeline."""
-    alternatives = suggest_therapeutic_alternatives(
-        finding,
-        medication=medication,
-        display_name=display_name,
-        drug_classes=drug_classes_for_medication(medication, medications),
-        patient=patient,
-        egfr=egfr,
-        catalog=catalog,
-    )
-    if alternatives:
-        finding["therapeutic_alternatives"] = alternatives
-
-
 def apply_recommendations_to_findings(
     findings: list[Finding],
     recommendations: list[ClinicalRecommendation],
@@ -150,12 +122,3 @@ def apply_recommendations_to_safety_report(
                 alts = _legacy_alternatives_for_medication(recommendations, medication=medication)
             if alts:
                 finding["therapeutic_alternatives"] = alts
-            elif not finding.get("therapeutic_alternatives"):
-                attach_catalog_alternatives_to_finding_dict(
-                    finding,
-                    medication=medication,
-                    display_name=bucket.get("display_name"),
-                    medications=medications,
-                    patient=patient,
-                    egfr=egfr,
-                )

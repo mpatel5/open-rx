@@ -211,3 +211,71 @@ def update_migration_registry_criterion(
         raise ValueError(f"rule_not_found:{rule_id}")
     registry_path.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
     return registry
+
+
+def promote_configured_bridge_domains(
+    *,
+    snapshot_root: Path | None = None,
+    registry_path: Path | None = None,
+    clinical_snapshot_id: str = "snap_2026_07_clinical_v1",
+    skip_existing_snapshots: bool = True,
+    domain_snapshot_ids: list[str] | None = None,
+) -> list[Path]:
+    """Promote all configured bridge domains and update the migration registry."""
+    from backend.services.knowledge.bridge_domain_catalog import BRIDGE_DOMAIN_PROMOTIONS
+
+    root = snapshot_root or _SNAPSHOT_ROOT
+    registry_file = registry_path or (
+        _REPO_ROOT / "data" / "reference" / "guideline_migration" / "coverage_registry.json"
+    )
+    created: list[Path] = []
+    allowed = set(domain_snapshot_ids or [])
+
+    for domain in BRIDGE_DOMAIN_PROMOTIONS:
+        snapshot_id = domain["snapshot_id"]
+        if allowed and snapshot_id not in allowed:
+            continue
+        output_path = root / "snapshots" / snapshot_id
+        if skip_existing_snapshots and (output_path / "manifest.json").exists():
+            for rule in domain["rules"]:
+                governed_id = _source_criterion_id(rule["criterion_id"])
+                update_migration_registry_criterion(
+                    registry_file,
+                    rule_id=rule["rule_id"],
+                    governed_criterion_id=governed_id,
+                )
+            created.append(output_path)
+            continue
+
+        bridge_criteria: list[dict[str, Any]] = []
+        evidence_by_id: dict[str, dict[str, Any]] = {}
+        for rule in domain["rules"]:
+            bridge, evidence = load_bridge_criterion_bundle(
+                clinical_snapshot_id=clinical_snapshot_id,
+                criterion_id=rule["criterion_id"],
+                snapshot_root=_SNAPSHOT_ROOT,
+            )
+            bridge_criteria.append(bridge)
+            evidence_by_id[str(bridge["evidenceIds"][0])] = evidence
+
+        path = promote_bridge_domain_snapshot(
+            snapshot_id=snapshot_id,
+            bridge_criteria=bridge_criteria,
+            evidence_by_id=evidence_by_id,
+            source_document_id=domain["source_document_id"],
+            source_section=domain["source_section"],
+            validation_record_id=domain["validation_record_id"],
+            description=domain["description"],
+            snapshot_root=root,
+        )
+        created.append(path)
+
+        for rule in domain["rules"]:
+            governed_id = _source_criterion_id(rule["criterion_id"])
+            update_migration_registry_criterion(
+                registry_file,
+                rule_id=rule["rule_id"],
+                governed_criterion_id=governed_id,
+            )
+
+    return created

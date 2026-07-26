@@ -8,11 +8,12 @@ from typing import Any
 from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.evidence.guideline_recommendations import build_guideline_recommendations
 from backend.services.evidence.guidelines_retriever import retrieve_for_patient
-from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 from backend.services.knowledge.guideline_gaps_governed_runtime import (
     apply_registry_governed_runtime,
     catalog_skip_rule_ids_for_runtime,
 )
+from backend.services.knowledge.production_ops import governed_guideline_catalog_runtime_disabled
+from backend.services.optimization.guideline_optimizer_rules import evaluate_guideline_optimizer_rules
 from backend.services.knowledge.snapshot import active_knowledge_snapshot
 
 
@@ -87,17 +88,20 @@ def build_guideline_gaps_production(
     snapshot = active_knowledge_snapshot()
     skip_rule_ids = catalog_skip_rule_ids_for_runtime(snapshot=snapshot) or None
 
-    findings = evaluate_guideline_optimizer_rules(
-        medications,
-        patient,
-        conditions=conditions,
-        active_route_ids=route_ids,
-        risk_calculators=risk_calculators,
-        guideline_recommendations=guideline_recommendations,
-        guideline_routes=guideline_routes,
-        guideline_evidence=guideline_evidence,
-        skip_rule_ids=skip_rule_ids,
-    )
+    if governed_guideline_catalog_runtime_disabled():
+        findings: list[dict[str, Any]] = []
+    else:
+        findings = evaluate_guideline_optimizer_rules(
+            medications,
+            patient,
+            conditions=conditions,
+            active_route_ids=route_ids,
+            risk_calculators=risk_calculators,
+            guideline_recommendations=guideline_recommendations,
+            guideline_routes=guideline_routes,
+            guideline_evidence=guideline_evidence,
+            skip_rule_ids=skip_rule_ids,
+        )
 
     governed_runtime: dict[str, Any] = {"enabled": False}
     findings, governed_runtime = apply_registry_governed_runtime(
