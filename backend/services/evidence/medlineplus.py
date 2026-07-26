@@ -28,6 +28,17 @@ from urllib.parse import urlparse, urlunparse
 import requests
 
 from backend.db_cache import get_cached, set_cached
+from backend.services.evidence.topic_cache import (
+    CACHE_OUTCOME_NOT_FOUND,
+    CACHE_OUTCOME_PERMANENT_FETCH_FAILURE,
+    CACHE_OUTCOME_SUCCESS_NO_RELEVANT_CONTENT,
+    CACHE_OUTCOME_SUCCESS_WITH_CONTENT,
+    CACHE_OUTCOME_TEMPORARY_FETCH_FAILURE,
+    is_content_cache_hit,
+    is_negative_cache_hit,
+    read_topic_cache,
+    write_topic_cache,
+)
 
 CONNECT_BASE = "https://connect.medlineplus.gov/service"
 RXNORM_CS = "2.16.840.1.113883.6.88"
@@ -372,6 +383,22 @@ def _topic_fields_have_text(fields: dict[str, Any] | None) -> bool:
     )
 
 
+def _attach_topic_cache_fields(
+    record: dict[str, Any],
+    *,
+    cached: dict[str, Any] | None,
+    fields: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    enriched = dict(record)
+    if fields:
+        enriched.update(fields)
+    if isinstance(cached, dict):
+        enriched["topic_cache_status"] = cached.get("cache_status")
+        enriched["topic_retrieved_at"] = cached.get("retrieved_at")
+        enriched["topic_source_url"] = cached.get("source_url") or enriched.get("reference_url")
+    return enriched
+
+
 def enrich_medlineplus_topic(
     record: dict[str, Any] | None,
     *,
@@ -383,7 +410,7 @@ def enrich_medlineplus_topic(
         return record
     if not patterns:
         return record
-    if _topic_fields_have_text(record):
+    if _topic_fields_have_text(record) and record.get("topic_cache_status"):
         return record
 
     url = str(record.get("reference_url") or record.get("database_url") or "")
@@ -391,27 +418,65 @@ def enrich_medlineplus_topic(
     if not cleaned or not _is_druginfo_meds_url(cleaned):
         return record
 
-    cache_key = f"medlineplus:topic:{cache_suffix}:v2:{cleaned}"
-    cached = get_cached(cache_key, source=CACHE_SOURCE)
-    if isinstance(cached, dict) and _topic_fields_have_text(cached):
-        enriched = dict(record)
-        enriched.update({
-            "topic_summary": str(cached.get("topic_summary") or "").strip(),
-            "topic_excerpt": str(cached.get("topic_excerpt") or "").strip(),
-        })
-        return enriched
+    cache_key = f"medlineplus:topic:{cache_suffix}:v3:{cleaned}"
+    cached = read_topic_cache(cache_key, source=CACHE_SOURCE)
+    if is_content_cache_hit(cached):
+        return _attach_topic_cache_fields(
+            record,
+            cached=cached,
+            fields={
+                "topic_summary": str(cached.get("topic_summary") or "").strip(),
+                "topic_excerpt": str(cached.get("topic_excerpt") or "").strip(),
+            },
+        )
+    if is_negative_cache_hit(cached):
+        return _attach_topic_cache_fields(
+            record,
+            cached=cached,
+            fields={"topic_summary": "", "topic_excerpt": ""},
+        )
 
     try:
         page_html = _fetch_drug_page_html(cleaned)
     except (requests.RequestException, ValueError, TypeError):
         page_html = None
+
     if not page_html:
-        return {**record, "topic_summary": "", "topic_excerpt": ""}
+        failure = write_topic_cache(
+            cache_key,
+            source=CACHE_SOURCE,
+            outcome=CACHE_OUTCOME_TEMPORARY_FETCH_FAILURE,
+            source_url=cleaned,
+        )
+        return _attach_topic_cache_fields(
+            record,
+            cached=failure,
+            fields={"topic_summary": "", "topic_excerpt": ""},
+        )
 
     fields = extract_medlineplus_matching_text(page_html, patterns)
     if _topic_fields_have_text(fields):
-        set_cached(cache_key, CACHE_SOURCE, fields)
-    return {**record, **fields}
+        cached = write_topic_cache(
+            cache_key,
+            source=CACHE_SOURCE,
+            outcome=CACHE_OUTCOME_SUCCESS_WITH_CONTENT,
+            source_url=cleaned,
+            topic_summary=str(fields.get("topic_summary") or "").strip(),
+            topic_excerpt=str(fields.get("topic_excerpt") or "").strip(),
+        )
+        return _attach_topic_cache_fields(record, cached=cached, fields=fields)
+
+    cached = write_topic_cache(
+        cache_key,
+        source=CACHE_SOURCE,
+        outcome=CACHE_OUTCOME_SUCCESS_NO_RELEVANT_CONTENT,
+        source_url=cleaned,
+    )
+    return _attach_topic_cache_fields(
+        record,
+        cached=cached,
+        fields={"topic_summary": "", "topic_excerpt": ""},
+    )
 
 
 def _score_entry(entry: dict, *, drug_name: str) -> int:

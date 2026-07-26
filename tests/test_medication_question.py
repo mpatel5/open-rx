@@ -129,11 +129,21 @@ def test_lisinopril_missed_dose_prefers_medlineplus_over_generic_guidance():
             "time for the next dose, skip the missed dose and continue your regular "
             "dosing schedule. Do not take a double dose to make up for a missed one."
         ),
+        "topic_cache_status": "success_with_content",
+        "topic_retrieved_at": "2026-07-25T00:00:00+00:00",
+        "topic_source_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
     }
     answer = try_deterministic_medication_answer(ctx)
     assert "According to MedlinePlus" in answer
-    assert "does not include specific instructions for missed doses" not in answer
+    assert "General safety guidance" not in answer
     assert "as soon as you remember" in answer.lower()
+    assert ctx.get("guidance_type") == "sourced"
+    metadata = ctx.get("answer_metadata") or []
+    assert any(item.get("source") == "MedlinePlus" for item in metadata)
+    mp_meta = next(item for item in metadata if item.get("source") == "MedlinePlus")
+    assert mp_meta.get("section") == "Missed Dose"
+    assert mp_meta.get("topic") == "Lisinopril"
+    assert mp_meta.get("cache_status") == "success_with_content"
 
 
 def test_label_gap_pattern_covers_storage_and_crush():
@@ -145,9 +155,12 @@ def test_label_gap_pattern_covers_storage_and_crush():
         label_title="HYDRALAZINE HYDROCHLORIDE TABLETS, USP",
     )
     assert storage is not None
-    assert "does not include specific instructions for storage" in storage
-    assert "Generally," in storage
-    assert "room temperature" in storage.lower()
+    storage_text = storage["text"]
+    assert "General safety guidance" in storage_text
+    assert "Neither source includes specific instructions for storage" in storage_text
+    assert "Generally," in storage_text
+    assert "room temperature" in storage_text.lower()
+    assert storage["guidance_type"] == "general_safety"
 
     crush = format_label_gap_answer(
         gap_id="crush_split",
@@ -155,8 +168,9 @@ def test_label_gap_pattern_covers_storage_and_crush():
         label_title="HYDRALAZINE HYDROCHLORIDE TABLETS, USP",
     )
     assert crush is not None
-    assert "crushing or splitting" in crush
-    assert "Generally," in crush
+    crush_text = crush["text"]
+    assert "crushing or splitting" in crush_text
+    assert "Generally," in crush_text
 
 
 def test_hydralazine_dosing_excerpt_and_section_link():
@@ -539,9 +553,10 @@ def test_storage_falls_back_to_gap_answer_when_sources_empty():
         "medlineplus_record": None,
     })
     assert answer is not None
+    assert "General safety guidance" in answer
     assert "Generally," in answer
     assert "bathroom cabinet" in answer.lower()
-    assert "does not include specific instructions for storage" in answer
+    assert "Neither source includes specific instructions for storage" in answer
 
 
 def test_cozaar_missed_dose_uses_label_not_gap():
@@ -727,16 +742,18 @@ def test_build_side_effect_symptom_options_uses_medlineplus_only(monkeypatch):
 
 
 def test_medication_question_fallback_when_sources_silent():
-    answer = try_deterministic_medication_answer({
+    ctx = {
         "medication": "ExampleMed",
         "question": "What is the molecular weight of this drug?",
         "question_id": "other",
         "label_gap": None,
         "label_excerpts": {},
         "medlineplus_record": None,
-    })
-    assert "couldn't find enough information" in answer.lower()
+    }
+    answer = try_deterministic_medication_answer(ctx)
+    assert "we checked" in answer.lower()
     assert "pharmacist or doctor" in answer.lower()
+    assert ctx.get("guidance_type") == "fallback"
 
 
 def test_experiencing_side_effect_fallback_when_sources_silent():
@@ -745,7 +762,7 @@ def test_experiencing_side_effect_fallback_when_sources_silent():
         "According to MedlinePlus and the medication label, is this a known side effect or warning, "
         "and when should I contact a pharmacist or doctor?"
     )
-    answer = try_deterministic_medication_answer({
+    ctx = {
         "medication": "ExampleMed",
         "question": question,
         "question_id": "experiencing_side_effect",
@@ -753,8 +770,9 @@ def test_experiencing_side_effect_fallback_when_sources_silent():
         "label_sections_full": {},
         "label_adverse_reaction_items": [],
         "medlineplus_record": None,
-    })
-    assert "couldn't find enough information" in answer.lower()
+    }
+    answer = try_deterministic_medication_answer(ctx)
+    assert "we checked" in answer.lower()
     assert "rash or itching" in answer.lower()
     assert "Contact your doctor or pharmacist" in answer
 

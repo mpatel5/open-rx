@@ -255,16 +255,20 @@ LISINOPRIL_MISSED_DOSE_HTML = """
 """
 
 
-@patch("backend.services.evidence.medlineplus.set_cached")
-@patch(
-    "backend.services.evidence.medlineplus.get_cached",
-    return_value={"topic_summary": "", "topic_excerpt": ""},
-)
+@patch("backend.services.evidence.medlineplus.write_topic_cache")
+@patch("backend.services.evidence.medlineplus.read_topic_cache", return_value=None)
 @patch("backend.services.evidence.medlineplus._fetch_drug_page_html")
 def test_enrich_medlineplus_topic_ignores_empty_cache_and_refetches(
-    mock_page, _get_cached, mock_set_cached
+    mock_page, _read_cache, mock_write_cache
 ):
     mock_page.return_value = LISINOPRIL_MISSED_DOSE_HTML
+    mock_write_cache.side_effect = lambda *args, **kwargs: {
+        "cache_status": kwargs.get("outcome"),
+        "retrieved_at": "2026-07-25T00:00:00+00:00",
+        "source_url": kwargs.get("source_url"),
+        "topic_summary": kwargs.get("topic_summary", ""),
+        "topic_excerpt": kwargs.get("topic_excerpt", ""),
+    }
     record = {
         "found": True,
         "title": "Lisinopril",
@@ -280,7 +284,8 @@ def test_enrich_medlineplus_topic_ignores_empty_cache_and_refetches(
     assert enriched is not None
     excerpt = (enriched.get("topic_excerpt") or "").lower()
     assert "take the missed dose as soon as you remember" in excerpt
-    mock_set_cached.assert_called_once()
+    assert enriched.get("topic_cache_status") == "success_with_content"
+    mock_write_cache.assert_called_once()
 
 
 def test_enrich_medlineplus_pregnancy_skips_when_already_present():

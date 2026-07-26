@@ -667,6 +667,79 @@ _LABEL_GAP_SPECS: dict[str, dict[str, Any]] = {
 }
 
 
+_GAP_PATIENT_SECTIONS: dict[str, str] = {
+    "missed_dose": "Missed Dose",
+    "overdosage": "Overdose",
+    "with_food": "Food and Administration",
+    "crush_split": "Crushing or Splitting",
+    "open_capsule": "Opening Capsules",
+    "storage": "Storage",
+    "travel": "Travel",
+    "timing": "Timing",
+}
+
+
+def _patient_section_for_gap(gap_id: str) -> str:
+    return _GAP_PATIENT_SECTIONS.get(gap_id, gap_id.replace("_", " ").title())
+
+
+def _approved_patient_sources_checked(
+    *,
+    label_excerpts: dict[str, str],
+    medlineplus_record: dict[str, Any] | None,
+) -> list[str]:
+    checked: list[str] = []
+    if any(str(value or "").strip() for value in label_excerpts.values()):
+        checked.append("FDA DailyMed")
+    if isinstance(medlineplus_record, dict) and medlineplus_record.get("found", True):
+        checked.append("MedlinePlus")
+    return checked
+
+
+def _medlineplus_answer_metadata(
+    medication: str,
+    gap_id: str,
+    record: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "source": "MedlinePlus",
+        "topic": str(medication or "").strip(),
+        "section": _patient_section_for_gap(gap_id),
+        "retrieved_at": record.get("topic_retrieved_at"),
+        "source_url": record.get("topic_source_url") or record.get("reference_url"),
+        "cache_status": record.get("topic_cache_status"),
+    }
+
+
+def _label_answer_metadata(
+    medication: str,
+    label_title: str,
+    gap_id: str,
+    *,
+    reference_url: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "source": "FDA DailyMed",
+        "topic": str(medication or "").strip(),
+        "section": _patient_section_for_gap(gap_id),
+        "retrieved_at": None,
+        "source_url": reference_url,
+        "cache_status": None,
+        "document_title": str(label_title or medication or "").strip() or None,
+    }
+
+
+def _apply_answer_result(context: dict[str, Any], result: dict[str, Any] | str | None) -> str | None:
+    if result is None:
+        return None
+    if isinstance(result, str):
+        return result
+    context["answer_metadata"] = list(result.get("metadata") or [])
+    context["sources_checked"] = list(result.get("sources_checked") or [])
+    context["guidance_type"] = result.get("guidance_type")
+    return str(result.get("text") or "").strip() or None
+
+
 # MedlinePlus page patterns for suggested follow-up question ids that are not label gaps.
 _QUESTION_ID_MEDLINEPLUS_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     "why_prescribed": (
@@ -1188,7 +1261,10 @@ def _format_dual_source_patient_answer(
     label_title: str,
     label_excerpts: dict[str, str],
     medlineplus_record: dict[str, Any] | None = None,
-) -> str | None:
+    label_gap: str | None = None,
+    sources_checked: list[str] | None = None,
+    reference_url: str | None = None,
+) -> dict[str, Any] | None:
     """One concise patient answer after checking FDA label and MedlinePlus."""
     spec = _LABEL_GAP_SPECS.get(gap_id)
     if not spec:
@@ -1201,7 +1277,6 @@ def _format_dual_source_patient_answer(
 
     med = str(medication or "this medication").strip() or "this medication"
     title = str(label_title or med).strip() or med
-    topic = str(spec.get("topic") or gap_id.replace("_", " "))
     lead, source = _pick_helpful_gap_lead(gap_id, label_sentences, mp_sentences)
     if not lead:
         return None
@@ -1236,9 +1311,38 @@ def _format_dual_source_patient_answer(
             if sentence not in lines:
                 lines.append(sentence)
 
+    metadata: list[dict[str, Any]] = []
+    if source in {"label", "both"}:
+        metadata.append(_label_answer_metadata(
+            med,
+            title,
+            gap_id,
+            reference_url=reference_url,
+        ))
+    if source in {"medlineplus", "both"} and isinstance(medlineplus_record, dict):
+        metadata.append(_medlineplus_answer_metadata(med, gap_id, medlineplus_record))
+
+    if (
+        source == "medlineplus"
+        and str(label_gap or "").strip() == gap_id
+    ):
+        lines.append("")
+        lines.append(
+            f"Note: The FDA prescription label for {title} does not include "
+            f"separate {_patient_section_for_gap(gap_id).lower()} instructions."
+        )
+
     lines.append("")
     lines.append(_answered_consult_line(gap_id, med, spec))
-    return "\n".join(lines)
+    return {
+        "text": "\n".join(lines),
+        "metadata": metadata,
+        "sources_checked": sources_checked or _approved_patient_sources_checked(
+            label_excerpts=label_excerpts,
+            medlineplus_record=medlineplus_record,
+        ),
+        "guidance_type": "sourced",
+    }
 
 
 def format_dual_source_gap_answer(
@@ -1248,15 +1352,22 @@ def format_dual_source_gap_answer(
     label_title: str,
     label_excerpts: dict[str, str],
     medlineplus_record: dict[str, Any] | None = None,
+    label_gap: str | None = None,
+    sources_checked: list[str] | None = None,
+    reference_url: str | None = None,
 ) -> str | None:
     """Answer from FDA label and/or MedlinePlus after both are checked."""
-    return _format_dual_source_patient_answer(
+    result = _format_dual_source_patient_answer(
         gap_id=gap_id,
         medication=medication,
         label_title=label_title,
         label_excerpts=label_excerpts,
         medlineplus_record=medlineplus_record,
+        label_gap=label_gap,
+        sources_checked=sources_checked,
+        reference_url=reference_url,
     )
+    return result.get("text") if isinstance(result, dict) else None
 
 
 def _try_medlineplus_followup_answer(
@@ -1577,8 +1688,9 @@ def format_label_gap_answer(
     gap_id: str,
     medication: str,
     label_title: str,
-) -> str | None:
-    """Build the standard gap + Generally + consult reply for a known label gap."""
+    sources_checked: list[str] | None = None,
+) -> dict[str, Any] | None:
+    """Build general-safety guidance when approved sources lack topic-specific instructions."""
     spec = _LABEL_GAP_SPECS.get(gap_id)
     if not spec:
         return None
@@ -1592,16 +1704,43 @@ def format_label_gap_answer(
         or spec.get("consult")
         or "Consult your doctor or pharmacist for personalized advice."
     ).format(med=med)
+    checked = sources_checked or ["FDA DailyMed", "MedlinePlus"]
+    checked_text = " and ".join(checked)
 
-    lines = [
-        f"The FDA label for {title} does not include specific instructions for {topic}.",
-    ]
+    lines: list[str] = []
     if guidance:
+        lines.append("General safety guidance (not specific to your prescription label):")
         lines.append("")
         lines.append(f"Generally, {str(guidance).format(med=med)}")
+        lines.append("")
+    lines.append(
+        f"We checked {checked_text} for {med}. Neither source includes specific "
+        f"instructions for {topic}."
+    )
     lines.append("")
     lines.append(consult)
-    return "\n".join(lines)
+    return {
+        "text": "\n".join(lines),
+        "metadata": [],
+        "sources_checked": checked,
+        "guidance_type": "general_safety",
+    }
+
+
+def format_label_gap_answer_text(
+    *,
+    gap_id: str,
+    medication: str,
+    label_title: str,
+    sources_checked: list[str] | None = None,
+) -> str | None:
+    result = format_label_gap_answer(
+        gap_id=gap_id,
+        medication=medication,
+        label_title=label_title,
+        sources_checked=sources_checked,
+    )
+    return result.get("text") if isinstance(result, dict) else None
 
 
 _EXPERIENCING_SYMPTOM_RE = re.compile(
@@ -1866,21 +2005,32 @@ def format_medication_question_fallback(
     medication: str,
     question: str = "",
     question_id: str | None = None,
-) -> str:
-    """Honest reply when MedlinePlus and the FDA label do not cover the question."""
+    sources_checked: list[str] | None = None,
+) -> dict[str, Any]:
+    """Honest reply when approved patient-information sources do not cover the question."""
     med = str(medication or "this medication").strip() or "this medication"
+    checked = sources_checked or ["FDA DailyMed", "MedlinePlus"]
+    checked_text = " and ".join(checked)
     if str(question_id or "").strip() == "experiencing_side_effect":
         symptom_phrase = _experiencing_symptom_phrase(question) or "this symptom"
-        return (
-            f"I couldn't find enough information in MedlinePlus or the FDA label for {med} "
-            f"to say whether {symptom_phrase} is a known side effect.\n\n"
+        text = (
+            f"We checked {checked_text} for {med}, but neither source clearly states "
+            f"whether {symptom_phrase} is a known side effect.\n\n"
             f"Contact your doctor or pharmacist if {symptom_phrase} is severe, "
             f"does not go away, or worries you while taking {med}."
         )
-    return (
-        f"I couldn't find enough information in MedlinePlus or the FDA label for {med} "
-        f"to answer that safely. A pharmacist or doctor can help with this question."
-    )
+    else:
+        text = (
+            f"We checked {checked_text} for {med}, but neither source includes enough "
+            f"information to answer that safely. A pharmacist or doctor can help with "
+            f"this question."
+        )
+    return {
+        "text": text,
+        "metadata": [],
+        "sources_checked": checked,
+        "guidance_type": "fallback",
+    }
 
 
 def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
@@ -1900,6 +2050,11 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
     label_sections_full = context.get("label_sections_full") or {}
     label_adverse_reaction_items = context.get("label_adverse_reaction_items") or []
     label_search = label_sections_full or label_excerpts
+    sources_checked = _approved_patient_sources_checked(
+        label_excerpts=label_search,
+        medlineplus_record=mp_record,
+    )
+    context["sources_checked"] = sources_checked
 
     topic_gap = context.get("label_gap") or _infer_patient_topic_gap(
         question,
@@ -1917,12 +2072,18 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
             label_adverse_reaction_items=label_adverse_reaction_items,
         )
         if experiential:
+            context["guidance_type"] = "sourced"
+            context["answer_metadata"] = []
             return experiential
-        return format_medication_question_fallback(
-            medication=medication,
-            question=question,
-            question_id=question_id,
-        )
+        return _apply_answer_result(
+            context,
+            format_medication_question_fallback(
+                medication=medication,
+                question=question,
+                question_id=question_id,
+                sources_checked=sources_checked,
+            ),
+        ) or ""
 
     if topic_gap:
         if topic_gap == "with_food" or _is_food_administration_question(
@@ -1936,38 +2097,60 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
                 label_title=label_title,
             )
             if food_answer:
+                context["guidance_type"] = "sourced"
+                context["answer_metadata"] = []
                 return food_answer
 
-        dual_answer = format_dual_source_gap_answer(
+        dual_result = _format_dual_source_patient_answer(
             gap_id=str(topic_gap),
             medication=medication,
             label_title=label_title,
             label_excerpts=label_search,
             medlineplus_record=mp_record,
+            label_gap=str(context.get("label_gap") or "").strip() or None,
+            sources_checked=sources_checked,
+            reference_url=context.get("reference_url"),
         )
+        dual_answer = _apply_answer_result(context, dual_result)
         if dual_answer:
             return dual_answer
 
         label_sentences = _gap_label_sentences(label_search, str(topic_gap))
         mp_sentences = _gap_medlineplus_sentences(mp_record, str(topic_gap))
         if not label_sentences and not mp_sentences:
-            return format_label_gap_answer(
-                gap_id=str(topic_gap),
-                medication=medication,
-                label_title=label_title,
+            gap_answer = _apply_answer_result(
+                context,
+                format_label_gap_answer(
+                    gap_id=str(topic_gap),
+                    medication=medication,
+                    label_title=label_title,
+                    sources_checked=sources_checked,
+                ),
             )
+            if gap_answer:
+                return gap_answer
 
         if context.get("label_gap") == topic_gap:
-            return format_label_gap_answer(
+            gap_answer = _apply_answer_result(
+                context,
+                format_label_gap_answer(
+                    gap_id=str(topic_gap),
+                    medication=medication,
+                    label_title=label_title,
+                    sources_checked=sources_checked,
+                ),
+            )
+            if gap_answer:
+                return gap_answer
+
+        gap_answer = _apply_answer_result(
+            context,
+            format_label_gap_answer(
                 gap_id=str(topic_gap),
                 medication=medication,
                 label_title=label_title,
-            )
-
-        gap_answer = format_label_gap_answer(
-            gap_id=str(topic_gap),
-            medication=medication,
-            label_title=label_title,
+                sources_checked=sources_checked,
+            ),
         )
         if gap_answer:
             return gap_answer
@@ -1980,13 +2163,23 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
         medlineplus_record=mp_record,
     )
     if followup:
+        context["guidance_type"] = "sourced"
+        context["answer_metadata"] = (
+            [_medlineplus_answer_metadata(medication, str(topic_gap or "general"), mp_record)]
+            if isinstance(mp_record, dict)
+            else []
+        )
         return followup
 
-    return format_medication_question_fallback(
-        medication=medication,
-        question=question,
-        question_id=question_id,
-    )
+    return _apply_answer_result(
+        context,
+        format_medication_question_fallback(
+            medication=medication,
+            question=question,
+            question_id=question_id,
+            sources_checked=sources_checked,
+        ),
+    ) or ""
 
 
 def build_medication_question_context(

@@ -1044,7 +1044,7 @@ def medication_question_stream(request: MedicationQuestionRequest):
 
     def events():
         yield f"data: {json.dumps({'delta': answer})}\n\n"
-        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or [], 'answer_metadata': context.get('answer_metadata') or [], 'sources_checked': context.get('sources_checked') or [], 'guidance_type': context.get('guidance_type')}})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
 
