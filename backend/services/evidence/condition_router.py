@@ -7,16 +7,18 @@ HARDCODED
 
 CURATED
 -------
-• data/reference/guideline_routes/guideline_routes.json
+• data/reference/guideline_routes/guideline_route_profiles.json (routing profiles only)
 
 DYNAMIC
 -------
+• Indexed source bindings resolved from data/mappings/guideline_evidence_index_report.json
+  and crawler seeds at load time
 • Patient conditions, labs, and medication list at retrieval time
 """
 
 from __future__ import annotations
 
-from backend.reference_db import load_guideline_routes_catalog
+from backend.services.evidence.guideline_route_catalog import load_guideline_routes_catalog
 from backend.services.clinical.allergy_detection import _normalize
 
 

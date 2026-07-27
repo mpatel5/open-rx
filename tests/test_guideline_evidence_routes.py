@@ -5,10 +5,20 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from backend.reference_db import load_guideline_routes_catalog
 from backend.services.evidence.condition_router import metadata_matches_route, resolve_active_routes
+from backend.services.evidence.guideline_route_catalog import clear_guideline_routes_catalog_cache
 
 INDEX_REPORT = Path("data/mappings/guideline_evidence_index_report.json")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_route_catalog():
+    clear_guideline_routes_catalog_cache()
+    yield
+    clear_guideline_routes_catalog_cache()
 
 
 def _indexed_guideline_ids() -> set[str]:

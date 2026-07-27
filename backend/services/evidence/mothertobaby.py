@@ -6,10 +6,9 @@ RETRIEVED
 • MotherToBaby pregnancy and breastfeeding exposure fact sheets via WordPress REST API
 • https://mothertobaby.org/fact-sheets/
 
-INDEX SEED
-----------
-• data/reference/mothertobaby/fact_sheets.json — URL list used only to seed the
-  guideline RAG crawler. Patient-facing findings prefer RAG hits, then this API.
+INDEX SEED (SYNCED)
+-------------------
+• data/reference/mothertobaby/fact_sheets.json — refreshed by scripts/sync_mothertobaby.py
 
 DYNAMIC
 -------

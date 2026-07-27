@@ -13,7 +13,8 @@ SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 • catalogs/cpic_pharmacogenomics.json (scripts/sync_cpic.py → CPIC API)
 • Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
 • Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
-• Curated MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (RAG + drug-specific links)
+• Synced MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (scripts/sync_mothertobaby.py)
+• Dynamic guideline route profiles: data/reference/guideline_routes/guideline_route_profiles.json
 
 DYNAMIC (runtime / separate DB, not hand-edited catalogs)
 --------------------------------------------------------
@@ -586,8 +587,10 @@ def load_geriatric_safety_rules_catalog() -> dict:
 
 
 def load_guideline_routes_catalog() -> dict:
-    """Curated condition → society guideline routing for RAG retrieval."""
-    return _load_static_catalog("guideline_routes/guideline_routes.json")
+    """Condition → guideline routing for RAG retrieval (dynamic profile bindings)."""
+    from backend.services.evidence.guideline_route_catalog import load_guideline_routes_catalog as _load_dynamic
+
+    return _load_dynamic()
 
 
 def load_guideline_recommendation_topics_catalog() -> dict:
