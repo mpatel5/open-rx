@@ -138,9 +138,9 @@ def test_severe_renal_metformin_label_and_curated_rule(mock_sections):
     assert result["contraindication_count"] == 1
     hit = _finding_for_medication(result, "metformin")
     assert hit["matched_condition"] == "severe_renal_impairment"
-    assert _evidence_types(hit) == {"curated_rule", "label_contraindication"}
+    assert _evidence_types(hit) == {"label_contraindication"}
     assert "FDA DailyMed" in _evidence_sources(hit)
-    assert "Critical contraindication catalog" in _evidence_sources(hit)
+    assert "Critical contraindication catalog" not in _evidence_sources(hit)
     assert hit["raw_excerpts"]
 
 

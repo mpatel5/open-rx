@@ -302,12 +302,7 @@ def test_check_guideline_adherence_uses_ci_guideline_gaps_for_optimizer_rules():
     assert result["guideline_finding_count"] > 0
     assert result["overall_severity"] in {"high", "moderate", "low"}
     triple = next(item for item in result["findings"] if item["rule_id"] == "af_triple_antithrombotic")
-    assert triple.get("therapeutic_alternatives")
-    assert any(
-        "monotherapy" in (alt.get("alternative") or "").lower()
-        or "anticoagulation alone" in (alt.get("suggestion") or "").lower()
-        for alt in triple["therapeutic_alternatives"]
-    )
+    assert not triple.get("therapeutic_alternatives")
     assert all(finding.engine == "clinical_intelligence" for finding in findings)
 
 
@@ -332,4 +327,4 @@ def test_hf_sglt2i_gap_includes_add_alternatives():
     )
     apply_recommendations_to_report_findings(result, recommendations)
     hf_finding = next(item for item in result["findings"] if item["rule_id"] == "hf_missing_sglt2i")
-    assert any("dapagliflozin" in alt["alternative"] for alt in hf_finding["therapeutic_alternatives"])
+    assert not hf_finding.get("therapeutic_alternatives")

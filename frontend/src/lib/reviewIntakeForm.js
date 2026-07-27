@@ -268,6 +268,20 @@ export function medicationListItems(form, { includeStrengths = false } = {}) {
   });
 }
 
+/** Medications excluding the new-med pick (for new_med intake card display). */
+export function otherMedicationListItems(form, { includeStrengths = false } = {}) {
+  const newMed = String(form.newMedication || "").trim().toLowerCase();
+  return (form.medications || [])
+    .filter((name) => !newMed || !sameName(name, newMed))
+    .map((name) => {
+      const strength = String(form.medStrengths?.[name] || "").trim();
+      return {
+        name,
+        strength: includeStrengths && strength ? strength : "",
+      };
+    });
+}
+
 export function formatMedicationListSummary(form, { includeStrengths = false } = {}) {
   return medicationListItems(form, { includeStrengths })
     .map((item) => (item.strength ? `${item.name} ${item.strength}` : item.name))

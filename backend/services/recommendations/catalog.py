@@ -1,171 +1,54 @@
 """
-Family #13 therapeutic alternatives catalog engine.
+Family #13 therapeutic alternatives — evidence-backed rows only.
 
-CURATED: data/reference/therapeutic_alternatives/therapeutic_alternatives.json
+Static swap-rule catalogs are removed. Alternatives must be attached upstream
+from DailyMed, MedlinePlus, LactMed, MotherToBaby, or governed evidence.
 """
 
 from __future__ import annotations
 
-from backend.reference_db import load_therapeutic_alternatives_catalog
+from urllib.parse import urlparse
+
 from backend.services.normalization.matcher import med_classes
+
+_ALLOWED_EVIDENCE_HOST_SUFFIXES = (
+    "dailymed.nlm.nih.gov",
+    "medlineplus.gov",
+    "mothertobaby.org",
+    "ncbi.nlm.nih.gov",
+    "lactmed.nlm.nih.gov",
+)
 
 
 def _normalize(value: str | None) -> str:
     return (value or "").strip().lower()
 
 
-def _medication_blob(medication: str, display_name: str | None, drug_classes: list[str]) -> str:
-    parts = [_normalize(medication), _normalize(display_name or "")]
-    parts.extend(_normalize(item) for item in drug_classes if item)
-    return " ".join(part for part in parts if part)
+def _http_reference_url(value: str | None) -> str | None:
+    url = str(value or "").strip()
+    return url if url.startswith("http") else None
 
 
-def _matches_keywords(blob: str, keywords: list[str]) -> bool:
-    if not keywords:
+def _allowed_evidence_url(url: str | None) -> bool:
+    parsed = urlparse(url or "")
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return False
+    host = parsed.netloc.lower().removeprefix("www.")
+    return any(host == suffix or host.endswith(f".{suffix}") for suffix in _ALLOWED_EVIDENCE_HOST_SUFFIXES)
+
+
+def is_evidence_backed_alternative(entry: dict) -> bool:
+    """True when an alternative row cites an allowed retrieved evidence URL."""
+    if not entry:
+        return False
+    if _allowed_evidence_url(_http_reference_url(entry.get("reference_url") or entry.get("url"))):
         return True
-    return any(_normalize(keyword) in blob for keyword in keywords if keyword)
-
-
-def _format_template(
-    template: str,
-    *,
-    medication: str,
-    egfr: float | None,
-    trimester: int | None = None,
-) -> str:
-    values = {
-        "medication": medication,
-        "egfr": f"{egfr:g}" if egfr is not None else "unknown",
-        "trimester": str(trimester) if trimester is not None else "unknown",
-    }
-    try:
-        return template.format(**values)
-    except KeyError:
-        return template
-
-
-def _build_alternative_entry(
-    alt: dict,
-    *,
-    medication_label: str,
-    egfr: float | None,
-    trimester: int | None = None,
-) -> dict:
-    suggestion = alt.get("suggestion")
-    if not suggestion and alt.get("suggestion_template"):
-        suggestion = _format_template(
-            alt["suggestion_template"],
-            medication=medication_label,
-            egfr=egfr,
-            trimester=trimester,
-        )
-    entry = {
-        "alternative": alt.get("alternative"),
-        "suggestion": suggestion or "",
-        "context": alt.get("context"),
-    }
-    for key in ("caution", "reference_url", "starting_dose", "suggested_dose", "monitoring", "frequency"):
-        if alt.get(key):
-            entry[key] = alt[key]
-    return entry
-
-
-def _rule_matches(
-    rule: dict,
-    *,
-    finding: dict,
-    medication: str,
-    display_name: str,
-    drug_classes: list[str],
-    patient: dict | None,
-    egfr: float | None,
-) -> bool:
-    finding_type = finding.get("finding_type") or finding.get("rule_type") or ""
-
-    optimizer_rule_ids = rule.get("optimizer_rule_ids") or []
-    lactation_rule_ids = rule.get("lactation_rule_ids") or []
-    pregnancy_dose_rule_ids = rule.get("pregnancy_dose_rule_ids") or []
-
-    if optimizer_rule_ids:
-        if finding.get("rule_id") not in optimizer_rule_ids:
-            return False
-    elif lactation_rule_ids:
-        if finding.get("rule_id") not in lactation_rule_ids:
-            match_type = finding.get("match_type")
-            is_lactation_retrieved = match_type in {
-                "lactmed_record",
-                "mothertobaby_record",
-                "label_lactation",
-                "guideline_rag",
-            } and (
-                finding.get("matched_condition") in {None, "", "breastfeeding", "lactation"}
-                or finding.get("rationale") in {None, "", "breastfeeding", "lactation"}
-                or finding.get("category") == "lactation"
-            )
-            if not is_lactation_retrieved:
-                return False
-    elif pregnancy_dose_rule_ids:
-        if finding.get("rule_id") not in pregnancy_dose_rule_ids:
-            match_type = finding.get("match_type")
-            is_pregnancy_retrieved = match_type in {
-                "mothertobaby_record",
-                "dailymed_pregnancy",
-                "medlineplus_pregnancy",
-            } or (
-                match_type == "guideline_rag"
-                and (
-                    finding.get("matched_condition") == "pregnancy"
-                    or finding.get("rationale") == "pregnancy"
-                    or finding.get("category") == "pregnancy"
-                )
-            )
-            if not is_pregnancy_retrieved:
-                return False
-    else:
-        allowed_types = rule.get("finding_types") or []
-        if allowed_types and finding_type not in allowed_types:
-            return False
-
-    route_ids = rule.get("route_ids") or []
-    if route_ids and finding.get("route_id") not in route_ids:
-        return False
-
-    blob = _medication_blob(medication, display_name, drug_classes)
-    ingredient_keywords = rule.get("ingredient_keywords") or []
-    rxclass_keywords = rule.get("rxclass_keywords") or []
-    if ingredient_keywords or rxclass_keywords:
-        ingredient_match = (
-            _matches_keywords(blob, ingredient_keywords) if ingredient_keywords else False
-        )
-        class_match = (
-            _matches_keywords(blob, rxclass_keywords) if rxclass_keywords else False
-        )
-        if ingredient_keywords and rxclass_keywords:
-            if not (ingredient_match or class_match):
-                return False
-        elif ingredient_keywords and not ingredient_match:
-            return False
-        elif rxclass_keywords and not class_match:
-            return False
-
-    if rule.get("requires_pregnant") and not (patient or {}).get("pregnant"):
-        return False
-
-    if rule.get("requires_breastfeeding") and not (patient or {}).get("breastfeeding"):
-        return False
-
-    egfr_lt = rule.get("requires_egfr_lt")
-    if egfr_lt is not None:
-        if egfr is None or egfr >= float(egfr_lt):
-            return False
-
-    allergy_keywords = rule.get("allergy_keywords") or []
-    if allergy_keywords:
-        allergy_text = _normalize(finding.get("clinical_reason") or finding.get("reason") or "")
-        if not _matches_keywords(allergy_text, allergy_keywords):
-            return False
-
-    return True
+    for item in entry.get("evidence") or []:
+        if _allowed_evidence_url(
+            _http_reference_url(item.get("reference_url") or item.get("url") or item.get("source_url"))
+        ):
+            return True
+    return False
 
 
 def suggest_therapeutic_alternatives(
@@ -178,41 +61,9 @@ def suggest_therapeutic_alternatives(
     egfr: float | None = None,
     catalog: dict | None = None,
 ) -> list[dict]:
-    """Return curated swap suggestions for a safety finding."""
-    catalog = catalog or load_therapeutic_alternatives_catalog()
-    display = display_name or medication
-    classes = drug_classes or []
-    trimester = (patient or {}).get("pregnancy_trimester")
-    suggestions: list[dict] = []
-    seen: set[tuple[str | None, str]] = set()
-
-    for rule in catalog.get("rules") or []:
-        if not _rule_matches(
-            rule,
-            finding=finding,
-            medication=medication,
-            display_name=display,
-            drug_classes=classes,
-            patient=patient,
-            egfr=egfr,
-        ):
-            continue
-
-        for alt in rule.get("alternatives") or []:
-            entry = _build_alternative_entry(
-                alt,
-                medication_label=display,
-                egfr=egfr,
-                trimester=trimester,
-            )
-            key = (entry.get("alternative"), entry.get("suggestion") or "")
-            if not entry.get("suggestion") or key in seen:
-                continue
-            seen.add(key)
-            entry["rule_id"] = rule.get("rule_id")
-            suggestions.append(entry)
-
-    return suggestions
+    """Static catalog swap rules are disabled — use evidence-backed preattached rows only."""
+    del finding, medication, display_name, drug_classes, patient, egfr, catalog
+    return []
 
 
 def drug_classes_for_medication(

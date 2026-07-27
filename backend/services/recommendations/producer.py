@@ -1,4 +1,4 @@
-"""Family #13 recommendation producer — curated therapeutic alternatives from findings."""
+"""Family #13 recommendation producer — evidence-backed alternatives from findings."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from backend.models.recommendation_contract import (
 )
 from backend.services.recommendations.catalog import (
     drug_classes_for_medication,
+    is_evidence_backed_alternative,
     suggest_therapeutic_alternatives,
 )
 
@@ -165,6 +166,8 @@ def produce_recommendations_for_finding(
             )
 
     for entry in preattached or []:
+        if not is_evidence_backed_alternative(entry):
+            continue
         key = (entry.get("alternative"), entry.get("suggestion") or "")
         if key in seen:
             continue

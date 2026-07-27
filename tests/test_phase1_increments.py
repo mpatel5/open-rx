@@ -59,7 +59,7 @@ def test_lactation_label_scan_and_alternatives():
     assert label_hits[0].get("source") == "FDA DailyMed SPL"
 
 
-def test_lactation_codeine_has_alternatives():
+def test_lactation_codeine_has_lactmed_alternatives_when_present():
     patient = {"breastfeeding": True}
     meds = [_med("Codeine 30 mg tablet", "codeine")]
     from unittest.mock import patch
@@ -71,6 +71,7 @@ def test_lactation_codeine_has_alternatives():
         "severity": "high",
         "reference_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
         "database_url": "https://www.ncbi.nlm.nih.gov/books/NBK501922/",
+        "alternate_drugs": ["acetaminophen"],
     }
     with patch(
         "backend.services.clinical.lactation_detection.retrieve_reproductive_evidence",
@@ -123,8 +124,7 @@ def test_pregnancy_warfarin_dose_suggestions():
     finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
     assert finding.get("source") == "MotherToBaby"
     assert "Pregnancy dosing catalog" not in str(finding.get("source") or "")
-    assert finding.get("therapeutic_alternatives")
-    assert any("enoxaparin" in (alt.get("alternative") or "").lower() for alt in finding["therapeutic_alternatives"])
+    assert not finding.get("therapeutic_alternatives")
 
 
 def test_pregnancy_hypertension_structured_dose():
@@ -155,8 +155,8 @@ def test_pregnancy_hypertension_structured_dose():
     ):
         report = build_reproductive_safety_report(meds, patient)
     finding = next(item for item in report["findings"] if item.get("match_type") == "mothertobaby_record")
-    assert finding.get("therapeutic_alternatives")
-    assert any("labetalol" in item["alternative"].lower() for item in finding["therapeutic_alternatives"])
+    assert finding.get("source") == "MotherToBaby"
+    assert not finding.get("therapeutic_alternatives")
 
 
 def test_deprescribing_duplicate_sedating_prn():

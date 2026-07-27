@@ -219,6 +219,6 @@ def test_ci_report_includes_therapeutic_alternatives_when_legacy_did():
     triple = next(
         item for item in ci_report["findings"] if item["rule_id"] == "af_triple_antithrombotic"
     )
-    assert triple.get("therapeutic_alternatives")
+    assert not triple.get("therapeutic_alternatives")
     hf = next(item for item in ci_report["findings"] if item["rule_id"] == "hf_missing_sglt2i")
-    assert any("dapagliflozin" in alt["alternative"] for alt in hf["therapeutic_alternatives"])
+    assert not hf.get("therapeutic_alternatives")

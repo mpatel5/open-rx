@@ -12,6 +12,7 @@ import {
   applyReviewMedStrength,
   formatMedicationListSummary,
   medicationListItems,
+  otherMedicationListItems,
   setReviewMedStrengthDetail,
   followUpBlockComplete,
   followUpCardKey,
@@ -60,6 +61,23 @@ describe("medication list editing", () => {
     let form = emptyReviewForm(["Warfarin", "Metformin"]);
     form = removeMedicationFromForm(form, "warfarin");
     assert.deepEqual(form.medications, ["Metformin"]);
+  });
+});
+
+describe("otherMedicationListItems", () => {
+  it("excludes the new medication from the other-meds display list", () => {
+    const form = {
+      ...emptyReviewForm(["Lisinopril", "Metformin"]),
+      newMedication: "Lisinopril",
+    };
+    assert.deepEqual(
+      otherMedicationListItems(form).map((item) => item.name),
+      ["Metformin"]
+    );
+    assert.deepEqual(
+      medicationListItems(form).map((item) => item.name),
+      ["Lisinopril", "Metformin"]
+    );
   });
 });
 

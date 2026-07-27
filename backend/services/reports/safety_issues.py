@@ -7,7 +7,7 @@ HARDCODED
 
 CURATED
 -------
-• Therapeutic alternatives attached via therapeutic_alternatives.json
+• Therapeutic alternatives attached from retrieved evidence (LactMed, etc.)
 
 DYNAMIC
 -------

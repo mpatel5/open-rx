@@ -7,7 +7,6 @@ Central index for where clinical knowledge lives. Start here when asking
 CURATED (static JSON in data/reference/, editable in-repo)
 ---------------------------------------------------------
 • contraindications/critical_contraindication_rules.json
-• therapeutic_alternatives/therapeutic_alternatives.json
 
 SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 -----------------------------------------------------------
@@ -588,11 +587,6 @@ def load_deprescribing_rules_catalog() -> dict:
 def load_geriatric_safety_rules_catalog() -> dict:
     """Curated geriatric safety rules (burden, fall risk, frailty)."""
     return _load_static_catalog("geriatric/geriatric_safety_rules.json")
-
-
-def load_therapeutic_alternatives_catalog() -> dict:
-    """Curated medication swap suggestions for contraindication and allergy findings."""
-    return _load_static_catalog("therapeutic_alternatives/therapeutic_alternatives.json")
 
 
 def load_guideline_routes_catalog() -> dict:

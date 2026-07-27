@@ -213,6 +213,15 @@ def _merge_contraindication_findings(
         if entry.get("section"):
             evidence_item["section"] = entry["section"]
 
+        if match_type == "curated_rule" and any(
+            item.get("type") == "label_contraindication" for item in merged["evidence"]
+        ):
+            if entry.get("label_excerpt"):
+                excerpt = entry["label_excerpt"]
+                if excerpt not in merged["raw_excerpts"]:
+                    merged["raw_excerpts"].append(excerpt)
+            continue
+
         evidence_key = (
             evidence_item.get("source"),
             evidence_item.get("type"),
@@ -278,7 +287,7 @@ def _emit_curated_contraindication(
             "rxcui": med.get("rxcui"),
             "matched_condition": trigger_id,
             "matched_value": matched_value,
-            "source": "Critical contraindication catalog",
+            "source": rule.get("source") or catalog.get("evidence_defaults", {}).get("source") or "OpenRx structured clinical rule",
             "trigger_display": trigger_display(catalog, trigger_id),
         },
         extra={"matched_condition": trigger_id, "matched_value": matched_value},

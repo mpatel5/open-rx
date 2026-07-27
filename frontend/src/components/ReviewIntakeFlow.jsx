@@ -76,6 +76,7 @@ import {
   medStrengthCardName,
   mergeExtractedIntoForm,
   nextFollowUpQuestion,
+  otherMedicationListItems,
   parseReviewAge,
   removeMedicationFromForm,
   resetMedStrengthConfirmations,
@@ -891,7 +892,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     const hint = isNewMedMode
       ? "Add any other medicines you take (optional), then continue so we can check the new one with the rest of your regimen."
       : CARD_COPY.medications.hint;
-    const medItems = medicationListItems(form, { includeStrengths: collectMedStrengths });
+    const medItems = isNewMedMode
+      ? otherMedicationListItems(form, { includeStrengths: collectMedStrengths })
+      : medicationListItems(form, { includeStrengths: collectMedStrengths });
     const summary = medItems.length
       ? (
         <ul className="intake-med-list">
