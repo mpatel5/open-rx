@@ -22,7 +22,7 @@ from tests.phase1d_guideline_fixtures import SNAPSHOT_ID, af_patient
 _REPO_ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 _PRODUCTION_MODULE = _REPO_ROOT / "backend/services/clinical/guideline_gaps_production.py"
 _EXTRACTION_MODULE = _REPO_ROOT / "backend/services/knowledge/guideline_candidate_pipeline.py"
-_HYPERKALEMIA_SNAPSHOT_ID = "snap_2026_07_guideline_v1"
+_HYPERKALEMIA_SNAPSHOT_ID = "snap_2026_08_guideline_hyperkalemia_v1"
 
 
 @pytest.fixture

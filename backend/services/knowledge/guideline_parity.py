@@ -7,6 +7,7 @@ from typing import Any
 from backend.models.finding import Finding
 
 GUIDELINE_SLICE_CRITERION_ID = "crit_guideline_hyperkalemia_raas_triple"
+HYPERKALEMIA_SOURCE_CRITERION_ID = "crit_src_hyperkalemia_raas_triple"
 LEGACY_RULE_ID = "hyperkalemia_raas_triple"
 
 
@@ -16,8 +17,12 @@ def _is_legacy_hyperkalemia_raas_triple(finding: Finding) -> bool:
 
 
 def _is_governed_hyperkalemia_raas_triple(finding: Finding) -> bool:
-    criterion_id = (finding.extra or {}).get("structured_criterion_id") or finding.finding_id
-    return criterion_id == GUIDELINE_SLICE_CRITERION_ID
+    criterion_id = str(
+        (finding.extra or {}).get("structured_criterion_id") or finding.finding_id or ""
+    )
+    if criterion_id == GUIDELINE_SLICE_CRITERION_ID:
+        return True
+    return criterion_id == HYPERKALEMIA_SOURCE_CRITERION_ID
 
 
 def compare_hyperkalemia_raas_triple_parity(

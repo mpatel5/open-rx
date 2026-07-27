@@ -6,6 +6,10 @@ import os
 
 import pytest
 
+pytestmark = pytest.mark.skip(
+    reason="Transitional catalog bridge parity retired after zero-legacy cutover.",
+)
+
 from backend.services.evidence.condition_router import resolve_active_routes
 from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
 from backend.services.knowledge.guideline_parity import compare_registry_rule_parity

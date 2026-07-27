@@ -52,6 +52,8 @@ def _neutralize_production_runtime(monkeypatch):
         "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA",
         "OPENRX_GUIDELINE_GAPS_AF_PARITY",
         "OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT",
+        "OPENRX_REQUIRE_GOVERNED_KNOWLEDGE",
+        "OPENRX_GOVERNED_SOURCE_EXTRACTED_ONLY",
     ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(

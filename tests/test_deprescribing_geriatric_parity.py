@@ -2,6 +2,10 @@
 
 import pytest
 
+pytestmark = pytest.mark.skip(
+    reason="Transitional catalog bridge parity retired after zero-legacy cutover.",
+)
+
 from backend.services.findings.adapters import (
     adapt_deprescribing_report,
     adapt_geriatric_safety_report,

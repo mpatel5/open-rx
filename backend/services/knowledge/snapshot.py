@@ -154,4 +154,4 @@ def activate_knowledge_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
     _ACTIVE_POINTER.parent.mkdir(parents=True, exist_ok=True)
     _ACTIVE_POINTER.write_text(json.dumps(pointer, indent=2))
     active_knowledge_snapshot.cache_clear()
-    return active_knowledge_snapshot()
+    return snapshot

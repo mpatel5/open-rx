@@ -98,7 +98,7 @@ app = FastAPI(title="OpenRx API")
 
 @app.on_event("startup")
 def _init_auth_databases():
-    from backend.services.knowledge.production_ops import apply_production_defaults
+    from backend.services.knowledge.production_ops import bootstrap_production_operations
 
     init_clinician_auth_db()
     init_patient_auth_db()
@@ -106,7 +106,7 @@ def _init_auth_databases():
     from backend.services.clinical.clinician_registry import init_clinician_registry_db
 
     init_clinician_registry_db()
-    apply_production_defaults()
+    bootstrap_production_operations()
 
 
 app.add_middleware(

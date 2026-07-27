@@ -31,10 +31,14 @@ def test_apply_production_defaults_sets_flags(monkeypatch):
         "OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME",
         "OPENRX_GUIDELINE_GAPS_GOVERNED_AF",
         "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA",
+        "OPENRX_REQUIRE_GOVERNED_KNOWLEDGE",
+        "OPENRX_GOVERNED_SOURCE_EXTRACTED_ONLY",
     ):
         monkeypatch.delenv(name, raising=False)
     applied = apply_production_defaults()
     assert GOVERNED_RUNTIME_MASTER_ENV in applied
+    assert applied.get("OPENRX_REQUIRE_GOVERNED_KNOWLEDGE") == "1"
+    assert applied.get("OPENRX_GOVERNED_SOURCE_EXTRACTED_ONLY") == "1"
     assert governed_guideline_catalog_runtime_disabled() is True
 
 

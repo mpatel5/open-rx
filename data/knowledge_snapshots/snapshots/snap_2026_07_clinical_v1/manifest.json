@@ -2,7 +2,7 @@
   "snapshot_id": "snap_2026_07_clinical_v1",
   "snapshot_kind": "transitional_migration",
   "production_eligible": false,
-  "active": true,
+  "active": false,
   "policy_snapshot_id": "clinical_policy_v1",
   "description": "Transitional migration snapshot \u2014 proof slices and legacy catalog imports only. Not source-first production knowledge. Replace with source_extracted criteria from DailyMed, guideline, and MedlinePlus ingestion pipelines.",
   "validation_status": "human_pharmacist_review",

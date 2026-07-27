@@ -35,6 +35,7 @@ from backend.services.knowledge.evidence_reconciliation import (
 )
 from backend.services.knowledge.medication_pair_matcher import pair_concurrent_exposure_match
 from backend.services.knowledge.provenance_policy import (
+    PROVENANCE_LEGACY_MIGRATED,
     PROVENANCE_SOURCE_EXTRACTED,
     is_production_eligible_criterion,
 )
@@ -206,6 +207,12 @@ def evaluate_governed_criteria(
     dose_override_report: dict | None = None
     findings: list[Finding] = []
     for raw in snapshot.criteria:
+        if raw.get("provenanceClassification") == PROVENANCE_LEGACY_MIGRATED:
+            continue
+        if raw.get("catalogSource") == "legacy_catalog_retired":
+            continue
+        if raw.get("compatibilityBridge"):
+            continue
         if _source_extracted_only_mode():
             if raw.get("provenanceClassification") != PROVENANCE_SOURCE_EXTRACTED:
                 continue

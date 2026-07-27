@@ -17,6 +17,7 @@ from backend.services.knowledge.guideline_parity import (
     AF_ANTICOAGULATION_GAP_RULE_ID,
     AF_ANTICOAGULATION_GAP_SOURCE_CRITERION_ID,
     GUIDELINE_SLICE_CRITERION_ID,
+    HYPERKALEMIA_SOURCE_CRITERION_ID,
     LEGACY_RULE_ID as HYPERKALEMIA_RAAS_TRIPLE_RULE_ID,
     compare_af_anticoagulation_gap_parity,
     compare_hyperkalemia_raas_triple_parity,
@@ -144,7 +145,8 @@ def active_governed_hyperkalemia_criterion(snapshot: KnowledgeSnapshot | None) -
     if snapshot is None:
         return None
     for raw in snapshot.criteria:
-        if str(raw.get("id") or "") != GUIDELINE_SLICE_CRITERION_ID:
+        criterion_id = str(raw.get("id") or "")
+        if criterion_id not in {GUIDELINE_SLICE_CRITERION_ID, HYPERKALEMIA_SOURCE_CRITERION_ID}:
             continue
         return raw
     return None
