@@ -28,7 +28,6 @@ URL_RE = re.compile(r"https?://[^\s\"'<>\]]+", re.I)
 
 CURATED_GLOBS = [
     "data/reference/guideline_routes/*.json",
-    "data/reference/interactions/curated_drug_interactions.json",
     "data/reference/contraindications/critical_contraindication_rules.json",
     "data/reference/geriatric/*.json",
     "data/reference/deprescribing/*.json",
@@ -83,7 +82,6 @@ def _collect_urls() -> dict[str, list[str]]:
 def _is_curated(locs: list[str]) -> bool:
     curated_markers = (
         "guideline_optimizer_rules.json",
-        "curated_drug_interactions.json",
         "critical_contraindication_rules.json",
         "geriatric_safety_rules.json",
         "deprescribing_rules.json",

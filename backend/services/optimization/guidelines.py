@@ -16,7 +16,7 @@ NOT ENABLED
 
 CURATED
 -------
-• Assessment gap catalog in data/reference/guideline_routes/assessment_gaps.json
+• (none — retired manual catalogs)
 
 RETRIEVED
 ---------
@@ -29,7 +29,6 @@ from backend.reference_db import (
     API_ONLY_NOTE,
     clinical_catalog_stats,
     ensure_reference_db,
-    load_assessment_gaps_catalog,
 )
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.optimization.guideline_labs import check_lab_based_rules
@@ -69,23 +68,8 @@ def _append_finding(findings: list[dict], seen: set, finding: dict) -> None:
 
 
 def _assessment_gaps(patient: dict, conditions: list[str]) -> list[dict]:
-    blob = " ".join(_normalize(c) for c in conditions)
-    catalog = load_assessment_gaps_catalog()
-    gaps: list[dict] = []
-    for gap in catalog.get("gaps") or []:
-        keywords = gap.get("condition_keywords") or []
-        if not any(keyword in blob for keyword in keywords):
-            continue
-        gaps.append({
-            "gap_id": gap.get("gap_id"),
-            "topic": gap.get("topic"),
-            "reason": gap.get("reason"),
-            "recommendation": gap.get("recommendation"),
-            "document_id": gap.get("document_id"),
-            "source": gap.get("source") or (catalog.get("evidence_defaults") or {}).get("source"),
-            "reference_url": gap.get("reference_url") or (catalog.get("evidence_defaults") or {}).get("reference_url"),
-        })
-    return gaps
+    del patient, conditions
+    return []
 
 
 def check_guideline_adherence(

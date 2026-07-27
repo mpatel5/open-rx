@@ -17,13 +17,10 @@ from backend.services.knowledge.catalog_importer import (
 from backend.services.knowledge.snapshot_builder import build_clinical_snapshot_v1
 
 
-def test_interaction_import_maps_warfarin_nsaid_to_proof_id():
-    criteria, _ = import_interaction_criteria(snapshot_id="test_snap")
-    warfarin_nsaid = next(
-        item for item in criteria if item["catalogSourceId"] == "warfarin_nsaid_bleeding"
-    )
-    assert warfarin_nsaid["id"] == "crit_warfarin_nsaid_bleeding"
-    assert len(warfarin_nsaid["objectCodes"]) >= 7
+def test_interaction_import_returns_empty_when_catalog_retired():
+    criteria, evidence = import_interaction_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
 
 
 def test_interaction_import_skips_existing_proof_pair():
@@ -31,7 +28,7 @@ def test_interaction_import_skips_existing_proof_pair():
         snapshot_id="test_snap",
         skip_pair_ids={"warfarin_nsaid_bleeding"},
     )
-    assert not any(item["catalogSourceId"] == "warfarin_nsaid_bleeding" for item in criteria)
+    assert criteria == []
 
 
 def test_contraindication_import_returns_no_drug_rules():
@@ -112,20 +109,10 @@ def test_geriatric_import_maps_long_acting_benzodiazepine():
     assert len(evidence) == 5
 
 
-def test_lactation_import_maps_lithium_rule():
+def test_lactation_import_returns_empty_when_catalog_retired():
     criteria, evidence = import_lactation_criteria(snapshot_id="test_snap")
-    rule = next(item for item in criteria if item["catalogSourceId"] == "lithium_lactation")
-    assert rule["id"] == "crit_lactation_lithium_lactation"
-    assert rule["criterionType"] == "lactation_contraindication"
-    assert rule["catalogMatchRule"]["rule_id"] == "lithium_lactation"
-    assert rule["applicability"]["code"] == "breastfeeding"
-    assert len(evidence) == 6
-
-
-def test_lactation_import_maps_ace_inhibitor_rxclass_rule():
-    criteria, _ = import_lactation_criteria(snapshot_id="test_snap")
-    rule = next(item for item in criteria if item["catalogSourceId"] == "ace_inhibitor_lactation")
-    assert rule["catalogMatchRule"]["rxclass_keywords"] == ["ace inhibitor"]
+    assert criteria == []
+    assert evidence == []
 
 
 @pytest.mark.skip(reason="catalog retired — dose override rules no longer imported")
@@ -175,12 +162,12 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] == 30
+    assert manifest["criterion_count"] == 5
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert not (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
-    assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
+    assert (output / "criteria" / "crit_warfarin_nsaid_bleeding.json").exists()
     assert (output / "criteria" / "crit_guideline_hyperkalemia_raas_triple.json").exists()
     assert not (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()
     assert not (output / "criteria" / "crit_geriatric_geriatric_beers_long_acting_benzodiazepine.json").exists()
-    assert (output / "criteria" / "crit_lactation_lithium_lactation.json").exists()
+    assert not (output / "criteria" / "crit_lactation_lithium_lactation.json").exists()
     assert not (output / "criteria" / "crit_dose_override_zolpidem_geriatric_max.json").exists()

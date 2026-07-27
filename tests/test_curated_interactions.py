@@ -130,13 +130,12 @@ def test_detect_interactions_never_emits_pharmacist_curated_or_lexicomp():
         assert "curated interaction" not in blob
 
 
-def test_offline_catalog_helper_still_resolves_known_pair():
-    """Catalog file may remain for desk validation; it must not drive findings."""
+def test_offline_catalog_helper_no_longer_resolves_deleted_pairs():
+    """Curated JSON removed — offline helper must not invent catalog matches."""
     med_a = {"drug_classes": [], "aliases": ["Warfarin"]}
     med_b = {"drug_classes": [], "aliases": ["Aspirin"]}
     entry = find_curated_pair("warfarin", "aspirin", med_a, med_b)
-    assert entry is not None
-    assert entry["pair_id"] == "warfarin_aspirin_bleeding"
+    assert entry is None
 
 
 # ── RxCUI matching helpers (offline catalog tooling) ─────────────────────────

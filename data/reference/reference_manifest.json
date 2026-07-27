@@ -19,12 +19,6 @@
       "notes": "Patient trigger + DailyMed label keyword definitions only; contraindication findings come from FDA DailyMed label sections at runtime"
     },
     {
-      "catalog_id": "curated_drug_interactions",
-      "file": "interactions/curated_drug_interactions.json",
-      "source_type": "static",
-      "notes": "Historical desk-validation catalog only; not used to trigger or overlay DDI findings. Interactions come from DailyMed/openFDA label scan."
-    },
-    {
       "catalog_id": "clinical_dose_overrides",
       "file": "catalogs/clinical_dose_overrides.json",
       "source_type": "static",

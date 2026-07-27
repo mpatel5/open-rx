@@ -6,18 +6,14 @@ Central index for where clinical knowledge lives. Start here when asking
 
 CURATED (static JSON in data/reference/, editable in-repo)
 ---------------------------------------------------------
-• contraindications/critical_contraindication_rules.json
+• contraindications/critical_contraindication_rules.json (trigger definitions for DailyMed label scan only)
 
 SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 -----------------------------------------------------------
 • catalogs/cpic_pharmacogenomics.json (scripts/sync_cpic.py → CPIC API)
-• catalogs/clinical_dose_overrides.json (geriatric, weight/BSA, pregnancy dose, Child-Pugh hepatic)
-• contraindications/lactation_rules.json
 • Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
 • Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
 • Curated MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (RAG + drug-specific links)
-• contraindications/pregnancy_dose_rules.json
-• deprescribing/deprescribing_rules.json
 
 DYNAMIC (runtime / separate DB, not hand-edited catalogs)
 --------------------------------------------------------
@@ -565,18 +561,18 @@ def load_contraindication_critical_catalog() -> dict:
 
 
 def load_curated_drug_interactions_catalog() -> dict:
-    """Internal curated DDI trigger pairs; supplements openFDA label scan. Shipped citations use DailyMed."""
-    return _load_static_catalog("interactions/curated_drug_interactions.json")
+    """Retired — DDI findings come from FDA DailyMed label scan only."""
+    return {"catalog_version": 0, "pairs": [], "title": "Curated DDI pairs (retired)"}
 
 
 def load_lactation_rules_catalog() -> dict:
-    """Curated lactation safety rules when breastfeeding is documented."""
-    return _load_static_catalog("contraindications/lactation_rules.json")
+    """Retired — lactation findings come from LactMed, MotherToBaby, and DailyMed labels."""
+    return {"catalog_version": 0, "rules": [], "title": "Lactation rules (retired)"}
 
 
 def load_pregnancy_dose_rules_catalog() -> dict:
-    """Curated pregnancy dose adjustment and monitoring rules."""
-    return _load_static_catalog("contraindications/pregnancy_dose_rules.json")
+    """Retired — pregnancy findings come from MotherToBaby and DailyMed labels."""
+    return {"catalog_version": 0, "rules": [], "title": "Pregnancy dose rules (retired)"}
 
 
 def load_deprescribing_rules_catalog() -> dict:
@@ -630,8 +626,8 @@ def iter_guideline_society_portals() -> list[dict]:
 
 
 def load_assessment_gaps_catalog() -> dict:
-    """Curated assessment gaps requiring data beyond the medication list."""
-    return _load_static_catalog("guideline_routes/assessment_gaps.json")
+    """Retired — assessment prompts must come from retrieved guideline evidence only."""
+    return {"catalog_version": 0, "gaps": [], "title": "Assessment gaps (retired)"}
 
 
 def load_statin_intensity_catalog() -> dict:

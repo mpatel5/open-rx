@@ -142,6 +142,9 @@ def _write(path: Path, payload: dict) -> None:
 
 def enrich_interactions() -> None:
     path = _REF / "interactions" / "curated_drug_interactions.json"
+    if not path.exists():
+        print("  curated DDI catalog retired — skipping interaction enrichment")
+        return
     catalog = json.loads(path.read_text(encoding="utf-8"))
     enriched = 0
     for pair in catalog.get("pairs") or []:

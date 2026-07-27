@@ -242,8 +242,8 @@ def contraindication_rule_to_criterion(
 
 
 def load_curated_interaction_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "interactions" / "curated_drug_interactions.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "pairs": [], "documentation": "RETIRED"}
 
 
 def load_contraindication_catalog(path: Path | None = None) -> dict[str, Any]:
@@ -252,8 +252,8 @@ def load_contraindication_catalog(path: Path | None = None) -> dict[str, Any]:
 
 
 def load_lactation_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "contraindications" / "lactation_rules.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "rules": [], "triggers": {}, "documentation": "RETIRED"}
 
 
 def lactation_rule_to_criterion(

@@ -38,6 +38,9 @@ def _resolve_keywords(keywords: list[str]) -> list[str]:
 
 
 def main() -> int:
+    if not CATALOG_PATH.exists():
+        print("Curated DDI catalog retired — nothing to enrich.")
+        return 0
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     pairs = catalog.get("pairs") or []
     enriched = 0

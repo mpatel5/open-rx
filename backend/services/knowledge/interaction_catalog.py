@@ -1,22 +1,17 @@
 """
 Curated drug-drug interaction catalog — static knowledge only.
 
-Historical note: ``curated_drug_interactions.json`` used to silently trigger or
-overlay DDI findings. Interaction findings must now come only from FDA DailyMed /
-openFDA label scanning via Clinical Intelligence.
+The curated JSON catalog was removed. Interaction findings must come only from
+FDA DailyMed / openFDA label scanning via Clinical Intelligence.
 
-This module retains matching helpers for offline validation scripts and tests
-of matching logic. Production detection does not call ``apply_curated_overlay``
-or ``find_curated_only_pairs``.
+This module retains matching helpers for offline tests of pairing logic.
 """
 
 from __future__ import annotations
 
 from functools import lru_cache
 
-from backend.reference_db import load_curated_drug_interactions_catalog
 from backend.services.normalization.rxcui_match import rxcui_intersects
-from backend.services.reports.evidence_metadata import resolve_rule_evidence
 
 _SEVERITY_RANK = {"high": 3, "moderate": 2, "low": 1, "needs_review": 0}
 
@@ -121,7 +116,7 @@ def _pair_matches_entry(
 
 @lru_cache(maxsize=1)
 def _catalog_pairs() -> tuple[dict, ...]:
-    return tuple(load_curated_drug_interactions_catalog().get("pairs") or [])
+    return ()
 
 
 def find_curated_pair(
@@ -144,7 +139,9 @@ def find_curated_pair(
 
 
 def resolve_curated_evidence(entry: dict) -> dict:
-    return resolve_rule_evidence(entry, load_curated_drug_interactions_catalog())
+    from backend.services.reports.evidence_metadata import resolve_rule_evidence
+
+    return resolve_rule_evidence(entry, {"evidence_defaults": {}})
 
 
 def merge_severity(openrx_severity: str, curated_severity: str | None) -> str:
