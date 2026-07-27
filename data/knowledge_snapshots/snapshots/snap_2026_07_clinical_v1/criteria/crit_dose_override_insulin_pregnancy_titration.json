@@ -35,7 +35,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "insulin_pregnancy_titration",
   "clinicalAction": "intensify_monitoring",
   "provenanceClassification": "legacy_migrated",

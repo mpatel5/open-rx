@@ -40,7 +40,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "oxycodone_child_pugh_c",
   "clinicalAction": "avoid_or_reduce",
   "provenanceClassification": "legacy_migrated",

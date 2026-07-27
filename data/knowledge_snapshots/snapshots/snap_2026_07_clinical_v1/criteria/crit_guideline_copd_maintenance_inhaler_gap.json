@@ -17,7 +17,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "minor",
-  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "copd_maintenance_inhaler_gap",
   "absentRxclassKeywords": [
     "long-acting beta adrenergic",

@@ -36,7 +36,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "warfarin_pregnancy_switch",
   "clinicalAction": "switch_therapy",
   "provenanceClassification": "legacy_migrated",

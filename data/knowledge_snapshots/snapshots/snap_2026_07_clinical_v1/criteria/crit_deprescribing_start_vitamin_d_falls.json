@@ -40,7 +40,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "minor",
-  "catalogSource": "deprescribing_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "start_vitamin_d_falls",
   "clinicalAction": "start_therapy",
   "provenanceClassification": "legacy_migrated",

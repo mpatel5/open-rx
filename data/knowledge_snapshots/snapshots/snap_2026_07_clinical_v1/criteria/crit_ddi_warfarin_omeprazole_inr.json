@@ -54,7 +54,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "warfarin_omeprazole_inr",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

@@ -26,7 +26,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "deprescribing_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "stopp_duplicate_opioid",
   "clinicalAction": "deprescribe",
   "provenanceClassification": "legacy_migrated",

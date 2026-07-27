@@ -81,10 +81,7 @@ def _collect_urls() -> dict[str, list[str]]:
 
 def _is_curated(locs: list[str]) -> bool:
     curated_markers = (
-        "guideline_optimizer_rules.json",
         "critical_contraindication_rules.json",
-        "geriatric_safety_rules.json",
-        "deprescribing_rules.json",
         "evidence_objects.py",
         "guidelines_crawler.py",
     )

@@ -1,6 +1,6 @@
 {
-  "manifest_version": 11,
-  "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = future RAG/guideline retrieval. See backend/reference_db.py.",
+  "manifest_version": 12,
+  "documentation": "OpenRx knowledge-source index. CURATED = editable JSON in-repo. SYNCED = API refresh scripts. DYNAMIC = runtime FDA/RxNorm. RETRIEVED = RAG/guideline retrieval. See backend/reference_db.py.",
   "db_path_env": "OPENRX_REFERENCES_DB",
   "default_db_path": "data/db/openrx_references.db",
   "access_model": "api_only",
@@ -17,12 +17,6 @@
       "file": "contraindications/critical_contraindication_rules.json",
       "source_type": "static",
       "notes": "Patient trigger + DailyMed label keyword definitions only; contraindication findings come from FDA DailyMed label sections at runtime"
-    },
-    {
-      "catalog_id": "clinical_dose_overrides",
-      "file": "catalogs/clinical_dose_overrides.json",
-      "source_type": "static",
-      "notes": "Retired — dose adjustments come from FDA DailyMed parsed rules and CPIC pharmacogenomics only"
     },
     {
       "catalog_id": "guideline_society_portals",

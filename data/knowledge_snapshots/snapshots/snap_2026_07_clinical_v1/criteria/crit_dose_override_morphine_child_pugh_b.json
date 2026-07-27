@@ -37,7 +37,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "morphine_child_pugh_b",
   "clinicalAction": "reduce_dose",
   "provenanceClassification": "legacy_migrated",

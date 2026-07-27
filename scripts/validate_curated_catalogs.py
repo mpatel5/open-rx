@@ -5,22 +5,12 @@ from __future__ import annotations
 
 import sys
 
-from backend.reference_db import (
-    load_catalog_blob,
-    load_contraindication_critical_catalog,
-    load_deprescribing_rules_catalog,
-    load_geriatric_safety_rules_catalog,
-    load_guideline_optimizer_rules_catalog,
-)
+from backend.reference_db import load_contraindication_critical_catalog
 from backend.services.reports.evidence_metadata import validate_curated_catalog_rules
 
 
 CATALOG_LOADERS = [
     ("critical_contraindications", load_contraindication_critical_catalog),
-    ("deprescribing_rules", load_deprescribing_rules_catalog),
-    ("geriatric_safety_rules", load_geriatric_safety_rules_catalog),
-    ("guideline_optimizer_rules", load_guideline_optimizer_rules_catalog),
-    ("clinical_dose_overrides", lambda: load_catalog_blob("clinical_dose_overrides")),
 ]
 
 

@@ -98,12 +98,13 @@ def test_catalog_is_immutable_and_cached():
         assert isinstance(entry, DeprescribingCatalogEntry)
 
 
-def test_evidence_defaults_are_populated():
+def test_evidence_defaults_when_catalog_retired():
     defaults = deprescribing_evidence_defaults()
     assert defaults.source.strip()
-    assert defaults.reference_url.startswith("http")
-    assert defaults.citation.strip()
-    assert defaults.last_reviewed.strip()
+    if deprescribing_rules():
+        assert defaults.reference_url.startswith("http")
+        assert defaults.citation.strip()
+        assert defaults.last_reviewed.strip()
 
 
 def test_deprescribing_rules_contain_no_patient_specific_fields():

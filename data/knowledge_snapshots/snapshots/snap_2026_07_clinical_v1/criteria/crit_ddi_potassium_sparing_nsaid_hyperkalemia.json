@@ -84,7 +84,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "potassium_sparing_nsaid_hyperkalemia",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

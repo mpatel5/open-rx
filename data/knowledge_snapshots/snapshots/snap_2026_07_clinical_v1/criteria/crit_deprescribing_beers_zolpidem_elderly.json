@@ -54,7 +54,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "deprescribing_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "beers_zolpidem_elderly",
   "clinicalAction": "deprescribe",
   "provenanceClassification": "legacy_migrated",

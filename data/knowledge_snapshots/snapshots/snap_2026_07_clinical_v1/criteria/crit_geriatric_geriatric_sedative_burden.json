@@ -30,7 +30,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "geriatric_safety_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "geriatric_sedative_burden",
   "clinicalAction": "deprescribe",
   "geriatricCriterion": "sedative_burden",

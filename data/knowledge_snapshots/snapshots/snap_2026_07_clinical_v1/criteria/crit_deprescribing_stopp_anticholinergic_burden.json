@@ -30,7 +30,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "deprescribing_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "stopp_anticholinergic_burden",
   "clinicalAction": "deprescribe",
   "provenanceClassification": "legacy_migrated",

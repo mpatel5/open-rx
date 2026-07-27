@@ -70,7 +70,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "contraindicated",
-  "catalogSource": "critical_contraindication_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "arb_pregnancy",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

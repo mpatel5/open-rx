@@ -21,7 +21,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "minor",
-  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "hypertension_monotherapy_gap",
   "requiresVitals": {
     "systolic_bp_gte": 140

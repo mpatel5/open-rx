@@ -28,7 +28,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "lactation_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "ace_inhibitor_lactation",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

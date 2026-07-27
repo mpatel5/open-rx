@@ -4,9 +4,6 @@ import pytest
 
 from backend.reference_db import (
     load_contraindication_critical_catalog,
-    load_deprescribing_rules_catalog,
-    load_guideline_optimizer_rules_catalog,
-    load_catalog_blob,
 )
 from backend.services.reports.evidence_metadata import (
     EvidenceValidationError,
@@ -30,9 +27,6 @@ def test_validate_evidence_metadata_requires_core_fields():
 def test_curated_catalog_rules_have_resolvable_evidence():
     catalogs = [
         load_contraindication_critical_catalog(),
-        load_deprescribing_rules_catalog(),
-        load_guideline_optimizer_rules_catalog(),
-        load_catalog_blob("clinical_dose_overrides"),
     ]
     for catalog in catalogs:
         errors = validate_curated_catalog_rules(catalog)

@@ -17,7 +17,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "af_triple_antithrombotic",
   "requiresAllRxclassGroups": [
     [

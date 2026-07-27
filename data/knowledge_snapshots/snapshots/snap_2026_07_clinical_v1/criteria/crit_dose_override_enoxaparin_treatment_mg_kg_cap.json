@@ -30,7 +30,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "enoxaparin_treatment_mg_kg_cap",
   "clinicalAction": "review_dose",
   "provenanceClassification": "legacy_migrated",

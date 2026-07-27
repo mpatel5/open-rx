@@ -29,7 +29,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "warfarin_aspirin_bleeding",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

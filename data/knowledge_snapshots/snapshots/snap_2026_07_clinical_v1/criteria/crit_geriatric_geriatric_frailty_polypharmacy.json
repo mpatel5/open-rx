@@ -30,7 +30,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "geriatric_safety_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "geriatric_frailty_polypharmacy",
   "clinicalAction": "review_continuation",
   "geriatricCriterion": "frailty",

@@ -23,7 +23,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "metformin_iodinated_contrast_lactic_acidosis",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

@@ -37,7 +37,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "acetaminophen_pediatric_mg_kg_cap",
   "clinicalAction": "reduce_dose",
   "provenanceClassification": "legacy_migrated",

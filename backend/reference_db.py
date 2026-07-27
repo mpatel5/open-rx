@@ -576,13 +576,13 @@ def load_pregnancy_dose_rules_catalog() -> dict:
 
 
 def load_deprescribing_rules_catalog() -> dict:
-    """Curated deprescribing rules (Beers/STOPP-inspired)."""
-    return _load_static_catalog("deprescribing/deprescribing_rules.json")
+    """Retired — deprescribing findings come from upstream evidence and governed snapshots."""
+    return {"catalog_version": 0, "rules": [], "title": "Deprescribing rules (retired)"}
 
 
 def load_geriatric_safety_rules_catalog() -> dict:
-    """Curated geriatric safety rules (burden, fall risk, frailty)."""
-    return _load_static_catalog("geriatric/geriatric_safety_rules.json")
+    """Retired — geriatric findings come from DailyMed labels and governed snapshots."""
+    return {"catalog_version": 0, "rules": [], "title": "Geriatric safety rules (retired)"}
 
 
 def load_guideline_routes_catalog() -> dict:
@@ -591,13 +591,13 @@ def load_guideline_routes_catalog() -> dict:
 
 
 def load_guideline_recommendation_topics_catalog() -> dict:
-    """Curated structured recommendation topics keyed by guideline route_id."""
-    return _load_static_catalog("guideline_routes/guideline_recommendation_topics.json")
+    """Retired — recommendations come from retrieved guideline evidence only."""
+    return {"catalog_version": 0, "topics_by_route": {}, "title": "Guideline topics (retired)"}
 
 
 def load_guideline_optimizer_rules_catalog() -> dict:
-    """Curated medication-list guideline optimization rules keyed by condition route."""
-    return _load_static_catalog("guideline_routes/guideline_optimizer_rules.json")
+    """Retired — guideline gaps come from governed snapshots and RAG evidence only."""
+    return {"catalog_version": 0, "rules": [], "title": "Guideline optimizer rules (retired)"}
 
 
 def load_guideline_society_portals_catalog() -> dict:
@@ -636,8 +636,19 @@ def load_statin_intensity_catalog() -> dict:
     return table if isinstance(table, dict) else load_catalog_blob("statin_intensity")
 
 
+_RETIRED_CATALOG_STUBS = {
+    "clinical_dose_overrides": {
+        "catalog_version": 0,
+        "rules": [],
+        "title": "Clinical dose overrides (retired)",
+    },
+}
+
+
 def load_catalog_blob(catalog_id: str) -> dict:
     """Load full JSON catalog (e.g. statin intensity table)."""
+    if catalog_id in _RETIRED_CATALOG_STUBS:
+        return dict(_RETIRED_CATALOG_STUBS[catalog_id])
     ensure_reference_db()
     manifest = _load_manifest()
     entry = next(c for c in manifest["catalogs"] if c["catalog_id"] == catalog_id)

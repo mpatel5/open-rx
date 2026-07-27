@@ -17,7 +17,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "diabetes_ckd_sglt2i_gap",
   "absentRxclassKeywords": [
     "sglt2 inhibitor",

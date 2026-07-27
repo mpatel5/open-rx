@@ -31,9 +31,10 @@ def evidence_snapshot(evidence: list[Evidence]) -> list[dict[str, Any]]:
 def source_version_from_catalog(catalog: dict | None) -> int | str | None:
     if not catalog:
         return None
-    version = catalog.get("catalog_version") or catalog.get("manifest_version")
-    if version is not None:
-        return version
+    if "catalog_version" in catalog:
+        return catalog["catalog_version"]
+    if "manifest_version" in catalog:
+        return catalog["manifest_version"]
     defaults = catalog.get("evidence_defaults") or {}
     return defaults.get("last_reviewed")
 

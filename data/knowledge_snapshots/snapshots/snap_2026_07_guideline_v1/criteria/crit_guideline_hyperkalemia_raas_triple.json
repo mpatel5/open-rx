@@ -94,7 +94,7 @@
     "value": 5.0,
     "unit": "mmol/L"
   },
-  "sourceAction": "Hold or reduce the MRA (e.g., spironolactone) until potassium normalizes; recheck potassium and creatinine within 3–7 days; review NSAIDs and potassium supplements.",
+  "sourceAction": "Hold or reduce the MRA (e.g., spironolactone) until potassium normalizes; recheck potassium and creatinine within 3\u20137 days; review NSAIDs and potassium supplements.",
   "sourceLanguage": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
   "evidenceIds": [
     "ev_guideline_hyperkalemia_raas_triple"
@@ -103,6 +103,6 @@
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
   "matchedCondition": "hyperkalemia_raas_triple",
-  "catalogSource": "guideline_optimizer_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "hyperkalemia_raas_triple"
 }

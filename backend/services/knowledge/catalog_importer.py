@@ -332,8 +332,8 @@ def import_lactation_criteria(
 
 
 def load_clinical_dose_override_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "catalogs" / "clinical_dose_overrides.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "rules": [], "documentation": "RETIRED"}
 
 
 def _source_strength_from_dose_override(rule: dict[str, Any]) -> str:
@@ -418,8 +418,8 @@ def import_dose_override_criteria(
 
 
 def load_guideline_optimizer_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "guideline_routes" / "guideline_optimizer_rules.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "rules": [], "documentation": "RETIRED"}
 
 
 def _source_strength_from_guideline(rule: dict[str, Any]) -> str:
@@ -598,13 +598,13 @@ def import_contraindication_criteria(
 
 
 def load_deprescribing_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "deprescribing" / "deprescribing_rules.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "rules": [], "documentation": "RETIRED"}
 
 
 def load_geriatric_safety_catalog(path: Path | None = None) -> dict[str, Any]:
-    path = path or _REFERENCE_ROOT / "geriatric" / "geriatric_safety_rules.json"
-    return json.loads(path.read_text())
+    del path
+    return {"catalog_version": 0, "rules": [], "documentation": "RETIRED"}
 
 
 def _applicability_from_catalog_rule(rule: dict[str, Any]) -> dict[str, Any]:

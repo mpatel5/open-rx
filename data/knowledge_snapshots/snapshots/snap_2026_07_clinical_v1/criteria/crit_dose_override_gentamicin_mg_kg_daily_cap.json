@@ -30,7 +30,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "major",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "gentamicin_mg_kg_daily_cap",
   "clinicalAction": "review_dose",
   "provenanceClassification": "legacy_migrated",

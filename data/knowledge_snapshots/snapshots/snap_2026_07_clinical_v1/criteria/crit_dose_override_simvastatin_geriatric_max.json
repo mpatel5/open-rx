@@ -37,7 +37,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "simvastatin_geriatric_max",
   "clinicalAction": "reduce_dose",
   "provenanceClassification": "legacy_migrated",

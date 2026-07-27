@@ -29,7 +29,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "simvastatin_amlodipine_myopathy",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

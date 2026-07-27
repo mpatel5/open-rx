@@ -55,7 +55,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "deprescribing_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "beers_sliding_scale_insulin_alone",
   "clinicalAction": "switch_therapy",
   "provenanceClassification": "legacy_migrated",

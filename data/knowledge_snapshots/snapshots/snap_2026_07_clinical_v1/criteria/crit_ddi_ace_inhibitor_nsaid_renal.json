@@ -119,7 +119,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "curated_drug_interactions.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "ace_inhibitor_nsaid_renal",
   "provenanceClassification": "legacy_migrated",
   "sourceAuthoritative": false,

@@ -29,7 +29,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "clinical_dose_overrides.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "heparin_weight_based_review",
   "clinicalAction": "review_dose",
   "provenanceClassification": "legacy_migrated",

@@ -170,6 +170,9 @@ def enrich_interactions() -> None:
 
 def enrich_rules_catalog(relative: str, label: str) -> None:
     path = _REF / relative
+    if not path.exists():
+        print(f"  {relative} retired — skipping {label} enrichment")
+        return
     catalog = json.loads(path.read_text(encoding="utf-8"))
     rules = catalog.get("rules") or []
     enriched = 0

@@ -77,7 +77,7 @@
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",
-  "catalogSource": "geriatric_safety_rules.json",
+  "catalogSource": "legacy_catalog_retired",
   "catalogSourceId": "geriatric_stopp_fall_alpha_blocker",
   "clinicalAction": "review_continuation",
   "geriatricCriterion": "fall_risk",
