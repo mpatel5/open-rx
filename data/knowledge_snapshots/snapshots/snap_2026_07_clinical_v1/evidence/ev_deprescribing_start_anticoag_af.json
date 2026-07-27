@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "START criteria",
   "excerpt": "Atrial fibrillation with CHA\u2082DS\u2082-VASc \u22652 and no oral anticoagulant identified.",
-  "organization": "START criteria",
   "sectionTitle": "Start Therapy",
-  "canonicalUrl": "https://doi.org/10.1007/s00228-023-03493-5",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "stopp_start"
 }

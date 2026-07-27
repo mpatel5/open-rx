@@ -1,78 +1,59 @@
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
-import { sortAttentionRows } from "../lib/clinicalCommandCenter";
 import {
-  formatPanelTimestamp,
-  sortCompletedReviewRows,
-  urgencyBadgeText,
-} from "../lib/clinicianPatientPanel";
+  PATIENT_STATUS_LABELS,
+  REVIEW_STATUS_LABELS,
+  WORKFLOW_BUCKET,
+  WORKFLOW_BUCKET_LABELS,
+} from "../lib/clinicianRegistry";
 import "../styles/clinical-mission-control.css";
 
-function PatientListRow({ row, onOpen }) {
-  const { display, summary } = row;
-  const demographics = [
-    display.age != null ? `${display.age}y` : null,
-    display.sex || null,
-  ].filter(Boolean).join(" · ");
-
+function PatientListRow({ row, onOpenPatient, onOpenReview }) {
+  const latestReview = row.latestReview || row.patient?.latestReview;
   return (
-    <button type="button" className="cmc-panel-row" onClick={() => onOpen(row)}>
+    <button type="button" className="cmc-panel-row" onClick={() => onOpenPatient?.(row)}>
       <div className="cmc-panel-row-main">
-        <p className="cmc-panel-row-title">{display.name}</p>
-        {demographics && <p className="cmc-panel-row-meta">{demographics}</p>}
-        <p className="cmc-panel-row-diagnoses">{display.diagnoses}</p>
+        <p className="cmc-panel-row-title">{row.display.name}</p>
+        <p className="cmc-panel-row-meta">
+          Patient: {row.display.patientStatusLabel}
+          {latestReview ? ` · Review: ${row.display.latestReviewStatusLabel}` : ""}
+          {row.display.environment ? ` · ${row.display.environment}` : ""}
+        </p>
+        <p className="cmc-panel-row-diagnoses">{row.display.lastReviewedAt || row.display.diagnoses}</p>
       </div>
       <div className="cmc-panel-row-side">
-        <span className={`cmc-priority-chip cmc-priority-chip--${row.priorityTier || "low"}`}>
-          {row.priorityEmoji} {row.priorityLabel || "Low"}
-        </span>
-        <p className="cmc-panel-row-status">{display.statusLabel}</p>
-        <p className="cmc-panel-row-time">
-          {urgencyBadgeText(summary)}
-        </p>
-        <p className="cmc-panel-row-time">
-          Last reviewed{" "}
-          <time dateTime={summary.lastReviewedAt || undefined}>
-            {formatPanelTimestamp(summary.lastReviewedAt)}
-          </time>
-        </p>
-      </div>
-    </button>
-  );
-}
-
-function DraftIntakeRow({ draft, onResume }) {
-  return (
-    <button
-      type="button"
-      className="cmc-panel-row cmc-panel-row--draft"
-      onClick={() => onResume(draft)}
-    >
-      <div className="cmc-panel-row-main">
-        <p className="cmc-panel-row-title">{draft.label}</p>
-        <p className="cmc-panel-row-meta">Step: {draft.intakeStepLabel}</p>
-      </div>
-      <div className="cmc-panel-row-side">
-        <p className="cmc-panel-row-time">
-          Updated{" "}
-          <time dateTime={draft.updatedAt}>
-            {formatPanelTimestamp(draft.updatedAt)}
-          </time>
-        </p>
+        {row.caseEntry && (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenReview?.(row);
+            }}
+          >
+            Open review
+          </button>
+        )}
       </div>
     </button>
   );
 }
 
 export default function ClinicianPatients({
-  completedReviews = [],
+  patientRows = [],
   draftIntakes = [],
   onNavigate,
+  onOpenPatient,
   onOpenCompletedReview,
   onResumeDraft,
   onStartNewReview,
 }) {
-  const attentionRows = sortAttentionRows(completedReviews);
-  const alphabetical = sortCompletedReviewRows(completedReviews);
+  const grouped = Object.fromEntries(
+    Object.values(WORKFLOW_BUCKET).map((bucket) => [bucket, []])
+  );
+  for (const row of patientRows) {
+    const bucket = row.workflowBucket || row.patient?.workflowBucket || WORKFLOW_BUCKET.ACTIVE_PATIENTS;
+    if (grouped[bucket]) grouped[bucket].push(row);
+  }
 
   return (
     <div className="cmc-shell cmc-shell--panel">
@@ -82,43 +63,51 @@ export default function ClinicianPatients({
         <header className="cmc-panel-header">
           <div>
             <h1 className="cmc-patient-name">Patients</h1>
-            <p className="muted">All medication reviews on your panel.</p>
+            <p className="muted">Long-lived patient records with immutable, versioned medication reviews.</p>
           </div>
           <button type="button" className="primary-button" onClick={onStartNewReview}>
             Start a new patient review
           </button>
         </header>
 
-        <section className="cmc-panel-section" aria-labelledby="cmc-patients-urgent-title">
-          <h2 id="cmc-patients-urgent-title" className="cmc-section-title">By urgency</h2>
-          {attentionRows.length === 0 ? (
-            <div className="cmc-panel-empty"><p>No completed reviews yet.</p></div>
-          ) : (
-            <div className="cmc-panel-list" role="list">
-              {attentionRows.map((row) => (
-                <PatientListRow key={row.id} row={row} onOpen={onOpenCompletedReview} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="cmc-panel-section" aria-labelledby="cmc-patients-alpha-title">
-          <h2 id="cmc-patients-alpha-title" className="cmc-section-title">Alphabetical</h2>
-          <div className="cmc-panel-list" role="list">
-            {alphabetical.map((row) => (
-              <PatientListRow key={`alpha-${row.id}`} row={row} onOpen={onOpenCompletedReview} />
-            ))}
-          </div>
-        </section>
+        {Object.entries(grouped).map(([bucket, rows]) => (
+          rows.length > 0 && (
+            <section key={bucket} className="cmc-panel-section" aria-labelledby={`patients-${bucket}`}>
+              <h2 id={`patients-${bucket}`} className="cmc-section-title">
+                {WORKFLOW_BUCKET_LABELS[bucket]} ({rows.length})
+              </h2>
+              <div className="cmc-panel-list" role="list">
+                {rows.map((row) => (
+                  <PatientListRow
+                    key={row.patientId || row.id}
+                    row={row}
+                    onOpenPatient={onOpenPatient}
+                    onOpenReview={onOpenCompletedReview}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        ))}
 
         <section className="cmc-panel-section" aria-labelledby="cmc-in-progress-title">
-          <h2 id="cmc-in-progress-title" className="cmc-section-title">In progress</h2>
+          <h2 id="cmc-in-progress-title" className="cmc-section-title">Draft intakes</h2>
           {draftIntakes.length === 0 ? (
             <div className="cmc-panel-empty"><p>No reviews in progress.</p></div>
           ) : (
             <div className="cmc-panel-list" role="list">
               {draftIntakes.map((draft) => (
-                <DraftIntakeRow key={draft.id} draft={draft} onResume={onResumeDraft} />
+                <button
+                  key={draft.id}
+                  type="button"
+                  className="cmc-panel-row cmc-panel-row--draft"
+                  onClick={() => onResumeDraft(draft)}
+                >
+                  <div className="cmc-panel-row-main">
+                    <p className="cmc-panel-row-title">{draft.label}</p>
+                    <p className="cmc-panel-row-meta">Step: {draft.intakeStepLabel}</p>
+                  </div>
+                </button>
               ))}
             </div>
           )}

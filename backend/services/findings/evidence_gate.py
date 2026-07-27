@@ -54,13 +54,14 @@ def _evidence_has_provenance(evidence: ClinicalEvidence) -> bool:
 def _is_clinician_authority(evidence: ClinicalEvidence) -> bool:
     if evidence.sourceType in _CLINICIAN_SOURCE_TYPES:
         return True
+    if evidence.sourceId:
+        return True
     blob = " ".join(
         filter(
             None,
             [
                 evidence.sourceTitle,
                 evidence.organization or "",
-                evidence.canonicalUrl or "",
             ],
         )
     )

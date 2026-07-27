@@ -1,79 +1,89 @@
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
-import {
-  buildPanelDashboardMetrics,
-  sortAttentionRows,
-} from "../lib/clinicalCommandCenter";
-import {
-  formatPanelTimestamp,
-} from "../lib/clinicianPatientPanel";
+import { sortAttentionRows } from "../lib/clinicalCommandCenter";
+import { WORKFLOW_BUCKET, WORKFLOW_BUCKET_LABELS } from "../lib/clinicianRegistry";
 import "../styles/clinical-mission-control.css";
 
-function DashboardMetricCard({ label, value }) {
+function DashboardMetricCard({ label, value, active, onClick }) {
   return (
-    <article className="cmc-dashboard-metric">
+    <button
+      type="button"
+      className={`cmc-dashboard-metric cmc-dashboard-metric--button${active ? " cmc-dashboard-metric--active" : ""}`}
+      onClick={onClick}
+    >
       <p className="cmc-metric-label">{label}</p>
       <p className="cmc-metric-value">{value}</p>
+    </button>
+  );
+}
+
+function PatientRow({ row, onOpenPatient, onOpenReview }) {
+  const latestReview = row.latestReview || row.patient?.latestReview;
+  return (
+    <article className="cmc-lifecycle-row">
+      <div>
+        <button type="button" className="cmc-attention-patient" onClick={() => onOpenPatient?.(row)}>
+          {row.display.name}
+        </button>
+        <p className="cmc-panel-row-meta">
+          {row.display.patientStatusLabel}
+          {latestReview ? ` · Latest review: ${row.display.latestReviewStatusLabel}` : ""}
+        </p>
+        <p className="cmc-panel-row-diagnoses">{row.display.lastReviewedAt || row.display.diagnoses}</p>
+      </div>
+      <div className="cmc-lifecycle-row-actions">
+        <span className={`cmc-priority-chip cmc-priority-chip--${row.priorityTier || "low"}`}>
+          {row.priorityEmoji} {row.priorityLabel || "Low"}
+        </span>
+        {row.caseEntry && (
+          <button type="button" className="secondary-button" onClick={() => onOpenReview?.(row)}>
+            Review
+          </button>
+        )}
+      </div>
     </article>
   );
 }
 
-function AttentionTableRow({ row, onOpen }) {
-  const demographics = [
-    row.display.age != null ? `${row.display.age}y` : null,
-    row.display.sex || null,
-  ].filter(Boolean).join(" · ");
-
-  return (
-    <tr className="cmc-attention-row">
-      <th scope="row">
-        <button type="button" className="cmc-attention-patient" onClick={() => onOpen(row)}>
-          {row.display.name}
-        </button>
-        {demographics && <span className="cmc-attention-meta">{demographics}</span>}
-      </th>
-      <td>
-        <span className={`cmc-priority-chip cmc-priority-chip--${row.priorityTier}`}>
-          <span aria-hidden="true">{row.priorityEmoji}</span>
-          {row.priorityLabel}
-        </span>
-      </td>
-      <td>{row.attentionReason}</td>
-      <td>
-        <button type="button" className="secondary-button cmc-attention-action" onClick={() => onOpen(row)}>
-          Review
-        </button>
-      </td>
-    </tr>
-  );
-}
+const DASHBOARD_BUCKETS = [
+  WORKFLOW_BUCKET.ACTIVE_PATIENTS,
+  WORKFLOW_BUCKET.IN_PROGRESS_REVIEWS,
+  WORKFLOW_BUCKET.NEEDS_CLINICIAN_REVIEW,
+  WORKFLOW_BUCKET.RECENTLY_COMPLETED,
+  WORKFLOW_BUCKET.ARCHIVED_PATIENTS,
+  WORKFLOW_BUCKET.DEMO_PATIENTS,
+];
 
 export default function ClinicianHome({
-  completedReviews = [],
-  draftIntakes = [],
+  patientRows = [],
+  workflowCounts = {},
+  bucketFilter = WORKFLOW_BUCKET.ACTIVE_PATIENTS,
   clinicianName = null,
   onNavigate,
+  onBucketFilterChange,
+  onOpenPatient,
   onOpenCompletedReview,
   onStartNewReview,
 }) {
-  const metrics = buildPanelDashboardMetrics(completedReviews, draftIntakes);
-  const attentionRows = sortAttentionRows(completedReviews);
+  const filteredRows = patientRows.filter(
+    (row) => (row.workflowBucket || row.patient?.workflowBucket) === bucketFilter
+  );
+  const activeAttention = sortAttentionRows(
+    patientRows.filter((row) => (
+      (row.workflowBucket || row.patient?.workflowBucket) === WORKFLOW_BUCKET.ACTIVE_PATIENTS
+      && row.caseEntry
+    ))
+  );
 
   return (
     <div className="cmc-shell cmc-shell--panel">
-      <ClinicianNavRail
-        activeId="dashboard"
-        title="Clinical Mission Control"
-        onNavigate={onNavigate}
-      />
+      <ClinicianNavRail activeId="dashboard" title="Clinical Mission Control" onNavigate={onNavigate} />
 
       <main className="cmc-workspace cmc-panel-home">
         <header className="cmc-panel-header cmc-dashboard-header">
           <div>
             <p className="cmc-nav-kicker">OpenRx Clinical Mission Control</p>
             <h1 className="cmc-patient-name">Who needs you right now?</h1>
-            <p className="muted">
-              Work sorted by clinical urgency — not alphabetically.
-            </p>
+            <p className="muted">Patient status and review status are tracked separately — reviews are immutable snapshots.</p>
           </div>
           <div className="cmc-dashboard-header-side">
             {clinicianName && <p className="cmc-dashboard-clinician">{clinicianName}</p>}
@@ -83,47 +93,52 @@ export default function ClinicianHome({
           </div>
         </header>
 
-        <section className="cmc-dashboard-metrics" aria-label="Panel metrics">
-          <DashboardMetricCard label="Patients today" value={metrics.patientsToday} />
-          <DashboardMetricCard label="Immediate risks" value={metrics.immediateRisks} />
-          <DashboardMetricCard label="Medication reviews" value={metrics.medicationReviews} />
-          <DashboardMetricCard label="Awaiting follow-up" value={metrics.awaitingFollowUp} />
-          <DashboardMetricCard label="Critical alerts" value={metrics.criticalAlerts} />
+        <section className="cmc-dashboard-metrics" aria-label="Workflow buckets">
+          {DASHBOARD_BUCKETS.map((bucket) => (
+            <DashboardMetricCard
+              key={bucket}
+              label={WORKFLOW_BUCKET_LABELS[bucket]}
+              value={workflowCounts[bucket] ?? 0}
+              active={bucketFilter === bucket}
+              onClick={() => onBucketFilterChange?.(bucket)}
+            />
+          ))}
         </section>
 
-        <section className="cmc-panel-section" aria-labelledby="cmc-attention-title">
-          <div className="cmc-section-heading">
-            <h2 id="cmc-attention-title" className="cmc-section-title">Patients requiring attention</h2>
-            <p className="muted">Sorted by urgency — open Mission Control to act.</p>
-          </div>
-          {attentionRows.length === 0 ? (
+        {bucketFilter === WORKFLOW_BUCKET.ACTIVE_PATIENTS && activeAttention.length > 0 && (
+          <section className="cmc-panel-section" aria-labelledby="cmc-attention-title">
+            <h2 id="cmc-attention-title" className="cmc-section-title">Active patients — requiring attention</h2>
+            <div className="cmc-lifecycle-list">
+              {activeAttention.map((row) => (
+                <PatientRow
+                  key={row.patientId || row.id}
+                  row={row}
+                  onOpenPatient={onOpenPatient}
+                  onOpenReview={onOpenCompletedReview}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="cmc-panel-section" aria-labelledby="cmc-lifecycle-title">
+          <h2 id="cmc-lifecycle-title" className="cmc-section-title">
+            {WORKFLOW_BUCKET_LABELS[bucketFilter] || "Patients"}
+          </h2>
+          {filteredRows.length === 0 ? (
             <div className="cmc-panel-empty">
-              <p>No completed reviews yet.</p>
-              <button type="button" className="secondary-button" onClick={onStartNewReview}>
-                Start a new patient review
-              </button>
+              <p>No patients in this workflow bucket.</p>
             </div>
           ) : (
-            <div className="cmc-attention-table-wrap">
-              <table className="cmc-attention-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Patient</th>
-                    <th scope="col">Priority</th>
-                    <th scope="col">Reason</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {attentionRows.map((row) => (
-                    <AttentionTableRow
-                      key={row.id}
-                      row={row}
-                      onOpen={onOpenCompletedReview}
-                    />
-                  ))}
-                </tbody>
-              </table>
+            <div className="cmc-lifecycle-list">
+              {filteredRows.map((row) => (
+                <PatientRow
+                  key={row.patientId || row.id}
+                  row={row}
+                  onOpenPatient={onOpenPatient}
+                  onOpenReview={onOpenCompletedReview}
+                />
+              ))}
             </div>
           )}
         </section>

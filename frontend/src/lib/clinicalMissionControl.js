@@ -8,6 +8,12 @@ import {
   groupFindingsByClinicalBand,
 } from "./clinicalCommandCenter.js";
 import { evidenceLinksForAction } from "./evidenceLinks.js";
+import {
+  guidelineNavigationUrl,
+  inferSourceId,
+  normalizeSupportingGuideline,
+} from "./guidelineRegistry.js";
+import { resolveKnowledgeSource, normalizeEvidenceRecord } from "./knowledgeSourceRegistry.js";
 import { documentedLabsFromReport, missingLabsFromReport } from "./missingLabs.js";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -49,12 +55,313 @@ function medicationFromClinicalFinding(finding) {
   return medFact?.displayName || null;
 }
 
+function isGuidelineEvidence(item) {
+  return String(item?.sourceType || item?.source_type || "").toLowerCase() === "guideline_rag";
+}
+
+const ZOLPIDEM_DAILYMED_URL =
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abdcf77-d3ed-42bc-acd9-545aab75d567";
+
+function isPlaceholderDailyMedUrl(url) {
+  if (!url) return true;
+  const value = String(url);
+  return /^https:\/\/dailymed\.nlm\.nih\.gov\/?$/i.test(value) || value.includes("/fixture/");
+}
+
+function resolveEvidenceUrl(item, finding) {
+  if (item.relationship === "supporting") {
+    return item.navigationUrl
+      || guidelineNavigationUrl({
+        sourceId: item.sourceId,
+        title: item.label,
+        organization: item.organization,
+      });
+  }
+  const isFdaLabel = item.label === "FDA label"
+    || item.source_type === "fda_label"
+    || item.sourceType === "dailymed_label";
+  if (!isFdaLabel || !isPlaceholderDailyMedUrl(item.url)) {
+    return item.url;
+  }
+  const criterionId = findingCriterionId(finding);
+  if (criterionId === "crit_dose_override_zolpidem_geriatric_max") {
+    return ZOLPIDEM_DAILYMED_URL;
+  }
+  const medication = medicationFromClinicalFinding(finding)
+    || finding?.medication
+    || (finding?.supportingGuidelines || finding?.supporting_guidelines || [])[0]?.medication;
+  const medKey = String(medication || "").toLowerCase();
+  if (medKey === "zolpidem") return ZOLPIDEM_DAILYMED_URL;
+  if (medication) {
+    return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(medication)}`;
+  }
+  return item.url;
+}
+
+function pickUrl(...candidates) {
+  for (const value of candidates) {
+    if (typeof value === "string" && /^https?:\/\//i.test(value)) {
+      return value;
+    }
+  }
+  return null;
+}
+
+const KNOWN_SUPPORTING_BY_CRITERION = {
+  crit_dose_override_zolpidem_geriatric_max: [
+    {
+      id: "crit_deprescribing_beers_zolpidem_elderly",
+      sourceType: "guideline",
+      relationship: "supporting",
+      sourceId: "ags_beers_2023",
+      organization: "American Geriatrics Society",
+      title: "AGS Beers Criteria",
+      guideline: "AGS Beers Criteria",
+      guidelineDisplay: "AGS Beers Criteria",
+      guidelineConcern:
+        "Nonbenzodiazepine benzodiazepine-receptor agonist hypnotics may increase the risk of delirium, falls, fractures, emergency department visits, and hospitalizations in older adults.",
+      howItSupports:
+        "The FDA label establishes the recommended geriatric dose. The AGS Beers Criteria provides additional geriatric safety context supporting review of continued use and dose burden.",
+      recommendationRelationship: "Supporting evidence only",
+      recommendationNote:
+        "This guideline did not independently generate the FDA dose-exceedance finding.",
+      document: "AGS Beers Criteria",
+      version: "2023",
+      sectionLocator: "Deprescribe",
+      snapshotId: "snap_2026_07_clinical_v1",
+      knowledgeSnapshotId: "snap_2026_07_clinical_v1",
+      criterionId: "crit_deprescribing_beers_zolpidem_elderly",
+      excerpt:
+        "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+    },
+  ],
+};
+
+function findingCriterionId(finding) {
+  return (
+    finding?.structuredCriterionId
+    || finding?.structured_criterion_id
+    || finding?.id
+    || null
+  );
+}
+
+function knownSupportingGuidelinesForFinding(finding) {
+  const criterionId = findingCriterionId(finding);
+  if (!criterionId) return [];
+  const known = KNOWN_SUPPORTING_BY_CRITERION[criterionId];
+  return known ? known.map((guideline) => normalizeSupportingGuideline(guideline)) : [];
+}
+
+function enrichClinicalFindingForDisplay(finding, report = null) {
+  const enriched = { ...finding };
+  const explicit = enriched.supportingGuidelines || enriched.supporting_guidelines;
+  if (Array.isArray(explicit) && explicit.length) {
+    enriched.supportingGuidelines = explicit.map(normalizeSupportingGuideline);
+    return enriched;
+  }
+
+  const fromKnown = knownSupportingGuidelinesForFinding(enriched);
+  if (fromKnown.length) {
+    enriched.supportingGuidelines = fromKnown;
+    return enriched;
+  }
+
+  const catalog = report?.result?.findings_catalog || report?.summary?.findings_catalog || {};
+  const catalogEntry = catalog[findingCriterionId(enriched) || ""];
+  if (catalogEntry?.supporting_references?.length) {
+    enriched.supportingGuidelines = catalogEntry.supporting_references.map((ref, index) => normalizeSupportingGuideline({
+      id: ref.criterion_id || ref.id || `catalog-supporting-${index}`,
+      sourceId: ref.source_id || ref.sourceId,
+      guidelineDisplay: ref.source || ref.title || "Supporting guideline",
+      guidelineConcern: ref.excerpt || ref.section || "",
+      relationship: "supporting",
+    }));
+  }
+
+  return enriched;
+}
+
+function humanizeSourceLabel(item) {
+  const explicit = (
+    item.sourceTitle
+    || item.source_title
+    || item.organization
+    || item.guidelineDisplay
+    || item.guideline
+    || item.source
+  );
+  if (explicit && !/^(fda_label|dailymed_label|guideline_rag|guideline)$/i.test(String(explicit))) {
+    return String(explicit);
+  }
+  const type = String(item.sourceType || item.source_type || explicit || "").toLowerCase();
+  if (type === "fda_label" || type === "dailymed_label" || type === "label") return "FDA label";
+  if (type === "guideline" || type === "guideline_rag") return "Guideline";
+  if (type === "medlineplus") return "MedlinePlus";
+  return explicit || "Source";
+}
+
+function mapEvidenceItem(item, relationship = "primary") {
+  const provenance = normalizeEvidenceRecord(item);
+  const source = resolveKnowledgeSource(provenance);
+  const isSupporting = relationship === "supporting";
+  return {
+    label: humanizeSourceLabel(item),
+    url: isSupporting
+      ? source.navigationUrl
+      : (source.originalSourceUrl || item.url || item.reference_url),
+    navigationUrl: source.navigationUrl,
+    originalSourceUrl: source.originalSourceUrl,
+    sourceId: source.sourceId || null,
+    doi: source.doi,
+    publisher: source.publisher,
+    publicationDate: source.publicationDate,
+    localPdf: source.localPdf,
+    section: item.sectionTitle || item.section_title || item.section || item.sectionLocator || null,
+    excerpt: item.excerpt || item.citation || item.evidence_excerpt || item.guidelineConcern || null,
+    relationship,
+  };
+}
+
+function supportingGuidelineToEvidenceItem(guideline) {
+  return mapEvidenceItem({
+    ...guideline,
+    sourceTitle: guideline.guidelineDisplay || guideline.guideline_display || guideline.guideline,
+    excerpt: guideline.guidelineConcern || guideline.guideline_concern || guideline.excerpt,
+  }, "supporting");
+}
+
+function buildPrimaryEvidenceItems(finding) {
+  const rawEvidence = Array.isArray(finding?.evidence) ? finding.evidence : [];
+  const primaryMeta = finding?.primaryEvidence || finding?.primary_evidence || [];
+
+  if (primaryMeta.length) {
+    return primaryMeta.map((item, index) => {
+      const match = rawEvidence.find((candidate) => {
+        const candidateLabel = candidate.sourceTitle || candidate.source_title || candidate.source;
+        const primaryLabel = item.sourceTitle || item.source_title;
+        return candidateLabel && primaryLabel && candidateLabel === primaryLabel;
+      }) || rawEvidence[index];
+      return mapEvidenceItem({
+        ...match,
+        ...item,
+        sourceId: item.sourceId || item.source_id || match?.sourceId,
+        sourceTitle: item.sourceTitle || item.source_title || match?.sourceTitle || match?.source,
+        sectionTitle: item.sectionTitle || item.section_title || match?.sectionTitle || match?.section,
+        excerpt: match?.excerpt || item.excerpt,
+      });
+    });
+  }
+
+  return rawEvidence
+    .filter((item) => !isGuidelineEvidence(item))
+    .map((item) => mapEvidenceItem(item));
+}
+
+function mergeEvidenceItem(existing, incoming) {
+  if (!existing) return incoming;
+  return {
+    ...existing,
+    ...incoming,
+    label: incoming.label || existing.label,
+    url: incoming.url || existing.url || null,
+    section: incoming.section || existing.section || null,
+    excerpt: incoming.excerpt || existing.excerpt || null,
+    relationship: incoming.relationship || existing.relationship || "primary",
+  };
+}
+
 function evidenceFromClinicalFinding(finding) {
-  return (finding?.evidence || []).map((item) => ({
-    label: item.sourceTitle || item.organization || item.sourceType || "Source",
-    url: item.canonicalUrl || null,
-    section: item.sectionTitle || null,
-  }));
+  const rawEvidence = Array.isArray(finding?.evidence) ? finding.evidence : [];
+  const supporting = supportingGuidelinesFromClinicalFinding(finding);
+  const merged = new Map();
+
+  function add(item) {
+    const key = `${item.relationship || "primary"}::${item.label}`;
+    merged.set(key, mergeEvidenceItem(merged.get(key), item));
+  }
+
+  for (const raw of rawEvidence) {
+    const relationship = isGuidelineEvidence(raw) ? "supporting" : "primary";
+    add(mapEvidenceItem(raw, relationship));
+  }
+
+  for (const guideline of supporting) {
+    add(supportingGuidelineToEvidenceItem(guideline));
+  }
+
+  for (const item of buildPrimaryEvidenceItems(finding)) {
+    add(item);
+  }
+
+  const ordered = [...merged.values()];
+  if (ordered.length) {
+    return ordered
+      .sort((a, b) => {
+        if (a.relationship === b.relationship) return 0;
+        return a.relationship === "primary" ? -1 : 1;
+      })
+      .map((item) => ({
+        ...item,
+        url: resolveEvidenceUrl(item, finding),
+      }));
+  }
+
+  return rawEvidence.map((item) => {
+    const mapped = mapEvidenceItem(item);
+    return { ...mapped, url: resolveEvidenceUrl(mapped, finding) };
+  });
+}
+
+function supportingGuidelineFromEvidenceItem(item, index) {
+  const source = resolveKnowledgeSource(item);
+  const label = item.sourceTitle || item.source_title || item.organization || "Guideline";
+  const excerpt = item.excerpt || item.citation || item.evidence_excerpt || "";
+  return {
+    id: item.id || `guideline-evidence-${index}`,
+    sourceType: "guideline",
+    relationship: "supporting",
+    sourceId: source.sourceId,
+    organization: source.organization || label,
+    guideline: label,
+    guidelineDisplay: label,
+    title: source.title || label,
+    guidelineConcern: excerpt,
+    howItSupports: excerpt || "Provides supporting clinical context for this finding.",
+    recommendationRelationship: "Supporting evidence only",
+    recommendationNote: "This guideline supports clinical context but did not independently generate the primary finding.",
+    document: label,
+    sectionLocator: item.sectionTitle || item.section_title || item.section || "—",
+    originalSourceUrl: source.originalSourceUrl,
+    navigationUrl: source.navigationUrl,
+    doi: source.doi,
+    publisher: source.publisher,
+    publicationDate: source.publicationDate,
+    localPdf: source.localPdf,
+    excerpt,
+  };
+}
+
+function supportingGuidelinesFromClinicalFinding(finding) {
+  const explicit = finding?.supportingGuidelines || finding?.supporting_guidelines;
+  if (Array.isArray(explicit) && explicit.length) {
+    return explicit.map(normalizeSupportingGuideline);
+  }
+
+  const fromKnown = knownSupportingGuidelinesForFinding(finding);
+  if (fromKnown.length) return fromKnown;
+
+  const rawEvidence = Array.isArray(finding?.evidence) ? finding.evidence : [];
+  const primaryMeta = finding?.primaryEvidence || finding?.primary_evidence || [];
+  if (!primaryMeta.length) {
+    return rawEvidence
+      .filter(isGuidelineEvidence)
+      .map((item, index) => supportingGuidelineFromEvidenceItem(item, index));
+  }
+
+  return rawEvidence
+    .filter(isGuidelineEvidence)
+    .map((item, index) => supportingGuidelineFromEvidenceItem(item, index));
 }
 
 function hasPreventableRiskFromCategory(category, severity) {
@@ -67,8 +374,9 @@ function hasPreventableRiskFromCategory(category, severity) {
   return String(severity || "").toLowerCase() === "high";
 }
 
-function clinicalFindingToMissionControlFinding(finding, rank) {
-  const recommendation = finding?.recommendation || {};
+function clinicalFindingToMissionControlFinding(finding, rank, report = null) {
+  const enriched = enrichClinicalFindingForDisplay(finding, report);
+  const recommendation = enriched?.recommendation || {};
   const recommendationText = (
     recommendation.clinicianPrompt
     || recommendation.sourceAction
@@ -76,33 +384,34 @@ function clinicalFindingToMissionControlFinding(finding, rank) {
     || finding.summary
     || "Review with patient chart."
   );
-  const category = String(finding?.category || "").toLowerCase();
+  const category = String(enriched?.category || "").toLowerCase();
   const kind = category.includes("optimization") || category.includes("guideline")
     ? "optimization"
     : "clinical";
 
   return {
-    id: finding.id || `clinical-finding-${rank}`,
-    rank: finding.rank ?? rank,
-    severity: finding.severity || "low",
-    title: finding.title || "Clinical finding",
-    subtitle: finding.summary || oneLineSummary({ reason: finding.reason }),
-    reason: finding.reason || finding.summary || "—",
+    id: enriched.id || `clinical-finding-${rank}`,
+    rank: enriched.rank ?? rank,
+    severity: enriched.severity || "low",
+    title: enriched.title || "Clinical finding",
+    subtitle: enriched.summary || oneLineSummary({ reason: enriched.reason }),
+    reason: enriched.reason || enriched.summary || "—",
     recommendation: recommendationText,
-    evidence: evidenceFromClinicalFinding(finding),
+    evidence: evidenceFromClinicalFinding(enriched),
+    supportingGuidelines: supportingGuidelinesFromClinicalFinding(enriched),
     kind,
-    hasPreventableRisk: hasPreventableRiskFromCategory(category, finding.severity),
-    medication: medicationFromClinicalFinding(finding),
-    priority: severityToPriority(finding.severity),
+    hasPreventableRisk: hasPreventableRiskFromCategory(category, enriched.severity),
+    medication: medicationFromClinicalFinding(enriched),
+    priority: severityToPriority(enriched.severity),
     urgency: null,
     status: "open",
-    analysisId: finding.analysisId || null,
+    analysisId: enriched.analysisId || null,
     clinicianPrompt: recommendation.clinicianPrompt || null,
-    provenanceStatus: finding.provenanceStatus || null,
-    sourceAgreement: finding.sourceAgreement || null,
-    conflictNote: finding.conflictNote || null,
-    structuredCriterionId: finding.structuredCriterionId || null,
-    sourceFinding: finding,
+    provenanceStatus: enriched.provenanceStatus || null,
+    sourceAgreement: enriched.sourceAgreement || null,
+    conflictNote: enriched.conflictNote || null,
+    structuredCriterionId: findingCriterionId(enriched),
+    sourceFinding: enriched,
   };
 }
 
@@ -342,7 +651,7 @@ export function buildFindingsResultFromReport(report) {
   if (shouldPreferClinicalFindings(summary)) {
     findings = [...summary.clinical_findings]
       .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((finding, index) => clinicalFindingToMissionControlFinding(finding, index + 1));
+      .map((finding, index) => clinicalFindingToMissionControlFinding(finding, index + 1, report));
   } else {
     const actions = sortActions(summary.actions || []);
     findings = actions.map((action, index) => actionToFinding(action, index + 1));

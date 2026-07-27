@@ -42,7 +42,6 @@ def test_clinical_finding_serializes_contract_fields():
         sourceType="dailymed_label",
         sourceTitle="FDA DailyMed",
         excerpt="Avoid use below eGFR 30.",
-        canonicalUrl="https://dailymed.nlm.nih.gov/",
         retrievedAt="2026-07-24T00:00:00+00:00",
     )
     fact = PatientFactReference(

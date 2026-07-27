@@ -5,7 +5,7 @@
   "source_type": "static",
   "evidence_defaults": {
     "source": "AGS Beers Criteria / STOPP-START",
-    "reference_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
+    "reference_url": "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001",
     "citation": "Curated geriatric prescribing rules cite AGS Beers Criteria and STOPP/START; verify against current society guidance.",
     "last_reviewed": "2026-06-27",
     "evidence_level": "guideline"

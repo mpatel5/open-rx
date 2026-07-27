@@ -4,6 +4,7 @@ import PatientHeader from "../components/clinical/PatientHeader";
 import MetricStrip from "../components/clinical/MetricStrip";
 import PatientInfoRail from "../components/clinical/PatientInfoRail";
 import PriorityFinding from "../components/clinical/PriorityFinding";
+import SupportingGuidelinesDrawer from "../components/clinical/SupportingGuidelinesDrawer";
 import IntentShortcuts from "../components/clinical/IntentShortcuts";
 import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
 import {
@@ -106,6 +107,7 @@ function FindingsByBandSection({
   onModify,
   onDismiss,
   onViewEvidence,
+  onViewSupportingGuidelines,
   onAskOpenRx,
 }) {
   const hasFindings = FINDING_BANDS.some(({ key }) => bands?.[key]?.length);
@@ -139,6 +141,7 @@ function FindingsByBandSection({
                   onModify={() => onModify(finding)}
                   onDismiss={() => onDismiss(finding)}
                   onViewEvidence={() => onViewEvidence(finding)}
+                  onViewSupportingGuidelines={() => onViewSupportingGuidelines(finding)}
                   onAskOpenRx={() => onAskOpenRx(finding)}
                 />
               ))}
@@ -291,6 +294,7 @@ export default function ClinicalMissionControl({
   const [expandedId, setExpandedId] = useState(model.findings[0]?.id || null);
   const [dispositions, setDispositions] = useState(savedDispositions);
   const [assistantScope, setAssistantScope] = useState(null);
+  const [supportingGuidelinesScope, setSupportingGuidelinesScope] = useState(null);
 
   useEffect(() => {
     setDispositions(savedDispositions);
@@ -330,6 +334,52 @@ export default function ClinicalMissionControl({
   function handleDismiss(finding) {
     applyDisposition(finding, "dismissed");
     setExpandedId((current) => (current === finding.id ? null : current));
+  }
+
+  function handleViewSupportingGuidelines(finding) {
+    if (!finding.supportingGuidelines?.length) return;
+    setExpandedId(finding.id);
+    setSupportingGuidelinesScope({
+      findingId: finding.id,
+      findingTitle: finding.title,
+      guidelines: finding.supportingGuidelines,
+    });
+  }
+
+  function handleGuidelineSource(guideline) {
+    if (guideline.navigationUrl) {
+      window.open(guideline.navigationUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    openAssistantScope({
+      id: `guideline-source-${guideline.id}`,
+      label: guideline.guidelineDisplay || guideline.guideline || "Guideline source",
+      prompt: `Open the source document for ${guideline.guidelineDisplay || guideline.guideline}.`,
+    });
+  }
+
+  function handleGuidelineCriterion(guideline) {
+    openAssistantScope({
+      id: `guideline-criterion-${guideline.id}`,
+      label: `Extracted criterion: ${guideline.guidelineDisplay || guideline.guideline}`,
+      prompt: [
+        `Show the extracted criterion for ${guideline.guidelineDisplay || guideline.guideline}.`,
+        guideline.criterionId ? `Criterion ID: ${guideline.criterionId}` : null,
+        guideline.excerpt ? `Excerpt: ${guideline.excerpt}` : null,
+      ].filter(Boolean).join("\n"),
+    });
+  }
+
+  function handleGuidelineProvenance(guideline) {
+    openAssistantScope({
+      id: `guideline-provenance-${guideline.id}`,
+      label: `Knowledge provenance: ${guideline.guidelineDisplay || guideline.guideline}`,
+      prompt: [
+        "Summarize knowledge provenance for this supporting guideline.",
+        guideline.knowledgeSnapshotId ? `Snapshot: ${guideline.knowledgeSnapshotId}` : null,
+        guideline.sourceProvenance ? `Retrieved from: ${guideline.sourceProvenance}` : null,
+      ].filter(Boolean).join("\n"),
+    });
   }
 
   function handleViewEvidence(finding) {
@@ -432,6 +482,7 @@ export default function ClinicalMissionControl({
           onModify={handleModify}
           onDismiss={handleDismiss}
           onViewEvidence={handleViewEvidence}
+          onViewSupportingGuidelines={handleViewSupportingGuidelines}
           onAskOpenRx={handleAskOpenRx}
         />
         <RecommendationsSection recommendations={model.recommendations} />
@@ -456,6 +507,17 @@ export default function ClinicalMissionControl({
             report={report}
             assistantContext={assistantContext}
             onClose={() => setAssistantScope(null)}
+          />
+        )}
+
+        {supportingGuidelinesScope && (
+          <SupportingGuidelinesDrawer
+            findingTitle={supportingGuidelinesScope.findingTitle}
+            guidelines={supportingGuidelinesScope.guidelines}
+            onClose={() => setSupportingGuidelinesScope(null)}
+            onViewSource={handleGuidelineSource}
+            onViewCriterion={handleGuidelineCriterion}
+            onViewProvenance={handleGuidelineProvenance}
           />
         )}
       </main>

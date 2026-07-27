@@ -30,7 +30,8 @@
       "triggers": [{"type": "age", "op": ">=", "value": 65}],
       "action": "reduce_dose",
       "how_to_adjust": "Use the lowest effective dose in elderly or debilitated patients per FDA geriatric use section.",
-      "guideline": "FDA label"
+      "guideline": "FDA label",
+      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abdcf77-d3ed-42bc-acd9-545aab75d567"
     },
     {
       "rule_id": "simvastatin_geriatric_max",

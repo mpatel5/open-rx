@@ -3,9 +3,7 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "GOLD COPD",
   "excerpt": "COPD on LAMA monotherapy without a LABA; dual long-acting bronchodilation (LABA/LAMA) is preferred for many symptomatic patients.",
-  "organization": "GOLD",
   "sectionTitle": "Copd Dual Therapy",
-  "canonicalUrl": "https://goldcopd.org/2025-gold-report/",
-  "retrievedAt": "2026-06-27",
-  "documentHash": "71d261afb632d04e3a69865b40043f72efc461d976ce80501c043a92981cf417"
+  "documentHash": "71d261afb632d04e3a69865b40043f72efc461d976ce80501c043a92981cf417",
+  "sourceId": "gold_copd"
 }

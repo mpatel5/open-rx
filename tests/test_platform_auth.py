@@ -57,6 +57,16 @@ def test_oauth_config_exposes_providers(client):
     assert "openrx_csrf" in response.cookies
 
 
+def test_oauth_config_reuses_csrf_cookie(client):
+    first = client.get("/api/auth/oauth-config")
+    assert first.status_code == 200
+    token1 = first.json()["csrf_token"]
+
+    second = client.get("/api/auth/oauth-config")
+    assert second.status_code == 200
+    assert second.json()["csrf_token"] == token1
+
+
 def test_dev_oauth_creates_session_cookie(client):
     headers = _load_csrf(client)
     response = client.post(

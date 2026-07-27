@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from backend.services.evidence.guideline_urls import lookup_guideline_url
 from backend.services.reports.evidence_metadata import evidence_hierarchy_label
 from backend.services.reports.evidence_provenance import enrich_evidence_for_display
 from backend.services.reports.shippable_sources import (
@@ -121,11 +122,11 @@ _SOURCE_FALLBACK_URLS: list[tuple[str, str]] = [
     ("fda", "https://dailymed.nlm.nih.gov/dailymed/"),
     ("uspstf", "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics"),
     ("cdc", "https://www.cdc.gov/"),
-    ("acc/aha", "https://www.acc.org/Guidelines"),
-    ("ada/kdigo", "https://diabetesjournals.org/care"),
+    ("acc/aha", "https://www.acc.org/guidelines"),
+    ("ada/kdigo", "https://diabetesjournals.org/care/issue/49/Supplement_1"),
     ("kdigo", "https://kdigo.org/guidelines/"),
-    ("ada", "https://diabetesjournals.org/care"),
-    ("beers", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/"),
+    ("ada", "https://diabetesjournals.org/care/issue/49/Supplement_1"),
+    ("beers", "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001"),
     ("lactmed", "https://www.ncbi.nlm.nih.gov/books/NBK501922/"),
     ("mothertobaby", "https://mothertobaby.org/fact-sheets/"),
     ("pubmed", "https://pubmed.ncbi.nlm.nih.gov/"),
@@ -135,6 +136,9 @@ _SOURCE_FALLBACK_URLS: list[tuple[str, str]] = [
 
 def _fallback_url(source: str) -> str | None:
     lower = (source or "").lower()
+    guideline_url = lookup_guideline_url(label=source)
+    if guideline_url:
+        return guideline_url
     for key, url in _SOURCE_FALLBACK_URLS:
         if key in lower:
             return url

@@ -101,7 +101,9 @@ class ClinicalEvidence:
     excerpt: str
     organization: str | None = None
     sectionTitle: str | None = None
-    canonicalUrl: str | None = None
+    sourceId: str | None = None
+    contentHash: str | None = None
+    knowledgeSnapshotId: str | None = None
     documentVersion: str | None = None
     retrievedAt: str | None = None
     chunkId: str | None = None
@@ -144,6 +146,8 @@ class ClinicalFinding:
     sourceAgreement: SourceAgreement
     conflictNote: str | None = None
     structuredCriterionId: str | None = None
+    primaryEvidence: list[dict[str, Any]] | None = None
+    supportingGuidelines: list[dict[str, Any]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -165,6 +169,10 @@ class ClinicalFinding:
             payload["conflictNote"] = self.conflictNote
         if self.structuredCriterionId is not None:
             payload["structuredCriterionId"] = self.structuredCriterionId
+        if getattr(self, "primaryEvidence", None):
+            payload["primaryEvidence"] = self.primaryEvidence
+        if getattr(self, "supportingGuidelines", None):
+            payload["supportingGuidelines"] = self.supportingGuidelines
         return payload
 
 

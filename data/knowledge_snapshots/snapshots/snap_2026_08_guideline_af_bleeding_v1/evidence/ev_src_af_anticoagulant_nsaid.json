@@ -3,9 +3,7 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
   "excerpt": "NSAIDs combined with anticoagulation substantially increase gastrointestinal and overall bleeding risk.",
-  "organization": "ACC/AHA",
   "sectionTitle": "Bleeding Risk",
-  "canonicalUrl": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
-  "retrievedAt": "2026-06-27",
-  "documentHash": "eee7335b62b0616ed4ff26390aadfb18b0a136360f1e5387c43549f695144318"
+  "documentHash": "eee7335b62b0616ed4ff26390aadfb18b0a136360f1e5387c43549f695144318",
+  "sourceId": "acc_aha_af_2023"
 }

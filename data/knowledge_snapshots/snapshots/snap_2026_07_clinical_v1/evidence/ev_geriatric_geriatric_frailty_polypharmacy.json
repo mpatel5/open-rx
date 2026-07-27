@@ -3,8 +3,5 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "Geriatric medication optimization",
   "excerpt": "Very high medication count in advanced age increases adverse drug events and adherence barriers.",
-  "organization": "Geriatric medication optimization",
-  "sectionTitle": "Review Continuation",
-  "canonicalUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
-  "retrievedAt": "2026-06-27"
+  "sectionTitle": "Review Continuation"
 }

@@ -141,5 +141,5 @@ def test_governed_clinical_finding_includes_interaction_pair(interaction_snapsho
         if item.get("structuredCriterionId") == "crit_warfarin_nsaid_bleeding"
     ]
     assert len(clinical) == 1
-    assert clinical[0]["evidence"][0]["canonicalUrl"].startswith("https://dailymed")
+    assert clinical[0]["evidence"][0]["sourceType"] == "dailymed_label"
     assert clinical[0]["recommendation"]["clinicianPrompt"]

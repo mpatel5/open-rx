@@ -131,5 +131,5 @@ def test_governed_clinical_finding_includes_structured_criterion(renal_snapshot_
         if item.get("structuredCriterionId") == "crit_metformin_egfr30"
     ]
     assert len(clinical) == 1
-    assert clinical[0]["evidence"][0]["canonicalUrl"].startswith("https://dailymed")
+    assert clinical[0]["evidence"][0]["sourceType"] == "dailymed_label"
     assert clinical[0]["recommendation"]["clinicianPrompt"]

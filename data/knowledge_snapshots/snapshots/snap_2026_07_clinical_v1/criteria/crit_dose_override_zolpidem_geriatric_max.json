@@ -34,6 +34,9 @@
   "evidenceIds": [
     "ev_dose_override_zolpidem_geriatric_max"
   ],
+  "relatedSupportingCriterionIds": [
+    "crit_deprescribing_beers_zolpidem_elderly"
+  ],
   "lifecycleStatus": "active",
   "validationMethod": "human_pharmacist_review",
   "sourceStrength": "moderate",

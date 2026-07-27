@@ -7,6 +7,8 @@
  * evidenceProvenanceLabel is a fallback when no URLs exist (source only).
  */
 
+import { resolveGuidelineUrl } from "./guidelineUrls.js";
+
 function friendlyLabel(raw) {
   const text = String(raw || "").trim();
   if (!text) return "View source";
@@ -39,9 +41,10 @@ function friendlyLabel(raw) {
 
 function evidenceUrl(item) {
   if (!item || typeof item !== "object") return null;
-  const url = item.url || item.reference_url || item.source_url || item.document_url;
-  if (!url || !/^https?:\/\//i.test(String(url))) return null;
-  return String(url);
+  const raw = item.url || item.reference_url || item.source_url || item.document_url;
+  if (!raw || !/^https?:\/\//i.test(String(raw))) return null;
+  const source = item.source || item.sourceTitle || item.organization || "";
+  return resolveGuidelineUrl(String(raw), source, item.organization);
 }
 
 function shortDocumentTitle(title) {

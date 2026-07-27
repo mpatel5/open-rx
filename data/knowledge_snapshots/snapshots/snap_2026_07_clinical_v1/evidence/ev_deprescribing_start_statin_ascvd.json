@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "START criteria",
   "excerpt": "Clinical ASCVD is present without a statin on the medication list.",
-  "organization": "START criteria",
   "sectionTitle": "Start Therapy",
-  "canonicalUrl": "https://doi.org/10.1007/s00228-023-03493-5",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "stopp_start"
 }

@@ -3,14 +3,11 @@
   "sourceType": "clinical_guideline",
   "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
   "excerpt": "Patients with AF should be evaluated for factors that specifically indicate a higher risk of bleeding, such as previous bleeding and use of drugs that increase bleeding risk, in order to identify possible interventions to prevent bleeding on anticoagulation (Class I; Level of Evidence B-NR).",
-  "organization": "American College of Cardiology / American Heart Association",
   "sectionTitle": "6.1.2 Bleeding Risk Factor Evaluation",
-  "canonicalUrl": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
-  "documentVersion": "2023",
-  "retrievedAt": "2026-07-24T20:00:00Z",
   "documentHash": "9e5fa7084a7758f7bf983b10efc98ae9de653b497a5388818380383d65bdfa17",
   "recommendationClass": "class_i",
   "evidenceLevel": "B-NR",
   "sourceActionClassification": "mandatory_evaluation_requirement",
-  "evidenceRole": "primary_recommendation"
+  "evidenceRole": "primary_recommendation",
+  "sourceId": "acc_aha_af_2023"
 }

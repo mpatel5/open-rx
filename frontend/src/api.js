@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "" : "http://127.0.0.1:8000");
 const AUTH_TOKEN_KEY = "openrx.clinician_auth_token";
 const PATIENT_AUTH_TOKEN_KEY = "openrx.patient_auth_token";
 
@@ -36,7 +36,7 @@ export function setPatientAuthToken(token) {
   }
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   const clinicianToken = getClinicianAuthToken();
   const patientToken = getPatientAuthToken();
@@ -73,7 +73,7 @@ async function request(path, options = {}) {
   return json;
 }
 
-function postJson(path, body) {
+export function postJson(path, body) {
   return request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -1,6 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "" : "http://127.0.0.1:8000");
 
 let csrfToken = null;
+let authConfigPromise = null;
 
 export function getCsrfToken() {
   return csrfToken;
@@ -11,6 +12,16 @@ function readCookie(name) {
   const parts = document.cookie.split(";").map((part) => part.trim());
   const match = parts.find((part) => part.startsWith(prefix));
   return match ? decodeURIComponent(match.slice(prefix.length)) : null;
+}
+
+function syncCsrfToken(token) {
+  if (token) {
+    csrfToken = token;
+  }
+}
+
+function captureCsrfFromPayload(json) {
+  syncCsrfToken(json?.csrf_token);
 }
 
 async function parseResponse(response) {
@@ -24,10 +35,33 @@ async function parseResponse(response) {
     const detail = json?.detail || `Request failed with status ${response.status}`;
     throw new Error(detail);
   }
+  captureCsrfFromPayload(json);
   return json;
 }
 
-async function authRequest(path, options = {}) {
+export async function loadAuthConfig() {
+  if (authConfigPromise) {
+    return authConfigPromise;
+  }
+
+  authConfigPromise = authRequest("/api/auth/oauth-config")
+    .then((config) => {
+      syncCsrfToken(config.csrf_token);
+      return config;
+    })
+    .finally(() => {
+      authConfigPromise = null;
+    });
+
+  return authConfigPromise;
+}
+
+export async function ensureCsrfToken() {
+  await loadAuthConfig();
+  return csrfToken;
+}
+
+async function sendAuthRequest(path, options = {}) {
   const headers = {
     ...(options.headers || {}),
   };
@@ -52,18 +86,32 @@ async function authRequest(path, options = {}) {
   return parseResponse(response);
 }
 
+export async function authRequest(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const isMutation = method !== "GET" && method !== "HEAD";
+
+  if (isMutation) {
+    await ensureCsrfToken();
+  }
+
+  try {
+    return await sendAuthRequest(path, options);
+  } catch (err) {
+    if (isMutation && err.message === "CSRF validation failed.") {
+      csrfToken = null;
+      await loadAuthConfig();
+      return sendAuthRequest(path, options);
+    }
+    throw err;
+  }
+}
+
 function postJson(path, body) {
   return authRequest(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-}
-
-export async function loadAuthConfig() {
-  const config = await authRequest("/api/auth/oauth-config");
-  csrfToken = config.csrf_token || readCookie("openrx_csrf");
-  return config;
 }
 
 export function platformMe() {
@@ -87,7 +135,10 @@ export function platformDevOAuthLogin(provider) {
 }
 
 export function platformLogout() {
-  return postJson("/api/auth/logout", {});
+  return postJson("/api/auth/logout", {}).then((payload) => {
+    csrfToken = null;
+    return payload;
+  });
 }
 
 export function platformForgotPassword({ email }) {

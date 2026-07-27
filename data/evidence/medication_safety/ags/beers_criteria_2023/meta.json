@@ -1,0 +1,20 @@
+{
+  "organization": "American Geriatrics Society",
+  "organization_id": "ags",
+  "guideline_id": "ags_beers_2023",
+  "title": "AGS Beers Criteria",
+  "version": "2023",
+  "published_date": "",
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_upload",
+    "acquired_at": "2026-07-25T02:55:58Z",
+    "source_filename": "source.pdf",
+    "source_url": "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372"
+  },
+  "files": {
+    "source": "source.pdf",
+    "meta": "meta.json"
+  },
+  "original_raw_path": "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf"
+}

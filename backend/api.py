@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Header, HTTPException, Query, Request, Response, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 load_dotenv(override=False)
@@ -103,6 +103,9 @@ def _init_auth_databases():
     init_clinician_auth_db()
     init_patient_auth_db()
     init_platform_auth_db()
+    from backend.services.clinical.clinician_registry import init_clinician_registry_db
+
+    init_clinician_registry_db()
     apply_production_defaults()
 
 
@@ -413,9 +416,9 @@ def _require_permission(request: Request, permission: str) -> dict[str, Any]:
     return user
 
 
-def _attach_platform_session(response: Response, session_token: str) -> None:
+def _attach_platform_session(response: Response, session_token: str) -> str:
     set_session_cookie(response, session_token)
-    _set_csrf_cookie(response)
+    return _set_csrf_cookie(response)
 
 
 def _bearer_token(authorization: str | None) -> str | None:
@@ -592,9 +595,13 @@ class PlatformResetPasswordRequest(BaseModel):
 
 
 @app.get("/api/auth/oauth-config")
-def platform_auth_oauth_config(response: Response):
+def platform_auth_oauth_config(http_request: Request, response: Response):
     """Public OAuth client configuration for unified OpenRx sign-in."""
-    csrf_token = _set_csrf_cookie(response)
+    existing = (read_csrf_token(http_request) or "").strip()
+    if existing:
+        csrf_token = existing
+    else:
+        csrf_token = _set_csrf_cookie(response)
     return {"ok": True, "csrf_token": csrf_token, **platform_oauth_config()}
 
 
@@ -620,8 +627,8 @@ def platform_auth_oauth(request: PlatformOAuthRequest, http_request: Request, re
         raise _platform_auth_error(exc)
     except RateLimitError as exc:
         raise _rate_limit_error(exc)
-    _attach_platform_session(response, session_token)
-    return payload
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
 
 
 @app.post("/api/auth/oauth/dev")
@@ -632,8 +639,8 @@ def platform_auth_oauth_dev(request: PlatformDevOAuthRequest, http_request: Requ
         session_token, payload = platform_dev_oauth_login(provider=request.provider)
     except PlatformAuthError as exc:
         raise _platform_auth_error(exc)
-    _attach_platform_session(response, session_token)
-    return payload
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
 
 
 @app.post("/api/auth/login")
@@ -646,8 +653,8 @@ def platform_auth_login(request: PlatformLoginRequest, http_request: Request, re
         raise _platform_auth_error(exc)
     except RateLimitError as exc:
         raise _rate_limit_error(exc)
-    _attach_platform_session(response, session_token)
-    return payload
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
 
 
 @app.get("/api/auth/me")
@@ -1794,6 +1801,13 @@ class KnowledgeActivateRequest(BaseModel):
     snapshot_id: str
 
 
+class KnowledgeSourceVerifyRequest(BaseModel):
+    action: str = Field(..., description="verify | replace_and_verify | needs_review | invalid")
+    new_original_source_url: str | None = None
+    reason: str | None = None
+    source_url_method: str | None = None
+
+
 def _require_clinician(authorization: str | None = Header(default=None)) -> dict[str, Any]:
     provider = validate_session(_bearer_token(authorization))
     if not provider:
@@ -1981,3 +1995,448 @@ def knowledge_provenance(
         return get_provenance_for_criterion(criterion_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/sources")
+def knowledge_sources_dashboard(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import list_knowledge_sources_for_dashboard
+
+    return list_knowledge_sources_for_dashboard()
+
+
+@app.post("/api/knowledge/sources")
+async def knowledge_source_create(
+    http_request: Request,
+    file: UploadFile = File(...),
+    source_id: str = Form(...),
+    title: str = Form(...),
+    organization: str = Form(...),
+    clinical_domain: str = Form(...),
+    organization_slug: str | None = Form(default=None),
+    version: str | None = Form(default=None),
+    original_source_url: str | None = Form(default=None),
+    navigation_url: str | None = Form(default=None),
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    _require_csrf(http_request)
+    from backend.services.knowledge.source_intake import (
+        SourceIntakeError,
+        create_knowledge_source_from_pdf,
+    )
+
+    filename = (file.filename or "").lower()
+    if not filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="A PDF file is required.")
+
+    pdf_bytes = await file.read()
+    try:
+        return create_knowledge_source_from_pdf(
+            pdf_bytes=pdf_bytes,
+            source_id=source_id,
+            title=title,
+            organization=organization,
+            clinical_domain=clinical_domain,
+            organization_slug=organization_slug,
+            version=version,
+            original_source_url=original_source_url,
+            navigation_url=navigation_url,
+            reviewer_identity=_knowledge_actor_identity(user),
+        )
+    except SourceIntakeError as exc:
+        message = str(exc)
+        status_code = 409 if message.endswith("_exists") or "exists" in message else 400
+        raise HTTPException(status_code=status_code, detail=message) from exc
+
+
+@app.get("/api/knowledge/sources/{source_id}")
+def knowledge_source_detail(source_id: str, http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import get_knowledge_source_detail
+
+    try:
+        return get_knowledge_source_detail(source_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/sources/{source_id}/pdf")
+def knowledge_source_pdf(source_id: str, http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import resolve_source_pdf_path
+
+    try:
+        pdf_path = resolve_source_pdf_path(source_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename="source.pdf",
+        content_disposition_type="inline",
+    )
+
+
+@app.post("/api/knowledge/sources/{source_id}/verify")
+def knowledge_source_verify(
+    source_id: str,
+    request: KnowledgeSourceVerifyRequest,
+    http_request: Request,
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    from backend.services.knowledge.source_verification import apply_verification_action
+
+    try:
+        return apply_verification_action(
+            source_id,
+            action=request.action,  # type: ignore[arg-type]
+            reviewer_identity=_knowledge_actor_identity(user),
+            new_original_source_url=request.new_original_source_url,
+            reason=request.reason,
+            source_url_method=request.source_url_method,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+# ---------------------------------------------------------------------------
+# Clinician patient registry (server-authoritative lifecycle)
+# ---------------------------------------------------------------------------
+
+from backend.services.clinical.clinician_registry import (  # noqa: E402
+    RegistryError,
+    archive_patient as registry_archive_patient,
+    complete_review as registry_complete_review,
+    create_patient as registry_create_patient,
+    create_review as registry_create_review,
+    get_patient as registry_get_patient,
+    get_review as registry_get_review,
+    list_audit_events as registry_list_audit_events,
+    list_patients as registry_list_patients,
+    merge_patients as registry_merge_patients,
+    restore_patient as registry_restore_patient,
+    update_review_draft as registry_update_review_draft,
+)
+
+
+def _registry_actor(provider: dict[str, Any]) -> str:
+    return provider.get("email") or f"clinician:{provider.get('id')}"
+
+
+def _handle_registry_error(exc: RegistryError) -> None:
+    raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+class RegistryPatientCreateRequest(BaseModel):
+    display_name: str
+    environment: str = "production"
+    assigned_clinician: str | None = None
+    demographics: dict[str, Any] | None = None
+    date_of_birth: str | None = None
+    medical_record_number: str | None = None
+    contact: dict[str, Any] | None = None
+
+
+class RegistryReviewCreateRequest(BaseModel):
+    status: str = "draft"
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    intake_step: str | None = None
+    report: dict[str, Any] | None = None
+    based_on_review_id: str | None = None
+    review_id: str | None = None
+
+
+class RegistryReviewDraftRequest(BaseModel):
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    intake_step: str | None = None
+    record_version: int | None = None
+
+
+class RegistryReviewCompleteRequest(BaseModel):
+    report: dict[str, Any]
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    record_version: int | None = None
+
+
+class RegistryArchiveRequest(BaseModel):
+    reason: str
+    record_version: int | None = None
+
+
+class RegistryMergeRequest(BaseModel):
+    source_patient_id: str
+    target_patient_id: str
+    source_version: int | None = None
+    target_version: int | None = None
+
+
+@app.get("/api/clinician/registry")
+def clinician_registry_snapshot(
+    authorization: str | None = Header(default=None),
+    include_demo: bool = Query(default=True),
+    include_archived: bool = Query(default=True),
+    audit_limit: int = Query(default=50, ge=1, le=200),
+):
+    provider = _require_clinician(authorization)
+    from backend.services.clinical.clinician_registry import get_registry_snapshot
+
+    try:
+        return get_registry_snapshot(
+            provider["id"],
+            include_demo=include_demo,
+            include_archived=include_archived,
+            audit_limit=audit_limit,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients")
+def clinician_registry_list_patients(
+    authorization: str | None = Header(default=None),
+    include_demo: bool = Query(default=True),
+    include_archived: bool = Query(default=True),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_list_patients(
+            provider["id"],
+            include_demo=include_demo,
+            include_archived=include_archived,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients")
+def clinician_registry_create_patient(
+    request: RegistryPatientCreateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_create_patient(
+            provider["id"],
+            display_name=request.display_name,
+            environment=request.environment,
+            assigned_clinician=request.assigned_clinician,
+            demographics=request.demographics,
+            date_of_birth=request.date_of_birth,
+            medical_record_number=request.medical_record_number,
+            contact=request.contact,
+            actor=_registry_actor(provider),
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients/{patient_id}")
+def clinician_registry_get_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return {"patient": registry_get_patient(provider["id"], patient_id)}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/archive")
+def clinician_registry_archive_patient(
+    patient_id: str,
+    request: RegistryArchiveRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_archive_patient(
+            provider["id"],
+            patient_id,
+            reason=request.reason,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/restore")
+def clinician_registry_restore_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+    record_version: int | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_restore_patient(
+            provider["id"],
+            patient_id,
+            actor=_registry_actor(provider),
+            expected_version=record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/merge")
+def clinician_registry_merge_patients(
+    request: RegistryMergeRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_merge_patients(
+            provider["id"],
+            request.source_patient_id,
+            request.target_patient_id,
+            actor=_registry_actor(provider),
+            source_version=request.source_version,
+            target_version=request.target_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients/{patient_id}/reviews")
+def clinician_registry_list_reviews(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_get_patient(provider["id"], patient_id)
+        return {"reviews": patient.get("reviews") or []}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/reviews")
+def clinician_registry_create_review(
+    patient_id: str,
+    request: RegistryReviewCreateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_create_review(
+            provider["id"],
+            patient_id,
+            status=request.status,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            intake_step=request.intake_step,
+            report=request.report,
+            based_on_review_id=request.based_on_review_id,
+            actor=_registry_actor(provider),
+            review_id=request.review_id,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/reviews/{review_id}")
+def clinician_registry_get_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return {"review": registry_get_review(provider["id"], review_id)}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/complete")
+def clinician_registry_complete_review(
+    review_id: str,
+    request: RegistryReviewCompleteRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_complete_review(
+            provider["id"],
+            review_id,
+            report=request.report,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/draft")
+def clinician_registry_update_review_draft(
+    review_id: str,
+    request: RegistryReviewDraftRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_update_review_draft(
+            provider["id"],
+            review_id,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            intake_step=request.intake_step,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/follow-up")
+def clinician_registry_create_follow_up_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    """Create a new draft review derived from a completed review (immutable source)."""
+    provider = _require_clinician(authorization)
+    try:
+        source = registry_get_review(provider["id"], review_id)
+        review = registry_create_review(
+            provider["id"],
+            source["patientId"],
+            status="draft",
+            intake_profile=source.get("intakeProfile"),
+            based_on_review_id=review_id,
+            actor=_registry_actor(provider),
+        )
+        return {"review": review, "basedOnReviewId": review_id}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/audit-events")
+def clinician_registry_audit_events(
+    authorization: str | None = Header(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    action: str | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_list_audit_events(
+            provider["id"],
+            limit=limit,
+            offset=offset,
+            action=action,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)

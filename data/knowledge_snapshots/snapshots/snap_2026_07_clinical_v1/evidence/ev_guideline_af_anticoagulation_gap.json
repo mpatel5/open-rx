@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
   "excerpt": "CHA\u2082DS\u2082-VASc supports stroke prevention, but no oral anticoagulant was identified on the medication list.",
-  "organization": "ACC/AHA",
   "sectionTitle": "Oral Anticoagulation",
-  "canonicalUrl": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "acc_aha_af_2023"
 }

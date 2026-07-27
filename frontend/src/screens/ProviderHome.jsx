@@ -19,6 +19,7 @@ import {
 } from "../lib/clinicianDraftIntakes";
 import { missingLabsFromReport } from "../lib/missingLabs";
 import { clinicianCaseLabel } from "../lib/clinicianCases";
+import ArchivePatientDialog from "../components/clinical/ArchivePatientDialog";
 
 const QUICK_PROMPTS = [
   { id: "polypharmacy", label: "Demo: polypharmacy", kind: "demo", demoId: "polypharmacy" },
@@ -107,13 +108,14 @@ function ProviderHome({
   draftId = null,
   savedCases = [],
   onOpenSavedCase,
-  onDeleteSavedCase,
+  onArchiveSavedCase,
   onAnalysisComplete,
   onDraftUpdate,
   onLeaveToPanel,
   onNewReview,
   onSaveCase,
 }) {
+  const [archiveTarget, setArchiveTarget] = useState(null);
   const hydrated = (workspace?.messages?.length
     ? hydrateWorkspace(workspace)
     : null) || (initialCase ? hydrateProviderCase(initialCase) : null);
@@ -219,13 +221,19 @@ function ProviderHome({
     setSaveNameDraft(savedCaseName || "");
   }
 
-  function handleDeleteSavedCase(entry, event) {
+  function handleArchiveSavedCase(entry, event) {
     event?.stopPropagation?.();
     event?.preventDefault?.();
-    onDeleteSavedCase?.(entry);
-    if (entry.id === caseId) {
+    setArchiveTarget(entry);
+  }
+
+  function confirmArchiveSavedCase(reason) {
+    if (!archiveTarget) return;
+    onArchiveSavedCase?.(archiveTarget);
+    if (archiveTarget.id === caseId) {
       onNewReview?.();
     }
+    setArchiveTarget(null);
   }
 
   function confirmSaveCase() {
@@ -233,7 +241,7 @@ function ProviderHome({
     const name = saveNameDraft.trim();
     if (!name) return;
     const profile = latestAnalysis.intakeProfile || null;
-    const id = caseId || `case-${Date.now()}`;
+    const id = caseId || draftId || `case-${Date.now()}`;
     if (!caseId) setCaseId(id);
     const entry = onSaveCase({
       id,
@@ -261,7 +269,7 @@ function ProviderHome({
 
   function completeAnalysis(analysis, profile, lead = ANALYSIS_LEAD) {
     markCaseDirty();
-    const nextCaseId = caseId || `case-${Date.now()}`;
+    const nextCaseId = caseId || draftId || `case-${Date.now()}`;
     if (!caseId) setCaseId(nextCaseId);
 
     const nextMessages = appendAnalysisLead(messages, lead);
@@ -552,10 +560,10 @@ function ProviderHome({
               <button
                 type="button"
                 className="sidebar-history-delete"
-                onClick={(event) => handleDeleteSavedCase(entry, event)}
-                aria-label={`Delete ${entry.name}`}
+                onClick={(event) => handleArchiveSavedCase(entry, event)}
+                aria-label={`Archive ${entry.name}`}
               >
-                Delete
+                Archive
               </button>
             </div>
           ))}
@@ -696,6 +704,14 @@ function ProviderHome({
           </form>
         )}
       </section>
+
+      {archiveTarget && (
+        <ArchivePatientDialog
+          patientName={archiveTarget.name}
+          onCancel={() => setArchiveTarget(null)}
+          onConfirm={confirmArchiveSavedCase}
+        />
+      )}
     </div>
   );
 }

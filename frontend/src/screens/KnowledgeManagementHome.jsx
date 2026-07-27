@@ -1,28 +1,51 @@
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../lib/authContext";
 import { highestRoleLabel } from "../lib/rbac";
+import KnowledgeSourcesPage from "./KnowledgeSourcesPage";
+import "../styles/knowledge-management.css";
 import "../styles/sign-in.css";
 
-export default function KnowledgeManagementHome() {
+function KnowledgeOverview() {
   const { user, signOut } = useAuth();
 
   return (
-    <div className="sign-in-page">
-      <p className="sign-in-brand">OpenRx Knowledge Management</p>
-      <h1 className="sign-in-title">Overview</h1>
-      <p className="muted">
-        Signed in as <strong>{user?.name || user?.email}</strong>
-        {" · "}
-        Role <strong>{highestRoleLabel(user?.roles)}</strong>
-      </p>
-      <p className="muted">
-        The full Knowledge Management shell arrives in KM-1. This route is protected by role-based
-        access control.
-      </p>
-      <div className="sign-in-actions">
-        <button className="secondary-button" type="button" onClick={signOut}>
+    <div className="km-shell">
+      <div className="km-header">
+        <div>
+          <p className="km-muted">OpenRx Knowledge Management</p>
+          <h1>Overview</h1>
+          <p className="km-muted">
+            Signed in as <strong>{user?.name || user?.email}</strong>
+            {" · "}
+            Role <strong>{highestRoleLabel(user?.roles)}</strong>
+          </p>
+        </div>
+        <button className="km-button" type="button" onClick={signOut}>
           Sign out
         </button>
       </div>
+
+      <nav className="km-nav">
+        <Link className="active" to="/knowledge-management">
+          Overview
+        </Link>
+        <Link to="/knowledge-management/sources">Knowledge Sources</Link>
+      </nav>
+
+      <p className="km-muted">
+        Review governed knowledge source provenance, verify publication URLs, and manage the
+        knowledge lifecycle from this workspace.
+      </p>
     </div>
+  );
+}
+
+export default function KnowledgeManagementHome() {
+  return (
+    <Routes>
+      <Route index element={<KnowledgeOverview />} />
+      <Route path="sources" element={<KnowledgeSourcesPage />} />
+      <Route path="*" element={<Navigate to="/knowledge-management" replace />} />
+    </Routes>
   );
 }

@@ -7,6 +7,7 @@ import ClinicianReport from "./screens/ClinicianReport";
 import ClinicalMissionControl from "./screens/ClinicalMissionControl";
 import ClinicianHome from "./screens/ClinicianHome";
 import ClinicianPatients from "./screens/ClinicianPatients";
+import ClinicianPatientDetail from "./screens/ClinicianPatientDetail";
 import ClinicianInbox from "./screens/ClinicianInbox";
 import ClinicianReports from "./screens/ClinicianReports";
 import ClinicianAnalytics from "./screens/ClinicianAnalytics";
@@ -43,7 +44,10 @@ import { intakePayloadFromProfile } from "./lib/clinicianIntake";
 import {
   buildClinicianCase,
   deleteClinicianCase,
+  ensureDemoCasesInRegistry,
   loadClinicianCases,
+  loadClinicianRegistry,
+  saveClinicianRegistry,
   upsertClinicianCase,
 } from "./lib/clinicianCases";
 import {
@@ -51,10 +55,26 @@ import {
   prepareClinicianReviewRegistration,
 } from "./lib/clinicianReview";
 import {
-  removeDraftIntake,
-  upsertDraftIntake,
-} from "./lib/clinicianDraftIntakes";
-import { loadCompletedReviewRows } from "./lib/clinicianPatientPanel";
+  dashboardWorkflowCounts,
+  getPatient,
+  listOpenCaseEntries,
+  WORKFLOW_BUCKET,
+} from "./lib/clinicianRegistry";
+import {
+  loadAuditEventsFromServer,
+  persistCompletedReview,
+  persistDraftUpdate,
+  persistFollowUpReview,
+  persistPatientArchive,
+  persistPatientMerge,
+  persistPatientRestore,
+  persistStartDraftReview,
+  tryLoadRegistryHybrid,
+} from "./lib/clinicianRegistryStore";
+import {
+  listDraftIntakesFromRegistry,
+  loadPatientPanelRows,
+} from "./lib/clinicianRegistryPanel";
 import { sortAttentionRows } from "./lib/clinicalCommandCenter";
 import {
   loadClinicianWorkspace,
@@ -64,7 +84,7 @@ import {
   updateSettings,
   updateTaskStatus,
 } from "./lib/clinicianWorkspace";
-import { buildSparcDemoCase, ensureSparcDemoCase, SPARC_DEMO_CASE_ID } from "./lib/sparcDemoCase";
+import { buildSparcDemoCase, SPARC_DEMO_CASE_ID } from "./lib/sparcDemoCase";
 import {
   buildPatientCase,
   deletePatientCase,
@@ -153,9 +173,13 @@ function App() {
   const [intakeProfile, setIntakeProfile] = useState(null);
   const [providerInitialCase, setProviderInitialCase] = useState(null);
   const [providerWorkspace, setProviderWorkspace] = useState(null);
-  const [clinicianDraftIntakes, setClinicianDraftIntakes] = useState([]);
   const [activeDraftId, setActiveDraftId] = useState(null);
+  const [clinicianRegistry, setClinicianRegistry] = useState(loadClinicianRegistry);
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
+  const [workflowBucketFilter, setWorkflowBucketFilter] = useState(WORKFLOW_BUCKET.ACTIVE_PATIENTS);
+  const [workflowCounts, setWorkflowCounts] = useState({});
+  const [registryOffline, setRegistryOffline] = useState(false);
+  const [activePatientId, setActivePatientId] = useState(null);
   const [clinicianWorkspace, setClinicianWorkspace] = useState(() => loadClinicianWorkspace(null));
   const [patientInitialCase, setPatientInitialCase] = useState(null);
   const [patientCases, setPatientCases] = useState(loadPatientCases);
@@ -219,22 +243,83 @@ function App() {
     if (!provider?.verified || !provider?.email) return;
     const workspace = loadClinicianWorkspace(provider.email);
     setClinicianWorkspace(workspace);
-    setClinicianCases((current) => {
-      const seeded = ensureSparcDemoCase(current, workspace.settings);
-      if (seeded.length === current.length) return current;
-      try {
-        localStorage.setItem("openrx.clinician_cases", JSON.stringify(seeded));
-      } catch {
-        return current;
-      }
-      return seeded;
-    });
+    let cancelled = false;
+    (async () => {
+      let registry = loadClinicianRegistry();
+      registry = ensureDemoCasesInRegistry(registry, workspace.settings);
+      registry = saveClinicianRegistry(registry);
+      const loaded = await tryLoadRegistryHybrid(registry, {
+        includeDemo: workspace.settings?.showDemoPatient !== false,
+        includeArchived: true,
+      });
+      if (cancelled) return;
+      setRegistryOffline(Boolean(loaded.offline));
+      setClinicianRegistry(loaded.registry);
+      setWorkflowCounts(loaded.workflowCounts || dashboardWorkflowCounts(loaded.registry, { includeDemo: true }));
+      setClinicianCases(listOpenCaseEntriesFromRegistry(loaded.registry, workspace.settings));
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [provider?.email, provider?.verified]);
 
-  const clinicianAttentionRows = useMemo(
-    () => sortAttentionRows(loadCompletedReviewRows(clinicianCases)),
-    [clinicianCases]
+  function listOpenCaseEntriesFromRegistry(registry, settings = {}) {
+    return loadClinicianCasesFromRegistry(registry, settings);
+  }
+
+  function loadClinicianCasesFromRegistry(registry, settings = {}) {
+    return listOpenCaseEntries(registry, { includeDemo: settings?.showDemoPatient !== false });
+  }
+
+  const showDemoPatients = clinicianWorkspace.settings?.showDemoPatient !== false;
+
+  const patientPanelRows = useMemo(
+    () => loadPatientPanelRows(clinicianRegistry, {
+      includeArchived: true,
+      includeDemo: showDemoPatients,
+    }),
+    [clinicianRegistry, showDemoPatients]
   );
+
+  const clinicianAttentionRows = useMemo(
+    () => sortAttentionRows(patientPanelRows.filter((row) => row.caseEntry)),
+    [patientPanelRows]
+  );
+
+  const lifecycleCounts = workflowCounts;
+
+  function refreshRegistryState(registry, settings = clinicianWorkspace.settings) {
+    setClinicianRegistry(registry);
+    setWorkflowCounts(dashboardWorkflowCounts(registry, { includeDemo: settings?.showDemoPatient !== false }));
+    setClinicianCases(loadClinicianCasesFromRegistry(registry, settings));
+  }
+
+  function syncRegistryState(registry, settings = clinicianWorkspace.settings) {
+    const saved = saveClinicianRegistry(registry);
+    refreshRegistryState(saved, settings);
+    return saved;
+  }
+
+  const registryDraftIntakes = useMemo(
+    () => listDraftIntakesFromRegistry(clinicianRegistry),
+    [clinicianRegistry]
+  );
+
+  const draftIntakes = registryDraftIntakes;
+
+  const activePatient = activePatientId
+    ? getPatient(clinicianRegistry, activePatientId)
+    : null;
+
+  async function reloadRegistryFromServer(settings = clinicianWorkspace.settings) {
+    const loaded = await tryLoadRegistryHybrid(clinicianRegistry, {
+      includeDemo: settings?.showDemoPatient !== false,
+      includeArchived: true,
+    });
+    setRegistryOffline(Boolean(loaded.offline));
+    refreshRegistryState(loaded.registry, settings);
+    return loaded.registry;
+  }
 
   function persistClinicianWorkspace(nextWorkspace) {
     const saved = saveClinicianWorkspace(provider?.email, nextWorkspace);
@@ -246,16 +331,8 @@ function App() {
     const next = updateSettings(clinicianWorkspace, patch);
     persistClinicianWorkspace(next);
     if (patch.showDemoPatient === true) {
-      setClinicianCases((current) => {
-        const seeded = ensureSparcDemoCase(current, next.settings);
-        if (seeded.length === current.length) return current;
-        try {
-          localStorage.setItem("openrx.clinician_cases", JSON.stringify(seeded));
-        } catch {
-          return current;
-        }
-        return seeded;
-      });
+      let registry = ensureDemoCasesInRegistry(clinicianRegistry, next.settings);
+      syncRegistryState(registry, next.settings);
     }
     if (patch.showDemoPatient === false) {
       setClinicianCases((current) => current.filter((item) => item.id !== SPARC_DEMO_CASE_ID));
@@ -263,14 +340,85 @@ function App() {
   }
 
   function reloadSparcDemoCase() {
-    const withoutDemo = clinicianCases.filter((item) => item.id !== SPARC_DEMO_CASE_ID);
-    const next = [buildSparcDemoCase(), ...withoutDemo];
-    try {
-      localStorage.setItem("openrx.clinician_cases", JSON.stringify(next));
-    } catch {
-      return;
+    const demo = buildSparcDemoCase();
+    const registry = upsertClinicianCase(demo);
+    setClinicianCases(registry);
+    setClinicianRegistry(loadClinicianRegistry());
+  }
+
+  function openPatientDetail(row) {
+    const patientId = row?.patientId || row?.patient?.id;
+    if (!patientId) return;
+    setActivePatientId(patientId);
+    setScreen("clinician-patient");
+  }
+
+  async function handleArchivePatient(patientId, reason) {
+    const patient = getPatient(clinicianRegistry, patientId);
+    const next = await persistPatientArchive(patientId, {
+      reason,
+      recordVersion: patient?.recordVersion,
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(next);
+    if (activePatientId === patientId) {
+      setActivePatientId(null);
+      setScreen("clinician-patients");
     }
-    setClinicianCases(next);
+  }
+
+  async function handleRestorePatient(patientId) {
+    const patient = getPatient(clinicianRegistry, patientId);
+    const next = await persistPatientRestore(patientId, {
+      recordVersion: patient?.recordVersion,
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(next);
+  }
+
+  async function handleMergePatients(sourcePatientId, targetPatientId) {
+    if (!sourcePatientId || !targetPatientId) return;
+    const source = getPatient(clinicianRegistry, sourcePatientId);
+    const target = getPatient(clinicianRegistry, targetPatientId);
+    const next = await persistPatientMerge({
+      sourcePatientId,
+      targetPatientId,
+      sourceVersion: source?.recordVersion,
+      targetVersion: target?.recordVersion,
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(next);
+    if (activePatientId === sourcePatientId) {
+      setActivePatientId(targetPatientId);
+    }
+  }
+
+  async function handleStartFollowUpReview(reviewId) {
+    const result = await persistFollowUpReview(reviewId, {
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(result.registry);
+    if (result.review?.id) {
+      resumeClinicianDraft({
+        id: result.review.id,
+        label: activePatient?.displayName || "Follow-up review",
+        intakeStep: result.review.intakeStep || "describe_patient",
+        intakeStepLabel: "Continue intake",
+        initialProfile: result.review.intakeProfile || null,
+        workspace: result.review.workspace || null,
+      });
+    }
+  }
+
+  function openReviewById(reviewId) {
+    const entry = clinicianCases.find((item) => item.id === reviewId);
+    if (entry?.report) {
+      openCompletedReviewFromPanel({ caseEntry: entry, id: entry.id });
+    }
   }
 
   function openClinicianCaseById(caseId) {
@@ -345,9 +493,14 @@ function App() {
     setScreen(item.screen);
   }
 
-  function startNewClinicianIntake() {
-    const draftId = `draft-${Date.now()}`;
-    setActiveDraftId(draftId);
+  async function startNewClinicianIntake() {
+    const result = await persistStartDraftReview({
+      displayName: "New patient",
+      actor: provider?.email || "clinician",
+      localRegistry: clinicianRegistry,
+    });
+    refreshRegistryState(result.registry);
+    setActiveDraftId(result.review.id);
     setReport(null);
     setIntakeProfile(null);
     setProviderInitialCase(null);
@@ -377,9 +530,19 @@ function App() {
     setScreen("provider-home");
   }
 
-  function handleDraftUpdate(draft) {
+  async function handleDraftUpdate(draft) {
     if (!draft?.id) return;
-    setClinicianDraftIntakes((current) => upsertDraftIntake(current, draft));
+    const review = clinicianRegistry.reviews?.find((item) => item.id === draft.id);
+    const next = await persistDraftUpdate(draft.id, {
+      intakeProfile: draft.initialProfile,
+      workspace: draft.workspace,
+      intakeStep: draft.intakeStep,
+      recordVersion: review?.recordVersion,
+    }, {
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(next);
   }
 
   function leaveProviderHomeToPanel() {
@@ -398,7 +561,9 @@ function App() {
 
   function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
     const entry = buildClinicianCase({ id, analysis, intakeProfile: profile, name });
-    setClinicianCases(upsertClinicianCase(entry));
+    const cases = upsertClinicianCase(entry);
+    setClinicianCases(cases);
+    setClinicianRegistry(loadClinicianRegistry());
     setIntakeProfile(entry.intakeProfile);
     setReport(entry.report);
     return entry;
@@ -425,7 +590,12 @@ function App() {
 
   function handleDeleteClinicianCase(entry) {
     if (!entry?.id) return;
-    setClinicianCases(deleteClinicianCase(entry.id));
+    const cases = deleteClinicianCase(entry.id, {
+      reason: "Archived from saved cases",
+      actor: provider?.email || "clinician",
+    });
+    setClinicianCases(cases);
+    setClinicianRegistry(loadClinicianRegistry());
     if (providerInitialCase?.id === entry.id) {
       setProviderInitialCase(null);
     }
@@ -561,13 +731,14 @@ function App() {
     setIntakeProfile(registration.normalized.intakeProfile || null);
     setReport(registration.normalized);
     setProviderInitialCase(registration.caseEntry);
-    setClinicianCases(upsertClinicianCase(registration.caseEntry));
+    const cases = upsertClinicianCase(registration.caseEntry);
+    setClinicianCases(cases);
+    setClinicianRegistry(loadClinicianRegistry());
     if (options.workspace) {
       setProviderWorkspace(options.workspace);
     }
     const draftToRemove = options.draftId || activeDraftId;
     if (draftToRemove) {
-      setClinicianDraftIntakes((current) => removeDraftIntake(current, draftToRemove));
       setActiveDraftId(null);
     }
     setScreen(registration.screen);
@@ -627,6 +798,7 @@ function App() {
   const isClinicianShell = role === "clinician" && (
     screen === "clinician-home"
     || screen === "clinician-patients"
+    || screen === "clinician-patient"
     || screen === "provider-home"
     || screen === "clinical-mission-control"
     || screen === "clinician-tasks"
@@ -760,10 +932,13 @@ function App() {
 
         {screen === "clinician-home" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianHome
-            completedReviews={clinicianAttentionRows}
-            draftIntakes={clinicianDraftIntakes}
+            patientRows={patientPanelRows}
+            workflowCounts={lifecycleCounts}
+            bucketFilter={workflowBucketFilter}
             clinicianName={clinicianDisplayName}
             onNavigate={handleClinicianNav}
+            onBucketFilterChange={setWorkflowBucketFilter}
+            onOpenPatient={openPatientDetail}
             onOpenCompletedReview={openCompletedReviewFromPanel}
             onStartNewReview={startNewClinicianIntake}
           />
@@ -771,12 +946,28 @@ function App() {
 
         {screen === "clinician-patients" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianPatients
-            completedReviews={clinicianAttentionRows}
-            draftIntakes={clinicianDraftIntakes}
+            patientRows={patientPanelRows}
+            draftIntakes={draftIntakes}
             onNavigate={handleClinicianNav}
+            onOpenPatient={openPatientDetail}
             onOpenCompletedReview={openCompletedReviewFromPanel}
             onResumeDraft={resumeClinicianDraft}
             onStartNewReview={startNewClinicianIntake}
+          />
+        )}
+
+        {screen === "clinician-patient" && role === "clinician" && provider?.verified && authToken && (
+          <ClinicianPatientDetail
+            patient={activePatient}
+            registry={clinicianRegistry}
+            clinicianName={clinicianDisplayName}
+            mergeCandidates={clinicianRegistry.patients || []}
+            onNavigate={handleClinicianNav}
+            onOpenReview={openReviewById}
+            onArchivePatient={handleArchivePatient}
+            onRestorePatient={handleRestorePatient}
+            onMergePatients={handleMergePatients}
+            onStartFollowUpReview={handleStartFollowUpReview}
           />
         )}
 
@@ -817,6 +1008,7 @@ function App() {
         {screen === "clinician-settings" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianSettings
             settings={clinicianWorkspace.settings}
+            auditLog={clinicianRegistry.auditLog || []}
             onNavigate={handleClinicianNav}
             onChangeSettings={handleClinicianSettingsChange}
             onResetDemoPatient={reloadSparcDemoCase}
@@ -837,7 +1029,7 @@ function App() {
             draftId={activeDraftId}
             savedCases={clinicianCases}
             onOpenSavedCase={openClinicianCase}
-            onDeleteSavedCase={handleDeleteClinicianCase}
+            onArchiveSavedCase={handleDeleteClinicianCase}
             onAnalysisComplete={handleProviderAnalysisComplete}
             onDraftUpdate={handleDraftUpdate}
             onLeaveToPanel={leaveProviderHomeToPanel}

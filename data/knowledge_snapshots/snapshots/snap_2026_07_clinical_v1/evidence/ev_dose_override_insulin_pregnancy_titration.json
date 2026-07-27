@@ -3,8 +3,6 @@
   "sourceType": "dailymed_label",
   "sourceTitle": "ADA Standards of Care \u2014 pregnancy",
   "excerpt": "Insulin requirements change across pregnancy; intensify glucose monitoring and expect dose titration.",
-  "organization": "FDA",
   "sectionTitle": "Dosage",
-  "canonicalUrl": "https://dailymed.nlm.nih.gov/",
-  "retrievedAt": "2026-07-20"
+  "sourceId": "ada_soc"
 }

@@ -2,6 +2,9 @@ import { buildClinicianCase } from "./clinicianCases.js";
 
 export const SPARC_DEMO_CASE_ID = "sparc-demo-john-smith";
 
+const ZOLPIDEM_DAILYMED_URL =
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abdcf77-d3ed-42bc-acd9-545aab75d567";
+
 export function buildSparcDemoCase() {
   const intakeProfile = {
     age: 72,
@@ -62,9 +65,8 @@ export function buildSparcDemoCase() {
             {
               sourceTitle: "FDA DailyMed",
               sourceType: "dailymed_label",
-              canonicalUrl: "https://dailymed.nlm.nih.gov/",
             },
-            { sourceTitle: "KDIGO CKD Guideline", sourceType: "guideline_rag" },
+            { sourceTitle: "KDIGO CKD Guideline", sourceType: "guideline_rag", sourceId: "kdigo" },
           ],
           patientFacts: [{ type: "medication", displayName: "Lisinopril" }],
         },
@@ -82,22 +84,66 @@ export function buildSparcDemoCase() {
             clinicianPrompt: "Add SGLT2 inhibitor when eGFR allows.",
           },
           evidence: [
-            { sourceTitle: "ADA Standards of Care", sourceType: "guideline_rag" },
-            { sourceTitle: "KDIGO Diabetes in CKD", sourceType: "guideline_rag" },
+            { sourceTitle: "ADA Standards of Care", sourceType: "guideline_rag", sourceId: "ada_soc" },
+            { sourceTitle: "KDIGO Diabetes in CKD", sourceType: "guideline_rag", sourceId: "ada_kdigo" },
           ],
         },
         {
           id: "finding-zolpidem",
           rank: 3,
-          severity: "medium",
-          category: "deprescribing",
-          title: "Zolpidem exceeds geriatric recommendations",
-          summary: "AGS Beers Criteria fall risk",
-          reason: "Zolpidem in older adults increases fall and delirium risk.",
+          severity: "high",
+          category: "geriatric_safety",
+          title: "Geriatric safety review",
+          summary: "Documented regimen exceeds the FDA-recommended geriatric dose of 5 mg/day.",
+          reason: "Documented regimen exceeds the FDA-recommended geriatric dose of 5 mg/day.",
+          structuredCriterionId: "crit_dose_override_zolpidem_geriatric_max",
           recommendation: {
-            clinicianPrompt: "Reduce or taper zolpidem; consider non-pharmacologic sleep measures.",
+            clinicianPrompt:
+              "The FDA label recommends 5 mg in elderly or debilitated patients. Review whether the current dose should be reduced based on the patient's clinical status, treatment response, and fall or cognitive risk.",
           },
-          evidence: [{ sourceTitle: "AGS Beers Criteria", sourceType: "guideline_rag" }],
+          primaryEvidence: [
+            {
+              source_type: "fda_label",
+              relationship: "primary",
+              sourceTitle: "FDA label",
+            },
+          ],
+          supportingGuidelines: [
+            {
+              id: "crit_deprescribing_beers_zolpidem_elderly",
+              sourceType: "guideline",
+              relationship: "supporting",
+              sourceId: "ags_beers_2023",
+              organization: "American Geriatrics Society",
+              title: "AGS Beers Criteria",
+              guideline: "AGS Beers Criteria",
+              guidelineDisplay: "AGS Beers Criteria",
+              medication: "Zolpidem",
+              population: "Older adults",
+              guidelineConcern:
+                "Nonbenzodiazepine benzodiazepine-receptor agonist hypnotics may increase the risk of delirium, falls, fractures, emergency department visits, and hospitalizations in older adults.",
+              howItSupports:
+                "The FDA label establishes the recommended geriatric dose. The AGS Beers Criteria provides additional geriatric safety context supporting review of continued use and dose burden.",
+              recommendationRelationship: "Supporting evidence only",
+              recommendationNote:
+                "This guideline did not independently generate the FDA dose-exceedance finding.",
+              document: "AGS Beers Criteria",
+              version: "2023",
+              sectionLocator: "—",
+              snapshotId: "snap_2026_07_clinical_v1",
+              knowledgeSnapshotId: "snap_2026_07_clinical_v1",
+              retrievedAt: "2026-06-27",
+              criterionId: "crit_deprescribing_beers_zolpidem_elderly",
+            },
+          ],
+          evidence: [
+            {
+              id: "ev-fda-zolpidem",
+              sourceType: "dailymed_label",
+              sourceTitle: "FDA label",
+              excerpt: "Recommended dose is 5 mg in elderly or debilitated patients.",
+            },
+          ],
         },
         {
           id: "finding-cost",

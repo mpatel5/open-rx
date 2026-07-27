@@ -229,6 +229,7 @@ def _store_auth_token(conn: sqlite3.Connection, *, clinician_id: int, purpose: s
 
 def _provider_payload(row: sqlite3.Row) -> dict:
     return {
+        "id": row["id"],
         "email": row["email"],
         "npi": row["npi"],
         "name": row["provider_name"],

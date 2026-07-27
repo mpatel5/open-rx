@@ -378,13 +378,14 @@ def _eval_geriatric(rules: list[dict], medications: list[dict], patient: dict, d
                     "status": "exceeds_limit",
                     "estimated_daily_dose_mg": estimated,
                     "max_parsed_mg": max_mg,
-                    "note": f"Documented regimen exceeds FDA label geriatric max (~{max_mg} mg/day).",
+                    "note": f"Documented regimen exceeds the FDA-recommended geriatric dose of {max_mg:g} mg/day.",
                 }
             elif max_mg and sig.get("strength_mg") and sig["strength_mg"] > max_mg:
                 dose_check = {
                     "status": "exceeds_limit",
                     "strength_mg": sig["strength_mg"],
                     "max_parsed_mg": max_mg,
+                    "note": f"Documented regimen exceeds the FDA-recommended geriatric dose of {max_mg:g} mg/day.",
                 }
 
             how = rule.get("how_to_adjust", "")

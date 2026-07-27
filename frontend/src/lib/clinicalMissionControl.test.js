@@ -297,4 +297,145 @@ describe("clinicalMissionControl", () => {
     assert.equal(findings[0].title, "Stop ibuprofen");
     assert.equal(findings[0].severity, "high");
   });
+
+  it("separates primary evidence from supporting guidelines on finding cards", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "finding-zolpidem",
+            rank: 1,
+            severity: "high",
+            category: "geriatric_safety",
+            title: "Geriatric safety review",
+            summary: "Documented regimen exceeds the FDA-recommended geriatric dose of 5 mg/day.",
+            reason: "Documented regimen exceeds the FDA-recommended geriatric dose of 5 mg/day.",
+            recommendation: {
+              clinicianPrompt:
+                "The FDA label recommends 5 mg in elderly or debilitated patients. Review whether the current dose should be reduced based on the patient's clinical status, treatment response, and fall or cognitive risk.",
+            },
+            primaryEvidence: [
+              {
+                source_type: "fda_label",
+                relationship: "primary",
+                sourceTitle: "FDA label",
+              },
+            ],
+            supportingGuidelines: [
+              {
+                id: "crit_deprescribing_beers_zolpidem_elderly",
+                guidelineDisplay: "AGS Beers Criteria",
+                relationship: "supporting",
+              },
+            ],
+            evidence: [
+              {
+                id: "ev-fda",
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA label",
+              },
+              {
+                id: "ev-beers",
+                sourceType: "guideline_rag",
+                sourceTitle: "AGS Beers Criteria",
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].evidence.length, 2);
+    assert.equal(findings[0].evidence[0].label, "FDA label");
+    assert.equal(findings[0].evidence[1].label, "AGS Beers Criteria");
+    assert.equal(findings[0].evidence[1].relationship, "supporting");
+    assert.equal(findings[0].supportingGuidelines.length, 1);
+    assert.equal(findings[0].supportingGuidelines[0].guidelineDisplay, "AGS Beers Criteria");
+    assert.match(findings[0].reason, /FDA-recommended geriatric dose/);
+    assert.doesNotMatch(findings[0].evidence[0].label, /Beers/);
+  });
+
+  it("derives supporting guidelines from guideline evidence when explicit field is missing", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "finding-hyperkalemia",
+            rank: 1,
+            severity: "high",
+            category: "interaction",
+            title: "Hyperkalemia risk",
+            reason: "Potassium elevated with ACE inhibitor.",
+            primaryEvidence: [
+              {
+                source_type: "fda_label",
+                relationship: "primary",
+                sourceTitle: "FDA DailyMed",
+                canonicalUrl: "https://dailymed.nlm.nih.gov/",
+              },
+            ],
+            evidence: [
+              {
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA DailyMed",
+                canonicalUrl: "https://dailymed.nlm.nih.gov/",
+                excerpt: "Monitor serum potassium.",
+              },
+              {
+                sourceType: "guideline_rag",
+                sourceTitle: "KDIGO CKD Guideline",
+                excerpt: "Avoid potassium-raising combinations in advanced CKD.",
+                canonicalUrl: "https://kdigo.org/",
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings[0].evidence.length, 2);
+    assert.equal(findings[0].evidence[0].excerpt, "Monitor serum potassium.");
+    assert.equal(findings[0].evidence[1].label, "KDIGO CKD Guideline");
+    assert.match(findings[0].evidence[1].excerpt, /potassium-raising/);
+    assert.equal(findings[0].supportingGuidelines.length, 1);
+  });
+
+  it("adds Beers from criterion fallback when supportingGuidelines missing from stored report", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "crit_dose_override_zolpidem_geriatric_max",
+            rank: 1,
+            severity: "high",
+            title: "Geriatric safety review",
+            reason: "Documented regimen exceeds the FDA-recommended geriatric dose of 5 mg/day.",
+            primaryEvidence: [{ source_type: "fda_label", relationship: "primary" }],
+            evidence: [
+              {
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA label",
+                excerpt: "Recommended dose is 5 mg in elderly or debilitated patients.",
+                canonicalUrl: "https://dailymed.nlm.nih.gov/",
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings[0].evidence.length, 2);
+    assert.equal(findings[0].evidence[0].label, "FDA label");
+    assert.match(findings[0].evidence[0].excerpt, /5 mg/);
+    assert.equal(findings[0].evidence[1].label, "AGS Beers Criteria");
+    assert.equal(findings[0].evidence[1].relationship, "supporting");
+    assert.match(findings[0].evidence[1].excerpt, /falls/i);
+    assert.match(findings[0].evidence[0].url, /drugInfo\.cfm\?setid=2abdcf77/);
+    assert.match(findings[0].evidence[1].url, /geriatricscareonline\.org\/toc\/american-geriatrics-society-updated-beers-criteria\/CL001/);
+    assert.match(findings[0].supportingGuidelines[0].originalSourceUrl, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/10\.1111\/jgs\.18372/);
+  });
 });

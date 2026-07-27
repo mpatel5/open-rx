@@ -21,7 +21,6 @@ def _sample_finding(*, medline_only: bool = False) -> ClinicalFinding:
         sourceType=source_type,
         sourceTitle=source_title,
         excerpt="Avoid use in severe renal impairment.",
-        canonicalUrl="https://example.com/source",
         retrievedAt="2026-07-24T00:00:00+00:00",
     )
     fact = PatientFactReference(

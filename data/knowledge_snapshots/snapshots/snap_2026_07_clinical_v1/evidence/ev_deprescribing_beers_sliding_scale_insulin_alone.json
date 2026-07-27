@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "AGS Beers Criteria",
   "excerpt": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
-  "organization": "AGS Beers Criteria",
   "sectionTitle": "Switch Therapy",
-  "canonicalUrl": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10586187/",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "ags_beers_2023"
 }

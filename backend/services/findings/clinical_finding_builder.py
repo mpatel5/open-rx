@@ -19,6 +19,12 @@ from backend.services.findings.recommendation_wording import (
     infer_recommendation_type,
 )
 from backend.services.findings.source_strength_policy import map_source_strength_to_severity
+from backend.services.findings.supporting_guidelines import (
+    geriatric_dose_clinician_prompt,
+    geriatric_dose_reason_from_entry,
+    resolve_supporting_guidelines,
+    supporting_guideline_from_catalog_evidence,
+)
 from backend.services.reports.evidence_provenance import classify_evidence_item
 
 
@@ -53,29 +59,109 @@ def _infer_source_type(item: dict) -> ClinicalSourceType:
     return "dailymed_label"
 
 
+def _primary_source_type(item: dict) -> str:
+    source_type = _infer_source_type(item)
+    if source_type == "dailymed_label":
+        return "fda_label"
+    if source_type == "guideline_rag":
+        return "guideline"
+    return source_type
+
+
+def _evidence_display_title(item: dict) -> str:
+    title = (item.get("source") or item.get("sourceTitle") or item.get("organization") or "").strip()
+    if title and title.lower() not in {"fda_label", "dailymed_label", "guideline_rag", "guideline"}:
+        return title
+    source_type = str(item.get("source_type") or item.get("sourceType") or _infer_source_type(item)).lower()
+    if source_type in {"fda_label", "dailymed_label", "label"}:
+        return "FDA label"
+    if source_type in {"guideline", "guideline_rag"}:
+        return "Guideline"
+    if source_type == "medlineplus":
+        return "MedlinePlus"
+    return title or "Clinical source"
+
+
+def _catalog_evidence_items(entry: dict) -> list[dict]:
+    items = [item for item in (entry.get("evidence") or []) if isinstance(item, dict)]
+    if items:
+        return items
+    if entry.get("reference_url"):
+        return [{
+            "source": entry.get("source") or "FDA DailyMed",
+            "reference_url": entry.get("reference_url"),
+            "citation": entry.get("recommendation") or entry.get("clinical_reason"),
+        }]
+    return []
+
+
+def _partition_catalog_evidence(entry: dict) -> tuple[list[dict], list[dict]]:
+    primary_raw: list[dict] = []
+    guideline_raw: list[dict] = []
+    for item in _catalog_evidence_items(entry):
+        if _infer_source_type(item) == "guideline_rag":
+            guideline_raw.append(item)
+        else:
+            primary_raw.append(item)
+    return primary_raw, guideline_raw
+
+
+def _medication_name_from_entry(entry: dict | None) -> str | None:
+    if not entry:
+        return None
+    if entry.get("medication"):
+        return str(entry["medication"])
+    if entry.get("display_name"):
+        return str(entry["display_name"])
+    matched = entry.get("matched_medications") or []
+    if matched:
+        return str(matched[0])
+    return None
+
+
+def _resolve_source_id(item: dict, entry: dict | None = None) -> str | None:
+    from backend.services.evidence.evidence_provenance import normalize_evidence_record
+    from backend.services.evidence.knowledge_source_registry import normalize_evidence_source_id
+
+    provenance = normalize_evidence_record(item)
+    title = str(item.get("source") or item.get("sourceTitle") or "")
+    organization = str(item.get("organization") or "")
+    return normalize_evidence_source_id(
+        provenance.get("sourceId"),
+        title=title,
+        organization=organization,
+    )
+
+
 def _build_clinical_evidence(
     item: dict,
     *,
     finding_id: str,
     index: int,
+    entry: dict | None = None,
 ) -> ClinicalEvidence:
+    from backend.services.evidence.evidence_provenance import normalize_evidence_record
+
     excerpt = (
         item.get("evidence_excerpt")
         or item.get("citation")
         or item.get("excerpt_display")
         or item.get("summary")
+        or item.get("excerpt")
         or ""
     )
+    provenance = normalize_evidence_record(item)
     source_type = _infer_source_type(item)
-    source_title = (item.get("source") or item.get("document_title") or "Clinical source").strip()
+    source_title = (item.get("source") or item.get("document_title") or item.get("sourceTitle") or "Clinical source").strip()
     return ClinicalEvidence(
         id=f"ev_{finding_id}_{index}",
         sourceType=source_type,
         sourceTitle=source_title,
         excerpt=str(excerpt).strip(),
-        organization=item.get("organization"),
-        sectionTitle=item.get("section"),
-        canonicalUrl=item.get("reference_url") or item.get("url"),
+        organization=provenance.get("organization") or item.get("organization"),
+        sectionTitle=provenance.get("sectionTitle") or item.get("section") or item.get("sectionTitle"),
+        sourceId=provenance.get("sourceId") or _resolve_source_id(item, entry),
+        knowledgeSnapshotId=provenance.get("snapshotId") or provenance.get("knowledgeSnapshotId"),
         documentVersion=item.get("document_version") or item.get("last_reviewed"),
         retrievedAt=item.get("retrieved_at") or item.get("last_updated"),
         chunkId=item.get("chunk_id"),
@@ -215,25 +301,48 @@ def _catalog_entry_to_clinical_finding(
 ) -> ClinicalFinding:
     finding_id = str(entry.get("finding_id") or entry.get("id") or uuid.uuid4())
     patient_facts = _patient_facts_from_entry(entry, patient)
+    primary_raw, guideline_raw = _partition_catalog_evidence(entry)
     evidence_items = [
-        _build_clinical_evidence(item, finding_id=finding_id, index=index)
-        for index, item in enumerate(entry.get("evidence") or [])
-        if isinstance(item, dict)
+        _build_clinical_evidence(item, finding_id=finding_id, index=index, entry=entry)
+        for index, item in enumerate(primary_raw)
     ]
-    if not evidence_items and entry.get("reference_url"):
-        evidence_items.append(_build_clinical_evidence(
-            {
-                "source": entry.get("source") or "FDA DailyMed",
-                "reference_url": entry.get("reference_url"),
-                "citation": entry.get("recommendation") or entry.get("clinical_reason"),
-            },
-            finding_id=finding_id,
-            index=0,
-        ))
+
+    supporting_guidelines = resolve_supporting_guidelines(entry, patient=patient)
+    seen_guideline_ids = {item["id"] for item in supporting_guidelines}
+    for index, item in enumerate(guideline_raw):
+        derived = supporting_guideline_from_catalog_evidence(
+            item,
+            entry=entry,
+            patient=patient,
+            index=index,
+        )
+        if derived["id"] not in seen_guideline_ids:
+            seen_guideline_ids.add(derived["id"])
+            supporting_guidelines.append(derived)
+    primary_evidence = []
+    for index, item in enumerate(primary_raw):
+        payload = {
+            "source_type": _primary_source_type(item),
+            "relationship": "primary",
+            "sourceTitle": _evidence_display_title(item),
+            "sourceId": _resolve_source_id(item, entry),
+            "sectionTitle": item.get("section") or item.get("sectionTitle"),
+        }
+        if index < len(evidence_items):
+            payload["sourceTitle"] = _evidence_display_title(item) or evidence_items[index].sourceTitle
+            payload["sourceId"] = payload["sourceId"] or evidence_items[index].sourceId
+            payload["sectionTitle"] = payload["sectionTitle"] or evidence_items[index].sectionTitle
+        primary_evidence.append(payload)
 
     source_action = _source_action_from_entry(entry)
     patient_application = _patient_application_from_entry(entry, patient_facts)
-    clinician_prompt = build_clinician_prompt(source_action, patient_application)
+    geriatric_reason = geriatric_dose_reason_from_entry(entry)
+    reason = geriatric_reason or str(entry.get("clinical_reason") or entry.get("rationale") or "")
+    dose_check = entry.get("dose_check") or entry.get("doseCheck") or {}
+    geriatric_prompt = None
+    if isinstance(dose_check, dict):
+        geriatric_prompt = geriatric_dose_clinician_prompt(dose_check.get("max_parsed_mg"))
+    clinician_prompt = geriatric_prompt or build_clinician_prompt(source_action, patient_application)
     evidence_ids = [item.id for item in evidence_items]
     fact_ids = [fact.id for fact in patient_facts]
 
@@ -273,14 +382,20 @@ def _catalog_entry_to_clinical_finding(
         category=str(entry.get("category") or entry.get("finding_type") or "safety"),
         title=str(title),
         summary=summary or str(title),
-        reason=str(entry.get("clinical_reason") or entry.get("rationale") or summary),
+        reason=reason or str(entry.get("clinical_reason") or entry.get("rationale") or summary),
         recommendation=recommendation,
         patientFacts=patient_facts,
         evidence=evidence_items,
         provenanceStatus="verified",
         sourceAgreement=agreement,  # type: ignore[arg-type]
         conflictNote=conflict_note,
-        structuredCriterionId=entry.get("structured_criterion_id"),
+        structuredCriterionId=(
+            entry.get("structured_criterion_id")
+            or entry.get("structuredCriterionId")
+            or entry.get("finding_id")
+        ),
+        primaryEvidence=primary_evidence or None,
+        supportingGuidelines=supporting_guidelines or None,
     )
     return finding
 

@@ -231,6 +231,7 @@ def evaluate_governed_criteria(
         if not evaluate_expression(criterion.applicability, patient_facts):
             continue
         legacy_med_names: list[str] = []
+        dose_check_from_override: dict | None = None
         if raw.get("catalogMatchRule"):
             catalog_ok, catalog_med_names = catalog_trigger_rule_match(
                 raw,
@@ -257,6 +258,15 @@ def evaluate_governed_criteria(
             )
             if not legacy_ok:
                 continue
+            if raw.get("criterionType") == "dose_override" and dose_override_report:
+                rule_id = (raw.get("legacyRuleGates") or {}).get("rule_id")
+                for adjustments in dose_override_report.get("by_family", {}).values():
+                    for adj in adjustments:
+                        if adj.get("rule_id") == rule_id and adj.get("dose_check"):
+                            dose_check_from_override = adj["dose_check"]
+                            break
+                    if dose_check_from_override:
+                        break
         elif not criterion_regimen_gates_match(
             raw,
             patient=patient,
@@ -400,6 +410,8 @@ def evaluate_governed_criteria(
                 }
         if matched_condition:
             extra["matched_condition"] = matched_condition
+        if dose_check_from_override:
+            extra["dose_check"] = dose_check_from_override
         if medication and partner_medication:
             extra["pair_label"] = f"{medication} + {partner_medication}"
         if presentation and raw.get("criterionType") == "guideline_medication_pair":
@@ -411,6 +423,8 @@ def evaluate_governed_criteria(
         else:
             rationale = criterion.sourceLanguage
             recommendation = criterion.sourceAction
+        if dose_check_from_override and dose_check_from_override.get("note") and not presentation:
+            rationale = str(dose_check_from_override["note"])
         sev = _severity_cap_to_finding_severity(raw, sev)
         if patient and "{potassium}" in rationale:
             potassium = (patient.get("labs") or {}).get("potassium")

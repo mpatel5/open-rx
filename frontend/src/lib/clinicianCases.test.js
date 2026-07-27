@@ -8,6 +8,25 @@ import {
   upsertClinicianCase,
 } from "./clinicianCases.js";
 
+function mockStorage() {
+  const store = new Map();
+  return {
+    getItem: (key) => store.get(key) || null,
+    setItem: (key, value) => store.set(key, value),
+    removeItem: (key) => store.delete(key),
+  };
+}
+
+function sampleAnalysis(name) {
+  return {
+    summary: {
+      patient: { name, age: 78, sex: "female" },
+      medication_count: 1,
+      clinical_findings: [{ id: "f1", title: "Test finding" }],
+    },
+  };
+}
+
 describe("clinicianCases", () => {
   it("builds a saved case entry with intake profile", () => {
     const analysis = {
@@ -52,50 +71,41 @@ describe("clinicianCases", () => {
 
   it("upserts cases by id", () => {
     const original = global.localStorage;
-    const store = new Map();
-    global.localStorage = {
-      getItem: (key) => store.get(key) || null,
-      setItem: (key, value) => store.set(key, value),
-      removeItem: (key) => store.delete(key),
-    };
+    global.localStorage = mockStorage();
     try {
       const first = buildClinicianCase({
         id: "case-1",
-        analysis: { summary: { patient: { name: "A" }, medication_count: 1 } },
+        analysis: sampleAnalysis("A"),
         intakeProfile: { medications: ["warfarin"] },
       });
       upsertClinicianCase(first);
       const updated = buildClinicianCase({
         id: "case-1",
-        analysis: { summary: { patient: { name: "B" }, medication_count: 2 } },
+        name: "Updated case",
+        analysis: sampleAnalysis("B"),
         intakeProfile: { medications: ["warfarin", "aspirin"] },
       });
       const cases = upsertClinicianCase(updated);
       assert.equal(cases.length, 1);
-      assert.equal(cases[0].name, "B");
+      assert.equal(cases[0].name, "Updated case");
       assert.deepEqual(loadClinicianCases().map((item) => item.id), ["case-1"]);
     } finally {
       global.localStorage = original;
     }
   });
 
-  it("deletes cases by id", () => {
+  it("archives cases instead of deleting them", () => {
     const original = global.localStorage;
-    const store = new Map();
-    global.localStorage = {
-      getItem: (key) => store.get(key) || null,
-      setItem: (key, value) => store.set(key, value),
-      removeItem: (key) => store.delete(key),
-    };
+    global.localStorage = mockStorage();
     try {
       upsertClinicianCase(buildClinicianCase({
         id: "case-1",
-        analysis: { summary: { patient: { name: "A" }, medication_count: 1 } },
+        analysis: sampleAnalysis("A"),
         intakeProfile: { medications: ["warfarin"] },
       }));
       upsertClinicianCase(buildClinicianCase({
         id: "case-2",
-        analysis: { summary: { patient: { name: "B" }, medication_count: 2 } },
+        analysis: sampleAnalysis("B"),
         intakeProfile: { medications: ["aspirin"] },
       }));
       const cases = deleteClinicianCase("case-1");

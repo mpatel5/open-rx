@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "GOLD COPD",
   "excerpt": "COPD maintenance therapy typically requires a long-acting bronchodilator (LAMA or LABA); short-acting rescue alone may be insufficient.",
-  "organization": "GOLD",
   "sectionTitle": "Copd Inhaler",
-  "canonicalUrl": "https://goldcopd.org/2025-gold-report/",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "gold_copd"
 }

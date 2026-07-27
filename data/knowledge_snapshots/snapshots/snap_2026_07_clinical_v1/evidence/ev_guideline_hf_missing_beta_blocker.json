@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "AHA/ACC/HFSA 2022 Heart Failure",
   "excerpt": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
-  "organization": "AHA/ACC/HFSA",
   "sectionTitle": "Hf Gdmt",
-  "canonicalUrl": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "acc_aha_af_2023"
 }

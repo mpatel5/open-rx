@@ -3,8 +3,6 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "ACC/AHA 2017 Hypertension",
   "excerpt": "Blood pressure appears above goal on a single antihypertensive agent.",
-  "organization": "ACC/AHA",
   "sectionTitle": "Bp Target Therapy",
-  "canonicalUrl": "https://www.nhlbi.nih.gov/health/high-blood-pressure/treatment",
-  "retrievedAt": "2026-06-27"
+  "sourceId": "acc_aha_af_2023"
 }

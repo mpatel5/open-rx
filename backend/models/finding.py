@@ -311,6 +311,8 @@ class Finding:
             entry["lactmed"] = self.extra["lactmed"]
         if self.extra.get("supporting_references"):
             entry["supporting_references"] = self.extra["supporting_references"]
+        if self.extra.get("dose_check"):
+            entry["dose_check"] = self.extra["dose_check"]
         if self.extra.get("medlineplus_status"):
             entry["medlineplus_status"] = self.extra["medlineplus_status"]
         if self.extra.get("structured_criterion_id"):
