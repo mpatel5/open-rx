@@ -77,6 +77,18 @@ export function verifyKnowledgeSource(sourceId, payload) {
   });
 }
 
+export function replaceKnowledgeSourcePdf(sourceId, { file, reason, reextractUrl = true }) {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (reason?.trim()) formData.append("reason", reason.trim());
+  formData.append("reextract_url", reextractUrl ? "true" : "false");
+
+  return authRequest(`/api/knowledge/sources/${encodeURIComponent(sourceId)}/pdf`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
 export function knowledgeSourcePdfUrl(sourceId) {
   return `${API_URL}/api/knowledge/sources/${encodeURIComponent(sourceId)}/pdf`;
 }

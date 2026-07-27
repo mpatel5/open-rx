@@ -21,7 +21,11 @@ from backend.services.evidence.knowledge_source_registry import (
     load_registry,
     save_registry,
 )
-from backend.services.knowledge.source_verification import get_knowledge_source_detail
+from backend.services.evidence.publication_url import extract_publication_details_from_pdf
+from backend.services.knowledge.source_verification import (
+    apply_verification_action,
+    get_knowledge_source_detail,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _FRONTEND_REGISTRY_PATH = _REPO_ROOT / "frontend" / "src" / "data" / "knowledgeSources.json"
@@ -226,6 +230,116 @@ def create_knowledge_source_from_pdf(
         ingestion_meta_file=meta_file,
         original_source_url=(original_source_url or "").strip() or None,
         navigation_url=(navigation_url or "").strip() or None,
+    )
+
+    return get_knowledge_source_detail(source_id)
+
+
+def _load_json(path: Path) -> dict[str, Any]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _resolve_guidelines_raw_pdf(source: KnowledgeSource) -> Path:
+    if source.localPdf:
+        candidate = Path(source.localPdf)
+        if not candidate.is_absolute():
+            candidate = _REPO_ROOT / candidate
+        if "Guidelines" in candidate.parts:
+            return candidate if candidate.name == "source.pdf" else candidate / "source.pdf"
+
+    if source.ingestionMetaFile:
+        meta_path = _REPO_ROOT / source.ingestionMetaFile
+        if meta_path.exists():
+            original = _load_json(meta_path).get("original_raw_path")
+            if original:
+                raw = Path(str(original))
+                if not raw.is_absolute():
+                    raw = _REPO_ROOT / raw
+                if raw.suffix.lower() == ".pdf":
+                    return raw
+
+    if source.localPdf and str(source.localPdf).startswith("data/evidence/"):
+        rel = Path(source.localPdf).relative_to("data/evidence")
+        if rel.name == "source.pdf":
+            return GUIDELINES_ROOT / rel.parent / "source.pdf"
+
+    raise SourceIntakeError("pdf_replace_path_missing")
+
+
+def replace_knowledge_source_pdf(
+    *,
+    source_id: str,
+    pdf_bytes: bytes,
+    reviewer_identity: str,
+    reason: str | None = None,
+    reextract_url: bool = True,
+) -> dict[str, Any]:
+    if not pdf_bytes:
+        raise SourceIntakeError("pdf_required")
+    if not pdf_bytes.startswith(b"%PDF"):
+        raise SourceIntakeError("pdf_invalid")
+
+    source_id = _validate_source_id(source_id)
+    registry = load_registry(refresh=True)
+    source = registry.get(source_id)
+    if not source:
+        raise FileNotFoundError(f"knowledge_source_not_found:{source_id}")
+
+    raw_pdf = _resolve_guidelines_raw_pdf(source)
+    raw_dir = raw_pdf.parent
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    sidecar_path = raw_dir / "ingest.sidecar.json"
+    sidecar = _load_json(sidecar_path) if sidecar_path.exists() else {}
+    sidecar["license_notes"] = (
+        f"PDF replaced via Knowledge Management by {reviewer_identity}"
+        + (f": {reason}" if reason else "")
+    )
+    sidecar_path.write_text(json.dumps(sidecar, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    raw_pdf.write_bytes(pdf_bytes)
+    outcome = ingest_guideline_pdf(raw_pdf, force=True)
+    if outcome.status == IngestStatus.FAILED:
+        raise SourceIntakeError(outcome.message)
+    if outcome.status == IngestStatus.CONFLICT:
+        raise SourceIntakeError(outcome.message)
+
+    rebuilt = build_knowledge_source_registry()
+    _apply_canonical_corrections(rebuilt)
+    updated = rebuilt.get(source_id)
+    if not updated:
+        raise SourceIntakeError("source_registry_rebuild_failed")
+
+    updated.localPdf = str(raw_pdf.relative_to(_REPO_ROOT))
+    if outcome.package_path:
+        meta_candidate = outcome.package_path / "meta.json"
+        if meta_candidate.exists():
+            updated.ingestionMetaFile = str(meta_candidate.relative_to(_REPO_ROOT))
+
+    if reextract_url:
+        pdf_path = raw_pdf if raw_pdf.exists() else None
+        details = extract_publication_details_from_pdf(pdf_path)
+        extracted_url = details.get("originalSourceUrl")
+        if extracted_url:
+            updated.originalSourceUrl = extracted_url
+            updated.sourceUrlMethod = "pdf_extraction"
+            updated.pdfExtractionPage = details.get("pdfExtractionPage")
+            updated.extractionContext = details.get("extractionContext")
+            updated.doi = details.get("doi") or updated.doi or ""
+
+    rebuilt[source_id] = updated
+    save_registry(rebuilt)
+    sync_frontend_registry()
+    load_registry(refresh=True)
+
+    apply_verification_action(
+        source_id,
+        action="needs_review",
+        reviewer_identity=reviewer_identity,
+        reason=reason or "PDF replaced",
     )
 
     return get_knowledge_source_detail(source_id)

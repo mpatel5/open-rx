@@ -2077,6 +2077,41 @@ def knowledge_source_pdf(source_id: str, http_request: Request):
     )
 
 
+@app.post("/api/knowledge/sources/{source_id}/pdf")
+async def knowledge_source_replace_pdf(
+    source_id: str,
+    http_request: Request,
+    file: UploadFile = File(...),
+    reason: str | None = Form(default=None),
+    reextract_url: str = Form(default="true"),
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    _require_csrf(http_request)
+    from backend.services.knowledge.source_intake import (
+        SourceIntakeError,
+        replace_knowledge_source_pdf,
+    )
+
+    filename = (file.filename or "").lower()
+    if not filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="A PDF file is required.")
+
+    pdf_bytes = await file.read()
+    should_reextract = str(reextract_url).strip().lower() not in {"false", "0", "no"}
+    try:
+        return replace_knowledge_source_pdf(
+            source_id=source_id,
+            pdf_bytes=pdf_bytes,
+            reviewer_identity=_knowledge_actor_identity(user),
+            reason=reason,
+            reextract_url=should_reextract,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except SourceIntakeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/api/knowledge/sources/{source_id}/verify")
 def knowledge_source_verify(
     source_id: str,

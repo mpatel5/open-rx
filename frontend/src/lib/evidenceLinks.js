@@ -44,7 +44,22 @@ function evidenceUrl(item) {
   const raw = item.url || item.reference_url || item.source_url || item.document_url;
   if (!raw || !/^https?:\/\//i.test(String(raw))) return null;
   const source = item.source || item.sourceTitle || item.organization || "";
-  return resolveGuidelineUrl(String(raw), source, item.organization);
+  const rawUrl = String(raw);
+  const blob = `${source} ${rawUrl}`.toLowerCase();
+
+  // Drug label / patient-education sources keep their stored URLs — not KM navigation.
+  if (
+    /medlineplus\.gov|dailymed\.nlm\.nih\.gov|mothertobaby\.org|lactmed/.test(blob)
+    || /medline\s*plus|dailymed|mothertobaby|mother to baby|lactmed|fda label/.test(
+      String(source).toLowerCase()
+    )
+  ) {
+    return rawUrl;
+  }
+
+  const resolved = resolveGuidelineUrl(rawUrl, source, item.organization);
+  if (resolved) return resolved;
+  return rawUrl;
 }
 
 function shortDocumentTitle(title) {

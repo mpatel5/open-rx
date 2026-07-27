@@ -215,6 +215,15 @@ export default function KnowledgeSourcesPage() {
                           Edit
                         </button>
                       )}
+                      {canReview && hasPdf && (
+                        <button
+                          className="km-button"
+                          type="button"
+                          onClick={() => openDrawer(row.sourceId, "replace_pdf")}
+                        >
+                          Replace PDF
+                        </button>
+                      )}
                       <button
                         className="km-button"
                         type="button"

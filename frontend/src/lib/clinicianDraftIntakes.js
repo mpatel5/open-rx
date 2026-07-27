@@ -10,7 +10,7 @@ export const INTAKE_STEP_LABELS = {
   age: "Age and demographics",
   sex: "Sex",
   reproductive: "Reproductive status",
-  ob_care: "OB care",
+  ob_care: "OB-GYN",
   allergies: "Medication allergies",
   labs_loading: "Labs",
   labs: "Enter labs",

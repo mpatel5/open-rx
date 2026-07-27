@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   fetchKnowledgeSourceDetail,
+  replaceKnowledgeSourcePdf,
   resolveSourceOpenUrl,
   verifyKnowledgeSource,
 } from "../../lib/knowledgeManagementApi";
@@ -28,8 +29,11 @@ export default function SourceVerificationDrawer({
   const [error, setError] = useState(null);
   const [replaceUrl, setReplaceUrl] = useState("");
   const [reason, setReason] = useState("");
+  const [replacePdfFile, setReplacePdfFile] = useState(null);
+  const [reextractUrl, setReextractUrl] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const editSectionRef = useRef(null);
+  const replacePdfSectionRef = useRef(null);
   const evidenceSectionRef = useRef(null);
   const snapshotsSectionRef = useRef(null);
 
@@ -60,11 +64,13 @@ export default function SourceVerificationDrawer({
     const target =
       mode === "edit"
         ? editSectionRef.current
-        : mode === "evidence"
-          ? evidenceSectionRef.current
-          : mode === "snapshots"
-            ? snapshotsSectionRef.current
-            : null;
+        : mode === "replace_pdf"
+          ? replacePdfSectionRef.current
+          : mode === "evidence"
+            ? evidenceSectionRef.current
+            : mode === "snapshots"
+              ? snapshotsSectionRef.current
+              : null;
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -72,7 +78,35 @@ export default function SourceVerificationDrawer({
       const input = editSectionRef.current.querySelector("input");
       input?.focus();
     }
+    if (mode === "replace_pdf" && replacePdfSectionRef.current) {
+      const input = replacePdfSectionRef.current.querySelector('input[type="file"]');
+      input?.focus();
+    }
   }, [detail, loading, mode]);
+
+  async function runReplacePdf() {
+    if (!replacePdfFile) {
+      setError("Choose a PDF file to upload.");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const payload = await replaceKnowledgeSourcePdf(sourceId, {
+        file: replacePdfFile,
+        reason,
+        reextractUrl,
+      });
+      setDetail(payload);
+      setReplacePdfFile(null);
+      setReplaceUrl(payload.originalSourceUrl || "");
+      onUpdated?.(payload);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function runAction(action) {
     setSubmitting(true);
@@ -134,6 +168,8 @@ export default function SourceVerificationDrawer({
             <h2>
               {mode === "edit"
                 ? "Edit Source URL"
+                : mode === "replace_pdf"
+                  ? "Replace Source PDF"
                 : mode === "evidence"
                   ? "Source Evidence"
                   : mode === "snapshots"
@@ -189,6 +225,42 @@ export default function SourceVerificationDrawer({
                 <p className="km-muted">No snapshot evidence files reference this source yet.</p>
               )}
             </section>
+
+            {canReview && hasPdf && (
+              <section ref={replacePdfSectionRef} className="km-drawer-section">
+                <h3>Replace PDF</h3>
+                <p className="km-muted">
+                  Upload a corrected PDF to re-ingest the source. Verification resets to Needs Review.
+                </p>
+                <label className="km-field">
+                  <span className="label">New PDF file</span>
+                  <input
+                    className="km-input"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={(event) => setReplacePdfFile(event.target.files?.[0] || null)}
+                  />
+                </label>
+                <label className="km-field km-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={reextractUrl}
+                    onChange={(event) => setReextractUrl(event.target.checked)}
+                  />
+                  <span>Re-extract publication URL from PDF</span>
+                </label>
+                <div className="km-drawer-actions">
+                  <button
+                    className="km-button primary"
+                    type="button"
+                    disabled={submitting || !replacePdfFile}
+                    onClick={runReplacePdf}
+                  >
+                    Replace PDF
+                  </button>
+                </div>
+              </section>
+            )}
 
             {canReview && (
               <section ref={editSectionRef} className="km-drawer-section">

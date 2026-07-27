@@ -112,7 +112,7 @@ const PATIENT_CARD_COPY = {
     hint: "Which of these best describes you right now?",
   },
   ob_care: {
-    title: "OB care",
+    title: "OB-GYN",
     hint: "Are you currently under the care of an obstetrician (OB/GYN)?",
   },
   allergies: {
@@ -145,7 +145,7 @@ const CLINICIAN_CARD_COPY = {
     hint: "Which of these applies to this patient?",
   },
   ob_care: {
-    title: "OB care",
+    title: "OB-GYN",
     hint: "Is the patient currently under obstetric (OB/GYN) care?",
   },
   allergies: {
