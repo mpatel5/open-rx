@@ -221,7 +221,17 @@ def test_finding_to_legacy_dict_preserves_evidence_metadata():
 
 def test_contraindication_catalog_rule_emits():
     catalog = load_contraindication_critical_catalog()
-    rule = next(item for item in catalog["rules"] if item["rule_id"] == "ace_inhibitor_pregnancy")
+    rule = {
+        "rule_id": "test_label_rule",
+        "trigger_id": "pregnancy",
+        "severity": "high",
+        "recommendation": "Contraindicated during pregnancy.",
+        "source": "FDA DailyMed drug labeling",
+        "reference_url": "https://dailymed.nlm.nih.gov/",
+        "citation": "Contraindicated during pregnancy.",
+        "last_reviewed": "2026-06-27",
+        "evidence_level": "label",
+    }
     legacy = emit_catalog_rule_finding(
         category="pregnancy",
         rule=rule,

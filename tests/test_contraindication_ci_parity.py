@@ -18,7 +18,9 @@ from backend.services.intelligence.families.contraindications import (
 )
 from backend.services.intelligence.stages.merge import merge_findings
 from tests.test_contraindications import (
+    HCTZ_ANURIA_LABEL,
     LISINOPRIL_LABEL,
+    LOSARTAN_LABEL,
     METFORMIN_LABEL,
     PENICILLIN_LABEL,
 )
@@ -85,16 +87,17 @@ def test_pregnancy_ace_label(mock_sections):
         label_sections=LISINOPRIL_LABEL,
     )
     assert report["contraindication_count"] >= 1
-    assert any(f.finding_id == "crit_ace_inhibitor_pregnancy" for f in findings)
+    assert any(f.match_type == "label_contraindication" for f in findings)
     assert findings[0].engine == "clinical_intelligence"
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_pregnancy_arb_curated(mock_sections):
-    mock_sections.return_value = {}
+def test_pregnancy_arb_requires_label(mock_sections):
+    mock_sections.return_value = LOSARTAN_LABEL
     _, report = _ci_findings(
         patient={"pregnant": True, "age": 32},
         medications=[LOSARTAN_MED],
+        label_sections=LOSARTAN_LABEL,
     )
     assert report["contraindication_count"] >= 1
 
@@ -105,16 +108,18 @@ def test_renal_severe_metformin(mock_sections):
     _, report = _ci_findings(
         patient={"labs": {"egfr": 22}},
         medications=[METFORMIN_MED],
+        label_sections=METFORMIN_LABEL,
     )
     assert report["contraindication_count"] >= 1
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_anuria_thiazide(mock_sections):
-    mock_sections.return_value = {}
+def test_anuria_thiazide_requires_label(mock_sections):
+    mock_sections.return_value = HCTZ_ANURIA_LABEL
     _, report = _ci_findings(
         patient={"conditions": ["Anuria"]},
         medications=[HCTZ_MED],
+        label_sections=HCTZ_ANURIA_LABEL,
     )
     assert report["contraindication_count"] >= 1
 

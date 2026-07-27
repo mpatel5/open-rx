@@ -44,11 +44,11 @@ def test_curated_catalog_rules_have_resolvable_evidence():
 
 
 def test_curated_contraindication_finding_carries_evidence_metadata():
-    catalog = load_contraindication_critical_catalog()
-    rule = next(r for r in catalog["rules"] if r["rule_id"] == "ace_inhibitor_pregnancy")
+    catalog = load_deprescribing_rules_catalog()
+    rule = next(r for r in catalog["rules"] if r["rule_id"] == "beers_zolpidem_elderly")
     finding = attach_rule_evidence_to_finding({
-        "medication": "lisinopril",
-        "matched_condition": "pregnancy",
+        "medication": "zolpidem",
+        "matched_condition": "geriatric",
         "severity": "high",
         "recommendation": rule["recommendation"],
         "match_type": "curated_rule",
@@ -106,10 +106,10 @@ def test_catalog_entry_rejects_missing_evidence_metadata():
 
 
 def test_attach_rule_evidence_uses_catalog_defaults():
-    catalog = load_contraindication_critical_catalog()
-    rule = next(r for r in catalog["rules"] if r["rule_id"] == "ace_inhibitor_pregnancy")
+    catalog = load_deprescribing_rules_catalog()
+    rule = next(r for r in catalog["rules"] if r["rule_id"] == "beers_zolpidem_elderly")
     finding = attach_rule_evidence_to_finding({
-        "medication": "lisinopril",
+        "medication": "zolpidem",
         "recommendation": rule["recommendation"],
         "match_type": "curated_rule",
     }, rule, catalog)

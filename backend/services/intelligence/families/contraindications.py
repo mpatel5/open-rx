@@ -100,9 +100,9 @@ def evaluate_contraindication_findings(
             why=finding.rationale or finding.recommendation,
             reasoning_steps=(
                 "Normalize patient context",
-                "Resolve Knowledge (DailyMed + curated rules)",
+                "Resolve Knowledge (DailyMed label sections)",
                 "Match medication to contraindication trigger",
-                "Compare label and curated evidence",
+                "Compare label evidence to patient state",
             ),
         )
         extra.update(explanation.to_extra())

@@ -10,8 +10,8 @@ def load_contraindication_catalog() -> dict:
 
 
 def load_contraindication_rules() -> list[dict]:
-    catalog = load_contraindication_catalog()
-    return list(catalog.get("rules") or [])
+    """Drug-specific curated rules retired — contraindications come from DailyMed labels."""
+    return []
 
 
 def trigger_definitions(catalog: dict) -> dict[str, dict]:

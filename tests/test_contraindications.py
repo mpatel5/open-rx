@@ -1,4 +1,4 @@
-"""Contraindication screening — label triggers, patient context, curated rules."""
+"""Contraindication screening — DailyMed label triggers and patient context."""
 
 from unittest.mock import patch
 
@@ -35,6 +35,23 @@ PENICILLIN_LABEL = {
     ],
     "boxed_warning": [],
     "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-amox",
+}
+
+HCTZ_ANURIA_LABEL = {
+    "contraindications": [
+        "Hydrochlorothiazide is contraindicated in patients with anuria."
+    ],
+    "boxed_warning": [],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-hctz",
+}
+
+LOSARTAN_LABEL = {
+    "contraindications": [
+        "Losartan is contraindicated during pregnancy. "
+        "Drugs that act directly on the renin-angiotensin system can cause fetal harm."
+    ],
+    "boxed_warning": [],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-losartan",
 }
 
 
@@ -79,11 +96,10 @@ def test_merged_contraindication_includes_trigger_display():
         "matched_condition": "pregnancy",
         "severity": "high",
         "recommendation": (
-            "Contraindicated during pregnancy. ACE inhibitors are associated with "
-            "fetal renal injury and fetal death. Recommend alternative antihypertensive."
+            "Do not use lisinopril during pregnancy. "
+            "Drugs that act directly on the renin-angiotensin system can cause injury and death to the developing fetus."
         ),
-        "match_type": "curated_rule",
-        "rule_id": "ace_pregnancy",
+        "match_type": "label_contraindication",
     }], catalog)
     assert merged[0]["trigger_display"] == "Pregnancy"
 
@@ -124,7 +140,7 @@ def test_pregnancy_lisinopril_label_match(mock_sections):
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_severe_renal_metformin_label_and_curated_rule(mock_sections):
+def test_severe_renal_metformin_label_only(mock_sections):
     mock_sections.return_value = METFORMIN_LABEL
     meds = [{
         "status": "found",
@@ -140,12 +156,11 @@ def test_severe_renal_metformin_label_and_curated_rule(mock_sections):
     assert hit["matched_condition"] == "severe_renal_impairment"
     assert _evidence_types(hit) == {"label_contraindication"}
     assert "FDA DailyMed" in _evidence_sources(hit)
-    assert "Critical contraindication catalog" not in _evidence_sources(hit)
     assert hit["raw_excerpts"]
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_egfr_42_does_not_trigger_severe_renal_curated_rule(mock_sections):
+def test_egfr_42_does_not_trigger_without_label(mock_sections):
     mock_sections.return_value = {}
     meds = [{
         "status": "found",
@@ -158,8 +173,8 @@ def test_egfr_42_does_not_trigger_severe_renal_curated_rule(mock_sections):
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_anuria_thiazide_curated_rule(mock_sections):
-    mock_sections.return_value = {}
+def test_anuria_thiazide_requires_dailymed_label(mock_sections):
+    mock_sections.return_value = HCTZ_ANURIA_LABEL
     meds = [{
         "status": "found",
         "generic_name": "hydrochlorothiazide",
@@ -174,7 +189,21 @@ def test_anuria_thiazide_curated_rule(mock_sections):
     assert result["contraindication_count"] == 1
     hit = result["contraindications"][0]
     assert hit["matched_condition"] == "anuria"
-    assert "curated_rule" in _evidence_types(hit)
+    assert _evidence_types(hit) == {"label_contraindication"}
+
+
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+def test_anuria_without_label_emits_no_finding(mock_sections):
+    mock_sections.return_value = {}
+    meds = [{
+        "status": "found",
+        "generic_name": "hydrochlorothiazide",
+        "raw_name": "HCTZ 25 mg",
+        "related": {"IN": ["hydrochlorothiazide"]},
+        "related_concepts": ["Thiazide Diuretic"],
+    }]
+    result = detect_contraindications(meds, {"conditions": ["Anuria"]})
+    assert result["contraindication_count"] == 0
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
@@ -216,16 +245,16 @@ def test_no_patient_context_skips_scan():
     assert "skipped" in result["coverage_note"].lower()
 
 
-def _curated_hit(result: dict, medication: str) -> dict:
+def _label_hit(result: dict, medication: str) -> dict:
     hit = _finding_for_medication(result, medication)
-    assert "curated_rule" in _evidence_types(hit)
+    assert "label_contraindication" in _evidence_types(hit)
     assert hit["severity"] == "high"
     return hit
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_demo_metformin_egfr_29_high(mock_sections):
-    mock_sections.return_value = {}
+def test_demo_metformin_egfr_29_requires_label(mock_sections):
+    mock_sections.return_value = METFORMIN_LABEL
     meds = [{
         "status": "found",
         "generic_name": "metformin",
@@ -233,13 +262,13 @@ def test_demo_metformin_egfr_29_high(mock_sections):
         "related": {"IN": ["metformin"]},
     }]
     result = detect_contraindications(meds, {"labs": {"egfr": 29}})
-    hit = _curated_hit(result, "metformin")
+    hit = _label_hit(result, "metformin")
     assert hit["matched_condition"] == "severe_renal_impairment"
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_demo_lisinopril_pregnant_high(mock_sections):
-    mock_sections.return_value = {}
+def test_demo_lisinopril_pregnant_requires_label(mock_sections):
+    mock_sections.return_value = LISINOPRIL_LABEL
     meds = [{
         "status": "found",
         "generic_name": "lisinopril",
@@ -248,13 +277,13 @@ def test_demo_lisinopril_pregnant_high(mock_sections):
         "related_concepts": ["ACE Inhibitor"],
     }]
     result = detect_contraindications(meds, {"pregnant": True})
-    hit = _curated_hit(result, "lisinopril")
+    hit = _label_hit(result, "lisinopril")
     assert hit["matched_condition"] == "pregnancy"
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_demo_losartan_pregnant_high(mock_sections):
-    mock_sections.return_value = {}
+def test_demo_losartan_pregnant_requires_label(mock_sections):
+    mock_sections.return_value = LOSARTAN_LABEL
     meds = [{
         "status": "found",
         "generic_name": "losartan",
@@ -263,13 +292,13 @@ def test_demo_losartan_pregnant_high(mock_sections):
         "related_concepts": ["Angiotensin II Receptor Antagonist"],
     }]
     result = detect_contraindications(meds, {"pregnant": True})
-    hit = _curated_hit(result, "losartan")
+    hit = _label_hit(result, "losartan")
     assert hit["matched_condition"] == "pregnancy"
 
 
 @patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
-def test_demo_hydrochlorothiazide_anuria_high(mock_sections):
-    mock_sections.return_value = {}
+def test_demo_hydrochlorothiazide_anuria_requires_label(mock_sections):
+    mock_sections.return_value = HCTZ_ANURIA_LABEL
     meds = [{
         "status": "found",
         "generic_name": "hydrochlorothiazide",
@@ -278,7 +307,7 @@ def test_demo_hydrochlorothiazide_anuria_high(mock_sections):
         "related_concepts": ["Thiazide Diuretic"],
     }]
     result = detect_contraindications(meds, {"conditions": ["Anuria"]})
-    hit = _curated_hit(result, "hydrochlorothiazide")
+    hit = _label_hit(result, "hydrochlorothiazide")
     assert hit["matched_condition"] == "anuria"
 
 

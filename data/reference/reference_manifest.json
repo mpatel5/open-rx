@@ -16,7 +16,7 @@
       "catalog_id": "contraindication_critical",
       "file": "contraindications/critical_contraindication_rules.json",
       "source_type": "static",
-      "notes": "Curated high-yield seed rules; FDA DailyMed is the primary label source at runtime"
+      "notes": "Patient trigger + DailyMed label keyword definitions only; contraindication findings come from FDA DailyMed label sections at runtime"
     },
     {
       "catalog_id": "curated_drug_interactions",

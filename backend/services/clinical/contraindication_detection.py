@@ -20,7 +20,6 @@ from backend.services.clinical.allergy_detection import (
     _normalize,
 )
 from backend.services.findings.emitter import (
-    emit_catalog_rule_finding,
     emit_finding,
     evidence_from_label,
     finding_to_legacy_dict,
@@ -141,13 +140,6 @@ def _recommendation_for_trigger(
 
 def _evidence_source_label(source: str, match_type: str) -> str:
     lower = (source or "").lower()
-    if match_type == "curated_rule":
-        # Never attribute curated catalog rules to Lexicomp / pharmacist-curated.
-        if "dailymed" in lower or "fda" in lower:
-            return "FDA DailyMed"
-        if any(token in lower for token in ("lexicomp", "pharmacist", "uptodate")):
-            return "FDA DailyMed"
-        return source or "OpenRx structured clinical rule"
     if match_type == "label_hypersensitivity":
         return "FDA DailyMed (hypersensitivity)"
     if "DailyMed" in source or match_type == "label_contraindication":
@@ -183,24 +175,27 @@ def _merge_contraindication_findings(
                 "summary": entry.get("recommendation") or default_summary,
                 "recommendation": entry.get("recommendation") or default_summary,
                 "confidence": "high",
+                "match_type": match_type,
+                "source": entry.get("source"),
+                "reference_url": entry.get("reference_url"),
                 "evidence": [],
                 "raw_excerpts": [],
             }
 
         merged = grouped[key]
+        if match_type == "label_contraindication":
+            merged["match_type"] = match_type
+            if entry.get("reference_url"):
+                merged["reference_url"] = entry["reference_url"]
+            if entry.get("source"):
+                merged["source"] = entry["source"]
         entry_severity = entry.get("severity", "high")
         if severity_rank.get(entry_severity, 0) > severity_rank.get(merged.get("severity", "high"), 0):
             merged["severity"] = entry_severity
 
         if entry.get("recommendation"):
-            if match_type == "curated_rule":
-                merged["summary"] = entry["recommendation"]
-                merged["recommendation"] = entry["recommendation"]
-            elif match_type == "label_contraindication" and not any(
-                item.get("type") == "curated_rule" for item in merged["evidence"]
-            ):
-                merged["summary"] = entry["recommendation"]
-                merged["recommendation"] = entry["recommendation"]
+            merged["summary"] = entry["recommendation"]
+            merged["recommendation"] = entry["recommendation"]
 
         evidence_item = {
             "source": _evidence_source_label(entry.get("source", ""), match_type),
@@ -212,15 +207,6 @@ def _merge_contraindication_findings(
             evidence_item["reference_url"] = entry["reference_url"]
         if entry.get("section"):
             evidence_item["section"] = entry["section"]
-
-        if match_type == "curated_rule" and any(
-            item.get("type") == "label_contraindication" for item in merged["evidence"]
-        ):
-            if entry.get("label_excerpt"):
-                excerpt = entry["label_excerpt"]
-                if excerpt not in merged["raw_excerpts"]:
-                    merged["raw_excerpts"].append(excerpt)
-            continue
 
         evidence_key = (
             evidence_item.get("source"),
@@ -259,39 +245,6 @@ def _contraindication_category(trigger_id: str) -> str:
     if trigger_id == "pregnancy" or trigger_id.startswith("pregnancy"):
         return "pregnancy"
     return "contraindication"
-
-
-def _emit_curated_contraindication(
-    med: dict,
-    rule: dict,
-    catalog: dict,
-    trigger_id: str,
-    matched_value: str,
-) -> dict:
-    drug_name = med.get("generic_name") or med.get("raw_name")
-    category = _contraindication_category(trigger_id)
-    recommendation = rule.get("recommendation") or trigger_recommendation(catalog, trigger_id)
-    return emit_catalog_rule_finding(
-        category=category,
-        rule=rule,
-        catalog=catalog,
-        engine="contraindications",
-        match_type="curated_rule",
-        recommendation=recommendation,
-        rationale=trigger_display(catalog, trigger_id),
-        medication=drug_name,
-        display_name=med.get("raw_name"),
-        legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
-        legacy_fields={
-            "raw_name": med.get("raw_name"),
-            "rxcui": med.get("rxcui"),
-            "matched_condition": trigger_id,
-            "matched_value": matched_value,
-            "source": rule.get("source") or catalog.get("evidence_defaults", {}).get("source") or "OpenRx structured clinical rule",
-            "trigger_display": trigger_display(catalog, trigger_id),
-        },
-        extra={"matched_condition": trigger_id, "matched_value": matched_value},
-    )
 
 
 def _emit_label_contraindication(entry: dict, catalog: dict) -> dict:
@@ -345,51 +298,6 @@ def _append_finding(
     findings.append(entry)
 
 
-def _ingredient_matches_keywords(med: dict, keywords: list[str]) -> str | None:
-    normalized_keywords = {_normalize(keyword) for keyword in keywords if keyword}
-    for ingredient in _get_ingredients(med):
-        if ingredient in normalized_keywords:
-            return ingredient
-        for keyword in normalized_keywords:
-            if keyword in ingredient or ingredient in keyword:
-                return ingredient
-    return None
-
-
-def _get_drug_classes(med: dict) -> set[str]:
-    """RxNorm class tags for curated contraindication rule matching (not allergy)."""
-    classes = med.get("related_concepts") or med.get("drug_classes") or []
-    return {_normalize(item) for item in classes if item}
-
-
-def _class_matches_keywords(med: dict, keywords: list[str]) -> str | None:
-    med_classes = _get_drug_classes(med)
-    for keyword in keywords:
-        keyword = _normalize(keyword)
-        if not keyword:
-            continue
-        for med_class in med_classes:
-            if keyword in med_class or med_class in keyword:
-                return med_class
-    return None
-
-
-def _med_matches_curated_rule(med: dict, rule: dict) -> str | None:
-    from backend.services.normalization.rxcui_match import rxcui_intersects
-
-    # RxCUI-first: definitive ingredient-identity match on enriched rules;
-    # falls through to keyword/class matching when RxCUI data is absent.
-    if rxcui_intersects(rule.get("ingredient_rxcuis"), med):
-        return _normalize(med.get("generic_name") or med.get("raw_name") or "") or "ingredient rxcui"
-    ingredient_hit = _ingredient_matches_keywords(med, rule.get("ingredient_keywords") or [])
-    if ingredient_hit:
-        return ingredient_hit
-    class_hit = _class_matches_keywords(med, rule.get("rxclass_keywords") or [])
-    if class_hit:
-        return class_hit
-    return None
-
-
 def _scan_label_contraindications(
     med: dict,
     sections: dict,
@@ -426,28 +334,6 @@ def _scan_label_contraindications(
                         ),
                         "match_type": "label_contraindication",
                     }, catalog))
-    return findings
-
-
-def _evaluate_curated_rules(
-    med: dict,
-    active_triggers: set[str],
-    catalog: dict,
-) -> list[dict]:
-    if not active_triggers:
-        return []
-
-    drug_name = med.get("generic_name") or med.get("raw_name")
-    findings: list[dict] = []
-
-    for rule in catalog.get("rules") or []:
-        trigger_id = rule.get("trigger_id")
-        if trigger_id not in active_triggers:
-            continue
-        matched_value = _med_matches_curated_rule(med, rule)
-        if not matched_value:
-            continue
-        findings.append(_emit_curated_contraindication(med, rule, catalog, trigger_id, matched_value))
     return findings
 
 
@@ -518,9 +404,6 @@ def detect_contraindications(
         # (DailyMed primary + MedlinePlus supporting). Do not twin them here as
         # label_hypersensitivity contraindications.
 
-        for entry in _evaluate_curated_rules(med, active_triggers, catalog):
-            _append_finding(findings, seen, entry)
-
     findings = _merge_contraindication_findings(findings, catalog)
     from backend.services.clinical.pregnancy_co_sources import attach_pregnancy_co_sources
 
@@ -532,8 +415,8 @@ def detect_contraindications(
         "contraindications": findings,
         "patient_triggers_evaluated": sorted(active_triggers),
         "coverage_note": (
-            "Contraindications evaluated via FDA DailyMed contraindication sections, "
-            "patient pregnancy/labs/conditions, and curated critical rules. "
+            "Contraindications evaluated via FDA DailyMed contraindication sections "
+            "when pregnancy, labs, or conditions are documented. "
             "Documented allergy conflicts are evaluated separately by the allergy module."
         ),
     }

@@ -32,15 +32,10 @@ def test_interaction_import_skips_existing_proof_pair():
     assert not any(item["catalogSourceId"] == "warfarin_nsaid_bleeding" for item in criteria)
 
 
-def test_contraindication_import_includes_arb_pregnancy():
-    criteria, evidence = import_contraindication_criteria(
-        snapshot_id="test_snap",
-        skip_rule_ids={"ace_inhibitor_pregnancy", "metformin_severe_renal", "thiazide_anuria"},
-    )
-    arb = next(item for item in criteria if item["catalogSourceId"] == "arb_pregnancy")
-    assert arb["id"] == "crit_ci_arb_pregnancy"
-    assert arb["matchedCondition"] == "pregnancy"
-    assert len(evidence) == 1
+def test_contraindication_import_returns_no_drug_rules():
+    criteria, evidence = import_contraindication_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
 
 
 def test_guideline_import_maps_af_anticoagulant_nsaid():
@@ -149,9 +144,9 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 82
+    assert manifest["criterion_count"] >= 78
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
-    assert (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
+    assert not (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
     assert (output / "criteria" / "crit_guideline_hyperkalemia_raas_triple.json").exists()
     assert (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()

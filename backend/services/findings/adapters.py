@@ -135,7 +135,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
             display_name=entry.get("raw_name") or entry.get("medication"),
             rule_id=entry.get("rule_id"),
             engine="contraindications",
-            match_type=entry.get("match_type") or "curated_rule",
+            match_type=entry.get("match_type") or "label_contraindication",
             reference_url=entry.get("reference_url"),
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
