@@ -27,10 +27,10 @@ describe("patientIntakeProgress", () => {
     );
   });
 
-  it("includes reproductive for female profiles between sex and allergies", () => {
+  it("includes reproductive for childbearing-age female profiles", () => {
     const phases = buildStructuredIntakePhases({
       gatherStep: "allergies",
-      profile: { sex: "female" },
+      profile: { sex: "female", age: 32 },
     });
     assert.deepEqual(
       phases.map((p) => p.id),
@@ -39,6 +39,26 @@ describe("patientIntakeProgress", () => {
         "age",
         "sex",
         "reproductive",
+        "allergies",
+        "followups",
+        "labs",
+        "confirm",
+        "reviewing",
+      ]
+    );
+  });
+
+  it("omits reproductive phase for older female profiles", () => {
+    const phases = buildStructuredIntakePhases({
+      gatherStep: "allergies",
+      profile: { sex: "female", age: 80 },
+    });
+    assert.deepEqual(
+      phases.map((p) => p.id),
+      [
+        "medications",
+        "age",
+        "sex",
         "allergies",
         "followups",
         "labs",

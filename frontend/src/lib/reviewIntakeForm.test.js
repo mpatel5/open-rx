@@ -129,6 +129,22 @@ describe("visibleReviewCards", () => {
     );
   });
 
+  it("skips reproductive branch for older female", () => {
+    const form = {
+      ...emptyReviewForm(["Warfarin"]),
+      medsConfirmed: true,
+      age: 80,
+      sex: "female",
+      reproductiveDone: true,
+      pregnant: false,
+      breastfeeding: false,
+    };
+    assert.deepEqual(
+      visibleReviewCards(form).map((c) => c.id),
+      ["medications", "age", "sex", "allergies"]
+    );
+  });
+
   it("asks reproductive then OB care for pregnant female", () => {
     let form = {
       ...emptyReviewForm(["Warfarin"]),

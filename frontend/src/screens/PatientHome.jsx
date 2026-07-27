@@ -53,6 +53,10 @@ import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import { askAnswerEvidenceLinks } from "../lib/patientAskCards";
 import { isPatientComposerLocked, COMPOSER_CHIP_STEPS } from "../lib/patientComposerLock";
 import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
+import {
+  applyReproductiveIntakeSkipProfile,
+  pregnancyIntakeApplicable,
+} from "../lib/pregnancyIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
 import {
   choicesForMedicationQuestionMenu,
@@ -1197,7 +1201,13 @@ function PatientHome({
       setInput("");
       setMedSuggestions([]);
       setComposerFocused(false);
-      const nextProfile = { ...profileDraft, age };
+      const nextProfile = (() => {
+        let profile = { ...profileDraft, age };
+        if (profile.sex === "female" && !pregnancyIntakeApplicable(profile)) {
+          profile = applyReproductiveIntakeSkipProfile(profile);
+        }
+        return profile;
+      })();
       setProfileDraft(nextProfile);
       if (resumeAfterSectionEdit(nextProfile)) return;
       setGatherStep("sex");
@@ -2135,6 +2145,13 @@ function PatientHome({
     ]);
 
     if (option.sex === "female") {
+      if (!pregnancyIntakeApplicable(nextProfile)) {
+        nextProfile = applyReproductiveIntakeSkipProfile(nextProfile);
+        setProfileDraft(nextProfile);
+        if (resumeAfterSectionEdit(nextProfile)) return;
+        completeDemographicIntake(nextProfile);
+        return;
+      }
       setProfileDraft(nextProfile);
       setGatherStep("reproductive");
       setMessages((prev) => [

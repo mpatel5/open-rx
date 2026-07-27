@@ -43,6 +43,11 @@ def test_reproductive_safety_skipped_for_male():
     assert should_run_reproductive_safety_stage(patient) is False
 
 
+def test_reproductive_safety_skipped_for_older_female():
+    patient = {"sex": "female", "age": 80}
+    assert should_run_reproductive_safety_stage(patient) is False
+
+
 def test_geriatric_stage_requires_eligible_age():
     assert should_run_geriatric_stage({"age": 72}) is True
     assert should_run_geriatric_stage({"age": 55}) is False

@@ -3,6 +3,8 @@
  * intake enrichment, section ordering, completeness, ask-card inputs.
  */
 
+import { pregnancyIntakeApplicable } from "./pregnancyIntake.js";
+
 const SEVERE_REACTION_RE = /anaphylaxis|trouble breathing|wheezing|swelling of the face|tongue|throat/i;
 const CLINICIAN_UNAWARE_RE = /^(no|n)$/i;
 
@@ -293,6 +295,7 @@ export function computeReviewCompleteness({ profile = {}, analysis = null } = {}
   });
 
   const pregnancyComplete = profile.sex !== "female"
+    || !pregnancyIntakeApplicable(profile)
     || profile.pregnant != null
     || profile.menopausal != null
     || profile.breastfeeding != null;

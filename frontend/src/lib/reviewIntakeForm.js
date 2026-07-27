@@ -17,6 +17,10 @@ import {
   nextAskableFollowUpIndex,
 } from "./adaptiveIntake.js";
 import {
+  applyReproductiveIntakeSkip,
+  pregnancyIntakeApplicable,
+} from "./pregnancyIntake.js";
+import {
   costDetailSummary,
   needsFormChoice,
   needsStrengthChoice,
@@ -405,7 +409,7 @@ export function visibleReviewCards(
   }
   if (!add("age", form.age != null)) return done(cards);
   if (!add("sex", Boolean(form.sex))) return done(cards);
-  if (form.sex === "female") {
+  if (form.sex === "female" && pregnancyIntakeApplicable(form)) {
     if (!add("reproductive", form.reproductiveDone)) return done(cards);
     if (form.pregnant || form.breastfeeding) {
       if (!add("ob_care", Boolean(form.obCare))) return done(cards);
@@ -576,7 +580,8 @@ export function reviewFormFromProfile(profile, { collectMedStrengths = false } =
     breastfeeding: profile.breastfeeding ?? null,
     menopausal: profile.menopausal ?? null,
     reproductiveDone: profile.sex === "female" && (
-      profile.pregnant != null
+      !pregnancyIntakeApplicable(profile)
+      || profile.pregnant != null
       || profile.breastfeeding != null
       || profile.menopausal != null
     ),
@@ -649,6 +654,9 @@ export function mergeExtractedIntoForm(form, extracted) {
   if (age != null) {
     next.age = age;
     captured.push(`age ${age}`);
+    if (next.sex === "female" && !pregnancyIntakeApplicable(next)) {
+      next = applyReproductiveIntakeSkip(next);
+    }
   }
 
   const sex = String(extracted?.sex || "").trim().toLowerCase();
@@ -660,6 +668,8 @@ export function mergeExtractedIntoForm(form, extracted) {
       next.breastfeeding = false;
       next.reproductiveDone = false;
       next.obCare = null;
+    } else if (!pregnancyIntakeApplicable(next)) {
+      next = applyReproductiveIntakeSkip(next);
     }
   }
 

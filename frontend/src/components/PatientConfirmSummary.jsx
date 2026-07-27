@@ -1,4 +1,5 @@
 import { allergyDisplayLabel, reproductiveLabel } from "../lib/adaptiveIntake";
+import { pregnancyIntakeApplicable } from "../lib/pregnancyIntake";
 
 function formatLabValue(key, value) {
   if (value == null || value === "") return null;
@@ -130,7 +131,7 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
         </p>
       </EditableSection>
 
-      {profile?.sex === "female" && (
+      {profile?.sex === "female" && pregnancyIntakeApplicable(profile) && (
         <EditableSection
           title="Pregnancy Status"
           section="pregnancy"

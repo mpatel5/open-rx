@@ -38,6 +38,10 @@ import {
   reproductiveLabel,
 } from "../lib/adaptiveIntake";
 import {
+  applyReproductiveIntakeSkip,
+  pregnancyIntakeApplicable,
+} from "../lib/pregnancyIntake.js";
+import {
   costCatalogQueryName,
   loadCostplusDetail,
   needsFormChoice,
@@ -1135,7 +1139,13 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             e.preventDefault();
             const age = parseReviewAge(ageDraft);
             if (age == null) return;
-            completeCard((prev) => ({ ...prev, age }), { invalidate: editing === "age" });
+            completeCard((prev) => {
+              const next = { ...prev, age };
+              if (next.sex === "female" && !pregnancyIntakeApplicable(next)) {
+                return applyReproductiveIntakeSkip(next);
+              }
+              return next;
+            }, { invalidate: editing === "age" });
           }}
         >
           <input
@@ -1180,6 +1190,8 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
               next.menopausal = null;
               next.reproductiveDone = false;
               next.obCare = null;
+            } else if (!pregnancyIntakeApplicable({ ...prev, sex: "female" })) {
+              return applyReproductiveIntakeSkip({ ...next, sex: "female" });
             } else if (prev.sex !== "female") {
               next.reproductiveDone = false;
               next.obCare = null;

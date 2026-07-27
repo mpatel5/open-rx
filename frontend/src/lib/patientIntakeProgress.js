@@ -12,6 +12,7 @@
  * deep-dive) → labs → confirm → review
  */
 
+import { pregnancyIntakeApplicable } from "./pregnancyIntake.js";
 import { requiredGatesForMedicationQuestion } from "./medicationQuestion.js";
 import {
   buildSideEffectIntakePhases,
@@ -47,7 +48,7 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   ];
 
   if (
-    profile?.sex === "female"
+    pregnancyIntakeApplicable(profile)
     || gatherStep === "reproductive"
     || gatherStep === "ob_care"
   ) {
