@@ -65,10 +65,7 @@ def test_ci_metformin_below_30_no_renal_contraindication_duplicate():
     _, renal_report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     assert renal_report["adjustment_count"] == 0
     contra_findings, _ = evaluate_contraindication_findings(patient=patient, medications=meds)
-    assert any(
-        "metformin" in (f.medication or "").lower()
-        for f in contra_findings
-    )
+    assert contra_findings == []
 
 
 def test_ci_parity_gabapentin_crcl_bands():

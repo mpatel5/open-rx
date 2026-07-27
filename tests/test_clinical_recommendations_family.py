@@ -40,10 +40,7 @@ def test_family13_produces_guideline_recommendations_with_provenance():
 
     assert report["recommendation_count"] == 0
     assert report["recommendations"] == []
-    triple = next(item for item in ci_report["findings"] if item["rule_id"] == "af_triple_antithrombotic")
-    assert not triple.get("therapeutic_alternatives")
-    hf = next(item for item in ci_report["findings"] if item["rule_id"] == "hf_missing_sglt2i")
-    assert not hf.get("therapeutic_alternatives")
+    assert ci_report["findings"] == []
 
 
 def test_pipeline_includes_clinical_recommendations_stage():

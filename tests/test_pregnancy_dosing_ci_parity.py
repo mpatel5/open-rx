@@ -30,35 +30,28 @@ def _assert_ci_metadata(findings: list[Finding]):
         assert not is_pregnancy_safety_finding(finding)
 
 
-def test_ci_warfarin_pregnancy_switch():
+def test_ci_warfarin_pregnancy_no_curated_override():
     patient = {"pregnant": True, "pregnancy_trimester": 1}
     meds = [_med("Warfarin 5 mg tablet", "warfarin")]
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
-    assert report["adjustment_count"] == 1
-    assert report["adjustments"][0]["rule_id"] == "warfarin_pregnancy_switch"
-    assert findings[0].extra.get("action") == "switch_therapy"
-    assert findings[0].match_type == "pregnancy_dose_rule"
-    _assert_ci_metadata(findings)
+    assert report["adjustment_count"] == 0
+    assert not findings
 
 
-def test_ci_levothyroxine_pregnancy_monitoring():
+def test_ci_levothyroxine_pregnancy_no_curated_override():
     patient = {"pregnant": True, "pregnancy_trimester": 2}
     meds = [_med("Levothyroxine 100 mcg daily", "levothyroxine")]
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
-    assert report["adjustment_count"] == 1
-    assert report["adjustments"][0]["rule_id"] == "levothyroxine_pregnancy_monitor"
-    assert findings[0].extra.get("action") == "increase_monitoring"
-    _assert_ci_metadata(findings)
+    assert report["adjustment_count"] == 0
+    assert not findings
 
 
-def test_ci_insulin_pregnancy_titration():
+def test_ci_insulin_pregnancy_no_curated_override():
     patient = {"pregnant": True}
     meds = [_med("Insulin glargine 20 units daily", "insulin glargine", extra_classes=["Insulin"])]
     findings, report = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
-    assert report["adjustment_count"] == 1
-    assert report["adjustments"][0]["rule_id"] == "insulin_pregnancy_titration"
-    assert findings[0].extra.get("action") == "intensify_monitoring"
-    _assert_ci_metadata(findings)
+    assert report["adjustment_count"] == 0
+    assert not findings
 
 
 def test_ci_non_pregnant_zero_adjustments():
@@ -92,15 +85,24 @@ def test_pregnancy_report_distinct_from_dose_adjustment_block():
     meds = [_med("Warfarin 5 mg tablet", "warfarin")]
     _, dose_block = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
     assert "adjustments" in dose_block
-    assert dose_block["adjustment_count"] == 1
-    assert dose_block is not EMPTY_PREGNANCY_DOSE_REPORT or dose_block["adjustment_count"] > 0
+    assert dose_block["adjustment_count"] == 0
 
 
 def test_policy_preserves_pregnancy_dose_findings():
-    patient = {"pregnant": True}
-    meds = [_med("Warfarin 5 mg tablet", "warfarin")]
-    findings, _ = evaluate_pregnancy_dose_findings(patient=patient, medications=meds)
-    ranked = PolicyEngine().apply(findings).findings
+    evidence = [Evidence(source="ACOG", source_type="consensus", reference_url="https://www.acog.org/")]
+    ci = Finding(
+        category="pregnancy_dose",
+        severity="high",
+        recommendation="Switch to LMWH",
+        rationale="pregnancy trimester 1",
+        evidence=evidence,
+        confidence="high",
+        medication="warfarin",
+        finding_id="WARFARIN_PREGNANCY_SWITCH",
+        engine="clinical_intelligence",
+        extra={"finding_family": "pregnancy_dose", "producer": "clinical_intelligence"},
+    )
+    ranked = PolicyEngine().apply([ci]).findings
     assert len(ranked) == 1
 
 

@@ -153,20 +153,17 @@ def catalog_trigger_rule_match(
     raw: dict[str, Any],
     medications: list[dict],
 ) -> tuple[bool, list[str]]:
-    """Match trigger-catalog rules (lactation, etc.) via curated ingredient/class logic."""
+    """Match trigger-catalog rules (lactation, etc.) via ingredient/class logic."""
     rule = raw.get("catalogMatchRule")
     if not rule:
         return True, []
-    from backend.services.clinical.contraindication_detection import _med_matches_curated_rule
+    from backend.services.normalization.matcher import find_meds_for_rule
 
     names: list[str] = []
-    for med in medications or []:
-        if med.get("status") not in {None, "found"}:
-            continue
-        if _med_matches_curated_rule(med, rule):
-            name = med.get("generic_name") or med.get("raw_name")
-            if name:
-                names.append(str(name))
+    for med in find_meds_for_rule(medications or [], rule):
+        name = med.get("generic_name") or med.get("raw_name")
+        if name:
+            names.append(str(name))
     return bool(names), names
 
 

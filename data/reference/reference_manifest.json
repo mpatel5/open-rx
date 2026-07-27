@@ -27,7 +27,8 @@
     {
       "catalog_id": "clinical_dose_overrides",
       "file": "catalogs/clinical_dose_overrides.json",
-      "source_type": "static"
+      "source_type": "static",
+      "notes": "Retired — dose adjustments come from FDA DailyMed parsed rules and CPIC pharmacogenomics only"
     },
     {
       "catalog_id": "guideline_society_portals",

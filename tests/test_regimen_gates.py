@@ -1,5 +1,7 @@
 """Tests for governed regimen gate evaluation."""
 
+import pytest
+
 from backend.services.knowledge.regimen_gates import criterion_regimen_gates_match
 
 

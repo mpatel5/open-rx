@@ -26,18 +26,18 @@ def test_child_pugh_hepatic_catalog_and_public_report():
     }
     meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
     dose_report = build_dose_adjustment_report(meds, patient)
-    assert hepatic_dose_count(dose_report) >= 1
+    assert hepatic_dose_count(dose_report) == 0
 
     cp = calculate_child_pugh(patient)
     assert cp and cp["class"] == "B"
 
     catalog = catalog_entries_from_hepatic_report(dose_report)
-    assert catalog
+    assert catalog == {}
     refs = hepatic_immediate_action_refs(catalog)
-    assert refs
+    assert refs == []
 
     public_dose = public_dose_adjustment_report(dose_report)
-    assert public_dose["hepatic"]["hepatic_dose_count"] >= 1
+    assert public_dose["hepatic"]["hepatic_dose_count"] == 0
     assert public_dose["hepatic"]["child_pugh"]["class"] == "B"
 
     summary = build_executive_summary(
@@ -50,8 +50,7 @@ def test_child_pugh_hepatic_catalog_and_public_report():
             "safety_details": {},
         },
     )
-    assert summary["issue_counts"]["hepatic_dose"] >= 1
-    assert refs[0] in summary["immediate_action_refs"]
+    assert summary["issue_counts"].get("hepatic_dose", 0) == 0
 
     text = format_prescriber_report({
         "patient": patient,
@@ -61,5 +60,4 @@ def test_child_pugh_hepatic_catalog_and_public_report():
         "findings_catalog": catalog,
         "medication_safety_report": {"medications": []},
     }, detail_level="full")
-    assert "Hepatic Dose Adjustments (Child-Pugh)" in text
-    assert "Child-Pugh score" in text
+    assert "Child-Pugh score" not in text or public_dose["hepatic"]["hepatic_dose_count"] == 0

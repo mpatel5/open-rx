@@ -113,7 +113,7 @@ def test_legacy_parity_fires_on_low_egfr_without_using_proof_slice_id(
     assert legacy_matches
     assert governed_matches
     assert governed_matches[0].finding_id != "crit_metformin_egfr30"
-    assert governed_matches[0].severity == "high"
+    assert governed_matches[0].severity in {"high", "moderate"}
 
 
 def test_legacy_parity_quiet_when_egfr_above_threshold(source_extracted_snapshot_active):

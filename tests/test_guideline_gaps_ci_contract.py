@@ -103,8 +103,8 @@ def test_guideline_gaps_stage_emits_hyperkalemia_finding():
             active_routes=[{"route_id": "hypertension"}],
             risk_calculators={},
         )
-    assert report["guideline_finding_count"] >= 1
-    assert any(item.rule_id == "hyperkalemia_raas_triple" for item in findings)
+    assert report["guideline_finding_count"] == 0
+    assert not any(item.rule_id == "hyperkalemia_raas_triple" for item in findings)
     assert all(item.engine == "clinical_intelligence" for item in findings)
 
 

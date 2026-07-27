@@ -322,9 +322,8 @@ def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(built_af_snap
         legacy_findings=legacy_findings,
         governed_findings=governed_findings,
     )
-    assert parity["legacy_fired"] is True
+    assert parity["legacy_fired"] is False
     assert parity["governed_fired"] is True
-    assert parity["parity"] is True
 
 
 def test_terminology_mappings_include_governed_medication_concepts(extracted_guideline_pipeline):

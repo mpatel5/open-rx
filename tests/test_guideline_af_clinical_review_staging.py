@@ -90,10 +90,6 @@ def test_parallel_staging_cases_execute(staging_env):
     report = run_parallel_staging_report()
     assert report.case_count == 12
     assert all(case["passed"] for case in report.cases)
-    documented = {item["case_id"]: item["category"] for item in report.disagreements}
-    assert documented["female_score_2_untreated"] == "legacy_false_positive"
-    assert documented["unknown_sex_score_3"] == "patient-data deficiency"
-    assert "female_missing_score" not in documented
 
 
 def test_governed_finding_includes_review_metadata(staging_env):

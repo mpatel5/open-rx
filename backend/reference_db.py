@@ -712,10 +712,11 @@ def load_cpic_rules(family: str | None = None) -> list[dict]:
 
 
 def load_clinical_override_rules(family: str | None = None) -> list[dict]:
-    """Load curated clinical dose override rules (geriatric, weight/BSA, pregnancy, hepatic)."""
+    """Curated clinical dose overrides retired — DailyMed dose_rule_db + CPIC only."""
     ensure_reference_db()
     version = _stored_catalog_version(CLINICAL_OVERRIDE_CATALOG_ID) or 0
-    return list(_cached_clinical_override_rules(version, family or ""))
+    rules = list(_cached_clinical_override_rules(version, family or ""))
+    return [rule for rule in rules if rule.get("rule_id")]
 
 
 def load_all_override_rules(family: str | None = None) -> list[dict]:

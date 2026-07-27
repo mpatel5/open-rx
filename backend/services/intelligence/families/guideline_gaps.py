@@ -64,8 +64,8 @@ def _enrich_findings(
             reasoning_steps=(
                 "Resolve active guideline routes from patient conditions",
                 "Retrieve condition-routed guideline evidence from the indexed corpus",
-                "Compare regimen and patient context against curated optimizer rules",
-                "Emit guideline gap and optimization findings through Clinical Intelligence",
+                "Evaluate governed knowledge criteria against regimen and patient context",
+                "Emit guideline gap findings through Clinical Intelligence",
             ),
         )
         extra.update(explanation.to_extra())

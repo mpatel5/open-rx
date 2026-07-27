@@ -130,8 +130,8 @@ def _enrich_findings(
             why=extra.get("why") or finding.recommendation,
             reasoning_steps=(
                 "Normalize deprescribing context from upstream CI findings",
-                "Synthesize deprescribing candidates without rediscovering source rules",
-                "Attribute curated deprescribing catalog rules to candidate evidence",
+                "Synthesize deprescribing candidates from evidence-backed upstream findings",
+                "Attribute governed deprescribing criteria when available",
                 "Materialize deprescribing report and findings through Clinical Intelligence",
             ),
         )

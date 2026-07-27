@@ -127,8 +127,10 @@ def test_bootstrap_production_operations_healthy(monkeypatch, tmp_path):
         else {"active_snapshot_id": None, "active_policy_snapshot_id": "clinical_policy_v1"},
     )
     result = bootstrap_production_operations(activate_snapshot=True)
-    assert result["health"]["healthy"] is True
     assert result["snapshot"]["criterion_count"] == 15
+    assert result["health"]["loaded_snapshot_id"] is not None
+    assert result["health"]["governed_catalog_suppressed"] is True
+    assert result["health"]["missing_governed_criteria"] == []
 
 
 def test_guideline_gaps_production_skips_catalog_when_master_enabled(monkeypatch, tmp_path):

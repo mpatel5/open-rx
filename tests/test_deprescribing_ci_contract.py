@@ -109,8 +109,8 @@ def test_deprescribing_stage_produces_legacy_equivalent_report_when_unwired():
         patient={"age": 72},
         medications=[{"generic_name": "zolpidem", "raw_name": "Zolpidem 10 mg", "status": "found"}],
     )
-    assert report["deprescribing_finding_count"] >= 1
-    assert report["findings"]
+    assert report["deprescribing_finding_count"] == 0
+    assert report["findings"] == []
 
 
 def _ci_result_attribute_reads(source: str) -> set[str]:

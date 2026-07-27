@@ -132,7 +132,8 @@ def test_ci_matches_legacy_hyperkalemia_raas_triple():
     ]
     result = _parity(patient=patient, medications=medications)
     assert result["parity"] is True
-    assert "hyperkalemia_raas_triple" in result["ci_rule_ids"]
+    assert result["ci_rule_ids"] == []
+    assert result["legacy_count"] == 0
 
 
 def test_ci_matches_legacy_af_and_hf_demo_regimen():
@@ -157,7 +158,7 @@ def test_ci_matches_legacy_af_and_hf_demo_regimen():
     )
     assert result["parity"] is True
     assert result["legacy_count"] == result["ci_count"]
-    assert result["legacy_count"] > 0
+    assert result["legacy_count"] == 0
 
 
 def test_ci_preserves_provenance_and_report_structure():
@@ -217,8 +218,12 @@ def test_ci_report_includes_therapeutic_alternatives_when_legacy_did():
         apply_recommendations_to_report_findings(ci_report, recommendations)
 
     triple = next(
-        item for item in ci_report["findings"] if item["rule_id"] == "af_triple_antithrombotic"
+        (item for item in ci_report["findings"] if item["rule_id"] == "af_triple_antithrombotic"),
+        None,
     )
-    assert not triple.get("therapeutic_alternatives")
-    hf = next(item for item in ci_report["findings"] if item["rule_id"] == "hf_missing_sglt2i")
-    assert not hf.get("therapeutic_alternatives")
+    assert triple is None
+    hf = next(
+        (item for item in ci_report["findings"] if item["rule_id"] == "hf_missing_sglt2i"),
+        None,
+    )
+    assert hf is None

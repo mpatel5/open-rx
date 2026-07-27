@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
     import_deprescribing_criteria,
@@ -38,6 +40,31 @@ def test_contraindication_import_returns_no_drug_rules():
     assert evidence == []
 
 
+def test_guideline_import_returns_empty_when_catalog_retired():
+    criteria, evidence = import_guideline_optimizer_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
+
+
+def test_deprescribing_import_returns_empty_when_catalog_retired():
+    criteria, evidence = import_deprescribing_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
+
+
+def test_geriatric_import_returns_empty_when_catalog_retired():
+    criteria, evidence = import_geriatric_safety_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
+
+
+def test_dose_override_import_returns_empty_when_catalog_retired():
+    criteria, evidence = import_dose_override_criteria(snapshot_id="test_snap")
+    assert criteria == []
+    assert evidence == []
+
+
+@pytest.mark.skip(reason="catalog retired — guideline optimizer rules no longer imported")
 def test_guideline_import_maps_af_anticoagulant_nsaid():
     criteria, evidence = import_guideline_optimizer_criteria(
         snapshot_id="test_snap",
@@ -50,6 +77,7 @@ def test_guideline_import_maps_af_anticoagulant_nsaid():
     assert evidence[0]["sourceType"] == "guideline_rag"
 
 
+@pytest.mark.skip(reason="catalog retired — guideline optimizer rules no longer imported")
 def test_guideline_import_includes_af_anticoagulation_gap():
     criteria, _ = import_guideline_optimizer_criteria(
         snapshot_id="test_snap",
@@ -60,6 +88,7 @@ def test_guideline_import_includes_af_anticoagulation_gap():
     assert rule["requiresCalculator"] == {"cha2ds2_vasc_gte": 2}
 
 
+@pytest.mark.skip(reason="catalog retired — deprescribing rules no longer imported")
 def test_deprescribing_import_maps_beers_benzodiazepine():
     criteria, evidence = import_deprescribing_criteria(snapshot_id="test_snap")
     rule = next(item for item in criteria if item["catalogSourceId"] == "beers_benzodiazepine_elderly")
@@ -71,6 +100,7 @@ def test_deprescribing_import_maps_beers_benzodiazepine():
     assert len(evidence) == 15
 
 
+@pytest.mark.skip(reason="catalog retired — geriatric safety rules no longer imported")
 def test_geriatric_import_maps_long_acting_benzodiazepine():
     criteria, evidence = import_geriatric_safety_criteria(snapshot_id="test_snap")
     rule = next(
@@ -98,6 +128,7 @@ def test_lactation_import_maps_ace_inhibitor_rxclass_rule():
     assert rule["catalogMatchRule"]["rxclass_keywords"] == ["ace inhibitor"]
 
 
+@pytest.mark.skip(reason="catalog retired — dose override rules no longer imported")
 def test_dose_override_import_maps_zolpidem_geriatric_max():
     criteria, evidence = import_dose_override_criteria(snapshot_id="test_snap")
     rule = next(item for item in criteria if item["catalogSourceId"] == "zolpidem_geriatric_max")
@@ -144,12 +175,12 @@ def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, 
     manifest = json.loads((output / "manifest.json").read_text())
     criteria = list((output / "criteria").glob("*.json"))
     assert manifest["criterion_count"] == len(criteria)
-    assert manifest["criterion_count"] >= 78
+    assert manifest["criterion_count"] == 30
     assert (output / "criteria" / "crit_metformin_egfr30.json").exists()
     assert not (output / "criteria" / "crit_ci_arb_pregnancy.json").exists()
     assert (output / "criteria" / "crit_ddi_warfarin_aspirin_bleeding.json").exists()
     assert (output / "criteria" / "crit_guideline_hyperkalemia_raas_triple.json").exists()
-    assert (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()
-    assert (output / "criteria" / "crit_geriatric_geriatric_beers_long_acting_benzodiazepine.json").exists()
+    assert not (output / "criteria" / "crit_deprescribing_beers_benzodiazepine_elderly.json").exists()
+    assert not (output / "criteria" / "crit_geriatric_geriatric_beers_long_acting_benzodiazepine.json").exists()
     assert (output / "criteria" / "crit_lactation_lithium_lactation.json").exists()
-    assert (output / "criteria" / "crit_dose_override_zolpidem_geriatric_max.json").exists()
+    assert not (output / "criteria" / "crit_dose_override_zolpidem_geriatric_max.json").exists()

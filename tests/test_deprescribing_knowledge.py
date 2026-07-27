@@ -30,27 +30,45 @@ _FORBIDDEN_IMPORT_MARKERS = (
 )
 
 
-def test_deprescribing_rule_ids_are_unique():
+def test_deprescribing_catalog_rules_retired():
+    assert load_deprescribing_rules_catalog().get("rules") == []
+    assert not deprescribing_rules()
+    assert not deprescribing_catalog_entries()
+
+
+def test_deprescribing_rule_ids_are_unique_when_present():
     rule_ids = [rule.rule_id for rule in deprescribing_rules()]
     assert len(rule_ids) == len(set(rule_ids))
     raw_ids = [rule["rule_id"] for rule in load_deprescribing_rules_catalog()["rules"]]
     assert len(rule_ids) == len(raw_ids)
 
 
-@pytest.mark.parametrize("entry", deprescribing_catalog_entries(), ids=lambda entry: entry.rule.rule_id)
+@pytest.mark.parametrize(
+    "entry",
+    deprescribing_catalog_entries() or [pytest.param(None, marks=pytest.mark.skip(reason="catalog retired"))],
+    ids=lambda entry: entry.rule.rule_id if entry is not None else "retired",
+)
 def test_catalog_entry_references_known_source(entry: DeprescribingCatalogEntry):
     assert entry.source
     assert entry.framework in SUPPORTED_FRAMEWORKS or entry.framework == "unknown"
     assert entry.framework_label
 
 
-@pytest.mark.parametrize("rule", deprescribing_rules(), ids=lambda rule: rule.rule_id)
+@pytest.mark.parametrize(
+    "rule",
+    deprescribing_rules() or [pytest.param(None, marks=pytest.mark.skip(reason="catalog retired"))],
+    ids=lambda rule: rule.rule_id if rule is not None else "retired",
+)
 def test_catalog_action_types_are_valid(rule: DeprescribingRule):
     assert is_valid_action_type(rule.action_type)
     assert rule.action_type in ACTION_TYPES
 
 
-@pytest.mark.parametrize("entry", deprescribing_catalog_entries(), ids=lambda entry: entry.rule.rule_id)
+@pytest.mark.parametrize(
+    "entry",
+    deprescribing_catalog_entries() or [pytest.param(None, marks=pytest.mark.skip(reason="catalog retired"))],
+    ids=lambda entry: entry.rule.rule_id if entry is not None else "retired",
+)
 def test_taper_required_rules_include_taper_metadata(entry: DeprescribingCatalogEntry):
     if not entry.rule.taper_required:
         return
@@ -60,7 +78,11 @@ def test_taper_required_rules_include_taper_metadata(entry: DeprescribingCatalog
     assert entry.taper_metadata.monitoring_text.strip()
 
 
-@pytest.mark.parametrize("entry", deprescribing_catalog_entries(), ids=lambda entry: entry.rule.rule_id)
+@pytest.mark.parametrize(
+    "entry",
+    deprescribing_catalog_entries() or [pytest.param(None, marks=pytest.mark.skip(reason="catalog retired"))],
+    ids=lambda entry: entry.rule.rule_id if entry is not None else "retired",
+)
 def test_catalog_source_and_version_fields_are_nonempty(entry: DeprescribingCatalogEntry):
     assert entry.source.strip()
     assert entry.version.strip()

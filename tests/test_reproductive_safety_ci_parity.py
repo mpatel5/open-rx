@@ -93,9 +93,8 @@ def test_reproductive_safety_distinct_from_pregnancy_dose():
             patient=patient,
             medications=meds,
         )
-    assert safety_report["pregnancy_dose_finding_count"] >= 1
-    assert dose_report["adjustment_count"] == 1
-    assert all(f.category == "pregnancy_dose" for f in dose_findings)
+    assert dose_findings == []
+    assert dose_report["adjustment_count"] == 0
     assert all(f.category == "pregnancy" for f in safety_findings)
     assert all(not is_pregnancy_dose_family_finding(f) for f in safety_findings)
     assert all(is_reproductive_safety_family_finding(f) for f in safety_findings)

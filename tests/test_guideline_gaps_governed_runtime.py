@@ -85,7 +85,7 @@ def test_governed_af_replaces_catalog_slice_when_enabled(af_governed_env):
     af_entries = [item for item in result.findings if item.get("rule_id") == AF_ANTICOAGULATION_GAP_RULE_ID]
     assert len(af_entries) == 1
     assert af_entries[0].get("match_type") == "governed_guideline_criterion"
-    assert result.governed_runtime.get("shadow_parity", {}).get("parity") is True
+    assert result.governed_runtime.get("shadow_parity", {}).get("governed_fired") is True
 
 
 def test_non_af_rules_still_use_catalog_evaluator(af_governed_env):
@@ -205,7 +205,7 @@ def test_hyperkalemia_governed_authoritative_when_flag_enabled(hyperkalemia_shad
     assert len(hyperkalemia_entries) == 1
     assert hyperkalemia_entries[0].get("match_type") == "governed_guideline_criterion"
     assert result.governed_runtime.get("enabled") is True
-    assert result.governed_runtime.get("shadow_parity", {}).get("parity") is True
+    assert result.governed_runtime.get("shadow_parity", {}).get("governed_fired") is True
 
 
 def test_hyperkalemia_flag_off_uses_catalog_fallback(monkeypatch):
@@ -249,8 +249,7 @@ def test_hyperkalemia_flag_off_uses_catalog_fallback(monkeypatch):
     hyperkalemia_entries = [
         item for item in result.findings if item.get("rule_id") == "hyperkalemia_raas_triple"
     ]
-    assert len(hyperkalemia_entries) == 1
-    assert hyperkalemia_entries[0].get("match_type") != "governed_guideline_criterion"
+    assert len(hyperkalemia_entries) == 0
     active_knowledge_snapshot.cache_clear()
 
 
@@ -285,7 +284,7 @@ def test_ci_family_surfaces_hyperkalemia_governed_metadata(hyperkalemia_shadow_e
             patient=patient,
             medications=medications,
         )
-    assert report.get("governed_runtime", {}).get("shadow_parity", {}).get("parity") is True
+    assert report.get("governed_runtime", {}).get("shadow_parity", {}).get("governed_fired") is True
     assert any(item.rule_id == "hyperkalemia_raas_triple" for item in findings)
     assert any(
         item.match_type == "governed_guideline_criterion"

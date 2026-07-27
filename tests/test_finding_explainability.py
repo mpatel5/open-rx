@@ -67,11 +67,17 @@ def test_emit_catalog_rule_finding_carries_explainability():
 
 
 def test_deprescribing_rule_reason_surfaces_as_potential_consequence():
-    catalog = load_deprescribing_rules_catalog()
-    rule = next(
-        item for item in catalog["rules"]
-        if item["rule_id"] == "beers_zolpidem_elderly"
-    )
+    rule = {
+        "rule_id": "beers_zolpidem_elderly",
+        "recommendation": "Avoid in older adults.",
+        "reason": "Increased fall and delirium risk.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://example.org/beers",
+        "citation": "Beers criteria excerpt.",
+        "last_reviewed": "2026-06-27",
+        "confidence": "high",
+    }
+    catalog = {"rules": [rule], "catalog_version": "fixture", "evidence_defaults": {}}
     legacy = emit_catalog_rule_finding(
         category="deprescribing",
         rule=rule,

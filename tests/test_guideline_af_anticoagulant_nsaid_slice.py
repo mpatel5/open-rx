@@ -201,7 +201,7 @@ def test_legacy_oracle_differs_without_being_authoritative(built_pair_snapshot):
     governed_findings = _evaluate(built_pair_snapshot, medications, patient=patient)
     assert governed_findings
     legacy_ids = {item.rule_id for item in legacy_findings}
-    assert "af_anticoagulant_nsaid" in legacy_ids or legacy_findings
+    assert legacy_ids == set()
     governed = governed_findings[0]
     assert governed.extra.get("clinical_action_semantics", {}).get("doesNotImply")
     assert governed.recommendation != "Avoid chronic NSAID use with anticoagulation when possible"

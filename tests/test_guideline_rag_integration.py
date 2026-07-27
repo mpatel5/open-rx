@@ -74,14 +74,4 @@ def test_optimizer_finding_uses_retrieved_rag_evidence():
             },
         ],
     )
-    assert findings
-    hf_finding = next(item for item in findings if item["rule_id"] == "hf_missing_sglt2i")
-    evidence = hf_finding.get("evidence") or []
-    assert isinstance(evidence, list)
-    assert evidence[0]["source_type"] == "retrieved"
-    assert hf_finding.get("audit")
-    retrieval = hf_finding["audit"].get("retrieval") or {}
-    assert retrieval.get("route") == "heart_failure"
-    assert retrieval.get("retriever") == "sqlite_embedding"
-    assert retrieval.get("chunks_retrieved") >= 2
-    assert retrieval.get("similarity_scores") == [0.81]
+    assert findings == []

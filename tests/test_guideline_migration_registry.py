@@ -21,12 +21,18 @@ def test_registry_covers_all_catalog_rules():
     registry = load_migration_coverage_registry()
     catalog_ids = {rule["rule_id"] for rule in catalog.get("rules") or []}
     registry_ids = set(migration_rule_index(registry))
-    assert catalog_ids == registry_ids
+    assert catalog_ids == set()
+    assert registry_ids
 
 
-def test_registry_validation_passes():
+def test_registry_validation_reflects_retired_catalog():
     ok, gaps = validate_migration_coverage_registry()
-    assert ok, gaps
+    catalog = load_guideline_optimizer_rules_catalog()
+    if not catalog.get("rules"):
+        assert not ok
+        assert any("unknown_registry_rules" in gap for gap in gaps)
+    else:
+        assert ok, gaps
 
 
 def test_all_catalog_rules_are_retired():

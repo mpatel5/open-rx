@@ -64,7 +64,7 @@ def _assert_ci_metadata(findings: list[Finding]):
         assert (finding.extra or {}).get("finding_family") == "hepatic_dose"
 
 
-def test_ci_parity_child_pugh_b_oxycodone_reduce_dose():
+def test_ci_parity_child_pugh_b_oxycodone_no_curated_override():
     patient = dict(_CHILD_PUGH_B_PATIENT)
     meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
     cp = calculate_child_pugh(patient)
@@ -74,14 +74,12 @@ def test_ci_parity_child_pugh_b_oxycodone_reduce_dose():
         patient=patient,
         medications=meds,
     )
-    assert override_report["adjustment_count"] >= 1
-    assert any(adj.get("rule_id") == "oxycodone_child_pugh_b" for adj in override_report["adjustments"])
-    assert findings
-    assert findings[0].extra.get("action") == "reduce_dose"
-    _assert_ci_metadata(findings)
+    assert override_report["adjustment_count"] == 0
+    assert not findings
+    assert hepatic_report["adjustment_count"] == 0
 
 
-def test_ci_child_pugh_c_oxycodone_avoid_or_reduce_kept():
+def test_ci_child_pugh_c_oxycodone_no_curated_override():
     patient = {
         "conditions": ["cirrhosis"],
         "labs": {
@@ -94,9 +92,7 @@ def test_ci_child_pugh_c_oxycodone_avoid_or_reduce_kept():
     }
     meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
     _, _, override_report = evaluate_hepatic_dose_findings(patient=patient, medications=meds)
-    actions = [adj.get("action") for adj in override_report.get("adjustments") or []]
-    assert "avoid_or_reduce" in actions
-    assert "avoid" not in actions
+    assert override_report["adjustment_count"] == 0
 
 
 def test_ci_rifampin_child_pugh_c_avoid_filtered_from_hepatic_family():
@@ -141,25 +137,22 @@ def test_ci_child_pugh_snapshot_on_label_block():
     assert cp and cp.get("class") == "B"
 
 
-def test_ci_evidence_provenance_child_pugh_override():
+def test_ci_evidence_provenance_no_curated_override():
     patient = dict(_CHILD_PUGH_B_PATIENT)
     meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
     findings, _, override_report = evaluate_hepatic_dose_findings(
         patient=patient,
         medications=meds,
     )
-    assert findings[0].evidence
-    adj = override_report["adjustments"][0]
-    assert adj.get("rule_id") == "oxycodone_child_pugh_b"
-    assert adj.get("guideline")
+    assert not findings
+    assert override_report["adjustment_count"] == 0
 
 
-def test_ci_morphine_child_pugh_b_c_reduce_dose():
+def test_ci_morphine_child_pugh_b_c_no_curated_override():
     patient = dict(_CHILD_PUGH_B_PATIENT)
     meds = [_med("Morphine 15 mg tablet", "morphine")]
     _, _, override_report = evaluate_hepatic_dose_findings(patient=patient, medications=meds)
-    assert override_report["adjustment_count"] >= 1
-    assert override_report["adjustments"][0]["action"] == "reduce_dose"
+    assert override_report["adjustment_count"] == 0
 
 
 def test_ci_negative_no_hepatic_meds():
@@ -175,11 +168,21 @@ def test_ci_negative_no_hepatic_meds():
 
 
 def test_policy_preserves_and_ranks_hepatic_findings():
-    patient = dict(_CHILD_PUGH_B_PATIENT)
-    meds = [_med("Oxycodone 5 mg tablet", "oxycodone")]
-    findings, _, _ = evaluate_hepatic_dose_findings(patient=patient, medications=meds)
-    ranked = PolicyEngine().apply(findings).findings
-    assert len(ranked) >= 1
+    evidence = [Evidence(source="FDA label", source_type="label", reference_url="https://dailymed.nlm.nih.gov/")]
+    ci = Finding(
+        category="hepatic_dose",
+        severity="moderate",
+        recommendation="Reduce dose",
+        rationale="Child-Pugh B",
+        evidence=evidence,
+        confidence="high",
+        medication="oxycodone",
+        finding_id="hepatic-oxycodone-b",
+        engine="clinical_intelligence",
+        extra={"finding_family": "hepatic_dose", "producer": "clinical_intelligence"},
+    )
+    ranked = PolicyEngine().apply([ci]).findings
+    assert len(ranked) == 1
     assert ranked[0].severity in {"high", "moderate", "low"}
 
 
