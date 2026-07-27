@@ -1,24 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import Landing from "./screens/Landing";
-import StartReview from "./screens/StartReview";
-import Intake from "./screens/Intake";
-import ClinicianReport from "./screens/ClinicianReport";
-import ClinicalMissionControl from "./screens/ClinicalMissionControl";
-import ClinicianHome from "./screens/ClinicianHome";
-import ClinicianPatients from "./screens/ClinicianPatients";
-import ClinicianPatientDetail from "./screens/ClinicianPatientDetail";
-import ClinicianInbox from "./screens/ClinicianInbox";
-import ClinicianReports from "./screens/ClinicianReports";
-import ClinicianAnalytics from "./screens/ClinicianAnalytics";
-import ClinicianSettings from "./screens/ClinicianSettings";
-import { formatClinicianDisplayName } from "./lib/clinicianDisplay";
-import ClinicianTasks from "./screens/ClinicianTasks";
-import ClinicianGuidelines from "./screens/ClinicianGuidelines";
-import PatientReport from "./screens/PatientReport";
-import NoteBuilder from "./screens/NoteBuilder";
-import ProviderHome from "./screens/ProviderHome";
-import PatientHome from "./screens/PatientHome";
 import {
   ClinicianForgotPassword,
   ClinicianLogin,
@@ -40,6 +22,7 @@ import {
   setClinicianAuthToken,
   setPatientAuthToken,
 } from "./api";
+import { formatClinicianDisplayName } from "./lib/clinicianDisplay";
 import { intakePayloadFromProfile } from "./lib/clinicianIntake";
 import {
   buildClinicianCase,
@@ -97,6 +80,24 @@ import {
   savePatientSession,
 } from "./lib/patientSession";
 
+const StartReview = lazy(() => import("./screens/StartReview"));
+const Intake = lazy(() => import("./screens/Intake"));
+const ClinicianReport = lazy(() => import("./screens/ClinicianReport"));
+const ClinicalMissionControl = lazy(() => import("./screens/ClinicalMissionControl"));
+const ClinicianHome = lazy(() => import("./screens/ClinicianHome"));
+const ClinicianPatients = lazy(() => import("./screens/ClinicianPatients"));
+const ClinicianPatientDetail = lazy(() => import("./screens/ClinicianPatientDetail"));
+const ClinicianInbox = lazy(() => import("./screens/ClinicianInbox"));
+const ClinicianReports = lazy(() => import("./screens/ClinicianReports"));
+const ClinicianAnalytics = lazy(() => import("./screens/ClinicianAnalytics"));
+const ClinicianSettings = lazy(() => import("./screens/ClinicianSettings"));
+const ClinicianTasks = lazy(() => import("./screens/ClinicianTasks"));
+const ClinicianGuidelines = lazy(() => import("./screens/ClinicianGuidelines"));
+const PatientReport = lazy(() => import("./screens/PatientReport"));
+const NoteBuilder = lazy(() => import("./screens/NoteBuilder"));
+const ProviderHome = lazy(() => import("./screens/ProviderHome"));
+const PatientHome = lazy(() => import("./screens/PatientHome"));
+
 const RECENTS_KEY = "openrx.recent_reviews";
 const PROVIDER_KEY = "openrx.provider_session";
 
@@ -153,6 +154,15 @@ function clearProviderSession() {
   } catch {
     // ignore
   }
+}
+
+function ScreenFallback() {
+  return (
+    <p className="intake-loading" role="status" aria-live="polite">
+      <span className="intake-loading-dot" aria-hidden="true" />
+      Loading…
+    </p>
+  );
 }
 
 function App() {
@@ -857,6 +867,7 @@ function App() {
       </header>
 
       <main className={`content ${isClinicianShell || screen === "patient-home" ? "content--wide" : ""}`}>
+        <Suspense fallback={<ScreenFallback />}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
         {screen === "patient-auth" && (
@@ -1129,6 +1140,7 @@ function App() {
             onNewReview={startNewClinicianReview}
           />
         )}
+        </Suspense>
       </main>
     </div>
   );

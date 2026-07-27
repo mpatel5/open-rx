@@ -46,7 +46,7 @@ from backend.models.evidence_domains import EvidenceDomain, EvidenceSource
 from backend.services.evidence.dailymed import dailymed_drug_info_url, normalize_dailymed_reference_url
 from backend.services.evidence.mothertobaby import (
     fetch_mothertobaby_record,
-    lookup_mothertobaby_sheet,
+    resolve_mothertobaby_reference,
     mothertobaby_indicates_pregnancy_concern,
 )
 from backend.services.evidence.reproductive_rag import retrieve_reproductive_evidence
@@ -196,12 +196,12 @@ def _max_severity(*values: str | None) -> str:
 
 
 def _mothertobaby_url(drug_name: str | None, record: dict | None = None) -> str | None:
-    sheet = lookup_mothertobaby_sheet(drug_name or "")
-    if sheet and sheet.get("url"):
-        return str(sheet["url"])
     if record:
-        return record.get("reference_url") or record.get("database_url")
-    return None
+        url = record.get("reference_url") or record.get("database_url")
+        if url:
+            return str(url)
+    resolved = resolve_mothertobaby_reference(drug_name or "")
+    return resolved.get("reference_url") if resolved else None
 
 
 def _collect_dailymed_pregnancy_text(med: dict, drug_name: str) -> dict | None:
@@ -366,12 +366,10 @@ def _fetch_medlineplus_record(med: dict | None, drug_name: str | None) -> dict |
     )
     rxcui = (med or {}).get("rxcui")
     try:
-        from backend.services.evidence.medlineplus import (
-            enrich_medlineplus_pregnancy,
-            fetch_medlineplus_drug,
-        )
+        from backend.pipeline.cache import get_medlineplus_drug_cached
+        from backend.services.evidence.medlineplus import enrich_medlineplus_pregnancy
 
-        record = fetch_medlineplus_drug(
+        record = get_medlineplus_drug_cached(
             str(med_name),
             rxcui=str(rxcui) if rxcui else None,
         )
@@ -814,25 +812,25 @@ def _merge_pregnancy_source_evidence(
     """Attach non-primary sources with their own excerpts as supporting evidence."""
     merged = dict(finding)
 
-    if mothertobaby and display_kind != "mothertobaby":
-        mtb_url = (
-            _mothertobaby_url(drug_name, mothertobaby)
-            or mothertobaby.get("reference_url")
-            or mothertobaby.get("database_url")
-        )
-        mtb_text = _mothertobaby_display_text(mothertobaby)
-        _append_evidence_row(
-            merged,
-            source=MOTHERTOBABY_ATTRIBUTION,
-            reference_url=mtb_url,
-            citation=mtb_text or None,
-            role="supporting",
-        )
+    if display_kind != "mothertobaby":
+        mtb_url = _mothertobaby_url(drug_name, mothertobaby)
         if mtb_url:
+            mtb_text = _mothertobaby_display_text(mothertobaby) if mothertobaby else None
+            _append_evidence_row(
+                merged,
+                source=MOTHERTOBABY_ATTRIBUTION,
+                reference_url=mtb_url,
+                citation=mtb_text or "MotherToBaby pregnancy fact sheet",
+                role="supporting",
+            )
             merged["mothertobaby"] = {
                 **(merged.get("mothertobaby") or {}),
                 "database_url": mtb_url,
-                "last_modified": mothertobaby.get("last_modified"),
+                **(
+                    {"last_modified": mothertobaby.get("last_modified")}
+                    if mothertobaby
+                    else {}
+                ),
             }
 
     if dm_hit and display_kind != "dailymed":

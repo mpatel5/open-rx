@@ -203,8 +203,8 @@
     "acc_guidelines": {
       "sourceId": "acc_guidelines",
       "guideline": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
-      "doi": "doi:10.1161/cir.0000000000001193",
-      "originalSourceUrl": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001193",
+      "doi": "doi:10.1161/CIR.0000000000001193",
+      "originalSourceUrl": "doi:10.1161/CIR.0000000000001193",
       "navigationUrl": "https://www.acc.org/guidelines",
       "localPdf": "Guidelines/cardiology/acc_aha/af_2023_acc_aha_accp_hrs/source.pdf",
       "ingestionMetaFile": "data/mappings/manual_guideline_import_manifest.json",
@@ -2087,7 +2087,7 @@
       "status": "governed",
       "sourceUrlMethod": "pdf_extraction",
       "pdfExtractionPage": 2,
-      "extractionContext": "|\u2003 741 HONG et al. 1\u2003 |\u2003 INTRODUCTION Beta-\u00ad lactam (\u03b2-\u00ad lactam) antibiotics are among the most commonly  prescribed antibiotics in the hospital setting due to their high ef- fi..."
+      "extractionContext": "|\u2003 741 HONG et al. 1\u2003 |\u2003 INTRODUCTION Beta-\u00adlactam (\u03b2-\u00adlactam) antibiotics are among the most commonly  prescribed antibiotics in the hospital setting due to their high ef- fica..."
     },
     "psychiatric_disorders_ms_2013": {
       "sourceId": "psychiatric_disorders_ms_2013",

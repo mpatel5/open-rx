@@ -106,13 +106,13 @@ def test_create_writes_pdf_and_registers_source(
 @patch("backend.services.knowledge.source_intake.get_knowledge_source_detail")
 @patch("backend.services.knowledge.source_intake.sync_frontend_registry")
 @patch("backend.services.knowledge.source_intake.save_registry")
-@patch("backend.services.knowledge.source_intake.build_knowledge_source_registry")
+@patch("backend.services.knowledge.source_intake.upsert_knowledge_source_entry")
 @patch("backend.services.knowledge.source_intake.ingest_guideline_pdf")
 @patch("backend.services.knowledge.source_intake.extract_publication_details_from_pdf")
 def test_replace_writes_pdf_reingests_and_resets_review(
     mock_extract,
     mock_ingest,
-    mock_build_registry,
+    mock_upsert,
     mock_save_registry,
     mock_sync_frontend,
     mock_detail,
@@ -157,7 +157,7 @@ def test_replace_writes_pdf_reingests_and_resets_review(
         message="created",
     )
     rebuilt = KnowledgeSource(sourceId="test_guideline_2026")
-    mock_build_registry.return_value = {"test_guideline_2026": rebuilt}
+    mock_upsert.return_value = rebuilt
     mock_extract.return_value = {"originalSourceUrl": "https://example.org/new.pdf"}
     mock_detail.return_value = {
         "sourceId": "test_guideline_2026",
@@ -174,6 +174,7 @@ def test_replace_writes_pdf_reingests_and_resets_review(
 
     assert raw_pdf.read_bytes() == new_pdf
     mock_ingest.assert_called_once_with(raw_pdf, force=True)
+    mock_upsert.assert_called_once()
     mock_apply_verification.assert_called_once_with(
         "test_guideline_2026",
         action="needs_review",

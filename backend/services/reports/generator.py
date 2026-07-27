@@ -15,11 +15,8 @@ DYNAMIC
 from __future__ import annotations
 
 import os
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.optimization.formulary import build_formulary_report
-from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.optimization.alternatives import suggest_combination_pills
 from backend.services.optimization.guidelines import check_guideline_adherence
 from backend.services.optimization.guideline_optimizer import build_optimization_report
@@ -93,7 +90,6 @@ from backend.services.reports.reproductive_safety import (
     pregnancy_safety_count,
 )
 from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
-from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
@@ -101,77 +97,12 @@ from backend.services.dosing.calculators import (
     run_risk_calculators,
 )
 from backend.services.evidence.condition_router import resolve_active_routes
-from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
-from backend.pipeline.cache_warm import warm_regimen_evidence
+from backend.pipeline.regimen_prefetch import prefetch_regimen_evidence
 
 
 STATUS_SUCCESS = "success"
 STATUS_NOT_FOUND = "not_found"
 STATUS_ERROR = "error"
-
-
-def _fetch_drug_evidence(drug_name: str) -> tuple[dict, dict, dict]:
-    dailymed_result = search_dailymed(drug_name)
-    label_sections: dict = {}
-    primary = dailymed_result.get("primary_match") or {}
-    setid = primary.get("setid")
-    if setid:
-        label_sections = fetch_label_sections(setid)
-        if label_sections.get("_reference_url") is None and setid:
-            label_sections["_reference_url"] = (
-                f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
-            )
-        store_label_sections(setid, label_sections)
-        store_label_sections(drug_name, label_sections)
-    adverse_events = summarize_reaction_frequency(drug_name)
-    return dailymed_result, adverse_events, label_sections
-
-
-def _evidence_cache_for_medications(
-    medications: list[dict],
-) -> dict[str, tuple[dict, dict, dict]]:
-    unique_names: list[str] = []
-    seen: set[str] = set()
-    for med in medications:
-        name = (med.get("generic_name") or med.get("raw_name") or "").strip()
-        key = name.lower()
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        unique_names.append(name)
-
-    cache: dict[str, tuple[dict, dict, dict]] = {}
-    if not unique_names:
-        return cache
-
-    workers = min(8, len(unique_names))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_fetch_drug_evidence, name): name.lower() for name in unique_names}
-        for future in as_completed(futures):
-            key = futures[future]
-            try:
-                cache[key] = future.result()
-            except Exception as exc:
-                cache[key] = (
-                    {"error": str(exc), "primary_match": None, "alternative_matches": []},
-                    {},
-                    {},
-                )
-    return cache
-
-
-def _unique_ingredients(medications: list[dict]) -> list[str]:
-    seen: set[str] = set()
-    for med in medications:
-        if med.get("status") != "found":
-            continue
-        for item in med.get("related", {}).get("IN", []):
-            if item:
-                seen.add(_clean_lookup_name(item).strip().lower())
-        fallback = (med.get("generic_name") or med.get("raw_name") or "").strip()
-        if fallback:
-            seen.add(_clean_lookup_name(fallback).strip().lower())
-    return sorted(token for token in seen if token)
 
 
 def _run_secondary_clinical_checks(
@@ -201,15 +132,13 @@ def build_clinical_report(
     patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
 
-    if not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"):
-        warm_regimen_evidence(medications, patient, skip_cached=True)
-
-    # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
-    evidence_cache = _evidence_cache_for_medications(medications)
-    dailymed_cache = {key: triple[0] for key, triple in evidence_cache.items()}
-    label_sections_cache = {key: triple[2] for key, triple in evidence_cache.items() if triple[2]}
-
-    prefetch_openfda_label_sections(_unique_ingredients(medications))
+    prefetch = prefetch_regimen_evidence(
+        medications,
+        patient,
+        warm_sqlite=not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"),
+    )
+    dailymed_cache = prefetch.dailymed_cache
+    label_sections_cache = prefetch.label_sections_cache
 
     # ── Regimen-level checks (unmigrated engines) ───────────────────────────
     patient_for_calculators = enrich_patient_renal_labs(dict(patient))
@@ -261,6 +190,7 @@ def build_clinical_report(
             risk_calculators=risk_calculators,
             dailymed_cache=dailymed_cache,
             label_sections_cache=label_sections_cache,
+            medlineplus_cache=prefetch.medlineplus_cache,
             active_routes=active_routes,
             dose_adjustment_report=dose_adjustment_report,
         ),

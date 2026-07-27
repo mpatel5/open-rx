@@ -76,6 +76,28 @@ def test_collect_evidence_links_uses_specific_label_and_section(monkeypatch):
     assert "drugInfo.cfm?setid=" in full["reference_url"]
 
 
+def test_collect_evidence_links_lists_mothertobaby_from_catalog_when_fetch_fails(monkeypatch):
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        lambda *args, **kwargs: None,
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.mothertobaby.fetch_mothertobaby_record",
+        lambda *args, **kwargs: None,
+    )
+    evidence = _collect_evidence_links(
+        medication="methotrexate",
+        ingredient="methotrexate",
+        question="What should I know about pregnancy while taking methotrexate?",
+        packet={"setid": "abc", "ingredient": "methotrexate", "title": "METHOTREXATE TABLET"},
+        doc={"setid": "abc", "title": "METHOTREXATE TABLET"},
+        label_excerpts={"pregnancy": "Contraindicated in pregnancy."},
+    )
+    mtb = next((item for item in evidence if item.get("source") == "MotherToBaby"), None)
+    assert mtb is not None
+    assert mtb["reference_url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+
+
 def test_hydralazine_missed_dose_uses_honest_label_gap_answer():
     ctx = build_medication_question_context(
         medication="hydralazine",

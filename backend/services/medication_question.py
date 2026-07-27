@@ -59,7 +59,13 @@ def _dose_excerpt(ingredient: str) -> dict[str, Any]:
         return {}
 
 
-def _question_needs_reproductive_sources(question: str) -> bool:
+def _question_needs_reproductive_sources(
+    question: str,
+    question_id: str | None = None,
+) -> bool:
+    qid = str(question_id or "").strip().lower()
+    if qid in {"pregnancy", "breastfeeding", "fertility"}:
+        return True
     return bool(_REPRODUCTIVE_QUESTION_RE.search(str(question or "")))
 
 
@@ -71,6 +77,12 @@ def _preferred_sections_for_question(
     # Experiential side-effect flow: always prefer adverse / warnings label sections.
     if qid in {"experiencing_side_effect", "side_effects", "serious_warnings", "symptoms_monitor"}:
         return ["adverse_reactions", "warnings", "boxed_warning", "contraindications"]
+    if qid == "pregnancy":
+        return ["pregnancy", "use_in_specific_populations", "boxed_warning", "warnings", "contraindications"]
+    if qid == "breastfeeding":
+        return ["lactation", "pregnancy", "use_in_specific_populations", "warnings"]
+    if qid == "fertility":
+        return ["pregnancy", "warnings", "use_in_specific_populations"]
     q = str(question or "")
     for pattern, sections in _QUESTION_SECTION_PREFERENCES:
         if pattern.search(q):
@@ -197,18 +209,19 @@ def _collect_evidence_links(
                 "reference_url": url,
             })
 
-    if _question_needs_reproductive_sources(question):
+    if _question_needs_reproductive_sources(question, question_id):
         try:
-            from backend.services.evidence.mothertobaby import fetch_mothertobaby_record
+            from backend.services.evidence.mothertobaby import resolve_mothertobaby_reference
 
-            record = fetch_mothertobaby_record(ingredient or medication)
-            if record:
+            mtb = resolve_mothertobaby_reference(ingredient or medication)
+            if mtb and mtb.get("reference_url"):
                 add({
                     "source": "MotherToBaby",
                     "section": "Pregnancy / breastfeeding fact sheet",
-                    "document_title": record.get("generic_name") or ingredient or medication,
+                    "document_title": mtb.get("display_name") or ingredient or medication,
                     "priority": "high",
-                    "reference_url": record.get("reference_url") or record.get("database_url"),
+                    "reference_url": mtb["reference_url"],
+                    "role": "co_source",
                 })
         except Exception:
             pass
@@ -309,24 +322,18 @@ def _collect_source_excerpts_for_medication_question(
     topic = question_topic(question)
     if topic == "reproductive":
         try:
-            from backend.services.evidence.mothertobaby import fetch_mothertobaby_record
+            from backend.services.evidence.mothertobaby import resolve_mothertobaby_reference
 
-            record = fetch_mothertobaby_record(ingredient or medication)
-            if record:
-                excerpt = (
-                    record.get("pregnancy_excerpt")
-                    or record.get("pregnancy_summary")
-                    or record.get("breastfeeding_excerpt")
-                    or ""
+            mtb = resolve_mothertobaby_reference(ingredient or medication)
+            if mtb and mtb.get("reference_url"):
+                excerpt = str(mtb.get("pregnancy_excerpt") or "").strip()
+                _add_excerpt(
+                    buckets,
+                    family="MotherToBaby",
+                    excerpt=excerpt or "MotherToBaby pregnancy fact sheet",
+                    url=mtb["reference_url"],
+                    section="Pregnancy / breastfeeding fact sheet",
                 )
-                if excerpt:
-                    _add_excerpt(
-                        buckets,
-                        family="MotherToBaby",
-                        excerpt=str(excerpt),
-                        url=record.get("reference_url") or record.get("database_url"),
-                        section="Pregnancy / breastfeeding fact sheet",
-                    )
         except Exception:
             pass
         try:
@@ -959,7 +966,7 @@ def _fetch_medlineplus_for_question(
         record = fetch_medlineplus_drug(ingredient or medication)
         if not record:
             return None
-        if _question_needs_reproductive_sources(question):
+        if _question_needs_reproductive_sources(question, question_id):
             return enrich_medlineplus_pregnancy(record) or record
         if _is_food_administration_question(question, question_id=question_id):
             return enrich_medlineplus_administration(record) or record

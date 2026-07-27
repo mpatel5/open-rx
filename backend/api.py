@@ -1501,6 +1501,10 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         if not is_hard and not is_reproductive:
             continue
 
+        from backend.services.clinical.pregnancy_co_sources import attach_pregnancy_co_sources
+
+        entry = attach_pregnancy_co_sources(dict(entry))
+
         medication = entry.get("medication") or entry.get("display_name") or "A medicine"
         recommendation = (
             entry.get("recommendation")
@@ -1685,8 +1689,18 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "match_type": entry.get("match_type"),
         }
         prior = best_by_key.get(key)
-        if prior is None or quality > prior[0]:
+        if prior is None:
             best_by_key[key] = (quality, action)
+        elif quality > prior[0]:
+            from backend.services.clinical.pregnancy_co_sources import merge_pregnancy_action_evidence
+
+            merged = merge_pregnancy_action_evidence(action, prior[1]) if is_reproductive else action
+            best_by_key[key] = (quality, merged)
+        else:
+            from backend.services.clinical.pregnancy_co_sources import merge_pregnancy_action_evidence
+
+            merged = merge_pregnancy_action_evidence(prior[1], action) if is_reproductive else prior[1]
+            best_by_key[key] = (prior[0], merged)
 
     return [item for _, item in best_by_key.values()]
 

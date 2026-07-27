@@ -88,6 +88,73 @@ def _source_id_from_meta(meta: dict[str, Any], package_path: Path) -> str:
     return slug
 
 
+def knowledge_source_from_package(
+    package_path: Path | str,
+    *,
+    meta: dict[str, Any] | None = None,
+    source_id: str | None = None,
+    local_pdf: str | None = None,
+) -> KnowledgeSource:
+    """Build one registry entry from an evidence package without scanning the full tree."""
+    package = Path(package_path)
+    if not package.is_absolute():
+        package = _REPO_ROOT / package
+    if meta is None:
+        meta = {}
+        for name in META_FILENAMES:
+            candidate = package / name
+            if candidate.exists():
+                meta = _load_json(candidate) or {}
+                break
+    resolved_id = source_id or _source_id_from_meta(meta, package)
+    manifest_index = _manifest_index()
+    rel_package = str(package.relative_to(_REPO_ROOT))
+    manifest = manifest_index.get(rel_package) or {}
+    resolved_local_pdf = local_pdf or _local_pdf(package, meta) or manifest.get("destination_path")
+    inferred = infer_source_id(
+        title=str(meta.get("title") or ""),
+        organization=str(meta.get("organization") or ""),
+    )
+    source = KnowledgeSource(
+        sourceId=resolved_id,
+        organization=str(meta.get("organization") or ""),
+        guideline=str(meta.get("title") or meta.get("guideline_series") or package.name),
+        version=str(meta.get("version") or meta.get("publication_year") or meta.get("effective_year") or ""),
+        publicationDate=str(meta.get("published_date") or meta.get("downloaded_at") or ""),
+        publisher=str(meta.get("organization_id") or meta.get("organization") or ""),
+        navigationUrl=_navigation_for_source_id(
+            inferred or resolved_id,
+            title=meta.get("title", ""),
+            organization=meta.get("organization", ""),
+        ),
+        localPdf=str(resolved_local_pdf) if resolved_local_pdf else None,
+        contentHash=str(meta.get("document_hash") or meta.get("sha256") or meta.get("extracted_text_hash") or "") or None,
+        ingestionMetaFile=_meta_file(package),
+        retrievedAt=_retrieval_date(meta) or None,
+        status="governed",
+    )
+    _resolve_original_source_url(source)
+    return source
+
+
+def upsert_knowledge_source_entry(
+    registry: dict[str, KnowledgeSource],
+    source_id: str,
+    package_path: Path | str,
+    *,
+    local_pdf: str | None = None,
+) -> KnowledgeSource:
+    """Update a single source in an in-memory registry after ingest."""
+    updated = knowledge_source_from_package(
+        package_path,
+        source_id=source_id,
+        local_pdf=local_pdf,
+    )
+    registry[source_id] = updated
+    _apply_canonical_corrections(registry)
+    return updated
+
+
 def _navigation_for_source_id(source_id: str, *, title: str = "", organization: str = "") -> str | None:
     entry = GUIDELINE_REGISTRY.get(source_id)
     if entry:

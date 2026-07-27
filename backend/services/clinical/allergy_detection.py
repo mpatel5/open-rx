@@ -867,9 +867,9 @@ def _fetch_medlineplus_record(med: dict) -> dict | None:
     med_name = med.get("generic_name") or med.get("raw_name") or ""
     rxcui = med.get("rxcui")
     try:
-        from backend.services.evidence.medlineplus import fetch_medlineplus_drug
+        from backend.pipeline.cache import get_medlineplus_drug_cached
 
-        return fetch_medlineplus_drug(
+        return get_medlineplus_drug_cached(
             str(med_name),
             rxcui=str(rxcui) if rxcui else None,
         )

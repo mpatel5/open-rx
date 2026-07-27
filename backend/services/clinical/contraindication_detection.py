@@ -513,6 +513,9 @@ def detect_contraindications(
             _append_finding(findings, seen, entry)
 
     findings = _merge_contraindication_findings(findings, catalog)
+    from backend.services.clinical.pregnancy_co_sources import attach_pregnancy_co_sources
+
+    findings = [attach_pregnancy_co_sources(finding) for finding in findings]
 
     return {
         "contraindication_count": len(findings),

@@ -20,6 +20,7 @@ from backend.services.evidence.knowledge_source_registry import (
     build_knowledge_source_registry,
     load_registry,
     save_registry,
+    upsert_knowledge_source_entry,
 )
 from backend.services.evidence.publication_url import extract_publication_details_from_pdf
 from backend.services.knowledge.source_verification import (
@@ -307,17 +308,14 @@ def replace_knowledge_source_pdf(
     if outcome.status == IngestStatus.CONFLICT:
         raise SourceIntakeError(outcome.message)
 
-    rebuilt = build_knowledge_source_registry()
-    _apply_canonical_corrections(rebuilt)
-    updated = rebuilt.get(source_id)
-    if not updated:
-        raise SourceIntakeError("source_registry_rebuild_failed")
-
-    updated.localPdf = str(raw_pdf.relative_to(_REPO_ROOT))
-    if outcome.package_path:
-        meta_candidate = outcome.package_path / "meta.json"
-        if meta_candidate.exists():
-            updated.ingestionMetaFile = str(meta_candidate.relative_to(_REPO_ROOT))
+    registry = load_registry(refresh=True)
+    local_pdf_rel = str(raw_pdf.relative_to(_REPO_ROOT))
+    updated = upsert_knowledge_source_entry(
+        registry,
+        source_id,
+        outcome.package_path,
+        local_pdf=local_pdf_rel,
+    )
 
     if reextract_url:
         pdf_path = raw_pdf if raw_pdf.exists() else None
@@ -329,9 +327,9 @@ def replace_knowledge_source_pdf(
             updated.pdfExtractionPage = details.get("pdfExtractionPage")
             updated.extractionContext = details.get("extractionContext")
             updated.doi = details.get("doi") or updated.doi or ""
+            registry[source_id] = updated
 
-    rebuilt[source_id] = updated
-    save_registry(rebuilt)
+    save_registry(registry)
     sync_frontend_registry()
     load_registry(refresh=True)
 

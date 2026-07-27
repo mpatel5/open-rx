@@ -17,6 +17,7 @@ from backend.services.evidence.mothertobaby import (
     fetch_mothertobaby_record,
     lookup_mothertobaby_sheet,
     mothertobaby_rag_sources,
+    resolve_mothertobaby_reference,
 )
 from backend.services.clinical.lactation_detection import detect_lactation_guidance
 from backend.services.clinical.reproductive_safety_detection import build_reproductive_safety_report
@@ -214,3 +215,144 @@ def test_methotrexate_pregnancy_source_comes_from_rag(_mock_rag, _mock_mp, _mock
     assert hits[0].get("source") == "MotherToBaby"
     assert all(item.get("match_type") != "pregnancy_dose_rule" for item in report["findings"])
     assert all("catalog" not in str(item.get("source") or "").lower() for item in report["findings"])
+
+
+@patch(
+    "backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence",
+    return_value=None,
+)
+@patch(
+    "backend.services.clinical.reproductive_safety_detection.fetch_mothertobaby_record",
+    return_value=None,
+)
+@patch(
+    "backend.services.clinical.reproductive_safety_detection._collect_dailymed_pregnancy_text",
+)
+@patch(
+    "backend.services.clinical.reproductive_safety_detection._fetch_medlineplus_record",
+)
+def test_methotrexate_medlineplus_primary_still_lists_mothertobaby_catalog(
+    mock_mp,
+    mock_dm,
+    _mock_mtb,
+    _mock_rag,
+):
+    mock_dm.return_value = {
+        "excerpt": "Use with caution in pregnancy.",
+        "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc",
+        "setid": "abc",
+        "ingredient": "methotrexate",
+    }
+    mock_mp.return_value = {
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682019.html",
+        "title": "Methotrexate",
+        "pregnancy_excerpt": (
+            "Methotrexate is contraindicated in pregnancy and causes fetal death."
+        ),
+    }
+    report = build_reproductive_safety_report(
+        [_med("Methotrexate 15 mg weekly", "methotrexate")],
+        {"pregnant": True, "sex": "female"},
+    )
+    finding = report["findings"][0]
+    assert finding.get("display_copy_source") == "medlineplus"
+    urls = {
+        str(item.get("reference_url") or item.get("url") or "")
+        for item in finding.get("evidence") or []
+        if isinstance(item, dict)
+    }
+    assert "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/" in urls
+    assert finding.get("mothertobaby", {}).get("database_url") == (
+        "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+    )
+
+
+import pytest
+
+from backend.services.ask_answer_grounding import collect_source_excerpts_for_ask
+from backend.services.medication_question import _collect_evidence_links
+
+# Representative catalog drugs — contract: reproductive Source links must include
+# MotherToBaby even when the live WordPress API returns nothing.
+REPRODUCTIVE_CATALOG_CONTRACT = [
+    "methotrexate",
+    "lisinopril",
+    "lithium",
+    "metformin",
+    "amoxicillin",
+    "adalimumab",
+    "abatacept",
+]
+
+
+@pytest.mark.parametrize("ingredient", REPRODUCTIVE_CATALOG_CONTRACT)
+def test_resolve_mothertobaby_reference_falls_back_to_catalog(monkeypatch, ingredient):
+    monkeypatch.setattr(
+        "backend.services.evidence.mothertobaby.fetch_mothertobaby_record",
+        lambda *args, **kwargs: None,
+    )
+    sheet = lookup_mothertobaby_sheet(ingredient)
+    assert sheet is not None, f"{ingredient} must exist in fact_sheets.json"
+    resolved = resolve_mothertobaby_reference(ingredient)
+    assert resolved is not None
+    assert resolved["reference_url"] == sheet["url"]
+
+
+@pytest.mark.parametrize("ingredient", REPRODUCTIVE_CATALOG_CONTRACT)
+def test_medication_question_links_catalog_mtb_when_api_fails(monkeypatch, ingredient):
+    monkeypatch.setattr(
+        "backend.services.evidence.mothertobaby.fetch_mothertobaby_record",
+        lambda *args, **kwargs: None,
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        lambda *args, **kwargs: None,
+    )
+    sheet = lookup_mothertobaby_sheet(ingredient)
+    evidence = _collect_evidence_links(
+        medication=ingredient,
+        ingredient=ingredient,
+        question=f"What should I know about pregnancy while taking {ingredient}?",
+        packet={"setid": "abc", "ingredient": ingredient, "title": ingredient.upper()},
+        doc={"setid": "abc", "title": ingredient.upper()},
+        label_excerpts={"pregnancy": "Contraindicated in pregnancy."},
+        question_id="pregnancy",
+    )
+    mtb = next((item for item in evidence if item.get("source") == "MotherToBaby"), None)
+    assert mtb is not None
+    assert mtb["reference_url"] == sheet["url"]
+
+
+@pytest.mark.parametrize("ingredient", REPRODUCTIVE_CATALOG_CONTRACT)
+def test_ask_answer_keeps_catalog_mtb_with_dailymed_excerpt(monkeypatch, ingredient):
+    monkeypatch.setattr(
+        "backend.services.ask_answer_grounding._fetch_live_excerpts",
+        lambda **kwargs: None,
+    )
+    sheet = lookup_mothertobaby_sheet(ingredient)
+    actions = [
+        {
+            "id": f"{ingredient}-preg",
+            "medication": ingredient,
+            "category": "pregnancy",
+            "plain_language": f"{ingredient} is not safe during pregnancy.",
+            "section": "contraindications",
+            "evidence": [
+                {
+                    "source": "FDA DailyMed",
+                    "reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc",
+                    "evidence_excerpt": f"{ingredient} is contraindicated in pregnant women.",
+                    "section": "contraindications",
+                },
+            ],
+            "mothertobaby": {"database_url": sheet["url"]},
+        }
+    ]
+    excerpts = collect_source_excerpts_for_ask(
+        question=f"Why is {ingredient} a concern in pregnancy?",
+        actions=actions,
+        fetch_missing=False,
+    )
+    sources = {item["source"] for item in excerpts}
+    assert "FDA DailyMed" in sources
+    assert "MotherToBaby" in sources

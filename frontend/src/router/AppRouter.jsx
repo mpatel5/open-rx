@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../lib/authContext";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
@@ -7,7 +8,16 @@ import AuthForgotPassword from "../screens/AuthForgotPassword";
 import AuthResetPassword from "../screens/AuthResetPassword";
 import AuthVerifyEmail from "../screens/AuthVerifyEmail";
 import AccessDenied from "../screens/AccessDenied";
-import KnowledgeManagementHome from "../screens/KnowledgeManagementHome";
+
+const KnowledgeManagementHome = lazy(() => import("../screens/KnowledgeManagementHome"));
+
+function RouteFallback() {
+  return (
+    <div className="sign-in-page">
+      <p className="muted">Loading…</p>
+    </div>
+  );
+}
 
 export default function AppRouter() {
   return (
@@ -23,7 +33,9 @@ export default function AppRouter() {
             path="/knowledge-management/*"
             element={(
               <ProtectedRoute requireKnowledge>
-                <KnowledgeManagementHome />
+                <Suspense fallback={<RouteFallback />}>
+                  <KnowledgeManagementHome />
+                </Suspense>
               </ProtectedRoute>
             )}
           />

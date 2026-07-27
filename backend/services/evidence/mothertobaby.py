@@ -123,6 +123,52 @@ def lookup_mothertobaby_sheet(ingredient: str) -> dict | None:
     return None
 
 
+def resolve_mothertobaby_reference(ingredient: str) -> dict | None:
+    """
+    Resolve a MotherToBaby fact-sheet link for reproductive Source rows.
+
+    Live API excerpts are preferred when available; the static catalog URL is
+    always used as a fallback so medications are not left with DailyMed-only
+    provenance when the WordPress API is slow or unavailable.
+    """
+    name = str(ingredient or "").strip()
+    if not name:
+        return None
+
+    record = fetch_mothertobaby_record(name)
+    sheet = lookup_mothertobaby_sheet(name)
+    url = None
+    title = name
+    if record:
+        url = record.get("reference_url") or record.get("database_url")
+        title = str(record.get("generic_name") or title).strip() or title
+    if not url and sheet:
+        url = sheet.get("url")
+        title = str(
+            sheet.get("display_name") or sheet.get("sheet_title") or title
+        ).strip() or title
+    if not url:
+        return None
+
+    pregnancy_excerpt = ""
+    if record:
+        pregnancy_excerpt = str(
+            record.get("pregnancy_excerpt")
+            or record.get("pregnancy_summary")
+            or record.get("breastfeeding_excerpt")
+            or ""
+        ).strip()
+
+    return {
+        "reference_url": url,
+        "database_url": url,
+        "display_name": title,
+        "pregnancy_excerpt": pregnancy_excerpt,
+        "record": record,
+        "catalog_sheet": sheet,
+    }
+
+
 def mothertobaby_rag_sources() -> list[dict]:
     """Guideline-crawler source entries for MotherToBaby fact sheets."""
     catalog = load_mothertobaby_catalog()

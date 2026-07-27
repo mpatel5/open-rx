@@ -26,6 +26,16 @@ from backend.services.intelligence.stages.match import match_workflows
 from backend.services.intelligence.stages.merge import merge_findings
 from backend.services.intelligence.stages.normalize import normalize_patient_facts
 from backend.services.intelligence.stages.resolve import resolve_knowledge
+from backend.services.intelligence.stage_gates import (
+    should_run_geriatric_stage,
+    should_run_lactation_stage,
+    should_run_pregnancy_dosing_stage,
+    should_run_reproductive_safety_stage,
+)
+from backend.services.intelligence.families.lactation_guidance import EMPTY_LACTATION_REPORT
+from backend.services.intelligence.families.pregnancy_dosing import EMPTY_PREGNANCY_DOSE_REPORT
+from backend.services.intelligence.families.reproductive_safety import EMPTY_REPRODUCTIVE_SAFETY_REPORT
+from backend.services.intelligence.families.geriatric_safety import EMPTY_GERIATRIC_SAFETY_REPORT
 from backend.services.recommendations.apply import apply_recommendations_to_findings
 
 
@@ -75,12 +85,16 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("allergy")
 
-        lactation_guidance_findings, lactation_report = run_lactation_guidance_stage(
-            patient=context.patient,
-            medications=context.medications,
-            dailymed_cache=context.dailymed_cache,
-            label_sections_cache=context.label_sections_cache,
-        )
+        lactation_guidance_findings: list = []
+        if should_run_lactation_stage(context.patient):
+            lactation_guidance_findings, lactation_report = run_lactation_guidance_stage(
+                patient=context.patient,
+                medications=context.medications,
+                dailymed_cache=context.dailymed_cache,
+                label_sections_cache=context.label_sections_cache,
+            )
+        else:
+            lactation_report = dict(EMPTY_LACTATION_REPORT)
         trace.append("lactation_guidance")
 
         duplicate_therapy_report = run_duplicate_therapy_stage(
@@ -113,26 +127,38 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("hepatic_dosing")
 
-        pregnancy_dose_findings, pregnancy_dose_adjustment_report = run_pregnancy_dosing_stage(
-            patient=context.patient,
-            medications=context.medications,
-        )
+        pregnancy_dose_findings: list = []
+        if should_run_pregnancy_dosing_stage(context.patient):
+            pregnancy_dose_findings, pregnancy_dose_adjustment_report = run_pregnancy_dosing_stage(
+                patient=context.patient,
+                medications=context.medications,
+            )
+        else:
+            pregnancy_dose_adjustment_report = dict(EMPTY_PREGNANCY_DOSE_REPORT)
         trace.append("pregnancy_dosing")
 
-        reproductive_safety_findings, reproductive_safety_report = run_reproductive_safety_stage(
-            patient=context.patient,
-            medications=context.medications,
-            dailymed_cache=context.dailymed_cache,
-            label_sections_cache=context.label_sections_cache,
-        )
+        reproductive_safety_findings: list = []
+        if should_run_reproductive_safety_stage(context.patient):
+            reproductive_safety_findings, reproductive_safety_report = run_reproductive_safety_stage(
+                patient=context.patient,
+                medications=context.medications,
+                dailymed_cache=context.dailymed_cache,
+                label_sections_cache=context.label_sections_cache,
+            )
+        else:
+            reproductive_safety_report = dict(EMPTY_REPRODUCTIVE_SAFETY_REPORT)
         trace.append("reproductive_safety")
 
-        geriatric_safety_findings, geriatric_safety_report = run_geriatric_safety_stage(
-            patient=context.patient_for_calculators or context.patient,
-            medications=context.medications,
-            dose_adjustment_report=context.dose_adjustment_report,
-            risk_calculators=context.risk_calculators,
-        )
+        geriatric_safety_findings: list = []
+        if should_run_geriatric_stage(context.patient_for_calculators or context.patient):
+            geriatric_safety_findings, geriatric_safety_report = run_geriatric_safety_stage(
+                patient=context.patient_for_calculators or context.patient,
+                medications=context.medications,
+                dose_adjustment_report=context.dose_adjustment_report,
+                risk_calculators=context.risk_calculators,
+            )
+        else:
+            geriatric_safety_report = dict(EMPTY_GERIATRIC_SAFETY_REPORT)
         trace.append("geriatric_safety")
 
         upstream_deprescribing_findings = [

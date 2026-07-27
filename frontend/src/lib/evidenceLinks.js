@@ -88,7 +88,12 @@ function isCoSourceReference(item) {
   }
   const source = String(item?.source || "").toLowerCase();
   // Legacy MedlinePlus enrichment without an explicit role.
-  return source.includes("medlineplus") || source.includes("medline plus");
+  return (
+    source.includes("medlineplus")
+    || source.includes("medline plus")
+    || source.includes("mothertobaby")
+    || source.includes("mother to baby")
+  );
 }
 
 function defaultSectionForSource(source) {
