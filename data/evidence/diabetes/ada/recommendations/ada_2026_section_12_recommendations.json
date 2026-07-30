@@ -1,0 +1,814 @@
+[
+  {
+    "id": "ada-2026-12-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.1",
+    "recommendation_text": "12.1 Implement strategies to help people with diabetes reach glycemic goals to reduce the risk or slow the progression of diabetic retinopathy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.2",
+    "recommendation_text": "12.2 Implement strategies to help people with diabetes reach blood pressure and lipid goals to reduce the risk or slow the progression of diabetic retinopathy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetic retinopathy is a highly specific neurovascular complication of diabetes, with prevalence strongly related to both the duration of diabetes and the level of chronic hyperglycemia (5). Diabetic retinopathy is characterized by microaneursyms in the earliest stage, followed by retinal hemorrhages and ischemia. In response to ischemia, neovascularization can occur; this is proliferative diabetic retinopathy (PDR). At any point along this spectrum, the retina vasculature can leak fluid (and exudates) leading to diabetic macular edema (DME). Other ocular complications include vitreous hemorrhage and tractional retinal detachment. Diabetic retinopathy is the most frequent cause of new cases of blindness among adults aged 20–74 years in high-income countries (1). Glaucoma and cataracts occur earlier and more frequently in people with diabetes. In addition to diabetes duration, factors that increase the risk of, or are associated with, retinopathy include chronic hyperglycemia (6,7), nephropathy (8), hypertension (9), and dyslipidemia (10–12). Intensive diabetes management with the goal of achieving early and/or subsequent near-normoglycemia has been shown in large prospective randomized studies to prevent and/or delay the onset and progression of diabetic retinopathy, reduce the need for future ocular procedures, and potentially improve self-reported visual function (6,10,13–15). There are conflicting data on the impact of glucagon-like peptide 1 receptor agonist (GLP-1 RA) treatment on various facets of eye health, including development of nonarteritic anterior ischemic optic neuropathy, glaucoma, neovascular age-related macular degeneration (AMD), and diabetic retinopathy progression (16). GLP-1 RAs including liraglutide, semaglutide, and dulaglutide have been shown to be associated with a risk of mildly worsening diabetic retinopathy in randomized trials (17,18). Further data from clinical studies with longer follow-up purposefully designed for diabetic retinopathy risk assessment, particularly including individuals with established diabetic retinopathy, are needed. Retinopathy status should be assessed when glucose-lowering therapies are intensified, such as those using GLP-1 RAs, since rapid reductions in A1C have been shown to be associated with a risk of initial worsening of retinopathy (19). There have been matched cohort studies linking GLP-1 RAs with various ocular complications such as nonarteritic anterior ischemic optic neuropathy (20,21) and AMD (22) in people with diabetes, but data are limited and further studies are needed. In contrast, GLP-1 RAs may have ocular benefits. For example, several studies have shown an association with GLP-1 RAs and lower intraocular pressure (23) as well as a reduced risk of glaucoma (24,25). Screening",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.3",
+    "recommendation_text": "12.3 Adults with type 1 diabetes should have an initial dilated and comprehensive eye examination by an ophthalmologist or optometrist 5 years after the onset of diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.4",
+    "recommendation_text": "12.4 People with type 2 diabetes should have an initial dilated and comprehensive eye examination by an ophthalmologist or optometrist at the time of the diabetes diagnosis.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.5",
+    "recommendation_text": "12.5 If there is no evidence of retinopathy from one or more annual eye exams and glycemic indicators are within the goal range, then screening every 1–2 years may be considered. If any level of diabetic retinopathy is present, subsequent dilated retinal examinations should be repeated at least annually by an ophthalmologist or optometrist. If retinopathy is progressing or sight-threatening, then examinations by an ophthalmologist will be required more frequently.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.6",
+    "recommendation_text": "12.6 Programs that use retinal photography with remote reading or the use of U.S. Food and Drug Administration– approved artificial intelligence algorithms to improve access to diabetic retinopathy screening are appropriate screening strategies for diabetic retinopathy. Such programs need to provide pathways for timely referral for a comprehensive eye examination when indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.7",
+    "recommendation_text": "12.7 Counsel individuals of childbearing potential with preexisting type 1 or type 2 diabetes who are planning pregnancy or who are pregnant on the risk of development and/or progression of diabetic retinopathy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.8",
+    "recommendation_text": "12.8 Individuals with preexisting type 1 or type 2 diabetes should receive an eye exam before pregnancy as well as in the first trimester and may need to be monitored every trimester and for 1 year postpartum as indicated by the degree of retinopathy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Screening"
+    ],
+    "page": 1,
+    "journal_page": "S261",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Identifying individuals with diabetes-related eye disease is important because people with vision-threatening retinopathy may be asymptomatic. Additionally, current therapies can not only prevent vision loss but also help improve vision for many individuals. Prompt diagnosis allows triage of people with diabetes and timely intervention that may prevent vision loss in individuals who are asymptomatic despite advanced diabetes-related eye disease. Diabetic retinopathy screening should be performed using validated approaches and methodologies. Children and adolescents with type 1 or type 2 diabetes are also at risk for complications and need to be screened for diabetic retinopathy (26–28) (see section 14, “Children and Adolescents”). If diabetic retinopathy is evident on screening, prompt referral to an ophthalmologist is recommended. Subsequent examinations for individuals with type 1 or type 2 diabetes are generally repeated annually for individuals without or with mild retinopathy. Exams every 1–2 years may be cost-effective after one or more normal eye exams. In a population with well-managed type 2 diabetes, there was little risk of development of significant retinopathy within a 3-year interval after a normal examination (29), and less frequent intervals have been found in simulated modeling to be potentially effective in screening for diabetic retinopathy in individuals without diabetic retinopathy (30). However, it is important to adjust screening intervals based on the presence of specific risk factors for retinopathy onset and worsening retinopathy. More frequent examinations by the ophthalmologist will be required if retinopathy is progressing or risk factors such as not meeting glycemic goals, advanced retinopathy, or DME are present. Retinal photography with remote reading by experts has great potential to provide screening services in areas where qualified eye care professionals are not readily available (31,32). High-quality fundus photographs can detect most clinically significant diabetic retinopathy. Interpretation of the images should be performed by a trained eye care professional or reading center technician or by artificial intelligence (AI) programs that are U.S. Food and Drug Administration (FDA) approved for this purpose. Retinal photography may also enhance efficiency and reduce costs when the expertise of ophthalmologists can be used for more complex examinations and for treatment (31,33,34). In-person exams Retinopathy, Neuropathy, and Foot Care are still necessary when the retinal photographs are of unacceptable quality and for follow-up if abnormalities are detected. Retinal photographs are not a substitute for dilated comprehensive eye exams, which should be performed at least initially and at yearly intervals thereafter or more frequently as recommended by an eye care professional. AI systems that detect more than mild diabetic retinopathy and DME that have been authorized for use by the FDA represent an alternative to traditional screening approaches (35). Three AI platforms have been approved by the FDA for diabetic retinopathy screening and examination: AEYE diagnostic screening technology, or AEYE-DS (AEYE Health); EyeArt AI screening system (Eyenuk); and LumineticsCore, formerly IDx-DR (Digital Diagnostics). These services are covered by most insurance plans. Prospective multicenter clinical trials on diagnostic accuracy have been published for each platform (36). However, the benefits and optimal…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-12-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.9",
+    "recommendation_text": "12.9 Promptly refer individuals with any level of diabetic macular edema, moderate or worse nonproliferative diabetic retinopathy (a precursor of proliferative diabetic retinopathy [PDR]), or any PDR to an ophthalmologist who is knowledgeable and experienced in the management of diabetic retinopathy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.10",
+    "recommendation_text": "12.10 Panretinal laser photocoagulation therapy is indicated to reduce the risk of vision loss in individuals with high-risk PDR and, in some cases, severe nonproliferative diabetic retinopathy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.11",
+    "recommendation_text": "12.11 Intravitreous injections of anti– vascular endothelial growth factor (anti-VEGF) are a reasonable alternative to traditional panretinal laser photocoagulation for some individuals with PDR and also reduce the risk of vision loss in these individuals.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.12",
+    "recommendation_text": "12.12 Intravitreous injections of anti-VEGF are indicated as first-line treatment for most eyes with diabetic macular edema that involves the foveal center and impairs visual acuity.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.13",
+    "recommendation_text": "12.13 Macular focal/grid photocoagulation and intravitreal injections of corticosteroid are reasonable treatments in eyes with persistent diabetic macular edema despite previous anti-VEGF therapy or eyes that are not candidates for this first-line approach.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.14",
+    "recommendation_text": "12.14 The presence of retinopathy is not a contraindication to aspirin therapy for cardioprotection, as aspirin does not increase the risk of retinal hemorrhage.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Two of the main motivations for screen"
+    ],
+    "page": 2,
+    "journal_page": "S262",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Photocoagulation Therapy Two large trials, the Diabetic Retinopathy Study (DRS) in individuals with PDR and the Early Treatment Diabetic Retinopathy Study (ETDRS) in individuals with macular edema, provide the strongest support for the therapeutic benefits of laser photocoagulation therapy. The DRS (41) showed that panretinal photocoagulation reduced the risk of severe vision loss from PDR from 15.9% in untreated eyes to 6.4% in treated eyes with the greatest benefit ratio in those with more advanced baseline disease (disc neovascularization or vitreous hemorrhage). Later, the ETDRS verified the benefits of panretinal photocoagulation for high-risk PDR and in Retinopathy, Neuropathy, and Foot Care older-onset individuals with severe nonproliferative diabetic retinopathy or less-than-high-risk PDR (42). Panretinal laser photocoagulation is still commonly used to manage PDR. A macular focal/grid laser photocoagulation technique was shown in the ETDRS to be effective in treating eyes with clinically significant macular edema from diabetes (42), but this is now largely considered a second-line treatment of DME. Anti-VEGF Treatment Data from the DRCR Retina Network (formerly the Diabetic Retinopathy Clinical Research Network) and others demonstrate that intravitreal injections of anti-VEGF agents are effective at regressing proliferative disease and lead to noninferior or superior visual acuity outcomes compared with panretinal laser over 2 years of follow-up (43,44). In addition, it was observed that individuals treated with ranibizumab tended to have less peripheral visual field loss, fewer vitrectomy surgeries for secondary complications from their proliferative disease, and a lower risk of developing DME (43). However, a potential drawback in using anti-VEGF therapy to manage proliferative disease is that individuals were required to have a greater number of visits and received a greater number of treatments than is typically required for management by panretinal laser, which may not be optimal for some individuals. Additionally, unlike panretinal laser, anti-VEGF therapy requires participation in scheduled follow-up. Individuals with nonintentional lapses in treatment are at risk for worse visual acuity and anatomic outcomes (45). Subsequently, there is variability in treatment patterns among eye specialists, with treatment plans tailored to the individual person. The FDA has approved aflibercept and ranibizumab for the treatment of eyes with diabetic retinopathy. Other emerging therapies for retinopathy that may use sustained intravitreal delivery of pharmacologic agents are currently under investigation. Anti-VEGF treatment of eyes with nonproliferative diabetic retinopathy has been demonstrated to reduce subsequent development of retinal neovascularization and DME but has not been shown to improve visual outcomes over 2 years of therapy and therefore has not been widely adopted for this indication (46). While the ETDRS (42) established the benefit of focal laser photocoagulation therapy in eyes with clinically significant macular edema (defined as retinal edema located at or threatening the macular center), current data from well-designed clinical trials demonstrate that intravitreal anti-VEGF agents provide more effective treatment of center-involved DME than monotherapy with laser (47,48). Five anti-VEGF agents currently are used to treat eyes with center-involved DME, namely, bevacizumab (used off-label) and the on-label…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-12-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.15",
+    "recommendation_text": "12.15 People who experience diabetes-related vision loss should be counseled on the availability and scope of vision rehabilitation care and provided, or referred for, a comprehensive evaluation of their visual impairment by a practitioner experienced in vision rehabilitation.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Visual Rehabilitation"
+    ],
+    "page": 3,
+    "journal_page": "S263",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.16",
+    "recommendation_text": "12.16 People with diabetes-related vision loss should receive educational materials and resources for eye care support in addition to self-management education (e.g., glycemic management and hypoglycemia awareness).",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Visual Rehabilitation"
+    ],
+    "page": 3,
+    "journal_page": "S263",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "NEUROPATHY Diabetic neuropathies are a heterogeneous group of disorders with diverse clinical Retinopathy, Neuropathy, and Foot Care manifestations (4). The early recognition and appropriate management of neuropathy in people with diabetes is important (62). Points to be aware of include the following: 1. Diabetic neuropathy is a diagnosis of exclusion. Nondiabetic neuropathies may be present in people with diabetes and may be treatable. 2. Up to 50% of diabetic peripheral neuropathy (DPN) cases may be asymptomatic (63). If not recognized and if preventive foot care is not implemented, people with diabetes are at risk for injuries as well as diabetic foot ulcers (DFUs) and amputations. DFUs can be defined as a break of the epidermis and at least part of the dermis, below the ankle, in a person with diabetes. Consequences of DFUs include decline in functional status and reduced independence with daily activities, decreased quality of life, cost of wound care, infection, hospitalization, lower-extremity amputation, and death. 3. Recognition and treatment of autonomic neuropathy may improve symptoms, reduce sequelae, and improve quality of life (63). Cardiovascular autonomic neuropathy (CAN) can be a serious complication, as it can exacerbate cardiovascular disease and contribute to heart failure and sudden cardiac death (62). Screening Diagnosis Diabetic Peripheral Neuropathy Individuals who have had type 1 diabetes for 5 years and all individuals with type 2 diabetes should be assessed annually for DPN using medical history and simple clinical tests (63). Symptoms and signs of DPN vary according to the class of sensory fibers involved. The most common early symptoms are induced by the involvement of small fibers and include pain and dysesthesia (unpleasant sensations of burning and tingling). The involvement of large fibers may cause balance issues (including falls), numbness, and loss of protective sensation (LOPS). LOPS is a risk factor for DFU due to predisposition to unrecognized minor trauma. The following clinical tests may be used to assess small- and large-fiber function and protective sensation: 1. Small-fiber function: pinprick and temperature sensation 2. Large-fiber function: lower-extremity reflexes, vibration perception, proprioception, and 10-g monofilament 3. Protective sensation: 10-g monofilament, Ipswich touch test (64,65) These tests not only screen for the presence of dysfunction but also predict future risk of complications. Electrophysiological testing, magnetic resonance imaging (MRI) scan of the spine (66), or referral to a neurologist is rarely needed, except in situations where the clinical features are atypical (acute or subacute presentation, non–length dependent, asym-metric, and/or motor involvement) or the diagnosis is unclear. In all people with diabetes and DPN, causes of neuropathy other than diabetes should be considered, including toxins (e.g., alcohol), neurotoxic medications (e.g., chemotherapy), vitamin B12 (especially in those treated chronically with metformin) and other nutritional deficiencies (e.g., acquired copper deficiency after metabolic surgery), hypothyroidism, kidney disease, malignancies (e.g., multiple myeloma, bronchogenic carcinoma), infections (e.g., HIV, hepatitis C), chronic inflammatory demyelinating neuropathy, inherited neuropathies, and vasculitis (67). See the statement “Diabetic Neuropathy” for more details (63).",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.17",
+    "recommendation_text": "12.17 All people with diabetes should be assessed for diabetic peripheral neuropathy starting at diagnosis of type 2 diabetes and 5 years after the diagnosis of type 1 diabetes and at least annually thereafter.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "In all people with diabetes and DPN,"
+    ],
+    "page": 4,
+    "journal_page": "S264",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.18",
+    "recommendation_text": "12.18 Assessment for distal symmetric polyneuropathy should include a careful history and assessment of either temperature or pinprick sensation (small-fiber function) and vibration sensation using a 128-Hz tuning fork (large-fiber function). All people with diabetes should have annual 10-g monofilament testing to identify feet at risk for ulceration and amputation.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "In all people with diabetes and DPN,"
+    ],
+    "page": 4,
+    "journal_page": "S264",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.19",
+    "recommendation_text": "12.19 Symptoms and signs of autonomic neuropathy should be assessed in people with diabetes starting at diagnosis of type 2 diabetes and 5 years after the diagnosis of type 1 diabetes, and at least annually thereafter, and with evidence of other microvascular complications, particularly kidney disease and diabetic peripheral neuropathy. Screening can include asking about orthostatic dizziness, syncope, early satiety, erectile dysfunction, changes in sweating patterns, or dry cracked skin in the extremities. Signs of autonomic neuropathy include orthostatic hypotension, a resting tachycardia, or evidence of peripheral dryness or cracking of skin.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "In all people with diabetes and DPN,"
+    ],
+    "page": 4,
+    "journal_page": "S264",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetic Autonomic Neuropathy Individuals who have had type 1 diabetes for 5 years and all individuals with type 2 diabetes should be assessed annually for autonomic neuropathy (63). The symptoms and signs of autonomic neuropathy should be elicited carefully during the history and physical examination. Major clinical manifestations of diabetic autonomic neuropathy include resting tachycardia, orthostatic hypotension, gastroparesis, constipation, diarrhea, fecal incontinence, erectile dysfunction, neurogenic bladder, and sudomotor dysfunction with either increased or decreased sweating. Screening for symptoms of autonomic neuropathy includes asking about symptoms of orthostatic intolerance (dizziness, lightheadedness, or weakness with standing), syncope, exercise intolerance, constipation, diarrhea, urinary retention, urinary incontinence, or changes in sweat function. Further testing can be considered if symptoms are present and will depend on the end organ involved but might include cardiovascular autonomic testing, sweat testing, urodynamic studies, gastric emptying, endoscopy or colonoscopy. Impaired counterregulatory responses to hypoglycemia in type 1 and type 2 diabetes can lead to impaired hypoglycemia awareness but are not directly linked to autonomic neuropathy. Cardiovascular Autonomic Neuropathy CAN is associated with mortality independent of other cardiovascular risk factors (68,69). In its early stages, CAN may be completely asymptomatic and detected only by decreased heart rate variability with deep breathing. Advanced disease may be associated with resting tachycardia (>100 bpm) and orthostatic hypotension (a fall in systolic or diastolic blood pressure by >20 mmHg or >10 mmHg, respectively, upon standing without an appropriate increase in heart rate). Retinopathy, Neuropathy, and Foot Care Gastrointestinal Neuropathies Gastrointestinal neuropathies are a diagnosis of exclusion (including consideration of gastrointestinal adverse effects due to medications such as metformin and/or GLP-1–based therapy). They may involve any portion of the gastrointestinal tract, with manifestations including esophageal dysmotility, gastroparesis, biliary dysfunction, constipation, diarrhea, and fecal incontinence (70). Gastroparesis should be suspected in individuals with erratic glycemic management or with upper gastrointestinal symptoms without another identified cause. Exclusion of reversible/iatrogenic causes such as medications (e.g., certain GLP-1–based therapies, opioids) or organic causes of gastric outlet obstruction or peptic ulcer disease (endoscopy and/or imaging) is needed before considering a diagnosis of or specialized testing for gastroparesis. The diagnostic gold standard for gastroparesis is the measurement of gastric emptying with scintigraphy of digestible solids at 15-min intervals for 4 h after food intake. The use of 13C octanoic acid breath test is an approved alternative. Genitourinary Disturbances Diabetic autonomic neuropathy may also cause genitourinary disturbances, including sexual dysfunction and bladder dysfunction. In men, diabetic autonomic neuropathy may cause erectile dysfunction and/or retrograde ejaculation (63). Female sexual dysfunction occurs more frequently in those with diabetes and presents as decreased sexual desire, increased pain during intercourse, decreased sexual arousal, and inadequate lubrication (71). Lower urinary tract symptoms manifest as urinary incontinence and bladder dysfunction…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-12-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.20",
+    "recommendation_text": "12.20 Optimize glucose management to prevent or delay the development of neuropathy in people with type 1 diabetes and to slow the progression of neuropathy in people with type 2 diabetes. Optimize weight, blood pressure, and lipid management to reduce the risk or slow the progression of diabetic neuropathy.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C",
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Risk in Diabetes (ACCORD) trial showed"
+    ],
+    "page": 5,
+    "journal_page": "S265",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.21",
+    "recommendation_text": "12.21 Assess and treat pain related to diabetic peripheral neuropathy and symptoms of autonomic neuropathy to improve quality of life.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Risk in Diabetes (ACCORD) trial showed"
+    ],
+    "page": 5,
+    "journal_page": "S265",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.22",
+    "recommendation_text": "12.22 Gabapentinoids, serotonin-norepinephrine reuptake inhibitors, tricyclic antidepressants, and sodium channel blockers are recommended as initial pharmacologic treatments for neuropathic pain in diabetes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "Risk in Diabetes (ACCORD) trial showed"
+    ],
+    "page": 5,
+    "journal_page": "S265",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Combinations of these medications can provide additional relief of neuropathic pain. A Opioids, including tramadol and tapentadol, should not be used for neuropathic pain treatment in diabetes given the potential for adverse events except in rare circumstances. B Weight Management Obesity is consistently associated with neuropathy in cross-sectional and longitudinal studies (86). While obesity has been established as a risk factor for neuropathy, including in those with diabetes, the treatment of obesity and its impact on neuropathy outcomes are less well studied. The Look AHEAD (Action for Health in Diabetes) randomized trial found that a lifestyle intervention primarily focused on dietary weight loss led to improvements in neuropathy symptoms but not neuropathy examination scores (75). Observational studies of metabolic surgery have also revealed improvements in neuropathy outcomes, but randomized trials are lacking (77,78). Studies are emerging regarding weight loss medications and neuropathy; however, results have been conflicting and further studies are needed (87). Clinical evidence of potential benefits of GLP-1 RA agents on DPN is still controversial and limited (88). In contrast, altered skin sensation, including allodynia (i.e., pain evoked by contact, e.g., with socks, shoes, and bedclothes), has been described with use of either GLP-1 RA (89) or dual glucose-dependent insulinotropic polypeptide and GLP-1 RA agents (90). Exercise often leads to a small reduction in weight and may also have positive effects on diabetic neuropathy. Two systematic reviews have shown that exercise interventions improve diabetic neuropathy outcomes, including symptoms, examination findings, balance, and functional assessments, but the strength of the evidence is low (91,92). Lipid Management Dyslipidemia is a key factor in the development of neuropathy in people with type 2 diabetes and may contribute to neuropathy risk in people with type 1 diabetes (93,94). Although the evidence for a relationship between lipids and neuropathy development has become increasingly clear in type 2 diabetes (with high triglycerides showing the strongest relationship), Retinopathy, Neuropathy, and Foot Care the optimal therapeutic intervention has not been identified. Positive effects of physical activity, weight loss, and metabolic surgery have been reported in individuals with DPN, but use of conventional lipid-lowering pharmacotherapy (such as statins or fibrates) does not appear to be effective in treating or preventing DPN development (95). Blood Pressure Management There are multiple reasons for blood pressure management in people with diabetes, and neuropathy progression (especially in type 2 diabetes) has now been added to this list. Although data from many studies have supported the role of hypertension in the risk of neuropathy development, a meta-analysis of data from 14 countries in the International Prevalence and Treatment of Diabetes and Depression (INTERPRET-DD) study revealed hypertension as an independent risk factor for DPN development with an odds ratio of 1.58 (95% CI 1.18–2.12) (96). In the ACCORD trial, intensive blood pressure intervention also decreased CAN risk by 25% (85). Neuropathic Pain Management Neuropathic pain can be severe and can impact quality of life, affect sleep, limit mobility, and contribute to depression and anxiety (97). No compelling evidence exists in support of glycemic or lifestyle management as therapies for…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-12-23",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.23",
+    "recommendation_text": "12.23 Perform a comprehensive foot evaluation at least annually to identify risk factors for ulcers and amputations.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-24",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.24",
+    "recommendation_text": "12.24 The examination should include inspection of the skin, assessment of foot deformities, neurological assessment (10-g monofilament testing or Ipswich touch test with at least one additional assessment: pinprick, temperature, or vibration), and vascular assessment, including pulses in the legs and feet.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-25",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.25",
+    "recommendation_text": "12.25 Individuals with evidence of sensory loss or prior ulceration or amputation should have their feet inspected at every visit.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-26",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.26",
+    "recommendation_text": "12.26 Obtain a prior history of ulceration, amputation, Charcot foot, angioplasty or vascular surgery, cigarette smoking, retinopathy, and renal disease and assess current symptoms of neuropathy (e.g., pain, burning, numbness) and vascular disease (e.g., leg fatigue, claudication).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-27",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.27",
+    "recommendation_text": "12.27 Initial screening for peripheral artery disease (PAD) should include assessment of lower-extremity pulses, capillary refill time, rubor on dependency, pallor on elevation, and venous filling time. Individuals with a history of leg fatigue, claudication, and rest pain relieved with dependency or decreased or absent pedal pulses should be referred for ankle-brachial index with toe pressures and for further vascular assessment as appropriate.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-28",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.28",
+    "recommendation_text": "12.28 An interprofessional approach facilitated by a podiatrist in conjunction with other appropriate team members is recommended for individuals with foot ulcers and high-risk feet (e.g., those on dialysis, those with Charcot foot, those with a history of prior ulcers or amputation, and those with PAD).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-29",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.29",
+    "recommendation_text": "12.29 Refer individuals who smoke and have a history of prior lower-extremity complications, loss of protective sensation (LOPS), structural abnormalities, or PAD to foot care specialists for ongoing preventive care and lifelong surveillance. These individuals should also be provided with information on the importance of smoking cessation and referred for counseling on smoking cessation.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B",
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-30",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.30",
+    "recommendation_text": "12.30 Provide general preventive foot self-care education to all people with diabetes, including those with LOPS, on appropriate ways to examine their feet (palpation or visual inspection with an unbreakable mirror) for daily surveillance of early foot problems.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-31",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.31",
+    "recommendation_text": "12.31 The use of specialized therapeutic footwear is recommended for people with diabetes at high risk for ulceration, including those with LOPS, foot deformities, ulcers, callous formation, poor peripheral circulation, or history of amputation.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-12-32",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "12",
+    "section_title": "Retinopathy, Neuropathy, and Foot Care",
+    "recommendation_number": "12.32",
+    "recommendation_text": "12.32 For chronic diabetic foot ulcers that have failed to heal with optimal standard care alone, adjunctive treatment with randomized controlled trial– proven advanced agents should be considered (e.g., negative-pressure wound therapy, several skin substitutes, or topical oxygen therapy).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetic Retinopathy",
+      "FOOT CARE"
+    ],
+    "page": 7,
+    "journal_page": "S267",
+    "source_package": "soc_2026_dc26s012_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Foot ulcerations, infections, and amputations are common complications associated with diabetes. These may be the consequences of several factors, including peripheral neuropathy, peripheral artery disease (PAD), and foot deformities. They represent major causes of morbidity and mortality in people with diabetes. Early recognition of at-risk feet and preulcerative lesions as well as prompt treatment of ulcerations and other lower-extremity complications can delay or prevent adverse outcomes. Infection can proceed rapidly in the neuroischemic extremity, often without signs or symptoms commensurate with its severity. Infection is usually the final precipitating cause of lower-extremity amputations (120). Retinopathy, Neuropathy, and Foot Care Prevention and management of diabetic foot complications is a centerpiece of diabetes care. Early recognition requires an understanding of those factors that put people with diabetes at increased risk for ulcerations and amputations. Factors that are associated with the at-risk foot include the following: • Chronic hyperglycemia • Peripheral neuropathy/LOPS • PAD • Foot deformities (bunions, hammertoes, Charcot joint, etc.) • Preulcerative corns or calluses • Prior ulceration • Prior amputation • Smoking • Retinopathy • Nephropathy (particularly individuals on dialysis or posttransplant) • Social determinants of health such as socioeconomic status and access-to-care factors (121) Identifying the at-risk foot begins with a detailed history documenting diabetes management, smoking history, exercise tolerance, history of claudication or rest pain, and prior ulcerations or amputations. A thorough examination of the feet should be performed annually in all people with diabetes and more frequently in at-risk individuals (122). The examination should include assessment of skin integrity, assessment for LOPS using the 10-g monofilament or Ipswich touch test (64,65) along with at least one other neurological assessment tool, pulse examination of the dorsalis pedis and posterior tibial arteries, and assessment for foot deformities such as bunions, hammertoes, and prominent metatarsals, which increase plantar foot pressures and increase risk for ulcerations. At-risk individuals should be assessed at each visit and should be referred to foot care specialists for ongoing preventive care and surveillance. The physical examination can stratify people with diabetes into different categories and determine the frequency of these visits (123) (Table 12.1). Table 12.1—International Working Group on Diabetic Foot risk stratification system and corresponding foot screening frequency Category Ulcer risk Characteristics Examination frequency* 0 Very low No LOPS and no PAD Annually 1 Low LOPS or PAD Every 6–12 months 2 Moderate LOPS + PAD, or LOPS + foot deformity, or PAD + foot deformity Every 3–6 months 3 High LOPS or PAD and one or more of the following: • History of foot ulcer • Amputation (minor or major) • Kidney failure Every 1–3 months Adapted with permission from Schaper et al. (123). LOPS, loss of protective sensation; PAD, peripheral artery disease. *Examination frequency suggestions are based on expert opinion and person-centered requirements. Evaluation for Loss of Protective Sensation The presence of peripheral sensory neuropathy is the single most common component cause for foot ulceration. In a multicenter trial, peripheral neuropathy was found to be a component cause in 78% of people with diabetes with…",
+    "table_refs": [
+      "Table 12.1"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

@@ -1,0 +1,581 @@
+{
+  "version": 1,
+  "catalog_version": 2,
+  "title": "Guideline society portals",
+  "notes": "Society guideline portal registry for Evidence Acquisition connector discovery and RAG partition routing. This is control-plane metadata, not clinical evidence and not a scrape target list. Prefer authorized methods (API \u2192 bulk \u2192 PMC \u2192 official PDF \u2192 licensed \u2192 manual_upload). Default acquisition_method is portal_registry until a concrete connector is chosen.",
+  "acquisition_method_values": [
+    "api",
+    "bulk",
+    "pmc",
+    "pdf",
+    "licensed",
+    "manual_upload",
+    "portal_registry",
+    "tbd"
+  ],
+  "domains": [
+    {
+      "specialty": "Cardiovascular",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "acc",
+          "name": "American College of Cardiology",
+          "abbreviation": "ACC",
+          "portal_url": "https://www.acc.org/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf",
+          "acquisition_notes": "Often official PDF or Tier 6 manual_upload initially; not an HTML scrape target."
+        },
+        {
+          "id": "aha",
+          "name": "American Heart Association",
+          "abbreviation": "AHA",
+          "portal_url": "https://professional.heart.org/en/guidelines-and-statements",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf",
+          "acquisition_notes": "Often official PDF or Tier 6 manual_upload initially; not an HTML scrape target."
+        },
+        {
+          "id": "hfsa",
+          "name": "Heart Failure Society of America",
+          "abbreviation": "HFSA",
+          "portal_url": "https://hfsa.org/clinical-guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "esc",
+          "name": "European Society of Cardiology",
+          "abbreviation": "ESC",
+          "portal_url": "https://www.escardio.org/Guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Diabetes & Endocrinology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "ada",
+          "name": "American Diabetes Association",
+          "abbreviation": "ADA",
+          "portal_url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "aace",
+          "name": "American Association of Clinical Endocrinology",
+          "abbreviation": "AACE",
+          "portal_url": "https://pro.aace.com/clinical-guidance",
+          "acquisition_tier": 4,
+          "acquisition_method": "manual_upload"
+        },
+        {
+          "id": "endocrine_society",
+          "name": "Endocrine Society",
+          "abbreviation": "Endocrine Society",
+          "portal_url": "https://www.endocrine.org/clinical-practice-guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Kidney",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "kdigo",
+          "name": "KDIGO",
+          "abbreviation": "KDIGO",
+          "portal_url": "https://kdigo.org/guidelines/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "nkf_kdoqi",
+          "name": "National Kidney Foundation (NKF/KDOQI)",
+          "abbreviation": "NKF/KDOQI",
+          "portal_url": "https://www.kidney.org/professionals/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Infectious Disease",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "idsa",
+          "name": "Infectious Diseases Society of America",
+          "abbreviation": "IDSA",
+          "portal_url": "https://www.idsociety.org/practice-guideline/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Pulmonary",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "gold",
+          "name": "Global Initiative for Chronic Obstructive Lung Disease",
+          "abbreviation": "GOLD",
+          "portal_url": "https://goldcopd.org/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "ats",
+          "name": "American Thoracic Society",
+          "abbreviation": "ATS",
+          "portal_url": "https://www.thoracic.org/statements/clinical-practice-guidelines/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "chest",
+          "name": "CHEST",
+          "abbreviation": "CHEST",
+          "portal_url": "https://journal.chestnet.org/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Gastroenterology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "acg",
+          "name": "American College of Gastroenterology",
+          "abbreviation": "ACG",
+          "portal_url": "https://gi.org/guidelines/",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "aga",
+          "name": "American Gastroenterological Association",
+          "abbreviation": "AGA",
+          "portal_url": "https://gastro.org/clinical-guidance/",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "asge",
+          "name": "American Society for Gastrointestinal Endoscopy",
+          "abbreviation": "ASGE",
+          "portal_url": "https://www.asge.org/home/resources/key-resources/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Hepatology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aasld",
+          "name": "American Association for the Study of Liver Diseases",
+          "abbreviation": "AASLD",
+          "portal_url": "https://www.aasld.org/practice-guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "easl",
+          "name": "European Association for the Study of the Liver",
+          "abbreviation": "EASL",
+          "portal_url": "https://easl.eu/publication/",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Oncology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "nccn",
+          "name": "National Comprehensive Cancer Network",
+          "abbreviation": "NCCN",
+          "portal_url": "https://www.nccn.org/guidelines",
+          "acquisition_tier": 5,
+          "acquisition_method": "licensed",
+          "acquisition_notes": "Requires licensed API/redistribution rights. Portal is registry metadata only."
+        },
+        {
+          "id": "asco",
+          "name": "American Society of Clinical Oncology",
+          "abbreviation": "ASCO",
+          "portal_url": "https://www.asco.org/practice-patients/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        },
+        {
+          "id": "esmo",
+          "name": "European Society for Medical Oncology",
+          "abbreviation": "ESMO",
+          "portal_url": "https://www.esmo.org/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf"
+        }
+      ]
+    },
+    {
+      "specialty": "Neurology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aan",
+          "name": "American Academy of Neurology",
+          "abbreviation": "AAN",
+          "portal_url": "https://www.aan.com/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Psychiatry",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "apa",
+          "name": "American Psychiatric Association",
+          "abbreviation": "APA",
+          "portal_url": "https://www.psychiatry.org/psychiatrists/practice/clinical-practice-guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "canmat",
+          "name": "Canadian Network for Mood and Anxiety Treatments",
+          "abbreviation": "CANMAT",
+          "portal_url": "https://www.canmat.org/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Rheumatology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "acr",
+          "name": "American College of Rheumatology",
+          "abbreviation": "ACR",
+          "portal_url": "https://rheumatology.org/clinical-practice-guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Hematology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "ash",
+          "name": "American Society of Hematology",
+          "abbreviation": "ASH",
+          "portal_url": "https://www.hematology.org/education/clinicians/guidelines-quality-care",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "isth",
+          "name": "International Society on Thrombosis and Haemostasis",
+          "abbreviation": "ISTH",
+          "portal_url": "https://www.isth.org/page/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Women's Health",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "acog",
+          "name": "American College of Obstetricians and Gynecologists",
+          "abbreviation": "ACOG",
+          "portal_url": "https://www.acog.org/clinical",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "smfm",
+          "name": "Society for Maternal-Fetal Medicine",
+          "abbreviation": "SMFM",
+          "portal_url": "https://www.smfm.org/publications",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Pediatrics",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aap",
+          "name": "American Academy of Pediatrics",
+          "abbreviation": "AAP",
+          "portal_url": "https://publications.aap.org/pediatrics/pages/clinical-practice-guidelines-and-policies",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Geriatrics",
+      "evidence_domain": "Medication Safety",
+      "notes": "Deprescribing / geriatric safety portals (AGS Beers, STOPP/START). Separate from the CPIC PGx engine.",
+      "societies": [
+        {
+          "id": "ags_beers",
+          "name": "American Geriatrics Society (AGS Beers Criteria)",
+          "abbreviation": "AGS",
+          "portal_url": "https://www.americangeriatrics.org/our-work/health-care-professionals/beers-criteria",
+          "acquisition_tier": 4,
+          "acquisition_method": "manual_upload",
+          "acquisition_notes": "Licensed criteria often land via Tier 6 manual_upload until authorized channel exists."
+        },
+        {
+          "id": "stopp_start",
+          "name": "STOPP/START",
+          "abbreviation": "STOPP/START",
+          "portal_url": "https://www.stoppstartcriteria.com/",
+          "acquisition_tier": 4,
+          "acquisition_method": "manual_upload",
+          "acquisition_notes": "Prefer authorized copy / manual_upload; not scrape."
+        }
+      ]
+    },
+    {
+      "specialty": "Pain",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "cdc_opioid",
+          "name": "CDC Opioid Prescribing Guideline",
+          "abbreviation": "CDC Opioid",
+          "portal_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf",
+          "acquisition_notes": "Federal guidance; prefer authorized PDF download over HTML scrape."
+        }
+      ]
+    },
+    {
+      "specialty": "Preventive Care",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "uspstf",
+          "name": "U.S. Preventive Services Task Force",
+          "abbreviation": "USPSTF",
+          "portal_url": "https://www.uspreventiveservicestaskforce.org/",
+          "acquisition_tier": 4,
+          "acquisition_method": "pdf",
+          "acquisition_notes": "Prefer authorized PDF / published recommendation downloads."
+        },
+        {
+          "id": "cdc",
+          "name": "Centers for Disease Control and Prevention",
+          "abbreviation": "CDC",
+          "portal_url": "https://www.cdc.gov/",
+          "acquisition_tier": 1,
+          "acquisition_method": "api",
+          "acquisition_notes": "Prefer CDC official feeds/API when available; portal is discovery."
+        },
+        {
+          "id": "acip",
+          "name": "Advisory Committee on Immunization Practices",
+          "abbreviation": "ACIP",
+          "portal_url": "https://www.cdc.gov/acip/",
+          "acquisition_tier": 1,
+          "acquisition_method": "api",
+          "acquisition_notes": "ACIP schedules often via CDC feeds; portal is discovery."
+        }
+      ]
+    },
+    {
+      "specialty": "Pharmacogenomics",
+      "evidence_domain": "Pharmacogenomics",
+      "notes": "Portal seeds for PGx guideline hubs. CPIC clinical engine remains a separate domain path; keep these portals for RAG indexing.",
+      "societies": [
+        {
+          "id": "cpic",
+          "name": "Clinical Pharmacogenetics Implementation Consortium",
+          "abbreviation": "CPIC",
+          "portal_url": "https://cpicpgx.org/guidelines/",
+          "acquisition_tier": 1,
+          "acquisition_method": "api",
+          "acquisition_notes": "Prefer CPIC official API (see source_connectors cpic_api). Portal URL is discovery only."
+        },
+        {
+          "id": "dpwg",
+          "name": "Dutch Pharmacogenetics Working Group",
+          "abbreviation": "DPWG",
+          "portal_url": "https://www.knmp.nl/patientenzorg/medicatiebewaking/farmacogenetica/pharmacogenetics-1",
+          "acquisition_tier": 4,
+          "acquisition_method": "tbd",
+          "acquisition_notes": "Acquisition channel TBD; portal is discovery/registry only."
+        }
+      ]
+    },
+    {
+      "specialty": "Medication Optimization",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "choosing_wisely",
+          "name": "Choosing Wisely",
+          "abbreviation": "Choosing Wisely",
+          "portal_url": "https://www.choosingwisely.org/",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Nutrition",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aspen",
+          "name": "American Society for Parenteral and Enteral Nutrition",
+          "abbreviation": "ASPEN",
+          "portal_url": "https://www.nutritioncare.org/guidelines_and_clinical_resources/clinical_guidelines/",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "espen",
+          "name": "European Society for Clinical Nutrition and Metabolism",
+          "abbreviation": "ESPEN",
+          "portal_url": "https://www.espen.org/guidelines-home",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Critical Care",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "sccm",
+          "name": "Society of Critical Care Medicine",
+          "abbreviation": "SCCM",
+          "portal_url": "https://www.sccm.org/Clinical-Resources/Guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Emergency Medicine",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "acep",
+          "name": "American College of Emergency Physicians",
+          "abbreviation": "ACEP",
+          "portal_url": "https://www.acep.org/patient-care/clinical-policies",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Transplant",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "ast",
+          "name": "American Society of Transplantation",
+          "abbreviation": "AST",
+          "portal_url": "https://www.myast.org/education/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        },
+        {
+          "id": "kdigo_transplant",
+          "name": "KDIGO Transplant Guidelines",
+          "abbreviation": "KDIGO Transplant",
+          "portal_url": "https://kdigo.org/guidelines/",
+          "notes": "Shares the KDIGO guidelines hub with general kidney guidance.",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Dermatology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aad",
+          "name": "American Academy of Dermatology",
+          "abbreviation": "AAD",
+          "portal_url": "https://www.aad.org/member/clinical-quality/guidelines",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    },
+    {
+      "specialty": "Ophthalmology",
+      "evidence_domain": "Guideline Optimization",
+      "societies": [
+        {
+          "id": "aao",
+          "name": "American Academy of Ophthalmology",
+          "abbreviation": "AAO",
+          "portal_url": "https://www.aao.org/preferred-practice-pattern",
+          "acquisition_tier": 4,
+          "acquisition_method": "portal_registry",
+          "acquisition_notes": "Portal registry entry for connector discovery \u2014 not authorization to scrape HTML. Prefer pdf, licensed, pmc, or manual_upload when rights exist."
+        }
+      ]
+    }
+  ]
+}

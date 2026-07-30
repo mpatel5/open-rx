@@ -1,0 +1,1457 @@
+[
+  {
+    "id": "ada-2026-5-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.1",
+    "recommendation_text": "5.1 Advise all people with diabetes to participate in developmentally and cul-turally appropriate diabetes self-management education and support (DSMES) to facilitate informed decision-making, self-care behaviors, problem-solving, and active collaboration with the health care team.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support"
+    ],
+    "page": 1,
+    "journal_page": "S89",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.2",
+    "recommendation_text": "5.2 Provide DSMES at diagnosis, annually and/or when not meeting treatment goals, when complicating factors develop (e.g., medical, functional, and psychoso-cial), and when transitions in life and care occur.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support"
+    ],
+    "page": 1,
+    "journal_page": "S89",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Facilitating Positive Health Behaviors and Well-being The overall objectives of DSMES are to support informed decision-making, self-care behaviors, problem-solving, and ac-tive collaboration with the health care team to improve clinical outcomes, health status, and well-being in a cost-effective manner (2). DSMES facilitates the knowl-edge, decision-making, and skills mastery necessary for optimal diabetes self-care and incorporates the needs, goals, and life experiences of the person with diabe-tes (10). When providing DSMES, health care professionals should consider a per-son’s burden of treatment, level of self-efﬁcacy for self-care behaviors, and de-gree of social and family support. En-gagement in self-management behaviors and subsequent clinical outcomes, health status, and quality of life, in addition to psychosocial factors affecting the per-son’s ability to self-manage, should be monitored on an individualized timeframe (e.g., the four critical times listed in Rec-ommendation 5.2). A randomized con-trolled trial (RCT) that evaluated a decision-making education and skill-building program (11) improved health outcomes and quality of care (12). Using judgmental words is associated with increased feelings of shame and guilt; therefore, health care professionals should consider the impact language has on building therapeutic and productive rela-tionships. Health care professionals should use positive, strengths-based words and phrases that put people ﬁrst (13). See sec-tion 4, “Comprehensive Medical Evaluation and Assessment of Comorbidities,” for more on use of language. In accordance with the “2022 National Standards for Diabetes Self-Management Education and Support” (here referred to as the National Standards for DSMES) (10), all people with diabetes should partici-pate in developmentally appropriate and culturally sensitive DSMES, as it helps people with diabetes identify and implement effec-tive self-management strategies and coping skills (2). DSMES includes collaborative goal setting that improves empowerment, self-management, and quality of life as the person with diabetes encounters new challenges and as advances in treatment become available (14–16). Moreover, DSMES should be thought of as an ongo-ing process—not a one-time occurrence. The National Standards for DSMES (10) include delivery of content addressing: • Pathophysiology of diabetes and treat-ment options • Healthy coping • Healthy eating • Being active • Taking medication • Monitoring • Reducing risk (treating acute and chronic complications) • Problem-solving and behavior change strategies In addition to providing DSMES upon diagnosis, there are additional critical time points when the need for DSMES should be evaluated by the health care profes-sional and/or interprofessional team, with referrals made as needed (2): • Annually and/or when not meeting treatment goals, whichever is more frequent • When complicating factors (e.g., health conditions, physical or functional limita-tions, emotional factors, and basic living needs) that inﬂuence self-management develop • When transitions in life and care occur DSMES empowers individuals with di-abetes and their families by providing tools to make informed self-management deci-sions (10,13). DSMES should be person-centered—placing the person with diabetes and their family and/or support system at the center of the care model as they work in collaboration with health care profes-sionals. Person-centered care is…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.3",
+    "recommendation_text": "5.3 Assess clinical outcomes, health status, and well-being as key goals of DSMES on an individualized timeframe.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.4",
+    "recommendation_text": "5.4 Use behavioral strategies (e.g., motivational interviewing, goal setting, problem-solving) to support DSMES and engagement in behaviors known to optimize health-related quality of life and outcomes.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.5",
+    "recommendation_text": "5.5 Provide culturally and socially appropriate DSMES responsive to personal preferences and needs in group or individual settings. Com-municate DSMES participation with the diabetes care team.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.6",
+    "recommendation_text": "5.6 Offer DSMES via telehealth and/or digital interventions to meet individ-ual preferences, reduce access barriers, and improve satisfaction.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.7",
+    "recommendation_text": "5.7 DSMES can improve outcomes and reduce costs, so reimbursement by third-party payors is recommended.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.8",
+    "recommendation_text": "5.8 Identify and address barriers to DSMES that exist at the payor, health system, clinic, health care professional, and individual levels.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.9",
+    "recommendation_text": "5.9 Assess the social determinants of health to guide and design delivery of DSMES to maximize health equity across populations.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Diabetes Self-Management Education And Support",
+      "DSMES empowers individuals with di-"
+    ],
+    "page": 2,
+    "journal_page": "S90",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Evidence for the Benefits DSMES is associated with improved dia-betes knowledge and self-care behaviors (18,19), lower A1C (19–22), lower self-reported weight (23), improved quality of life (24,25), reduced all-cause mortality risk (26), positive coping behaviors (6,27), and lower health care costs (28–30). DSMES is also associated with an increased use of primary care and preventive services (28,31) and less frequent use of acute care and inpatient hospital services (23). People with diabetes who participate in DSMES are more likely to follow best practice treat-ment recommendations, particularly those with Medicare, and have lower Medicare and insurance claim costs (31,32). DSMES interventions have better outcomes when they are >10 h over the course of 6–12 months (20) and provide ongoing culturally (31,33,34) and age-appropriate (35,36) support (14,15,37). Additionally, DSMES is also more effective when it is tailored to in-dividual needs and preferences, addresses psychosocial issues, and incorporates be-havioral strategies (13,27,38,39). Individual and group approaches are effective (23,40), with a slight beneﬁt realized by those who engage in both (20). Strong evidence now exists for the beneﬁts of telehealth, telemedicine, and telephone-based or internet-based (i.e., virtual) DSMES for diabetes prevention and management in a wide variety of populations and age-groups (10,41–43). When feasible, the best choice for deliv-ery of DSMES is whatever approach aligns best with individual preferences. A 2023 systematic review and meta-analysis of RCTs reported moderate evidence indicat-ing digital health technologies (e.g., mo-bile apps, websites, digital coaching, and SMS [i.e., texting]) can be effective modes of intervention delivery for DSMES. In fact, telehealth-based interventions have been Facilitating Positive Health Behaviors and Well-being found to produce a greater reduction in A1C (−0.30 percentage points; 95% CI −0.42 to −0.19) compared with control (42). Importantly, these digital methods provide outcomes that are comparable with or even better than those seen with traditional in-person care (42). Greater A1C reductions are demonstrated with increased virtual engagement, although data from trials are heterogeneous. Diabetes care and education specialists (DCES) are effective providers of DSMES. Members of the DSMES team can include a variety of health care professionals such as nurses (registered nurses and nurse practitioners), registered dietitian nutri-tionists (RDNs), pharmacists, social work-ers, certiﬁed health education specialists, exercise physiologists, psychologists and behavioral health professionals, commu-nity health workers, care coordinators or navigators, and others who can tailor cur-ricula to individual needs (44–46). Team members acting in a DCES capacity should have specialized clinical knowledge of di-abetes and behavior change principles. In addition, a DCES needs to be knowledge-able about technology-enabled services and can serve as a technology champion within their practice (47). Credentials such as certiﬁed DCES (cbdce.org/) and/or board certiﬁcation in advanced diabetes man-agement (BC-ADM) (diabeteseducator.org/education/certiﬁcation/bc_adm) demon-strates an individual’s specialized training and expertise in diabetes management, ed-ucation, and support (10), and engagement with qualiﬁed professionals has been shown to improve diabetes-related outcomes (48). There is also continued and growing…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.10",
+    "recommendation_text": "5.10 Provide individualized medical nutrition therapy by referring people with prediabetes or diabetes to a registered dietitian nutritionist, preferably one who has comprehensive experience in diabetes care.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.11",
+    "recommendation_text": "5.11 Diabetes medical nutrition therapy can result in cost savings and improved cardiometabolic outcomes and should be reimbursed by insurance.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.12",
+    "recommendation_text": "5.12 Provide an overweight or obesity treatment plan based on their nutrition, physical activity, and behavioral health status for all people with overweight or obesity, aiming for at least 5–7% weight loss.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.13",
+    "recommendation_text": "5.13 For diabetes prevention and management of people with prediabetes or diabetes, recommend individualized meal plans that keep nutrient quality, total calories, and metabolic goals in mind.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.14",
+    "recommendation_text": "5.14 Eating patterns should emphasize key nutrition principles (inclusion of nonstarchy vegetables, whole fruits, legumes, lean proteins, whole grains, nuts and seeds, and low-fat dairy or nondairy alternatives) and minimize consumption of red meat, sugar-sweetened beverages, sweets, reﬁned grains, processed and ultraprocessed foods in people with prediabetes and diabetes.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.15",
+    "recommendation_text": "5.15 Consider reducing carbohydrate intake for some adults with diabetes to improve glycemia. An effective way to achieve this is by limiting consumption of processed foods.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.16",
+    "recommendation_text": "5.16 Assess intake of supplements, as supplementation with micronutrients (e.g., vitamins and minerals, such as magnesium or chromium) or herbs or spices (e.g., cinnamon and aloe vera) is not recommended for glycemic beneﬁts.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.17",
+    "recommendation_text": "5.17 Counsel against β-carotene supplementation, as there is evidence of harm for certain individuals and it confers no beneﬁt.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.18",
+    "recommendation_text": "5.18 Advise adults with diabetes and those at risk for diabetes who consume alcohol to not exceed the recommended daily limits. Advise abstainers to not start drinking alcohol, even in moderation.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-19",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.19",
+    "recommendation_text": "5.19 Counsel people with diabetes about the signs, symptoms, and self-management of delayed hypoglycemia and the importance of monitoring glucose after drinking alcohol to reduce hypoglycemia risk, especially when using insulin or insulin secretagogues.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-20",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.20",
+    "recommendation_text": "5.20 Counsel people with diabetes to limit sodium consumption to <2,300 mg/day, as clinically appropriate, and the best way to achieve this is through limiting consumption of processed foods.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-21",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.21",
+    "recommendation_text": "5.21 Encourage people with diabetes and those at risk for diabetes to consume water over other beverages.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-22",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.22",
+    "recommendation_text": "5.22 Counsel people with diabetes and those at risk for diabetes that nonnutritive sweeteners can be used in place of sugar-sweetened products if consumed in moderation and for the short term to reduce overall calorie and carbohydrate intake.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-23",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.23",
+    "recommendation_text": "5.23 Counsel and regularly monitor individuals pursuing intentional weight loss to ensure adequate nutritional intake, with particular attention to preventing protein insufﬁciency and micronutrient deﬁciencies.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-24",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.24",
+    "recommendation_text": "5.24 Emphasize minimally processed, nutrient-dense, high-ﬁber sources of carbohydrate (at least 14 g ﬁber per 1,000 kcal).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-25",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.25",
+    "recommendation_text": "5.25 Advise people with diabetes and those at risk for diabetes to replace sugar-sweetened beverages (including any juices) with water or low-calorie or no-calorie beverages and minimize foods with added sugar to manage glycemia and reduce risk for cardiometabolic disease.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-26",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.26",
+    "recommendation_text": "5.26 Educate individuals with diabetes who are at risk for developing diabetic ketoacidosis and who are treated with sodium–glucose cotransporter inhibition on the risks and signs of ketoacidosis and methods of risk mitigation management, provide them with appropriate tools for ketone measurement (i.e., serum β-hydroxybutyrate), and discourage a ketogenic eating pattern.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-27",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.27",
+    "recommendation_text": "5.27 Provide education on the glycemic impact of carbohydrate, A fat, and protein B tailored to an individual’s needs, insulin plan, and preferences for care to optimize mealtime insulin dosing.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-5-28",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.28",
+    "recommendation_text": "5.28 Counsel people using ﬁxed insulin doses about consistent patterns of carbohydrate intake with respect to time and amount while considering the insulin action time, as it can result in improved glycemia and reduce the risk for hypoglycemia.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-29",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.29",
+    "recommendation_text": "5.29 Counsel people with diabetes and those at risk for diabetes to incorporate more plant-based protein sources (e.g., nuts, seeds, and legumes) as part of an overall diverse eating pattern to reduce cardiovascular disease risk.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-30",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.30",
+    "recommendation_text": "5.30 Counsel people with diabetes and those at risk for diabetes to consider an eating plan emphasizing elements of a Mediterranean eating pattern, which is rich in fatty ﬁsh, nuts, and seeds, to reduce cardiovascular disease risk and improve glucose metabolism.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-31",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.31",
+    "recommendation_text": "5.31 Counsel people with diabetes and those at risk for diabetes to limit intake of foods high in saturated fat to help reduce cardiovascular disease risk.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Medical Nutrition Therapy",
+      "Facilitating Positive Health Behaviors and Well-being"
+    ],
+    "page": 5,
+    "journal_page": "S93",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Meal Planning There is no ideal percentage of calories from carbohydrate, protein, or fat for people with diabetes. Therefore, macronu-trient distribution should be based on an individualized assessment of current eating patterns, preferences, and metabolic goals. Members of the health care team should complement and reinforce MNT by pro-viding evidence-based guidance to help Facilitating Positive Health Behaviors and Well-being people with diabetes make healthy food choices that meet their individualized needs and improve overall health. Ultimately, ongoing diabetes and nutrition education paired with appropriate support to im-plement and sustain health behaviors are recommended (78). Table 5.2-Nutrition behaviors to encourage • Vegetables—especially nonstarchy vegetables that are dark green, red, and orange in color; fresh, frozen, or low-sodium canned are all acceptable vegetable options. • Legumes—dried beans, peas, and lentils. • Fruits—especially whole fruit—fresh, frozen, or canned in own juice (or no added sugar) are all acceptable fruit options. • Foods with at least 3 g of ﬁber per serving are generally considered higher ﬁber choices. Whole-grain foods—where culturally appropri-ate, whole-grain versions of commonly consumed foods, such as 100% whole-wheat breads or pastas and brown rice. When not culturally appropriate, focus more on portion control. • Water should be the primary beverage of choice. • For individuals who do not prefer plain water, no-calorie alternatives are the next best choice. Options include adding lemon, lime, ber-ries, or cucumber slices to water; sparkling no-calorie water or ﬂavored no-calorie waters; no-calorie carbonated beverages. • Plant-based proteins can include legumes (e.g., soybeans, pinto beans, black beans, garbanzo beans, dried peas, and lentils), nuts, and seeds. • Meats and poultry should be from fresh, frozen, or low-sodium canned and in lean forms (e.g., chicken breast and ground turkey). • Heart-healthy wild-caught fatty ﬁsh such as salmon, tuna, sardines, and mackerel. Fresh, frozen, or low-sodium canned are all acceptable options. • Use herbs (e.g., basil, fennel, mint, parsley, rosemary, and thyme) and spices (e.g., cinnamon, garam masala, ginger, pepper, and tur-meric) to season foods instead of salt or salt-containing preparations. • Incorporate onions, garlic, celery, carrots, and other vegetables as a base for preparing various homemade foods. • Cook with vegetable oil (e.g., avocado, canola, and olive) in place of fats high in saturated fat (e.g., butter, coconut oil, lard, and shortening). • Plan out meals for the week. Grocery shop using a list. Cook on a day off so there are ready-to-eat and ready-to-reheat homemade meals waiting in the fridge or freezer. • Include family or roommates in meal preparation; share the responsibilities of grocery shopping and cooking and use time off for meal preparation in advance when possible. Research conﬁrms a variety of eating pat-terns are acceptable for diabetes manage-ment (46,74,82,83). Evidence-based eating patterns most frequently recommended include Mediterranean, DASH, low-fat, car-bohydrate-restricted, vegetarian, and vegan eating patterns. Until evidence around ben-eﬁts of speciﬁc eating patterns is strength-ened, health care professionals should focus on the common core characteristics among healthful patterns: inclusion of nonstarchy vegetables, whole fruits, legumes, whole grains, nuts, seeds, and low-fat dairy prod-ucts or…",
+    "table_refs": [
+      "Table 5.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-32",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.32",
+    "recommendation_text": "5.32 Use the updated International Diabetes Federation along with Diabe-tes and Ramadan International Alliance comprehensive prefasting risk assess-ment to generate a risk score for the safety of religious fasting. Provide fasting-focused education to minimize risks.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Religious Fasting",
+      "Religious Fasting"
+    ],
+    "page": 12,
+    "journal_page": "S100",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-33",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.33",
+    "recommendation_text": "5.33 Assess and optimize treatment plan, dose, and timing for people with diabetes well in advance of religious fasting to reduce risk of hypoglycemia, dehydration, hyperglycemia, and/or ketoacidosis.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Religious Fasting",
+      "Religious Fasting"
+    ],
+    "page": 12,
+    "journal_page": "S100",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Although intermittent fasting and time-restricted eating are speciﬁc dietary strategies for energy restriction, religious fasting has been practiced for thousands of years and is part of many faith-based traditions. Duration, frequency, and type of fast vary among different religions (220). For example, Jewish people ab-stain from any intake for ∼25 h during Yom Kippur (221,222). For Muslims, Ramadan fasting lasts for a full month, when abstinence from any food or drink is required from dawn to dusk (223). In-dividuals with diabetes who fast have an increased risk for hypoglycemia, dehy-dration, hyperglycemia, and ketoacidosis (224,225). Prefasting risk assessment is essential to increase level of safety (224,225). Various risk factors need to be consid-ered for every individual wishing to fast. Some of these factors are related to the type of fast, type of diabetes, and/or the individual. Indeed, health care pro-fessionals should inquire about any reli-gious fasting for people with diabetes and provide education and support to accommodate their choice. The number of fasting days is an important factor to consider. In Ramadan fasting, a person fasts from dawn to dusk for a lunar month (29–30 days). It is important for the health care professional to compre-hensively assess these risk factors well in advance of the planned fasting date, as some of them are modiﬁable. Some of these factors are related to the na-ture of the fasting practice, others are related to diabetes, and others might be due to individual factors such as the physical intensity of their work and/or the nutrition choices when they break their fast. The International Diabetes Fed-eration along with Diabetes and Ramadan International Alliance adopted a risk calcu-lator for the various risk factors (224,226). Several clinical studies from different countries have been published that assess the validity of the fasting risk score and the ease of use of it (226–229). The accu-mulation of these risk factors provides a risk score as low, moderate, or high (Table 5.3) (224). W hile t he r isks o f d if-ferent religious fasting practices may vary, this risk calculator provides some useful guidance for other types of religious fasting. Prefasting education regarding the im-portance of increasing the frequency of glucose monitoring for people wishing to fast is very important. Timing of glucose monitoring is also especially important, Facilitating Positive Health Behaviors and Well-being Table 5.3—Elements for risk calculation and suggested risk score for people with diabetes who seek to fast during Ramadan Fasting risk element Risk score 1. Pregnancy with any type of diabetes • Yes 6.5 2. Diabetes type • Type 1 diabetes or LADA 1 • Type 2 diabetes or any other type of diabetes 0 3. Duration of diabetes (years) • >20 years 1 • 10–20 years 0.5 • <10 years 0 4. Type of diabetes treatment (select all that are relevant) • Multiple daily premixed insulin injections 2 • Once-daily premixed insulin 1.5 • Open-loop insulin pump 1.5 • Automated insulin delivery system 1 • Standard basal insulin (NPH, detemir, or glargine 100) 1 • Ultra-long-acting basal insulin (glargine 300 or degludec) 0.75 • Short-acting insulin 0.75 • Glibenclamide or glipizide 0.75 • Modern sulfonylurea (gliclazide, gliclazide MR, glimepride) or repeglanide 0.5 • ≥2 glucose-lowering medications excluding insulin or sulfonylurea 0.25 • Nutrition modiﬁcation only or monotherapy (excluding insulin or sulfonylurea) 0 5.…",
+    "table_refs": [
+      "Table 5.3"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-34",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.34",
+    "recommendation_text": "5.34 Evaluate baseline physical activ-ity and sedentary time for all people with diabetes and those at risk for diabetes. For people who do not meet activity guidelines, encourage an increase in physical activities above baseline with the goal of meeting ac-tivity guidelines. Counsel that pro-longed sitting should be interrupted at least every 30 min for blood glu-cose and other beneﬁts.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B",
+      "C"
+    ],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-35",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.35",
+    "recommendation_text": "5.35 Counsel children and adolescents with type 1 diabetes or type 2 di-abetes B to engage in 60 min/day or more of moderate- or vigorous-in-tensity aerobic activity, with muscle-strengthening and bone-strengthen-ing activities at least 3 days/week, and to limit the amount of time being spent sedentary, including recreational screen time.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-36",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.36",
+    "recommendation_text": "5.36 Counsel most adults with type 1 diabetes and type 2 diabetes B to engage in 150 min or more of mod-erate- to vigorous-intensity aerobic activity per week, spread over at least 3 days/week, w ith n o more than 2 c on-secutive days without activity. Shorter durations (minimum 75 min/week) of vigorous-intensity or interval training may be sufﬁcient for more physically ﬁt individuals.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-5-37",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.37",
+    "recommendation_text": "5.37 Counsel adults with type 1 diabe-tes and type 2 diabetes B to engage in 2–3 sessions/week of resistance ex-ercise on nonconsecutive days.",
+    "evidence_grade": null,
+    "evidence_grades": [],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "missing_evidence_grade"
+    ]
+  },
+  {
+    "id": "ada-2026-5-38",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.38",
+    "recommendation_text": "5.38 Counsel most older adults with diabetes to engage in ﬂexibility train-ing and balance training 2–3 times/week.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-39",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.39",
+    "recommendation_text": "5.39 Counsel all people with diabe-tes who are treated with obesity pharmacotherapy or metabolic sur-gery that meeting physical activity recommendations, in particular mus-cle-strengthening exercises, may be beneﬁcial for maintaining lean body mass.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Physical Activity"
+    ],
+    "page": 14,
+    "journal_page": "S102",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Physical activity includes all movement that increases energy use, and exercise is a more speciﬁc form of physical a ctiv-ity that is structured and designed to improve physical ﬁtness. Both physical activity and exercise demonstrate nu-merous beneﬁts for people with and at Facilitating Positive Health Behaviors and Well-being risk for diabetes and are important for the diabetes management plan. Higher levels of total and leisure-time physical activity are associated with a lower risk of cardiovascular and overall mortality in people with diabetes (241,242). Leisure-time activity may also help prevent type 2 diabetes (243) and reduce A1C in those with diabetes (244). Moreover, data from the DPPOS noted that self-reported habit-ual physical activity is positively associated with 6-min walking distance, which sug-gests long-term beneﬁts of regular physical activity engagement (245). Exercise and physical activity have favorable effects on glycemia, cardiovascular risk factors, weight loss, body composition, mobility, mortality, psychosocial well-being, and physical func-tion in people with diabetes (242,246–254). Table 5.4—Changes in medications during fasting Medication name Risk of hypoglycemia Timing Total daily dose Metformin, SGLT2 inhibitor, DPP-4 inhibitor, GLP-1 receptor agonist, acarbose, or pioglitazone Low • If once daily, then take at main mealtime. • If twice daily, then split dose be-tween the two meals. • If once weekly, no change of time. • No change New generation of sulfonylurea (glimepiride and gliclazide) Low to moderate • If once daily, then take at main mealtime. • If twice daily, then split dose be-tween the two meals. • Reduce dose if glucose levels are within individualized goal range and if no hypoglycemia or hyperglycemia is present at baseline. Older generation of sulfonylurea (glyburide) Moderate to high • Take at time of main meal • Replace with newer-generation sulfo-nylurea or reduce dose by 50%. Basal insulin Moderate to high • For longer-acting basal analogs (glargine 300 or degludec), no need to change timing. • For other basal insulins, take at beginning of breaking fast meal. • Choose the insulin with lower risk of hypoglycemia among the class. • Reduce dose by 25–35% if not well managed. Prandial insulin High • At mealtime • Reduce dose of insulin for the meal followed by fasting (35–50%). • For other meals, insulin dose should match carbohydrate intake. Mixed insulin and insulin coformulations High • If once daily, then take at main mealtime. • If twice daily, then split dose be-tween the two meals • Reduce dose of insulin for the meal followed by fasting (35–50%). • For other meals, no change of dose. DPP-4, dipeptidyl peptidase 4; GLP-1, glucagon-like peptide 1; SGLT2, sodium–glucose cotransporter 2. Given the beneﬁts of physical activity and exercise for people with diabetes, they should be recommended and pre-scribed to all individuals who are at risk for or have diabetes as part of the diabe-tes care plan, unless otherwise contrain-dicated. Speciﬁc recommendations and precautions on the type of activity will vary by diabetes type, age, and presence of complications. Health care professionals should support people with diabetes to set stepwise goals toward meeting the recom-mended exercise volume. As individuals intensify their exercise program, medi-cal monitoring may be indicated to en-sure safety and evaluate the effects on glycemic management. Exercise and ac-tivity plans should be tailored…",
+    "table_refs": [
+      "Table 5.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-40",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.40",
+    "recommendation_text": "5.40 Ask people with diabetes routinely about the use of tobacco or vape prod-ucts. Advise complete avoidance of tobacco and vaping. For individuals who use t hese products, provide or r e-fer for combination treatment consist-ing of tobacco and/or vape product(s) cessation counseling and pharmaco-logic therapy.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "E-Cigarettes, And Cannabis"
+    ],
+    "page": 19,
+    "journal_page": "S107",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-41",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.41",
+    "recommendation_text": "5.41 Advise people with type 1 diabe-tes and those with other forms of diabetes at risk for diabetic ketoacido-sis not to use recreational cannabis in any form.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "E-Cigarettes, And Cannabis"
+    ],
+    "page": 19,
+    "journal_page": "S107",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "A causal link between cigarette smoking and diabetes has been well established for over a decade (334). Results from epi-demiologic, case-control, and cohort stud-ies support the causal link between cigarette smoking and multiple health risks that profoundly affect the morbidity and mortality of people with diabetes (334). People with diabetes who smoke and are exposed to second-hand smoke have a heightened risk of macrovascular compli-cations (e.g., cardiovascular and peripheral vascular disease), microvascular complica-tions (e.g., kidney disease and visual im-pairment), elevated A1C, and premature death compared with those who do not smoke and are not exposed to second-hand smoke (335,336). Findings from a systematic review and meta-analysis show a dose-response relation for current smok-ing and the risk for type 2 diabetes; this risk decreases as the time since quitting increases (337). Routine (every visit with every person), thorough assessment of all types of to-bacco use is essential to prevent tobacco product initiation and promote cessation. Evidence demonstrates quitting smoking reduces or reverses adverse health effects in addition to increasing life expectancy by up to 10 years (338). However, tobacco use among adults with chronic conditions remains higher than the general popula-tion, despite recent declines in smoking among middle-aged and older adults with diabetes (339). Numerous RCTs demon-strate the efﬁcacy and cost-effectiveness of both intensive and brief counseling on smoking cessation, including the use of telephone quit lines and web-based inter-ventions, in reducing tobacco use and main-taining abstinence from smoking (338,340). The World Health Organization recom-mends both counseling and pharma-cologic therapy to assist with smoking cessation in nonpregnant adults ( ). A secondary data analysis of the Evaluating Adverse Events in a Global Smoking Cessa-tion Study (EAGLES), a randomized, double-blind, triple-dummy, placebo-controlled and active-controlled trial, found varenicline to be the most efﬁcacious pharmacother-apy for people with diabetes compared 341 Facilitating Positive Health Behaviors and Well-being with placebo (342). These ﬁndings sup-port the American Thoracic Society 2020 guideline recommending varenicline as a ﬁrst-line pharmacotherapy for tobacco de-pendence (343). However, despite the ef-fectiveness of pharmacologic therapy and counseling, more than two-thirds of people trying to quit do not receive treatment fol-lowing evidence-based guidelines (338). Weight gain after smoking cessation is a concern for diabetes management and risk for new onset of disease (344). While postcessation weight gain is an identiﬁed issue, studies have found that an average weight gain of 3–5 kg does n ot n ecessarily persist long term or diminish the substan-tial cardiovascular beneﬁt realized from smoking cessation (337). A systematic re-view and meta-analysis comparing those who quit smoking to those who smoke stratiﬁed by postcessation weight gain found smoking cessation lowered the risk of CVD and all-cause mortality regardless of postcessation weight gain (345). An-other systematic review and meta-analysis of interventions to prevent weight gain following smoking cessation identiﬁed sev-eral approaches that may modestly reduce weight gain, including personalized weight management programs, exercise programs, nicotine replacement therapy, and ﬂuoxe-tine (346). Emerging research suggests GLP-1 RAs may…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-42",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.42",
+    "recommendation_text": "5.42 Provide psychosocial care to all people with diabetes as part of rou-tine medical care delivered by trained health care professionals using a collaborative, person-centered, cul-turally informed approach.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "When psychosocial concerns cannot be"
+    ],
+    "page": 21,
+    "journal_page": "S109",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-43",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.43",
+    "recommendation_text": "5.43 Implement screening protocols for psychosocial concerns, preferably using age-appropriate standardized and validated tools. Screen at least annually or when there is a change in health status, treatment, or life cir-cumstances.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "When psychosocial concerns cannot be"
+    ],
+    "page": 21,
+    "journal_page": "S109",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-44",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.44",
+    "recommendation_text": "5.44 Refer to behavioral health pro-fessionals or other trained health care professionals, ideally those with experience in diabetes, for further as-sessment and treatment of psychoso-cial concerns as indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "When psychosocial concerns cannot be"
+    ],
+    "page": 21,
+    "journal_page": "S109",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Screening Health care teams and clinical practices should develop and implement psychoso-cial screening protocols to ensure routine monitoring of psychosocial well-being and to identify potential concerns among peo-ple with diabetes, following published guid-ance and recommendations (398,399). Topics to screen for may include, but are not limited to, attitudes about diabetes, expectations for treatment and outcomes (especially related to starting a new treat-ment or technology), general and diabetes-related mood, stress, and/or quality of life (e.g., diabetes distress, depressive symp-toms, anxiety symptoms, and fear of hypo-glycemia), available resources (ﬁnancial, social, family, and emotional), and/or psy-chiatric history. Given elevated rates of suicidality among people with diabetes (400,401), screening for suicidality may also be appropriate (402–404). A list of age-appropriate screening and evalua-tion measures is provided in the ADA po-sition statement “Psychosocial Care for People with Diabetes” (1), and guidance has been published about selection of screening tools, clinical thresholds, and frequency of screening (405,406). Key opportunities for psychosocial screening include diagnosis, routine visits, hospitalizations, new onset of complica-tions, transitions in care (e.g., pediatric to adult care teams [407]), changes in medi-cal treatment, and when problems with achieving A1C goals, quality of life, or self-management arise. Additionally, changes in life circumstances and SDOH affect a person’s ability to self-manage their dia-betes. Thus, screening for SDOH should also be incorporated into routine care (408). When caregivers or family mem-bers play a signiﬁcant role in diabetes care, their psychosocial concerns should be assessed and addressed by appropri-ate professionals (407,409). Standardized, validated, age-appropriate tools for psychosocial monitoring and screening can also be used (1). The ADA provides access to tools for screening speciﬁc psychosocial topics, such as dia-betes distress, fear of hypoglycemia, and other relevant psychological symptoms, at professional.diabetes.org/sites/default/ﬁles/media/ada_mental_health_toolkit_ questionnaires.pdf. Additional informa-tion about developmentally speciﬁc psy-chosocial screening topics is available in section 14, “Children and Adolescents,” and section 13, “Older Adults.” Health care professionals may also use informal verbal inquiries, for example, by asking whether there have been persistent changes in mood during the past 2 weeks or since the individual’s last appointment and whether the person can identify a trigger-ing event or change in circumstances. Dia-betes care professionals should also ask whether there are new or different bar-riers to treatment and self-management, such as feeling overwhelmed or stressed Facilitating Positive Health Behaviors and Well-being by having diabetes (see DIABETES DISTRESS, be-low), changes in ﬁnances, or competing medical demands (e.g., the diagnosis of a co-occurring condition). Psychological Assessment and Treatment When psychosocial concerns are identi-ﬁed and cannot be addressed adequately in routine diabetes care, referral to a qual-iﬁed behavioral health professional, pref-erably one specializing in diabetes, should be made for comprehensive evaluation, diagnosis, and treatment (377,396,397). Indications for referrals may include posi-tive screening for diabetes distress, de-pression, anxiety, disordered eating, or…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-45",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.45",
+    "recommendation_text": "5.45 Screen for diabetes distress at least annually in people with diabetes, caregivers, and family members, and repeat screening when treatment goals are not met, at transitional times, and/or in the presence of d iabetes c omplica-tions. Health care professionals should consider referral to a qualiﬁed behav-ioral health professional, ideally one with experience in diabetes, for fur-ther assessment and treatment if not adequately addressed during medical appointments.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Diabetes Distress"
+    ],
+    "page": 22,
+    "journal_page": "S110",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Diabetes distress is common and refers to the emotional burdens and worries as-sociated with living with and managing a demanding chronic condition (421,422). Diabetes distress is distinct from depres-sion and anxiety and has unique relation-ships with glycemia and other outcomes (423,424) (Tables 5.6 and 5.7). The con-stant behavioral demands of diabetes self-management (taking medications, monitoring glucose levels, moderating food intake, and participating in physical activity) and the potential or actual dis-ease progression are associated with in-creased diabetes distress (425,426). In individuals with type 2 diabetes, prevalence rates of d iabetes distress e xceed 60% (425,427), whereas in those with type 1 di-abetes, rates surpass 70% (426). Parents of children and adolescents with type 1 di-abetes also experience diabetes distress, which is associated with greater family conﬂict and reduced self-management be-haviors (428). Among adults, diabetes dis-tress negatively affects medication-taking behaviors and is linked to elevated A1C, lower self-efﬁcacy, and less optimal eating and exercise behaviors (429). In addition, diabetes distress frequently co-occurs with symptoms of anxiety, depression, and re-duced health-related quality of life (430). Importantly, t he experience of s tigma re-lated to living with diabetes may further exacerbate diabetes distress (431,432). Diabetes distress should be routinely monitored (433) using diabetes-speciﬁc validated measures appropriate for each person or population (e.g., age and diabe-tes type) (1). Once diabetes distress is identiﬁed, it should be acknowledged and addressed (434). Addressing diabetes dis-tress in routine diabetes care involves ini-tiating a conversation about feelings and beliefs in a respectful, sensitive, and direct manner (421). In practice, this involves cre-ating a space for emotional disclosure, vali-dating the emotional aspects of diabetes, and linking emotions to self-management behaviors. Health care professionals can introduce brief coping strategies (e.g., values afﬁrmation, mindful breathing, cognitive reframing) and highlight past successes to reinforce resilience. When diabetes distress cannot be addressed in routine diabetes care, referral for follow-up care is recommended (397), such as DSMES, to address distressing areas of dia-betes management that may also be af-fecting self-care; a behavioral intervention from a qualiﬁed behavioral health profes-sional, ideally one with expertise in diabe-tes; and/or an intervention from another trained health care professional (421). Several intervention strategies have been shown to reduce diabetes distress and, to a lesser degree, improve glycemic outcomes. These include educational, psy-chological, and health behavior change approaches such as DSMES, CBT, mindful-ness-based therapies, motivational inter-viewing, and others (392,412,435–439). In addition, interventions delivered via tele-phone, smartphone applications, video visits, and/or self-help modalities can be effective in reducing diabetes distress (416,440–442). DSMES has been shown to reduce diabe-tes distress ( 6,443) a nd m ay b eneﬁt A1C Facilitating Positive Health Behaviors and Well-being when combined with peer support (444). Counseling about expected diabetes dis-tress may be helpful in several contexts, including new diagnosis, changes in treatment, life context, presence of com-plications, and other stressors (421). A multisite RCT with adults with…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-46",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.46",
+    "recommendation_text": "5.46 Screen for anxiety symptoms at least annually in people with dia-betes. Health care professionals can address anxiety symptoms within the scope of their practice. Consider re-ferral to a qualiﬁed behavioral health professional for further assessment and treatment if anxiety symptoms in-terfere with diabetes self-management behaviors or quality of life, if not ade-quately addressed during medical ap-pointments.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "As the burden of diabetes management"
+    ],
+    "page": 23,
+    "journal_page": "S111",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-47",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.47",
+    "recommendation_text": "5.47 Screen individuals at high risk for hypoglycemia or with severe and/or frequent hypoglycemia for fear of hy-poglycemia at least annually and when clinically appropriate. Refer to a trained health care professional for evidence-based intervention.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E",
+      "A"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "As the burden of diabetes management"
+    ],
+    "page": 23,
+    "journal_page": "S111",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Anxiety symptoms are common in people with diabetes and signiﬁcantly affect clini-cal outcomes and self-management (450) (Tables 5.6 and 5.7). Rates of generalized anxiety disorder, agoraphobia, panic dis-order, social phobia, and posttraumatic stress disorder are higher in people with diabetes than in those without diabetes (450). A systematic review and meta-anal-ysis found that the pooled prevalence of anxiety disorders among individuals with diabetes was 28% (451). This systematic review and meta-analysis also reported that individuals with anxiety disorders had a 19% higher risk for type 2 diabetes, while those with type 2 diabetes had a 41% greater risk of developing anxiety disorders (451). It is important to note that anxiety symptoms may overlap with diabetes distress and/or hyperglycemia symptoms, which can complicate screen-ing practices (434). This highlights the im-portance of conducting screening for both diabetes distress and anxiety at least an-nually in people with diabetes, followed by further clinical assessment to ensure accurate identiﬁcation. Fear of hypoglycemia is a common dia-betes-speciﬁc concern (452–454) that can lead to avoidance of glucose-lowering be-haviors, such as increasing insulin doses or monitoring frequency. Factors contributing to fear of hypoglycemia in people with dia-betes and family members include history of nocturnal hypoglycemia, co-occurring psychological concerns, and sleep distur-bances (455). See section 6, “Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises,” for more information about im-paired awareness of hypoglycemia and related fear of hypoglycemia. Other com-mon sources of diabetes-related anxiety include not meeting glycemic goals (456), insulin injections or infusion (457), and on-set of complications (1). People with dia-betes who exhibit excessive diabetes self-management behaviors well beyond what is prescribed or needed to achieve glycemic goals may be experiencing Facilitating Positive Health Behaviors and Well-being symptoms of obsessive-compulsive dis-order (458). General anxiety is also associ-ated with injection-related anxiety and fear of hypoglycemia (459). Table 5.6—Psychosocial concerns and their association with diabetes-related outcomes in adults with type 1 diabetes Increased A1C Increased blood pressure Increased cholesterol Increased macrovascular complications Increased microvascular complications Decreased self-care behaviors Comorbid psychosocial concerns Decreased quality of life Increased mortality Diabetes distress (576–579) +++ ? + +++ +++ +++ +++ +++ ? Depression and depressive symptoms (577,578,580,581) +++ ? +++ +++ +++ +++ +++ +++ +++ Anxiety (383,582,583) +++ ? ? ? ? +++ +++ +++ ? Disordered eating behaviors (insulin omission) (495,584) +++ ? ? ? +++ +++ +++ +++ +++ Serious mental illness (schizophrenia, personality disorders) (585–587) +++ ? + +++ +++ ? +++ ? +++ Cognitive impairment (588–592) +++ ++ + +++ +++ +++ ++ +++ ? +++ +++, strong evidence (consistent ﬁ ndings in multiple studies of good methodological quality or one study of excellent methodological quality); ++, moderate evidence (consistent ﬁ ndings in multiple studies of fair methodological quality or one study of good methodological quality); +, limited evidence (evidence from one study of fair methodological quality); ?, no data available. Evidence-based psychosocial interven-tions for anxiety include collaborative care and CBT. An RCT in adults with type 2 dia-betes,…",
+    "table_refs": [
+      "Table 5.6"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-48",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.48",
+    "recommendation_text": "5.48 Screen for depressive symptoms in all people with diabetes at least annually and more frequently among those with a history of depression. Refer to qualiﬁed behavioral health pro-fessionals or other health care profes-sionals with experience using evidence-based treatment approaches for de-pression in collaboration with the di-abetes care team.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B",
+      "A"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Depression"
+    ],
+    "page": 24,
+    "journal_page": "S112",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-49",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.49",
+    "recommendation_text": "5.49 Rescreen for depression at di-agnosis of complications or when there are signiﬁcant changes in medical status.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Depression"
+    ],
+    "page": 24,
+    "journal_page": "S112",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Elevated depressive symptoms and de-pressive disorders are common among people with diabetes (381,454) (Tables 5.6 +++, strong evidence (consistent ﬁ ndings in multiple studies of good methodological quality or one study of excellent methodological quality); ++, moderate evidence (consistent ﬁ ndings in multiple studies of fair methodological quality or one study of good methodological quality); +, limited evidence (evidence from one study of fair methodological quality); +/−, inconclusive evidence; ?, no data available. and 5.7), affecting approximately one in four people with type 1 or type 2 diabetes (384,464), and parents of chil-dren and adolescents with diabetes (465). Co-occurring depressive symptoms and diabetes are associated with reduced self-management, elevated A1C (466), and in-creased CVD and mortality risk (423,467). History of depression, current depression, and antidepressant medication use are also risk factors for the development of type 2 diabetes, particularly in individu-als with other risk factors, such as over-weight, obesity, and f amily h istory o f type 2 diabetes (468–470). At least an-nual depression screening, and more fre-quent screening for those with a history of depression, is indicated for people with type 1 or type 2 diabetes and gestational diabetes mellitus. Screening is particularly important given that women report higher rates of depression than men (471). For individuals with type 2 diabetes, the expe-rience of diabetes-related stigma is associ-ated with increased depressive symptoms (432). Importantly, depressive symptoms often overlap with diabetes distress, anxi-ety symptoms, and hyperglycemia, com-plicating screening and increasing the risk for false positives (434). Conducting annual screening for depression, anxiety, and diabetes distress will help distinguish overlapping symptoms. Positive ﬁnd ings should be followed by a comprehensive clinical assessment to ensure an accurate diagnosis. In practice, routine monitoring with age-appropriate validated measures (1) can help to identify if referral is war-ranted (397). Multisite studies have dem-onstrated the feasibility of implementing depressive symptom screening protocols in diabetes clinics and have published prac-tical guides for implementation (405,472). Table 5.7—Psychosocial concerns and their association with diabetes-related outcomes in adults with type 2 diabetes Increased A1C Increased blood pressure Increased dyslipidemia Increased macrovascular complications Increased microvascular complications Decreased self-care behaviors Comorbid psychosocial concerns Decreased quality of life Increased mortality Diabetes distress (593–599) +++ + + +++ +++ +++ +++ +++ +++ Depression and depressive symptoms (600–607) +++ ++ +++ +++ +++ +++ +++ +++ +++ Anxiety (382,430,601,608–611) +++ ++ + +++ + +++ +++ +++ +++ Disordered eating behaviors (binge eating disorder, night eating syndrome) (492,496,612–615) +/− + ? ? + + +++ +++ ? Serious mental illness (schizophrenia, bipolar disorder) (616–624) +/− ++ ++ +++ +++ +++ +++ +++ +++ Cognitive impairment (625–632) +++ +++ +++ +++ +++ +++ +++ +++ +++ Person-centered integrated care a p-proaches have been shown to improve both depression and glycemic outcomes (5). The behavioral health professional provid-ing treatment for depression should be incorporated into, or collaborate closely with, the diabetes treatment team (473). Because depressive symptoms may also in-dicate reduced quality of life due to…",
+    "table_refs": [
+      "Table 5.7"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-50",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.50",
+    "recommendation_text": "5.50 Screen for disordered or disrupted eating using validated screening meas-ures. Review the medical treatment plan to identify potential treatment-related effects on hunger/caloric intake.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Disordered Eating Behavior"
+    ],
+    "page": 26,
+    "journal_page": "S114",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-51",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.51",
+    "recommendation_text": "5.51 Reevaluate the treatment plan of people with diabetes who present with symptoms of disordered eating behav-iors, an eating disorder, or disrupted patterns of eating, ideally in consulta-tion with a qualiﬁed professional.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Disordered Eating Behavior"
+    ],
+    "page": 26,
+    "journal_page": "S114",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "The estimated prevalence of disordered eating behaviors and diagnosable eating disorders in people with diabetes varies (486-488) (see Tables 5.6 and 5.7). Peo-ple with type 1 diabetes are at increased risk for eating disorders compared with people without diabetes (489). The me-dian prevalence of insulin restriction for weight control is 15%, with mixed ﬁndings on whether the behavior is more preva-lent among women than men (489-491). In people with type 2 diabetes, binge eat-ing (excessive food intake with an accom-panying sense of loss of control) and night eating syndrome are commonly reported (492). Among those with type 2 diabetes treated with insulin, intentional omission is also frequently reported (493). People with diabetes and diagnosable eating disorders have high rates of co-occurring psycho-social concerns, including diabetes dis-tress, depression, fear of hypoglycemia, and anxiety (494). Eating disorders and disordered eating behaviors are also as-sociated with elevated A1C (495-497). Among individuals with type 1 diabetes, body image concerns and emotional dis-tress are common and associated with disordered eating behavior (491,494,498). A systematic review with limited available studies found a higher prevalence of dis-ordered eating behaviors among children and adolescents with type 2 diabetes compared with children and adolescents with type 1 diabetes (499). Data from the SEARCH for Diabetes in Youth study showed that children and adolescents with type 1 and type 2 diabetes and household food insecurity reported more disordered eating behaviors than those with high food security (500). Diabetes care professionals should moni-tor for disordered eating behaviors using validated measures. Diabetes-speciﬁc measures are recommended to assess for intentional insulin omission and, accord-ing to a meta-analysis, show strong asso-ciations with A1C (498). For individuals with type 1 diabetes, the Diabetes Eating Problem Survey-Revised (DEPS-R) (501) is recommended to screen for disordered eating behaviors, while the mSCOFF (502), a ﬁve-item screening questionnaire, is for eating disorders and includes a question on insulin omission. Any “yes” response should prompt a comprehensive evalua-tion. For type 2 diabetes, recommended screening measures include the Question-naire on Eating and Weight Patterns-5 (QEWP-5) (503), the Binge Eating Scale (504), and the Night Eating Questionnaire (505). Given the complexities of treating dis-ordered eating behaviors and disrupted eating patterns in people with diabetes, interprofessional care teams should in-clude, or closely collaborate with, a health professional trained to identify and treat eating behaviors in individuals with diabe-tes (506). Key qualiﬁcations for such pro-fessionals include familiarity with diabetes physiology, weight-related and psychologi-cal risk factors for disordered eating be-haviors, and treatments for diabetes and disordered eating behaviors. Caution should be taken in labeling individuals with diabe-tes as having a diagnosable eating disorder, as disordered or disrupted eating patterns are frequently f ound to be associated with diabetes and its treatment. Maladaptive food intake patterns that appear to have a psychological origin may be driven by physiologic disruption in hunger and sati-ety cues, metabolic perturbations, and/or secondary distress because of the individu-al’s inability to control their hunger and satiety (507). More rigorous methods to…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-52",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.52",
+    "recommendation_text": "5.52 Provide an increased level of support for people with diabetes and serious mental illness through en-hanced monitoring of and assistance with diabetes self-management behav-iors.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "LDL cholesterol but not improvements in"
+    ],
+    "page": 27,
+    "journal_page": "S115",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-53",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.53",
+    "recommendation_text": "5.53 Monitor changes in body weight, glycemia, and lipids in adolescents and adults with diabetes who are prescribed second-generation antipsy-chotic medications; adjust the treat-ment plan accordingly, if needed.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "LDL cholesterol but not improvements in"
+    ],
+    "page": 27,
+    "journal_page": "S115",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Cognitive Capacity and Impairment",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-54",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.54",
+    "recommendation_text": "5.54 Monitor cognitive capacity throughout the life span for all individ-uals with diabetes, particularly in those who have documented cognitive dis-abilities, those who experience severe hypoglycemia, very young children, and older adults.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "LDL cholesterol but not improvements in"
+    ],
+    "page": 27,
+    "journal_page": "S115",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-55",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.55",
+    "recommendation_text": "5.55 Consider referral for a formal as-sessment if cognitive capacity changes or appears to be suboptimal for decision-making and/or behavioral self-management.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "LDL cholesterol but not improvements in"
+    ],
+    "page": 27,
+    "journal_page": "S115",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Cognitive capacity refers to attention, memory, logic and reasoning, and audi-tory and visual processing, all of which are involved in diabetes self-management (525) (see Tables 5.6 and 5.7). Long-term diabetes (type 1 or type 2) is associated with cognitive decline (526,527). In people with type 1 diabetes, cognitive impairment is associated with diabetes-speciﬁc factors (e.g., younger age at diagnosis, longer disease duration, more time in glycemic extremes, recurrent DKA, elevated A1C, and presence of microvascular complica-tions), other medical factors (e.g., dysli-pidemia, intestinal ﬂora, and poorer sleep quality), and sociodemographic factors (e.g., female sex, lower educational level) (528). Similarly, in people with type 2 dia-betes, cognitive decline is associated with diabetes-speciﬁc factors (e.g., longer duration, elevated A1C, higher fasting blood glucose, microvascular complica-tions, macrovascular complications), other medical factors (e.g., hypertension, depres-sion, physical inactivity), and sociodemo-graphic factors (e.g., older age, male sex, lower education) (529-531). Diagnosis of dementia is more prevalent among people with diabetes, both type 1 and type 2 (532). Executive functioning is an aspect of cognitive capacity that has relevance to diabetes management. Executive func-tions refer to a set of cognitive processes that enable a person to plan, organize, and execute tasks; regulate emotions; and control impulses. Declines in cogni-tive capacity affect executive functioning and information processing speed; they are not consistent between people, and evidence is lacking regarding a known course of decline (533). Attention deﬁcit hyperactivity disorder, which involves def-icits in executive functions, is associated with a twofold increased risk of type 2 diabetes (534). Among children, adoles-cents, and young adults with type 1 dia-betes, lower executive functioning is linked with more self-management difﬁculties and elevated A1C ( 535). C onversely, higher self-regulation is associated with improved emotional and diabetes-related functioning (536). Thus, monitoring cognitive capacity among individuals with or at risk for diabe-tes is recommended, particularly their self-monitoring, symptom recognition, and decision-making, all of which are mediated by executive function (532). As with other conditions affecting mental capacity (e.g., major psychiatric disorders), the key concern is whether the person can collaborate with the care team to achieve metabolic goals and pre-vent both short-term and long-term com-plications (521). When cognitive ability is altered, declining, or absent, a lay care professional should be introduced into the care team to serve as a daily monitor and liaison to the care team (1). Individuals with cognitive impair-ment may require tailored approaches to DSMES that simplify self-management behaviors and introduce remote monitor-ing. Children and adolescents will need second-party monitoring (e.g., parents and adult caregivers) until they are devel-opmentally able to evaluate information Facilitating Positive Health Behaviors and Well-being and make appropriate self-management decisions. Episodes of severe hypoglycemia are independently associated with cognitive decline and are a risk factor f or a cceler-ated decline (537). Early-onset type 1 dia-betes is associated w ith l ong-term deﬁcits in intellectual abilities, especially when accompanied by repeated episodes of severe hypoglycemia…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-5-56",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.56",
+    "recommendation_text": "5.56 Screen for sleep health in peo-ple with prediabetes or diabetes and in those a t r isk f or d iabetes, including screening for sleep disor-ders and diabetes-related sleep dis-ruptions. Refer to sleep medicine specialists and/or qualiﬁed behavioral health professionals or diabetes care team as indicated.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Sleep Health"
+    ],
+    "page": 28,
+    "journal_page": "S116",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-5-57",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "5",
+    "section_title": "Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes",
+    "recommendation_number": "5.57",
+    "recommendation_text": "5.57 Counsel people with diabetes to practice sleep-promoting routines and habits.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Psychosocial Care",
+      "Sleep Health"
+    ],
+    "page": 28,
+    "journal_page": "S116",
+    "source_package": "soc_2026_dc26s005_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "The associations between sleep prob-lems and diabetes are complex: sleep disorders are a risk factor for developing type 2 diabetes (543,544) and possibly ges-tational diabetes mellitus (545). Across the life span, people with diabetes ex-perience sleep disruptions and reduced sleep quality (546,547). Sleep problems are also common in parents of children and adolescents with diabetes, especially after diagnosis (548,549). Disrupted sleep and sleep disorders, including obstructive sleep apnea (OSA) (550), insomnia, and restless leg syndrome (551), are common among people with diabetes. In people with type 1 diabetes, estimates of poor sleep range from 30% to 50% (552), and estimates of moderate to severe OSA are >50% (550). In type 2 diabetes, 55% of people are estimated to have OSA (553), 39% to have insomnia, and 8-45% to have restless leg syndrome (i.e., an uncontrollable urge to move legs) (554). Furthermore, people with type 2 diabe-tes and restless leg syndrome are more likely to experience microvascular and macrovascular complications (555) as well as depression (556). Additionally, people with diabetes who perform shift work increase their risk for circadian rhythm disorders, which are associated with elevated A1C (557), neuropathy (558), and decreased psychological well-being (558). Health care professionals should consider a comprehensive evalua-tion of the daily lifestyles of people with diabetes, including sleep duration, shift work schedules, and actual days taken off work, given their associations with hyper-glycemia, hypertension, dyslipidemia, and weight gain (559). The high prevalence of OSA in people with diabetes poses signiﬁcant clinical implications for diabetes management. Sleep fragmentation and hypoxemia acti-vate the sympathetic nervous system, contributing to hyperglycemia, insulin re-sistance, increased circulating free fatty acids, impaired microcirculation, oxidative stress, and psychological stress (560). A sys-tematic review and meta-analysis found that continuous positive airway pressure (CPAP) signiﬁcantly reduced A1C by 0.24% (561). Another systematic review and meta-analysis compared GLP-1 RAs alone or combined with the same interventions in the control group in adults with obe-sity, prediabetes, and/or type 2 diabetes. Findings showed that the GLP-1 RAs were more effective in reducing apnea-hypopnea index compared with the con-trol group in the population with type 2 diabetes (562). Two phase 3, double-blind RCTs in adults with OSA and obe-sity showed that a dual GIP and GLP-1 RA signiﬁcantly reduced sleep apnea se-verity and body weight compared with placebo after 52 weeks (563). More RCTs with people with diabetes are needed to determine the effectiveness of GLP-1 RAs and dual GIP and GLP-1 RAs as potential treatments for OSA. Sleep disturbances are associated with less engagement in diabetes self-management and can interfere with achiev-ing and maintaining glucose levels within the goal range (547,550). In type 1 diabe-tes, risk of hypoglycemia poses speciﬁc sleep challenges and may require detailed assessment and treatment approaches (564). People with type 1 diabetes and their family members report worries about poor sleep and diabetes self-management needs interfering with sleep (565). Diabe-tes technology has been described as both helpful and challenging for sleep (565), with the greatest perceived beneﬁts at-tributed to AID systems (566-568). Given these challenges, screening and treat-ment…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

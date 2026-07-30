@@ -1,0 +1,554 @@
+[
+  {
+    "id": "ada-2026-16-1",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.1",
+    "recommendation_text": "16.1 Perform an A1C test on all people with diabetes or hyperglycemia (random blood glucose >140 mg/dL [>7.8 mmol/L]) at the time of admission to the hospital if no A1C test result is available from the prior 3 months.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Hospital Care Delivery Standards"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.2",
+    "recommendation_text": "16.2 Institutions should implement protocols using validated written or computerized provider order entry sets for management of dysglycemia in the hospital that allow for a personalized approach.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Hospital Care Delivery Standards"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Considerations on Admission Initial evaluation should state the type of diabetes (i.e., type 1, type 2, gestational, pancreatogenic, stress hyperglycemia, drug related, or nutrition related [e.g., enteral or parenteral nutrition]) when it is known. To identify people with undiagnosed diabetes, and because inpatient treatment and discharge planning are more effective when preadmission glycemia is considered, A1C should be measured for all people with diabetes or dysglycemia at the time of admission to the hospital or soon after if no A1C test result is available from the previous 3 months (3–5). Incorporating A1C into the glucose management order set may help increase frequency of A1C testing (6). In addition, diabetes self-management knowledge and behaviors should be assessed on admission, and diabetes self-management education should be provided throughout the hospital stay, especially if a new treatment plan is being considered. Diabetes self-management education should include the knowledge and skills needed after discharge, such as medication dosing and administration, meal planning, glucose monitoring, and recognition and treatment of hypoglycemia (7). For individuals residing in group homes or institutional settings (8), information on site capabilities related to diabetes management should be obtained and the therapeutic plan should be adjusted accordingly. High-quality hospital care for diabetes requires clear and actionable standards for care delivery, which are best implemented using structured order sets with computerized provider order entry (CPOE) as well as quality improvement strategies for process improvement (9). The National Academy of Medicine recommends CPOE to prevent medication-related errors and to increase medication administration efficiency (10). Systematic reviews of randomized controlled trials using computerized assistance to improve glycemic outcomes in the hospital found significant improvement in the percentage of time individuals spent in the glycemic goal range, lower mean blood glucose levels, and no increase in hypoglycemia (11). Where feasible, the structured order set should provide computerized guidance for glycemic management, including initial weight-based insulin dosing guidance and insulin titration guidance during the hospital stay (12). Currently available commercial electronic glucose management systems may facilitate implementation of insulin protocols in the hospital (13,14). Diabetes Care Teams in the Hospital Care provided by appropriately trained specialists or specialty teams may reduce the length of stay and improve glycemic and other clinical outcomes (15–17). In addition, the increased risk of 30-day readmission following hospitalization that has been attributed to diabetes can be reduced, and costs saved, when inpatient care is provided by a diabetes management team (15,18). In a cross-sectional study comparing usual care to care provided by a virtual glucose management service based on the daily chart review and making recommendations through the electronic health record (EHR), rates of both hyperglycemia and hypoglycemia were reduced by 30–40% (19). In addition, providing diabetes self-management education and developing a diabetes discharge plan that includes continued access to diabetes medications and supplies and ongoing education and support are key strategies to improve long-term outcomes (20,21). Hospital diabetes care teams may include and be led by physicians or other…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.3",
+    "recommendation_text": "16.3 When caring for hospitalized people with diabetes (with an existing or new diagnosis) or stress hyperglycemia, consult with a specialized diabetes or glucose management team when available.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Hospital Care Delivery Standards",
+      "The Leapfrog Group, and the Joint Brit"
+    ],
+    "page": 1,
+    "journal_page": "S339",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "GLYCEMIC GOALS IN HOSPITALIZED ADULTS Standard Definitions of Glucose Abnormalities Hyperglycemia in hospitalized individuals is defined as any blood glucose level >140 mg/dL (>7.8 mmol/L) based on the threshold for an abnormal glucose level (27). An admission A1C value ≥6.5% (≥48 mmol/mol) suggests that the onset of diabetes preceded hospitalization (see section 2, “Diagnosis and Classification of Diabetes”). Hypoglycemia is defined as blood glucose <70 mg/dL (<3.9 mmol/L) and is further stratified into three categories: level 1 (glucose concentration of 54–69 mg/dL [3.0–3.8 mmol/L]), level 2 (glucose concentration <54 mg/dL [<3.0 mmol/L], which is typically the threshold for neuroglycopenic symptoms), and level 3 (a clinical event characterized by altered mental and/or physical functioning that requires assistance from another person for recovery) (Table 6.4). Levels 2 and 3 hypoglycemia require immediate intervention and correction of low blood glucose. Prompt treatment of level 1 hypoglycemia is recommended for prevention of progression to more significant level 2 and level 3 hypoglycemia.",
+    "table_refs": [
+      "Table 6.4"
+    ],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-4a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.4a",
+    "recommendation_text": "16.4a Insulin should be initiated or intensified for treatment of persistent hyperglycemia starting at a threshold of ≥180 mg/dL (≥10.0 mmol/L) (confirmed on two occasions within 24 h) for the majority of critically ill individuals (those in the intensive care unit [ICU]).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Hospitalized Adults",
+      "Levels 2 and 3 hypoglycemia require im"
+    ],
+    "page": 1,
+    "journal_page": "S339",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-4b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.4b",
+    "recommendation_text": "16.4b Insulin and/or other glucose lowering therapies should be initiated or intensified for treatment of persistent hyperglycemia starting at a threshold of ≥180 mg/dL (≥10.0 mmol/L) (confirmed on two occasions within 24 h) for the majority of noncritically ill individuals (those not in the ICU).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Hospitalized Adults",
+      "Levels 2 and 3 hypoglycemia require im"
+    ],
+    "page": 1,
+    "journal_page": "S339",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-5a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.5a",
+    "recommendation_text": "16.5a Once therapy is initiated, a glycemic goal of 140–180 mg/dL (7.8–10.0 mmol/L) is recommended for most critically ill individuals (those in the ICU) with hyperglycemia.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Hospitalized Adults",
+      "Levels 2 and 3 hypoglycemia require im"
+    ],
+    "page": 1,
+    "journal_page": "S339",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "More stringent individualized glycemic goals may be appropriate for selected critically ill individuals if they can be achieved without significant hypoglycemia. B",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-5b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.5b",
+    "recommendation_text": "16.5b For noncritically ill individuals (those not in the ICU), a glycemic goal of 100–180 mg/dL (5.6–10.0 mmol/L) is recommended if it can be achieved without significant hypoglycemia.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Hospitalized Adults",
+      "Levels 2 and 3 hypoglycemia require im"
+    ],
+    "page": 1,
+    "journal_page": "S339",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glycemic Goals In a landmark clinical trial conducted in a surgical intensive care unit (ICU), Van den Berghe et al. (28) demonstrated that an intensive intravenous insulin protocol with a glycemic goal of 80–110 mg/dL (4.4–6.1 mmol/L) reduced mortality by 40% compared with a standard approach Diabetes Care in the Hospital of a glycemic goal of 180–215 mg/dL (10–12 mmol/L) in critically ill hospitalized individuals with diabetes and/or stress hyperglycemia and recent surgery. However, several multicenter studies, including the Normoglycemia in Intensive Care Evaluation and Survival Using Glucose Algorithm Regulation (NICE-SUGAR) trial, in critically ill hospitalized individuals in medical and surgical ICUs (29–31) failed to replicate these data. In the NICE-SUGAR trial, critically ill individuals randomized to intensive glycemic management (80–110 mg/dL [4.4–6.1 mmol/L]) derived no significant treatment advantage compared with a group with more moderate glycemic goals (140–180 mg/dL [7.8–10.0 mmol/L]) and had slightly but significantly higher mortality (27.5% vs. 25%). The intensively treated group had 10- to 15-fold greater rates of hypoglycemia. The findings from the NICE-SUGAR trial, supported by several meta-analyses showed higher rates of hypoglycemia and an increase in mortality with more aggressive glycemic management goals compared with moderate glycemic goals (29,32,33). More recently, a multicenter randomized controlled trial comparing tight and liberal glucose management in critically ill individuals not receiving early parenteral nutrition showed no benefit of tight glycemic management despite effective glucose separation between the groups and remarkably low rates of hypoglycemia in both groups (1.0% in tight group vs. 0.7% in liberal group) (30). Based on these clinical trials and results of other observational studies, insulin and/or other therapies should be initiated for the treatment of persistent hyperglycemia ≥180 mg/dL (≥10.0 mmol/L). Once therapy is initiated, a glycemic goal of 140–180 mg/dL (7.8–10.0 mmol/L) is recommended for most critically ill individuals. More stringent glycemic goals, such as 110–140 mg/dL (6.1–7.8 mmol/L), may be appropriate for selected individuals (e.g., critically ill individuals undergoing cardiac surgery) if they can be achieved without significant hypoglycemia (34,35). For hospitalized individuals without critical illness, a glycemic goal of 100–180 mg/dL (5.6–10.0 mmol/L) is recommended, whether it is hyperglycemia due to newly diagnosed diabetes or stress hyperglycemia or hyperglycemia related to diabetes prior to admission (36,37). It has been found that fasting glucose levels <100 mg/dL (<5.6 mmol/L) are predictors of hypoglycemia within the next 24 h (38) and therefore necessitate basal insulin dose adjustments. Higher glycemic levels (up to 250 mg/dL [13.9 mmol/L]) may be acceptable in selected populations (terminally ill individuals with short life expectancy, advanced kidney failure [and/or on dialysis], high risk for hypoglycemia, and/or labile glycemic excursions). In these individuals, less aggressive treatment goals that would help avoid symptomatic hypoglycemia and/or hyperglycemia are often appropriate. Clinical judgment combined with ongoing assessment of clinical status, including changes in the trajectory of glucose measures, illness severity, nutritional status, or concomitant medications that might affect glucose levels (e.g., glucocorticoids), should be…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-6",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.6",
+    "recommendation_text": "16.6 In people with diabetes using a personal continuous glucose monitoring (CGM) device, the use of CGM should be continued during hospitalization if clinically appropriate, with confirmatory point-of-care (POC) blood glucose measurements for insulin dosing decisions and hypoglycemia assessment, if resources and training are available, and according to an institutional protocol.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Glucose Monitoring",
+      "Continuous Glucose Monitoring"
+    ],
+    "page": 2,
+    "journal_page": "S340",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "While supporting individuals who wish to continue use of personal continuous glucose monitoring (CGM) devices is encouraged, currently it is recommended that confirmatory POC be used for insulin dosing. However, a recent retrospective study demonstrated the feasibility of implementation of a hospital-wide personal CGM policy that included EHR integration and CGM validation for insulin dosing; the policy resulted in favorable hospitalized individual and nurse satisfaction (43). Validation criteria to ensure adequate accuracy of CGM have been based on a modified version of FDA criteria for integrated CGM devices. Known as the 20/20 criterion, it requires a CGM reading to be within ±20% of the POC measurement when blood glucose is ≥70 mg/dL or within ±20 mg/dL of the POC measurement when blood glucose is <70 mg/dL. Several other studies have demonstrated that inpatient use of hospital-owned CGM devices is feasible and has advantages over POC glucose monitoring in improving glycemic management, detecting hypoglycemia (particularly nocturnal, prolonged and/or asymptomatic hypoglycemia [44,45]), and reducing recurrent hypoglycemia (43,46–48). However, at this time, none of the CGM devices have been approved by the FDA for inpatient use. During the coronavirus disease 2019 Diabetes Care in the Hospital (COVID-19) pandemic, many institutions used CGM in ICU and non-ICU settings, with the aim of minimizing exposure time and saving personal protective equipment, under an FDA policy of enforcement discretion (49,50). Data on the safety and efficacy of real-time CGM use in the hospital, particularly with implementation of remote monitoring (e.g., a glucose telemetry system), has grown (47,50–52). However, a recent multicenter randomized clinical trial did not show a benefit of using CGM over POC monitoring for insulin adjustment in individuals with type 2 diabetes hospitalized for noncritical illness (53). Both groups achieved similar mean blood glucose levels (170 ± 32 vs. 175 ± 33 [P = 0.25]) with similarly low levels of hypoglycemia. The discrepancies in the results of clinical trials may be related to treatment algorithms rather than the method of glucose monitoring. Before the COVID-19 pandemic, the use of hospital CGM was mostly restricted to remote monitoring and facilitation of insulin adjustment based on daily CGM data, rather than as a replacement for POC. However, hospital CGM was successfully used in conjunction with periodic POC monitoring in hybrid protocols used for intravenous insulin titrations, decreasing the burden of hourly POC testing (54–56). Due to an ongoing interest in use of hospital CGM systems, a recent consensus on good practice points for use of CGM devices in hospital settings has been published (57). For more general information on CGM, see section 7, “Diabetes Technology.” Insulin Pump Use in the Hospital Data on inpatient use of hybrid closed-loop systems (currently commercially available automated insulin delivery [AID] devices) are limited to feasibility trials (58). In a randomized controlled trial, people with type 2 diabetes receiving noncritical care had significantly better glycemia with the use of an automated, fully closed-loop insulin delivery system than with conventional subcutaneous insulin therapy, without a higher risk of hypoglycemia (59). Continuation of insulin pump or AID system use should be supported during hospitalization when clinically appropriate in individuals who are willing and able to…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-7",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.7",
+    "recommendation_text": "16.7 Continue use of insulin pump including automated insulin delivery in people with diabetes who are hospitalized when clinically appropriate. This is contingent upon availability of necessary supplies, resources, training, ongoing competency assessments, and implementation of institutional diabetes technology protocols.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Glucose Monitoring",
+      "For more general information on AID,"
+    ],
+    "page": 3,
+    "journal_page": "S341",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "An individualized approach for glycemic management is encouraged throughout the hospital stay and should take into consideration several predictive factors for achieving glycemic goals, such as prior home use and doses of insulin or noninsulin therapy, expected level of insulin resistance, prior A1C, current glucose levels, nutritional intake, duration of diabetes, glucose altering medications, and the goal of treatment for primary disease. Insulin Therapy Critical Care Setting Continuous intravenous insulin infusion is the most effective method for achieving specific glycemic goals and avoiding hypoglycemia in the critical care setting. Intravenous insulin infusions should be administered using validated written or computerized protocols that allow for predefined adjustments in the insulin infusion rate based on glycemic fluctuations and immediate past and current insulin infusion rates (62). For individuals who are eating but continue to need intravenous insulin infusion, prandial coverage may be provided as rapid-acting insulin administered subcutaneously, as this would prevent large fluctuations in intravenous insulin requirement and subsequent hypoglycemia risk (63).",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-8a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.8a",
+    "recommendation_text": "16.8a Continuous intravenous insulin infusion is recommended for achieving glycemic goals and avoiding hypoglycemia in critically ill individuals.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "In Hospitalized Indivdiuals",
+      "Continuous intravenous insulin infusion is"
+    ],
+    "page": 3,
+    "journal_page": "S341",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-8b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.8b",
+    "recommendation_text": "16.8b Basal insulin or a basal plus correction insulin plan is the preferred treatment for noncritically ill hospitalized individuals with poor or no oral intake.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "In Hospitalized Indivdiuals",
+      "Continuous intravenous insulin infusion is"
+    ],
+    "page": 3,
+    "journal_page": "S341",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.9",
+    "recommendation_text": "16.9 An insulin plan with basal, prandial, and correction components is the preferred treatment for most noncritically ill hospitalized individuals with adequate nutritional intake.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "In Hospitalized Indivdiuals",
+      "Continuous intravenous insulin infusion is"
+    ],
+    "page": 3,
+    "journal_page": "S341",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.10",
+    "recommendation_text": "16.10 For most individuals, sole use of a correction or supplemental insulin without basal insulin (formerly referred to as a sliding scale) in the inpatient setting is discouraged.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "In Hospitalized Indivdiuals",
+      "Continuous intravenous insulin infusion is"
+    ],
+    "page": 3,
+    "journal_page": "S341",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Transitioning From Intravenous to Subcutaneous Insulin When discontinuing intravenous insulin, a transition protocol should be used. Subcutaneous basal insulin should be given 2 h before intravenous infusion is discontinued, with the aim of minimizing rebound hyperglycemia while the subcutaneous insulin achieves its effect (63). Emerging data from studies in people with hyperglycemia with and without diabetic Diabetes Care in the Hospital ketoacidosis (DKA) show that the administration of a low dose (0.15–0.3 units/kg) of basal insulin analog in addition to intravenous insulin infusion may reduce the duration of insulin infusion and length of hospital stay and prevent rebound hyperglycemia without increased risk of hypoglycemia (64–67). This may be particularly beneficial for people with type 1 diabetes to minimize the risk for DKA should insulin infusion be stopped for a prolonged period of time. For transitioning, the total daily dose of subcutaneous insulin may be calculated using a weight-based approach, based on prior home insulin dose or based on the insulin infusion rate during the prior 6–8 h when stable glycemic goals were achieved (12). It is important to ensure correct dosing either by either using an insulin pen or meticulous pharmacy and nursing supervision of the dose drawn from a vial. Noncritical Care Setting In most instances, insulin is the preferred treatment for hyperglycemia in hospitalized individuals. In certain circumstances, it may be appropriate to continue home oral glucose-lowering medications or initiate use of agents such as dipeptidyl peptidase 4 inhibitors (DPP-4i) for mild hyperglycemia. Scheduled subcutaneous insulin orders are recommended for the management of hyperglycemia in people with diabetes and hyperglycemia. Use of insulin analogs or human insulin results in similar glycemic outcomes in the hospital setting, but human insulin may increase the risk of hypoglycemic events (68). The use of subcutaneous rapid- or short-acting correctional insulin before meals, or every 4–6 h if no meals are given or if the individual is receiving continuous enteral or parenteral nutrition, is indicated to correct or prevent hyperglycemia. Basal insulin, or a basal plus bolus correction schedule, is the preferred treatment for noncritically ill hospitalized individuals with inadequate or restricted oral intake. An insulin schedule with basal, prandial, and correction components is the preferred treatment formost noncritically ill hospitalized people with diabetes with adequate nutritional intake. Typically, total daily insulin dose is calculated based on body weight and sensitivity to insulin, with 0.3–0.6 units/kg/day as the usual starting dose (69). Initial total daily insulin dose may also be estimated from the last 6–8 h of insulin infusion rate or the insulin dose received in previous hospitalization or calculated as 80% of the home insulin dose, as the situation applies. If calculating from the insulin infusion rate, about 60% of the calculated total daily dose should be used to account for glucotoxicity. Half of the estimated total daily insulin should be given as basal insulin and half as nutritional insulin. Correctional insulin scales should be proportional to the total daily dose of insulin e.g., low scale for insulin dose <40 units/day, medium for 40–80 units/day, and high for >80 units/day. Correctional insulin dosing should typically start at 140 or 150 mg/dL (7.8 or 8.3 mmol/L) for adequate glycemic…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-11",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.11",
+    "recommendation_text": "16.11 It is recommended that use of a sodium–glucose cotransporter 2 inhibitor be initiated or continued during hospitalization if indicated for heart failure, providing there are no contraindications.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "In Hospitalized Indivdiuals",
+      "Noninsulin Therapies"
+    ],
+    "page": 4,
+    "journal_page": "S342",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "While sodium–glucose cotransporter 2 (SGLT2) inhibitors are not recommended for glycemic management in the hospital setting, they may be initiated or continued for people with type 2 diabetes hospitalized with heart failure if there are no contraindications and after recovery from the acute illness (84–89). SGLT2 inhibitors should be avoided in cases of severe illness, in people with ketonemia or ketonuria, and during prolonged fasting and surgical procedures (90). Proactive adjustment of insulin and diuretic dosing is recommended during hospitalization and/or discharge, especially in collaboration with a cardiology/heart failure consultation team. It is recommended that Diabetes Care in the Hospital SGLT2 inhibitors be stopped 3 days before scheduled surgeries (4 days for ertugliflozin) (90). A few randomized trials demonstrated the safety and efficacy of DPP-4i in specific groups of hospitalized people with diabetes (91–93). The use of DPP-4i with or without basal insulin may be a safer and simpler plan for people with mild to moderate hyperglycemia on admission (e.g., admission glucose <180–200 mg/dL), with reduced risk of hypoglycemia (91,92). However, the FDA states that health care professionals should consider discontinuing saxagliptin and alogliptin in people who develop heart failure (94). It is worth noting that in the case of linagliptin, no renal dose adjustment is required. Data on the inpatient use of glucagon-like peptide 1 receptor agonists (GLP-1 RAs) are still mostly limited to research studies and select populations that are medically stable (95,96). Therefore, GLP-1 RA drugs should be held for acutely ill individuals in the hospital setting. HYPOGLYCEMIA People with or without diabetes may experience hypoglycemia in the hospital setting. While hypoglycemia is associated with increased mortality (97,98), in many cases, it is a marker of an underlying disease rather than the cause of fatality. However, hypoglycemia is a severe consequence of dysregulated metabolism and/or diabetes treatment, and it is imperative that it be minimized during hospitalization. Many episodes of inpatient hypoglycemia are preventable. A hypoglycemia prevention and management protocol should be adopted and implemented by each hospital or hospital system. A standardized hospital-wide, nurse-initiated hypoglycemia treatment protocol should be in place to immediately address blood glucose levels <70 mg/dL (<3.9 mmol/L) (99,100). In addition, individualized plans for preventing and treating hypoglycemia for each person should also be developed. The treatment plan should be reviewed any time a blood glucose value of <70 mg/dL (<3.9 mmol/L) occurs, as this level often predicts subsequent level 3 hypoglycemia. Episodes of hypoglycemia in the hospital should be documented in the EHR and tracked (101). A key strategy is embedding hypoglycemia treatment into all insulin and insulin infusion orders.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-12",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.12",
+    "recommendation_text": "16.12 A hypoglycemia management protocol should be adopted by all health systems. A plan for identifying, treating, and preventing hypoglycemia should be established for each individual. Episodes of hypoglycemia in the hospital should be documented in the health record and tracked to inform quality improvements.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "C"
+    ],
+    "subsection_path": [
+      "Hypoglycemia",
+      "However, hypoglycemia is a severe conse"
+    ],
+    "page": 5,
+    "journal_page": "S343",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-13",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.13",
+    "recommendation_text": "16.13 Treatment plans should be reviewed and changed as necessary to prevent hypoglycemia and recurrent hypoglycemia when a blood glucose value of <70 mg/dL (<3.9 mmol/L) is documented.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Hypoglycemia",
+      "However, hypoglycemia is a severe conse"
+    ],
+    "page": 5,
+    "journal_page": "S343",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Inpatient Hypoglycemia: Risk Factors, Treatment, and Prevention Insulin is one of the most common medications that causes adverse events in hospitalized individuals. Errors in insulin dosing, missed doses, and/or administration errors including incorrect insulin type and/or timing of dose occur relatively frequently (102–104) and include prescriber (ordering), pharmacy (dispensing), and nursing (administration) errors. Common preventable sources of iatrogenic hypoglycemia are improper prescribing of other glucose-lowering medications and inappropriate management and follow-up of the first episode of hypoglycemia . Kidney failure is an important risk factor for hypoglycemia in the hospital (105), possibly as a result of decreased insulin clearance. Other related factors for hypoglycemia include advanced age, comorbidities including heart and liver failure, sepsis, and malnutrition, among others (106). Studies of “bundled” preventive therapies, including proactive surveillance of glycemic outliers and an interprofessional data-driven approach to glycemic management, showed that hypoglycemic episodes in the hospital could be reduced or prevented (107,108). Compared with baseline, studies found that hypoglycemic events decreased by 56–80% (100,107,108). The Joint Commission, a quality improvement and patient safety in health care organization, recommends that all hypoglycemic episodes be evaluated for a root cause and the episodes be aggregated and reviewed to address systemic issues and possible solutions (26). In addition to errors with insulin treatment, iatrogenic hypoglycemia may occur after a sudden reduction of corticosteroid dose, reduced oral intake, emesis, inappropriate timing of short- or rapid-acting insulin doses in relation to meals, reduced infusion rate of intravenous dextrose, unexpected interruption of enteral or parenteral feedings, prolonged procedures or surgery, delayed or missed blood glucose checks, and altered ability of the individual to report symptoms. Studies show promise for CGM to alert the wearer or care staff of impending hypoglycemia, offering an opportunity to mitigate it before it happens (46,48). The use of personal CGM and AID devices may also help avoid hypoglycemia. Thus, the use of diabetes technology may help reduce the risk of hypoglycemia in future. Treatment of hypoglycemia includes administering 15 g of fast-acting carbohydrate (to those who can swallow and do not have NPO status) or administering intravenous glucose or glucagon. Blood glucose should be monitored every 15 min and treatment hypoglycemia repeated until it is stabilized above 70 mg/dL (3.9 mmol/L). Predicting and Preventing Severe Hypoglycemia In people with diabetes, it is well established that an episode of severe hypoglycemia increases the risk for a subsequent event, partly because of impaired counterregulation (109). In a study of hospitalized individuals, 84% of people who had an episode of severe hypoglycemia (defined as <40 mg/dL [<2.2 mmol/L]) had a preceding episode of hypoglycemia (<70 mg/dL [<3.9 mmol/L]) during the same admission (110). In another study of hypoglycemic episodes (defined as <50 mg/dL [<2.8 mmol/L]), 78% of individuals were taking basal insulin, with the incidence of hypoglycemia peaking between midnight and 6:00 A.M. (111). Despite recognition of hypoglycemia, 75% of individuals did not have their dose of basal insulin changed before the next basal insulin administration (111). Several groups have…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-14",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.14",
+    "recommendation_text": "16.14 To improve postoperative outcomes after elective surgery, a preoperative A1C goal <8% (<64 mmol/mol) is recommended within 3 months, with individualized risk-to-benefit ratio assessment. The 14-day glucose management indicator goal <8% and/or time in range >50% can also be used.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C",
+      "E"
+    ],
+    "subsection_path": [
+      "Standards For Special",
+      "Compared with usual dosing, a reduc"
+    ],
+    "page": 7,
+    "journal_page": "S345",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-15",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.15",
+    "recommendation_text": "16.15 Blood glucose before, during, and after surgery should be monitored and maintained between 100 and 180 mg/dL (5.6 and 10.0 mmol/L). Goals may differ depending on the surgery, risk for hypoglycemia, and glucose-lowering therapy.",
+    "evidence_grade": "E",
+    "evidence_grades": [
+      "E"
+    ],
+    "subsection_path": [
+      "Standards For Special",
+      "Compared with usual dosing, a reduc"
+    ],
+    "page": 7,
+    "journal_page": "S345",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "SGLT2 Inhibitors in the Perioperative Period SGLT2 inhibitors should be held for 3–4 days before elective surgery. Individuals using SGLT2 inhibitors who undergo nonelective surgeries should be closely Diabetes Care in the Hospital monitored for DKA after surgery; the possibility of euglycemic DKA should be considered. The FDA advises considering temporary discontinuation of SGLT2 inhibitors at least 3 days prior to surgery and ensuring risk factors for ketoacidosis are resolved prior to reinitiating therapy. In a retrospective study of individuals with type 2 diabetes using SGLT2 inhibitors and requiring emergency surgery, the incidence of DKA was 4.9% for individuals using SGLT2 inhibitors and 3.5% for individuals not using SGLT2 inhibitors (150). After adjustment for covariates, the differences between the two groups were not statistically significant. However, because the diagnosis of DKA was based on an ICD-10 code, it is possible that some cases of DKA were missed in the SGLT2 inhibitor group, especially cases of euglycemic DKA. Other studies have shown a higher risk of DKA or anion gap acidosis associated with SGLT2 inhibitor use in the perioperative period (151–153). Therefore, until further prospective studies are conducted, as an abundance of caution, SGLT2 inhibitors should be held for 3–4 days before surgery. The medication may be restarted in the hospital setting for heart failure indication when nutritional intake is resumed, as explained above. GLP-1 or Dual GIP and GLP-1 RAs and the Perioperative Period With increasing use of GLP-1–based medications, there are concerns about the safety of these medications in the perioperative period. These medications may be associated with nausea, vomiting, and delayed gastric emptying, and there have been case reports of pulmonary aspiration during general anesthesia and deep sedation (154). Individuals taking a GLP-1 RA medication have higher chances of increased residual gastric content despite fasting for the procedure as needed (155). Based on these reports, FDA added a warning to the label of all GLP-1 RA or dual glucose-dependent insulinotropic polypeptide (GIP) and GLP-1 RA medications about the possibility of pulmonary aspiration during surgeries or procedures requiring general anesthesia or deep sedation (156). However, there is insufficient information on how to mitigate the risk of pulmonary aspiration in this situation. Even if the medication is held, the duration required to withhold the medication is unknown because 1 week of holding a once-weekly medication is likely insufficient to mitigate the risk (157). In a retrospective study, withholding semaglutide up to 30 days (with an average of 10 days) was still associated with increased residual gastric content (158). The risk of aspiration pneumonia with increased gastric content in this setting is still unknown. In some retrospective studies, no increase in risk of aspiration pneumonia was found in association with GLP-1 RAs (159,160). The American Society of Anesthesiologists initially recommended holding GLP-1 RAs on the day of the procedure or surgery for daily dose agents and for at least 7 days prior to the procedure or surgery for once-weekly dose agents (161). However, more recently, multiple societies and expert groups have advised a more personalized approach, allowing individuals at low risk for delayed stomach emptying who undergo elective surgery to continue taking their GLP-1 RA medications and suggesting a…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-16",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.16",
+    "recommendation_text": "16.16 Manage diabetic ketoacidosis (DKA) and hyperglycemic hyperosmolar state (HHS) by administering intravenous fluids, insulin, and electrolytes (Fig. 16.1) and by closely monitoring during treatment, ensuring timely and bridged transition to maintenance subcutaneous insulin administration, and identifying and treating the precipitating cause.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Standards For Special",
+      "Hyperglycemic Hyperosmolar State"
+    ],
+    "page": 8,
+    "journal_page": "S346",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 16.1"
+    ],
+    "extraction_notes": []
+  },
+  {
+    "id": "ada-2026-16-17",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.17",
+    "recommendation_text": "16.17 The discharge planning process should include education on the recognition, prevention, and management of DKA and/or HHS for all individuals affected by or at high risk for these events to prevent recurrence and readmission.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Standards For Special",
+      "Hyperglycemic Hyperosmolar State"
+    ],
+    "page": 8,
+    "journal_page": "S346",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "DKA and the hyperglycemic hyperosmolar state (HHS) are serious, acute, and life-threatening hyperglycemic emergencies in individuals with diabetes (165) that incur substantial morbidity, mortality, and costs (166). Approximately 1% of all hospitalizations in people with diabetes are for hyperglycemic crises. The diagnostic criteria for DKA and HHS are summarized in Table 16.1; all criteria must be met to establish these diagnoses. Importantly, approximately 10% of people experiencing DKA present with euglycemic DKA (plasma glucose <200 mg/dL [<11.1 mmol/L]); therefore, DKA diagnosis requires either the presence of hyperglycemia or prior history of diabetes (165). Euglycemic DKA develops in the presence of low insulin levels and can be associated with a variety of factors including reduced food intake, pregnancy, alcohol use, liver failure, and/or SGLT2 inhibitor therapy (167). Additionally, DKA and HHS often present concurrently (168), though few studies have examined mixed DKA-HHS events. There has been a concerning rise in the rate of hyperglycemic crises in people with both type 1 diabetes and type 2 diabetes over the past decade (169–171). Recent data suggest hyperglycemic crisis rates of up to 44.5–82.6 per 1,000 person-years among people with type 1 diabetes (169,172) and up to 3.2 per 1,000 person-years among people with type 2 diabetes (169). While DKA mortality decreased in the first decade of the 21st century (166), these improvements have plateaued in the past decade (170,172,173). Most recently available data for inpatient mortality during hospital admission for DKA ranges from 0.2% in type 1 diabetes (174) to 1.0% in type 2 diabetes (166,175). Inpatient mortality among people with type 2 diabetes hospitalized for HHS decreased from Diabetes Care in the Hospital 1.44% in 2008 to 0.77% in 2018 (176). The only study to have examined inpatient mortality for mixed DKA-HHS found it to be higher than mortality for HHS or DKA alone (168). Mortality rates reported in low- and middle-income countries are much higher than those in developed countries, potentially because of delayed diagnosis and treatment (165). People discharged after an episode of DKA have a 1-year age-corrected mortality rate that is 13 times higher than the general population (177). Figure 16.1—Treatment pathways for diabetic ketoacidosis (DKA) and hyperglycemic hyperosmolar state (HHS). BOHB, β-hydroxybutyrate. Adapted from Umpierrez et al. (165). There is considerable variability in the presentation of DKA and HHS, including euglycemic DKA (defined as plasma glucose levels <200 mg/dL [<11.1 mmol/L] in the presence of ketosis and metabolic acidosis), mild to moderate hyperglycemia and acidosis, or severe hyperglycemia, dehydration, and coma; therefore, individualization of treatment based on a careful clinical and laboratory assessment is needed (165). Differences in the clinical presentation of DKS and HHS are shown in Table 16.2, though there is a considerable overlap. † Some have recommended that insulin be withheld until glucose has stopped dropping with fluid administration alone. * Definitions of resolution (use clinical judgment and do not delay discharge or level of care if these are not met): › › K+ >5.0 mmol/L I.V. Fluids Insulin Potassium 0.9% NaCl or other crystalloid at a clinically appropriate rate aiming to replace 50% of the estimated fluid deficit in the first 8–12 h Check electrolytes, kidney function, venous pH, osmolality, and glucose every…",
+    "table_refs": [
+      "Table 16.1",
+      "Table 16.2"
+    ],
+    "figure_refs": [
+      "Figure 16.1"
+    ],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-16-18",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "16",
+    "section_title": "Diabetes Care in the Hospital",
+    "recommendation_number": "16.18",
+    "recommendation_text": "16.18 A structured discharge plan should be tailored to the individual with diabetes. For those not being discharged to home, consider the capabilities of the facility for diabetes management.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B",
+      "E"
+    ],
+    "subsection_path": [
+      "To The Ambulatory Setting"
+    ],
+    "page": 10,
+    "journal_page": "S348",
+    "source_package": "soc_2026_dc26s016_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "A structured discharge plan tailored to the individual may reduce the length of hospital stay and readmission rates and increase satisfaction with the hospital experience (183). Multiple strategies are key, including diabetes self-management education prior to discharge, diabetes medication reconciliation with attention to access, affordability, and scheduled virtual and/or face-to-face follow-up visits after discharge. Discharge planning should begin at admission and be updated as individual needs change (184,185). Individualization and shared decision-making is key when creating a safe and effective discharge plan. Table 16.2—Clinical presentation in people with diabetes with DKA and HHS DKA HHS Develops over hours to days Develops over days to a week Usually alert Change in cognitive state common Polyuria, polydipsia, weight loss, and dehydration Nausea, vomiting, and abdominal pain Often copresenting with other acute illness Kussmaul respiration - One-third of hyperglycemic emergencies have a hybrid DKA-HHS presentation Adapted from Umpierrez et al. (165). The transition from the acute care setting presents risks for all people with diabetes. Individuals may be discharged to varied settings, including home (with or without visiting nurse services), assisted living, rehabilitation, or skilled nursing facilities. For individuals discharged to home or assisted living, the optimal discharge plan will need to consider diabetes type and severity, effects of the Diabetes Care in the Hospital illness on blood glucose levels, and the individual’s circumstances, capabilities, and preferences as well as the facility-related capabilities to manage diabetes (21,186–188). See section 13, “Older Adults,” for more information. An outpatient follow-up visit with primary care, endocrinology, or a diabetes care and education specialist within 1 month of discharge is advised for all individuals experiencing hyperglycemia and/or hypoglycemia in the hospital. If glycemic management medications are changed or glucose management is not optimal at discharge, an earlier appointment (in 1–2 weeks) is preferred, and frequent contact to consider therapy adjustments may be needed to avoid hyperglycemia and hypoglycemia. A discharge algorithm for glycemic medication adjustment, based on admission A1C, diabetes medications before admission, and insulin usage during hospitalization was found useful to guide treatment decisions and significantly improved A1C after discharge (4). Clear communication with outpatient health care professionals directly or via hospital discharge summaries facilitates safe transitions to outpatient care. Providing information regarding the root cause of hyperglycemia (or the plan for determining the cause), related complications and comorbidities, and recommended treatments can assist outpatient health care professionals as they assume ongoing care. The Agency for Healthcare Research and Quality recommends that, at a minimum, discharge plans include medication reconciliation, structured discharge communication, and education for the individual with diabetes (189). Medication Reconciliation • Home and hospital medications must be cross-checked to ensure the safety of new and old prescriptions, that no chronic medications are stopped, and that there is no duplication of medications under different brand names. • Prescriptions for new or changed medications should be filled and reviewed with the individual and care partners at or before…",
+    "table_refs": [
+      "Table 16.2"
+    ],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  }
+]

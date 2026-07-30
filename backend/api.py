@@ -1,0 +1,1199 @@
+import json
+import logging
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+load_dotenv(override=True)
+
+from backend.pipeline.orchestrator import (  # noqa: E402
+    NoMedicationsFound,
+    PipelineInputError,
+    execute_pipeline,
+)
+from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
+from backend.services.documentation.note_context import build_note_context  # noqa: E402
+from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
+from backend.services.identity.nppes import lookup_npi  # noqa: E402
+from backend.services.llm import (  # noqa: E402
+    answer_question,
+    extract_case_from_text,
+    generate_action_explanations,
+    iter_answer_question,
+    iter_polish_note,
+    llm_available,
+    polish_note,
+)
+
+logger = logging.getLogger("openrx.api")
+
+app = FastAPI(title="OpenRx API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+DEMO_CASES = {
+    "polypharmacy": {
+        "id": "polypharmacy",
+        "label": "Mary Smith, 78",
+        "description": "Polypharmacy: 11 medications, anticoagulant + NSAID, duplicate statin.",
+        "file": _REPO_ROOT / "examples" / "demo_inputs" / "test_polypharmacy.txt",
+    },
+    "data_quality": {
+        "id": "data_quality",
+        "label": "Angela Torres, 68",
+        "description": "Data-quality stress: conflicting eGFR, duplicate metformin, missing labs.",
+        "file": _REPO_ROOT / "examples" / "demo_inputs" / "test_data_quality_stress.txt",
+    },
+}
+
+
+@app.get("/")
+def root():
+    return {"message": "OpenRx API is running", "llm_available": llm_available()}
+
+
+def _run_analysis(*, file_path: str | None = None, input_result: dict | None = None) -> dict:
+    """Shared analyze wrapper: pipeline → summary → precomputed explanations."""
+    try:
+        result = execute_pipeline(file_path=file_path, input_result=input_result)
+    except PipelineInputError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except NoMedicationsFound:
+        raise HTTPException(status_code=422, detail="No medications found in the input.")
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Pipeline failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Analysis failed unexpectedly. Please try again or contact support.",
+        )
+
+    summary = build_frontend_summary(result)
+
+    # Precompute plain-language explanations alongside the deterministic run so
+    # both role views render instantly; fall back to engine reasons when the
+    # LLM is unavailable.
+    explanations = generate_action_explanations(summary["actions"])
+    for action in summary["actions"]:
+        action["plain_language"] = explanations.get(action.get("id"))
+
+    return {
+        "ok": True,
+        "llm_available": llm_available(),
+        "summary": summary,
+        "result": result,
+    }
+
+
+# Plain `def` (not async) so FastAPI runs the multi-second pipeline in its
+# threadpool instead of blocking the event loop.
+@app.post("/api/analyze")
+def analyze_medication_file(file: UploadFile = File(...)):
+    suffix = os.path.splitext(file.filename or "")[-1]
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            shutil.copyfileobj(file.file, tmp)
+            tmp_path = tmp.name
+        return _run_analysis(file_path=tmp_path)
+    finally:
+        if tmp_path:
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+class ManualIntake(BaseModel):
+    """Structured intake from the manual-entry form (either role)."""
+
+    medications: list[str] = Field(min_length=1)
+    name: str | None = None
+    age: float | None = None
+    sex: str | None = None
+    pregnant: bool | None = None
+    breastfeeding: bool | None = None
+    menopausal: bool | None = None
+    conditions: list[str] = []
+    # Display strings and/or structured allergy records (chip / RxNorm / free-text).
+    allergies: list[str | dict] = []
+    allergies_reviewed: bool = False
+    labs: dict[str, float] = {}
+    weight_kg: float | None = None
+
+
+class CaseExtractRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+
+
+@app.post("/api/extract/case")
+def extract_case(request: CaseExtractRequest):
+    """NL → structured intake for confirmation chips (does not run the engine)."""
+    extracted = extract_case_from_text(request.text)
+    return {"extracted": extracted, "llm_available": llm_available()}
+
+
+class RxNormDisambiguateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    max_candidates: int = Field(default=5, ge=1, le=10)
+
+
+@app.post("/api/rxnorm/disambiguate")
+def disambiguate_rxnorm(request: RxNormDisambiguateRequest):
+    """Ranked RxNorm candidates for patient medication confirmation."""
+    from backend.services.normalization.rxnorm import disambiguate_medication
+
+    return disambiguate_medication(request.name, max_candidates=request.max_candidates)
+
+
+class AllergyOptionsRequest(BaseModel):
+    medications: list[str] = Field(default_factory=list)
+
+
+@app.post("/api/intake/allergy-options")
+def intake_allergy_options(request: AllergyOptionsRequest):
+    """
+    One regimen-level allergy questionnaire built from DailyMed labels only.
+
+    Intake UX only — clinical allergy findings still scan DailyMed separately.
+    RxNorm is not used to decide which chips appear.
+    """
+    from backend.services.adaptive.allergy_intake import resolve_allergy_options
+
+    meds = [m.strip() for m in (request.medications or []) if str(m).strip()]
+    return resolve_allergy_options(meds)
+
+
+@app.get("/api/rxnorm/allergy-autocomplete")
+def allergy_autocomplete(q: str = "", limit: int = 8):
+    """
+    RxNorm autocomplete for the Other allergy path only.
+
+    Prefers ingredient and brand concepts; collapses dose/strength forms.
+    """
+    from backend.services.adaptive.allergy_intake import suggest_allergy_allergens
+
+    capped = max(1, min(int(limit or 8), 20))
+    return suggest_allergy_allergens(q, limit=capped)
+
+@app.get("/api/medications/autocomplete")
+def medications_autocomplete(q: str = "", limit: int = 600):
+    """DailyMed medication typeahead — local SPL bulk DB, live API backup."""
+    from backend.spl_bulk_db import autocomplete_medication_names
+
+    query = (q or "").strip()
+    if len(query) < 1:
+        return {"query": query, "suggestions": [], "source": None}
+    suggestions = autocomplete_medication_names(query, limit=limit)
+    source = None
+    if suggestions:
+        # Homogeneous per response: local index (dailymed_spl) or live API backup.
+        source = suggestions[0].get("source") or None
+    return {
+        "query": query,
+        "suggestions": suggestions,
+        "source": source,
+    }
+
+
+class AdaptiveIntakeRequest(BaseModel):
+    """Patient interview snapshot for the adaptive trigger engine."""
+
+    medications: list[str] = Field(min_length=1)
+    age: float | None = None
+    sex: str | None = None
+    pregnant: bool | None = None
+    breastfeeding: bool | None = None
+    menopausal: bool | None = None
+    allergies: list[str | dict] = []
+    labs: dict[str, float] = {}
+    conditions: list[str] = []
+    answered_question_ids: list[str] = []
+    med_follow_ups: dict[str, dict] = {}
+
+
+@app.post("/api/intake/adaptive")
+def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
+    """
+    DailyMed + patient-context risk assessment for adaptive interview branches.
+
+    Returns lab panel suggestions and follow-up questions generated from
+    structured labeling signals — not hardcoded medication questionnaires.
+    """
+    from backend.services.adaptive import evaluate_adaptive_intake
+
+    allergy_items = []
+    for item in request.allergies or []:
+        if isinstance(item, dict):
+            allergy_items.append(item)
+        else:
+            text = str(item or "").strip()
+            if text:
+                allergy_items.append(text)
+
+    return evaluate_adaptive_intake(
+        medications=[m.strip() for m in request.medications if m.strip()],
+        age=request.age,
+        sex=(request.sex or "").strip().lower() or None,
+        pregnant=request.pregnant,
+        breastfeeding=request.breastfeeding,
+        menopausal=request.menopausal,
+        allergies=allergy_items,
+        labs={k: v for k, v in request.labs.items() if v is not None},
+        conditions=[c.strip() for c in request.conditions if c.strip()],
+        answered_question_ids=list(request.answered_question_ids or []),
+        med_follow_ups=request.med_follow_ups or {},
+    )
+
+
+class NpiLookupRequest(BaseModel):
+    npi: str = Field(min_length=10, max_length=20)
+
+
+@app.post("/api/npi/verify")
+def verify_npi(request: NpiLookupRequest):
+    """Public NPPES registry lookup — gates the provider session."""
+    result = lookup_npi(request.npi)
+    if not result.get("verified"):
+        raise HTTPException(status_code=404, detail=result.get("error") or "NPI not found.")
+    return result
+
+
+@app.post("/api/analyze/manual")
+def analyze_manual_entry(intake: ManualIntake):
+    patient: dict = {
+        "name": (intake.name or "").strip() or None,
+        "age": intake.age,
+        "sex": (intake.sex or "").strip().lower() or None,
+        "conditions": [c.strip() for c in intake.conditions if c.strip()],
+        "labs": {k: v for k, v in intake.labs.items() if v is not None},
+    }
+    # Tri-state flags: only set what the form actually answered.
+    if intake.pregnant is not None:
+        patient["pregnant"] = intake.pregnant
+    if intake.breastfeeding is not None:
+        patient["breastfeeding"] = intake.breastfeeding
+    if intake.menopausal is not None:
+        patient["menopausal"] = intake.menopausal
+    allergies = []
+    for item in intake.allergies or []:
+        if isinstance(item, dict):
+            allergies.append(item)
+        else:
+            text = str(item or "").strip()
+            if text:
+                allergies.append(text)
+    if allergies or intake.allergies_reviewed:
+        patient["allergies"] = allergies
+        patient["allergies_reviewed"] = True
+    if intake.weight_kg is not None:
+        patient["vitals"] = {"weight_kg": intake.weight_kg}
+
+    input_result = {
+        "medications": _wrap_medication_entries([m for m in intake.medications if m.strip()]),
+        "patient": patient,
+        "extraction_method": "manual_entry",
+        "raw_text_length": 0,
+    }
+    return _run_analysis(input_result=input_result)
+
+
+@app.get("/api/demo-cases")
+def list_demo_cases():
+    return {
+        "cases": [
+            {"id": case["id"], "label": case["label"], "description": case["description"]}
+            for case in DEMO_CASES.values()
+        ],
+    }
+
+
+@app.post("/api/analyze/demo/{case_id}")
+def analyze_demo_case(case_id: str):
+    case = DEMO_CASES.get(case_id)
+    if case is None or not case["file"].exists():
+        raise HTTPException(status_code=404, detail=f"Unknown demo case {case_id!r}.")
+    return _run_analysis(file_path=str(case["file"]))
+
+
+class NoteRequest(BaseModel):
+    result: dict
+    note_type: str = "pharmacist-soap"
+    selected_medications: list[str] | None = None
+    polish: bool = False
+    # When set with polish=True, rephrase this text instead of rebuilding the note.
+    draft: str | None = None
+
+
+def _med_token(name: str | None) -> str:
+    return (name or "").strip().lower().split()[0] if name else ""
+
+
+def _medications_for_frontend(meds: list, dispositions: list) -> list[dict]:
+    """Join RxNorm resolve status with regimen disposition for the med table.
+
+    Resolve status alone ("found") is not the same as active-on-regimen —
+    a Stop disposition must surface so discontinued meds aren't shown as
+    merely "found" while follow-up text says they were stopped.
+    """
+    by_token: dict[str, dict] = {}
+    for item in dispositions or []:
+        token = item.get("medication_token") or _med_token(item.get("medication"))
+        if token:
+            by_token[token] = item
+
+    rows = []
+    for m in meds:
+        token = _med_token(m.get("generic_name")) or _med_token(m.get("raw_name"))
+        disp = by_token.get(token) or {}
+        rows.append({
+            "raw_name": m.get("raw_name"),
+            "generic_name": m.get("generic_name"),
+            "status": m.get("status"),
+            "disposition": disp.get("disposition"),
+            "disposition_display": disp.get("disposition_display"),
+        })
+    return rows
+
+
+@app.post("/api/note")
+def draft_note(request: NoteRequest):
+    # Improve-wording path: rephrase an existing note without rebuilding it.
+    if request.polish and (request.draft or "").strip():
+        polished = polish_note(request.draft)
+        return {
+            "note_type": request.note_type,
+            "draft": polished or request.draft,
+            "polished": bool(polished),
+            "llm_available": llm_available(),
+        }
+
+    renderer = NOTE_RENDERERS.get(request.note_type)
+    if renderer is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown note type {request.note_type!r}. Valid: {', '.join(sorted(NOTE_RENDERERS))}",
+        )
+
+    context = build_note_context(request.result)
+
+    # SOAP builder "select findings": narrow DTPs and plan changes to the chosen
+    # medications; data-quality and monitoring content always stays.
+    if request.selected_medications:
+        selected = {_med_token(m) for m in request.selected_medications}
+        context["drug_therapy_problems"] = [
+            dtp for dtp in context["drug_therapy_problems"]
+            if not dtp.get("medication") or _med_token(dtp.get("medication")) in selected
+        ]
+        plan = context["plan"]
+        plan["changes"] = [
+            change for change in plan.get("changes") or []
+            if any(token in change.lower() for token in selected)
+        ]
+
+    draft = renderer(context)
+    return {
+        "note_type": request.note_type,
+        "draft": draft,
+        "polished": False,
+        "llm_available": llm_available(),
+    }
+
+
+class NotePolishStreamRequest(BaseModel):
+    draft: str = Field(min_length=1)
+
+
+@app.post("/api/note/polish/stream")
+def polish_note_stream(request: NotePolishStreamRequest):
+    """SSE stream of AI polish tokens over a deterministic draft."""
+    if not llm_available():
+        raise HTTPException(status_code=503, detail="LLM polish is not configured.")
+
+    def events():
+        produced = False
+        for delta in iter_polish_note(request.draft):
+            produced = True
+            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Polish stream produced no text.'})}\n\n"
+        yield "data: {\"done\": true}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+class AssistantRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    context: dict
+    audience: str = "clinician"
+
+
+class MedicationQuestionRequest(BaseModel):
+    """Question-driven single-medication Q&A (Minimum Information Principle)."""
+
+    medication: str = Field(min_length=1, max_length=200)
+    question: str = Field(min_length=1, max_length=500)
+    question_id: str | None = None
+    facts: dict = {}
+
+
+def _prepare_assistant_context(question: str, context: dict | None, *, audience: str) -> dict:
+    """Enrich patient ask answers with multi-source excerpts + equal Source links."""
+    ctx = dict(context or {})
+    if audience != "patient":
+        return ctx
+    from backend.services.ask_answer_grounding import enrich_review_ask_context
+
+    return enrich_review_ask_context(question, ctx)
+
+
+@app.post("/api/assistant")
+def assistant(request: AssistantRequest):
+    if not llm_available():
+        return {
+            "answer": None,
+            "llm_available": False,
+            "message": "Assistant is unavailable — GROQ_API_KEY is not configured.",
+        }
+    audience = "patient" if request.audience == "patient" else "clinician"
+    context = _prepare_assistant_context(
+        request.question,
+        request.context,
+        audience=audience,
+    )
+    answer = answer_question(
+        request.question,
+        context,
+        audience=audience,
+    )
+    return {
+        "answer": answer,
+        "llm_available": True,
+        "evidence": context.get("ask_evidence") or [],
+        "message": None if answer else "The assistant could not produce an answer. Try rephrasing.",
+    }
+
+
+@app.post("/api/assistant/stream")
+def assistant_stream(request: AssistantRequest):
+    """SSE stream of live Q&A tokens grounded in engine review context."""
+    if not llm_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
+        )
+
+    audience = "patient" if request.audience == "patient" else "clinician"
+    context = _prepare_assistant_context(
+        request.question.strip(),
+        request.context,
+        audience=audience,
+    )
+
+    def events():
+        produced = False
+        for delta in iter_answer_question(
+            request.question.strip(),
+            context,
+            audience=audience,
+        ):
+            produced = True
+            yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('ask_evidence') or []})}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@app.post("/api/medication/question/stream")
+def medication_question_stream(request: MedicationQuestionRequest):
+    """
+    Answer one patient medication question with Minimum Information context.
+
+    Uses DailyMed/label excerpts for that medicine plus optional patient facts —
+    not a comprehensive multi-med intake review.
+    """
+    if not llm_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
+        )
+
+    from backend.services.medication_question import (
+        build_medication_question_context,
+        try_deterministic_medication_answer,
+    )
+
+    context = build_medication_question_context(
+        medication=request.medication.strip(),
+        question=request.question.strip(),
+        facts=request.facts or {},
+        question_id=request.question_id,
+    )
+    deterministic = try_deterministic_medication_answer(context)
+
+    def events():
+        produced = False
+        if deterministic:
+            yield f"data: {json.dumps({'delta': deterministic})}\n\n"
+            produced = True
+        else:
+            for delta in iter_answer_question(
+                request.question.strip(),
+                context,
+                audience="patient",
+            ):
+                produced = True
+                yield f"data: {json.dumps({'delta': delta})}\n\n"
+        if not produced:
+            yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+def build_risk_block(executive: dict, completeness: dict) -> dict:
+    """Risk for display, honoring the data-availability policy.
+
+    Mirrors the text report: when critical labs are missing the risk is
+    indeterminate (the raw label is only an estimate on available data), and
+    any missing data makes the label provisional.
+    """
+    label = executive.get("overall_risk_label") or executive.get("overall_risk")
+    missing = completeness.get("missing") or []
+    blocked = completeness.get("blocked_analyses") or []
+
+    if completeness.get("critical_labs_missing"):
+        return {
+            "status": "indeterminate",
+            "display": "Unable to fully determine",
+            "estimated_from_available_data": label,
+            "reason": (
+                "Critical laboratory information is unavailable"
+                + (f" ({', '.join(str(b).lower() for b in blocked[:4])} not assessed)" if blocked else "")
+            ),
+        }
+    if missing:
+        return {
+            "status": "provisional",
+            "display": label,
+            "reason": "Risk cannot be fully determined until missing data is obtained",
+        }
+    return {"status": "final", "display": label, "reason": None}
+
+
+def build_frontend_summary(result: dict) -> dict:
+    patient = result.get("patient", {})
+    meds = result.get("medications", [])
+
+    executive = result.get("executive_summary", {})
+    recommendation_registry = result.get("recommendation_registry", {})
+    clinical_payload = result.get("clinical_payload", {})
+
+    completeness = clinical_payload.get("data_completeness") or result.get("data_completeness") or {}
+    consistency = clinical_payload.get("data_consistency") or result.get("data_consistency") or {}
+    mos_payload = clinical_payload.get("mos") or {}
+
+    labs = patient.get("labs", {})
+
+    score_tiers = executive.get("score_tiers", [])
+
+    def get_score_tier(key: str):
+        for item in score_tiers:
+            if item.get("key") == key:
+                return item.get("score")
+        return None
+
+    return {
+        "patient": {
+            "name": patient.get("name"),
+            "age": patient.get("age"),
+            "sex": patient.get("sex"),
+            "conditions": patient.get("conditions", []),
+            "labs": {
+                "egfr": labs.get("egfr"),
+                "creatinine": labs.get("creatinine"),
+                "potassium": labs.get("potassium"),
+                "inr": labs.get("inr"),
+            },
+        },
+        "medication_count": len(meds),
+        "medications": _medications_for_frontend(
+            meds,
+            recommendation_registry.get("medication_dispositions")
+            or clinical_payload.get("medication_dispositions")
+            or [],
+        ),
+        "mos": {
+            "current": executive.get("optimization_score"),
+            "current_display": executive.get("optimization_score_display"),
+            "recommended": get_score_tier("recommended_regimen"),
+            "projected": get_score_tier("projected_achievable"),
+            "category": executive.get("score_category"),
+            "provisional": bool(mos_payload.get("provisional")),
+            "confidence": mos_payload.get("confidence"),
+            "reliability": mos_payload.get("reliability"),
+            "confidence_note": mos_payload.get("confidence_note"),
+        },
+        "risk": build_risk_block(executive, completeness),
+        "arbitration": clinical_payload.get("arbitration") or {
+            "hard_stop_count": 0,
+            "warning_count": 0,
+            "blocks_action": False,
+            "hard_stops": [],
+            "warnings": [],
+        },
+        "data_quality": {
+            "completeness_pct": completeness.get("completeness_pct"),
+            "confidence_level": completeness.get("confidence_level"),
+            "reliability": completeness.get("reliability"),
+            "critical_labs_missing": bool(completeness.get("critical_labs_missing")),
+            "missing": [
+                {"label": m.get("label"), "domain": m.get("domain"), "recommendation": m.get("recommendation")}
+                for m in completeness.get("missing") or []
+            ],
+            "blocked_analyses": completeness.get("blocked_analyses") or [],
+            "conflicts": [
+                {
+                    "type": c.get("type"),
+                    "severity": c.get("severity"),
+                    "issue": c.get("issue"),
+                    "recommendation": c.get("recommendation"),
+                }
+                for c in consistency.get("conflicts") or []
+            ],
+        },
+        "cost": _cost_summary_for_frontend(result),
+        "patient_messages": {
+            "key_messages": (result.get("patient_report") or {}).get("key_messages") or [],
+            "questions_for_your_doctor": (
+                (result.get("patient_report") or {}).get("questions_for_your_doctor") or []
+            ),
+            "cost_note": (result.get("patient_report") or {}).get("cost_note"),
+        },
+        "actions": extract_actions(
+            recommendation_registry,
+            guideline_report=result.get("guideline_report"),
+            findings_catalog=result.get("findings_catalog"),
+        ),
+    }
+
+
+def _cost_summary_for_frontend(result: dict) -> dict:
+    """Cash-price cost estimates for conversational Q&A and patient cards."""
+    cost_report = result.get("cost_optimization_report") or {}
+    patient_report = result.get("patient_report") or {}
+    prices = cost_report.get("medication_prices") or patient_report.get("medication_prices") or []
+    slim_prices = []
+    seen = set()
+    for item in prices:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("medication") or item.get("generic_name")
+        if not name:
+            continue
+        monthly = item.get("estimated_monthly_cost")
+        has_price = item.get("has_price")
+        if has_price is None:
+            has_price = monthly is not None
+        key = str(name).strip().lower()
+        seen.add(key)
+        generic = item.get("generic_name")
+        if generic:
+            seen.add(str(generic).strip().lower())
+        price_source = item.get("price_source") or item.get("source")
+        slim_prices.append({
+            "medication": name,
+            "estimated_monthly_cost": monthly,
+            "has_price": bool(has_price),
+            "price_source": price_source or "Cost Plus Drugs",
+        })
+    # Backfill any entered meds missing from the price list (lookup failures).
+    for med in result.get("medications") or []:
+        if not isinstance(med, dict):
+            continue
+        name = med.get("raw_name") or med.get("generic_name")
+        if not name:
+            continue
+        keys = {
+            str(med.get("raw_name") or "").strip().lower(),
+            str(med.get("generic_name") or "").strip().lower(),
+        }
+        keys.discard("")
+        if keys & seen:
+            continue
+        seen.update(keys)
+        slim_prices.append({
+            "medication": name,
+            "estimated_monthly_cost": None,
+            "has_price": False,
+            "price_source": "Cost Plus Drugs",
+        })
+    opportunities = []
+    for item in (cost_report.get("opportunities") or [])[:6]:
+        if not isinstance(item, dict):
+            continue
+        opportunities.append({
+            "medication": item.get("medication"),
+            "issue": item.get("issue"),
+            "suggestion": item.get("suggestion") or item.get("recommendation"),
+        })
+    cheaper = (
+        cost_report.get("cheaper_alternatives")
+        or patient_report.get("cheaper_alternatives")
+        or {}
+    )
+    slim_cheaper = []
+    for item in (cheaper.get("suggestions") or [])[:5]:
+        if not isinstance(item, dict):
+            continue
+        slim_cheaper.append({
+            "kind": item.get("kind"),
+            "title": item.get("title"),
+            "plain_language": item.get("plain_language"),
+            "alternative_name": item.get("alternative_name"),
+            "alternative_strength": item.get("alternative_strength"),
+            "replaces": item.get("replaces") or [],
+            "current_monthly_cost": item.get("current_monthly_cost"),
+            "alternative_monthly_cost": item.get("alternative_monthly_cost"),
+            "estimated_monthly_savings": item.get("estimated_monthly_savings"),
+            "pill_burden_reduction": item.get("pill_burden_reduction"),
+            "price_source": item.get("price_source") or "Cost Plus Drugs",
+            "url": item.get("url"),
+            "discussion_note": item.get("discussion_note"),
+        })
+    return {
+        "estimated_monthly_regimen_cost": cost_report.get("estimated_monthly_regimen_cost"),
+        "projected_monthly_regimen_cost": cost_report.get("projected_monthly_regimen_cost"),
+        "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
+        "medication_prices": slim_prices,
+        "opportunities": opportunities,
+        "cheaper_alternatives": {
+            "headline": cheaper.get("headline")
+            or "Cheaper alternatives to discuss with your doctor or pharmacist",
+            "coverage_note": cheaper.get("coverage_note"),
+            "suggestion_count": len(slim_cheaper),
+            "suggestions": slim_cheaper,
+        } if slim_cheaper else None,
+        "source": cost_report.get("source") or "Cost Plus Drugs",
+        "cost_note": patient_report.get("cost_note") or cost_report.get("coverage_note"),
+        "pricing_basis": (
+            "Cash/generic Cost Plus proxy estimates for discussion — not insurance copays."
+        ),
+    }
+
+
+def _priority_from_severity(severity: str | None) -> str:
+    severity = (severity or "").lower()
+    if severity in {"critical", "major"}:
+        return "Critical"
+    if severity == "high":
+        return "High"
+    if severity == "moderate":
+        return "Medium"
+    return "Low"
+
+
+def _actions_from_guideline_findings(
+    guideline_report: dict | None,
+    findings_catalog: dict | None = None,
+) -> list[dict]:
+    """Surface high-value guideline optimizer findings in conversational FindingCards."""
+    from backend.services.reports.executive_summary import format_immediate_action
+
+    actions: list[dict] = []
+    seen_ids: set[str] = set()
+
+    for finding in (guideline_report or {}).get("findings") or []:
+        severity = (finding.get("severity") or "moderate").lower()
+        if severity not in {"high", "moderate", "critical", "major"}:
+            continue
+        rule_id = finding.get("rule_id") or finding.get("id")
+        if not rule_id or rule_id in seen_ids:
+            continue
+        seen_ids.add(rule_id)
+        catalog_entry = None
+        for entry in (findings_catalog or {}).values():
+            if entry.get("rule_id") == rule_id:
+                catalog_entry = entry
+                break
+        # Prefer non-null catalog fields (e.g. curated headlines) over stripped
+        # public-report values that may be missing or explicitly null.
+        payload = dict(finding or {})
+        for key, value in (catalog_entry or {}).items():
+            if value is not None and (payload.get(key) is None or key in {"headline", "finding_type"}):
+                payload[key] = value
+        meds = payload.get("matched_medications") or []
+        med_label = ", ".join(str(m) for m in meds[:3] if m) or payload.get("medication") or "Regimen"
+        title = format_immediate_action(med_label, {
+            **payload,
+            "finding_type": payload.get("finding_type")
+            or payload.get("rule_type")
+            or "guideline_optimization",
+        })
+        actions.append({
+            "id": f"GUIDELINE-{rule_id}",
+            "priority": _priority_from_severity(severity),
+            "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
+            "medication": med_label,
+            "action": title,
+            "verb": "review",
+            "reason": payload.get("reason") or payload.get("rationale") or payload.get("recommendation"),
+            "expected_benefit": None,
+            "risk_if_ignored": None,
+            "monitoring": [],
+            "alternatives": payload.get("therapeutic_alternatives") or [],
+            "evidence": payload.get("evidence") or [],
+            "confidence": None,
+            "confidence_label": None,
+            "status": "open",
+            "assigned": None,
+            "due": None,
+            "source": "guideline_optimizer",
+            "rule_id": rule_id,
+            "headline": payload.get("headline"),
+        })
+    return actions
+
+
+def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
+    """
+    Surface high-severity catalog findings as conversational actions.
+
+    Recommendation registry can be empty even when pregnancy/contraindication
+    engines already emitted findings — patients still need to see them.
+    """
+    from backend.services.reports.executive_summary import format_immediate_action
+
+    best_by_key: dict[tuple[str, str], tuple[int, dict]] = {}
+
+    for finding_id, entry in (findings_catalog or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        severity = str(entry.get("severity") or entry.get("priority") or "").lower()
+        category = str(entry.get("category") or entry.get("finding_type") or "").lower()
+        match_type = str(entry.get("match_type") or "").lower()
+        headline = str(entry.get("headline") or "")
+        is_reproductive = (
+            category in {
+                "pregnancy",
+                "pregnancy_safety",
+                "lactation",
+                "lactation_safety",
+            }
+            or match_type in {
+                "mothertobaby_record",
+                "guideline_rag",
+                "dailymed_pregnancy",
+                "lactmed_record",
+                "label_lactation",
+                "pregnancy_dose_rule",
+                "lactation_rule",
+            }
+        )
+        is_hard = severity in {"high", "critical", "major"} or headline.lower() in {
+            "contraindicated",
+            "avoid",
+            "do not use",
+        }
+        # Reproductive findings always surface for patients — they need a Source
+        # link to discuss with their clinician, even at moderate severity.
+        if not is_hard and not is_reproductive:
+            continue
+
+        medication = entry.get("medication") or entry.get("display_name") or "A medicine"
+        recommendation = (
+            entry.get("recommendation")
+            or entry.get("rationale")
+            or entry.get("clinical_reason")
+            or ""
+        )
+        med_l = str(medication).lower()
+        rec_l = str(recommendation).lower()
+
+        # Skip polluted class-overview recommendations attached to the wrong drug.
+        rule_id = str(entry.get("rule_id") or "")
+        if rule_id.startswith("nonsteroidal") and "methotrexate" in med_l and "nsaid" in rec_l:
+            continue
+        if "nsaid" in rec_l and med_l and med_l not in rec_l and "nonsteroidal" in rec_l:
+            if category in {"pregnancy", "contraindication"} and med_l not in {
+                "ibuprofen", "naproxen", "diclofenac", "celecoxib", "meloxicam", "ketorolac",
+            }:
+                continue
+
+        quality = 0
+        if med_l and med_l in rec_l:
+            quality += 5
+        if entry.get("match_type") in {
+            "pregnancy_dose_rule",
+            "mothertobaby_record",
+            "guideline_rag",
+            "dailymed_pregnancy",
+            "lactation_rule",
+            "label_contraindication",
+        }:
+            quality += 4
+        if headline.lower() == "contraindicated":
+            quality += 2
+        if severity in {"critical", "major"}:
+            quality += 2
+        elif severity == "high":
+            quality += 1
+
+        key = (med_l, category or "finding")
+        title = format_immediate_action(str(medication), {
+            **entry,
+            "finding_type": entry.get("finding_type") or category or "safety",
+        })
+        evidence = list(entry.get("evidence") or [])
+        meta = entry.get("evidence_metadata") if isinstance(entry.get("evidence_metadata"), dict) else {}
+        meta_url = meta.get("reference_url") or entry.get("reference_url")
+
+        def _push_evidence(url: str | None, source: str | None) -> None:
+            if not url:
+                return
+            if any(
+                (item.get("reference_url") or item.get("url") or item.get("source_url")) == url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                return
+            evidence.append({
+                "source": source or "Source",
+                "reference_url": url,
+                "url": url,
+            })
+
+        if meta_url:
+            _push_evidence(meta_url, meta.get("source") or entry.get("source"))
+        for ref in entry.get("references") or []:
+            if isinstance(ref, dict):
+                _push_evidence(ref.get("url") or ref.get("reference_url"), ref.get("source"))
+        for ref in entry.get("supporting_references") or []:
+            if not isinstance(ref, dict):
+                continue
+            ref_url = ref.get("url") or ref.get("reference_url")
+            if not ref_url:
+                continue
+            # Always surface MedlinePlus as its own clickable row (dedupe by URL).
+            if any(
+                (item.get("reference_url") or item.get("url") or item.get("source_url")) == ref_url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                # Upgrade an existing row with role / title when present.
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        continue
+                    existing = item.get("reference_url") or item.get("url") or item.get("source_url")
+                    if existing != ref_url:
+                        continue
+                    item.setdefault("source", ref.get("source") or "MedlinePlus")
+                    item.setdefault("role", ref.get("role") or "patient_education")
+                    item.setdefault("section", ref.get("section") or "Patient drug information")
+                    if ref.get("title") and not item.get("document_title"):
+                        item["document_title"] = ref.get("title")
+                    break
+                continue
+            evidence.append({
+                "source": ref.get("source") or "MedlinePlus",
+                "reference_url": ref_url,
+                "url": ref_url,
+                "section": ref.get("section") or "Patient drug information",
+                "document_title": ref.get("title") or ref.get("document_title"),
+                "evidence_excerpt": ref.get("excerpt"),
+                "role": ref.get("role") or "patient_education",
+            })
+        dailymed = entry.get("dailymed") if isinstance(entry.get("dailymed"), dict) else {}
+        _push_evidence(dailymed.get("database_url") or dailymed.get("reference_url"), "FDA DailyMed")
+        mothertobaby = entry.get("mothertobaby") if isinstance(entry.get("mothertobaby"), dict) else {}
+        mtb_url = mothertobaby.get("database_url") or mothertobaby.get("reference_url")
+        if mtb_url:
+            mtb_excerpt = (
+                mothertobaby.get("pregnancy_excerpt")
+                or mothertobaby.get("pregnancy_summary")
+                or mothertobaby.get("breastfeeding_excerpt")
+                or mothertobaby.get("intro_excerpt")
+            )
+            if any(
+                (item.get("reference_url") or item.get("url")) == mtb_url
+                for item in evidence
+                if isinstance(item, dict)
+            ):
+                for item in evidence:
+                    if not isinstance(item, dict):
+                        continue
+                    if (item.get("reference_url") or item.get("url")) != mtb_url:
+                        continue
+                    item.setdefault("source", "MotherToBaby")
+                    item.setdefault("section", "Pregnancy / breastfeeding fact sheet")
+                    if mtb_excerpt and not item.get("evidence_excerpt"):
+                        item["evidence_excerpt"] = mtb_excerpt
+                    break
+            else:
+                evidence.append({
+                    "source": "MotherToBaby",
+                    "reference_url": mtb_url,
+                    "url": mtb_url,
+                    "section": "Pregnancy / breastfeeding fact sheet",
+                    "evidence_excerpt": mtb_excerpt,
+                    "role": "co_source",
+                })
+        action = {
+            "id": entry.get("finding_id") or finding_id,
+            "priority": _priority_from_severity(severity or "high"),
+            "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
+            "medication": medication,
+            "action": title,
+            "verb": "review",
+            "reason": recommendation,
+            "plain_language": recommendation,
+            "expected_benefit": None,
+            "risk_if_ignored": entry.get("potential_consequence"),
+            "monitoring": entry.get("monitoring") or [],
+            "alternatives": [],
+            "evidence": evidence,
+            "evidence_metadata": meta or None,
+            "reference_url": meta_url,
+            "source_label": (
+                meta.get("source")
+                or entry.get("source")
+                or ((entry.get("evidence_sources") or [None])[0])
+                or "Source"
+            ),
+            "evidence_domain": entry.get("evidence_domain"),
+            "evidence_source": entry.get("evidence_source"),
+            "evidence_document": entry.get("evidence_document"),
+            "evidence_version": entry.get("evidence_version"),
+            "evidence_url": entry.get("evidence_url") or meta_url,
+            "supporting_references": entry.get("supporting_references") or [],
+            "mothertobaby": mothertobaby or None,
+            "medlineplus_status": entry.get("medlineplus_status"),
+            "section": entry.get("section") or (
+                (entry.get("evidence") or [{}])[0].get("section")
+                if entry.get("evidence") else None
+            ),
+            "confidence": None,
+            "confidence_label": None,
+            "status": "open",
+            "assigned": None,
+            "due": None,
+            "source": "findings_catalog",
+            "category": category,
+            "headline": headline,
+            "rule_id": entry.get("rule_id"),
+            "match_type": entry.get("match_type"),
+        }
+        prior = best_by_key.get(key)
+        if prior is None or quality > prior[0]:
+            best_by_key[key] = (quality, action)
+
+    return [item for _, item in best_by_key.values()]
+
+
+def extract_actions(
+    recommendation_registry: dict,
+    *,
+    guideline_report: dict | None = None,
+    findings_catalog: dict | None = None,
+) -> list[dict]:
+    actions = []
+
+    recommendations = recommendation_registry.get("recommendations", [])
+
+    if isinstance(recommendations, list):
+        for item in recommendations:
+            action = item.get("action") or {}
+            confidence = item.get("confidence") or {}
+
+            actions.append({
+                "id": item.get("id"),
+                "priority": item.get("priority"),
+                "urgency": item.get("urgency"),
+                "medication": item.get("medication"),
+                "action": action.get("display") or item.get("title"),
+                "verb": action.get("verb"),
+                "reason": item.get("reason"),
+                "expected_benefit": item.get("expected_benefit"),
+                "risk_if_ignored": item.get("risk_if_ignored"),
+                "monitoring": item.get("monitoring") or [],
+                "alternatives": item.get("alternatives") or [],
+                "evidence": item.get("evidence") or [],
+                "evidence_metadata": item.get("evidence_metadata"),
+                "reference_url": item.get("reference_url")
+                or ((item.get("evidence_metadata") or {}).get("reference_url")),
+                "confidence": confidence.get("percent"),
+                "confidence_label": confidence.get("label"),
+                "status": item.get("status"),
+                "assigned": item.get("assigned_to") or item.get("assigned"),
+                "due": item.get("due_date") or item.get("due"),
+            })
+
+    existing_ids = {a.get("id") for a in actions if a.get("id")}
+    existing_rule_ids = {a.get("rule_id") for a in actions if a.get("rule_id")}
+    existing_titles = {(a.get("action") or "").lower() for a in actions}
+    existing_med_actions = {
+        ((a.get("medication") or "").lower(), (a.get("action") or "").lower())
+        for a in actions
+    }
+
+    # Prefer guideline optimizer actions before raw catalog fallback.
+    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
+    for item in guideline_actions:
+        title = (item.get("action") or "").lower()
+        if title and title in existing_titles:
+            continue
+        if item.get("id") in existing_ids:
+            continue
+        if item.get("rule_id") and item.get("rule_id") in existing_rule_ids:
+            continue
+        actions.append(item)
+        existing_ids.add(item.get("id"))
+        if item.get("rule_id"):
+            existing_rule_ids.add(item.get("rule_id"))
+        existing_titles.add(title)
+        existing_med_actions.add(
+            ((item.get("medication") or "").lower(), title)
+        )
+
+    for item in _actions_from_findings_catalog(findings_catalog):
+        if item.get("id") in existing_ids:
+            continue
+        if item.get("rule_id") and item.get("rule_id") in existing_rule_ids:
+            continue
+        key = ((item.get("medication") or "").lower(), (item.get("action") or "").lower())
+        if key in existing_med_actions:
+            continue
+        title = (item.get("action") or "").lower()
+        if title and title in existing_titles:
+            continue
+        actions.append(item)
+        existing_ids.add(item.get("id"))
+        if item.get("rule_id"):
+            existing_rule_ids.add(item.get("rule_id"))
+        existing_titles.add(title)
+        existing_med_actions.add(key)
+
+    priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+    actions.sort(key=lambda item: (priority_rank.get(item.get("priority") or "Low", 9), item.get("id") or ""))
+    return actions

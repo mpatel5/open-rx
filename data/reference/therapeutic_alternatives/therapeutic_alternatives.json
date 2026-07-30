@@ -1,0 +1,301 @@
+{
+  "catalog_version": 2,
+  "documentation": "CURATED — static JSON maintained in-repo. Editable swap rules; not from a live guidelines API. See OpenRx Module: Therapeutic Alternatives.",
+  "title": "Curated therapeutic alternatives",
+  "source_type": "static",
+  "summary": "High-yield medication swaps for contraindications, renal limits, allergy conflicts, and curated guideline optimizer gaps.",
+  "rules": [
+    {
+      "rule_id": "ace_inhibitor_pregnancy",
+      "finding_types": ["pregnancy"],
+      "ingredient_keywords": [
+        "lisinopril", "enalapril", "ramipril", "benazepril", "captopril",
+        "fosinopril", "quinapril", "trandolapril", "perindopril", "moexipril"
+      ],
+      "rxclass_keywords": ["ace inhibitor"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion_template": "Consider labetalol instead of {medication} during pregnancy.",
+          "starting_dose": "100 mg PO BID",
+          "suggested_dose": "100 mg PO BID; titrate every 1–2 weeks to max 1200 mg/day",
+          "monitoring": "Blood pressure and heart rate each visit",
+          "context": "pregnancy"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion_template": "Consider nifedipine instead of {medication} during pregnancy if labetalol is not suitable.",
+          "starting_dose": "30 mg ER daily",
+          "suggested_dose": "30–90 mg ER daily",
+          "context": "pregnancy"
+        }
+      ]
+    },
+    {
+      "rule_id": "arb_pregnancy",
+      "finding_types": ["pregnancy"],
+      "ingredient_keywords": [
+        "losartan", "valsartan", "irbesartan", "candesartan", "olmesartan",
+        "telmisartan", "azilsartan", "eprosartan"
+      ],
+      "rxclass_keywords": ["angiotensin ii receptor antagonist", "angiotensin receptor blocker"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion_template": "Consider labetalol instead of {medication} during pregnancy.",
+          "starting_dose": "100 mg PO BID",
+          "suggested_dose": "100 mg PO BID; titrate every 1–2 weeks to max 1200 mg/day",
+          "monitoring": "Blood pressure and heart rate each visit",
+          "context": "pregnancy"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion_template": "Consider nifedipine instead of {medication} during pregnancy if labetalol is not suitable.",
+          "starting_dose": "30 mg ER daily",
+          "suggested_dose": "30–90 mg ER daily",
+          "context": "pregnancy"
+        }
+      ]
+    },
+    {
+      "rule_id": "metformin_severe_renal",
+      "finding_types": ["renal_impairment"],
+      "ingredient_keywords": ["metformin"],
+      "requires_egfr_lt": 30,
+      "alternatives": [
+        {
+          "alternative": "insulin",
+          "suggestion_template": "Consider insulin instead of {medication} while eGFR is below 30 (current eGFR {egfr}).",
+          "context": "severe_renal_impairment"
+        }
+      ]
+    },
+    {
+      "rule_id": "tmp_smx_sulfa_allergy",
+      "finding_types": ["allergy_conflict"],
+      "ingredient_keywords": ["sulfamethoxazole", "trimethoprim"],
+      "allergy_keywords": ["sulfonamide", "sulfa"],
+      "alternatives": [
+        {
+          "alternative": "nitrofurantoin",
+          "suggestion": "Consider nitrofurantoin instead of TMP-SMX for uncomplicated UTI if clinically appropriate.",
+          "caution": "Avoid nitrofurantoin if eGFR is below 30 or near term in pregnancy.",
+          "context": "sulfonamide_allergy"
+        },
+        {
+          "alternative": "fosfomycin",
+          "suggestion": "Consider fosfomycin instead of TMP-SMX for uncomplicated cystitis if clinically appropriate.",
+          "context": "sulfonamide_allergy"
+        }
+      ]
+    },
+    {
+      "rule_id": "thiazide_anuria",
+      "finding_types": ["anuria"],
+      "ingredient_keywords": [
+        "hydrochlorothiazide", "chlorthalidone", "metolazone", "indapamide"
+      ],
+      "rxclass_keywords": ["thiazide diuretic"],
+      "alternatives": [
+        {
+          "alternative": "furosemide",
+          "suggestion_template": "Consider a loop diuretic (e.g., furosemide) instead of {medication} in anuria if diuresis is still required.",
+          "context": "anuria"
+        }
+      ]
+    },
+    {
+      "rule_id": "tmp_smx_severe_renal",
+      "finding_types": ["renal_impairment"],
+      "ingredient_keywords": ["sulfamethoxazole", "trimethoprim"],
+      "requires_egfr_lt": 30,
+      "alternatives": [
+        {
+          "alternative": "nitrofurantoin",
+          "suggestion_template": "Consider nitrofurantoin instead of TMP-SMX for uncomplicated UTI if clinically appropriate (current eGFR {egfr}).",
+          "caution": "Avoid nitrofurantoin if eGFR is below 30.",
+          "context": "severe_renal_impairment"
+        },
+        {
+          "alternative": "alternative antibiotic",
+          "suggestion_template": "Review culture-directed antibiotic choice instead of {medication} when eGFR is below 30 (current eGFR {egfr}).",
+          "context": "severe_renal_impairment"
+        }
+      ]
+    },
+    {
+      "rule_id": "af_triple_antithrombotic_deescalation",
+      "optimizer_rule_ids": ["af_triple_antithrombotic"],
+      "alternatives": [
+        {
+          "alternative": "anticoagulant monotherapy",
+          "suggestion": "Consider stopping aspirin or clopidogrel and continuing oral anticoagulation alone when dual antiplatelet therapy is not mandatory.",
+          "context": "atrial_fibrillation_bleeding"
+        },
+        {
+          "alternative": "single antiplatelet plus anticoagulant",
+          "suggestion": "If antiplatelet therapy is required with anticoagulation, prefer one antiplatelet agent rather than aspirin plus P2Y12 inhibitor plus anticoagulant.",
+          "context": "atrial_fibrillation_bleeding"
+        }
+      ]
+    },
+    {
+      "rule_id": "af_nsaid_on_anticoagulation",
+      "optimizer_rule_ids": ["af_anticoagulant_nsaid"],
+      "ingredient_keywords": ["ibuprofen", "naproxen", "diclofenac", "ketorolac", "indomethacin"],
+      "rxclass_keywords": ["nonsteroidal anti-inflammatory"],
+      "alternatives": [
+        {
+          "alternative": "acetaminophen",
+          "suggestion_template": "Consider acetaminophen instead of {medication} for analgesia while on anticoagulation.",
+          "context": "atrial_fibrillation_bleeding"
+        }
+      ]
+    },
+    {
+      "rule_id": "hf_add_sglt2i",
+      "optimizer_rule_ids": ["hf_missing_sglt2i"],
+      "alternatives": [
+        {
+          "alternative": "dapagliflozin",
+          "suggestion": "Consider adding dapagliflozin for HFrEF guideline-directed therapy if volume status and renal function allow.",
+          "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure",
+          "context": "heart_failure_gdmt"
+        },
+        {
+          "alternative": "empagliflozin",
+          "suggestion": "Consider adding empagliflozin for HFrEF guideline-directed therapy if volume status and renal function allow.",
+          "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure",
+          "context": "heart_failure_gdmt"
+        }
+      ]
+    },
+    {
+      "rule_id": "diabetes_ckd_add_sglt2i",
+      "optimizer_rule_ids": ["diabetes_ckd_sglt2i_gap"],
+      "alternatives": [
+        {
+          "alternative": "dapagliflozin",
+          "suggestion_template": "Consider adding dapagliflozin for cardiorenal benefit in diabetes with CKD (current eGFR {egfr}).",
+          "caution": "Confirm eGFR is within product labeling limits before initiation.",
+          "context": "diabetes_ckd"
+        },
+        {
+          "alternative": "empagliflozin",
+          "suggestion_template": "Consider adding empagliflozin for cardiorenal benefit in diabetes with CKD (current eGFR {egfr}).",
+          "caution": "Confirm eGFR is within product labeling limits before initiation.",
+          "context": "diabetes_ckd"
+        }
+      ]
+    },
+    {
+      "rule_id": "af_start_oral_anticoagulation",
+      "optimizer_rule_ids": ["af_anticoagulation_gap"],
+      "alternatives": [
+        {
+          "alternative": "apixaban",
+          "suggestion": "Consider initiating apixaban for stroke prevention when CHA₂DS₂-VASc supports anticoagulation and no contraindication exists.",
+          "context": "atrial_fibrillation_stroke_prevention"
+        },
+        {
+          "alternative": "rivaroxaban",
+          "suggestion": "Consider initiating rivaroxaban for stroke prevention when CHA₂DS₂-VASc supports anticoagulation and no contraindication exists.",
+          "context": "atrial_fibrillation_stroke_prevention"
+        },
+        {
+          "alternative": "warfarin",
+          "suggestion": "Consider initiating warfarin with INR monitoring when DOAC is not appropriate.",
+          "context": "atrial_fibrillation_stroke_prevention"
+        }
+      ]
+    },
+    {
+      "rule_id": "lactation_codeine_alternative",
+      "lactation_rule_ids": ["codeine_lactation"],
+      "ingredient_keywords": ["codeine"],
+      "requires_breastfeeding": true,
+      "alternatives": [
+        {
+          "alternative": "acetaminophen",
+          "suggestion_template": "Consider acetaminophen instead of {medication} for mild pain while breastfeeding.",
+          "starting_dose": "650 mg PO q6h PRN",
+          "context": "lactation"
+        },
+        {
+          "alternative": "ibuprofen",
+          "suggestion_template": "Consider ibuprofen instead of {medication} for short-term analgesia if compatible with infant age and maternal renal function.",
+          "starting_dose": "400 mg PO q6h PRN",
+          "caution": "Use lowest effective dose for shortest duration.",
+          "context": "lactation"
+        }
+      ]
+    },
+    {
+      "rule_id": "lactation_ace_inhibitor_alternative",
+      "lactation_rule_ids": ["ace_inhibitor_lactation"],
+      "requires_breastfeeding": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion_template": "Consider labetalol instead of {medication} while breastfeeding.",
+          "starting_dose": "100 mg PO BID",
+          "suggested_dose": "100–200 mg PO BID",
+          "context": "lactation"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion_template": "Consider nifedipine ER instead of {medication} while breastfeeding.",
+          "starting_dose": "30 mg ER daily",
+          "context": "lactation"
+        }
+      ]
+    },
+    {
+      "rule_id": "pregnancy_warfarin_lmwH",
+      "pregnancy_dose_rule_ids": ["pregnancy_warfarin_first_trimester"],
+      "ingredient_keywords": ["warfarin"],
+      "finding_types": ["pregnancy_safety"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "enoxaparin",
+          "suggestion_template": "Switch from {medication} to weight-based enoxaparin for anticoagulation in pregnancy.",
+          "starting_dose": "1 mg/kg SC q12h",
+          "suggested_dose": "1 mg/kg SC q12h (adjust to indication and anti-Xa if high-risk)",
+          "monitoring": "Platelets, bleeding, anti-Xa levels when indicated",
+          "context": "pregnancy_anticoagulation"
+        },
+        {
+          "alternative": "heparin",
+          "suggestion": "Unfractionated heparin infusion or weight-based SC dosing may be used per indication when LMWH is not suitable.",
+          "starting_dose": "Per institutional protocol",
+          "context": "pregnancy_anticoagulation"
+        }
+      ]
+    },
+    {
+      "rule_id": "pregnancy_hypertension_labetalol",
+      "pregnancy_dose_rule_ids": ["pregnancy_chronic_hypertension"],
+      "ingredient_keywords": ["lisinopril", "enalapril", "ramipril", "captopril", "benazepril", "losartan", "valsartan", "olmesartan", "irbesartan", "candesartan"],
+      "finding_types": ["pregnancy_safety"],
+      "requires_pregnant": true,
+      "alternatives": [
+        {
+          "alternative": "labetalol",
+          "suggestion": "First-line oral agent for chronic hypertension in pregnancy when non-pharmacologic measures are insufficient.",
+          "starting_dose": "100 mg PO BID",
+          "suggested_dose": "100 mg PO BID; titrate to max 1200 mg/day",
+          "context": "pregnancy_hypertension"
+        },
+        {
+          "alternative": "nifedipine",
+          "suggestion": "Extended-release nifedipine is an alternative when labetalol is not tolerated.",
+          "starting_dose": "30 mg ER daily",
+          "context": "pregnancy_hypertension"
+        }
+      ]
+    }
+  ]
+}

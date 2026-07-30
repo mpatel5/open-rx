@@ -1,0 +1,27 @@
+{
+  "description": "Pediatric patient on a weight-based drug with no documented weight — mg/kg dosing cannot be verified.",
+  "patient": {
+    "sex": "male",
+    "age": 8,
+    "conditions": ["Acute otitis media"],
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {},
+    "vitals": {}
+  },
+  "medications": [
+    {"generic_name": "amoxicillin", "raw_name": "Amoxicillin 400 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [],
+    "computed_labs": [],
+    "missing_labs": [
+      {"lab": "weight", "label": "Weight required for pediatric mg/kg dosing", "reason": "pediatric dosing"}
+    ]
+  },
+  "expect": {
+    "confidence_level": "low",
+    "risk_indeterminate": true,
+    "missing_includes": ["Weight required for pediatric mg/kg dosing"]
+  }
+}

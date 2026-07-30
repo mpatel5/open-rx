@@ -1,0 +1,10 @@
+Patient Medication List
+Generated Test Data — Not Real
+
+Metformin HCl 500 mg twice daily
+Lisinopril 10 mg once daily
+Atorvastatin 40 mg at bedtime
+Amlodipine 5 mg once daily
+Omeprazole 20 mg before breakfast
+Furosemide 40 mg once daily
+Carvedilol 12.5 mg twice daily

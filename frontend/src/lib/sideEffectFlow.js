@@ -1,0 +1,159 @@
+/**
+ * Short grounded side-effect Q&A for the patient "I'm experiencing a side effect" intent.
+ *
+ * Collects medication → symptom → timing, builds a label-grounded question, and
+ * reuses streamMedicationQuestion (questionId: experiencing_side_effect).
+ * Does not diagnose or claim causality.
+ */
+
+export const SIDE_EFFECT_QUESTION_ID = "experiencing_side_effect";
+
+export const SIDE_EFFECT_MEDICATION_FOLLOW_UP =
+  "Which medicine are you asking about?\n\n"
+  + "Type to search and pick from suggestions, or upload a photo or PDF of your prescription.";
+
+export const SIDE_EFFECT_SYMPTOM_PROMPT =
+  "What are you noticing? Pick the closest match, or choose Something else…";
+
+export const SIDE_EFFECT_TIMING_PROMPT = "When did this start?";
+
+export const SIDE_EFFECT_AFTER_PROMPT =
+  "Would you like to ask about another side effect, or review all of your medications?";
+
+/** Gather steps for the side-effect short path. */
+export const SIDE_EFFECT_GATHER_STEPS = new Set([
+  "se_medication",
+  "se_symptom",
+  "se_symptom_other",
+  "se_timing",
+  "se_answering",
+  "se_after",
+]);
+
+/** Chip-only steps (composer locked). */
+export const SIDE_EFFECT_CHIP_STEPS = new Set([
+  "se_symptom",
+  "se_timing",
+  "se_answering",
+  "se_after",
+]);
+
+export const SIDE_EFFECT_SYMPTOM_OPTIONS = [
+  { id: "nausea", label: "Nausea or upset stomach" },
+  { id: "dizziness", label: "Dizziness or lightheaded" },
+  { id: "rash", label: "Rash or itching" },
+  { id: "headache", label: "Headache" },
+  { id: "fatigue", label: "Tiredness or fatigue" },
+  { id: "sleep", label: "Trouble sleeping" },
+  { id: "mood", label: "Mood changes" },
+  { id: "other", label: "Something else…", freeText: true },
+];
+
+export const SIDE_EFFECT_TIMING_OPTIONS = [
+  { id: "today", label: "Today" },
+  { id: "this_week", label: "This week" },
+  { id: "longer", label: "Longer than a week" },
+  { id: "not_sure", label: "Not sure" },
+];
+
+export const SIDE_EFFECT_AFTER_OPTIONS = [
+  { id: "another", label: "Ask about another side effect" },
+  { id: "review_all", label: "Review all of my medications" },
+];
+
+/**
+ * Human-readable symptom phrase for the grounded question.
+ * @param {{ id?: string, label?: string } | string | null} symptom
+ * @param {string} [otherText]
+ */
+export function sideEffectSymptomPhrase(symptom, otherText = "") {
+  if (typeof symptom === "string") {
+    const trimmed = symptom.trim();
+    return trimmed || "a symptom";
+  }
+  if (symptom?.id === "other" || symptom?.freeText) {
+    const other = String(otherText || "").trim();
+    return other || "a symptom";
+  }
+  const label = String(symptom?.label || "").trim();
+  if (!label) return "a symptom";
+  // Lowercase chip labels for natural question prose (keep user free-text as typed).
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/**
+ * Timing phrase for the grounded question.
+ * @param {{ id?: string, label?: string } | string | null} timing
+ */
+export function sideEffectTimingPhrase(timing) {
+  const id = typeof timing === "string" ? timing : timing?.id;
+  switch (id) {
+    case "today":
+      return "today";
+    case "this_week":
+      return "this week";
+    case "longer":
+      return "more than a week ago";
+    case "not_sure":
+      return "I'm not sure when it started";
+    default: {
+      const label = typeof timing === "string"
+        ? timing
+        : String(timing?.label || "").trim();
+      return label ? label.toLowerCase() : "recently";
+    }
+  }
+}
+
+/**
+ * Build a grounded experiential question for DailyMed adverse/warnings sections.
+ * Avoids diagnostic / causality wording — asks what the label says.
+ *
+ * @param {{
+ *   medication: string,
+ *   symptom: { id?: string, label?: string } | string,
+ *   timing: { id?: string, label?: string } | string,
+ *   otherText?: string,
+ * }} args
+ */
+export function buildSideEffectQuestion({
+  medication,
+  symptom,
+  timing,
+  otherText = "",
+} = {}) {
+  const med = String(medication || "this medication").trim() || "this medication";
+  const symptomPhrase = sideEffectSymptomPhrase(symptom, otherText);
+  const timingPhrase = sideEffectTimingPhrase(timing);
+
+  return (
+    `I'm experiencing ${symptomPhrase} while taking ${med}. `
+    + `It started ${timingPhrase}. `
+    + `According to the medication label, is this a known side effect or warning, `
+    + `and when should I contact a pharmacist or doctor?`
+  );
+}
+
+/**
+ * Ordered phases for the short side-effect path (progress UI).
+ */
+export function buildSideEffectIntakePhases() {
+  return [
+    { id: "medication", label: "Medication" },
+    { id: "symptom", label: "What you're noticing" },
+    { id: "timing", label: "When it started" },
+    { id: "answer", label: "Answer" },
+  ];
+}
+
+/**
+ * Map gatherStep → phase id for side-effect progress.
+ * @param {string|null} gatherStep
+ */
+export function sideEffectPhaseIdForGatherStep(gatherStep) {
+  if (gatherStep === "se_medication") return "medication";
+  if (gatherStep === "se_symptom" || gatherStep === "se_symptom_other") return "symptom";
+  if (gatherStep === "se_timing") return "timing";
+  if (gatherStep === "se_answering" || gatherStep === "se_after") return "answer";
+  return null;
+}

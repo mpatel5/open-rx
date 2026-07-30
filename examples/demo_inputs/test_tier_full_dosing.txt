@@ -1,0 +1,75 @@
+FULL TIER DOSE ADJUSTMENT DEMO — OpenRx
+
+Patient: Sandra Lee
+DOB: 01/10/1968
+Age: 58
+Sex: female
+Weight: 62 kg
+
+Medical History
+- Bipolar disorder
+- Epilepsy
+- Hypertension
+
+Labs
+Creatinine: 1.4
+eGFR: 48
+Potassium: 3.2
+Magnesium: 1.4
+Sodium: 127
+Calcium: 8.0
+Albumin: 2.8
+INR: 1.8
+Lithium level: 1.4
+Phenytoin level: 22
+Valproate level: 45
+
+Pharmacogenomics
+CYP2D6 poor metabolizer
+TPMT low activity
+
+Current Medications
+
+1. Lithium 300 mg capsule
+   Take 1 capsule by mouth twice daily
+
+2. Phenytoin 100 mg capsule
+   Take 3 capsules by mouth at bedtime
+
+3. Valproic acid 500 mg tablet
+   Take 1 tablet by mouth twice daily
+
+4. Codeine 30 mg tablet
+   Take 1 tablet by mouth every 6 hours as needed for pain
+
+5. Azathioprine 50 mg tablet
+   Take 2 tablets by mouth daily
+
+6. Gentamicin injection
+   Administer per hospital protocol
+
+7. Trimethoprim-sulfamethoxazole DS tablet
+   Take 1 tablet by mouth twice daily
+
+8. Hydrochlorothiazide 25 mg tablet
+   Take 1 tablet by mouth daily
+
+9. Sertraline 100 mg tablet
+   Take 1 tablet by mouth daily
+
+10. Alendronate 70 mg tablet
+    Take 1 tablet by mouth once weekly
+
+Allergies
+- Sulfa (rash)
+
+Pharmacy
+University Medical Center
+
+Last Updated
+06/27/2026
+
+Notes
+Exercises: electrolytes (hypoK, hypoMg, hyponatremia, hypocalcemia→bisphosphonate),
+TDM (lithium high, phenytoin high, valproate low), PGx (codeine, azathioprine),
+antibiotic renal (gentamicin, TMP-SMX), renal/hepatic overlap.

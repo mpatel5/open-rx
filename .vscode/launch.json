@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run pipeline (PDF)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "run.py",
+      "args": ["tests/test_medications.pdf"],
+      "envFile": "${workspaceFolder}/.env",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Run pipeline (PNG)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "run.py",
+      "args": ["tests/test_medications.png"],
+      "envFile": "${workspaceFolder}/.env",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Run pipeline (TXT)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "run.py",
+      "args": ["Test/test_polypharmacy.txt"],
+      "envFile": "${workspaceFolder}/.env",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

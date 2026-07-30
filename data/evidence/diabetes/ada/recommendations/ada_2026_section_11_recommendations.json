@@ -1,0 +1,525 @@
+[
+  {
+    "id": "ada-2026-11-1a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.1a",
+    "recommendation_text": "11.1a Assess kidney function with random urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR) at least annually in people with type 1 diabetes with duration of ≥5 years and in all people with type 2 diabetes regardless of treatment.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Filtration Rate"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-1b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.1b",
+    "recommendation_text": "11.1b In people with chronic kidney disease (CKD), monitor urinary albumin (e.g., spot UACR) and eGFR 1–4 times per year depending on the stage of kidney disease (Fig. 11.1).",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Filtration Rate"
+    ],
+    "page": null,
+    "journal_page": null,
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Screening for albuminuria can be most easily performed by urine albumin-to-creatinine ratio (UACR) in a random spot urine collection (1). Timed or 24-h collections are more burdensome, and in many clinical scenarios it is preferable to measure UACR. Measurement of a spot urine sample for albumin alone (whether by immunoassay or by using a sensitive dipstick test specific for albuminuria) without simultaneously measuring urine creatinine is less expensive but susceptible to false-negative and false-positive determinations as a result of variation in urine concentration due to hydration (8). Thus, semiquantitative or qualitative (dipstick) screening will need to be confirmed by UACR values in an accredited laboratory (9,10). Hence, it is better to simply collect a spot urine sample for UACR because it will ultimately need to be done. Normal to mildly increased level of urine albumin excretion is defined as <30 mg/g creatinine, moderately elevated albuminuria is defined as ≥30 to <300 mg/g creatinine, and severely elevated albuminuria is defined as ≥300 mg/g creatinine. However, UACR is a continuous measurement, and differences within the normal and abnormal ranges are associated with kidney and cardiovascular outcomes (6,11,12). Furthermore, because of high biological variability of >20% between measurements in urinary albumin excretion, two of three specimens of UACR collected within a 3- to 6-month period should be abnormal before considering an individual to have moderately or severely elevated albuminuria (1,13,14). Exercise within 24 h, infection, fever, heart failure, marked hyperglycemia, menstruation, and marked hypertension may elevate UACR independently of kidney damage (15). A recent analysis showed variability in the measurement of UACR when measured weekly over a 1-month period. Thus, repeated measurements and tracking of trending over time are needed to properly follow changes in UACR (13). Traditionally, eGFR is calculated from serum creatinine in steady state using a validated formula. eGFR is routinely reported by laboratories along with serum creatinine, and eGFR calculators are available online at www.kidney.org/professionals/gfr _calculator. The 2021 Chronic Kidney Disease Epidemiology Collaboration (CKD-EPI) creatinine equation should be used to estimate GFR for everyone (16,17). An eGFR persistently <60 mL/min/1.73 m2 and/or a urinary albumin value of >30 mg/g creatinine is considered abnormal, though optimal thresholds for clinical diagnosis are debated in older adults over the age of 70 years (1,18). Cystatin C, a low-molecular-weight protein produced by all nucleated cells, can be used to calculate the eGFR particularly in individuals with alterations in the generation of creatinine such as amputation, frailty, low muscle mass, and liver disease. However, cystatin C may also be confounded by non-kidney function factors such as inflammation, age, sex, body size, thyroid function, and Albuminuria categories Description and range A1 A2 A3 CKD is classified based on: • • Normal to mildly increased Moderately increased Severely increased l l ≥300 mg/g ≥30 mg/mmol GFR categories (mL/min/1.73 m2) Description and range G1 Normal or high ≥90 60-89 45-59 30-44 15-29 <15 Screen 1 Treat 1 Treat and refer 2 G2 Mildly decreased Screen 1 Treat 1 Treat and refer 2 G3a Mildly to moderately decreased Treat 1 Treat 2 Treat and refer 3 G3b Moderately to severely decreased Treat 2 Treat and refer 3 Treat and refer 3 G4 Severely…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 11.1"
+    ],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-2",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.2",
+    "recommendation_text": "11.2 Aim to reduce urinary albumin by ≥30% in people with CKD and albuminuria ≥300 mg/g to slow CKD progression.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Surveillance",
+      "Early vaccination against hepatitis B virus"
+    ],
+    "page": 3,
+    "journal_page": "S248",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Prevention The only proven primary prevention interventions for CKD in people with diabetes are blood glucose (A1C goal of 7%) and blood pressure management (<130/80 mmHg). There is no evidence that RAS inhibitors or any other interventions prevent the development of CKD in the absence of hypertension or albuminuria. Thus, the American Diabetes Association does not recommend routine use of these medications solely for the purpose of prevention of the development of CKD. In 2023, the Glycemia Reduction Approaches in Diabetes: A Comparative Effectiveness Study (GRADE) was published (47). This large prospective study compared liraglutide, sitagliptin, glimeperide, and insulin glargine with respect to achieving and maintaining A1C goals in people with type 2 diabetes treated with metformin monotherapy; kidney and cardiovascular end points were examined as secondary outcomes. A total of 5,047 participants were enrolled from July 2013 to August 2017 and were followed for an average of 5 years. Almost all participants did not have signs of kidney disease at the time of enrollment. No differences between the examined medications were observed for kidney-protective effects among these medications for prevention. Of note, SGLT2 inhibitors were not included in the study, as these medications were not routinely available at the time the study started. INTERVENTIONS Nutrition For people with stage G3-G5 non– dialysis-dependent CKD, protein intake should be ∼0.8 g/kg body weight per day (the recommended daily allowance) (1). Compared with higher levels of protein intake, this level slowed GFR decline with evidence of a greater effect over time. Higher levels of protein intake (>20% of daily calories from protein or >1.3 g/kg/day) have been associated with increased albuminuria, more rapid kidney function loss, and CVD mortality and therefore should be avoided. In people with CKD and diabetes, consuming protein below the recommended daily allowance of 0.8 g/kg/day is not recommended, because it does not alter blood glucose levels, cardiovascular risk measures, or the course of GFR decline (48). The National Kidney Foundation Kidney Disease Outcomes Quality Initiative (NKF KDOQI) (49) and the International Society of Renal Nutrition and Metabolism (50) recommend a lower protein intake level (0.6–0.8 g/kg/day) for kidney protection and state that this lower level is relatively safe. However, for CKD in diabetes, the expert grade is “opinion” only. Low-protein eating patterns should only be followed alongside guidance from a health care professional experienced in managing nutrition for people with CKD. Restriction of dietary sodium (to <2,300 mg/day) may be useful to manage blood pressure and reduce cardiovascular risk (51,52), and individualization of potassium intake may be necessary to manage serum potassium concentrations (27,38,39). These interventions may be most important for individuals with reduced eGFR, for whom urinary excretion of sodium and potassium may be impaired. For individuals on dialysis, higher levels of protein intake should be considered since protein-energy wasting is a major problem for some individuals on dialysis (53). Recommendations for sodium and potassium intake should be individualized based on comorbid conditions, medication use, blood pressure, and laboratory data. Medical nutrition therapy by a registered dietitian nutritionist is highly successful in achieving the sodium and protein intake goals in individuals with…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-3",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.3",
+    "recommendation_text": "11.3 For people with CKD stage G3 or higher, protein intake should be 0.8 g/kg body weight per day, as for the general population. For individuals on dialysis, protein intake of 1.0–1.2 g/kg/day should be considered, since protein energy wasting is a major problem for some individuals on dialysis.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Restriction of dietary sodium (to"
+    ],
+    "page": 4,
+    "journal_page": "S249",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Glycemic Goals Intensive lowering of blood glucose with the goal of achieving near-normoglycemia has been shown in large, randomized studies to delay the onset and progression of albuminuria and reduce eGFR in people with type 1 diabetes (54,55) and type 2 diabetes (1,56,57). Insulin alone was used to lower blood glucose in the Diabetes Control and Complications Trial (DCCT)/Epidemiology of Diabetes Interventions and Complications (EDIC) study of type 1 diabetes, while a variety of agents were used in clinical trials of type 2 diabetes, supporting the conclusion that lowering blood glucose itself helps prevent CKD and its progression. The effects of glucose-lowering therapies on CKD have helped define A1C goals. The presence of CKD affects the risks and benefits of intensive lowering of blood glucose and a number of specific glucose-lowering medications. Adverse effects of intensive management of blood glucose levels (hypoglycemia and mortality) were increased among people with kidney disease at baseline (58). Moreover, there is a lag time of at least 2 years in type 2 diabetes to over 10 years in type 1 diabetes for the effects of intensive glucose control to manifest as improved eGFR outcomes (59–61). Therefore, in some people with prevalent CKD and substantial comorbidity, treatment may be less intensive (i.e., A1C goals may be higher) to decrease the risk of hypoglycemia (1,62). A1C levels are also less reliable at advanced CKD stages (63,64). Therefore, glycated albumin and fructosamine, which reflect average glycemia over a shorter time (15–30 days), are helpful in clinical management (65,66). metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-4",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.4",
+    "recommendation_text": "11.4 Optimize glucose management to reduce the risk or slow the progression of CKD (Fig. 9.4).",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "The presence of CKD affects the risks"
+    ],
+    "page": 4,
+    "journal_page": "S249",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Blood Pressure and Use of ACE Inhibitors and Angiotensin Receptor Blockers metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 9.4"
+    ],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-5",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.5",
+    "recommendation_text": "11.5 If it can be safely attained, the on-treatment blood pressure goal for people with CKD is <130/80 mmHg; a systolic blood pressure goal <120 mmHg and/or reduction in blood pressure variability should be encouraged.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Inhibitors and Angiotensin Receptor"
+    ],
+    "page": 4,
+    "journal_page": "S249",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-6a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.6a",
+    "recommendation_text": "11.6a In nonpregnant people with diabetes and hypertension, either an ACE inhibitor or an angiotensin receptor blocker (ARB) is recommended for those with moderately increased albuminuria (UACR 30–299 mg/g creatinine) and is strongly recommended for those with severely increased albuminuria (UACR ≥300 mg/g creatinine) and/or eGFR <60 mL/min/1.73 m2 to maximally tolerated dose to prevent the progression of kidney disease and reduce cardiovascular events. If one class is not tolerated, the other should be substituted.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A",
+      "B"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Inhibitors and Angiotensin Receptor"
+    ],
+    "page": 4,
+    "journal_page": "S249",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-6b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.6b",
+    "recommendation_text": "11.6b Monitor for drop in eGFR and increase in serum potassium levels at initiation and periodically as clinically appropriate when ACE inhibitors, ARBs, and mineralocorticoid receptor antagonists (MRAs) are used. Monitor for hypokalemia when diuretics are used at routine visits and 7–14 days after initiation or after a dose change and periodically as clinically appropriate.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Inhibitors and Angiotensin Receptor"
+    ],
+    "page": 4,
+    "journal_page": "S249",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-6c",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.6c",
+    "recommendation_text": "11.6c An ACE inhibitor or an ARB is not recommended for the primary prevention of CKD in people with diabetes who have normal blood pressure, normal UACR (<30 mg/g creatinine), and normal eGFR.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Inhibitors and Angiotensin Receptor"
+    ],
+    "page": 5,
+    "journal_page": "S250",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-6d",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.6d",
+    "recommendation_text": "11.6d Continue renin-angiotensin system blockade for mild to moderate increases in serum creatinine (≤30%) in individuals who have no signs of extracellular fluid volume depletion.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Interventions",
+      "Inhibitors and Angiotensin Receptor"
+    ],
+    "page": 5,
+    "journal_page": "S250",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "ACE inhibitors and ARBs remain a mainstay of management for people with CKD with albuminuria and for the treatment of hypertension in people with diabetes (with or without CKD in people with diabetes). Indeed, all the trials that evaluated the benefits of SGLT2 inhibition, GLP-1 RA, or nsMRA effects were conducted in individuals who were being treated with an ACE inhibitor or ARB, in some trials up to maximum tolerated doses. Hypertension is a strong risk factor for the development and progression of CKD (67). Antihypertensive therapy reduces the risk of albuminuria (68–71), and among people with type 1 or 2 diabetes with established CKD (eGFR <60 mL/min/1.73 m2 and UACR ≥300 mg/g creatinine), ACE inhibitor or ARB therapy reduces the risk of progression to kidney failure (72–81). Moreover, antihypertensive therapy reduces the risk of cardiovascular events (68). A blood pressure level <130/80 mmHg is recommended to reduce CVD mortality and slow CKD progression among all people with diabetes. Lower blood pressure goals (e.g., systolic blood pressure [SBP] <120 mmHg) should be considered based on individual anticipated benefits and risks (82). People with CKD are at increased risk of CKD progression (particularly those with albuminuria) and CVD; therefore, lower blood pressure goals may be suitable in some cases, especially in individuals with severely elevated albuminuria (≥300 mg/g creatinine) (83). Blood pressure variability or the intraindividual fluctuation in blood pressure levels over time is more frequent and of higher magnitude in individuals with CKD. Blood pressure variability was associated with 47% greater risk of kidney failure (hazard ratio [HR] 1.47; 95% CI 1.09–1.99) for each 10-mmHg increase after adjustment for demographic and traditional risk factors (84,85). Blood Pressure Control Target in Diabetes (BPROAD), an open-label trial that randomized 12,821 individuals with diabetes and elevated CVD risk to an intensive SBP goal of ≤120 mmHg or standard treatment that targeted an SBP of ≤140 mmHg for up to 5 years, noted a 21% reduction in nonfatal stroke, nonfatal myocardial infarction, heart failure, or cardiovascular death in the intensive SBP group (82). Incident albuminuria was also reduced in the intensive-treatment group compared with the standard-treatment group (11.29 vs. 13.84 events per 100 person-years) (HR 0.87; 95% CI 0.77–0.97). There were similar incidences of CKD progression and CKD development. In an observational study of male veterans there was a beneficial effect of lowering SBP, but only if diastolic blood pressure was not <70 mmHg (86). ACE inhibitors or ARBs are the preferred first-line agents for blood pressure treatment among people with diabetes, hypertension, eGFR <60 mL/min/1.73 m2, and UACR ≥300 mg/g creatinine because of their proven benefits for prevention of CKD progression (72,73,75). ACE inhibitors and ARBs are considered to have similar benefits (76,77,83) and risks. In the setting of lower levels of albuminuria (30–299 mg/g creatinine), ACE inhibitor or ARB therapy at maximum tolerated doses in trials has reduced progression to more advanced albuminuria (≥300 mg/g creatinine), slowed CKD progression, and reduced cardiovascular events but has not reduced progression to kidney failure (75,78). While ACE inhibitors or ARBs are often prescribed for moderately increased albuminuria (30–299 mg/g creatinine) without hypertension, outcome trials have not been performed in this setting to…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-7a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.7a",
+    "recommendation_text": "11.7a For people with type 2 diabetes and CKD, use of a sodium–glucose cotransporter 2 (SGLT2) inhibitor with demonstrated benefit to reduce CKD progression and cardiovascular events is recommended. SGLT2 inhibitors should be initiated in individuals with eGFR ≥20 mL/min/1.73 m2 but can safely continue until kidney failure.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Glucose-Lowering Medications"
+    ],
+    "page": 6,
+    "journal_page": "S251",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-7b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.7b",
+    "recommendation_text": "11.7b To reduce kidney disease progression and cardiovascular risk in people with type 2 diabetes and CKD, a glucagon-like peptide 1 agonist with demonstrated benefit in this population is recommended.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Glucose-Lowering Medications"
+    ],
+    "page": 6,
+    "journal_page": "S251",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Some glucose-lowering medications also have effects on the kidney that are direct, i.e., not mediated through glycemia. For example, SGLT2 inhibitors reduce kidney tubular glucose reabsorption, weight, systemic blood pressure, intraglomerular pressure, and albuminuria and slow GFR loss through mechanisms that appear independent of glycemia (31,97–101). Moreover, recent data support the notion that SGLT2 inhibitors reduce oxidative stress in the kidney by >50% and blunt increases in angiotensinogen as well as reduce NLRP3 inflammasome activity (100,102,103). GLP-1 RAs have also been shown to improve kidney outcomes (104–109). Nonmetabolic mechanisms by which GLP-1 RAs are believed to protect the kidney include anti-inflammatory, antioxidative, and immunomodulatory actions (110,111). Kidney beneficial effects should be considered when selecting agents for glucose lowering (see section 9, “Pharmacologic Approaches to Glycemic Treatment”). Selection of Glucose-Lowering Medications for People With Chronic Kidney Disease For people with type 2 diabetes and established CKD, special considerations for the selection of glucose-lowering medications include limitations to available medications when eGFR is diminished (such as increased risk for hypoglycemia) and a desire to mitigate risks of CKD progression, CVD, and hypoglycemia (112,113). Medication dosing may require modification with eGFR <60 mL/min/1.73 m2 (1). Figure 11.2 shows the algorithm for medications in people with diabetes and CKD. The U.S. Food and Drug Administration (FDA) revised its guidance for the use of metformin in CKD in 2016 (114), recommending use of eGFR instead of serum creatinine to guide treatment and expanding the pool of people with kidney disease for whom metformin treatment should be considered. The revised FDA guidance states that 1) metformin is contraindicated in individuals with an eGFR <30 mL/min/1.73 m2, 2) eGFR should be monitored while taking metformin, 3) the benefits and risks of continuing treatment should be reassessed when eGFR falls to <45 mL/min/1.73 m2 (115,116), 4) metformin should not be initiated for individuals with an eGFR <45 mL/min/1.73 m2, and 5) metformin should be temporarily discontinued at the time of or before iodinated contrast imaging procedures in individuals with eGFR 30–60 mL/min/1.73 m2. Several studies have shown cardiovascular and kidney protection from SGLT2 inhibitors and GLP-1 RAs. Selection of which glucose-lowering medications to use should be based on the usual criteria of an individual’s risks (cardiovascular and kidney in addition to glucose management) as well as considerations of effects on weight, other adverse effects, other key comorbidities, individual preferences, and cost. SGLT2 inhibitors are recommended for people with eGFR ≥20 mL/min/1.73 m2 and type 2 diabetes, as they slow CKD progression and reduce heart failure risk independent of their effects on glucose (117). GLP-1 RAs are suggested for cardiovascular risk reduction if such risk is a predominant problem, as they reduce risks of CVD events and slow progression of CKD (109,118–122). A number of large cardiovascular outcomes trials in people with type 2 diabetes at high risk for CVD or with existing CVD examined kidney effects as secondary outcomes. These trials include EMPA-REG OUTCOME [BI 10773 (Empagliflozin) Cardiovascular Outcome Event Trial in Type 2 Diabetes Mellitus Patients], CANVAS (Canagliflozin Cardiovascular Assessment Study), LEADER…",
+    "table_refs": [],
+    "figure_refs": [
+      "Figure 11.2"
+    ],
+    "extraction_notes": [
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-8",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.8",
+    "recommendation_text": "11.8 To reduce CKD progression and cardiovascular events in people with CKD and albuminuria, a nonsteroidal MRA that has been shown to be effective in clinical trials is recommended (if eGFR is ≥25 mL/min/1.73 m2). Potassium levels should be monitored 1 month after initiation.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "The pooled FIDELITY trial analysis con"
+    ],
+    "page": 9,
+    "journal_page": "S254",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Combination Therapy Considerations to Optimize Kidney and Cardiovascular Risk Reduction metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-9",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.9",
+    "recommendation_text": "11.9 Simultaneous initiation of an SGLT2 inhibitor and a nonsteroidal MRA (finerenone) can be considered in adults with type 2 diabetes and UACR ≥100 mg/g with eGFR 30–90 mL/min/1.73 m2 on a renin-angiotensin system inhibitor due to evidence of safety and beneficial effects on albuminuria.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Considerations to Optimize Kidney"
+    ],
+    "page": 9,
+    "journal_page": "S254",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "All of the recent kidney and cardiovascular outcomes studies for individuals with diabetes and CKD were completed in the setting of maximally tolerated RAS blockade. Thus, all individuals should have their treatment for RAS blockade adjusted to the maximally tolerated dose, even when considering combination therapy with other treatments. Although there have been no studies directly comparing SGLT2 inhibitors, GLP-1 RAs, or MRAs, the mechanisms of action of these medications are different and independent from glucose lowering. Therefore, it has been proposed and there is increasing evidence that combination therapy is likely to be beneficial for both cardiovascular and kidney outcomes. A population-based cohort study compared individuals on either a GLP-1 RA or SGLT2 inhibitor with those who added a treatment from the other class (SGLT2 inhibitor added to GLP-1 RA or vice versa). The addition of a GLP-1 RA on top of SGLT2 inhibitor treatment was associated with a 30% lower risk of major adverse cardiovascular events and 57% lower risk of serious kidney events compared with GLP-1 RA therapy alone after a median follow-up of 9 months. The addition of an SGLT2 inhibitor on top of GLP-1 RA was associated with a 29% lower risk of major adverse cardiovascular events compared with SGLT2 inhibitor alone. When stratified based on history of kidney disease, the use of combination treatment by individuals with a history of kidney disease was associated with a lower risk of major adverse cardiovascular events compared with those without kidney disease (146). Concomitant use of SGLT2 inhibitor with GLP-1 RA did not affect the overall benefits of semaglutide on kidney and cardiovascular outcomes in participants with type 2 diabetes and CKD in a prespecified analysis of the FLOW trial; however, the limited use of SGLT2 inhibitors at baseline may have affected these results (147). The recent CONFIDENCE (Combination Effect of Finerenone and Empagliflozin in Participants With Chronic Kidney Disease and Type 2 Diabetes Using a Urinary Albumin-to-Creatinine Ratio End Point) trial is the first published combination trial. There were three randomized arms: finerenone alone, empagliflozin alone, or the combination of the two therapies. Participants had CKD (eGFR >30 and <90 mL/min per 1.73 m2) with albuminuria (UACR >100 and <5,000 mg/g) and type 2 diabetes. Simultaneous initiation of finerenone and empagliflozin led to a reduction in the UACR at 180 days of 52% with combination therapy, which was 32% greater than that with empagliflozin alone and 29% greater than that with finerenone alone (148). This trial provides support for initial combination therapy in the setting of type 2 diabetes and CKD to slow kidney disease progression. Health care professionals should use their best judgement, considering the individuals’ comorbidities and preferences, as to which medication to prescribe initially (SGLT2 inhibitor or GLP-1 RA) and whether combination therapy is warranted. As noted, all of these studies included participants taking either an ACE inhibitor or an ARB, often at maximally tolerated doses. In addition, while current evidence of kidney benefit is limited to CKD in type 2 diabetes, multiple studies are in progress to determine if these therapies also improve kidney outcomes in people with type 1 diabetes (149,150). Use of Kidney-Protective Medications in Pregnancy During pregnancy, treatment with ACE inhibitors, ARBs, direct renin inhibitors, MRAs,…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-10",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.10",
+    "recommendation_text": "11.10 Kidney-protective medications that are potentially harmful in pregnancy should be avoided in sexually active individuals of childbearing potential who are not using reliable contraception and, if used, should be switched prior to conception to kidney-protective medications considered safer during pregnancy.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Long-term follow-up is recommended for"
+    ],
+    "page": 10,
+    "journal_page": "S255",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "Treatment for Severe Chronic Kidney Disease and Kidney Failure metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-11a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.11a",
+    "recommendation_text": "11.11a Individuals with eGFR <20 mL/min/1.73 m2 and not on dialysis can be safely continued on SGLT2 inhibitors to reduce the risk of CKD progression and for cardiovascular benefits.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Disease and Kidney Failure"
+    ],
+    "page": 10,
+    "journal_page": "S255",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-11b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.11b",
+    "recommendation_text": "11.11b Individuals on dialysis can be safely initiated or continued on GLP-1–based therapy that is not dependent on kidney clearance to reduce cardiovascular risk and mortality.",
+    "evidence_grade": "C",
+    "evidence_grades": [
+      "C"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "Disease and Kidney Failure"
+    ],
+    "page": 10,
+    "journal_page": "S255",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "SGLT2 inhibitors have non-kidney effects in multiple organs, including the cardiovascular system. For individuals who tolerate the medication, therapy should be continued unless kidney failure develops. A post hoc analysis of the DAPA-CKD trial demonstrated that in individuals with stage G4 CKD and albuminuria, the effects of dapagliflozin were consistent with those observed in the trial overall, with no evidence of increased risks (133). However, we will learn more about the safety and efficacy in kidney failure when results of the ongoing Renal Lifecycle trial are published. This study aims to investigate the effects of an SGLT2 inhibitor compared with placebo on the incidence of kidney failure, heart failure, mortality, and safety in individuals with an eGFR ≤25 mL/min/1.73 m2 or kidney failure (153). Small randomized controlled trials have demonstrated that GLP-1–based therapy has beneficial effects in body weight and glycemic management in individuals on dialysis. Idorn et al. (154) demonstrated that GLP-1 levels are increased in individuals on dialysis compared with individuals in the control group not on dialysis, and individuals on dialysis were more likely to experience gastrointestinal symptoms. In individuals receiving peritoneal dialysis, Hiramatsu et al. (155) found over a 12-month period that left ventricular mass index decreased and left ventricular ejection fraction increased. Vanek et al. (156), in a prospective 12-week open-label trial of 13 individuals on dialysis who had been denied transplant due to high BMI, demonstrated an average weight reduction of 4.6 ± 2.4 kg with semaglutide. In a national cohort study of 151,649 individuals with type 2 diabetes initiating dialysis between 2013 and 2021, GLP-1–based therapy was associated with a 23% lower mortality and 66% higher chance of transplant waitlisting (157). In an observational study, use of GLP-1–based therapy at the onset of dialysis was associated with a decreased risk of major cardiovascular events (adjusted HR 0.65, P < 0.001) and all-cause mortality (adjusted HR 0.63, P < 0.001) during a median follow-up of 1.4 years. However, this study had methodological issues, including the likely inclusion of individuals with AKI (158). As mentioned before, exenatide and lixisenatide should not be used in individuals on dialysis. Referral to a Nephrologist Health care professionals should consider referral to a nephrologist if the individual with diabetes has continuously rising UACR levels and/or continuously declining eGFR, if there is uncertainty about the etiology of kidney disease, for difficult management issues (anemia, secondary hyperparathyroidism, significant increases in albuminuria despite good blood pressure management, metabolic bone disease, resistant hypertension, or electrolyte disturbances), or when there is advanced kidney disease (eGFR <30 mL/min/1.73 m2) requiring discussion of kidney replacement therapy for kidney failure (1). The threshold for referral may vary depending on the frequency with which a health care professional encounters people with diabetes and kidney disease. Consultation with a nephrologist when stage G4 CKD develops (eGFR <30 mL/min/1.73 m2) has been found to reduce cost, improve quality of care, and delay the need for dialysis (159). However, other specialists and health care professionals should also educate people with diabetes about the progressive nature of CKD, the kidney preservation benefits of proactive treatment of…",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet",
+      "rationale_truncated"
+    ]
+  },
+  {
+    "id": "ada-2026-11-12a",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.12a",
+    "recommendation_text": "11.12a Individuals should be referred for evaluation by a nephrologist if they have rapidly increasing urinary albumin levels and/or rapidly decreasing eGFR and/or if the eGFR is <30 mL/min/1.73 m2.",
+    "evidence_grade": "A",
+    "evidence_grades": [
+      "A"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "However, other specialists and health"
+    ],
+    "page": 11,
+    "journal_page": "S256",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  },
+  {
+    "id": "ada-2026-11-12b",
+    "organization": "ADA",
+    "version": "2026",
+    "section_number": "11",
+    "section_title": "Chronic Kidney Disease and Risk Management",
+    "recommendation_number": "11.12b",
+    "recommendation_text": "11.12b Refer to a nephrologist for uncertainty about the etiology of kidney disease or difficult management issues.",
+    "evidence_grade": "B",
+    "evidence_grades": [
+      "B"
+    ],
+    "subsection_path": [
+      "Ras Therapy",
+      "However, other specialists and health"
+    ],
+    "page": 11,
+    "journal_page": "S256",
+    "source_package": "soc_2026_dc26s011_2026",
+    "document_role": "clinical_guideline",
+    "rationale": "metformin is contraindicated in individuals with an eGFR <30 mL/min/1.",
+    "table_refs": [],
+    "figure_refs": [],
+    "extraction_notes": [
+      "attached_narrative_dosing_snippet"
+    ]
+  }
+]

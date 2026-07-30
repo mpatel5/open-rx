@@ -1,0 +1,233 @@
+"""Tests for MedlinePlus Connect drug evidence lookup."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from unittest.mock import MagicMock, patch
+
+_REF_DB = os.path.join(tempfile.gettempdir(), "openrx_test_medlineplus.db")
+os.environ["OPENRX_MEDLINEPLUS_CACHE_DB"] = _REF_DB
+os.environ["OPENRX_RXNORM_CACHE_DB"] = os.path.join(
+    tempfile.gettempdir(),
+    "openrx_medlineplus_rxnorm_cache_test.db",
+)
+
+from backend.services.evidence.medlineplus import (  # noqa: E402
+    _pick_best_entry,
+    enrich_medlineplus_pregnancy,
+    extract_medlineplus_pregnancy_text,
+    fetch_medlineplus_drug,
+)
+from backend.services.medication_question import _collect_evidence_links  # noqa: E402
+
+
+IBUPROFEN_FEED = {
+    "feed": {
+        "entry": [
+            {
+                "title": {"_value": "Pain Relievers", "type": "text"},
+                "link": [
+                    {
+                        "href": (
+                            "https://medlineplus.gov/painrelievers.html"
+                            "?utm_source=mplusconnect&utm_medium=service"
+                        ),
+                        "rel": "alternate",
+                    }
+                ],
+                "summary": {
+                    "type": "html",
+                    "_value": "<p>Pain relievers are medicines that reduce pain.</p>",
+                },
+            },
+            {
+                "title": {"_value": "Ibuprofen", "type": "text"},
+                "link": [
+                    {
+                        "href": (
+                            "https://medlineplus.gov/druginfo/meds/a682159.html"
+                            "?utm_source=mplusconnect&utm_medium=service"
+                        ),
+                        "rel": "alternate",
+                    }
+                ],
+                "summary": {
+                    "type": "html",
+                    "_value": (
+                        "Prescription ibuprofen is used to relieve pain, tenderness, "
+                        "swelling, and stiffness."
+                    ),
+                },
+            },
+        ]
+    }
+}
+
+
+def test_pick_best_entry_prefers_druginfo_meds_page():
+    best = _pick_best_entry(IBUPROFEN_FEED["feed"]["entry"], drug_name="ibuprofen")
+    assert best is not None
+    assert best["title"]["_value"] == "Ibuprofen"
+    assert "/druginfo/meds/" in best["link"][0]["href"]
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._resolve_rxcui", return_value="5640")
+@patch("backend.services.evidence.medlineplus.requests.get")
+def test_fetch_medlineplus_drug_by_rxcui(mock_get, _rxcui, _get_cached, _set_cached):
+    response = MagicMock()
+    response.raise_for_status = MagicMock()
+    response.json.return_value = IBUPROFEN_FEED
+    mock_get.return_value = response
+
+    record = fetch_medlineplus_drug("ibuprofen")
+    assert record is not None
+    assert record["title"] == "Ibuprofen"
+    assert record["reference_url"] == "https://medlineplus.gov/druginfo/meds/a682159.html"
+    assert record["rxcui"] == "5640"
+    assert record["is_drug_page"] is True
+    # Summary may be stored for metadata but must not be required by callers.
+    assert "summary_excerpt" in record
+
+    params = mock_get.call_args.kwargs.get("params") or {}
+    assert params.get("mainSearchCriteria.v.cs") == "2.16.840.1.113883.6.88"
+    assert params.get("mainSearchCriteria.v.c") == "5640"
+    assert params.get("knowledgeResponseType") == "application/json"
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._resolve_rxcui", return_value=None)
+@patch("backend.services.evidence.medlineplus.requests.get")
+def test_fetch_medlineplus_drug_name_fallback(mock_get, _rxcui, _get_cached, _set_cached):
+    response = MagicMock()
+    response.raise_for_status = MagicMock()
+    response.json.return_value = IBUPROFEN_FEED
+    mock_get.return_value = response
+
+    record = fetch_medlineplus_drug("ibuprofen")
+    assert record is not None
+    assert record["reference_url"].endswith("/druginfo/meds/a682159.html")
+
+    params = mock_get.call_args.kwargs.get("params") or {}
+    assert params.get("mainSearchCriteria.v.cs") == "2.16.840.1.113883.6.69"
+    assert "mainSearchCriteria.v.c" not in params
+    assert params.get("mainSearchCriteria.v.dn") == "ibuprofen"
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._resolve_rxcui", return_value="5640")
+@patch("backend.services.evidence.medlineplus.requests.get")
+def test_fetch_medlineplus_drug_no_match(mock_get, _rxcui, _get_cached, _set_cached):
+    response = MagicMock()
+    response.raise_for_status = MagicMock()
+    response.json.return_value = {"feed": {"entry": []}}
+    mock_get.return_value = response
+
+    assert fetch_medlineplus_drug("zzzz-not-a-drug") is None
+
+
+@patch(
+    "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+    return_value={
+        "title": "Ibuprofen",
+        "document_title": "Ibuprofen",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a682159.html",
+        "rxcui": "5640",
+    },
+)
+def test_collect_evidence_links_includes_medlineplus(_mock_mp):
+    evidence = _collect_evidence_links(
+        medication="ibuprofen",
+        ingredient="ibuprofen",
+        question="What is this medication for?",
+        packet={
+            "setid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "ingredient": "ibuprofen",
+            "title": "IBUPROFEN TABLET",
+        },
+        doc={
+            "setid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "title": "IBUPROFEN TABLET",
+        },
+        label_excerpts={"indications": "Indicated for mild to moderate pain."},
+    )
+    mp = next((item for item in evidence if item.get("source") == "MedlinePlus"), None)
+    assert mp is not None
+    assert mp["section"] == "Patient drug information"
+    assert mp["reference_url"] == "https://medlineplus.gov/druginfo/meds/a682159.html"
+    assert any(item.get("source") == "FDA DailyMed" for item in evidence)
+
+
+LISINOPRIL_PAGE_HTML = """
+<html><body>
+<section>
+  <h2>IMPORTANT WARNING:</h2>
+  <div class="section-body" id="section-warning">
+    <p>Do not take lisinopril if you are pregnant. If you become pregnant
+    while taking lisinopril, call your doctor immediately.
+    Lisinopril may harm the fetus.</p>
+  </div>
+</section>
+<section>
+  <h2>Why is this medication prescribed?</h2>
+  <div class="section-body">
+    <p>Lisinopril is used to treat high blood pressure.</p>
+  </div>
+</section>
+<ul>
+  <li>tell your doctor if you are pregnant, plan to become pregnant, or
+  are breast-feeding.</li>
+</ul>
+</body></html>
+"""
+
+
+def test_extract_medlineplus_pregnancy_text_from_important_warning():
+    fields = extract_medlineplus_pregnancy_text(LISINOPRIL_PAGE_HTML)
+    summary = (fields.get("pregnancy_summary") or "").lower()
+    excerpt = (fields.get("pregnancy_excerpt") or "").lower()
+    assert "do not take" in summary
+    assert "pregnant" in summary
+    assert "may harm the fetus" in summary
+    assert "do not take" in excerpt or "may harm the fetus" in excerpt
+    # Indication-only body must not be the pregnancy lead.
+    assert "high blood pressure" not in excerpt
+
+
+@patch("backend.services.evidence.medlineplus.set_cached")
+@patch("backend.services.evidence.medlineplus.get_cached", return_value=None)
+@patch("backend.services.evidence.medlineplus._fetch_drug_page_html")
+def test_enrich_medlineplus_pregnancy_attaches_page_text(
+    mock_page, _get_cached, _set_cached
+):
+    mock_page.return_value = LISINOPRIL_PAGE_HTML
+    record = {
+        "found": True,
+        "title": "Lisinopril",
+        "summary_excerpt": "Lisinopril treats high blood pressure.",
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "database_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "is_drug_page": True,
+    }
+    enriched = enrich_medlineplus_pregnancy(record)
+    assert enriched is not None
+    assert "do not take" in (enriched.get("pregnancy_excerpt") or "").lower()
+    assert "pregnant" in (enriched.get("pregnancy_summary") or "").lower()
+    # Connect indication summary is preserved for non-pregnancy callers.
+    assert "high blood pressure" in (enriched.get("summary_excerpt") or "").lower()
+
+
+def test_enrich_medlineplus_pregnancy_skips_when_already_present():
+    record = {
+        "found": True,
+        "reference_url": "https://medlineplus.gov/druginfo/meds/a692051.html",
+        "pregnancy_excerpt": "Do not take if you are pregnant.",
+        "pregnancy_summary": "Do not take if you are pregnant.",
+    }
+    enriched = enrich_medlineplus_pregnancy(record)
+    assert enriched["pregnancy_excerpt"] == "Do not take if you are pregnant."
+

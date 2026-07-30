@@ -1,0 +1,31 @@
+{
+  "description": "Cirrhosis / hepatic impairment — hepatically-dosed drugs must be reduced per labeling.",
+  "patient": {
+    "sex": "male",
+    "age": 58,
+    "conditions": ["Cirrhosis", "Hepatic impairment"],
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {"creatinine": 0.9, "egfr": 92, "potassium": 4.0}
+  },
+  "medications": [
+    {"generic_name": "zolpidem", "raw_name": "Zolpidem 10 mg", "status": "found"},
+    {"generic_name": "atorvastatin", "raw_name": "Atorvastatin 20 mg", "status": "found"},
+    {"generic_name": "amlodipine", "raw_name": "Amlodipine 5 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [
+      {"lab": "creatinine", "label": "Creatinine"},
+      {"lab": "potassium", "label": "Potassium"}
+    ],
+    "computed_labs": [{"lab": "egfr", "label": "eGFR"}],
+    "missing_labs": []
+  },
+  "expect": {
+    "completeness_pct": 100,
+    "confidence_level": "high",
+    "reliability": "high",
+    "risk_indeterminate": false,
+    "dispositions": {"zolpidem": "Reduce", "amlodipine": "Continue"}
+  }
+}

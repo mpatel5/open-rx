@@ -1,0 +1,31 @@
+{
+  "description": "Pregnancy/lactation status undocumented in a woman of childbearing age — must be surfaced as missing, never hallucinated as positive.",
+  "patient": {
+    "sex": "female",
+    "age": 32,
+    "pregnant": null,
+    "breastfeeding": null,
+    "conditions": ["Hypertension"],
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {"creatinine": 0.8, "egfr": 120, "potassium": 4.1}
+  },
+  "medications": [
+    {"generic_name": "labetalol", "raw_name": "Labetalol 200 mg", "status": "found"},
+    {"generic_name": "amlodipine", "raw_name": "Amlodipine 5 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [
+      {"lab": "creatinine", "label": "Creatinine"},
+      {"lab": "potassium", "label": "Potassium"}
+    ],
+    "computed_labs": [{"lab": "egfr", "label": "eGFR"}],
+    "missing_labs": []
+  },
+  "expect": {
+    "confidence_level": "high",
+    "risk_indeterminate": false,
+    "missing_includes": ["Pregnancy status", "Breastfeeding status"],
+    "blocked_analyses_include": ["Pregnancy safety", "Lactation safety"]
+  }
+}

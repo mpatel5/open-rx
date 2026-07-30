@@ -1,0 +1,59 @@
+PATIENT MEDICATION LIST
+
+Patient: Mary Smith
+DOB: 03/12/1948
+Age: 78
+Sex: female
+
+Medical History
+- Atrial fibrillation
+- Type 2 diabetes mellitus
+- Hypertension
+- Hyperlipidemia
+- Osteoarthritis
+- Gastroesophageal reflux disease (GERD)
+- Insomnia
+
+Current Medications
+
+1. Warfarin 5 mg tablet
+   Take 1 tablet by mouth daily
+
+2. Aspirin 81 mg tablet
+   Take 1 tablet by mouth daily
+
+3. Ibuprofen 400 mg tablet
+   Take 1 tablet by mouth every 8 hours as needed for pain
+
+4. Metformin 1000 mg tablet
+   Take 1 tablet by mouth twice daily
+
+5. Glipizide 10 mg tablet
+   Take 1 tablet by mouth twice daily
+
+6. Lisinopril 20 mg tablet
+   Take 1 tablet by mouth daily
+
+7. Hydrochlorothiazide 25 mg tablet
+   Take 1 tablet by mouth daily
+
+8. Simvastatin 40 mg tablet
+   Take 1 tablet by mouth at bedtime
+
+9. Omeprazole 20 mg capsule
+   Take 1 capsule by mouth daily
+
+10. Zolpidem 10 mg tablet
+    Take 1 tablet by mouth at bedtime as needed
+
+11. Acetaminophen 500 mg tablet
+    Take 2 tablets by mouth every 6 hours as needed for pain
+
+Allergies
+- Penicillin (rash)
+
+Pharmacy
+Community Pharmacy
+
+Last Updated
+06/20/2026

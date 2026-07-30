@@ -1,0 +1,30 @@
+{
+  "description": "Meds and labs present but no documented diagnoses — diagnoses domain drops, but labs keep risk assessable.",
+  "patient": {
+    "sex": "male",
+    "age": 65,
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {"creatinine": 1.0, "egfr": 80, "potassium": 4.1}
+  },
+  "medications": [
+    {"generic_name": "lisinopril", "raw_name": "Lisinopril 10 mg", "status": "found"},
+    {"generic_name": "atorvastatin", "raw_name": "Atorvastatin 40 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [
+      {"lab": "creatinine", "label": "Creatinine"},
+      {"lab": "potassium", "label": "Potassium"}
+    ],
+    "computed_labs": [{"lab": "egfr", "label": "eGFR"}],
+    "missing_labs": []
+  },
+  "expect": {
+    "completeness_pct": 85,
+    "confidence_level": "moderate",
+    "reliability": "high",
+    "risk_indeterminate": false,
+    "domains": {"Diagnoses": 0.0, "Labs": 100.0},
+    "dispositions": {"lisinopril": "Continue", "atorvastatin": "Continue"}
+  }
+}

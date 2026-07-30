@@ -1,0 +1,35 @@
+{
+  "organization": "U.S. Preventive Services Task Force",
+  "organization_id": "uspstf",
+  "domain": "preventive",
+  "title": "USPSTF Final Recommendation Bulletin — Breast Cancer Screening (April 2024)",
+  "version": "2024-04",
+  "rag_partition": "preventive/uspstf",
+  "acquisition": {
+    "tier": 4,
+    "method": "pdf",
+    "acquired_at": "2026-07-18T02:28:25Z",
+    "source_url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/file/supporting_documents/breast-cancer-screening-final-rec-bulletin.pdf",
+    "source_filename": "breast_cancer_screening_final_rec_bulletin.pdf"
+  },
+  "license": {
+    "status": "public",
+    "notes": "Official USPSTF supporting PDF published on uspreventiveservicestaskforce.org."
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 2,
+    "char_count": 6395,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "parser": "backend.services.evidence.acquisition",
+  "connector_id": "society_portal_uspstf",
+  "catalog_id": "uspstf_breast_cancer_bulletin_2024",
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "meta": "meta.json"
+  }
+}

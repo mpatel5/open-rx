@@ -1,0 +1,77 @@
+HEART FAILURE / AF DOSE ADJUSTMENT DEMO — OpenRx
+
+Patient: Robert Chen
+DOB: 08/22/1952
+Age: 72
+Sex: male
+Weight: 176 lbs
+
+Medical History
+- Heart failure with reduced EF (LVEF 30%)
+- Atrial fibrillation
+- Type 2 diabetes mellitus
+- Hypertension
+- Chronic kidney disease stage 3
+
+Labs
+Creatinine: 1.9
+eGFR: 38
+Potassium: 5.6
+Calcium: 9.4
+Albumin: 3.1
+Magnesium: 1.5
+INR: 3.8
+Digoxin level: 1.6
+Vancomycin trough: 8
+
+Pharmacogenomics
+CYP2C19 poor metabolizer
+
+Current Medications
+
+1. Warfarin 5 mg tablet
+   Take 1 tablet by mouth daily
+
+2. Amiodarone 200 mg tablet
+   Take 1 tablet by mouth daily
+
+3. Clopidogrel 75 mg tablet
+   Take 1 tablet by mouth daily
+
+4. Carvedilol 3.125 mg tablet
+   Take 1 tablet by mouth twice daily
+
+5. Lisinopril 5 mg tablet
+   Take 1 tablet by mouth daily
+
+6. Spironolactone 12.5 mg tablet
+   Take 1 tablet by mouth daily
+
+7. Digoxin 0.25 mg tablet
+   Take 1 tablet by mouth daily
+
+8. Metformin 1000 mg tablet
+   Take 1 tablet by mouth twice daily
+
+9. Insulin glargine 20 units
+   Inject 20 units subcutaneously at bedtime
+
+10. Simvastatin 40 mg tablet
+    Take 1 tablet by mouth at bedtime
+
+11. Furosemide 40 mg tablet
+    Take 1 tablet by mouth daily
+
+Allergies
+- NKDA
+
+Pharmacy
+Cardiac Specialty Pharmacy
+
+Last Updated
+06/27/2026
+
+Notes
+This file exercises: electrolytes (K+, corrected Ca), INR/warfarin, renal (metformin),
+geriatric (simvastatin, digoxin), interactions (warfarin+amiodarone, simvastatin+amiodarone),
+HF/AF indication titration, TDM (digoxin, vanco trough), PGx (clopidogrel), insulin+CKD.

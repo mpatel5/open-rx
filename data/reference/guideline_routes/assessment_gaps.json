@@ -1,0 +1,35 @@
+{
+  "catalog_version": 1,
+  "documentation": "CURATED — clinical assessment gaps that cannot be resolved from medication list alone.",
+  "title": "Guideline assessment gaps",
+  "source_type": "static",
+  "evidence_defaults": {
+    "source": "Society clinical practice guidelines",
+    "reference_url": "https://www.heart.org/en/health-topics",
+    "citation": "Assessment gaps reference society guideline topics requiring data beyond the medication list.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "guideline"
+  },
+  "gaps": [
+    {
+      "gap_id": "hf_device_therapy",
+      "condition_keywords": ["heart failure", "hfref", "chf", "hfpef"],
+      "topic": "HF device therapy (ICD/CRT/DVR)",
+      "reason": "Requires EF, QRS duration, and NYHA class — not available from medication list alone.",
+      "recommendation": "Review echo and device eligibility separately from pharmacy review.",
+      "document_id": "acc_aha_hf_2022",
+      "source": "ACC/AHA Heart Failure",
+      "reference_url": "https://www.heart.org/en/health-topics/heart-failure/treatment-options-for-heart-failure"
+    },
+    {
+      "gap_id": "af_rate_rhythm",
+      "condition_keywords": ["atrial fibrillation", "afib", "a-fib"],
+      "topic": "AF rate/rhythm control optimization",
+      "reason": "Requires ventricular rate, symptoms, and hemodynamics beyond current med list.",
+      "recommendation": "Review rate control agent dose and rhythm control candidacy.",
+      "document_id": "acc_aha_af_2023",
+      "source": "ACC/AHA Atrial Fibrillation",
+      "reference_url": "https://www.heart.org/en/health-topics/atrial-fibrillation/treatment-and-prevention-of-atrial-fibrillation"
+    }
+  ]
+}

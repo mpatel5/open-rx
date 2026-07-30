@@ -1,0 +1,48 @@
+{
+  "description": "20-medication regimen with complete labs — engine must stay stable and confident at scale.",
+  "patient": {
+    "sex": "female",
+    "age": 74,
+    "conditions": ["Hypertension", "Type 2 diabetes", "Hyperlipidemia", "GERD", "Hypothyroidism", "Depression", "Gout", "BPH", "Allergic rhinitis"],
+    "allergies": [],
+    "allergies_reviewed": true,
+    "labs": {"creatinine": 1.0, "egfr": 72, "potassium": 4.2}
+  },
+  "medications": [
+    {"generic_name": "metformin", "raw_name": "Metformin 500 mg", "status": "found"},
+    {"generic_name": "atorvastatin", "raw_name": "Atorvastatin 40 mg", "status": "found"},
+    {"generic_name": "amlodipine", "raw_name": "Amlodipine 5 mg", "status": "found"},
+    {"generic_name": "losartan", "raw_name": "Losartan 50 mg", "status": "found"},
+    {"generic_name": "levothyroxine", "raw_name": "Levothyroxine 75 mcg", "status": "found"},
+    {"generic_name": "omeprazole", "raw_name": "Omeprazole 20 mg", "status": "found"},
+    {"generic_name": "gabapentin", "raw_name": "Gabapentin 300 mg", "status": "found"},
+    {"generic_name": "sertraline", "raw_name": "Sertraline 50 mg", "status": "found"},
+    {"generic_name": "montelukast", "raw_name": "Montelukast 10 mg", "status": "found"},
+    {"generic_name": "cholecalciferol", "raw_name": "Vitamin D3 2000 IU", "status": "found"},
+    {"generic_name": "aspirin", "raw_name": "Aspirin 81 mg", "status": "found"},
+    {"generic_name": "metoprolol", "raw_name": "Metoprolol 50 mg", "status": "found"},
+    {"generic_name": "allopurinol", "raw_name": "Allopurinol 100 mg", "status": "found"},
+    {"generic_name": "tamsulosin", "raw_name": "Tamsulosin 0.4 mg", "status": "found"},
+    {"generic_name": "escitalopram", "raw_name": "Escitalopram 10 mg", "status": "found"},
+    {"generic_name": "cetirizine", "raw_name": "Cetirizine 10 mg", "status": "found"},
+    {"generic_name": "famotidine", "raw_name": "Famotidine 20 mg", "status": "found"},
+    {"generic_name": "calcium", "raw_name": "Calcium carbonate 500 mg", "status": "found"},
+    {"generic_name": "docusate", "raw_name": "Docusate 100 mg", "status": "found"},
+    {"generic_name": "acetaminophen", "raw_name": "Acetaminophen 500 mg", "status": "found"}
+  ],
+  "lab_assessment": {
+    "documented_labs": [
+      {"lab": "creatinine", "label": "Creatinine"},
+      {"lab": "potassium", "label": "Potassium"}
+    ],
+    "computed_labs": [{"lab": "egfr", "label": "eGFR"}],
+    "missing_labs": []
+  },
+  "expect": {
+    "completeness_pct": 100,
+    "confidence_level": "high",
+    "reliability": "high",
+    "risk_indeterminate": false,
+    "dispositions": {"metformin": "Continue", "atorvastatin": "Continue", "amlodipine": "Continue"}
+  }
+}

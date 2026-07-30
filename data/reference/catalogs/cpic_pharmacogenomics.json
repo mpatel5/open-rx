@@ -1,0 +1,163 @@
+{
+  "catalog_version": 3,
+  "documentation": "SYNCED — refreshed from CPIC API via scripts/sync_cpic.py; do not hand-edit individual PGx rules. See OpenRx Module: Reference DB.",
+  "source_id": "cpic_api",
+  "source_type": "override",
+  "title": "CPIC pharmacogenomics recommendations (synced from api.cpicpgx.org)",
+  "ttl_hours": 168,
+  "api_base": "https://api.cpicpgx.org/v1",
+  "mapping_version": 1,
+  "rules": [
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_citalopram",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351290,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2c19_poor_metabolizer"
+        }
+      ],
+      "action": "reduce_dose",
+      "how_to_adjust": "Consider a clinically appropriate antidepressant not predominantly metabolized by CYP2C19. If citalopram or escitalopram are clinically appropriate, consider a lower starting dose, slower titration schedule and 50% reduction of the standard maintenance dose as compared to normal metabolizers.",
+      "guideline": "CYP2D6, CYP2C19, CYP2B6, SLC6A4, HTR2A and Serotonin Reuptake Inhibitor Antidepressants",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251452",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "selective serotonin reuptake inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2c19_poor_metabolizer_clopidogrel",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351512,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2c19_poor_metabolizer"
+        }
+      ],
+      "action": "switch_therapy",
+      "how_to_adjust": "Avoid clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.",
+      "guideline": "CYP2C19 and Clopidogrel",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251443",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "platelet aggregation inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2d6_poor_metabolizer_codeine",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351541,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2d6_poor_metabolizer"
+        }
+      ],
+      "action": "avoid_or_switch",
+      "how_to_adjust": "Avoid codeine use because of possibility of diminished analgesia. If opioid use is warranted, consider a non-tramadol opioid.",
+      "guideline": "CYP2D6, OPRM1, COMT, and Opioids",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251454",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "opioid",
+        "opiate"
+      ]
+    },
+    {
+      "rule_id": "pgx_cyp2d6_ultrarapid_metabolizer_codeine",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351550,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "cyp2d6_ultrarapid_metabolizer"
+        }
+      ],
+      "action": "avoid_or_switch",
+      "how_to_adjust": "Avoid codeine use because of potential for serious toxicity. If opioid use is warranted, consider a non-tramadol opioid.",
+      "guideline": "CYP2D6, OPRM1, COMT, and Opioids",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251454",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "opioid",
+        "opiate"
+      ]
+    },
+    {
+      "rule_id": "pgx_hla_b1502_positive_carbamazepine",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351215,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "hla_b1502_positive"
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "If patient is carbamazepine-naïve, do not use carbamazepine.",
+      "guideline": "HLA-A, HLA-B and Carbamazepine and Oxcarbazepine",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251448",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "anticonvulsant"
+      ]
+    },
+    {
+      "rule_id": "pgx_hla_b5701_positive_abacavir",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8350826,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "hla_b5701_positive"
+        }
+      ],
+      "action": "avoid",
+      "how_to_adjust": "Abacavir is not recommended",
+      "guideline": "HLA-B and Abacavir",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251444",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "nucleoside reverse transcriptase inhibitor"
+      ]
+    },
+    {
+      "rule_id": "pgx_tpmt_low_activity_azathioprine",
+      "family": "pharmacogenomics",
+      "source": "cpic_api",
+      "cpic_recommendation_id": 8351186,
+      "cpic_classification": "Strong",
+      "triggers": [
+        {
+          "type": "phenotype",
+          "key": "tpmt_low_activity"
+        }
+      ],
+      "action": "reduce_dose",
+      "how_to_adjust": "Consider alternative nonthiopurine immunosuppressant therapy.",
+      "guideline": "TPMT, NUDT15 and Thiopurines",
+      "reference_url": "https://www.clinpgx.org/guideline/PA166251442",
+      "label_section": "warnings",
+      "rxclass_keywords": [
+        "immunosuppressant",
+        "antimetabolite"
+      ]
+    }
+  ],
+  "synced_at": "2026-06-28T02:45:02.634740+00:00"
+}
