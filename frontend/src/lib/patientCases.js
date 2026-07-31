@@ -2,6 +2,8 @@ import { clinicianCaseLabel, normalizeCaseName } from "./clinicianCases.js";
 
 const PATIENT_CASES_KEY = "openrx.patient_cases";
 export const MAX_PATIENT_CASES = 25;
+const MAX_MESSAGE_TEXT_CHARS = 12_000;
+const MAX_EVIDENCE_LINKS = 8;
 
 const HELP_INTENT_SAVE_LABELS = {
   review_all: "Medication review",
@@ -34,6 +36,108 @@ export function patientCaseLabel(analysis, profile) {
   return clinicianCaseLabel(analysis, profile);
 }
 
+function trimText(text, max = MAX_MESSAGE_TEXT_CHARS) {
+  const value = String(text || "");
+  if (value.length <= max) return value;
+  return `${value.slice(0, max)}…`;
+}
+
+export function compactPatientCaseMessage(message) {
+  if (!message || typeof message !== "object") return null;
+  const compact = {
+    id: message.id,
+    role: message.role,
+  };
+  if (message.kind) compact.kind = message.kind;
+  if (typeof message.text === "string" && message.text.trim()) {
+    compact.text = trimText(message.text);
+  }
+  if (message.formIntent) compact.formIntent = message.formIntent;
+  if (message.findingsVariant) compact.findingsVariant = message.findingsVariant;
+  if (Array.isArray(message.evidence) && message.evidence.length > 0) {
+    compact.evidence = message.evidence
+      .slice(0, MAX_EVIDENCE_LINKS)
+      .map((link) => ({
+        url: link?.url,
+        label: typeof link?.label === "string" ? trimText(link.label, 240) : undefined,
+      }))
+      .filter((link) => link.url);
+  }
+  if (message.analysis && typeof message.analysis === "object") {
+    compact.analysis = {
+      summary: message.analysis.summary,
+      result: message.analysis.result,
+      intakeProfile: message.analysis.intakeProfile,
+    };
+  }
+  return compact;
+}
+
+export function compactMessagesForPatientCaseSave(messageList) {
+  const compacted = (messageList || [])
+    .filter((message) => !message?.streaming)
+    .map((message) => compactPatientCaseMessage(message))
+    .filter(Boolean);
+
+  const askAnswers = compacted.filter((message) => message.kind === "ask_answer" && message.text);
+  const lastAnswer = askAnswers[askAnswers.length - 1];
+  if (!lastAnswer) return compacted;
+
+  const welcome = compacted.find((message) => message.id === "welcome")
+    || { id: "welcome", role: "system", text: "How can I help you today?" };
+  const intent = compacted.find((message) => message.role === "user");
+  const analysisMessages = compacted.filter((message) => message.analysis);
+
+  if (analysisMessages.length > 0) {
+    return [welcome, ...analysisMessages.filter((message) => message.id !== welcome.id)];
+  }
+
+  return [welcome, intent, lastAnswer].filter(Boolean);
+}
+
+function compactIntakeProfile(profile) {
+  if (!profile || typeof profile !== "object") return null;
+  const medications = Array.isArray(profile.medications)
+    ? profile.medications.map((item) => String(item || "").trim()).filter(Boolean).slice(0, 50)
+    : undefined;
+  const allergies = Array.isArray(profile.allergies)
+    ? profile.allergies.slice(0, 25)
+    : undefined;
+  const compact = {};
+  if (profile.age != null) compact.age = profile.age;
+  if (profile.sex) compact.sex = profile.sex;
+  if (medications?.length) compact.medications = medications;
+  if (allergies?.length) compact.allergies = allergies;
+  if (profile.newMedication) compact.newMedication = String(profile.newMedication);
+  return Object.keys(compact).length > 0 ? compact : null;
+}
+
+function compactPatientCaseEntry(entry) {
+  const isQa = entry.sessionType === "qa";
+  return {
+    ...entry,
+    intakeProfile: compactIntakeProfile(entry.intakeProfile),
+    messages: isQa
+      ? compactMessagesForPatientCaseSave(entry.messages)
+      : entry.messages?.map((message) => compactPatientCaseMessage(message)).filter(Boolean) || null,
+    report: entry.report
+      ? {
+        summary: entry.report.summary,
+        result: entry.report.result,
+        intakeProfile: compactIntakeProfile(entry.report.intakeProfile || entry.intakeProfile),
+      }
+      : null,
+  };
+}
+
+function slimPatientCases(cases) {
+  return cases.map((item) => compactPatientCaseEntry(item));
+}
+
+function writePatientCases(cases) {
+  localStorage.setItem(PATIENT_CASES_KEY, JSON.stringify(cases));
+}
+
 export function buildPatientCase({
   id,
   analysis,
@@ -55,7 +159,7 @@ export function buildPatientCase({
       analysis,
       profile,
     });
-  return {
+  return compactPatientCaseEntry({
     id: id || `review-${Date.now()}`,
     savedAt: new Date().toISOString(),
     name: resolvedName,
@@ -70,7 +174,7 @@ export function buildPatientCase({
     qaMeta: isQa ? qaMeta : null,
     report,
     intakeProfile: profile,
-  };
+  });
 }
 
 export function loadPatientCases() {
@@ -84,44 +188,38 @@ export function loadPatientCases() {
 export function deletePatientCase(id) {
   const cases = loadPatientCases().filter((item) => item.id !== id);
   try {
-    localStorage.setItem(PATIENT_CASES_KEY, JSON.stringify(cases));
+    writePatientCases(cases);
   } catch {
     return loadPatientCases();
   }
   return cases;
 }
 
-export function upsertPatientCase(entry) {
-  const cases = [
-    entry,
-    ...loadPatientCases().filter((item) => item.id !== entry.id),
-  ].slice(0, MAX_PATIENT_CASES);
+export function replacePatientCases(cases) {
   try {
-    localStorage.setItem(PATIENT_CASES_KEY, JSON.stringify(cases));
+    writePatientCases(cases);
     return cases;
   } catch {
+    return loadPatientCases();
+  }
+}
+
+export function upsertPatientCase(entry) {
+  const existing = loadPatientCases().filter((item) => item.id !== entry.id);
+  const attempts = [
+    [entry, ...existing],
+    slimPatientCases([entry, ...existing]),
+    [compactPatientCaseEntry(entry), ...existing.map((item) => compactPatientCaseEntry(item))],
+  ].map((cases) => cases.slice(0, MAX_PATIENT_CASES));
+
+  for (const cases of attempts) {
     try {
-      const slim = cases.map((item) => ({
-        ...item,
-        report: item.report
-          ? {
-            summary: item.report.summary,
-            result: item.report.result,
-            intakeProfile: item.intakeProfile,
-          }
-          : null,
-        messages: item.messages?.map((message) => ({
-          id: message.id,
-          role: message.role,
-          kind: message.kind,
-          text: message.text,
-          evidence: message.evidence,
-        })) || null,
-      }));
-      localStorage.setItem(PATIENT_CASES_KEY, JSON.stringify(slim));
-      return slim;
+      writePatientCases(cases);
+      return { cases, saved: true };
     } catch {
-      return loadPatientCases();
+      // try a smaller payload
     }
   }
+
+  return { cases: loadPatientCases(), saved: false };
 }

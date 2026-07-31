@@ -21,6 +21,8 @@ import {
   patientLogout,
   setClinicianAuthToken,
   setPatientAuthToken,
+  getPatientAuthToken,
+  patientMe,
 } from "./api";
 import { formatClinicianDisplayName } from "./lib/clinicianDisplay";
 import { intakePayloadFromProfile } from "./lib/clinicianIntake";
@@ -70,11 +72,14 @@ import {
 import { buildSparcDemoCase, SPARC_DEMO_CASE_ID } from "./lib/sparcDemoCase";
 import {
   buildPatientCase,
-  deletePatientCase,
   isPatientCaseOpenable,
   loadPatientCases,
-  upsertPatientCase,
 } from "./lib/patientCases";
+import {
+  deletePatientReviewForSession,
+  loadPatientReviewsForSession,
+  savePatientReviewForSession,
+} from "./lib/patientCaseSync";
 import {
   clearPatientSession,
   savePatientSession,
@@ -192,7 +197,7 @@ function App() {
   const [activePatientId, setActivePatientId] = useState(null);
   const [clinicianWorkspace, setClinicianWorkspace] = useState(() => loadClinicianWorkspace(null));
   const [patientInitialCase, setPatientInitialCase] = useState(null);
-  const [patientCases, setPatientCases] = useState(loadPatientCases);
+  const [patientCases, setPatientCases] = useState(() => loadPatientCases());
 
   function clearGuestPatientWorkflow({ remountPatientHome = false } = {}) {
     setReport(null);
@@ -611,7 +616,7 @@ function App() {
     }
   }
 
-  function handleSavePatientReview({
+  async function handleSavePatientReview({
     id,
     analysis,
     intakeProfile: profile,
@@ -634,9 +639,28 @@ function App() {
       messages,
       qaMeta,
     });
-    setPatientCases(upsertPatientCase(entry));
-    if (entry.report) setReport(entry.report);
-    return entry;
+    try {
+      const result = await savePatientReviewForSession(patientSession, entry);
+      if (!result.saved || !result.entry) return null;
+      setPatientCases(result.cases);
+      if (entry.report) setReport(entry.report);
+      return result.entry;
+    } catch {
+      return null;
+    }
+  }
+
+  async function handleDeletePatientCase(entry) {
+    if (!entry?.id || !patientSession) return;
+    try {
+      const cases = await deletePatientReviewForSession(patientSession, entry.id);
+      setPatientCases(cases);
+    } catch {
+      return;
+    }
+    if (patientInitialCase?.id === entry.id) {
+      setPatientInitialCase(null);
+    }
   }
 
   function openPatientCase(entry) {
@@ -645,14 +669,6 @@ function App() {
     setReport(entry.report || null);
     setPatientHomeKey((key) => key + 1);
     setScreen("patient-home");
-  }
-
-  function handleDeletePatientCase(entry) {
-    if (!entry?.id) return;
-    setPatientCases(deletePatientCase(entry.id));
-    if (patientInitialCase?.id === entry.id) {
-      setPatientInitialCase(null);
-    }
   }
 
   function resetToLanding() {
@@ -679,7 +695,42 @@ function App() {
     setRole("patient");
     setPatientHomeReturnScreen(screen);
     setScreen("patient-home");
+    loadPatientReviewsForSession(session)
+      .then((reviews) => setPatientCases(reviews))
+      .catch(() => setPatientCases(loadPatientCases()));
   }
+
+  useEffect(() => {
+    if (screen !== "patient-home" || patientSession) return undefined;
+    const token = getPatientAuthToken();
+    if (!token) return undefined;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const result = await patientMe();
+        if (cancelled) return;
+        const session = {
+          email: result?.patient?.email || "",
+          name: result?.patient?.name || null,
+          method: "oauth",
+          sessionToken: token,
+          signedInAt: new Date().toISOString(),
+        };
+        setPatientSession(session);
+        savePatientSession(session);
+        setRole("patient");
+        const reviews = await loadPatientReviewsForSession(session);
+        if (!cancelled) setPatientCases(reviews);
+      } catch {
+        if (!cancelled) setPatientAuthToken(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [screen, patientSession]);
 
   async function handlePatientSignOut() {
     const token = patientSession?.sessionToken;

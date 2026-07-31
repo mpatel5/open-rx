@@ -81,6 +81,15 @@ ALLERGY_LOOKUP_ALIASES: dict[str, str] = {
 }
 
 # Always-on label search expansions after alias / cleanup (not cross-reactivity tables).
+_ACE_INHIBITOR_LABEL_TERMS = frozenset({
+    "ace inhibitor",
+    "ace inhibitors",
+    "angiotensin converting enzyme inhibitor",
+    "angiotensin converting enzyme inhibitors",
+    "angiotensin-converting enzyme inhibitor",
+    "angiotensin-converting enzyme inhibitors",
+})
+
 ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
     "pcn": frozenset({"penicillin", "penicillins"}),
     "pen vk": frozenset({"penicillin", "penicillins", "penicillin v"}),
@@ -95,6 +104,8 @@ ALLERGY_LABEL_EXPANSIONS: dict[str, frozenset[str]] = {
     "sulfa drug": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
     "sulfonamide": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
     "sulfonamides": frozenset({"sulfonamide", "sulfonamides", "sulfa"}),
+    "ace inhibitor": _ACE_INHIBITOR_LABEL_TERMS,
+    "ace inhibitors": _ACE_INHIBITOR_LABEL_TERMS,
 }
 
 # MED-RT / RxClass disease and non-pharmacologic tags — never search labels for these.
@@ -260,6 +271,8 @@ def _static_label_expansions(cleaned: str) -> set[str]:
         terms.update({"penicillin", "penicillins"})
     if "sulfa" in norm or "sulfonamide" in norm:
         terms.update({"sulfonamide", "sulfonamides", "sulfa"})
+    if "ace inhibitor" in norm:
+        terms |= _ACE_INHIBITOR_LABEL_TERMS
     return terms
 
 
@@ -443,6 +456,9 @@ def _build_allergy_profile_from_label_chip(
     cleaned_norm = _normalize(cleaned)
     ingredients: set[str] = {cleaned_norm} if cleaned_norm else set()
     search_terms: set[str] = set(ingredients) | _static_label_expansions(cleaned)
+    concept_id = str(allergy.get("concept_id") or allergy.get("id") or "").strip().lower()
+    if concept_id == "ace_inhibitors":
+        search_terms |= _ACE_INHIBITOR_LABEL_TERMS
     rxcuis: set[str] = set()
 
     # If the chip text matches a regimen med ingredient, reuse that identity.

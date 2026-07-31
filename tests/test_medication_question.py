@@ -6,6 +6,7 @@ from backend.services.medication_question import (
     _preferred_sections_for_question,
     _question_needs_reproductive_sources,
     _try_experiencing_side_effect_answer,
+    _try_general_side_effects_answer,
     build_medication_question_context,
     format_dual_source_gap_answer,
     format_food_administration_answer,
@@ -761,6 +762,39 @@ def test_build_side_effect_symptom_options_uses_medlineplus_only(monkeypatch):
     labels = [item["label"] for item in options]
     assert labels == ["Cough", "Dizziness", "Rash", "Fainting"]
     assert any(item.get("serious") for item in options)
+
+
+def test_side_effects_overview_lists_medlineplus_and_fda_items():
+    answer = _try_general_side_effects_answer(
+        question_id="side_effects",
+        medication="Amiodarone Hydrochloride",
+        label_title="AMIODARONE",
+        medlineplus_record={
+            "side_effect_items": ["constipation", "headache", "decreased sex drive"],
+            "serious_side_effect_items": ["chest pain"],
+        },
+        label_adverse_reaction_items=["Nausea", "vomiting", "Solar dermatitis/photosensitivity"],
+        label_sections_full={},
+    )
+    assert answer is not None
+    assert "constipation" in answer.lower()
+    assert "nausea" in answer.lower()
+    assert "doctor or pharmacist" in answer.lower()
+
+
+def test_amiodarone_side_effects_question_returns_sourced_overview():
+    med = "Amiodarone Hydrochloride"
+    question = f"What should I know about side effects while taking {med}?"
+    ctx = build_medication_question_context(
+        medication=med,
+        question=question,
+        question_id="side_effects",
+        facts={},
+    )
+    answer = try_deterministic_medication_answer(ctx)
+    assert "we checked" not in answer.lower()
+    assert "constipation" in answer.lower() or "headache" in answer.lower()
+    assert ctx.get("guidance_type") == "sourced"
 
 
 def test_medication_question_fallback_when_sources_silent():

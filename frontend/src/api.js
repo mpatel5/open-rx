@@ -215,6 +215,24 @@ export function patientLogout() {
   return request("/api/patient/auth/logout", { method: "POST" });
 }
 
+export function listPatientReviews() {
+  return request("/api/patient/reviews");
+}
+
+export function upsertPatientReview(reviewId, entry) {
+  return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entry }),
+  });
+}
+
+export function deletePatientReview(reviewId) {
+  return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "DELETE",
+  });
+}
+
 export function clinicianRegister({ email, password, npi }) {
   return postJson("/api/clinician/auth/register", { email, password, npi });
 }

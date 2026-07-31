@@ -930,6 +930,12 @@ def _medlineplus_patient_excerpt(
         return _medlineplus_administration_excerpt(record)
     qid = str(question_id or "").strip()
     if qid in {"experiencing_side_effect", "side_effects", "serious_warnings", "symptoms_monitor"}:
+        summary = str(record.get("side_effects_summary") or "").strip()
+        excerpt = str(record.get("side_effects_excerpt") or "").strip()
+        if qid in _SIDE_EFFECT_OVERVIEW_QUESTION_IDS:
+            if summary:
+                return summary if not excerpt else f"{summary} {excerpt}".strip()
+            return excerpt
         return str(
             record.get("side_effects_excerpt")
             or record.get("side_effects_summary")
@@ -1922,6 +1928,176 @@ def build_side_effect_symptom_options(medication: str) -> list[dict[str, Any]]:
         return []
 
 
+_SIDE_EFFECT_OVERVIEW_QUESTION_IDS = frozenset({
+    "side_effects",
+    "serious_warnings",
+    "symptoms_monitor",
+})
+
+_FDA_ADVERSE_ITEM_NOISE_RE = re.compile(
+    r"\[see\b|precautions\s*\(|warnings\s*\(|adverse reactions\s*\(",
+    re.I,
+)
+
+
+def _display_side_effect_item(item: str) -> str | None:
+    text = re.sub(r"\s+", " ", str(item or "")).strip(" ,;.")
+    if not text or len(text) < 3:
+        return None
+    if _FDA_ADVERSE_ITEM_NOISE_RE.search(text):
+        return None
+    for prefix in ("Common:", "Very common:", "Uncommon:", "Rare:"):
+        if text.lower().startswith(prefix.lower()):
+            text = text.split(":", 1)[-1].strip(" ,;.")
+    if len(text) > 100:
+        text = text[:97].rstrip(" ,;.") + "…"
+    return text or None
+
+
+def _format_side_effect_list(items: list[str], *, limit: int = 6) -> str:
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in items:
+        text = _display_side_effect_item(raw)
+        if not text:
+            continue
+        key = text.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(text)
+        if len(cleaned) >= limit:
+            break
+    if not cleaned:
+        return ""
+    if len(cleaned) == 1:
+        return cleaned[0]
+    if len(cleaned) == 2:
+        return f"{cleaned[0]} and {cleaned[1]}"
+    return ", ".join(cleaned[:-1]) + f", and {cleaned[-1]}"
+
+
+def _warning_sentences_from_label(label_sections_full: dict[str, str] | None) -> list[str]:
+    if not label_sections_full:
+        return []
+    text = _label_text_for_sections(
+        label_sections_full,
+        ("boxed_warning", "warnings", "warnings_and_precautions", "adverse_reactions"),
+    )
+    sentences: list[str] = []
+    for sentence in re.split(r"(?<=[.;])\s+", text):
+        cleaned = sentence.strip()
+        if not cleaned:
+            continue
+        lower = cleaned.lower()
+        if any(
+            token in lower
+            for token in (
+                "call your doctor",
+                "seek emergency",
+                "emergency room",
+                "life-threatening",
+                "serious",
+                "stop taking",
+                "discontinue",
+            )
+        ):
+            sentences.append(cleaned[:220])
+    return sentences[:3]
+
+
+def _try_general_side_effects_answer(
+    *,
+    question_id: str | None,
+    medication: str,
+    label_title: str,
+    medlineplus_record: dict[str, Any] | None,
+    label_adverse_reaction_items: list[str] | None,
+    label_sections_full: dict[str, str] | None,
+) -> str | None:
+    """Overview answers for side-effect topic chips (not symptom-specific follow-ups)."""
+    qid = str(question_id or "").strip()
+    if qid not in _SIDE_EFFECT_OVERVIEW_QUESTION_IDS:
+        return None
+
+    med = str(medication or "this medication").strip() or "this medication"
+    title = str(label_title or med).strip() or med
+    mp = medlineplus_record if isinstance(medlineplus_record, dict) else {}
+    consult = (
+        f"Contact your doctor or pharmacist if you have questions about side effects, "
+        f"or if symptoms are severe, persistent, or worrying while taking {med}."
+    )
+
+    lines: list[str] = []
+
+    if qid == "serious_warnings":
+        serious_mp = _format_side_effect_list(
+            list(mp.get("serious_side_effect_items") or []),
+            limit=4,
+        )
+        warning_sentences = _warning_sentences_from_label(label_sections_full)
+        if serious_mp:
+            lines.append(
+                f"According to MedlinePlus, serious side effects of {med} can include "
+                f"{serious_mp}."
+            )
+        if warning_sentences:
+            lead = _sentence_for_attribution(warning_sentences[0])
+            lines.append(f"According to the FDA label for {title}, {lead}")
+        if not lines:
+            return None
+        lines.append("")
+        lines.append(
+            "Seek emergency care for trouble breathing, chest pain, fainting, "
+            "severe rash, or other symptoms that feel urgent."
+        )
+        lines.append("")
+        lines.append(consult)
+        return "\n".join(lines)
+
+    mp_items = _format_side_effect_list(list(mp.get("side_effect_items") or []), limit=6)
+    fda_items = _format_side_effect_list(list(label_adverse_reaction_items or []), limit=6)
+
+    if mp_items and fda_items:
+        lines.append(
+            f"According to MedlinePlus, common side effects of {med} may include {mp_items}."
+        )
+        lines.append(
+            f"The FDA label also lists adverse reactions such as {fda_items}."
+        )
+    elif mp_items:
+        lines.append(
+            f"According to MedlinePlus, side effects of {med} may include {mp_items}."
+        )
+    elif fda_items:
+        lines.append(
+            f"According to the FDA label for {title}, reported adverse reactions "
+            f"include {fda_items}."
+        )
+    else:
+        summary = str(mp.get("side_effects_summary") or "").strip()
+        if summary:
+            first_sentence = re.split(r"(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
+            if first_sentence:
+                lines.append(
+                    f"According to MedlinePlus, {_sentence_for_attribution(first_sentence)}"
+                )
+        if not lines:
+            return None
+
+    if qid == "symptoms_monitor":
+        watch = _format_side_effect_list(
+            list(mp.get("serious_side_effect_items") or []),
+            limit=3,
+        )
+        if watch:
+            lines.append(f"MedlinePlus also notes serious symptoms to watch for, such as {watch}.")
+
+    lines.append("")
+    lines.append(consult)
+    return "\n".join(lines)
+
+
 def _try_experiencing_side_effect_answer(
     *,
     question: str,
@@ -2091,6 +2267,20 @@ def try_deterministic_medication_answer(context: dict[str, Any]) -> str:
                 sources_checked=sources_checked,
             ),
         ) or ""
+
+    if str(question_id or "").strip() in _SIDE_EFFECT_OVERVIEW_QUESTION_IDS:
+        overview = _try_general_side_effects_answer(
+            question_id=question_id,
+            medication=medication,
+            label_title=label_title,
+            medlineplus_record=mp_record,
+            label_adverse_reaction_items=label_adverse_reaction_items,
+            label_sections_full=label_sections_full,
+        )
+        if overview:
+            context["guidance_type"] = "sourced"
+            context["answer_metadata"] = []
+            return overview
 
     if topic_gap:
         if topic_gap == "with_food" or _is_food_administration_question(

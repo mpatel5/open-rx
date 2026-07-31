@@ -905,3 +905,43 @@ def test_allergy_actions_expose_both_dailymed_and_medlineplus_links(
         assert "medlineplus.gov" in url
         assert "dailymed" not in url
         assert (row.get("role") or "") == "patient_education"
+
+
+LISINOPRIL_ACE_LABEL = {
+    "contraindications": [
+        "Lisinopril is contraindicated in patients with a history of angioedema or "
+        "hypersensitivity related to previous treatment with an angiotensin converting "
+        "enzyme inhibitor."
+    ],
+    "warnings": [],
+    "boxed_warning": [],
+    "hypersensitivity": [],
+    "_reference_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=test-lisinopril",
+}
+
+
+def test_ace_inhibitor_chip_matches_lisinopril_ace_label_language():
+    """ACE inhibitor chip must match SPL wording like 'angiotensin converting enzyme inhibitor'."""
+    meds = [{
+        "status": "found",
+        "generic_name": "lisinopril",
+        "raw_name": "Lisinopril 5 mg tablet",
+    }]
+    allergy = {
+        "allergy": "ACE inhibitors",
+        "input_method": "label_derived_option",
+        "concept_id": "ace_inhibitors",
+        "source": "DailyMed",
+    }
+    with patch(
+        "backend.services.evidence.medlineplus.fetch_medlineplus_drug",
+        return_value=None,
+    ), patch(
+        "backend.services.clinical.allergy_detection._get_label_sections_for_med",
+        return_value=LISINOPRIL_ACE_LABEL,
+    ):
+        result = detect_allergy_conflicts(meds, [allergy])
+    assert result["allergy_conflict_count"] == 1
+    conflict = result["conflicts"][0]
+    assert conflict["medication"] == "lisinopril"
+    assert "angiotensin converting enzyme inhibitor" in (conflict.get("label_excerpt") or "").lower()

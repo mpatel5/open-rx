@@ -43,6 +43,12 @@ from backend.services.identity.patient_auth import (  # noqa: E402
     oauth_login as patient_oauth_login,
     validate_session as validate_patient_session,
 )
+from backend.services.patient.saved_reviews import (  # noqa: E402
+    delete_saved_review as delete_patient_saved_review,
+    init_patient_saved_reviews_db,
+    list_saved_reviews as list_patient_saved_reviews,
+    upsert_saved_review as upsert_patient_saved_review,
+)
 from backend.services.identity.platform_auth import (  # noqa: E402
     PlatformAuthError,
     dev_oauth_login as platform_dev_oauth_login,
@@ -102,6 +108,7 @@ def _init_auth_databases():
 
     init_clinician_auth_db()
     init_patient_auth_db()
+    init_patient_saved_reviews_db()
     init_platform_auth_db()
     from backend.services.clinical.clinician_registry import init_clinician_registry_db
 
@@ -461,6 +468,10 @@ class PatientDevOAuthRequest(BaseModel):
     provider: str = Field(min_length=3, max_length=16)
 
 
+class PatientSavedReviewRequest(BaseModel):
+    entry: dict
+
+
 @app.get("/api/patient/auth/oauth-config")
 def patient_auth_oauth_config():
     """Public OAuth client configuration for patient sign-in."""
@@ -500,6 +511,45 @@ def patient_auth_me(authorization: str | None = Header(default=None)):
 @app.post("/api/patient/auth/logout")
 def patient_auth_logout(authorization: str | None = Header(default=None)):
     return patient_logout(_bearer_token(authorization))
+
+
+@app.get("/api/patient/reviews")
+def patient_list_saved_reviews(authorization: str | None = Header(default=None)):
+    """List saved medication reviews and Q&A sessions for the signed-in patient."""
+    try:
+        reviews = list_patient_saved_reviews(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
+
+
+@app.put("/api/patient/reviews/{review_id}")
+def patient_upsert_saved_review(
+    review_id: str,
+    request: PatientSavedReviewRequest,
+    authorization: str | None = Header(default=None),
+):
+    """Create or update a saved review for the signed-in patient."""
+    entry = dict(request.entry or {})
+    entry["id"] = review_id
+    try:
+        reviews = upsert_patient_saved_review(_bearer_token(authorization), entry)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
+
+
+@app.delete("/api/patient/reviews/{review_id}")
+def patient_delete_saved_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    """Delete a saved review for the signed-in patient."""
+    try:
+        reviews = delete_patient_saved_review(_bearer_token(authorization), review_id)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
 
 
 @app.get("/api/clinician/auth/dev-info")

@@ -82,7 +82,7 @@ import {
   suggestionDisplay,
   suggestionName,
 } from "../lib/medAutocomplete";
-import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable } from "../lib/patientCases";
+import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
 import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
@@ -375,9 +375,7 @@ function latestAskAnswerMessage(messageList) {
 }
 
 function messagesForPatientCaseSave(messageList) {
-  return messageList
-    .filter((message) => !message.streaming)
-    .map(({ streaming, ...rest }) => rest);
+  return compactMessagesForPatientCaseSave(messageList);
 }
 
 function PatientHome({
@@ -498,7 +496,7 @@ function PatientHome({
     }
   }
 
-  function confirmSaveReview() {
+  async function confirmSaveReview() {
     if (!onSaveReview) return;
     const name = saveNameDraft.trim();
     if (!name) return;
@@ -508,7 +506,7 @@ function PatientHome({
     if (latestAnalysis) {
       const profile = latestAnalysis.intakeProfile || profileDraft || null;
       const activeMessage = [...messages].reverse().find((message) => message.analysis);
-      const entry = onSaveReview({
+      const entry = await onSaveReview({
         id,
         analysis: latestAnalysis,
         intakeProfile: profile,
@@ -516,17 +514,21 @@ function PatientHome({
         helpIntent,
         findingsVariant: activeMessage?.findingsVariant || "full",
       });
-      setSavedReviewName(entry?.name || name);
+      if (!entry) {
+        setSaveNotice("Could not save this review. Try again in a moment.");
+        return;
+      }
+      setSavedReviewName(entry.name || name);
       setReviewSaved(true);
       setSaveNaming(false);
-      setSaveNotice(`Saved “${entry?.name || name}”.`);
+      setSaveNotice(`Saved “${entry.name || name}”.`);
       return;
     }
 
     const answer = latestAskAnswerMessage(messages);
     if (!answer) return;
     const profile = profileDraft || null;
-    const entry = onSaveReview({
+    const entry = await onSaveReview({
       id,
       name,
       helpIntent,
@@ -538,10 +540,14 @@ function PatientHome({
         questionId: mqQuestionId || (helpIntent === "side_effect" ? SIDE_EFFECT_QUESTION_ID : null),
       },
     });
-    setSavedReviewName(entry?.name || name);
+    if (!entry) {
+      setSaveNotice("Could not save this review. Try again in a moment.");
+      return;
+    }
+    setSavedReviewName(entry.name || name);
     setReviewSaved(true);
     setSaveNaming(false);
-    setSaveNotice(`Saved “${entry?.name || name}”.`);
+    setSaveNotice(`Saved “${entry.name || name}”.`);
   }
 
   function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {

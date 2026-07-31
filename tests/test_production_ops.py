@@ -179,3 +179,30 @@ def test_guideline_gaps_production_skips_catalog_when_master_enabled(monkeypatch
         finding.get("match_type") != "guideline_optimizer_rule"
         for finding in result.findings
     )
+
+
+def test_guideline_rag_evidence_resolves_reference_url_from_source_registry():
+    from backend.services.knowledge.criterion_evidence import evidence_from_records
+
+    evidence = evidence_from_records([
+        {
+            "sourceType": "guideline_rag",
+            "sourceId": "acc_aha_af_2023",
+            "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
+            "excerpt": "NSAIDs increase bleeding risk with anticoagulation.",
+        }
+    ])
+    assert len(evidence) == 1
+    assert evidence[0].reference_url.startswith("http")
+
+
+def test_polypharmacy_demo_passes_evidence_validation_with_production_defaults():
+    from backend.api import _run_analysis
+    from backend.services.knowledge.production_ops import bootstrap_production_operations
+    from backend.services.reports.evidence_metadata import validate_findings_catalog
+
+    bootstrap_production_operations()
+    result = _run_analysis(file_path="examples/demo_inputs/test_polypharmacy.txt")
+    catalog = result["result"].get("findings_catalog") or {}
+    validate_findings_catalog(catalog)
+    assert result["ok"] is True

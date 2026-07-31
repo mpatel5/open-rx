@@ -333,6 +333,32 @@ def validate_session(token: str | None) -> dict | None:
     return patient
 
 
+def resolve_patient_id(token: str | None) -> int:
+    """Return the authenticated patient id or raise AuthError."""
+    clean = (token or "").strip()
+    if not clean:
+        raise AuthError("Not signed in.", status_code=401)
+
+    token_hash = _hash_token(clean)
+    now = _utcnow()
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT s.expires_at, s.patient_id
+            FROM patient_sessions s
+            WHERE s.token_hash = ?
+            """,
+            (token_hash,),
+        ).fetchone()
+        if not row:
+            raise AuthError("Not signed in.", status_code=401)
+        if datetime.fromisoformat(row["expires_at"]) < now:
+            conn.execute("DELETE FROM patient_sessions WHERE token_hash = ?", (token_hash,))
+            conn.commit()
+            raise AuthError("Session expired.", status_code=401)
+        return int(row["patient_id"])
+
+
 def logout(token: str | None) -> dict:
     clean = (token or "").strip()
     if not clean:

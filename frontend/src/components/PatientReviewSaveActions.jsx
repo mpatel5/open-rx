@@ -24,9 +24,9 @@ function PatientReviewSaveActions({
           </div>
           <form
             className="report-save-case-row"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
-              onConfirmSaveReview?.();
+              await onConfirmSaveReview?.();
             }}
           >
             <label className="report-save-case-field">
