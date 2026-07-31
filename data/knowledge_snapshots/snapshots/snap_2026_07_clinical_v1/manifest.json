@@ -1,0 +1,13 @@
+{
+  "snapshot_id": "snap_2026_07_clinical_v1",
+  "snapshot_kind": "transitional_migration",
+  "production_eligible": false,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Transitional migration snapshot \u2014 proof slices and legacy catalog imports only. Not source-first production knowledge. Replace with source_extracted criteria from DailyMed, guideline, and MedlinePlus ingestion pipelines.",
+  "validation_status": "human_pharmacist_review",
+  "promoted_at": "2026-07-20",
+  "source": "DailyMed-aligned reference catalogs + proof vertical slices",
+  "criterion_count": 82,
+  "evidence_count": 82
+}

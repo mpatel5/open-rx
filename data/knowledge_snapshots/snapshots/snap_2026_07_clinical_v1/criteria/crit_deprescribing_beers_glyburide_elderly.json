@@ -1,0 +1,50 @@
+{
+  "id": "crit_deprescribing_beers_glyburide_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "4815",
+      "display": "glyburide"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_glyburide_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_glyburide_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "glyburide",
+      "glibenclamide"
+    ],
+    "severity": "high",
+    "action": "switch_therapy",
+    "reason": "Glyburide causes prolonged hypoglycemia in older adults with reduced renal clearance.",
+    "recommendation": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows).",
+    "ingredient_rxcuis": [
+      "4815"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Switch to agent with lower hypoglycemia risk (e.g., glipizide, metformin if renal function allows).",
+  "sourceLanguage": "Glyburide causes prolonged hypoglycemia in older adults with reduced renal clearance.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_glyburide_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "beers_glyburide_elderly",
+  "clinicalAction": "switch_therapy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

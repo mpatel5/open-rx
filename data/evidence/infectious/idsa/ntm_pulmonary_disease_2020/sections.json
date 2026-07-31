@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "1997_ats_case_definition_patients_were_treated_with_a_variety",
+      "title": "1997 ATS case definition. Patients were treated with a variety",
+      "hierarchy": [
+        "1997 ATS case definition. Patients were treated with a variety"
+      ],
+      "charCount": 44835,
+      "lineStart": 63892
+    },
+    {
+      "sectionKey": "2007_guideline_4_treatment_outcomes_with_the_3_drug_reg",
+      "title": "2007 Guideline [4]. Treatment outcomes with the 3-drug reg-",
+      "hierarchy": [
+        "2007 Guideline [4]. Treatment outcomes with the 3-drug reg-"
+      ],
+      "charCount": 115344,
+      "lineStart": 109380
+    }
+  ]
+}

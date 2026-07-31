@@ -1,0 +1,87 @@
+{
+  "id": "crit_geriatric_geriatric_stopp_fall_alpha_blocker",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "77492",
+      "display": "tamsulosin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "49276",
+      "display": "doxazosin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "8629",
+      "display": "prazosin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "37798",
+      "display": "terazosin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "17300",
+      "display": "alfuzosin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "720825",
+      "display": "silodosin"
+    }
+  ],
+  "criterionType": "geriatric_safety",
+  "matchedCondition": "geriatric_stopp_fall_alpha_blocker",
+  "legacyRuleGates": {
+    "rule_id": "geriatric_stopp_fall_alpha_blocker",
+    "criterion": "fall_risk",
+    "source": "STOPP criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "tamsulosin",
+      "doxazosin",
+      "prazosin",
+      "terazosin",
+      "alfuzosin",
+      "silodosin"
+    ],
+    "severity": "moderate",
+    "action": "review_continuation",
+    "reason": "Alpha-1 blockers cause orthostatic hypotension and syncope, increasing fall risk.",
+    "recommendation": "Review indication and orthostatic vitals; consider alternative BPH or hypertension therapy.",
+    "ingredient_rxcuis": [
+      "77492",
+      "49276",
+      "8629",
+      "37798",
+      "17300",
+      "720825"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Review indication and orthostatic vitals; consider alternative BPH or hypertension therapy.",
+  "sourceLanguage": "Alpha-1 blockers cause orthostatic hypotension and syncope, increasing fall risk.",
+  "evidenceIds": [
+    "ev_geriatric_geriatric_stopp_fall_alpha_blocker"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "geriatric_stopp_fall_alpha_blocker",
+  "clinicalAction": "review_continuation",
+  "geriatricCriterion": "fall_risk",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

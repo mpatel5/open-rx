@@ -1,0 +1,49 @@
+{
+  "id": "crit_dose_override_oxycodone_child_pugh_b",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "oxycodone_child_pugh_b",
+  "doseOverrideFamily": "hepatic",
+  "legacyRuleGates": {
+    "rule_id": "oxycodone_child_pugh_b",
+    "family": "hepatic",
+    "ingredient_keywords": [
+      "oxycodone"
+    ],
+    "triggers": [
+      {
+        "type": "child_pugh_class",
+        "classes": [
+          "B"
+        ]
+      }
+    ],
+    "action": "reduce_dose",
+    "how_to_adjust": "Child-Pugh B: initiate at reduced dose and titrate slowly; monitor for sedation and respiratory depression.",
+    "guideline": "FDA opioid hepatic impairment labeling",
+    "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=oxycodone",
+    "citation": "Opioids may require dose reduction in hepatic impairment due to decreased clearance.",
+    "last_reviewed": "2026-06-27",
+    "evidence_level": "label",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Child-Pugh B: initiate at reduced dose and titrate slowly; monitor for sedation and respiratory depression.",
+  "sourceLanguage": "Opioids may require dose reduction in hepatic impairment due to decreased clearance.",
+  "evidenceIds": [
+    "ev_dose_override_oxycodone_child_pugh_b"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "oxycodone_child_pugh_b",
+  "clinicalAction": "reduce_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

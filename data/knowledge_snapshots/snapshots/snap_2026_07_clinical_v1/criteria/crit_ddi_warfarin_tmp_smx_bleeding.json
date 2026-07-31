@@ -1,0 +1,42 @@
+{
+  "id": "crit_ddi_warfarin_tmp_smx_bleeding",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "10829",
+      "display": "trimethoprim"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10180",
+      "display": "sulfamethoxazole"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid if possible; if required, reduce warfarin dose and monitor INR every 2\u20133 days early in therapy.",
+  "sourceLanguage": "Trimethoprim inhibits CYP2C9; sulfonamide may displace warfarin from protein binding.. Increased INR and major bleeding risk.",
+  "evidenceIds": [
+    "ev_ddi_warfarin_tmp_smx_bleeding"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "warfarin_tmp_smx_bleeding",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

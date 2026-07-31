@@ -1,0 +1,16 @@
+{
+  "id": "crit_fixture_missing_gap_interpretation",
+  "knowledgeSnapshotId": "snap_fixture_guideline_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Do something clinically important.",
+  "sourceLanguage": "Source language without gap detection fields.",
+  "evidenceIds": ["ev_fixture_missing_gap"],
+  "lifecycleStatus": "extracted",
+  "validationMethod": "pending",
+  "provenanceClassification": "source_extracted"
+}

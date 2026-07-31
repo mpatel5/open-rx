@@ -1,0 +1,13 @@
+{
+  "id": "ev_src_6_1_2_bleeding_risk_factor_evaluation_acc_aha_af_2023_9e5fa708_context_1",
+  "sourceType": "clinical_guideline",
+  "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "excerpt": "Anticoagulation increases the risk of bleeding, so patients with AF are generally evaluated for bleeding risk as part of shared decision-making about anticoagulation.",
+  "sectionTitle": "6.1.2 Bleeding Risk Factor Evaluation",
+  "documentHash": "9e5fa7084a7758f7bf983b10efc98ae9de653b497a5388818380383d65bdfa17",
+  "recommendationClass": "class_i",
+  "evidenceLevel": "B-NR",
+  "sourceActionClassification": "mandatory_evaluation_requirement",
+  "evidenceRole": "supporting_context",
+  "sourceId": "acc_aha_af_2023"
+}

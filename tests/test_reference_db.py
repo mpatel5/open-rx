@@ -15,7 +15,7 @@ def test_reference_db_seeds_cpic_catalog():
 
     assert stats["access_model"] == "api_only"
     assert stats["catalog_count"] >= 4
-    assert stats.get("clinical_override_rule_count", 0) >= 1
+    assert stats.get("clinical_override_rule_count", 0) == 0
     assert stats["document_count"] == 0
     assert stats["rule_count"] == 0
     assert stats["note"] == API_ONLY_NOTE

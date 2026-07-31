@@ -1,0 +1,46 @@
+{
+  "id": "crit_geriatric_geriatric_frailty_documented",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "geriatric_safety",
+  "matchedCondition": "geriatric_frailty_documented",
+  "legacyRuleGates": {
+    "rule_id": "geriatric_frailty_documented",
+    "criterion": "frailty",
+    "source": "Geriatric medication optimization",
+    "requires_age_gte": 65,
+    "requires_condition_keywords": [
+      "frail",
+      "frailty",
+      "failure to thrive",
+      "cachexia",
+      "recurrent falls"
+    ],
+    "severity": "moderate",
+    "action": "review_continuation",
+    "reason": "Frailty or recurrent falls documented \u2014 heightened sensitivity to sedating and anticholinergic medications.",
+    "recommendation": "Prioritize non-pharmacologic options and reduce high-risk medications per geriatric principles."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Prioritize non-pharmacologic options and reduce high-risk medications per geriatric principles.",
+  "sourceLanguage": "Frailty or recurrent falls documented \u2014 heightened sensitivity to sedating and anticholinergic medications.",
+  "evidenceIds": [
+    "ev_geriatric_geriatric_frailty_documented"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "geriatric_frailty_documented",
+  "clinicalAction": "review_continuation",
+  "geriatricCriterion": "frailty",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

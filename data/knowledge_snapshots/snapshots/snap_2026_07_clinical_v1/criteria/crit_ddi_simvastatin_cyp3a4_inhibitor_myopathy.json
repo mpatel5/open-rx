@@ -1,0 +1,117 @@
+{
+  "id": "crit_ddi_simvastatin_cyp3a4_inhibitor_myopathy",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "36567",
+      "display": "simvastatin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6472",
+      "display": "lovastatin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "21212",
+      "display": "clarithromycin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "4053",
+      "display": "erythromycin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "28031",
+      "display": "itraconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6135",
+      "display": "ketoconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "282446",
+      "display": "posaconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "121243",
+      "display": "voriconazole"
+    },
+    {
+      "system": "rxnorm",
+      "code": "31565",
+      "display": "nefazodone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "134527",
+      "display": "nelfinavir"
+    },
+    {
+      "system": "rxnorm",
+      "code": "85762",
+      "display": "ritonavir"
+    },
+    {
+      "system": "rxnorm",
+      "code": "274786",
+      "display": "telithromycin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1306284",
+      "display": "1306284"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3443",
+      "display": "3443"
+    },
+    {
+      "system": "rxnorm",
+      "code": "11170",
+      "display": "11170"
+    },
+    {
+      "system": "rxnorm",
+      "code": "124323",
+      "display": "124323"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18631",
+      "display": "18631"
+    },
+    {
+      "system": "rxnorm",
+      "code": "4450",
+      "display": "4450"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid simvastatin/lovastatin with strong CYP3A4 inhibitors; suspend statin during short macrolide course or switch statin.",
+  "sourceLanguage": "Strong CYP3A4 inhibitors markedly increase statin plasma concentrations.. High risk of myopathy and rhabdomyolysis.",
+  "evidenceIds": [
+    "ev_ddi_simvastatin_cyp3a4_inhibitor_myopathy"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "simvastatin_cyp3a4_inhibitor_myopathy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

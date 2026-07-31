@@ -1,0 +1,35 @@
+{
+  "id": "crit_deprescribing_stopp_duplicate_opioid",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "stopp_duplicate_opioid",
+  "legacyRuleGates": {
+    "rule_id": "stopp_duplicate_opioid",
+    "source": "STOPP/START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_multiple_opioids": true,
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Concurrent full-agonist opioids without clear indication increase overdose and respiratory depression risk.",
+    "recommendation": "Consolidate to a single opioid regimen with non-opioid multimodal analgesia."
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consolidate to a single opioid regimen with non-opioid multimodal analgesia.",
+  "sourceLanguage": "Concurrent full-agonist opioids without clear indication increase overdose and respiratory depression risk.",
+  "evidenceIds": [
+    "ev_deprescribing_stopp_duplicate_opioid"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "stopp_duplicate_opioid",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

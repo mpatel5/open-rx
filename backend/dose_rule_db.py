@@ -436,7 +436,7 @@ def ensure_rules_for_ingredients(ingredients: list[str]) -> None:
 
 
 def ensure_rules_for_medications(medications: list[dict]) -> None:
-    from backend.services.safety.allergies import _get_ingredients, _normalize
+    from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 
     ingredients = set()
     for med in medications:

@@ -27,10 +27,10 @@ describe("patientIntakeProgress", () => {
     );
   });
 
-  it("includes reproductive for female profiles between sex and allergies", () => {
+  it("includes reproductive for childbearing-age female profiles", () => {
     const phases = buildStructuredIntakePhases({
       gatherStep: "allergies",
-      profile: { sex: "female" },
+      profile: { sex: "female", age: 32 },
     });
     assert.deepEqual(
       phases.map((p) => p.id),
@@ -39,6 +39,26 @@ describe("patientIntakeProgress", () => {
         "age",
         "sex",
         "reproductive",
+        "allergies",
+        "followups",
+        "labs",
+        "confirm",
+        "reviewing",
+      ]
+    );
+  });
+
+  it("omits reproductive phase for older female profiles", () => {
+    const phases = buildStructuredIntakePhases({
+      gatherStep: "allergies",
+      profile: { sex: "female", age: 80 },
+    });
+    assert.deepEqual(
+      phases.map((p) => p.id),
+      [
+        "medications",
+        "age",
+        "sex",
         "allergies",
         "followups",
         "labs",
@@ -157,27 +177,12 @@ describe("patientIntakeProgress", () => {
     assert.equal(progress.percent, 50);
   });
 
-  it("tracks short side-effect path phases", () => {
-    const med = computePatientIntakeProgress({
-      helpIntent: "side_effect",
-      gatherStep: "se_medication",
-    });
-    assert.equal(med.mode, "side_effect");
-    assert.equal(med.label, "Medication");
-    assert.equal(med.current, 1);
-    assert.equal(med.total, 4);
-
-    const symptom = computePatientIntakeProgress({
-      helpIntent: "side_effect",
-      gatherStep: "se_symptom",
-    });
-    assert.equal(symptom.label, "What you're noticing");
-    assert.equal(symptom.current, 2);
-
+  it("tracks side-effect answer streaming phase", () => {
     const answer = computePatientIntakeProgress({
       helpIntent: "side_effect",
-      gatherStep: "se_after",
+      gatherStep: "se_answering",
     });
+    assert.equal(answer.mode, "side_effect");
     assert.equal(answer.label, "Answer");
     assert.equal(answer.percent, 100);
   });
@@ -190,7 +195,14 @@ describe("patientIntakeProgress", () => {
     assert.equal(meds.mode, "cost");
     assert.equal(meds.label, "Medications");
     assert.equal(meds.current, 1);
-    assert.equal(meds.total, 2);
+    assert.equal(meds.total, 3);
+
+    const details = computePatientIntakeProgress({
+      helpIntent: "lower_cost",
+      gatherStep: "form_intake",
+    });
+    assert.equal(details.label, "Form, strength & quantity");
+    assert.equal(details.current, 2);
 
     const reviewing = computePatientIntakeProgress({
       helpIntent: "lower_cost",

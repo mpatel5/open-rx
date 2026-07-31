@@ -1,0 +1,356 @@
+{
+  "id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "oral_anticoagulation",
+  "applicability": {
+    "kind": "any",
+    "expressions": [
+      {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "male"
+          },
+          {
+            "kind": "comparison",
+            "factType": "calculator",
+            "code": "cha2ds2_vasc",
+            "operator": ">=",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "female"
+          },
+          {
+            "kind": "comparison",
+            "factType": "calculator",
+            "code": "cha2ds2_vasc",
+            "operator": ">=",
+            "value": 3
+          }
+        ]
+      }
+    ]
+  },
+  "sourceAction": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+  "sourceLanguage": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+  "sourceStrength": "class_i",
+  "evidenceIds": [
+    "ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "automated_and_engineering_review",
+  "extractionModelVersion": "guideline_extractor_v3",
+  "sourceDerivedRecommendation": {
+    "eligiblePatientExpression": {
+      "kind": "any",
+      "expressions": [
+        {
+          "kind": "all",
+          "expressions": [
+            {
+              "kind": "comparison",
+              "factType": "demographic",
+              "code": "sex",
+              "operator": "==",
+              "value": "male"
+            },
+            {
+              "kind": "comparison",
+              "factType": "calculator",
+              "code": "cha2ds2_vasc",
+              "operator": ">=",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "kind": "all",
+          "expressions": [
+            {
+              "kind": "comparison",
+              "factType": "demographic",
+              "code": "sex",
+              "operator": "==",
+              "value": "female"
+            },
+            {
+              "kind": "comparison",
+              "factType": "calculator",
+              "code": "cha2ds2_vasc",
+              "operator": ">=",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "recommendationAction": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+    "sourceActionClassification": "mandatory_treatment_requirement",
+    "permissiveLanguage": [],
+    "mandatoryLanguage": [
+      "is_recommended"
+    ],
+    "automaticGapEvaluationEligible": true,
+    "qualifyingMedicationClasses": [
+      {
+        "sourcePhrase": "vitamin k antagonist",
+        "conceptId": "vitamin_k_antagonist",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Vitamin K Antagonist"
+          ],
+          "rxnormIngredients": [
+            "warfarin"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            }
+          ]
+        }
+      },
+      {
+        "sourcePhrase": "direct factor xa inhibitor",
+        "conceptId": "direct_factor_xa_inhibitor",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Direct Factor Xa Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "1364430",
+              "display": "apixaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1114195",
+              "display": "rivaroxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1599538",
+              "display": "edoxaban"
+            }
+          ]
+        }
+      },
+      {
+        "sourcePhrase": "direct thrombin inhibitor",
+        "conceptId": "direct_thrombin_inhibitor",
+        "governedIdentifiers": {
+          "rxclassNames": [
+            "Direct Thrombin Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "dabigatran"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "1037042",
+              "display": "dabigatran"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "automaticGapEvaluationEligible": true,
+  "reviewRequired": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentQualifyingMedicationConcepts": [
+        {
+          "conceptId": "vitamin_k_antagonist",
+          "sourcePhrase": "vitamin k antagonist",
+          "terminologySystem": "openrx_medication_concept_v1",
+          "terminologyVersion": "clinical_medication_concept_terminology_v2",
+          "rxclassNames": [
+            "Vitamin K Antagonist"
+          ],
+          "rxnormIngredients": [
+            "warfarin"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            }
+          ]
+        },
+        {
+          "conceptId": "direct_factor_xa_inhibitor",
+          "sourcePhrase": "direct factor xa inhibitor",
+          "terminologySystem": "openrx_medication_concept_v1",
+          "terminologyVersion": "clinical_medication_concept_terminology_v2",
+          "rxclassNames": [
+            "Direct Factor Xa Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "1364430",
+              "display": "apixaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1114195",
+              "display": "rivaroxaban"
+            },
+            {
+              "system": "rxnorm",
+              "code": "1599538",
+              "display": "edoxaban"
+            }
+          ]
+        },
+        {
+          "conceptId": "direct_thrombin_inhibitor",
+          "sourcePhrase": "direct thrombin inhibitor",
+          "terminologySystem": "openrx_medication_concept_v1",
+          "terminologyVersion": "clinical_medication_concept_terminology_v2",
+          "rxclassNames": [
+            "Direct Thrombin Inhibitor"
+          ],
+          "rxnormIngredients": [
+            "dabigatran"
+          ],
+          "rxnormCodes": [
+            {
+              "system": "rxnorm",
+              "code": "1037042",
+              "display": "dabigatran"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evaluatorPolicy": {
+    "prioritizationPolicy": "clinical_policy_v1",
+    "clinicianRecommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
+  },
+  "requiresConditionKeywords": [
+    "atrial fibrillation"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2023",
+    "sourceSection": "4_2_1_oral_anticoagulation_for_stroke_prevention",
+    "sourceSpan": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+    "sourceSpanOriginal": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+    "sourceSpanNormalized": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+    "extractionMethod": "guideline_ingestion_pipeline_v1/guideline_extractor_v3",
+    "validationRecordId": "val_phase1d_af_oral_anticoagulation",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
+    "retrievedAt": "2026-07-24T20:00:00Z",
+    "parserVersion": "guideline_section_parser_v1",
+    "extractorVersion": "guideline_extractor_v3",
+    "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+    "sourceOrganization": "American College of Cardiology / American Heart Association",
+    "publicationDate": "2023-11-30",
+    "sectionHierarchy": [
+      "4.2.1 Oral Anticoagulation for Stroke Prevention"
+    ],
+    "recommendationClass": "class_i",
+    "evidenceLevel": "A",
+    "sourceActionClassification": "mandatory_treatment_requirement",
+    "terminologyMappings": [
+      {
+        "sourceToken": "atrial fibrillation",
+        "conceptId": "atrial_fibrillation",
+        "terminologySystem": "openrx_clinical_condition_v1",
+        "terminologyVersion": "clinical_condition_terminology_v2",
+        "patientFactBindingVersion": "clinical_patient_fact_binding_v1"
+      },
+      {
+        "sourcePhrase": "vitamin k antagonist",
+        "conceptId": "vitamin_k_antagonist",
+        "terminologySystem": "openrx_medication_concept_v1",
+        "terminologyVersion": "clinical_medication_concept_terminology_v2",
+        "rxclassNames": [
+          "Vitamin K Antagonist"
+        ],
+        "rxnormIngredients": [
+          "warfarin"
+        ]
+      },
+      {
+        "sourcePhrase": "direct factor xa inhibitor",
+        "conceptId": "direct_factor_xa_inhibitor",
+        "terminologySystem": "openrx_medication_concept_v1",
+        "terminologyVersion": "clinical_medication_concept_terminology_v2",
+        "rxclassNames": [
+          "Direct Factor Xa Inhibitor"
+        ],
+        "rxnormIngredients": [
+          "apixaban",
+          "rivaroxaban",
+          "edoxaban"
+        ]
+      },
+      {
+        "sourcePhrase": "direct thrombin inhibitor",
+        "conceptId": "direct_thrombin_inhibitor",
+        "terminologySystem": "openrx_medication_concept_v1",
+        "terminologyVersion": "clinical_medication_concept_terminology_v2",
+        "rxclassNames": [
+          "Direct Thrombin Inhibitor"
+        ],
+        "rxnormIngredients": [
+          "dabigatran"
+        ]
+      }
+    ],
+    "patientFactBindingVersion": "clinical_patient_fact_binding_v1",
+    "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",
+    "clinicalReviewDisposition": "technically_validated_for_parallel_staging",
+    "clinicalReviewStatus": "pending",
+    "clinicalReviewDate": "2026-07-24",
+    "reviewerType": "engineering_validation",
+    "reviewerIdentity": "openrx-engineering-validation@staging",
+    "criterionContentHash": "508f581c7625c2026caa00c7e9ed356e23b6d2a1d86bc74b5f01043c8cede91d",
+    "snapshotContentHashAtReview": "688a093b5534e476a1797c2ca74a505992b3b26e675ef0e742435b98adcb9db2"
+  },
+  "sourceFidelityValidated": true,
+  "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",
+  "clinicalReviewStatus": "pending"
+}

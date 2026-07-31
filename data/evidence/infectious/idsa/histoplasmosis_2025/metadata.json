@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "histoplasmosis_2025",
+  "title": "IDSA 2025 Clinical Practice Guideline Update on Histoplasmosis",
+  "publication_year": 2025,
+  "version": "2025",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciaf256",
+  "retrieved_at": "2026-07-25T18:07:41Z",
+  "document_hash": "85d0358c3f533be20e5bffbb6093dcc4ddc143d9dc2cfa62d681087dbad6dd24",
+  "extracted_text_hash": "52906836ed82ab43c55d5fb1025542711fb1e6883ff64994516489bb3cef93c3",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/histoplasmosis_2025/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/histoplasmosis_2025",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:41Z",
+    "source_url": "doi:10.1093/cid/ciaf256",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 7,
+    "char_count": 36810,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

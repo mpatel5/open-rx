@@ -287,6 +287,10 @@ class Finding:
             entry["alternatives"] = self.therapeutic_alternatives
         if self.extra.get("pair_label"):
             entry["pair_label"] = self.extra["pair_label"]
+        if self.extra.get("drug1"):
+            entry["drug1"] = self.extra["drug1"]
+        if self.extra.get("drug2"):
+            entry["drug2"] = self.extra["drug2"]
         if self.extra.get("guideline"):
             entry["guideline"] = self.extra["guideline"]
         if self.extra.get("document_id"):
@@ -307,8 +311,22 @@ class Finding:
             entry["lactmed"] = self.extra["lactmed"]
         if self.extra.get("supporting_references"):
             entry["supporting_references"] = self.extra["supporting_references"]
+        if self.extra.get("dose_check"):
+            entry["dose_check"] = self.extra["dose_check"]
         if self.extra.get("medlineplus_status"):
             entry["medlineplus_status"] = self.extra["medlineplus_status"]
+        if self.extra.get("structured_criterion_id"):
+            entry["structured_criterion_id"] = self.extra["structured_criterion_id"]
+        if self.extra.get("knowledge_snapshot_id"):
+            entry["knowledge_snapshot_id"] = self.extra["knowledge_snapshot_id"]
+        if self.extra.get("source_language"):
+            entry["source_language"] = self.extra["source_language"]
+        if self.extra.get("source_action"):
+            entry["source_action"] = self.extra["source_action"]
+        if self.extra.get("source_strength"):
+            entry["source_strength"] = self.extra["source_strength"]
+        if self.extra.get("matched_condition"):
+            entry["matched_condition"] = self.extra["matched_condition"]
         if self.audit:
             entry["audit"] = self.audit
 

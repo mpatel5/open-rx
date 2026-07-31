@@ -27,7 +27,7 @@ from backend.services.normalization.matcher import (
     regimen_has_rxclass,
 )
 from backend.services.normalization.matcher import regimen_ingredients
-from backend.services.safety.allergies import _normalize
+from backend.services.clinical.allergy_detection import _normalize
 
 
 def _conditions_blob(conditions: list[str]) -> str:
@@ -278,6 +278,8 @@ def evaluate_guideline_optimizer_rules(
     guideline_recommendations: dict | None = None,
     guideline_routes: list[dict] | None = None,
     guideline_evidence: list[dict] | None = None,
+    skip_rule_ids: set[str] | None = None,
+    only_rule_ids: set[str] | None = None,
 ) -> list[dict]:
     catalog = load_guideline_optimizer_rules_catalog()
     conditions = conditions or _patient_conditions(patient)
@@ -285,6 +287,11 @@ def evaluate_guideline_optimizer_rules(
 
     findings: list[dict] = []
     for rule in catalog.get("rules") or []:
+        rule_id = str(rule.get("rule_id") or "")
+        if skip_rule_ids and rule_id in skip_rule_ids:
+            continue
+        if only_rule_ids and rule_id not in only_rule_ids:
+            continue
         if not _rule_matches(
             rule,
             medications=medications,

@@ -9,7 +9,7 @@ from backend.services.evidence.dailymed import fetch_label_sections, search_dail
 from backend.services.evidence.openfda import fetch_label_sections as openfda_label_sections
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.normalization.rxnorm import lookup_drug_name, prefetch_rxnorm_metadata
-from backend.services.safety.allergies import _clean_allergy_label
+from backend.services.clinical.allergy_detection import _clean_allergy_label
 
 
 def _normalize_name(name: str) -> str:

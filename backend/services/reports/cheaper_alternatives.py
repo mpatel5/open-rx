@@ -13,7 +13,11 @@ from __future__ import annotations
 import re
 import sqlite3
 
-from backend.services.optimization.cost import lookup_costplus_price
+from backend.services.optimization.cost import (
+    _form_equals,
+    _strength_equals,
+    lookup_costplus_price,
+)
 from backend.services.optimization.costplus_loader import DB_PATH, init_costplus_table
 
 # Common label / catalog abbreviations ↔ RxNorm ingredient names.
@@ -239,6 +243,8 @@ def discover_costplus_combination_alternatives(
 
         candidate = {
             "kind": "combination",
+            "substitutability_tier": "tier_1_exact",
+            "substitutability_label": "Exact equivalent",
             "alternative_name": row.get("display_name") or " / ".join(matched_ings),
             "alternative_strength": row.get("strength"),
             "ingredients": matched_ings,
@@ -281,20 +287,34 @@ def discover_costplus_combination_alternatives(
     return suggestions[:limit]
 
 
+def _catalog_entries_equivalent(best: dict, alt: dict) -> bool:
+    """Cheaper-equivalent only when strength and form match the current best match."""
+    if best.get("strength") or alt.get("strength"):
+        if not _strength_equals(alt.get("strength"), best.get("strength")):
+            return False
+    if best.get("form") or alt.get("form"):
+        if not _form_equals(alt.get("form"), best.get("form")):
+            return False
+    return True
+
+
 def cheaper_same_drug_alternatives(
     cost_report: dict | None,
     *,
     limit: int = 3,
     min_savings: float = 0.5,
 ) -> list[dict]:
-    """Same medicine, cheaper Cost Plus catalog match (strength/form)."""
+    """Same medicine, cheaper Cost Plus catalog match at the same strength/form."""
     suggestions: list[dict] = []
     for item in (cost_report or {}).get("cost_items") or []:
         current = _item_monthly_price(item)
         if current is None:
             continue
         med_label = item.get("raw_name") or item.get("generic_name") or "Medication"
+        best = item.get("best_match") or {}
         for alt in item.get("alternatives") or []:
+            if not _catalog_entries_equivalent(best, alt):
+                continue
             alt_price = alt.get("price_without_shipping")
             if alt_price is None:
                 alt_price = alt.get("price_with_shipping")
@@ -306,6 +326,8 @@ def cheaper_same_drug_alternatives(
                 continue
             suggestions.append({
                 "kind": "same_drug",
+                "substitutability_tier": alt.get("substitutability_tier") or "tier_2_equivalent_product",
+                "substitutability_label": alt.get("substitutability_label") or "Equivalent product",
                 "alternative_name": alt.get("display_name") or med_label,
                 "alternative_strength": alt.get("strength"),
                 "replaces": [med_label],
@@ -417,6 +439,8 @@ def suggestions_from_combination_report(
         )
         suggestions.append({
             "kind": "combination",
+            "substitutability_tier": "tier_1_exact",
+            "substitutability_label": "Exact equivalent",
             "alternative_name": alt_name,
             "alternative_strength": None,
             "ingredients": ingredients,
@@ -439,7 +463,16 @@ def suggestions_from_combination_report(
     return suggestions
 
 
+def _alt_title_label(suggestion: dict) -> str:
+    alt = suggestion.get("alternative_name") or "another product"
+    strength = suggestion.get("alternative_strength")
+    return f"{alt} ({strength})" if strength else alt
+
+
 def _patient_title(suggestion: dict) -> str:
+    alt_cost = suggestion.get("alternative_monthly_cost")
+    if alt_cost is not None:
+        return f"{_alt_title_label(suggestion)} ${alt_cost:g}/month"
     if suggestion.get("kind") == "combination":
         replaces = suggestion.get("replaces") or []
         if len(replaces) >= 2:

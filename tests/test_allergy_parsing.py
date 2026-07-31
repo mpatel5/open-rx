@@ -1,4 +1,4 @@
-from backend.services.safety.allergies import _is_plausible_allergen, check_allergy_conflicts
+from backend.services.clinical.allergy_detection import _is_plausible_allergen, detect_allergy_conflicts
 
 
 def test_is_plausible_allergen_rejects_parsing_artifacts():
@@ -71,5 +71,5 @@ def test_no_allergy_does_not_match_lisinopril_substring():
             "related_concepts": ["ACE Inhibitor"],
         }
     ]
-    report = check_allergy_conflicts(meds, ["No"])
+    report = detect_allergy_conflicts(meds, ["No"])
     assert report["allergy_conflict_count"] == 0

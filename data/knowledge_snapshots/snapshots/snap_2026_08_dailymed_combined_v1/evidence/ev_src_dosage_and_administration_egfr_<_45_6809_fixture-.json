@@ -1,0 +1,12 @@
+{
+  "id": "ev_src_dosage_and_administration_egfr_<_45_6809_fixture-",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "Metformin hydrochloride tablet (offline fixture)",
+  "excerpt": "eGFR between 30\nand 45 mL/min/1.73 m\u00b2, the maximum recommended dose is 1000 mg daily. If eGFR is at least 45\nmL/min/1.73 m\u00b2, no dose adjustment is required",
+  "organization": "FDA",
+  "sectionTitle": "Dosage And Administration",
+  "documentVersion": "20240115",
+  "retrievedAt": "2026-07-24T23:59:59+00:00",
+  "labelSetId": "fixture-metformin",
+  "documentHash": "1e7161b10d506e515e92ed006f9bfeb10726f815424b781da10d1726b48ccbe0"
+}

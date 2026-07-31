@@ -1,0 +1,132 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 14,
+  "sections": [
+    {
+      "sectionKey": "1_list_of_recommendations",
+      "title": "1 LIST OF RECOMMENDATIONS",
+      "hierarchy": [
+        "1 LIST OF RECOMMENDATIONS"
+      ],
+      "charCount": 7898,
+      "lineStart": 7118
+    },
+    {
+      "sectionKey": "2_introduction",
+      "title": "2 INTRODUCTION",
+      "hierarchy": [
+        "2 INTRODUCTION"
+      ],
+      "charCount": 3212,
+      "lineStart": 15149
+    },
+    {
+      "sectionKey": "3_background",
+      "title": "3 BACKGROUND",
+      "hierarchy": [
+        "3 BACKGROUND"
+      ],
+      "charCount": 4695,
+      "lineStart": 18415
+    },
+    {
+      "sectionKey": "4_methodology",
+      "title": "4 METHODOLOGY",
+      "hierarchy": [
+        "4 METHODOLOGY"
+      ],
+      "charCount": 4529,
+      "lineStart": 23171
+    },
+    {
+      "sectionKey": "5_recommendations",
+      "title": "5 RECOMMENDATIONS",
+      "hierarchy": [
+        "5 RECOMMENDATIONS"
+      ],
+      "charCount": 158,
+      "lineStart": 27774
+    },
+    {
+      "sectionKey": "5_1_1_clinical_question",
+      "title": "5.1.1 Clinical question",
+      "hierarchy": [
+        "5.1.1 Clinical question"
+      ],
+      "charCount": 16550,
+      "lineStart": 27967
+    },
+    {
+      "sectionKey": "5_1_2_clinical_question",
+      "title": "5.1.2 Clinical question",
+      "hierarchy": [
+        "5.1.2 Clinical question"
+      ],
+      "charCount": 6266,
+      "lineStart": 44712
+    },
+    {
+      "sectionKey": "5_1_3_clinical_question",
+      "title": "5.1.3 Clinical question",
+      "hierarchy": [
+        "5.1.3 Clinical question"
+      ],
+      "charCount": 1911,
+      "lineStart": 51075
+    },
+    {
+      "sectionKey": "0_83_91_overall_in_diagnosing_dfo_the_ptb_test_suggests_the",
+      "title": "0.83.91 Overall, in diagnosing DFO, the PTB test suggests the",
+      "hierarchy": [
+        "0.83.91 Overall, in diagnosing DFO, the PTB test suggests the"
+      ],
+      "charCount": 14689,
+      "lineStart": 53030
+    },
+    {
+      "sectionKey": "5_2_1_clinical_question",
+      "title": "5.2.1 Clinical question",
+      "hierarchy": [
+        "5.2.1 Clinical question"
+      ],
+      "charCount": 13846,
+      "lineStart": 67949
+    },
+    {
+      "sectionKey": "5_2_2_clinical_question",
+      "title": "5.2.2 Clinical question",
+      "hierarchy": [
+        "5.2.2 Clinical question"
+      ],
+      "charCount": 5264,
+      "lineStart": 81957
+    },
+    {
+      "sectionKey": "5_2_3_clinical_question",
+      "title": "5.2.3 Clinical question",
+      "hierarchy": [
+        "5.2.3 Clinical question"
+      ],
+      "charCount": 6566,
+      "lineStart": 87306
+    },
+    {
+      "sectionKey": "5_2_4_clinical_question",
+      "title": "5.2.4 Clinical question",
+      "hierarchy": [
+        "5.2.4 Clinical question"
+      ],
+      "charCount": 6111,
+      "lineStart": 93966
+    },
+    {
+      "sectionKey": "6_key_controversies",
+      "title": "6 KEY CONTROVERSIES",
+      "hierarchy": [
+        "6 KEY CONTROVERSIES"
+      ],
+      "charCount": 48984,
+      "lineStart": 100166
+    }
+  ]
+}

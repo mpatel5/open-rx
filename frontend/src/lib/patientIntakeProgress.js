@@ -12,6 +12,7 @@
  * deep-dive) → labs → confirm → review
  */
 
+import { pregnancyIntakeApplicable } from "./pregnancyIntake.js";
 import { requiredGatesForMedicationQuestion } from "./medicationQuestion.js";
 import {
   buildSideEffectIntakePhases,
@@ -47,7 +48,7 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   ];
 
   if (
-    profile?.sex === "female"
+    pregnancyIntakeApplicable(profile)
     || gatherStep === "reproductive"
     || gatherStep === "ob_care"
   ) {
@@ -65,10 +66,11 @@ export function buildStructuredIntakePhases({ gatherStep, profile } = {}) {
   return phases;
 }
 
-/** Short cost-lookup path: medications → looking up prices. */
+/** Short cost-lookup path: medications → form/strength/qty → looking up prices. */
 export function buildCostIntakePhases() {
   return [
     { id: "medications", label: "Medications" },
+    { id: "details", label: "Form, strength & quantity" },
     { id: "reviewing", label: "Looking up costs" },
   ];
 }
@@ -133,7 +135,9 @@ function computeSideEffectProgress(gatherStep) {
 
 function computeCostProgress(gatherStep) {
   const phases = buildCostIntakePhases();
-  const phaseId = gatherStep === "reviewing" ? "reviewing" : "medications";
+  let phaseId = "medications";
+  if (gatherStep === "reviewing") phaseId = "reviewing";
+  else if (gatherStep === "form_intake") phaseId = "details";
   const index = phases.findIndex((phase) => phase.id === phaseId);
   if (index < 0) return null;
   const total = phases.length;

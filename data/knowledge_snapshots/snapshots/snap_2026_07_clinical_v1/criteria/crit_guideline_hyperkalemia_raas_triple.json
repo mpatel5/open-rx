@@ -1,0 +1,111 @@
+{
+  "id": "crit_guideline_hyperkalemia_raas_triple",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "50166",
+      "display": "fosinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35208",
+      "display": "quinapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "38454",
+      "display": "trandolapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "54552",
+      "display": "perindopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "30131",
+      "display": "moexipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "52175",
+      "display": "losartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "214354",
+      "display": "valsartan"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "9997",
+      "display": "spironolactone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "298869",
+      "display": "eplerenone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "644",
+      "display": "amiloride"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10763",
+      "display": "triamterene"
+    }
+  ],
+  "criterionType": "guideline_optimization",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "lab",
+    "code": "potassium",
+    "operator": ">=",
+    "value": 5.0,
+    "unit": "mmol/L"
+  },
+  "sourceAction": "Hold or reduce the MRA (e.g., spironolactone) until potassium normalizes; recheck potassium and creatinine within 3\u20137 days; review NSAIDs and potassium supplements.",
+  "sourceLanguage": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
+  "evidenceIds": [
+    "ev_guideline_hyperkalemia_raas_triple"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "matchedCondition": "hyperkalemia_raas_triple",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "hyperkalemia_raas_triple",
+  "provenanceClassification": "manually_authored_test_only",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

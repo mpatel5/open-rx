@@ -1,0 +1,44 @@
+{
+  "id": "crit_dose_override_levothyroxine_pregnancy_monitor",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "levothyroxine_pregnancy_monitor",
+  "doseOverrideFamily": "pregnancy_dose",
+  "legacyRuleGates": {
+    "rule_id": "levothyroxine_pregnancy_monitor",
+    "family": "pregnancy_dose",
+    "ingredient_keywords": [
+      "levothyroxine"
+    ],
+    "triggers": [
+      {
+        "type": "patient_flag",
+        "key": "pregnant",
+        "value": true
+      }
+    ],
+    "action": "increase_monitoring",
+    "how_to_adjust": "Thyroid hormone requirements often increase 25\u201350% in pregnancy. Recheck TSH each trimester and titrate dose.",
+    "guideline": "ATA pregnancy thyroid guidelines",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Thyroid hormone requirements often increase 25\u201350% in pregnancy. Recheck TSH each trimester and titrate dose.",
+  "sourceLanguage": "Thyroid hormone requirements often increase 25\u201350% in pregnancy. Recheck TSH each trimester and titrate dose.",
+  "evidenceIds": [
+    "ev_dose_override_levothyroxine_pregnancy_monitor"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "levothyroxine_pregnancy_monitor",
+  "clinicalAction": "increase_monitoring",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

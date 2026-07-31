@@ -1,0 +1,39 @@
+{
+  "id": "crit_deprescribing_stopp_anticholinergic_burden",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "stopp_anticholinergic_burden",
+  "legacyRuleGates": {
+    "rule_id": "stopp_anticholinergic_burden",
+    "source": "STOPP/START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_age_gte": 65,
+    "requires_anticholinergic_burden_gte": 2,
+    "severity": "moderate",
+    "action": "deprescribe",
+    "reason": "Cumulative anticholinergic burden increases confusion, constipation, and fall risk.",
+    "recommendation": "Reduce anticholinergic load by discontinuing or substituting contributing medications."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Reduce anticholinergic load by discontinuing or substituting contributing medications.",
+  "sourceLanguage": "Cumulative anticholinergic burden increases confusion, constipation, and fall risk.",
+  "evidenceIds": [
+    "ev_deprescribing_stopp_anticholinergic_burden"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "stopp_anticholinergic_burden",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_stopp_duplicate_opioid",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "STOPP/START criteria",
+  "excerpt": "Concurrent full-agonist opioids without clear indication increase overdose and respiratory depression risk.",
+  "sectionTitle": "Deprescribe",
+  "sourceId": "stopp_start"
+}

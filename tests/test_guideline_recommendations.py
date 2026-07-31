@@ -22,7 +22,7 @@ def _af_route():
     }
 
 
-def test_build_af_recommendations_with_cha2ds2_vasc():
+def test_build_af_recommendations_from_retrieved_evidence():
     report = build_guideline_recommendations(
         guideline_routes=[_af_route()],
         guideline_evidence=_af_route()["evidence"],
@@ -33,15 +33,15 @@ def test_build_af_recommendations_with_cha2ds2_vasc():
         patient={"age": 76, "sex": "female"},
     )
 
-    assert report["recommendation_count"] >= 2
+    assert report["recommendation_count"] >= 1
     anticoag = next(
         item for item in report["recommendations"]
-        if item["topic_id"] == "oral_anticoagulation"
+        if item["topic_id"] == "retrieved"
     )
     assert anticoag["guideline"]["society"] == "ACC/AHA"
     assert anticoag["condition"] == "Atrial fibrillation (persistent)"
-    assert "CHA₂DS₂-VASc 5" in anticoag["recommendation"]
-    assert anticoag["status"] == "supported"
+    assert "oral anticoagulation" in anticoag["recommendation"].lower()
+    assert anticoag["status"] == "retrieved"
     assert anticoag["evidence"]["source_url"].startswith("https://")
 
 

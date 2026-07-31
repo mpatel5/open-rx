@@ -1,0 +1,10 @@
+{
+  "id": "ev_ddi_methotrexate_trimethoprim_toxicity",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed",
+  "excerpt": "FDA methotrexate labeling \u2014 bone marrow suppression with folate antagonists.",
+  "organization": "FDA",
+  "sectionTitle": "Drug Interactions",
+  "retrievedAt": "2026-07-20",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=methotrexate"
+}

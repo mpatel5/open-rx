@@ -1,0 +1,51 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 5,
+  "sections": [
+    {
+      "sectionKey": "2009_h1n1_pandemic_systematic_reviews_and_meta_analyses",
+      "title": "2009 H1N1 pandemic. Systematic reviews and meta-analyses",
+      "hierarchy": [
+        "2009 H1N1 pandemic. Systematic reviews and meta-analyses"
+      ],
+      "charCount": 16814,
+      "lineStart": 115618
+    },
+    {
+      "sectionKey": "2_rct_and_one_phase_3_rct_of_peramivir_treatment_reported",
+      "title": "2 RCT and one phase 3 RCT of peramivir treatment reported",
+      "hierarchy": [
+        "2 RCT and one phase 3 RCT of peramivir treatment reported"
+      ],
+      "charCount": 19962,
+      "lineStart": 132720
+    },
+    {
+      "sectionKey": "26_rcts_reported_that_procalcitonin_guided_antibiotic_treat",
+      "title": "26 RCTs reported that procalcitonin-guided antibiotic treat-",
+      "hierarchy": [
+        "26 RCTs reported that procalcitonin-guided antibiotic treat-"
+      ],
+      "charCount": 123129,
+      "lineStart": 153010
+    },
+    {
+      "sectionKey": "2009_h1n1_influenza_pandemic_am_j_obstet_gynecol_2012_207_294_e1_7",
+      "title": "2009 H1N1 influenza pandemic. Am J Obstet Gynecol 2012; 207:294.e1–7.",
+      "hierarchy": [
+        "2009 H1N1 influenza pandemic. Am J Obstet Gynecol 2012; 207:294.e1–7."
+      ],
+      "charCount": 26732,
+      "lineStart": 277696
+    },
+    {
+      "sectionKey": "2009_h1n1_influenza_n_engl_j_med_2010_362_86_7",
+      "title": "2009 H1N1 influenza. N Engl J Med 2010; 362:86–7.",
+      "hierarchy": [
+        "2009 H1N1 influenza. N Engl J Med 2010; 362:86–7."
+      ],
+      "charCount": 20653,
+      "lineStart": 304724
+    }
+  ]
+}

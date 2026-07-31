@@ -1,0 +1,45 @@
+{
+  "id": "crit_dose_override_rifampin_child_pugh_c",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "rifampin_child_pugh_c",
+  "doseOverrideFamily": "hepatic",
+  "legacyRuleGates": {
+    "rule_id": "rifampin_child_pugh_c",
+    "family": "hepatic",
+    "ingredient_keywords": [
+      "rifampin"
+    ],
+    "triggers": [
+      {
+        "type": "child_pugh_class",
+        "classes": [
+          "C"
+        ]
+      }
+    ],
+    "action": "avoid",
+    "how_to_adjust": "Avoid rifampin in severe (Child-Pugh C) hepatic impairment unless benefit clearly outweighs risk.",
+    "guideline": "FDA rifampin label",
+    "severity": "high"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Avoid rifampin in severe (Child-Pugh C) hepatic impairment unless benefit clearly outweighs risk.",
+  "sourceLanguage": "Avoid rifampin in severe (Child-Pugh C) hepatic impairment unless benefit clearly outweighs risk.",
+  "evidenceIds": [
+    "ev_dose_override_rifampin_child_pugh_c"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "rifampin_child_pugh_c",
+  "clinicalAction": "avoid",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

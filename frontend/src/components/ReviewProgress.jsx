@@ -10,12 +10,30 @@ const REVIEW_STEPS = [
 ];
 
 function ReviewProgress({ completedCount = 0 }) {
+  const safeCompleted = Math.max(0, Math.min(REVIEW_STEPS.length, completedCount));
+  const percent = Math.round((safeCompleted / REVIEW_STEPS.length) * 100);
   return (
     <div className="review-progress" role="status" aria-live="polite">
-      <p className="review-progress-lead">Reviewing your medications...</p>
+      <div className="review-progress-head">
+        <div>
+          <p className="review-progress-kicker">Medication review</p>
+          <p className="review-progress-lead">Reviewing your medications…</p>
+        </div>
+        <span className="review-progress-percent">{percent}%</span>
+      </div>
+      <div
+        className="review-progress-track"
+        role="progressbar"
+        aria-label="Medication review progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={percent}
+      >
+        <span className="review-progress-fill" style={{ width: `${percent}%` }} />
+      </div>
       <ul className="review-progress-list">
         {REVIEW_STEPS.map((label, index) => {
-          const done = index < completedCount;
+          const done = index < safeCompleted;
           return (
             <li
               key={label}

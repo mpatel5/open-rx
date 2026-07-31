@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "mrsa_infections_2011",
+  "title": "IDSA Clinical Practice Guidelines for Treatment of MRSA Infections in Adults and Children (2011)",
+  "publication_year": 2011,
+  "version": "2011",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciq146",
+  "retrieved_at": "2026-07-25T18:07:45Z",
+  "document_hash": "5716138e2571e8acb4f753e9daa53454f72d663bf1203e58741d15b36828f5e9",
+  "extracted_text_hash": "039ffa833efc8e3752451ce42c3c7683253ce88ead36023d8ef565b9c660c6cc",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/mrsa_infections_2011/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/mrsa_infections_2011",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:45Z",
+    "source_url": "doi:10.1093/cid/ciq146",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 39,
+    "char_count": 221059,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

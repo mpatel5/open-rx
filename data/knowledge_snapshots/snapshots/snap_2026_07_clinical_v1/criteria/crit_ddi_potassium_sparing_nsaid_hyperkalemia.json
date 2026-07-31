@@ -1,0 +1,92 @@
+{
+  "id": "crit_ddi_potassium_sparing_nsaid_hyperkalemia",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "9997",
+      "display": "spironolactone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "298869",
+      "display": "eplerenone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "644",
+      "display": "amiloride"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10763",
+      "display": "triamterene"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "5640",
+      "display": "ibuprofen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7258",
+      "display": "naproxen"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35827",
+      "display": "ketorolac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5781",
+      "display": "indomethacin"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3355",
+      "display": "diclofenac"
+    },
+    {
+      "system": "rxnorm",
+      "code": "140587",
+      "display": "140587"
+    },
+    {
+      "system": "rxnorm",
+      "code": "41493",
+      "display": "41493"
+    },
+    {
+      "system": "rxnorm",
+      "code": "8356",
+      "display": "8356"
+    },
+    {
+      "system": "rxnorm",
+      "code": "24605",
+      "display": "24605"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid chronic NSAIDs; monitor potassium and creatinine if short course required.",
+  "sourceLanguage": "NSAIDs reduce renal perfusion and potassium excretion.. Hyperkalemia and worsening renal function.",
+  "evidenceIds": [
+    "ev_ddi_potassium_sparing_nsaid_hyperkalemia"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "potassium_sparing_nsaid_hyperkalemia",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

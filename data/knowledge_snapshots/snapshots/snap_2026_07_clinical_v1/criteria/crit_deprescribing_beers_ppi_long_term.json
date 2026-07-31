@@ -1,0 +1,41 @@
+{
+  "id": "crit_deprescribing_beers_ppi_long_term",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_ppi_long_term",
+  "legacyRuleGates": {
+    "rule_id": "beers_ppi_long_term",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "rxclass_keywords": [
+      "proton pump inhibitor"
+    ],
+    "requires_duration_days_gte": 56,
+    "severity": "moderate",
+    "action": "review_continuation",
+    "reason": "Long-term PPI use increases fracture, C. difficile, and hypomagnesemia risk without clear ongoing indication.",
+    "recommendation": "Reassess indication; step down to H2 blocker or intermittent PPI when appropriate."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Reassess indication; step down to H2 blocker or intermittent PPI when appropriate.",
+  "sourceLanguage": "Long-term PPI use increases fracture, C. difficile, and hypomagnesemia risk without clear ongoing indication.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_ppi_long_term"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "beers_ppi_long_term",
+  "clinicalAction": "review_continuation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

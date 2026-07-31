@@ -1,0 +1,37 @@
+{
+  "id": "crit_ddi_simvastatin_amlodipine_myopathy",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "36567",
+      "display": "simvastatin"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "17767",
+      "display": "amlodipine"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Do not exceed simvastatin 20 mg daily with amlodipine; consider alternative statin if higher intensity needed.",
+  "sourceLanguage": "Amlodipine inhibits simvastatin metabolism via CYP3A4.. Increased simvastatin exposure and myopathy/rhabdomyolysis risk.",
+  "evidenceIds": [
+    "ev_ddi_simvastatin_amlodipine_myopathy"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "simvastatin_amlodipine_myopathy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

@@ -7,7 +7,7 @@ medication rows supply ingredients and related_concepts from RxNorm.
 
 from __future__ import annotations
 
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 
 # RxNorm class names that satisfy rule keywords (e.g. warfarin → VKORC1 inhibitors, not "VK antagonist").
 _RXCLASS_KEYWORD_SYNONYMS: dict[str, list[str]] = {

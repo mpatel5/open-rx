@@ -1,4 +1,6 @@
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
+import MedicationCostCard from "./MedicationCostCard";
+import MissingLabsPanel from "./MissingLabsPanel";
 import {
   COST_PLUS_DRUGS_URL,
   costPriceSource,
@@ -14,7 +16,14 @@ function sortActions(actions) {
   );
 }
 
-function FindingCards({ analysis, onOpenFull, onDraftNote }) {
+function FindingCards({
+  analysis,
+  onOpenFull,
+  onDraftNote,
+  intakeProfile,
+  onRerunAnalysis,
+  rerunning = false,
+}) {
   const summary = analysis?.summary;
   const actions = sortActions(summary?.actions).slice(0, 8);
   const risk = summary?.risk;
@@ -26,7 +35,6 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
     <div className="inline-findings">
       <div className="inline-findings-header">
         <div>
-          <p className="inline-findings-kicker">Engine-verified</p>
           <h3>
             {summary?.patient?.name || "Patient"}
             {summary?.patient?.age != null ? `, ${summary.patient.age}` : ""}
@@ -38,14 +46,9 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
           </p>
         </div>
         <div className="note-buttons">
-          {onOpenFull && (
-            <button className="secondary-button" onClick={() => onOpenFull(analysis)}>
-              Full analysis →
-            </button>
-          )}
           {onDraftNote && (
             <button className="primary-button" onClick={() => onDraftNote(analysis)}>
-              Draft clinical note
+              Generate Clinical Note
             </button>
           )}
         </div>
@@ -127,19 +130,26 @@ function FindingCards({ analysis, onOpenFull, onDraftNote }) {
               : ""}
           </p>
           <ul className="patient-cost-list">
-            {prices.map((price) => {
-              const amount = formatMonthlyCost(price.estimated_monthly_cost);
-              return (
-                <li key={price.medication} className="patient-cost-row">
-                  <span className="patient-cost-med">{price.medication}</span>
-                  <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
-                    {price.has_price && amount ? `${amount}/mo` : "No catalog match"}
-                  </span>
-                </li>
-              );
-            })}
+            {prices.map((price) => (
+              <MedicationCostCard key={price.medication} price={price} />
+            ))}
           </ul>
         </section>
+      )}
+
+      <MissingLabsPanel
+        report={analysis}
+        intakeProfile={intakeProfile || analysis?.intakeProfile}
+        onRerun={onRerunAnalysis}
+        busy={rerunning}
+      />
+
+      {onOpenFull && (
+        <div className="inline-findings-footer">
+          <button className="secondary-button" type="button" onClick={() => onOpenFull(analysis)}>
+            Full analysis →
+          </button>
+        </div>
       )}
     </div>
   );

@@ -25,7 +25,6 @@ function SummaryCards({ summary }) {
   }
 
   const risk = riskCard(summary.risk);
-  const mos = summary.mos || {};
   const completeness = summary.data_quality?.completeness_pct;
 
   return (
@@ -50,22 +49,6 @@ function SummaryCards({ summary }) {
         value={risk.value}
         note={risk.note}
         tone={risk.tone}
-      />
-
-      <SummaryCard
-        title="MOS"
-        value={mos.current ?? "N/A"}
-        note={
-          mos.provisional
-            ? `Provisional · confidence ${mos.confidence ?? "unknown"}`
-            : null
-        }
-        tone={mos.provisional ? "provisional" : null}
-      />
-
-      <SummaryCard
-        title="Recommended"
-        value={mos.recommended ?? "N/A"}
       />
 
       <SummaryCard

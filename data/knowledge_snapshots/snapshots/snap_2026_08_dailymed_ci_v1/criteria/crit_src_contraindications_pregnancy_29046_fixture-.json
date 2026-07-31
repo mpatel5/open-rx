@@ -1,0 +1,117 @@
+{
+  "id": "crit_src_contraindications_pregnancy_29046_fixture-",
+  "knowledgeSnapshotId": "snap_2026_08_dailymed_ci_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "50166",
+      "display": "fosinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35208",
+      "display": "quinapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "38454",
+      "display": "trandolapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "54552",
+      "display": "perindopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "30131",
+      "display": "moexipril"
+    }
+  ],
+  "criterionType": "contraindication",
+  "matchedCondition": "pregnancy",
+  "applicability": {
+    "kind": "all",
+    "expressions": [
+      {
+        "kind": "presence",
+        "factType": "demographic",
+        "code": "pregnant",
+        "expected": true
+      },
+      {
+        "kind": "not",
+        "expression": {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "age",
+          "operator": ">=",
+          "value": 55
+        }
+      }
+    ]
+  },
+  "sourceAction": "Do not use lisinopril during pregnancy.",
+  "sourceLanguage": "Do not use lisinopril during pregnancy.",
+  "sourceStrength": "contraindicated",
+  "clinicalAction": "avoid",
+  "evidenceIds": [
+    "ev_src_contraindications_pregnancy_29046_fixture-"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "extractionModelVersion": "ci_extractor_v1",
+  "triggerId": "pregnancy",
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "sourceProvenance": {
+    "sourceDocumentId": "dailymed:setid:fixture-lisinopril",
+    "sourceVersion": "20240115",
+    "sourceSection": "contraindications",
+    "sourceSpan": "Do not use lisinopril during pregnancy.",
+    "sourceSpanOriginal": "Do not use lisinopril during pregnancy.",
+    "sourceSpanNormalized": "Do not use lisinopril during pregnancy.",
+    "extractionMethod": "dailymed_ingestion_pipeline_v1/ci_extractor_v1",
+    "validationRecordId": "val_phase1e_ace_pregnancy",
+    "knowledgeSnapshotId": "snap_2026_08_dailymed_ci_v1",
+    "labelSetId": "fixture-lisinopril",
+    "publishedDate": "20240101",
+    "effectiveTime": "20240115",
+    "retrievedAt": "2026-07-24T23:59:59+00:00",
+    "documentHash": "e95f25322b9a47e12bbc1637605604700fc7f12585d942f8665b3b60cbb49a80",
+    "parserVersion": "spl_section_parser_v1",
+    "extractorVersion": "ci_extractor_v1",
+    "sourceTitle": "Lisinopril tablet (offline fixture)",
+    "matchedConditionToken": "pregnancy",
+    "terminologySystem": "openrx_clinical_condition_v1",
+    "terminologyVersion": "clinical_condition_terminology_v1",
+    "clinicalReviewer": "automated_pipeline_promotion"
+  },
+  "sourceFidelityValidated": true
+}

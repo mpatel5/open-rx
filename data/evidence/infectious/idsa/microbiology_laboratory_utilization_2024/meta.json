@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "microbiology_laboratory_utilization_2024",
+  "title": "IDSA/ASM Guide to Utilization of the Microbiology Laboratory for Diagnosis of Infectious Diseases: 2024 Update",
+  "publication_year": 2024,
+  "version": "2024",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciae104",
+  "retrieved_at": "2026-07-25T18:07:37Z",
+  "document_hash": "9fa73c996998d3e5fd44b174ea6b2135071ea32eedc29ff175061aad5f47f717",
+  "extracted_text_hash": "9817ee0bf180192e8e47734be1bfdb1f2cea1347c61f42f7aed638606e5753f0",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/microbiology_laboratory_utilization_2024/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/microbiology_laboratory_utilization_2024",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:37Z",
+    "source_url": "doi:10.1093/cid/ciae104",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 124,
+    "char_count": 707796,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

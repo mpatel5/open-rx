@@ -1,0 +1,61 @@
+.sign-in-page {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.sign-in-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.sign-in-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.sign-in-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--muted, #667085);
+  font-size: 0.875rem;
+}
+
+.sign-in-divider::before,
+.sign-in-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border, #d0d5dd);
+}
+
+.sign-in-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.sign-in-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sign-in-footer {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.sign-in-status {
+  margin-top: 1rem;
+}
+
+.sign-in-status--success {
+  color: #027a48;
+}
+
+.sign-in-status--error {
+  color: #b42318;
+}

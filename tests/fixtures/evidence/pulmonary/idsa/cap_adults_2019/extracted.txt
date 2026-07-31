@@ -1,0 +1,7 @@
+## 3.1 Empiric Antibiotic Therapy for Outpatients
+
+For previously healthy adult outpatients with community-acquired pneumonia without comorbidities or risk factors for drug-resistant Streptococcus pneumoniae, amoxicillin or doxycycline or a macrolide is recommended for empiric therapy (Class I; Level of Evidence A).
+
+## 3.2 Background
+
+Community-acquired pneumonia remains a common cause of morbidity. Clinicians should consider local resistance patterns when selecting empiric therapy.

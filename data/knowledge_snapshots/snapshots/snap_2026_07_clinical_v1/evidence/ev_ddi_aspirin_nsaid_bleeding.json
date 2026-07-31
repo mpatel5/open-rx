@@ -1,0 +1,10 @@
+{
+  "id": "ev_ddi_aspirin_nsaid_bleeding",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed",
+  "excerpt": "FDA aspirin labeling \u2014 GI bleeding with NSAIDs.",
+  "organization": "FDA",
+  "sectionTitle": "Drug Interactions",
+  "retrievedAt": "2026-07-20",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=aspirin"
+}

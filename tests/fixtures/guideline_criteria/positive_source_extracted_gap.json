@@ -1,0 +1,57 @@
+{
+  "id": "crit_fixture_source_extracted_gap",
+  "knowledgeSnapshotId": "snap_fixture_guideline_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "oral_anticoagulation",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "calculator",
+    "code": "cha2ds2_vasc",
+    "operator": ">=",
+    "value": 2
+  },
+  "sourceAction": "Prescribe oral anticoagulation for stroke prevention when CHA2DS2-VASc is elevated.",
+  "sourceLanguage": "Oral anticoagulation is recommended for eligible patients with atrial fibrillation.",
+  "sourceStrength": "class_i",
+  "evidenceIds": ["ev_fixture_source_extracted_gap"],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "requiresConditionKeywords": ["atrial fibrillation"],
+  "automaticGapEvaluationEligible": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "gapCondition": {
+      "absentQualifyingMedicationConcepts": [
+        {
+          "conceptId": "direct_factor_xa_inhibitor",
+          "sourcePhrase": "direct factor xa inhibitor",
+          "rxclassNames": ["Direct Factor Xa Inhibitor"]
+        }
+      ]
+    }
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2023",
+    "sourceSection": "4_2_1_oral_anticoagulation",
+    "sourceSpan": "Oral anticoagulation is recommended for eligible patients with atrial fibrillation.",
+    "sourceSpanOriginal": "Oral anticoagulation is recommended for eligible patients with atrial fibrillation.",
+    "sourceSpanNormalized": "Oral anticoagulation is recommended for eligible patients with atrial fibrillation.",
+    "extractionMethod": "guideline_ingestion_pipeline_v1/guideline_extractor_v3",
+    "validationRecordId": "val_fixture",
+    "knowledgeSnapshotId": "snap_fixture_guideline_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "fixture_document_hash_0123456789abcdef",
+    "retrievedAt": "2026-07-25T00:00:00Z",
+    "parserVersion": "guideline_section_parser_v1",
+    "extractorVersion": "guideline_extractor_v3",
+    "recommendationClass": "class_i",
+    "evidenceLevel": "A",
+    "criterionContentHash": "fixture_quote_hash"
+  }
+}

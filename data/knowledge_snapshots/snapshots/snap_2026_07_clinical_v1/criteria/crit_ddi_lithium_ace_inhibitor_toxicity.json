@@ -1,0 +1,112 @@
+{
+  "id": "crit_ddi_lithium_ace_inhibitor_toxicity",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "6448",
+      "display": "lithium"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "52175",
+      "display": "losartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "69749",
+      "display": "valsartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "83818",
+      "display": "irbesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "50166",
+      "display": "50166"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35208",
+      "display": "35208"
+    },
+    {
+      "system": "rxnorm",
+      "code": "54552",
+      "display": "54552"
+    },
+    {
+      "system": "rxnorm",
+      "code": "38454",
+      "display": "38454"
+    },
+    {
+      "system": "rxnorm",
+      "code": "321064",
+      "display": "321064"
+    },
+    {
+      "system": "rxnorm",
+      "code": "214354",
+      "display": "214354"
+    },
+    {
+      "system": "rxnorm",
+      "code": "73494",
+      "display": "73494"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1091643",
+      "display": "1091643"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid if possible; if combination used, monitor lithium levels frequently and reduce dose; educate on toxicity symptoms.",
+  "sourceLanguage": "RAAS inhibitors reduce renal lithium clearance.. Lithium toxicity (neurologic, GI, renal).",
+  "evidenceIds": [
+    "ev_ddi_lithium_ace_inhibitor_toxicity"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "lithium_ace_inhibitor_toxicity",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

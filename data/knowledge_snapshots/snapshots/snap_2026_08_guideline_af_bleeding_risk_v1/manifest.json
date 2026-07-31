@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "snap_2026_08_guideline_af_bleeding_risk_v1",
+  "snapshot_kind": "source_extracted_production",
+  "production_eligible": true,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "AF \u00a76.1.2 bleeding-risk anticoagulant-NSAID source-extracted pair slice (inactive)",
+  "validation_status": "source_span_validated",
+  "source": "Guideline source-extracted ingestion pipeline",
+  "criterion_count": 1,
+  "evidence_count": 5,
+  "clinical_review_status": "pending",
+  "technical_validation_status": "technically_validated_for_parallel_staging",
+  "clinical_review_record_ids": [
+    "review_af_bleeding_risk_nsaid_2026_07_24"
+  ],
+  "snapshot_content_hash": "d42130dddfbeaee9890875378802867d9bf96eef54a8a7cb8f5b71497f4e1b67"
+}

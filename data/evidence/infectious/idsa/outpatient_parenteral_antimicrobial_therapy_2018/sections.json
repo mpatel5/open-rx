@@ -1,0 +1,240 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 26,
+  "sections": [
+    {
+      "sectionKey": "2018_infectious_diseases_society_of_america_clinical_practice",
+      "title": "2018 Infectious Diseases Society of America Clinical Practice",
+      "hierarchy": [
+        "2018 Infectious Diseases Society of America Clinical Practice"
+      ],
+      "charCount": 458,
+      "lineStart": 0
+    },
+    {
+      "sectionKey": "2018_infectious_diseases_society_of_america_clinical",
+      "title": "2018 Infectious Diseases Society of America Clinical",
+      "hierarchy": [
+        "2018 Infectious Diseases Society of America Clinical"
+      ],
+      "charCount": 3582,
+      "lineStart": 624
+    },
+    {
+      "sectionKey": "2016_idsa_opat_ehandbook_for_a_more_in_depth_discussion",
+      "title": "2016 IDSA OPAT eHandbook for a more in-depth discussion",
+      "hierarchy": [
+        "2016 IDSA OPAT eHandbook for a more in-depth discussion"
+      ],
+      "charCount": 4701,
+      "lineStart": 4289
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e3",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e3",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e3"
+      ],
+      "charCount": 11029,
+      "lineStart": 9108
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e5",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e5",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e5"
+      ],
+      "charCount": 5849,
+      "lineStart": 20383
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e7",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e7",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e7"
+      ],
+      "charCount": 8361,
+      "lineStart": 26478
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e9",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e9",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e9"
+      ],
+      "charCount": 8597,
+      "lineStart": 35075
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e11",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e11",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e11"
+      ],
+      "charCount": 1013,
+      "lineStart": 43894
+    },
+    {
+      "sectionKey": "11_id_physicians_from_both_academic_and_private_practice_set",
+      "title": "11 ID physicians from both academic and private practice set-",
+      "hierarchy": [
+        "11 ID physicians from both academic and private practice set-"
+      ],
+      "charCount": 7986,
+      "lineStart": 45022
+    },
+    {
+      "sectionKey": "28_october_2015_and_31_january_2017",
+      "title": "28 October 2015 and 31 January 2017.",
+      "hierarchy": [
+        "28 October 2015 and 31 January 2017."
+      ],
+      "charCount": 3494,
+      "lineStart": 53159
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e13",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e13",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e13"
+      ],
+      "charCount": 11095,
+      "lineStart": 56733
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e15",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e15",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e15"
+      ],
+      "charCount": 10855,
+      "lineStart": 68083
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e17",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e17",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e17"
+      ],
+      "charCount": 11791,
+      "lineStart": 79182
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e19",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e19",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e19"
+      ],
+      "charCount": 7748,
+      "lineStart": 91239
+    },
+    {
+      "sectionKey": "2004_idsa_practice_guidelines_for_opat_recommended_that",
+      "title": "2004 IDSA Practice Guidelines for OPAT recommended that",
+      "hierarchy": [
+        "2004 IDSA Practice Guidelines for OPAT recommended that"
+      ],
+      "charCount": 2026,
+      "lineStart": 99185
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e21",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e21",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e21"
+      ],
+      "charCount": 6619,
+      "lineStart": 101293
+    },
+    {
+      "sectionKey": "1_rct_n_54_74",
+      "title": "1 RCT (n = 54) [74]",
+      "hierarchy": [
+        "1 RCT (n = 54) [74]"
+      ],
+      "charCount": 4086,
+      "lineStart": 118469
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e23",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e23",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e23"
+      ],
+      "charCount": 5743,
+      "lineStart": 112543
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e25",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e25",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e25"
+      ],
+      "charCount": 9259,
+      "lineStart": 122634
+    },
+    {
+      "sectionKey": "130_ltcc_111",
+      "title": "130 LTCC) [111]",
+      "hierarchy": [
+        "130 LTCC) [111]"
+      ],
+      "charCount": 343,
+      "lineStart": 132852
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e27",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e27",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e27"
+      ],
+      "charCount": 6775,
+      "lineStart": 133214
+    },
+    {
+      "sectionKey": "2004_idsa_guideline_monitoring_recommendations",
+      "title": "2004 IDSA guideline monitoring recommendations.",
+      "hierarchy": [
+        "2004 IDSA guideline monitoring recommendations."
+      ],
+      "charCount": 4374,
+      "lineStart": 140184
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e29",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e29",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e29"
+      ],
+      "charCount": 10973,
+      "lineStart": 144662
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e31",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e31",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e31"
+      ],
+      "charCount": 16100,
+      "lineStart": 155887
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e33",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e33",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e33"
+      ],
+      "charCount": 20756,
+      "lineStart": 172304
+    },
+    {
+      "sectionKey": "2018_idsa_clinical_practice_guideline_for_the_management_of_opat_cid_2019_68_1_january_e35",
+      "title": "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e35",
+      "hierarchy": [
+        "2018 IDSA Clinical Practice Guideline for the Management of OPAT  •  CID  2019:68  (1 January)  •  e35"
+      ],
+      "charCount": 2386,
+      "lineStart": 193405
+    }
+  ]
+}

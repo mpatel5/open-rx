@@ -7,6 +7,8 @@
  * evidenceProvenanceLabel is a fallback when no URLs exist (source only).
  */
 
+import { resolveGuidelineUrl } from "./guidelineUrls.js";
+
 function friendlyLabel(raw) {
   const text = String(raw || "").trim();
   if (!text) return "View source";
@@ -39,9 +41,25 @@ function friendlyLabel(raw) {
 
 function evidenceUrl(item) {
   if (!item || typeof item !== "object") return null;
-  const url = item.url || item.reference_url || item.source_url || item.document_url;
-  if (!url || !/^https?:\/\//i.test(String(url))) return null;
-  return String(url);
+  const raw = item.url || item.reference_url || item.source_url || item.document_url;
+  if (!raw || !/^https?:\/\//i.test(String(raw))) return null;
+  const source = item.source || item.sourceTitle || item.organization || "";
+  const rawUrl = String(raw);
+  const blob = `${source} ${rawUrl}`.toLowerCase();
+
+  // Drug label / patient-education sources keep their stored URLs — not KM navigation.
+  if (
+    /medlineplus\.gov|dailymed\.nlm\.nih\.gov|mothertobaby\.org|lactmed/.test(blob)
+    || /medline\s*plus|dailymed|mothertobaby|mother to baby|lactmed|fda label/.test(
+      String(source).toLowerCase()
+    )
+  ) {
+    return rawUrl;
+  }
+
+  const resolved = resolveGuidelineUrl(rawUrl, source, item.organization);
+  if (resolved) return resolved;
+  return rawUrl;
 }
 
 function shortDocumentTitle(title) {
@@ -70,7 +88,12 @@ function isCoSourceReference(item) {
   }
   const source = String(item?.source || "").toLowerCase();
   // Legacy MedlinePlus enrichment without an explicit role.
-  return source.includes("medlineplus") || source.includes("medline plus");
+  return (
+    source.includes("medlineplus")
+    || source.includes("medline plus")
+    || source.includes("mothertobaby")
+    || source.includes("mother to baby")
+  );
 }
 
 function defaultSectionForSource(source) {

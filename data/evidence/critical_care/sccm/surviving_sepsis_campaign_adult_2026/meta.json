@@ -1,0 +1,48 @@
+{
+  "organization": "SCCM",
+  "organization_id": "sccm",
+  "clinical_domain": "critical_care",
+  "domain": "critical_care",
+  "document_slug": "surviving_sepsis_campaign_adult_2026",
+  "title": "Surviving Sepsis Campaign International Guidelines for Management of Sepsis and Septic Shock in Adults (2026)",
+  "publication_year": 2026,
+  "version": "2026",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1097/CCM.0000000000007075",
+  "retrieved_at": "2026-07-25T18:08:59Z",
+  "document_hash": "14888b63933651eda0b49d6c108d223efc9139fb19df545bf9e0641ec78a45b2",
+  "extracted_text_hash": "46749489c6e3bf0acb6900c458b52783848e65a27ca8106fe305a520a811f15b",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/critical_care/sccm/surviving_sepsis_campaign_adult_2026/source.pdf",
+  "governed_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_adult_2026",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:59Z",
+    "source_url": "doi:10.1097/CCM.0000000000007075",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 93,
+    "char_count": 248893,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "critical_care/sccm"
+}

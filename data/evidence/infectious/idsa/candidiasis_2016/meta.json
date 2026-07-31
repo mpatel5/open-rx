@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "candidiasis_2016",
+  "title": "IDSA Clinical Practice Guideline for the Management of Candidiasis: 2016 Update",
+  "publication_year": 2016,
+  "version": "2016",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/civ933",
+  "retrieved_at": "2026-07-25T18:08:10Z",
+  "document_hash": "7d984804693ff2035d90ff570893c84317bdf8509b9cfa92fa61ecea0672421d",
+  "extracted_text_hash": "5e5d45fbef161412b227b2c38ebc93d1930cc40ad90ce70cf78d72fa980ae83a",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/candidiasis_2016/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/candidiasis_2016",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:10Z",
+    "source_url": "doi:10.1093/cid/civ933",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 51,
+    "char_count": 334656,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

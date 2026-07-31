@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_beers_sliding_scale_insulin_alone",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Sliding-scale insulin without basal coverage increases hypoglycemia and hyperglycemia variability.",
+  "sectionTitle": "Switch Therapy",
+  "sourceId": "ags_beers_2023"
+}

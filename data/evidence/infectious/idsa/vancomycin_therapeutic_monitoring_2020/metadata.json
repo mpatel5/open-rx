@@ -1,0 +1,48 @@
+{
+  "organization": "ASHP",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "vancomycin_therapeutic_monitoring_2020",
+  "title": "ASHP/IDSA/PIDS/SIDP Therapeutic Monitoring of Vancomycin for Serious MRSA Infections: Revised Consensus Guideline (2020)",
+  "publication_year": 2020,
+  "version": "2020",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/ajhp/zxaa036",
+  "retrieved_at": "2026-07-25T18:07:09Z",
+  "document_hash": "410f32c11fa577079e0f3da3851d44c860c83e2a56896dbb8f1b09e765a8f59b",
+  "extracted_text_hash": "1513d1f870ccb86ad216987c703c07f2d4e74198a9f79b91bdb492c904e2b436",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/vancomycin_therapeutic_monitoring_2020/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/vancomycin_therapeutic_monitoring_2020",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:09Z",
+    "source_url": "doi:10.1093/ajhp/zxaa036",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 30,
+    "char_count": 185007,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

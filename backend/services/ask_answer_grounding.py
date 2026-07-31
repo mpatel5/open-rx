@@ -415,25 +415,27 @@ def _fetch_live_excerpts(
     if topic == "reproductive":
         if "MotherToBaby" not in buckets or not buckets["MotherToBaby"].get("excerpt"):
             try:
-                from backend.services.evidence.mothertobaby import fetch_mothertobaby_record
+                from backend.services.evidence.mothertobaby import resolve_mothertobaby_reference
 
-                record = fetch_mothertobaby_record(ingredient)
-                if record:
-                    excerpt = (
-                        record.get("pregnancy_excerpt")
-                        or record.get("pregnancy_summary")
-                        or record.get("breastfeeding_excerpt")
-                        or ""
+                mtb = resolve_mothertobaby_reference(ingredient)
+                if not mtb or not mtb.get("reference_url"):
+                    pass
+                elif str(mtb.get("pregnancy_excerpt") or "").strip():
+                    _add_excerpt(
+                        buckets,
+                        family="MotherToBaby",
+                        excerpt=str(mtb["pregnancy_excerpt"]),
+                        url=mtb["reference_url"],
+                        section="Pregnancy / breastfeeding fact sheet",
                     )
-                    url = record.get("reference_url") or record.get("database_url")
-                    if excerpt:
-                        _add_excerpt(
-                            buckets,
-                            family="MotherToBaby",
-                            excerpt=str(excerpt),
-                            url=url,
-                            section="Pregnancy / breastfeeding fact sheet",
-                        )
+                elif "MotherToBaby" not in buckets:
+                    buckets["MotherToBaby"] = {
+                        "source": "MotherToBaby",
+                        "excerpt": "",
+                        "section": "Pregnancy / breastfeeding fact sheet",
+                        "reference_url": mtb["reference_url"],
+                        "role": "co_source",
+                    }
             except Exception:
                 pass
 
@@ -566,6 +568,16 @@ def filter_ask_evidence_for_question(
                     f"{item.get('source') or ''} {item.get('reference_url') or ''}"
                 )
                 == "MedlinePlus"
+            )
+            or (
+                # Reproductive MotherToBaby / MedlinePlus may be link-only when
+                # DailyMed already supplied the grounding excerpt.
+                topic == "reproductive"
+                and _source_family(
+                    f"{item.get('source') or ''} {item.get('reference_url') or ''}"
+                )
+                in {"MotherToBaby", "MedlinePlus"}
+                and str(item.get("reference_url") or item.get("url") or "").strip()
             )
         ]
         if preferred:

@@ -15,19 +15,8 @@ DYNAMIC
 from __future__ import annotations
 
 import os
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.optimization.formulary import build_formulary_report
-from backend.services.evidence.openfda import summarize_reaction_frequency
-from backend.services.safety.allergies import check_allergy_conflicts
-from backend.services.safety.contraindications import check_contraindications
-from backend.services.safety.lactation import check_lactation_safety
-from backend.services.safety.pregnancy_dosing import check_pregnancy_dosing
-from backend.services.optimization.deprescribing import build_deprescribing_report
-from backend.services.safety.geriatric_safety import build_geriatric_safety_report
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
-from backend.services.safety.interactions import check_interactions
 from backend.services.optimization.alternatives import suggest_combination_pills
 from backend.services.optimization.guidelines import check_guideline_adherence
 from backend.services.optimization.guideline_optimizer import build_optimization_report
@@ -39,8 +28,13 @@ from backend.services.reports.public_view import (
     public_lactation_report,
     public_pregnancy_report,
 )
-from backend.services.findings.adapters import collect_pipeline_findings
-from backend.services.findings.ranking import rank_findings
+from backend.services.intelligence.context import ClinicalIntelligenceContext
+from backend.services.intelligence.families.guideline_gaps import merge_guideline_context_with_ci_report
+from backend.services.intelligence.legacy_adapter import LegacyClinicalBundle
+from backend.services.intelligence.pipeline import ClinicalIntelligencePipeline
+from backend.services.knowledge.legacy_gate import legacy_clinical_enabled
+from backend.services.knowledge.report_sanitizer import apply_governed_clinical_policy
+from backend.services.policy.engine import PolicyEngine
 from backend.services.reports.optimization_safety import (
     deprescribing_finding_count,
     geriatric_safety_finding_count,
@@ -61,6 +55,10 @@ from backend.services.reports.issue_registry import annotate_reports_with_issue_
 from backend.services.reports.safety_issues import (
     build_medication_safety_report,
     build_safety_issue_report,
+)
+from backend.services.recommendations.apply import (
+    apply_recommendations_to_report_findings,
+    apply_recommendations_to_safety_report,
 )
 from backend.services.reports.executive_summary import build_executive_summary
 from backend.services.reports.medication_plan import build_medication_optimization_plan
@@ -92,7 +90,6 @@ from backend.services.reports.reproductive_safety import (
     pregnancy_safety_count,
 )
 from backend.services.dosing.patient_labs import assess_lab_gaps, enrich_patient_labs
-from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.dosing import build_dose_adjustment_report
 from backend.services.dosing.calculators import (
     calculate_ascvd_risk,
@@ -100,8 +97,7 @@ from backend.services.dosing.calculators import (
     run_risk_calculators,
 )
 from backend.services.evidence.condition_router import resolve_active_routes
-from backend.pipeline.cache import prefetch_openfda_label_sections, store_label_sections
-from backend.pipeline.cache_warm import warm_regimen_evidence
+from backend.pipeline.regimen_prefetch import prefetch_regimen_evidence
 
 
 STATUS_SUCCESS = "success"
@@ -109,134 +105,21 @@ STATUS_NOT_FOUND = "not_found"
 STATUS_ERROR = "error"
 
 
-def _fetch_drug_evidence(drug_name: str) -> tuple[dict, dict, dict]:
-    dailymed_result = search_dailymed(drug_name)
-    label_sections: dict = {}
-    primary = dailymed_result.get("primary_match") or {}
-    setid = primary.get("setid")
-    if setid:
-        label_sections = fetch_label_sections(setid)
-        if label_sections.get("_reference_url") is None and setid:
-            label_sections["_reference_url"] = (
-                f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={setid}"
-            )
-        store_label_sections(setid, label_sections)
-        store_label_sections(drug_name, label_sections)
-    adverse_events = summarize_reaction_frequency(drug_name)
-    return dailymed_result, adverse_events, label_sections
-
-
-def _evidence_cache_for_medications(
-    medications: list[dict],
-) -> dict[str, tuple[dict, dict, dict]]:
-    unique_names: list[str] = []
-    seen: set[str] = set()
-    for med in medications:
-        name = (med.get("generic_name") or med.get("raw_name") or "").strip()
-        key = name.lower()
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        unique_names.append(name)
-
-    cache: dict[str, tuple[dict, dict, dict]] = {}
-    if not unique_names:
-        return cache
-
-    workers = min(8, len(unique_names))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_fetch_drug_evidence, name): name.lower() for name in unique_names}
-        for future in as_completed(futures):
-            key = futures[future]
-            try:
-                cache[key] = future.result()
-            except Exception as exc:
-                cache[key] = (
-                    {"error": str(exc), "primary_match": None, "alternative_matches": []},
-                    {},
-                    {},
-                )
-    return cache
-
-
-def _unique_ingredients(medications: list[dict]) -> list[str]:
-    seen: set[str] = set()
-    for med in medications:
-        if med.get("status") != "found":
-            continue
-        for item in med.get("related", {}).get("IN", []):
-            if item:
-                seen.add(_clean_lookup_name(item).strip().lower())
-        fallback = (med.get("generic_name") or med.get("raw_name") or "").strip()
-        if fallback:
-            seen.add(_clean_lookup_name(fallback).strip().lower())
-    return sorted(token for token in seen if token)
-
-
-def _run_regimen_safety_checks(
-    medications: list[dict],
-    patient: dict,
-    *,
-    dailymed_cache: dict,
-    label_sections_cache: dict,
-) -> dict[str, dict]:
-    allergies = patient.get("allergies", [])
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {
-            "interaction_report": executor.submit(check_interactions, medications),
-            "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
-            "allergy_report": executor.submit(
-                check_allergy_conflicts,
-                medications,
-                allergies,
-                dailymed_cache=dailymed_cache,
-                label_sections_cache=label_sections_cache,
-            ),
-            "contraindication_report": executor.submit(
-                check_contraindications,
-                medications,
-                patient,
-                dailymed_cache=dailymed_cache,
-                label_sections_cache=label_sections_cache,
-            ),
-        }
-        return {key: future.result() for key, future in futures.items()}
-
-
 def _run_secondary_clinical_checks(
     medications: list[dict],
     patient: dict,
     *,
-    dailymed_cache: dict,
-    label_sections_cache: dict,
     patient_for_calculators: dict,
     ascvd_result: dict,
     risk_calculators: dict,
 ) -> dict[str, dict]:
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {
-            "lactation_report": executor.submit(
-                check_lactation_safety,
-                medications,
-                patient,
-                dailymed_cache=dailymed_cache,
-                label_sections_cache=label_sections_cache,
-            ),
-            "pregnancy_dose_report": executor.submit(check_pregnancy_dosing, medications, patient),
-            "dose_adjustment_report": executor.submit(
-                build_dose_adjustment_report,
-                medications,
-                patient_for_calculators,
-                ascvd_result=ascvd_result,
-            ),
-            "deprescribing_report": executor.submit(
-                build_deprescribing_report,
-                medications,
-                patient_for_calculators,
-                risk_calculators=risk_calculators,
-            ),
-        }
-        return {key: future.result() for key, future in futures.items()}
+    del risk_calculators
+    dose_adjustment_report = build_dose_adjustment_report(
+        medications,
+        patient_for_calculators,
+        ascvd_result=ascvd_result,
+    )
+    return {"dose_adjustment_report": dose_adjustment_report}
 
 
 def build_clinical_report(
@@ -249,28 +132,15 @@ def build_clinical_report(
     patient = enrich_patient_labs(patient or {})
     medications = normalized_result.get("medications", [])
 
-    if not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"):
-        warm_regimen_evidence(medications, patient, skip_cached=True)
-
-    # Prefetch DailyMed + openFDA once (parallel) — shared by allergy + per-med report
-    evidence_cache = _evidence_cache_for_medications(medications)
-    dailymed_cache = {key: triple[0] for key, triple in evidence_cache.items()}
-    label_sections_cache = {key: triple[2] for key, triple in evidence_cache.items() if triple[2]}
-
-    prefetch_openfda_label_sections(_unique_ingredients(medications))
-
-    # ── Regimen-level safety checks (parallel after shared evidence prefetch) ─
-    safety_reports = _run_regimen_safety_checks(
+    prefetch = prefetch_regimen_evidence(
         medications,
         patient,
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
+        warm_sqlite=not os.environ.get("OPENRX_SKIP_PIPELINE_WARM"),
     )
-    interaction_report = safety_reports["interaction_report"]
-    duplicate_therapy_report = safety_reports["duplicate_therapy_report"]
-    allergy_report = safety_reports["allergy_report"]
-    contraindication_report = safety_reports["contraindication_report"]
+    dailymed_cache = prefetch.dailymed_cache
+    label_sections_cache = prefetch.label_sections_cache
 
+    # ── Regimen-level checks (unmigrated engines) ───────────────────────────
     patient_for_calculators = enrich_patient_renal_labs(dict(patient))
     ascvd_result = calculate_ascvd_risk(patient_for_calculators, medications)
     risk_calculators = run_risk_calculators(
@@ -281,56 +151,87 @@ def build_clinical_report(
     conditions = patient.get("conditions") or []
     active_routes = resolve_active_routes(conditions, patient_for_calculators)
 
-    secondary_reports = _run_secondary_clinical_checks(
-        medications,
-        patient,
-        dailymed_cache=dailymed_cache,
-        label_sections_cache=label_sections_cache,
-        patient_for_calculators=patient_for_calculators,
-        ascvd_result=ascvd_result,
-        risk_calculators=risk_calculators,
-    )
-    lactation_report = secondary_reports["lactation_report"]
-    pregnancy_dose_report = secondary_reports["pregnancy_dose_report"]
+    if legacy_clinical_enabled():
+        secondary_reports = _run_secondary_clinical_checks(
+            medications,
+            patient,
+            patient_for_calculators=patient_for_calculators,
+            ascvd_result=ascvd_result,
+            risk_calculators=risk_calculators,
+        )
+    else:
+        secondary_reports = {
+            "dose_adjustment_report": {"renal": {"adjustments": []}, "hepatic_override": {"adjustments": []}},
+        }
     dose_adjustment_report = secondary_reports["dose_adjustment_report"]
-    deprescribing_report = secondary_reports["deprescribing_report"]
 
-    guideline_raw = check_guideline_adherence(
-        medications,
-        patient_for_calculators,
-        deprescribing_findings=deprescribing_report.get("findings"),
-        risk_calculators=risk_calculators,
-        ascvd_result=ascvd_result,
-        dose_adjustment_report=dose_adjustment_report,
-        active_routes=active_routes,
-    )
-    guideline_raw.pop("dose_adjustment_report", None)
-    geriatric_safety_report = build_geriatric_safety_report(
-        medications,
-        patient_for_calculators,
-        dose_adjustment_report=dose_adjustment_report,
-        risk_calculators=risk_calculators,
-    )
-    formulary_report = build_formulary_report(medications, patient.get("insurance"))
-    combination_report = suggest_combination_pills(medications)
-    pill_burden_report = score_pill_burden(
-        medications,
-        combination_report,
-        duplicate_therapy_report=duplicate_therapy_report,
-        deprescribing_report=deprescribing_report,
-    )
+    if legacy_clinical_enabled():
+        guideline_raw = check_guideline_adherence(
+            medications,
+            patient_for_calculators,
+            deprescribing_findings=[],
+            risk_calculators=risk_calculators,
+            ascvd_result=ascvd_result,
+            dose_adjustment_report=dose_adjustment_report,
+            active_routes=active_routes,
+            include_rag_retrieval=False,
+        )
+        guideline_raw.pop("dose_adjustment_report", None)
+    else:
+        guideline_raw = {"findings": []}
 
-    clinical_bundle = {
-        "interaction_report": interaction_report,
-        "duplicate_therapy_report": duplicate_therapy_report,
-        "allergy_report": allergy_report,
-        "contraindication_report": contraindication_report,
-        "lactation_report": lactation_report,
-        "pregnancy_dose_report": pregnancy_dose_report,
-        "deprescribing_report": deprescribing_report,
-        "geriatric_safety_report": geriatric_safety_report,
-        "combination_report": combination_report,
-        "dose_adjustment_report": dose_adjustment_report,
+    ci_result = ClinicalIntelligencePipeline().run(
+        ClinicalIntelligenceContext(
+            normalized_result=normalized_result,
+            patient=patient,
+            medications=medications,
+            patient_for_calculators=patient_for_calculators,
+            ascvd_result=ascvd_result,
+            risk_calculators=risk_calculators,
+            dailymed_cache=dailymed_cache,
+            label_sections_cache=label_sections_cache,
+            medlineplus_cache=prefetch.medlineplus_cache,
+            active_routes=active_routes,
+            dose_adjustment_report=dose_adjustment_report,
+        ),
+        legacy_bundle=LegacyClinicalBundle(
+            guideline_report=guideline_raw,
+            dose_adjustment_report=dose_adjustment_report,
+            patient=patient,
+            medications=medications,
+            risk_calculators=risk_calculators,
+        ),
+    )
+    policy_result = PolicyEngine().apply(ci_result.findings)
+    ranked_findings = policy_result.findings
+    governed_slice_parity = ci_result.governed_slice_parity
+    allergy_report = ci_result.allergy_report
+    lactation_report = ci_result.lactation_report
+    duplicate_therapy_report = ci_result.duplicate_therapy_report
+    contraindication_report = ci_result.contraindication_report
+    interaction_report = ci_result.interaction_report
+    renal_dose_report = ci_result.renal_dose_report
+    hepatic_dose_report = ci_result.hepatic_dose_report
+    hepatic_override_report = ci_result.hepatic_override_report
+    pregnancy_dose_adjustment_report = ci_result.pregnancy_dose_adjustment_report
+    pregnancy_report = ci_result.reproductive_safety_report
+    geriatric_safety_report = ci_result.geriatric_safety_report
+    deprescribing_report = ci_result.deprescribing_report
+    guideline_raw = merge_guideline_context_with_ci_report(
+        guideline_raw,
+        ci_result.guideline_gaps_report,
+    )
+    apply_recommendations_to_report_findings(
+        guideline_raw,
+        ci_result.clinical_recommendations,
+    )
+    clinical_recommendations_report = ci_result.clinical_recommendations_report
+    dose_adjustment_report = {
+        **dose_adjustment_report,
+        "renal": renal_dose_report,
+        "hepatic": hepatic_dose_report,
+        "hepatic_override": hepatic_override_report,
+        "pregnancy_dose": pregnancy_dose_adjustment_report,
     }
     medication_safety_report_full = build_medication_safety_report(
         contraindication_report,
@@ -340,26 +241,42 @@ def build_clinical_report(
         medications=medications,
         patient=patient,
     )
+    apply_recommendations_to_safety_report(
+        medication_safety_report_full,
+        ci_result.clinical_recommendations,
+        medications=medications,
+        patient=patient,
+    )
     annotate_reports_with_issue_ids(
         medication_safety_report_full,
         contraindication_report,
         dose_adjustment_report,
         interaction_report,
     )
-    pipeline_findings = collect_pipeline_findings(
-        medication_safety_report=medication_safety_report_full,
-        dose_adjustment_report=dose_adjustment_report,
-        lactation_report=lactation_report,
-        pregnancy_report=pregnancy_dose_report,
+    formulary_report = build_formulary_report(medications, patient.get("insurance"))
+    combination_report = suggest_combination_pills(medications)
+    pill_burden_report = score_pill_burden(
+        medications,
+        combination_report,
+        duplicate_therapy_report=duplicate_therapy_report,
         deprescribing_report=deprescribing_report,
-        geriatric_safety_report=geriatric_safety_report,
-        guideline_report=guideline_raw,
     )
-    ranked_findings = rank_findings(pipeline_findings)
+    clinical_bundle = {
+        "interaction_report": interaction_report,
+        "duplicate_therapy_report": duplicate_therapy_report,
+        "allergy_report": allergy_report,
+        "contraindication_report": contraindication_report,
+        "lactation_report": lactation_report,
+        "pregnancy_dose_report": pregnancy_report,
+        "deprescribing_report": deprescribing_report,
+        "geriatric_safety_report": geriatric_safety_report,
+        "combination_report": combination_report,
+        "dose_adjustment_report": dose_adjustment_report,
+    }
     findings_catalog = build_findings_catalog_from_findings(ranked_findings)
     validate_findings_catalog(findings_catalog)
     lactation_report = public_lactation_report(lactation_report)
-    pregnancy_report = public_pregnancy_report(pregnancy_dose_report)
+    pregnancy_report = public_pregnancy_report(pregnancy_report)
     deprescribing_report = public_deprescribing_report(deprescribing_report)
     geriatric_safety_report = public_geriatric_safety_report(geriatric_safety_report)
     guideline_report = public_guideline_report(guideline_raw)
@@ -559,6 +476,7 @@ def build_clinical_report(
         cost_optimization_report=cost_optimization_report,
         recommended_regimen=recommended_regimen,
         recommendation_registry=recommendation_registry,
+        clinical_recommendations_report=clinical_recommendations_report,
     )
     optimization_pathways = build_optimization_pathways_preview(
         recommended_regimen=recommended_regimen,
@@ -628,7 +546,7 @@ def build_clinical_report(
             )
             report.append(public)
 
-    return {
+    payload = {
         "clinical_report": report,
         "clinical_evidence_detail": evidence_detail,
         "findings_catalog": findings_catalog,
@@ -672,7 +590,12 @@ def build_clinical_report(
         "medication_optimization_plan": medication_optimization_plan,
         "executive_summary": executive_summary,
         "ranked_findings": ranked_findings,
+        "clinical_recommendations_report": clinical_recommendations_report,
         "lab_assessment": lab_assessment,
         "optimization_pathways": optimization_pathways,
         "validation_benchmark": validation_benchmark,
     }
+    if governed_slice_parity is not None:
+        payload["governed_slice_parity"] = governed_slice_parity
+        payload["renal_slice_parity"] = governed_slice_parity.get("renal_metformin_egfr30")
+    return apply_governed_clinical_policy(payload)

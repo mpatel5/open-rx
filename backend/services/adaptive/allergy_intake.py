@@ -14,7 +14,7 @@ Role split (intake + findings):
   fallback autocomplete for the "Other medication" path only
 - Do NOT use RxNorm MED-RT classes to decide which allergy chips appear
 
-Findings enrichment in allergies.py still uses MedlinePlus only after a
+Findings enrichment in clinical/allergy_detection.py still uses MedlinePlus only after a
 DailyMed/ingredient finding exists — that path is unchanged.
 
 This module builds patient-facing questionnaire chips after the full
@@ -26,7 +26,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from backend.services.safety.allergies import (
+from backend.services.clinical.allergy_detection import (
     ALLERGY_SECTION_KEYS,
     MEDLINEPLUS_ALLERGY_CUES,
     NON_DRUG_CLASS_SEARCH_TERMS,

@@ -28,6 +28,17 @@ from urllib.parse import urlparse, urlunparse
 import requests
 
 from backend.db_cache import get_cached, set_cached
+from backend.services.evidence.topic_cache import (
+    CACHE_OUTCOME_NOT_FOUND,
+    CACHE_OUTCOME_PERMANENT_FETCH_FAILURE,
+    CACHE_OUTCOME_SUCCESS_NO_RELEVANT_CONTENT,
+    CACHE_OUTCOME_SUCCESS_WITH_CONTENT,
+    CACHE_OUTCOME_TEMPORARY_FETCH_FAILURE,
+    is_content_cache_hit,
+    is_negative_cache_hit,
+    read_topic_cache,
+    write_topic_cache,
+)
 
 CONNECT_BASE = "https://connect.medlineplus.gov/service"
 RXNORM_CS = "2.16.840.1.113883.6.88"
@@ -56,6 +67,23 @@ _PREGNANCY_PAGE_CUES = (
     "miscarriage",
     "congenital",
     "kernicterus",
+)
+
+_ADMINISTRATION_PAGE_CUES = (
+    "with food",
+    "without food",
+    "empty stomach",
+    "upset stomach",
+    "take with",
+    "before meals",
+    "after meals",
+    "with meals",
+    "with milk",
+    "dietary instruction",
+    "low-sodium",
+    "low-salt",
+    "potassium-rich",
+    "high-protein diet",
 )
 
 
@@ -119,6 +147,51 @@ def _block_has_pregnancy_cue(text: str) -> bool:
     return any(cue in lower for cue in _PREGNANCY_PAGE_CUES)
 
 
+def _block_has_administration_cue(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(cue in lower for cue in _ADMINISTRATION_PAGE_CUES)
+
+
+def extract_medlineplus_administration_text(raw_html: str) -> dict[str, str]:
+    """
+    Pull food / meal / stomach / diet counseling from a MedlinePlus druginfo page.
+
+    Patient-facing pages often include clearer take-with-food guidance than the
+    FDA SPL sections we parse locally.
+    """
+    parts: list[str] = []
+    html_text = raw_html or ""
+
+    for pattern in (
+        r"<p\b[^>]*>(.*?)</p>",
+        r"<li\b[^>]*>(.*?)</li>",
+    ):
+        for match in re.finditer(pattern, html_text, flags=re.IGNORECASE | re.DOTALL):
+            block = _strip_tags(match.group(1))
+            if not block or len(block) < 20:
+                continue
+            if not _block_has_administration_cue(block):
+                continue
+            if any(block == existing or block in existing for existing in parts):
+                continue
+            parts.append(block)
+
+    # Prefer the clearest take-with-food sentence first.
+    def _rank(text: str) -> tuple[int, int]:
+        lower = text.lower()
+        take_with = 2 if re.search(r"take .+ with (food|milk)", lower) else 0
+        food_only = 1 if "food" in lower or "meal" in lower or "stomach" in lower else 0
+        return (take_with, food_only)
+
+    parts.sort(key=_rank, reverse=True)
+    administration_summary = " ".join(parts).strip()
+    administration_excerpt = parts[0].strip() if parts else ""
+    return {
+        "administration_summary": administration_summary,
+        "administration_excerpt": administration_excerpt,
+    }
+
+
 def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
     """
     Pull pregnancy-relevant plain text from a MedlinePlus druginfo HTML page.
@@ -126,7 +199,7 @@ def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
     Prefer the IMPORTANT WARNING / #section-warning block (ACEI boxed-style
     language), then pregnancy mentions in precautions / list items.
     """
-    from backend.services.safety.pregnancy_copy_strength import (
+    from backend.services.clinical.pregnancy_copy_strength import (
         select_strongest_pregnancy_excerpt,
     )
 
@@ -229,6 +302,181 @@ def enrich_medlineplus_pregnancy(record: dict[str, Any] | None) -> dict[str, Any
     fields = extract_medlineplus_pregnancy_text(page_html)
     set_cached(cache_key, CACHE_SOURCE, fields)
     return {**record, **fields}
+
+
+def enrich_medlineplus_administration(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Attach food / meal / stomach counseling from the drug page HTML."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if record.get("administration_excerpt") or record.get("administration_summary"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:administration:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and (
+        "administration_summary" in cached or "administration_excerpt" in cached
+    ):
+        enriched = dict(record)
+        enriched.update({
+            "administration_summary": cached.get("administration_summary") or "",
+            "administration_excerpt": cached.get("administration_excerpt") or "",
+        })
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {"administration_summary": "", "administration_excerpt": ""}
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_administration_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
+
+
+def extract_medlineplus_matching_text(
+    raw_html: str,
+    patterns: tuple[re.Pattern[str], ...],
+) -> dict[str, str]:
+    """Pull paragraphs from a MedlinePlus page that match topic patterns."""
+    if not patterns:
+        return {"topic_summary": "", "topic_excerpt": ""}
+
+    parts: list[str] = []
+    html_text = raw_html or ""
+
+    for pattern in (
+        r"<p\b[^>]*>(.*?)</p>",
+        r"<li\b[^>]*>(.*?)</li>",
+    ):
+        for match in re.finditer(pattern, html_text, flags=re.IGNORECASE | re.DOTALL):
+            block = _strip_tags(match.group(1))
+            if not block or len(block) < 20:
+                continue
+            if not any(p.search(block) for p in patterns):
+                continue
+            if any(block == existing or block in existing for existing in parts):
+                continue
+            parts.append(block)
+
+    topic_summary = " ".join(parts).strip()
+    topic_excerpt = parts[0].strip() if parts else ""
+    return {
+        "topic_summary": topic_summary,
+        "topic_excerpt": topic_excerpt,
+    }
+
+
+def _topic_fields_have_text(fields: dict[str, Any] | None) -> bool:
+    if not isinstance(fields, dict):
+        return False
+    return bool(
+        str(fields.get("topic_excerpt") or fields.get("topic_summary") or "").strip()
+    )
+
+
+def _attach_topic_cache_fields(
+    record: dict[str, Any],
+    *,
+    cached: dict[str, Any] | None,
+    fields: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    enriched = dict(record)
+    if fields:
+        enriched.update(fields)
+    if isinstance(cached, dict):
+        enriched["topic_cache_status"] = cached.get("cache_status")
+        enriched["topic_retrieved_at"] = cached.get("retrieved_at")
+        enriched["topic_source_url"] = cached.get("source_url") or enriched.get("reference_url")
+    return enriched
+
+
+def enrich_medlineplus_topic(
+    record: dict[str, Any] | None,
+    *,
+    patterns: tuple[re.Pattern[str], ...],
+    cache_suffix: str,
+) -> dict[str, Any] | None:
+    """Attach topic_summary / topic_excerpt from drug page HTML for a question topic."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if not patterns:
+        return record
+    if _topic_fields_have_text(record) and record.get("topic_cache_status"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:topic:{cache_suffix}:v3:{cleaned}"
+    cached = read_topic_cache(cache_key, source=CACHE_SOURCE)
+    if is_content_cache_hit(cached):
+        return _attach_topic_cache_fields(
+            record,
+            cached=cached,
+            fields={
+                "topic_summary": str(cached.get("topic_summary") or "").strip(),
+                "topic_excerpt": str(cached.get("topic_excerpt") or "").strip(),
+            },
+        )
+    if is_negative_cache_hit(cached):
+        return _attach_topic_cache_fields(
+            record,
+            cached=cached,
+            fields={"topic_summary": "", "topic_excerpt": ""},
+        )
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+
+    if not page_html:
+        failure = write_topic_cache(
+            cache_key,
+            source=CACHE_SOURCE,
+            outcome=CACHE_OUTCOME_TEMPORARY_FETCH_FAILURE,
+            source_url=cleaned,
+        )
+        return _attach_topic_cache_fields(
+            record,
+            cached=failure,
+            fields={"topic_summary": "", "topic_excerpt": ""},
+        )
+
+    fields = extract_medlineplus_matching_text(page_html, patterns)
+    if _topic_fields_have_text(fields):
+        cached = write_topic_cache(
+            cache_key,
+            source=CACHE_SOURCE,
+            outcome=CACHE_OUTCOME_SUCCESS_WITH_CONTENT,
+            source_url=cleaned,
+            topic_summary=str(fields.get("topic_summary") or "").strip(),
+            topic_excerpt=str(fields.get("topic_excerpt") or "").strip(),
+        )
+        return _attach_topic_cache_fields(record, cached=cached, fields=fields)
+
+    cached = write_topic_cache(
+        cache_key,
+        source=CACHE_SOURCE,
+        outcome=CACHE_OUTCOME_SUCCESS_NO_RELEVANT_CONTENT,
+        source_url=cleaned,
+    )
+    return _attach_topic_cache_fields(
+        record,
+        cached=cached,
+        fields={"topic_summary": "", "topic_excerpt": ""},
+    )
 
 
 def _score_entry(entry: dict, *, drug_name: str) -> int:
@@ -413,3 +661,152 @@ def fetch_medlineplus_drug(
         return record
     except (requests.RequestException, ValueError, TypeError, KeyError):
         return None
+
+
+def _extract_side_effects_section_html(raw_html: str) -> str:
+    html_text = raw_html or ""
+    match = re.search(
+        r'id=["\']section-side-effects["\'][^>]*>(.*)',
+        html_text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if not match:
+        return ""
+    block = match.group(1)
+  # Stop before the next major section on the drug page.
+    stop = re.search(
+        r'<h2\b[^>]*>\s*What should I know about storage',
+        block,
+        flags=re.IGNORECASE,
+    )
+    if stop:
+        block = block[: stop.start()]
+    return block
+
+
+def _list_items_from_html(block: str) -> list[str]:
+    items: list[str] = []
+    for match in re.finditer(r"<li\b[^>]*>(.*?)</li>", block, flags=re.IGNORECASE | re.DOTALL):
+        text = _strip_tags(match.group(1))
+        if not text:
+            continue
+        if any(text == existing or text in existing for existing in items):
+            continue
+        items.append(text)
+    return items
+
+
+def _symptom_option_id(label: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", str(label or "").lower()).strip("_")
+    return slug[:48] or "symptom"
+
+
+def extract_medlineplus_side_effects_text(raw_html: str) -> dict[str, Any]:
+    """Pull common and serious side-effect bullets from a MedlinePlus druginfo page."""
+    block = _extract_side_effects_section_html(raw_html)
+    if not block:
+        return {
+            "side_effects_summary": "",
+            "side_effects_excerpt": "",
+            "side_effect_items": [],
+            "serious_side_effect_items": [],
+        }
+
+    serious_split = re.search(
+        r"some side effects can be serious",
+        block,
+        flags=re.IGNORECASE,
+    )
+    if serious_split:
+        common_block = block[: serious_split.start()]
+        serious_block = block[serious_split.start() :]
+    else:
+        common_block = block
+        serious_block = ""
+
+    common_items = _list_items_from_html(common_block)
+    serious_items = _list_items_from_html(serious_block)
+    all_items = [*common_items, *serious_items]
+    summary = _strip_tags(block)
+    excerpt = " ".join(all_items[:4]).strip()
+    return {
+        "side_effects_summary": summary,
+        "side_effects_excerpt": excerpt,
+        "side_effect_items": common_items,
+        "serious_side_effect_items": serious_items,
+    }
+
+
+def enrich_medlineplus_side_effects(record: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Attach side-effect bullets and excerpts from the patient drug page."""
+    if not isinstance(record, dict) or not record.get("found", True):
+        return record
+    if record.get("side_effects_excerpt") or record.get("side_effect_items"):
+        return record
+
+    url = str(record.get("reference_url") or record.get("database_url") or "")
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return record
+
+    cache_key = f"medlineplus:side_effects:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and "side_effect_items" in cached:
+        enriched = dict(record)
+        enriched.update(cached)
+        return enriched
+
+    try:
+        page_html = _fetch_drug_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        page_html = None
+    if not page_html:
+        empty = {
+            "side_effects_summary": "",
+            "side_effects_excerpt": "",
+            "side_effect_items": [],
+            "serious_side_effect_items": [],
+        }
+        set_cached(cache_key, CACHE_SOURCE, empty)
+        return {**record, **empty}
+
+    fields = extract_medlineplus_side_effects_text(page_html)
+    set_cached(cache_key, CACHE_SOURCE, fields)
+    return {**record, **fields}
+
+
+def side_effect_symptom_options(
+    record: dict[str, Any] | None,
+    *,
+    limit: int = 10,
+) -> list[dict[str, str]]:
+    """Patient-facing symptom chips from MedlinePlus side-effect bullets."""
+    if not isinstance(record, dict):
+        return []
+
+    seen: set[str] = set()
+    options: list[dict[str, str]] = []
+
+    def _add(label: str, *, serious: bool = False) -> None:
+        clean = re.sub(r"\s+", " ", str(label or "")).strip(" .;")
+        if not clean:
+            return
+        option_id = _symptom_option_id(clean)
+        if option_id in seen:
+            return
+        seen.add(option_id)
+        display = clean[0].upper() + clean[1:] if clean else clean
+        option = {"id": option_id, "label": display}
+        if serious:
+            option["serious"] = True
+        options.append(option)
+
+    for item in record.get("side_effect_items") or []:
+        _add(str(item))
+        if len(options) >= limit:
+            break
+    for item in record.get("serious_side_effect_items") or []:
+        _add(str(item), serious=True)
+        if len(options) >= limit:
+            break
+    return options[:limit]

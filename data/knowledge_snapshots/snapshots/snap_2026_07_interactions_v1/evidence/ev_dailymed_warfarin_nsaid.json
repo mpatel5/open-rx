@@ -1,0 +1,12 @@
+{
+  "id": "ev_dailymed_warfarin_nsaid",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed \u2014 Warfarin",
+  "excerpt": "Caution with drugs affecting hemostasis including NSAIDs; concomitant use increases bleeding risk.",
+  "organization": "FDA",
+  "sectionTitle": "Drug Interactions",
+  "documentVersion": "2024-03",
+  "retrievedAt": "2026-07-20",
+  "labelSetId": "11289",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=warfarin"
+}

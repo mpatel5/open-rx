@@ -1,0 +1,40 @@
+{
+  "id": "crit_deprescribing_beers_benzodiazepine_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_benzodiazepine_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_benzodiazepine_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "rxclass_keywords": [
+      "benzodiazepine"
+    ],
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Benzodiazepines increase fall, fracture, cognitive impairment, and motor vehicle crash risk in older adults.",
+    "recommendation": "Gradual taper with behavioral support; avoid new starts in older adults."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Gradual taper with behavioral support; avoid new starts in older adults.",
+  "sourceLanguage": "Benzodiazepines increase fall, fracture, cognitive impairment, and motor vehicle crash risk in older adults.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_benzodiazepine_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "beers_benzodiazepine_elderly",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

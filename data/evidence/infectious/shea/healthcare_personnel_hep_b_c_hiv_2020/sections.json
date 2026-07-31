@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2010_shea_guideline_1",
+      "title": "2010 SHEA guideline.1",
+      "hierarchy": [
+        "2010 SHEA guideline.1"
+      ],
+      "charCount": 4561,
+      "lineStart": 3693
+    },
+    {
+      "sectionKey": "2012_cdc_guidelines5_also_recommend_that_the_hbv_vaccination",
+      "title": "2012 CDC guidelines5 also recommend that the HBV vaccination",
+      "hierarchy": [
+        "2012 CDC guidelines5 also recommend that the HBV vaccination"
+      ],
+      "charCount": 51611,
+      "lineStart": 8278
+    }
+  ]
+}

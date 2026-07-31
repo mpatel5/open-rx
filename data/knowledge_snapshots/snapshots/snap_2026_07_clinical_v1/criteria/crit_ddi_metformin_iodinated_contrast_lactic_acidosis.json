@@ -1,0 +1,31 @@
+{
+  "id": "crit_ddi_metformin_iodinated_contrast_lactic_acidosis",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "6809",
+      "display": "metformin"
+    }
+  ],
+  "objectCodes": [],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Hold metformin at time of contrast per protocol; restart when renal function stable.",
+  "sourceLanguage": "Iodinated contrast may cause acute kidney injury; metformin accumulation increases lactic acidosis risk.. Lactic acidosis in setting of contrast-induced nephropathy.",
+  "evidenceIds": [
+    "ev_ddi_metformin_iodinated_contrast_lactic_acidosis"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "metformin_iodinated_contrast_lactic_acidosis",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "crit_lactation_methotrexate_lactation",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "lactation_contraindication",
+  "matchedCondition": "breastfeeding",
+  "triggerId": "breastfeeding",
+  "catalogMatchRule": {
+    "rule_id": "methotrexate_lactation",
+    "trigger_id": "breastfeeding",
+    "ingredient_keywords": [
+      "methotrexate"
+    ],
+    "severity": "high",
+    "recommendation": "Contraindicated during breastfeeding due to potential serious infant toxicity."
+  },
+  "applicability": {
+    "kind": "presence",
+    "factType": "demographic",
+    "code": "breastfeeding",
+    "expected": true
+  },
+  "sourceAction": "Contraindicated during breastfeeding due to potential serious infant toxicity.",
+  "sourceLanguage": "Contraindicated during breastfeeding due to potential serious infant toxicity.",
+  "evidenceIds": [
+    "ev_lactation_methotrexate_lactation"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "methotrexate_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

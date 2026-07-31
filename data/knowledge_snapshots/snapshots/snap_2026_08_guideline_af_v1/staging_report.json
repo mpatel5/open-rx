@@ -1,0 +1,529 @@
+{
+  "cases": [
+    {
+      "case_id": "male_score_1_untreated",
+      "description": "Male CHA\u2082DS\u2082-VASc 1 without anticoagulant",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": false,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_untreated",
+      "description": "Male CHA\u2082DS\u2082-VASc 2 without anticoagulant",
+      "expected_governed": true,
+      "governed_fired": true,
+      "legacy_fired": true,
+      "governed_extra": {
+        "structured_criterion_id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+        "knowledge_snapshot_id": "snap_2026_08_guideline_af_v1",
+        "source_language": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_action": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_strength": "class_i",
+        "drug1": null,
+        "drug2": null,
+        "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "patient_eligibility": {
+          "qualifying_demographic_branch": "male",
+          "applicability_expression": {
+            "kind": "any",
+            "expressions": [
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "male"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "female"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "therapy_absence_derivation": "recommended_therapy_absent",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
+        "recommendation_class": "class_i",
+        "evidence_level": "A",
+        "guideline_organization": "American College of Cardiology / American Heart Association",
+        "guideline_version": "2023",
+        "calculator_result": {
+          "calculator_id": "cha2ds2_vasc",
+          "score": 2,
+          "components": null
+        },
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
+        "presentation_layers": {
+          "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+          "patient_eligibility": {
+            "qualifying_demographic_branch": "male",
+            "applicability_expression": {
+              "kind": "any",
+              "expressions": [
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "male"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "female"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "therapy_absence_derivation": "recommended_therapy_absent",
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
+        },
+        "matched_condition": "oral_anticoagulation"
+      },
+      "passed": true
+    },
+    {
+      "case_id": "female_score_2_untreated",
+      "description": "Female CHA\u2082DS\u2082-VASc 2 without anticoagulant",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "female_score_3_untreated",
+      "description": "Female CHA\u2082DS\u2082-VASc 3 without anticoagulant",
+      "expected_governed": true,
+      "governed_fired": true,
+      "legacy_fired": true,
+      "governed_extra": {
+        "structured_criterion_id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+        "knowledge_snapshot_id": "snap_2026_08_guideline_af_v1",
+        "source_language": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_action": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_strength": "class_i",
+        "drug1": null,
+        "drug2": null,
+        "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "patient_eligibility": {
+          "qualifying_demographic_branch": "female",
+          "applicability_expression": {
+            "kind": "any",
+            "expressions": [
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "male"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "female"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "therapy_absence_derivation": "recommended_therapy_absent",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
+        "recommendation_class": "class_i",
+        "evidence_level": "A",
+        "guideline_organization": "American College of Cardiology / American Heart Association",
+        "guideline_version": "2023",
+        "calculator_result": {
+          "calculator_id": "cha2ds2_vasc",
+          "score": 3,
+          "components": null
+        },
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
+        "presentation_layers": {
+          "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+          "patient_eligibility": {
+            "qualifying_demographic_branch": "female",
+            "applicability_expression": {
+              "kind": "any",
+              "expressions": [
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "male"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "female"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "therapy_absence_derivation": "recommended_therapy_absent",
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
+        },
+        "matched_condition": "oral_anticoagulation"
+      },
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_warfarin",
+      "description": "Male score 2 with warfarin",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_eliquis_brand",
+      "description": "Male score 2 with brand apixaban",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_dabigatran",
+      "description": "Male score 2 with dabigatran",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "unknown_sex_score_3",
+      "description": "Unknown sex with score 3",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "female_missing_score",
+      "description": "Female missing CHA\u2082DS\u2082-VASc score",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": false,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_combo_product",
+      "description": "Male score 2 with combination product containing apixaban",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_ingredient_only",
+      "description": "Male score 2 with ingredient-only normalization",
+      "expected_governed": false,
+      "governed_fired": false,
+      "legacy_fired": true,
+      "governed_extra": null,
+      "passed": true
+    },
+    {
+      "case_id": "male_score_2_incomplete_normalization",
+      "description": "Male score 2 with incomplete normalization (no anticoagulant match)",
+      "expected_governed": true,
+      "governed_fired": true,
+      "legacy_fired": true,
+      "governed_extra": {
+        "structured_criterion_id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+        "knowledge_snapshot_id": "snap_2026_08_guideline_af_v1",
+        "source_language": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_action": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "source_strength": "class_i",
+        "drug1": null,
+        "drug2": null,
+        "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+        "patient_eligibility": {
+          "qualifying_demographic_branch": "male",
+          "applicability_expression": {
+            "kind": "any",
+            "expressions": [
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "male"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "kind": "all",
+                "expressions": [
+                  {
+                    "kind": "comparison",
+                    "factType": "demographic",
+                    "code": "sex",
+                    "operator": "==",
+                    "value": "female"
+                  },
+                  {
+                    "kind": "comparison",
+                    "factType": "calculator",
+                    "code": "cha2ds2_vasc",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "therapy_absence_derivation": "recommended_therapy_absent",
+        "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list.",
+        "recommendation_class": "class_i",
+        "evidence_level": "A",
+        "guideline_organization": "American College of Cardiology / American Heart Association",
+        "guideline_version": "2023",
+        "calculator_result": {
+          "calculator_id": "cha2ds2_vasc",
+          "score": 2,
+          "components": null
+        },
+        "medication_absence_derivation": "Qualifying patient without governed match for a source-named qualifying therapy.",
+        "presentation_layers": {
+          "guideline_recommendation": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+          "patient_eligibility": {
+            "qualifying_demographic_branch": "male",
+            "applicability_expression": {
+              "kind": "any",
+              "expressions": [
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "male"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "expressions": [
+                    {
+                      "kind": "comparison",
+                      "factType": "demographic",
+                      "code": "sex",
+                      "operator": "==",
+                      "value": "female"
+                    },
+                    {
+                      "kind": "comparison",
+                      "factType": "calculator",
+                      "code": "cha2ds2_vasc",
+                      "operator": ">=",
+                      "value": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "therapy_absence_derivation": "recommended_therapy_absent",
+          "clinician_review_recommendation": "Review whether the source-recommended therapy is indicated and absent from the medication list."
+        },
+        "matched_condition": "oral_anticoagulation"
+      },
+      "passed": true
+    }
+  ],
+  "disagreements": [
+    {
+      "case_id": "female_score_2_untreated",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "male_score_2_warfarin",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "male_score_2_eliquis_brand",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "male_score_2_dabigatran",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "unknown_sex_score_3",
+      "category": "patient-data deficiency",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "male_score_2_combo_product",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    },
+    {
+      "case_id": "male_score_2_ingredient_only",
+      "category": "legacy_false_positive",
+      "legacy_fired": true,
+      "governed_fired": false,
+      "authoritative_result": "governed_source_extracted",
+      "documented": true
+    }
+  ],
+  "case_count": 12,
+  "disagreement_count": 7
+}

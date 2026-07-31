@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_morphine_child_pugh_b",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA morphine label",
+  "excerpt": "Reduce initial morphine dose in moderate-to-severe hepatic impairment; extend dosing interval and monitor closely.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "retrievedAt": "2026-07-20",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/"
+}

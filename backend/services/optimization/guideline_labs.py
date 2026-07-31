@@ -7,7 +7,7 @@ DailyMed SPL parsing in the label dose engine, not static thresholds here.
 
 from __future__ import annotations
 
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 from backend.services.normalization.matcher import find_meds_by_rxclass, regimen_has_all_rxclass_groups
 from backend.services.normalization.matcher import find_meds_by_rxclass, regimen_has_rxclass
 
@@ -93,4 +93,4 @@ def check_lab_based_rules(medications: list[dict], patient: dict | None = None) 
     return findings
 
 
-from backend.services.safety.allergies import _get_ingredients, _normalize  # noqa: E402,F401
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize  # noqa: E402,F401

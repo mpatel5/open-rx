@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "vaccination_immunocompromised_host_2013",
+  "title": "IDSA Clinical Practice Guideline for Vaccination of the Immunocompromised Host (2013)",
+  "publication_year": 2013,
+  "version": "2013",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/cit684",
+  "retrieved_at": "2026-07-25T18:07:55Z",
+  "document_hash": "7b9814f7026fef8d6a525c89e16c6548a40fd4d599448547c277e3b15c707242",
+  "extracted_text_hash": "66242b5dc39ed955736e3f02dda927bbb2cfcd2318b6f57051b7e192e5486430",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/vaccination_immunocompromised_host_2013/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/vaccination_immunocompromised_host_2013",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:55Z",
+    "source_url": "doi:10.1093/cid/cit684",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 58,
+    "char_count": 330743,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

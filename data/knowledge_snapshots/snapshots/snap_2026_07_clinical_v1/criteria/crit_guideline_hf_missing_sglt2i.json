@@ -1,0 +1,38 @@
+{
+  "id": "crit_guideline_hf_missing_sglt2i",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_sglt2i",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider adding an SGLT2 inhibitor with proven heart failure benefit if renal function and volume status allow.",
+  "sourceLanguage": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+  "evidenceIds": [
+    "ev_guideline_hf_missing_sglt2i"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "evaluatorPolicy": {
+    "severityCap": "moderate"
+  },
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "hf_missing_sglt2i",
+  "absentRxclassKeywords": [
+    "sglt2 inhibitor",
+    "sodium-glucose cotransporter 2"
+  ],
+  "absentIngredients": [
+    "empagliflozin",
+    "dapagliflozin",
+    "canagliflozin",
+    "sotagliflozin"
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

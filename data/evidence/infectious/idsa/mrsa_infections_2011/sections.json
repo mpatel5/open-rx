@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "12_department_of_medicine_division_of_infectious_diseases_wayne_state_university_detroit_receiving_hospital_and_university_health_center_detroit",
+      "title": "12 Department of Medicine, Division of Infectious Diseases, Wayne State University, Detroit Receiving Hospital and University Health Center, Detroit,",
+      "hierarchy": [
+        "12 Department of Medicine, Division of Infectious Diseases, Wayne State University, Detroit Receiving Hospital and University Health Center, Detroit,"
+      ],
+      "charCount": 159035,
+      "lineStart": 2020
+    },
+    {
+      "sectionKey": "27_april_2009",
+      "title": "27 April 2009.",
+      "hierarchy": [
+        "27 April 2009."
+      ],
+      "charCount": 59801,
+      "lineStart": 161236
+    }
+  ]
+}

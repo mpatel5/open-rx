@@ -1,0 +1,33 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 3,
+  "sections": [
+    {
+      "sectionKey": "2013_idsa_clinical_practice_guideline_for_vaccination_of_the",
+      "title": "2013 IDSA Clinical Practice Guideline for Vaccination of the",
+      "hierarchy": [
+        "2013 IDSA Clinical Practice Guideline for Vaccination of the"
+      ],
+      "charCount": 319,
+      "lineStart": 0
+    },
+    {
+      "sectionKey": "2013_idsa_clinical_practice_guideline_for",
+      "title": "2013 IDSA Clinical Practice Guideline for",
+      "hierarchy": [
+        "2013 IDSA Clinical Practice Guideline for"
+      ],
+      "charCount": 3470,
+      "lineStart": 382
+    },
+    {
+      "sectionKey": "4_december_2013",
+      "title": "4 December 2013.",
+      "hierarchy": [
+        "4 December 2013."
+      ],
+      "charCount": 326775,
+      "lineStart": 3895
+    }
+  ]
+}

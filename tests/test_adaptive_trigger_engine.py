@@ -703,7 +703,7 @@ def test_medlineplus_only_allergy_conflict_drives_adaptive_followup(_mock_mp):
         }
     ]
     with patch(
-        "backend.services.safety.allergies._expand_allergy_via_rxnorm",
+        "backend.services.clinical.allergy_detection._expand_allergy_via_rxnorm",
         return_value=({"penicillin"}, {"penicillin", "penicillins"}, set()),
     ):
         result = evaluate_adaptive_intake(

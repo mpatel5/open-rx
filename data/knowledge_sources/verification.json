@@ -1,0 +1,146 @@
+{
+  "sources": {
+    "ada_soc_2026_dc26s001_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T04:29:47Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s010_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:44:13Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s011_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:46:14Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s012_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:46:36Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s013_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:54:49Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s014_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:54:56Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s015_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:55:23Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s016_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:55:51Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s017_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:56:06Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "ada_soc_2026_dc26s002_2026": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "pdf_extraction",
+      "sourceUrlVerifiedAt": "2026-07-26T03:56:30Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "hyperthyroidism_2016": {
+      "urlHistory": [
+        {
+          "previousOriginalSourceUrl": "doi:10.1089/thy.2016.0229",
+          "newOriginalSourceUrl": "https://journals.sagepub.com/doi/10.1089/thy.2016.0229",
+          "changedAt": "2026-07-26T04:28:09Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        }
+      ],
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "manual_entry",
+      "sourceUrlVerifiedAt": "2026-07-26T04:28:09Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "anaplastic_thyroid_cancer_2021": {
+      "urlHistory": [
+        {
+          "previousOriginalSourceUrl": "doi:10.1089/thy.2020.0944",
+          "newOriginalSourceUrl": "doi:10.1089/thy.2020.0944",
+          "changedAt": "2026-07-26T04:32:11Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        },
+        {
+          "previousOriginalSourceUrl": "doi:10.1089/thy.2020.0944",
+          "newOriginalSourceUrl": "https://journals.sagepub.com/doi/10.1089/thy.2020.0944",
+          "changedAt": "2026-07-26T04:32:31Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        }
+      ],
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "manual_entry",
+      "sourceUrlVerifiedAt": "2026-07-26T04:36:05Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "cardiology_acc_aha_hf_2022_aha_acc_hfsa": {
+      "urlHistory": [
+        {
+          "previousOriginalSourceUrl": "doi:10.1161/CIR.0000000000001063",
+          "newOriginalSourceUrl": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001063",
+          "changedAt": "2026-07-26T04:37:08Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        }
+      ],
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "manual_entry",
+      "sourceUrlVerifiedAt": "2026-07-26T04:37:08Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    },
+    "acc_aha_af_2023": {
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "manual_entry",
+      "sourceUrlVerifiedAt": "2026-07-26T04:39:59Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local",
+      "urlHistory": [
+        {
+          "previousOriginalSourceUrl": "doi:10.1161/CIR.0000000000001193",
+          "newOriginalSourceUrl": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001193",
+          "changedAt": "2026-07-26T04:39:59Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        }
+      ]
+    },
+    "acc_guidelines": {
+      "urlHistory": [
+        {
+          "previousOriginalSourceUrl": "doi:10.1161/CIR.0000000000001193",
+          "newOriginalSourceUrl": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001193",
+          "changedAt": "2026-07-26T04:41:37Z",
+          "changedBy": "dev-platform@openrx.local",
+          "reason": ""
+        }
+      ],
+      "sourceUrlVerified": true,
+      "sourceUrlMethod": "manual_entry",
+      "sourceUrlVerifiedAt": "2026-07-26T04:41:37Z",
+      "sourceUrlVerifiedBy": "dev-platform@openrx.local"
+    }
+  }
+}

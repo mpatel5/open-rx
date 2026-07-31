@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2021_ssc_guidelines_recommended_targeting_an_map_of_65_mm_hg_or_higher_for_initial",
+      "title": "2021 SSC guidelines recommended targeting an MAP of 65 mm Hg or higher for initial",
+      "hierarchy": [
+        "2021 SSC guidelines recommended targeting an MAP of 65 mm Hg or higher for initial"
+      ],
+      "charCount": 194204,
+      "lineStart": 52959
+    },
+    {
+      "sectionKey": "2024_focused_update_guidelines_on_use_of_corticosteroids_in_sepsis_acute_respiratory_distress_syndrome_and",
+      "title": "2024 Focused Update: Guidelines on Use of Corticosteroids in Sepsis, Acute Respiratory Distress Syndrome, and",
+      "hierarchy": [
+        "2024 Focused Update: Guidelines on Use of Corticosteroids in Sepsis, Acute Respiratory Distress Syndrome, and"
+      ],
+      "charCount": 1466,
+      "lineStart": 247315
+    }
+  ]
+}

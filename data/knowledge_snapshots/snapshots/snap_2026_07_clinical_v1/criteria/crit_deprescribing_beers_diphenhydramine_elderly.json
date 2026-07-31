@@ -1,0 +1,63 @@
+{
+  "id": "crit_deprescribing_beers_diphenhydramine_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "3498",
+      "display": "diphenhydramine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5553",
+      "display": "hydroxyzine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "8745",
+      "display": "promethazine"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_diphenhydramine_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_diphenhydramine_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "diphenhydramine",
+      "hydroxyzine",
+      "promethazine"
+    ],
+    "severity": "moderate",
+    "action": "deprescribe",
+    "reason": "First-generation antihistamines are highly anticholinergic and worsen cognition, constipation, and urinary retention.",
+    "recommendation": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep.",
+    "ingredient_rxcuis": [
+      "3498",
+      "5553",
+      "8745"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Switch to non-sedating antihistamine or non-pharmacologic options when used for allergy or sleep.",
+  "sourceLanguage": "First-generation antihistamines are highly anticholinergic and worsen cognition, constipation, and urinary retention.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_diphenhydramine_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "beers_diphenhydramine_elderly",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

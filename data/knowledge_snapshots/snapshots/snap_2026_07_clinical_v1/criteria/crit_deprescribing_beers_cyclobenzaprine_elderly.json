@@ -1,0 +1,66 @@
+{
+  "id": "crit_deprescribing_beers_cyclobenzaprine_elderly",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "21949",
+      "display": "cyclobenzaprine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6845",
+      "display": "methocarbamol"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2101",
+      "display": "carisoprodol"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_cyclobenzaprine_elderly",
+  "legacyRuleGates": {
+    "rule_id": "beers_cyclobenzaprine_elderly",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "cyclobenzaprine",
+      "methocarbamol",
+      "carisoprodol"
+    ],
+    "rxclass_keywords": [
+      "muscle relaxant"
+    ],
+    "severity": "moderate",
+    "action": "deprescribe",
+    "reason": "Skeletal muscle relaxants increase sedation and fall risk with limited long-term benefit.",
+    "recommendation": "Discontinue when possible; use physical therapy and non-opioid analgesia.",
+    "ingredient_rxcuis": [
+      "21949",
+      "6845",
+      "2101"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Discontinue when possible; use physical therapy and non-opioid analgesia.",
+  "sourceLanguage": "Skeletal muscle relaxants increase sedation and fall risk with limited long-term benefit.",
+  "evidenceIds": [
+    "ev_deprescribing_beers_cyclobenzaprine_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "beers_cyclobenzaprine_elderly",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

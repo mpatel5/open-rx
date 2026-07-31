@@ -1,0 +1,46 @@
+{
+  "id": "crit_dose_override_acetaminophen_pediatric_mg_kg_cap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "acetaminophen_pediatric_mg_kg_cap",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "acetaminophen_pediatric_mg_kg_cap",
+    "family": "weight_based",
+    "rule_type": "mg_kg_daily_cap",
+    "ingredient_keywords": [
+      "acetaminophen"
+    ],
+    "max_mg_per_kg_day": 75,
+    "triggers": [
+      {
+        "type": "age",
+        "op": "<=",
+        "value": 17
+      }
+    ],
+    "action": "reduce_dose",
+    "how_to_adjust": "Do not exceed 75 mg/kg/day in pediatric patients (FDA label maximum).",
+    "guideline": "FDA acetaminophen label",
+    "severity": "high"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Do not exceed 75 mg/kg/day in pediatric patients (FDA label maximum).",
+  "sourceLanguage": "Do not exceed 75 mg/kg/day in pediatric patients (FDA label maximum).",
+  "evidenceIds": [
+    "ev_dose_override_acetaminophen_pediatric_mg_kg_cap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "acetaminophen_pediatric_mg_kg_cap",
+  "clinicalAction": "reduce_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

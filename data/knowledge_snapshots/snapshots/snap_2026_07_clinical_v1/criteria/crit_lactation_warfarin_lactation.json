@@ -1,0 +1,36 @@
+{
+  "id": "crit_lactation_warfarin_lactation",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "lactation_contraindication",
+  "matchedCondition": "breastfeeding",
+  "triggerId": "breastfeeding",
+  "catalogMatchRule": {
+    "rule_id": "warfarin_lactation",
+    "trigger_id": "breastfeeding",
+    "ingredient_keywords": [
+      "warfarin"
+    ],
+    "severity": "moderate",
+    "recommendation": "Warfarin is generally considered compatible with breastfeeding, but monitor infant bruising/bleeding and coordinate with pediatrics."
+  },
+  "applicability": {
+    "kind": "presence",
+    "factType": "demographic",
+    "code": "breastfeeding",
+    "expected": true
+  },
+  "sourceAction": "Warfarin is generally considered compatible with breastfeeding, but monitor infant bruising/bleeding and coordinate with pediatrics.",
+  "sourceLanguage": "Warfarin is generally considered compatible with breastfeeding, but monitor infant bruising/bleeding and coordinate with pediatrics.",
+  "evidenceIds": [
+    "ev_lactation_warfarin_lactation"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "warfarin_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

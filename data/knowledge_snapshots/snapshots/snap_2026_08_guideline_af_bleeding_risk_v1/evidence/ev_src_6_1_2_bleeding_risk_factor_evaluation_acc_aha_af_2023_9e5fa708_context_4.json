@@ -1,0 +1,13 @@
+{
+  "id": "ev_src_6_1_2_bleeding_risk_factor_evaluation_acc_aha_af_2023_9e5fa708_context_4",
+  "sourceType": "clinical_guideline",
+  "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "excerpt": "A meta-analysis of 11 RCTs and 61 observational studies for warfarin drug interactions found that the concomitant use of antiplatelet agents (OR, 1.74 [95% CI, 1.56-1.94]), nonsteroidal anti-inflammatory drugs (OR, 1.83 [95% CI, 1.29-2.59]), selective serotonin reuptake inhibitors (OR, 1.62 [95% CI, 1.42-1.85]), or antimicrobial agents (OR, 1.63 [95% CI, 1.45-1.83]) was significantly associated with higher risks of clinically relevant bleeding.",
+  "sectionTitle": "6.1.2 Bleeding Risk Factor Evaluation",
+  "documentHash": "9e5fa7084a7758f7bf983b10efc98ae9de653b497a5388818380383d65bdfa17",
+  "recommendationClass": "class_i",
+  "evidenceLevel": "B-NR",
+  "sourceActionClassification": "mandatory_evaluation_requirement",
+  "evidenceRole": "supporting_context",
+  "sourceId": "acc_aha_af_2023"
+}

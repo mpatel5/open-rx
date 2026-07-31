@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_beers_zolpidem_elderly",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+  "sectionTitle": "Deprescribe",
+  "sourceId": "ags_beers_2023"
+}

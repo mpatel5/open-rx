@@ -1,0 +1,22 @@
+{
+  "organization": "Infectious Diseases Society of America",
+  "organization_id": "idsa",
+  "domain": "pulmonary",
+  "guideline_id": "idsa_cap_adults_2019",
+  "title": "Diagnosis and Treatment of Adults with Community-acquired Pneumonia",
+  "version": "2019",
+  "published_date": "2019-10-01",
+  "route_id": "community_acquired_pneumonia",
+  "topic_id": "empiric_antibiotic_therapy",
+  "acquisition": {
+    "tier": 4,
+    "method": "manual_upload",
+    "acquired_at": "2026-07-25T00:00:00Z",
+    "source_url": "https://www.idsociety.org/practice-guideline/community-acquired-pneumonia-cap-in-adults/",
+    "source_filename": "cap_2019_guideline_excerpt.txt"
+  },
+  "text_extraction": {
+    "method": "manual_excerpt",
+    "extracted_path": "extracted.txt"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-07-25T01:31:16Z",
+  "dry_run": false,
+  "source_root": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs",
+  "entries": [
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Pain/CDC_Opioid/CDC_Clinical_Practice_Guideline_for_Prescribing_Opioids_for_Pain_United_States_2022.pdf",
+      "destination_path": "Guidelines/pain/cdc_opioid/cdc_clinical_practice_guideline_for_prescribing_opioids_for_pain_united_states_2022/source.pdf",
+      "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain \u2014 United States, 2022",
+      "domain": "pain",
+      "organization": "cdc_opioid",
+      "document_slug": "cdc_clinical_practice_guideline_for_prescribing_opioids_for_pain_united_states_2022",
+      "sha256": "f4e5098d13e9b3dc5cc27bb90137df57d3667350b2add885fd367f279402d18d",
+      "status": "skipped_existing_evidence",
+      "notes": "Already in data/evidence/pain/cdc_opioid/prescribing_opioids_clinical_practice_guideline_2022"
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Preventive_Care/USPSTF/USPSTF_Final_Recommendation_Bulletin_Breast_Cancer_Screening_April_2024.pdf",
+      "destination_path": "Guidelines/preventive/uspstf/uspstf_final_recommendation_bulletin_breast_cancer_screening_april_2024/source.pdf",
+      "title": "USPSTF Final Recommendation Bulletin \u2014 Breast Cancer Screening (April 2024)",
+      "domain": "preventive",
+      "organization": "uspstf",
+      "document_slug": "uspstf_final_recommendation_bulletin_breast_cancer_screening_april_2024",
+      "sha256": "a94475c007a5d08b2fab282e95dbe46423e7651dba88f1c782c6989b890a078c",
+      "status": "skipped_existing_evidence",
+      "notes": "Already in data/evidence/preventive/uspstf/breast_cancer_screening_final_rec_bulletin_2024_04"
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Medication_Optimization/Choosing_Wisely/Choosing_Wisely_5_Questions_to_Ask_Your_Doctor_English.pdf",
+      "destination_path": "Guidelines/medication_optimization/choosing_wisely/choosing_wisely_5_questions_to_ask_your_doctor_english/source.pdf",
+      "title": "Choosing Wisely \u2014 5 Questions to Ask Your Doctor (English)",
+      "domain": "medication_optimization",
+      "organization": "choosing_wisely",
+      "document_slug": "choosing_wisely_5_questions_to_ask_your_doctor_english",
+      "sha256": "1f549caf5f1d3017a99122855c504a12b3dcc0f89b931876523824aa63deef4c",
+      "status": "skipped_existing_evidence",
+      "notes": "Already in data/evidence/medication_optimization/choosing_wisely/five_questions_eng_2016"
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Preventive_Care/ACIP/Meningococcal_B_Vaccination_2025.pdf",
+      "destination_path": "Guidelines/preventive/acip/meningococcal_b_vaccination_2025/source.pdf",
+      "title": "Meningococcal B Vaccination",
+      "domain": "preventive",
+      "organization": "acip",
+      "document_slug": "meningococcal_b_vaccination_2025",
+      "sha256": "4398a66dd5fd926ab1e16cfc3c330bd5cb860f186629a3445ba77513fb76cdf1",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Preventive_Care/ACIP/HPV_Vaccination_for_Adults_Aged_27-45_Years.pdf",
+      "destination_path": "Guidelines/preventive/acip/hpv_vaccination_for_adults_aged_27_45_years/source.pdf",
+      "title": "HPV Vaccination for Adults Aged 27-45 Years",
+      "domain": "preventive",
+      "organization": "acip",
+      "document_slug": "hpv_vaccination_for_adults_aged_27_45_years",
+      "sha256": "1f69f60d090ea0e0519f52da551e193033743af162370b9140d8c6877f7537ff",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Preventive_Care/ACIP/Pneumococcal_Vaccination_for_Adults_65_Years_or_Older.pdf",
+      "destination_path": "Guidelines/preventive/acip/pneumococcal_vaccination_for_adults_65_years_or_older/source.pdf",
+      "title": "Pneumococcal Vaccination for Adults 65 Years or Older",
+      "domain": "preventive",
+      "organization": "acip",
+      "document_slug": "pneumococcal_vaccination_for_adults_65_years_or_older",
+      "sha256": "a06ed30d22d409259aedece11f0dfe96838e8317f4389135953cef8a949bf323",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Infectious_Disease/IDSA/Additional_Resource_Community-Acquired_Pneumonia_CAP_Clinical_Pathway.pdf",
+      "destination_path": "Guidelines/infectious/idsa/additional_resource_community_acquired_pneumonia_cap_clinical_pathway/source.pdf",
+      "title": "Additional Resource: Community-Acquired Pneumonia (CAP) Clinical Pathway",
+      "domain": "infectious",
+      "organization": "idsa",
+      "document_slug": "additional_resource_community_acquired_pneumonia_cap_clinical_pathway",
+      "sha256": "f3d9ac28be359375b050879b6df478eee56c3dfada54798b2a1e2bf63b81494c",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Infectious_Disease/IDSA/Community-Acquired_Pneumonia_CAP_Clinical_Pathway_Overview.pdf",
+      "destination_path": "Guidelines/infectious/idsa/community_acquired_pneumonia_cap_clinical_pathway_overview/source.pdf",
+      "title": "Community-Acquired Pneumonia (CAP) Clinical Pathway Overview",
+      "domain": "infectious",
+      "organization": "idsa",
+      "document_slug": "community_acquired_pneumonia_cap_clinical_pathway_overview",
+      "sha256": "3509dca781bf9c95acfe6ef06e327a0c5a8bea7d6de5670f26b8aba2ec2248ca",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Critical_Care/SCCM/Antibiotic_Timing_Framework_for_Adults_2026.pdf",
+      "destination_path": "Guidelines/critical_care/sccm/antibiotic_timing_framework_for_adults_2026/source.pdf",
+      "title": "Antibiotic Timing Framework for Adults",
+      "domain": "critical_care",
+      "organization": "sccm",
+      "document_slug": "antibiotic_timing_framework_for_adults_2026",
+      "sha256": "e50c43e9ac90de500f533cf220242830082359ed083d6a147e492f6164cf1366",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Critical_Care/SCCM/Quick_Guide_for_Resuscitation_and_Hemodynamic_Support_in_Adults_With_Sepsis_and_Septic_Shock_2026.pdf",
+      "destination_path": "Guidelines/critical_care/sccm/quick_guide_for_resuscitation_and_hemodynamic_support_in_adults_with_sepsis_and_septic_sho_2026/source.pdf",
+      "title": "Quick Guide for Resuscitation and Hemodynamic Support in Adults With Sepsis and Septic Shock",
+      "domain": "critical_care",
+      "organization": "sccm",
+      "document_slug": "quick_guide_for_resuscitation_and_hemodynamic_support_in_adults_with_sepsis_and_septic_sho_2026",
+      "sha256": "b67f942c3b56e6f393f5a162703746e3880a4786d37697d5c3167b976823e635",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Critical_Care/SCCM/Quick_Guide_for_Initial_Resuscitation_in_Children_With_Probable_Sepsis_With_and_Without_Shock_2026.pdf",
+      "destination_path": "Guidelines/critical_care/sccm/quick_guide_for_initial_resuscitation_in_children_with_probable_sepsis_with_and_without_sh_2026/source.pdf",
+      "title": "Quick Guide for Initial Resuscitation in Children With Probable Sepsis With and Without Shock",
+      "domain": "critical_care",
+      "organization": "sccm",
+      "document_slug": "quick_guide_for_initial_resuscitation_in_children_with_probable_sepsis_with_and_without_sh_2026",
+      "sha256": "de99fa74c128cbee7bdfd297c57bcb27568e0ec22b2bfb9b13871340eb57a2fd",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Critical_Care/SCCM/Critical_Care_of_the_Burn_Patient_2022.pdf",
+      "destination_path": "Guidelines/critical_care/sccm/critical_care_of_the_burn_patient_2022/source.pdf",
+      "title": "Critical Care of the Burn Patient",
+      "domain": "critical_care",
+      "organization": "sccm",
+      "document_slug": "critical_care_of_the_burn_patient_2022",
+      "sha256": "2ddcfc68dcdbd76569b5208b60e0c90362f1e0ebd2f044012afef4d7b62fc446",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Emergency_Medicine/ACEP/Cannabis-Exposure-cp.pdf",
+      "destination_path": "Guidelines/emergency_medicine/acep/cannabis_exposure/source.pdf",
+      "title": "Cannabis-Exposure-cp.pdf",
+      "domain": "emergency_medicine",
+      "organization": "acep",
+      "document_slug": "cannabis_exposure",
+      "sha256": "f9f335eabb0552f85665bc3cf5813c28069f0323211a59b56bc8088dbdd06164",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Emergency_Medicine/ACEP/Direct_Oral_Anticoagulant-cp.pdf",
+      "destination_path": "Guidelines/emergency_medicine/acep/direct_oral_anticoagulant/source.pdf",
+      "title": "Direct Oral Anticoagulant-cp.pdf",
+      "domain": "emergency_medicine",
+      "organization": "acep",
+      "document_slug": "direct_oral_anticoagulant",
+      "sha256": "59378edd55a3a991d123e96f885b89b3b11a88c3f07d40e662fc3b6c5cd494e9",
+      "status": "imported",
+      "notes": null
+    },
+    {
+      "source_path": "/Users/miteshpatel/Desktop/openrx-guideline-pdfs/Emergency_Medicine/ACEP/Endotracheal-Intubation-cp.pdf",
+      "destination_path": "Guidelines/emergency_medicine/acep/endotracheal_intubation/source.pdf",
+      "title": "Endotracheal-Intubation-cp.pdf",
+      "domain": "emergency_medicine",
+      "organization": "acep",
+      "document_slug": "endotracheal_intubation",
+      "sha256": "658c5ce0ed2ee69694f60f7d5e6c2d97ebce28a42cdef0f8db347c0731224825",
+      "status": "imported",
+      "notes": null
+    }
+  ],
+  "summary": {
+    "planned": 0,
+    "imported": 12,
+    "skipped": 3,
+    "failed": 0
+  }
+}

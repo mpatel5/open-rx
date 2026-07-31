@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "acute_bacterial_rhinosinusitis_2012",
+  "title": "IDSA Clinical Practice Guideline for Acute Bacterial Rhinosinusitis in Children and Adults (2012)",
+  "publication_year": 2012,
+  "version": "2012",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/cir1043",
+  "retrieved_at": "2026-07-25T18:07:49Z",
+  "document_hash": "ec7bd1cc55e410edfab34af8ceb15bf7b0f952fb0b0bf5a0cee1c7081e0b6e23",
+  "extracted_text_hash": "054b5f7135ca5d942219544afe397e48c527b9626904bd18dd08e072b08289b0",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/acute_bacterial_rhinosinusitis_2012/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/acute_bacterial_rhinosinusitis_2012",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:49Z",
+    "source_url": "doi:10.1093/cid/cir1043",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 42,
+    "char_count": 214953,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

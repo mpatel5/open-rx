@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_rifampin_child_pugh_c",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA rifampin label",
+  "excerpt": "Avoid rifampin in severe (Child-Pugh C) hepatic impairment unless benefit clearly outweighs risk.",
+  "organization": "FDA",
+  "sectionTitle": "Dosage",
+  "retrievedAt": "2026-07-20",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/"
+}

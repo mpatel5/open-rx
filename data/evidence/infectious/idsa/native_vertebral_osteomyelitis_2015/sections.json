@@ -1,0 +1,123 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 13,
+  "sections": [
+    {
+      "sectionKey": "2015_infectious_diseases_society_of_america_idsa_clinical",
+      "title": "2015 Infectious Diseases Society of America (IDSA) Clinical",
+      "hierarchy": [
+        "2015 Infectious Diseases Society of America (IDSA) Clinical"
+      ],
+      "charCount": 427,
+      "lineStart": 0
+    },
+    {
+      "sectionKey": "2015_infectious_diseases_society_of_america",
+      "title": "2015 Infectious Diseases Society of America",
+      "hierarchy": [
+        "2015 Infectious Diseases Society of America"
+      ],
+      "charCount": 9286,
+      "lineStart": 489
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e27",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e27",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e27"
+      ],
+      "charCount": 9529,
+      "lineStart": 9821
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e29",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e29",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e29"
+      ],
+      "charCount": 8963,
+      "lineStart": 19427
+    },
+    {
+      "sectionKey": "2012_idsa_annual_meetings_and_participated_in_9_teleconfer",
+      "title": "2012 IDSA annual meetings, and participated in 9 teleconfer-",
+      "hierarchy": [
+        "2012 IDSA annual meetings, and participated in 9 teleconfer-"
+      ],
+      "charCount": 1881,
+      "lineStart": 28467
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e31",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e31",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e31"
+      ],
+      "charCount": 11512,
+      "lineStart": 30410
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e33",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e33",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e33"
+      ],
+      "charCount": 11727,
+      "lineStart": 41999
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e35",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e35",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e35"
+      ],
+      "charCount": 11533,
+      "lineStart": 53803
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e37",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e37",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e37"
+      ],
+      "charCount": 10557,
+      "lineStart": 65413
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e39",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e39",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e39"
+      ],
+      "charCount": 11125,
+      "lineStart": 76047
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e41",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e41",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e41"
+      ],
+      "charCount": 12910,
+      "lineStart": 87249
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e43",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e43",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e43"
+      ],
+      "charCount": 15899,
+      "lineStart": 100236
+    },
+    {
+      "sectionKey": "2015_idsa_guidelines_for_nvo_in_adults_cid_2015_61_15_september_e45",
+      "title": "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e45",
+      "hierarchy": [
+        "2015 IDSA Guidelines for NVO in Adults • CID 2015:61 (15 September) • e45"
+      ],
+      "charCount": 5857,
+      "lineStart": 116212
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "crit_dose_override_heparin_weight_based_review",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "heparin_weight_based_review",
+  "doseOverrideFamily": "weight_based",
+  "legacyRuleGates": {
+    "rule_id": "heparin_weight_based_review",
+    "family": "weight_based",
+    "rule_type": "weight_based_review",
+    "ingredient_keywords": [
+      "heparin"
+    ],
+    "action": "review_dose",
+    "how_to_adjust": "Unfractionated heparin infusion and bolus dosing are weight-based; confirm units/kg/hour per protocol.",
+    "guideline": "Institutional heparin protocol",
+    "severity": "moderate"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Unfractionated heparin infusion and bolus dosing are weight-based; confirm units/kg/hour per protocol.",
+  "sourceLanguage": "Unfractionated heparin infusion and bolus dosing are weight-based; confirm units/kg/hour per protocol.",
+  "evidenceIds": [
+    "ev_dose_override_heparin_weight_based_review"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "heparin_weight_based_review",
+  "clinicalAction": "review_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

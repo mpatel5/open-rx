@@ -1,0 +1,42 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 4,
+  "sections": [
+    {
+      "sectionKey": "5_years_of_age",
+      "title": "5 Years of Age",
+      "hierarchy": [
+        "5 Years of Age"
+      ],
+      "charCount": 26212,
+      "lineStart": 61547
+    },
+    {
+      "sectionKey": "3_afb_smears_is_that_each_specimen_increases_sensitivity_the",
+      "title": "3 AFB smears is that each specimen increases sensitivity. The",
+      "hierarchy": [
+        "3 AFB smears is that each specimen increases sensitivity. The"
+      ],
+      "charCount": 48044,
+      "lineStart": 88141
+    },
+    {
+      "sectionKey": "36_u_l_to_40_u_l",
+      "title": "36 U/L to 40 U/L.",
+      "hierarchy": [
+        "36 U/L to 40 U/L."
+      ],
+      "charCount": 313,
+      "lineStart": 136851
+    },
+    {
+      "sectionKey": "0_35_u_l_to_9_u_l_or_20_pg_ml_to_112_pg_ml_a_meta_analy",
+      "title": "0.35 U/L to 9 U/L or 20 pg/mL to 112 pg/mL. A meta-analy-",
+      "hierarchy": [
+        "0.35 U/L to 9 U/L or 20 pg/mL to 112 pg/mL. A meta-analy-"
+      ],
+      "charCount": 75130,
+      "lineStart": 137188
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 2,
+  "sections": [
+    {
+      "sectionKey": "2017_hivma_of_idsa_clinical_practice_guideline_for_the",
+      "title": "2017 HIVMA of IDSA Clinical Practice Guideline for the",
+      "hierarchy": [
+        "2017 HIVMA of IDSA Clinical Practice Guideline for the"
+      ],
+      "charCount": 84688,
+      "lineStart": 103
+    },
+    {
+      "sectionKey": "270_plwh_and_demonstrated_that_amitriptyline_is_no_better",
+      "title": "270 PLWH and demonstrated that amitriptyline is no better",
+      "hierarchy": [
+        "270 PLWH and demonstrated that amitriptyline is no better"
+      ],
+      "charCount": 152291,
+      "lineStart": 86016
+    }
+  ]
+}

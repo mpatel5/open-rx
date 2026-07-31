@@ -13,6 +13,7 @@ CATEGORY_ISSUE_KEYS = {
     "allergy": "allergy_conflicts",
     "allergy_caution": "allergy_cautions",
     "renal_dose": "dose_adjustments",
+    "pregnancy_dose": "dose_adjustments",
     "hepatic_dose": "hepatic_dose",
     "lactation": "lactation_safety",
     "deprescribing": "deprescribing",

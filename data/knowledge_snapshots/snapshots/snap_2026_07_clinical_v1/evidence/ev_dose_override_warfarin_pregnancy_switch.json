@@ -1,0 +1,8 @@
+{
+  "id": "ev_dose_override_warfarin_pregnancy_switch",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "ACOG / ACCP anticoagulation in pregnancy",
+  "excerpt": "Warfarin is teratogenic in the first trimester. Switch to LMWH or UFH for anticoagulation in pregnancy when indicated.",
+  "sectionTitle": "Dosage",
+  "sourceId": "acc_aha_af_2023"
+}

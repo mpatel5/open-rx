@@ -137,16 +137,11 @@ def init_cache(source: str | None = None) -> None:
     _init_cache_db(db_path_for_source(source))
 
 
-def get_cached(
+def get_cached_entry(
     cache_key: str,
     source: str | None = None,
-    ttl_seconds: int | None = None,
-) -> Any | None:
-    """
-    Return cached JSON data when present and still fresh.
-
-    Returns None on cache miss or expired entry so callers refetch from the API.
-    """
+) -> tuple[Any, str] | None:
+    """Return ``(payload, updated_at)`` without applying TTL."""
     effective_source = source or infer_source_from_cache_key(cache_key)
     if effective_source is None:
         return None
@@ -166,8 +161,30 @@ def get_cached(
     if not row:
         return None
 
-    row_source, data_json, updated_at = row
-    ttl_source = normalize_cache_source(source or row_source)
+    _row_source, data_json, updated_at = row
+    return json.loads(data_json), updated_at
+
+
+def get_cached(
+    cache_key: str,
+    source: str | None = None,
+    ttl_seconds: int | None = None,
+) -> Any | None:
+    """
+    Return cached JSON data when present and still fresh.
+
+    Returns None on cache miss or expired entry so callers refetch from the API.
+    """
+    entry = get_cached_entry(cache_key, source=source)
+    if entry is None:
+        return None
+
+    data, updated_at = entry
+    effective_source = source or infer_source_from_cache_key(cache_key)
+    if effective_source is None:
+        return None
+
+    ttl_source = normalize_cache_source(effective_source)
     effective_ttl = (
         ttl_seconds if ttl_seconds is not None else ttl_seconds_for_source(ttl_source)
     )
@@ -175,7 +192,7 @@ def get_cached(
     if not is_fresh(updated_at, effective_ttl):
         return None
 
-    return json.loads(data_json)
+    return data
 
 
 def has_fresh_cache(

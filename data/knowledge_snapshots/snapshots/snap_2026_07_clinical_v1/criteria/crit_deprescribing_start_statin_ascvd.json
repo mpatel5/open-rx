@@ -1,0 +1,49 @@
+{
+  "id": "crit_deprescribing_start_statin_ascvd",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "start_statin_ascvd",
+  "legacyRuleGates": {
+    "rule_id": "start_statin_ascvd",
+    "source": "START criteria",
+    "reference_url": "https://doi.org/10.1007/s00228-023-03493-5",
+    "requires_age_gte": 40,
+    "requires_condition_keywords": [
+      "coronary artery disease",
+      "myocardial infarction",
+      "ascvd",
+      "stroke",
+      "peripheral artery disease"
+    ],
+    "absent_rxclass_keywords": [
+      "hmg-coa reductase inhibitor",
+      "statin"
+    ],
+    "severity": "moderate",
+    "action": "start_therapy",
+    "reason": "Clinical ASCVD is present without a statin on the medication list.",
+    "recommendation": "Consider high-intensity statin unless contraindicated or not tolerated."
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 40
+  },
+  "sourceAction": "Consider high-intensity statin unless contraindicated or not tolerated.",
+  "sourceLanguage": "Clinical ASCVD is present without a statin on the medication list.",
+  "evidenceIds": [
+    "ev_deprescribing_start_statin_ascvd"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "start_statin_ascvd",
+  "clinicalAction": "start_therapy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

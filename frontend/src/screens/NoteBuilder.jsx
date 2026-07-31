@@ -1,13 +1,25 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { draftNote, streamPolishNote } from "../api";
 
-const NOTE_TYPES = [
-  { id: "pharmacist-soap", label: "Pharmacist SOAP" },
-  { id: "physician-soap", label: "Physician SOAP" },
-  { id: "patient-education", label: "Patient education" },
+const CLINICIAN_NOTE_TYPES = [
+  { id: "clinical-note", label: "Clinical Note", featured: true },
+  { id: "assessment-plan", label: "Assessment & Plan" },
+  { id: "clinical-summary", label: "Clinical Summary" },
 ];
 
-function NoteBuilder({ report, onBack }) {
+const PHARMACIST_NOTE_TYPES = [
+  { id: "mtm-note", label: "Medication Therapy Management (MTM) Note" },
+  { id: "medication-review", label: "Medication Review" },
+  { id: "pharmacist-soap", label: "Pharmacist SOAP" },
+];
+
+const ALL_NOTE_TYPES = [...CLINICIAN_NOTE_TYPES, ...PHARMACIST_NOTE_TYPES];
+
+function noteTypeLabel(noteType) {
+  return ALL_NOTE_TYPES.find((type) => type.id === noteType)?.label || "Note";
+}
+
+function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = false }) {
   const medsWithFindings = useMemo(() => {
     const seen = new Set();
     const meds = [];
@@ -21,11 +33,11 @@ function NoteBuilder({ report, onBack }) {
     return meds;
   }, [report]);
 
-  const [noteType, setNoteType] = useState("pharmacist-soap");
+  const [noteType, setNoteType] = useState("clinical-note");
   const [selected, setSelected] = useState(() => new Set(medsWithFindings));
   const [deterministicDraft, setDeterministicDraft] = useState("");
   const [polishedDraft, setPolishedDraft] = useState("");
-  const [view, setView] = useState("deterministic"); // deterministic | polished
+  const [view, setView] = useState("deterministic");
   const [loading, setLoading] = useState(false);
   const [polishing, setPolishing] = useState(false);
   const [error, setError] = useState(null);
@@ -35,6 +47,11 @@ function NoteBuilder({ report, onBack }) {
   const hasPolished = Boolean(polishedDraft);
   const displayNote = view === "polished" && hasPolished ? polishedDraft : deterministicDraft;
   const statusLabel = view === "polished" && hasPolished ? "AI-Polished" : "Deterministic Draft";
+  const generateLabel = hasNote ? "Regenerate" : "Generate";
+
+  useEffect(() => {
+    onHasNoteChange?.(hasNote);
+  }, [hasNote, onHasNoteChange]);
 
   function toggleMed(med) {
     setSelected((prev) => {
@@ -95,7 +112,6 @@ function NoteBuilder({ report, onBack }) {
       setPolishedDraft(value);
     } else {
       setDeterministicDraft(value);
-      // Editing the source draft invalidates a prior polish.
       if (hasPolished) setPolishedDraft("");
     }
   }
@@ -121,29 +137,64 @@ function NoteBuilder({ report, onBack }) {
     }
   }
 
-  return (
-    <div className="note-builder">
-      <button className="link-button" onClick={onBack}>← Back to findings</button>
-      <h2>Assessment &amp; note builder</h2>
-      <p className="muted">
-        The clinical note is generated from this review&apos;s findings. AI polish is
-        optional and only improves readability — it does not add clinical content.
-      </p>
-
-      {error && <div className="error-banner">{error}</div>}
-
-      <div className="note-controls">
+  function renderNoteTypeGroup(title, types) {
+    return (
+      <div className="note-type-group">
+        <p className="note-type-group-title">{title}</p>
         <div className="note-types">
-          {NOTE_TYPES.map((type) => (
+          {types.map((type) => (
             <button
               key={type.id}
+              type="button"
               className={`chip ${noteType === type.id ? "chip--active" : ""}`}
               onClick={() => setNoteType(type.id)}
             >
-              {type.label}
+              {type.featured ? `${type.label} ★` : type.label}
             </button>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`note-builder${embedded ? " note-builder--embedded" : ""}`}>
+      {!embedded && (
+        <div className="note-builder-toolbar no-print">
+          <button className="link-button" type="button" onClick={onBack}>
+            ← Back to findings
+          </button>
+          {onNewReview && (
+            <button className="secondary-button" type="button" onClick={onNewReview}>
+              Review another patient
+            </button>
+          )}
+        </div>
+      )}
+      {!embedded && (
+        <>
+          <h2>Assessment &amp; note builder</h2>
+          <p className="muted">
+            Notes are generated from this review&apos;s findings. AI polish is optional and only
+            improves readability — it does not add clinical content.
+          </p>
+        </>
+      )}
+      {embedded && (
+        <>
+          <h3 className="note-builder-embedded-title">Clinical note</h3>
+          <p className="muted">
+            Generated from this review&apos;s findings. AI polish is optional and only
+            improves readability.
+          </p>
+        </>
+      )}
+
+      {error && <div className="error-banner">{error}</div>}
+
+      <div className="note-controls no-print">
+        {renderNoteTypeGroup("For clinicians", CLINICIAN_NOTE_TYPES)}
+        {renderNoteTypeGroup("For pharmacists", PHARMACIST_NOTE_TYPES)}
 
         {medsWithFindings.length > 0 && (
           <div className="note-med-select">
@@ -161,17 +212,16 @@ function NoteBuilder({ report, onBack }) {
           </div>
         )}
 
-        <div className="note-buttons">
+        <div className="note-buttons no-print">
           <button
+            type="button"
             className="primary-button"
             onClick={generateClinicalNote}
             disabled={loading || polishing}
           >
             {loading
               ? "Generating…"
-              : hasNote
-                ? "Regenerate Clinical Note"
-                : "Generate Clinical Note"}
+              : `${generateLabel} ${noteTypeLabel(noteType)}`}
           </button>
         </div>
       </div>
@@ -179,7 +229,7 @@ function NoteBuilder({ report, onBack }) {
       {hasNote && (
         <div className="clinical-note">
           <div className="clinical-note-header">
-            <h3>Clinical Note</h3>
+            <h3>{noteTypeLabel(noteType)}</h3>
             <span
               className={`note-status-badge ${
                 view === "polished" && hasPolished
@@ -199,9 +249,10 @@ function NoteBuilder({ report, onBack }) {
             spellCheck={false}
           />
 
-          <div className="note-buttons">
+          <div className="note-buttons no-print">
             {view === "deterministic" && (
               <button
+                type="button"
                 className="secondary-button"
                 onClick={polishWithAi}
                 disabled={polishing || loading || !report.llm_available}
@@ -216,6 +267,7 @@ function NoteBuilder({ report, onBack }) {
             )}
             {hasPolished && view === "polished" && (
               <button
+                type="button"
                 className="secondary-button"
                 onClick={() => setView("deterministic")}
                 disabled={polishing || loading}
@@ -225,6 +277,7 @@ function NoteBuilder({ report, onBack }) {
             )}
             {hasPolished && view === "deterministic" && (
               <button
+                type="button"
                 className="secondary-button"
                 onClick={() => setView("polished")}
                 disabled={polishing || loading}
@@ -232,8 +285,8 @@ function NoteBuilder({ report, onBack }) {
                 View AI-Polished Version
               </button>
             )}
-            <button className="primary-button" onClick={download}>Download .txt</button>
-            <button className="secondary-button" onClick={copy}>
+            <button type="button" className="primary-button" onClick={download}>Download .txt</button>
+            <button type="button" className="secondary-button" onClick={copy}>
               {copied ? "Copied ✓" : "Copy to clipboard"}
             </button>
           </div>

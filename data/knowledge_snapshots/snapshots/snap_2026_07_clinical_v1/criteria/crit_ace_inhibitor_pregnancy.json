@@ -1,0 +1,91 @@
+{
+  "id": "crit_ace_inhibitor_pregnancy",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "50166",
+      "display": "fosinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35208",
+      "display": "quinapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "38454",
+      "display": "trandolapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "54552",
+      "display": "perindopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "30131",
+      "display": "moexipril"
+    }
+  ],
+  "criterionType": "contraindication",
+  "matchedCondition": "pregnancy",
+  "triggerId": "pregnancy",
+  "applicability": {
+    "kind": "all",
+    "expressions": [
+      {
+        "kind": "presence",
+        "factType": "demographic",
+        "code": "pregnant",
+        "expected": true
+      },
+      {
+        "kind": "not",
+        "expression": {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "age",
+          "operator": ">=",
+          "value": 55
+        }
+      }
+    ]
+  },
+  "sourceAction": "Discontinue ACE inhibitor and switch to an alternative antihypertensive appropriate for pregnancy.",
+  "sourceLanguage": "Contraindicated during pregnancy. ACE inhibitors are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
+  "evidenceIds": [
+    "ev_dailymed_ace_pregnancy"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "provenanceClassification": "manually_authored_test_only",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

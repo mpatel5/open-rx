@@ -1,0 +1,288 @@
+{
+  "summary": {
+    "packages_requested": 39,
+    "packages_indexed": 39,
+    "packages_skipped": 0,
+    "chunks_indexed": 54720,
+    "skipped": [],
+    "indexed": [
+      {
+        "evidence_package_path": "data/evidence/orthopedics/aaos/acute_compartment_syndrome_2025",
+        "guideline_id": "aaos_acute_compartment_syndrome_2025",
+        "source_url": "evidence://data/evidence/orthopedics/aaos/acute_compartment_syndrome_2025",
+        "title": "AAOS Management of Acute Compartment Syndrome Evidence-Based Clinical Practice Guideline (2025)",
+        "chunks_indexed": 1817
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/vancomycin_therapeutic_monitoring_2020",
+        "guideline_id": "idsa_vancomycin_therapeutic_monitoring_2020",
+        "source_url": "evidence://data/evidence/infectious/idsa/vancomycin_therapeutic_monitoring_2020",
+        "title": "ASHP/IDSA/PIDS/SIDP Therapeutic Monitoring of Vancomycin for Serious MRSA Infections: Revised Consensus Guideline (2020)",
+        "chunks_indexed": 1097
+      },
+      {
+        "evidence_package_path": "data/evidence/pulmonary/idsa/community_acquired_pneumonia_adults_2019",
+        "guideline_id": "idsa_community_acquired_pneumonia_adults_2019",
+        "source_url": "evidence://data/evidence/pulmonary/idsa/community_acquired_pneumonia_adults_2019",
+        "title": "ATS/IDSA Diagnosis and Treatment of Adults with Community-Acquired Pneumonia (2019)",
+        "chunks_indexed": 1109
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/community_acquired_pneumonia_pediatric_2026",
+        "guideline_id": "idsa_community_acquired_pneumonia_pediatric_2026",
+        "source_url": "evidence://data/evidence/infectious/idsa/community_acquired_pneumonia_pediatric_2026",
+        "title": "IDSA/PIDS 2026 Guideline Update on Community-Acquired Pneumonia in Infants and Children",
+        "chunks_indexed": 163
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/ntm_pulmonary_disease_2020",
+        "guideline_id": "idsa_ntm_pulmonary_disease_2020",
+        "source_url": "evidence://data/evidence/infectious/idsa/ntm_pulmonary_disease_2020",
+        "title": "ATS/ERS/ESCMID/IDSA Treatment of Nontuberculous Mycobacterial Pulmonary Disease (2020)",
+        "chunks_indexed": 1511
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/diabetes_related_foot_infections_2023",
+        "guideline_id": "idsa_diabetes_related_foot_infections_2023",
+        "source_url": "evidence://data/evidence/infectious/idsa/diabetes_related_foot_infections_2023",
+        "title": "IWGDF/IDSA Guidelines on Diagnosis and Treatment of Diabetes-Related Foot Infections (2023)",
+        "chunks_indexed": 1217
+      },
+      {
+        "evidence_package_path": "data/evidence/cardiology/multisociety/cardiovascular_infection_imaging_pet_ct_2024",
+        "guideline_id": "multisociety_cardiovascular_infection_imaging_pet_ct_2024",
+        "source_url": "evidence://data/evidence/cardiology/multisociety/cardiovascular_infection_imaging_pet_ct_2024",
+        "title": "ASNC/AATS/ACC/AHA/ASE/EANM/HRS/IDSA/SCCT/SNMMI/STS Consensus on FDG PET/CT and Leukocyte SPECT/CT for Cardiovascular Infection",
+        "chunks_indexed": 1499
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/microbiology_laboratory_utilization_2024",
+        "guideline_id": "idsa_microbiology_laboratory_utilization_2024",
+        "source_url": "evidence://data/evidence/infectious/idsa/microbiology_laboratory_utilization_2024",
+        "title": "IDSA/ASM Guide to Utilization of the Microbiology Laboratory for Diagnosis of Infectious Diseases: 2024 Update",
+        "chunks_indexed": 5054
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/tuberculosis_respiratory_isolation_community_2024",
+        "guideline_id": "idsa_tuberculosis_respiratory_isolation_community_2024",
+        "source_url": "evidence://data/evidence/infectious/idsa/tuberculosis_respiratory_isolation_community_2024",
+        "title": "NTCA/IDSA Guidelines for Respiratory Isolation and Restrictions to Reduce Transmission of Pulmonary TB in Community Settings",
+        "chunks_indexed": 1324
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/complicated_intra_abdominal_infections_update_2024",
+        "guideline_id": "idsa_complicated_intra_abdominal_infections_update_2024",
+        "source_url": "evidence://data/evidence/infectious/idsa/complicated_intra_abdominal_infections_update_2024",
+        "title": "IDSA 2024 Clinical Practice Guideline Update on Complicated Intra-abdominal Infections",
+        "chunks_indexed": 301
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/histoplasmosis_2025",
+        "guideline_id": "idsa_histoplasmosis_2025",
+        "source_url": "evidence://data/evidence/infectious/idsa/histoplasmosis_2025",
+        "title": "IDSA 2025 Clinical Practice Guideline Update on Histoplasmosis",
+        "chunks_indexed": 300
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/group_a_streptococcal_pharyngitis_2025",
+        "guideline_id": "idsa_group_a_streptococcal_pharyngitis_2025",
+        "source_url": "evidence://data/evidence/infectious/idsa/group_a_streptococcal_pharyngitis_2025",
+        "title": "IDSA 2025 Clinical Practice Guideline Update on Group A Streptococcal Pharyngitis",
+        "chunks_indexed": 269
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/mrsa_infections_2011",
+        "guideline_id": "idsa_mrsa_infections_2011",
+        "source_url": "evidence://data/evidence/infectious/idsa/mrsa_infections_2011",
+        "title": "IDSA Clinical Practice Guidelines for Treatment of MRSA Infections in Adults and Children (2011)",
+        "chunks_indexed": 1488
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/acute_bacterial_rhinosinusitis_2012",
+        "guideline_id": "idsa_acute_bacterial_rhinosinusitis_2012",
+        "source_url": "evidence://data/evidence/infectious/idsa/acute_bacterial_rhinosinusitis_2012",
+        "title": "IDSA Clinical Practice Guideline for Acute Bacterial Rhinosinusitis in Children and Adults (2012)",
+        "chunks_indexed": 1429
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/vaccination_immunocompromised_host_2013",
+        "guideline_id": "idsa_vaccination_immunocompromised_host_2013",
+        "source_url": "evidence://data/evidence/infectious/idsa/vaccination_immunocompromised_host_2013",
+        "title": "IDSA Clinical Practice Guideline for Vaccination of the Immunocompromised Host (2013)",
+        "chunks_indexed": 2153
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/skin_and_soft_tissue_infections_2014",
+        "guideline_id": "idsa_skin_and_soft_tissue_infections_2014",
+        "source_url": "evidence://data/evidence/infectious/idsa/skin_and_soft_tissue_infections_2014",
+        "title": "IDSA Practice Guidelines for Diagnosis and Management of Skin and Soft Tissue Infections: 2014 Update",
+        "chunks_indexed": 1536
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/hiv_chronic_kidney_disease_2014",
+        "guideline_id": "idsa_hiv_chronic_kidney_disease_2014",
+        "source_url": "evidence://data/evidence/infectious/idsa/hiv_chronic_kidney_disease_2014",
+        "title": "IDSA/HIVMA Clinical Practice Guideline for CKD in Patients with HIV: 2014 Update",
+        "chunks_indexed": 1460
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/native_vertebral_osteomyelitis_2015",
+        "guideline_id": "idsa_native_vertebral_osteomyelitis_2015",
+        "source_url": "evidence://data/evidence/infectious/idsa/native_vertebral_osteomyelitis_2015",
+        "title": "IDSA Clinical Practice Guidelines for Diagnosis and Treatment of Native Vertebral Osteomyelitis in Adults (2015)",
+        "chunks_indexed": 765
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/candidiasis_2016",
+        "guideline_id": "idsa_candidiasis_2016",
+        "source_url": "evidence://data/evidence/infectious/idsa/candidiasis_2016",
+        "title": "IDSA Clinical Practice Guideline for the Management of Candidiasis: 2016 Update",
+        "chunks_indexed": 2181
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/hap_vap_2016",
+        "guideline_id": "idsa_hap_vap_2016",
+        "source_url": "evidence://data/evidence/infectious/idsa/hap_vap_2016",
+        "title": "IDSA/ATS Management of Adults with Hospital-Acquired and Ventilator-Associated Pneumonia (2016)",
+        "chunks_indexed": 2246
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/coccidioidomycosis_2016",
+        "guideline_id": "idsa_coccidioidomycosis_2016",
+        "source_url": "evidence://data/evidence/infectious/idsa/coccidioidomycosis_2016",
+        "title": "IDSA Clinical Practice Guideline for the Treatment of Coccidioidomycosis (2016)",
+        "chunks_indexed": 1365
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/leishmaniasis_2016",
+        "guideline_id": "idsa_leishmaniasis_2016",
+        "source_url": "evidence://data/evidence/infectious/idsa/leishmaniasis_2016",
+        "title": "IDSA/ASTMH Diagnosis and Treatment of Leishmaniasis: Clinical Practice Guidelines (2016)",
+        "chunks_indexed": 2509
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/tuberculosis_diagnosis_2016",
+        "guideline_id": "idsa_tuberculosis_diagnosis_2016",
+        "source_url": "evidence://data/evidence/infectious/idsa/tuberculosis_diagnosis_2016",
+        "title": "ATS/IDSA/CDC Clinical Practice Guidelines: Diagnosis of Tuberculosis in Adults and Children (2016)",
+        "chunks_indexed": 1289
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/healthcare_associated_ventriculitis_meningitis_2017",
+        "guideline_id": "idsa_healthcare_associated_ventriculitis_meningitis_2017",
+        "source_url": "evidence://data/evidence/infectious/idsa/healthcare_associated_ventriculitis_meningitis_2017",
+        "title": "IDSA Clinical Practice Guidelines for Healthcare-Associated Ventriculitis and Meningitis (2017)",
+        "chunks_indexed": 1432
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/neurocysticercosis_2017",
+        "guideline_id": "idsa_neurocysticercosis_2017",
+        "source_url": "evidence://data/evidence/infectious/idsa/neurocysticercosis_2017",
+        "title": "IDSA/ASTMH Diagnosis and Treatment of Neurocysticercosis: 2017 Clinical Practice Guidelines",
+        "chunks_indexed": 1034
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/hiv_chronic_pain_management_2017",
+        "guideline_id": "idsa_hiv_chronic_pain_management_2017",
+        "source_url": "evidence://data/evidence/infectious/idsa/hiv_chronic_pain_management_2017",
+        "title": "HIVMA of IDSA Clinical Practice Guideline for Management of Chronic Pain in Patients Living with HIV (2017)",
+        "chunks_indexed": 1483
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/infectious_diarrhea_2017",
+        "guideline_id": "idsa_infectious_diarrhea_2017",
+        "source_url": "evidence://data/evidence/infectious/idsa/infectious_diarrhea_2017",
+        "title": "IDSA Clinical Practice Guidelines for Diagnosis and Management of Infectious Diarrhea (2017)",
+        "chunks_indexed": 1805
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/outpatient_parenteral_antimicrobial_therapy_2018",
+        "guideline_id": "idsa_outpatient_parenteral_antimicrobial_therapy_2018",
+        "source_url": "evidence://data/evidence/infectious/idsa/outpatient_parenteral_antimicrobial_therapy_2018",
+        "title": "IDSA Clinical Practice Guideline for Outpatient Parenteral Antimicrobial Therapy (2018)",
+        "chunks_indexed": 1149
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/seasonal_influenza_2018",
+        "guideline_id": "idsa_seasonal_influenza_2018",
+        "source_url": "evidence://data/evidence/infectious/idsa/seasonal_influenza_2018",
+        "title": "IDSA Clinical Practice Guidelines: 2018 Update on Seasonal Influenza",
+        "chunks_indexed": 2227
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020",
+        "guideline_id": "shea_healthcare_personnel_hep_b_c_hiv_2020",
+        "source_url": "evidence://data/evidence/infectious/shea/healthcare_personnel_hep_b_c_hiv_2020",
+        "title": "SHEA Management of Healthcare Personnel Living with Hepatitis B, Hepatitis C, or HIV (2020)",
+        "chunks_indexed": 469
+      },
+      {
+        "evidence_package_path": "data/evidence/womens_health/acog/maternal_immunizations_2026",
+        "guideline_id": "acog_maternal_immunizations_2026",
+        "source_url": "evidence://data/evidence/womens_health/acog/maternal_immunizations_2026",
+        "title": "ACOG Clinical Practice Guideline: Maternal Immunizations (2026)",
+        "chunks_indexed": 228
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/shea/sterilization_high_level_disinfection_2025",
+        "guideline_id": "shea_sterilization_high_level_disinfection_2025",
+        "source_url": "evidence://data/evidence/infectious/shea/sterilization_high_level_disinfection_2025",
+        "title": "SHEA Multisociety Guidance for Sterilization and High-Level Disinfection (2025)",
+        "chunks_indexed": 1225
+      },
+      {
+        "evidence_package_path": "data/evidence/critical_care/sccm/fever_critically_ill_patients_2023",
+        "guideline_id": "sccm_fever_critically_ill_patients_2023",
+        "source_url": "evidence://data/evidence/critical_care/sccm/fever_critically_ill_patients_2023",
+        "title": "SCCM/IDSA Evaluation and Management of Fever in Critically Ill Adult Patients (2023)",
+        "chunks_indexed": 544
+      },
+      {
+        "evidence_package_path": "data/evidence/preventive/aap/childhood_adolescent_immunization_schedule_2026",
+        "guideline_id": "aap_childhood_adolescent_immunization_schedule_2026",
+        "source_url": "evidence://data/evidence/preventive/aap/childhood_adolescent_immunization_schedule_2026",
+        "title": "AAP Recommended Childhood and Adolescent Immunization Schedule: United States, 2026",
+        "chunks_indexed": 184
+      },
+      {
+        "evidence_package_path": "data/evidence/infectious/idsa/prolonged_infusion_beta_lactam_2023",
+        "guideline_id": "idsa_prolonged_infusion_beta_lactam_2023",
+        "source_url": "evidence://data/evidence/infectious/idsa/prolonged_infusion_beta_lactam_2023",
+        "title": "International Consensus Recommendations for Prolonged-Infusion Beta-Lactam Antibiotics (2023)",
+        "chunks_indexed": 1559
+      },
+      {
+        "evidence_package_path": "data/evidence/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019",
+        "guideline_id": "aaos_periprosthetic_joint_infection_diagnosis_prevention_2019",
+        "source_url": "evidence://data/evidence/orthopedics/aaos/periprosthetic_joint_infection_diagnosis_prevention_2019",
+        "title": "AAOS Evidence-Based Clinical Practice Guideline for Diagnosis and Prevention of Periprosthetic Joint Infections (2019)",
+        "chunks_indexed": 2444
+      },
+      {
+        "evidence_package_path": "data/evidence/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022",
+        "guideline_id": "aaos_surgical_site_infection_extremity_trauma_2022",
+        "source_url": "evidence://data/evidence/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022",
+        "title": "AAOS Prevention of Surgical Site Infections After Major Extremity Trauma (2022)",
+        "chunks_indexed": 1509
+      },
+      {
+        "evidence_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_adult_2026",
+        "guideline_id": "sccm_surviving_sepsis_campaign_adult_2026",
+        "source_url": "evidence://data/evidence/critical_care/sccm/surviving_sepsis_campaign_adult_2026",
+        "title": "Surviving Sepsis Campaign International Guidelines for Management of Sepsis and Septic Shock in Adults (2026)",
+        "chunks_indexed": 1731
+      },
+      {
+        "evidence_package_path": "data/evidence/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026",
+        "guideline_id": "sccm_surviving_sepsis_campaign_pediatric_2026",
+        "source_url": "evidence://data/evidence/critical_care/sccm/surviving_sepsis_campaign_pediatric_2026",
+        "title": "Surviving Sepsis Campaign International Guidelines for Management of Sepsis and Septic Shock in Children (2026)",
+        "chunks_indexed": 1615
+      }
+    ],
+    "chunks_before": 383,
+    "chunks_after": 55103,
+    "chunks_added_net": 54720,
+    "index_version": "2026-07"
+  }
+}

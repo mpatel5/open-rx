@@ -1,0 +1,77 @@
+{
+  "id": "crit_src_hf_missing_beta_blocker",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_beta_blocker",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider initiating or optimizing a guideline-directed beta-blocker if not contraindicated.",
+  "sourceLanguage": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+  "evidenceIds": [
+    "ev_src_hf_missing_beta_blocker"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "absentRxclassKeywords": [
+    "beta-adrenergic blocker",
+    "beta adrenergic blocker"
+  ],
+  "absentIngredients": [
+    "metoprolol",
+    "carvedilol",
+    "bisoprolol",
+    "nebivolol"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "beta-adrenergic blocker",
+        "beta adrenergic blocker"
+      ],
+      "absentIngredients": [
+        "metoprolol",
+        "carvedilol",
+        "bisoprolol",
+        "nebivolol"
+      ]
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Consider initiating or optimizing a guideline-directed beta-blocker if not contraindicated.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:aha_acc_hfsa_hf_2022",
+    "sourceVersion": "2024",
+    "sourceSection": "heart_failure_guideline_directed_therapy",
+    "sourceSpan": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+    "sourceSpanOriginal": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+    "sourceSpanNormalized": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_hf_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+    "labelSetId": "aha_acc_hfsa_hf_2022",
+    "documentHash": "a8a49d9a920be7807f5184e161fd8ce040795af5d05a66cd77aa3e953d2c3065",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "AHA/ACC/HFSA 2022 Heart Failure",
+    "sourceOrganization": "AHA/ACC/HFSA",
+    "sectionHierarchy": [
+      "Hf Gdmt"
+    ],
+    "sourceQuoteHash": "99cbab76"
+  }
+}

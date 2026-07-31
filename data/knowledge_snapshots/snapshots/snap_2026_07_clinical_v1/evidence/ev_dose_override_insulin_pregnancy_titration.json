@@ -1,0 +1,8 @@
+{
+  "id": "ev_dose_override_insulin_pregnancy_titration",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "ADA Standards of Care \u2014 pregnancy",
+  "excerpt": "Insulin requirements change across pregnancy; intensify glucose monitoring and expect dose titration.",
+  "sectionTitle": "Dosage",
+  "sourceId": "ada_soc"
+}

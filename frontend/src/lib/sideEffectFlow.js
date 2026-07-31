@@ -12,42 +12,50 @@ export const SIDE_EFFECT_MEDICATION_FOLLOW_UP =
   "Which medicine are you asking about?\n\n"
   + "Type to search and pick from suggestions, or upload a photo or PDF of your prescription.";
 
-export const SIDE_EFFECT_SYMPTOM_PROMPT =
-  "What are you noticing? Pick the closest match, or choose Something else…";
-
 export const SIDE_EFFECT_TIMING_PROMPT = "When did this start?";
 
 export const SIDE_EFFECT_AFTER_PROMPT =
   "Would you like to ask about another side effect, or review all of your medications?";
 
-/** Gather steps for the side-effect short path. */
+/** Gather steps while streaming a side-effect answer. */
 export const SIDE_EFFECT_GATHER_STEPS = new Set([
-  "se_medication",
-  "se_symptom",
-  "se_symptom_other",
-  "se_timing",
   "se_answering",
-  "se_after",
 ]);
 
 /** Chip-only steps (composer locked). */
 export const SIDE_EFFECT_CHIP_STEPS = new Set([
-  "se_symptom",
-  "se_timing",
   "se_answering",
-  "se_after",
 ]);
 
-export const SIDE_EFFECT_SYMPTOM_OPTIONS = [
-  { id: "nausea", label: "Nausea or upset stomach" },
-  { id: "dizziness", label: "Dizziness or lightheaded" },
-  { id: "rash", label: "Rash or itching" },
-  { id: "headache", label: "Headache" },
-  { id: "fatigue", label: "Tiredness or fatigue" },
-  { id: "sleep", label: "Trouble sleeping" },
-  { id: "mood", label: "Mood changes" },
-  { id: "other", label: "Something else…", freeText: true },
-];
+/** Escape hatch when MedlinePlus has no matching symptom chip. */
+export const SIDE_EFFECT_OTHER_OPTION = {
+  id: "other",
+  label: "Something else…",
+  freeText: true,
+};
+
+/**
+ * Build symptom chips from MedlinePlus plus Something else….
+ * @param {Array<{ id?: string, label: string, serious?: boolean }>} fetched
+ */
+export function mergeSideEffectSymptomOptions(fetched = []) {
+  const merged = [];
+  const seen = new Set();
+  for (const option of fetched || []) {
+    const label = String(option?.label || "").trim();
+    if (!label) continue;
+    const id = String(option?.id || label.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim();
+    if (!id || id === "other" || seen.has(id)) continue;
+    seen.add(id);
+    merged.push({
+      id,
+      label,
+      ...(option?.serious ? { serious: true } : {}),
+    });
+  }
+  merged.push(SIDE_EFFECT_OTHER_OPTION);
+  return merged.slice(0, 12);
+}
 
 export const SIDE_EFFECT_TIMING_OPTIONS = [
   { id: "today", label: "Today" },
@@ -129,7 +137,7 @@ export function buildSideEffectQuestion({
   return (
     `I'm experiencing ${symptomPhrase} while taking ${med}. `
     + `It started ${timingPhrase}. `
-    + `According to the medication label, is this a known side effect or warning, `
+    + `According to MedlinePlus and the medication label, is this a known side effect or warning, `
     + `and when should I contact a pharmacist or doctor?`
   );
 }
@@ -151,9 +159,6 @@ export function buildSideEffectIntakePhases() {
  * @param {string|null} gatherStep
  */
 export function sideEffectPhaseIdForGatherStep(gatherStep) {
-  if (gatherStep === "se_medication") return "medication";
-  if (gatherStep === "se_symptom" || gatherStep === "se_symptom_other") return "symptom";
-  if (gatherStep === "se_timing") return "timing";
-  if (gatherStep === "se_answering" || gatherStep === "se_after") return "answer";
+  if (gatherStep === "se_answering") return "answer";
   return null;
 }

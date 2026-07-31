@@ -9,6 +9,8 @@ import {
   medicationQuestionAsk,
   questionTextForSuggestion,
   requiredGatesForMedicationQuestion,
+  resolveMedicationQuestionId,
+  isReviewMetaFollowUpQuestion,
 } from "./medicationQuestion.js";
 
 describe("medicationQuestion navigation", () => {
@@ -38,6 +40,62 @@ describe("medicationQuestion navigation", () => {
     );
     assert.match(text, /side effects/i);
     assert.match(text, /isotretinoin/i);
+  });
+
+  it("resolves storage question id from free-text wording", () => {
+    assert.equal(
+      resolveMedicationQuestionId("Where should I keep Medrol?"),
+      "storage"
+    );
+    assert.equal(
+      resolveMedicationQuestionId(
+        "What should I know about storage instructions while taking Medrol?",
+        "storage"
+      ),
+      "storage"
+    );
+  });
+
+  it("resolves missed-dose topics from natural wording", () => {
+    assert.equal(
+      resolveMedicationQuestionId("I forgot to take my lisinopril today"),
+      "forgot_today"
+    );
+    assert.equal(
+      resolveMedicationQuestionId("What should I do if I miss a dose?"),
+      "missed_dose"
+    );
+    assert.equal(resolveMedicationQuestionId("forgot dose"), "missed_dose");
+  });
+
+  it("uses explicit missed-dose question text for chip topics", () => {
+    const missed = questionTextForSuggestion(
+      { id: "missed_dose", label: "Missed dose", category: "administration", questionText: "What should I do if I miss a dose?" },
+      "lisinopril"
+    );
+    assert.equal(missed, "What should I do if I miss a dose?");
+
+    const forgot = questionTextForSuggestion(
+      {
+        id: "forgot_today",
+        label: "Forgot today's dose",
+        category: "administration",
+        questionText: "I forgot to take my dose today. What should I do?",
+      },
+      "lisinopril"
+    );
+    assert.match(forgot, /forgot to take my dose today/i);
+  });
+
+  it("flags review-meta follow-ups that should not use single-med Q&A", () => {
+    assert.equal(
+      isReviewMetaFollowUpQuestion("Are all of my medicines, including Medrol, still necessary?"),
+      true
+    );
+    assert.equal(
+      isReviewMetaFollowUpQuestion("What should I know about side effects while taking Medrol?"),
+      false
+    );
   });
 });
 

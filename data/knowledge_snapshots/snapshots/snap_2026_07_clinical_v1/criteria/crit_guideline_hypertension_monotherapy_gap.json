@@ -1,0 +1,33 @@
+{
+  "id": "crit_guideline_hypertension_monotherapy_gap",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "hypertension",
+  "matchedCondition": "hypertension_monotherapy_gap",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "vital",
+    "code": "systolic_bp",
+    "operator": ">=",
+    "value": 140.0,
+    "unit": "mmHg"
+  },
+  "sourceAction": "Consider intensifying antihypertensive therapy or adding a complementary agent class per guideline targets.",
+  "sourceLanguage": "Blood pressure appears above goal on a single antihypertensive agent.",
+  "evidenceIds": [
+    "ev_guideline_hypertension_monotherapy_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "minor",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "hypertension_monotherapy_gap",
+  "requiresVitals": {
+    "systolic_bp_gte": 140
+  },
+  "maxAntihypertensiveAgents": 1,
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

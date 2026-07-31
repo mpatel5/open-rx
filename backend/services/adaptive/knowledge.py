@@ -10,8 +10,8 @@ from backend.services.evidence.mothertobaby import (
     mothertobaby_indicates_pregnancy_concern,
     mothertobaby_supporting_ref,
 )
-from backend.services.safety.allergies import _get_label_sections_for_med, _normalize
-from backend.services.safety.pregnancy_dosing import medlineplus_indicates_pregnancy_concern
+from backend.services.clinical.allergy_detection import _get_label_sections_for_med, _normalize
+from backend.services.clinical.reproductive_safety_detection import medlineplus_indicates_pregnancy_concern
 
 # Sections used for monitoring-lab extraction (beyond the allergy subset).
 _MONITORING_SECTION_KEYS = (

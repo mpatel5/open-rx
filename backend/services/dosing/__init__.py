@@ -30,13 +30,11 @@ from backend.services.dosing.adjustments import (
     build_dose_adjustment_report,
     build_electrolyte_dose_report,
     build_geriatric_dose_report,
-    build_hepatic_dose_report,
     build_indication_dose_report,
     build_inr_dose_report,
     build_interaction_dose_report,
     build_pediatric_dose_report,
     build_pharmacogenomics_dose_report,
-    build_renal_dose_report,
     build_statin_dose_report,
     build_tdm_dose_report,
     build_weight_dose_report,
@@ -44,9 +42,7 @@ from backend.services.dosing.adjustments import (
 
 __all__ = [
     "build_dose_adjustment_report",
-    "build_renal_dose_report",
     "build_tdm_dose_report",
-    "build_hepatic_dose_report",
     "build_pediatric_dose_report",
     "build_antibiotic_insulin_dose_report",
     "build_electrolyte_dose_report",

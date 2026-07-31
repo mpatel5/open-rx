@@ -10,7 +10,6 @@ os.environ["OPENRX_SKIP_DAILYMED_DOSE_ENRICH"] = "1"
 from backend.services.dosing import (
     build_dose_adjustment_report,
     build_pediatric_dose_report,
-    build_renal_dose_report,
     build_tdm_dose_report,
     parse_dosing_excerpt,
     parse_renal_bands,

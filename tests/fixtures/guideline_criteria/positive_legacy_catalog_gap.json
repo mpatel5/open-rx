@@ -1,0 +1,25 @@
+{
+  "id": "crit_fixture_legacy_catalog_gap",
+  "knowledgeSnapshotId": "snap_fixture_guideline_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_sglt2i",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider adding an SGLT2 inhibitor with proven heart failure benefit.",
+  "sourceLanguage": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated.",
+  "evidenceIds": ["ev_fixture_legacy_catalog_gap"],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "hf_missing_sglt2i",
+  "absentRxclassKeywords": ["sglt2 inhibitor"],
+  "absentIngredients": ["empagliflozin", "dapagliflozin"],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

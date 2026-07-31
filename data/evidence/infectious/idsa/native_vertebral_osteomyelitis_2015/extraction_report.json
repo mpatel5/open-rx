@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "extractionMethod": "pymupdf_text_layer",
+  "pageCount": 22,
+  "charCount": 122144,
+  "warnings": [],
+  "lowTextPages": [],
+  "suspectedScannedPages": [],
+  "detectedTables": 12,
+  "sectionCount": 13,
+  "completedAt": "2026-07-25T18:08:06Z"
+}

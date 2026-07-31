@@ -1,0 +1,75 @@
+{
+  "id": "crit_src_af_triple_antithrombotic",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_triple_antithrombotic",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Review need for dual antiplatelet therapy with anticoagulation; de-escalate to anticoagulant monotherapy or anticoagulant plus single antiplatelet when possible.",
+  "sourceLanguage": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+  "evidenceIds": [
+    "ev_src_af_triple_antithrombotic"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "requiresAllRxclassGroups": [
+    [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    [
+      "antiplatelet",
+      "platelet aggregation inhibitor"
+    ]
+  ],
+  "requiresMultipleAntiplatelet": true,
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Review need for dual antiplatelet therapy with anticoagulation; de-escalate to anticoagulant monotherapy or anticoagulant plus single antiplatelet when possible.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2024",
+    "sourceSection": "bleeding_risk_antithrombotic_optimization",
+    "sourceSpan": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+    "sourceSpanOriginal": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+    "sourceSpanNormalized": "Anticoagulant plus two or more antiplatelet agents increases major bleeding risk without clear benefit for most patients with AF.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_af_bleeding_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "55cf008ac93cb6c5e2463a22c25f8b5b5f864630f6a5ad0b09e6b061d005c434",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
+    "sourceOrganization": "ACC/AHA",
+    "sectionHierarchy": [
+      "Bleeding Risk"
+    ],
+    "sourceQuoteHash": "8dcb9207",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

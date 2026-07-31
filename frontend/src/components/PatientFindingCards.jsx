@@ -8,6 +8,8 @@ import {
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
+import MedicationCostCard from "./MedicationCostCard";
+import PatientReviewSaveActions from "./PatientReviewSaveActions";
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
@@ -162,17 +164,9 @@ function MedicationCostSection({ analysis }) {
               : ""}
           </p>
           <ul className="patient-cost-list">
-            {prices.map((price) => {
-              const amount = formatMonthlyCost(price.estimated_monthly_cost);
-              return (
-                <li key={price.medication} className="patient-cost-row">
-                  <span className="patient-cost-med">{price.medication}</span>
-                  <span className={`patient-cost-amount${price.has_price ? "" : " patient-cost-amount--unavailable"}`}>
-                    {price.has_price && amount ? `${amount}/mo` : "Cost unavailable"}
-                  </span>
-                </li>
-              );
-            })}
+            {prices.map((price) => (
+              <MedicationCostCard key={price.medication} price={price} />
+            ))}
           </ul>
         </>
       )}
@@ -220,7 +214,21 @@ function FindingArticle({ action }) {
   );
 }
 
-function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant = "full" }) {
+function PatientFindingCards({
+  analysis,
+  onAskQuestion,
+  asking,
+  onPrint,
+  variant = "full",
+  onRequestSaveReview,
+  saveNaming = false,
+  saveNameDraft = "",
+  onSaveNameDraftChange,
+  onConfirmSaveReview,
+  onCancelSaveReview,
+  savedReviewName = "",
+  reviewSaved = false,
+}) {
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
@@ -237,6 +245,7 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant
   const prices = medicationPricesForDisplay(analysis);
   const cheaper = cheaperAlternativesForDisplay(analysis);
   const medCount = summary?.medication_count ?? 0;
+  const medCountLabel = `${medCount} ${medCount === 1 ? "medicine" : "medicines"}`;
   const age = summary?.patient?.age;
   const hasFindings = actions.length > 0 || keyMessages.length > 0;
   const sourceLinks = costOnly ? [] : discussionLinks(actions);
@@ -265,15 +274,9 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant
                 ? "New medication check"
                 : "Your medication review"}
           </p>
-          <h3>
-            {costOnly
-              ? (
-                <>
-                  {medCount} {medCount === 1 ? "medicine" : "medicines"}
-                  {" · cash price estimates"}
-                </>
-              )
-              : newMedication
+          {!costOnly && (
+            <h3>
+              {newMedication
                 ? (
                   <>
                     {newMedication} with your regimen
@@ -282,11 +285,12 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant
                 )
                 : (
                   <>
-                    {medCount} {medCount === 1 ? "medicine" : "medicines"} reviewed
+                    Review of {medCountLabel}
                     {age != null ? ` · age ${age}` : ""}
                   </>
                 )}
-          </h3>
+            </h3>
+          )}
           <p className="muted">
             {costOnly
               ? (
@@ -425,6 +429,18 @@ function PatientFindingCards({ analysis, onAskQuestion, asking, onPrint, variant
         </p>
         {!costOnly && <EvidenceLinks links={sourceLinks} label="Links to discuss" />}
       </div>
+
+      <PatientReviewSaveActions
+        onRequestSaveReview={onRequestSaveReview}
+        saveNaming={saveNaming}
+        saveNameDraft={saveNameDraft}
+        onSaveNameDraftChange={onSaveNameDraftChange}
+        onConfirmSaveReview={onConfirmSaveReview}
+        onCancelSaveReview={onCancelSaveReview}
+        savedReviewName={savedReviewName}
+        reviewSaved={reviewSaved}
+        onPrint={onPrint}
+      />
     </div>
   );
 }

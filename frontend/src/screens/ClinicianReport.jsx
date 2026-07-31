@@ -1,9 +1,12 @@
 import { useState } from "react";
 import SummaryCards from "../components/SummaryCards";
+import ClinicianSaveCaseControl from "../components/clinical/ClinicianSaveCaseControl";
 import DataQualityPanel from "../components/DataQualityPanel";
+import MissingLabsPanel from "../components/MissingLabsPanel";
 import InteractionTable from "../components/InteractionTable";
 import MedicationTable from "../components/MedicationTable";
 import AssistantBox from "../components/AssistantBox";
+import NoteBuilder from "./NoteBuilder";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -17,33 +20,85 @@ function priorityClass(priority) {
   return `finding-card--${(priority || "medium").toLowerCase()}`;
 }
 
-function ClinicianReport({ report, onNewReview, onDraftNote }) {
+function ClinicianReport({
+  report,
+  intakeProfile,
+  onNewReview,
+  onDraftNote,
+  onRerunAnalysis,
+  rerunning = false,
+  embedded = false,
+  caseSaved = false,
+  saveNaming = false,
+  saveNameDraft = "",
+  onSaveNameDraftChange,
+  onConfirmSaveCase,
+  onCancelSaveCase,
+  onRequestSaveCase,
+  savedCaseName = "",
+  caseId = null,
+  onSaveCase,
+  onArchiveCase,
+  savingCase = false,
+}) {
   const summary = report.summary;
   const result = report.result;
   const actions = sortActions(summary.actions);
   const [selectedId, setSelectedId] = useState(actions[0]?.id || null);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [hasGeneratedNote, setHasGeneratedNote] = useState(false);
   const selected = actions.find((a) => a.id === selectedId) || null;
 
+  function closeNotePanel() {
+    setNoteOpen(false);
+    setHasGeneratedNote(false);
+  }
+
   return (
-    <div className="report-screen">
-      <div className="report-header">
-        <div>
-          <h2>Findings dashboard</h2>
-          <p className="muted">
-            {summary.patient?.name || "Unknown patient"}
-            {summary.patient?.age != null && `, ${summary.patient.age}`}
-            {summary.patient?.sex && ` ${summary.patient.sex}`}
-            {" · "}
-            {summary.medication_count} medications
-          </p>
+    <div className={`report-screen${embedded ? " report-screen--embedded" : ""}`}>
+      {!embedded && (
+        <div className="report-header">
+          <div>
+            <h2>Findings dashboard</h2>
+            <p className="muted">
+              {summary.patient?.name || "Unknown patient"}
+              {summary.patient?.age != null && `, ${summary.patient.age}`}
+              {summary.patient?.sex && ` ${summary.patient.sex}`}
+              {" · "}
+              {summary.medication_count} medications
+            </p>
+          </div>
+          <div className="report-actions no-print">
+            {onSaveCase && (
+              <ClinicianSaveCaseControl
+                report={report}
+                intakeProfile={intakeProfile}
+                caseId={caseId}
+                savedName={savedCaseName}
+                caseSaved={caseSaved}
+                saving={savingCase}
+                onSave={onSaveCase}
+                onArchive={onArchiveCase}
+              />
+            )}
+            <button className="secondary-button" type="button" onClick={() => window.print()}>
+              Print
+            </button>
+            <button className="secondary-button" onClick={onNewReview}>
+              Review another patient
+            </button>
+            <button className="primary-button" onClick={onDraftNote}>Draft note →</button>
+          </div>
         </div>
-        <div className="report-actions">
-          <button className="secondary-button" onClick={onNewReview}>New review</button>
-          <button className="primary-button" onClick={onDraftNote}>Draft note →</button>
-        </div>
-      </div>
+      )}
 
       <SummaryCards summary={summary} />
+      <MissingLabsPanel
+        report={report}
+        intakeProfile={intakeProfile}
+        onRerun={onRerunAnalysis}
+        busy={rerunning}
+      />
       <DataQualityPanel dataQuality={summary.data_quality} />
 
       <div className="findings-layout">
@@ -87,13 +142,6 @@ function ClinicianReport({ report, onNewReview, onDraftNote }) {
 
               <h4>Clinical reasoning</h4>
               <p>{selected.reason || "—"}</p>
-
-              {selected.plain_language && (
-                <>
-                  <h4>Plain-language explanation</h4>
-                  <p className="plain-language">{selected.plain_language}</p>
-                </>
-              )}
 
               {selected.expected_benefit && (
                 <>
@@ -163,12 +211,162 @@ function ClinicianReport({ report, onNewReview, onDraftNote }) {
 
       <InteractionTable result={result} />
       <MedicationTable medications={summary.medications} />
-      <AssistantBox report={report} audience="clinician" />
+      {!embedded && <AssistantBox report={report} audience="clinician" />}
 
-      <details className="raw-json">
-        <summary>Raw JSON</summary>
-        <pre>{JSON.stringify(report, null, 2)}</pre>
-      </details>
+      {embedded && noteOpen && (
+        <NoteBuilder
+          embedded
+          report={report}
+          onHasNoteChange={setHasGeneratedNote}
+        />
+      )}
+
+      {embedded && (
+        <div
+          className={`report-embedded-actions no-print${
+            noteOpen ? " report-embedded-actions--with-note" : ""
+          }`}
+        >
+          {saveNaming ? (
+            <>
+              {noteOpen && (
+                <div className="report-embedded-actions-row">
+                  {hasGeneratedNote ? (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={closeNotePanel}
+                    >
+                      Hide note
+                    </button>
+                  ) : (
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={closeNotePanel}
+                    >
+                      Close
+                    </button>
+                  )}
+                  <button className="secondary-button" type="button" onClick={() => window.print()}>
+                    Print
+                  </button>
+                </div>
+              )}
+              <form
+                className="report-save-case-row"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onConfirmSaveCase?.();
+                }}
+              >
+                <label className="report-save-case-field">
+                  <span>Case name</span>
+                  <input
+                    type="text"
+                    value={saveNameDraft}
+                    onChange={(event) => onSaveNameDraftChange?.(event.target.value)}
+                    placeholder="e.g. 78F warfarin polypharmacy"
+                    maxLength={80}
+                    autoFocus
+                  />
+                </label>
+                <div className="report-save-case-buttons">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={onCancelSaveCase}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={!saveNameDraft.trim()}
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : (
+            <>
+              <div className="report-embedded-actions-row">
+                {!noteOpen ? (
+                  <>
+                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                      Print
+                    </button>
+                    {onRequestSaveCase && (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={onRequestSaveCase}
+                        disabled={caseSaved}
+                      >
+                        {caseSaved
+                          ? (savedCaseName ? `Saved · ${savedCaseName}` : "Saved")
+                          : "Save case"}
+                      </button>
+                    )}
+                    <button
+                      className="primary-button"
+                      type="button"
+                      onClick={() => setNoteOpen(true)}
+                    >
+                      Generate Clinical Note
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {hasGeneratedNote ? (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={closeNotePanel}
+                      >
+                        Hide note
+                      </button>
+                    ) : (
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        onClick={closeNotePanel}
+                      >
+                        Close
+                      </button>
+                    )}
+                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                      Print
+                    </button>
+                  </>
+                )}
+              </div>
+              {noteOpen && onRequestSaveCase && (
+                <div className="report-embedded-actions-save">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={onRequestSaveCase}
+                    disabled={caseSaved}
+                  >
+                    {caseSaved
+                      ? (savedCaseName ? `Saved · ${savedCaseName}` : "Saved")
+                      : "Save case"}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {!embedded && (
+        <details className="raw-json">
+          <summary>Raw JSON</summary>
+          <pre>{JSON.stringify(report, null, 2)}</pre>
+        </details>
+      )}
     </div>
   );
 }

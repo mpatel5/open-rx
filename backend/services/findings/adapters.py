@@ -135,7 +135,7 @@ def adapt_contraindication_report(report: dict | None) -> list[Finding]:
             display_name=entry.get("raw_name") or entry.get("medication"),
             rule_id=entry.get("rule_id"),
             engine="contraindications",
-            match_type=entry.get("match_type") or "curated_rule",
+            match_type=entry.get("match_type") or "label_contraindication",
             reference_url=entry.get("reference_url"),
             finding_id=entry.get("issue_id") or entry.get("finding_id"),
             legacy_finding_type="contraindication" if category == "contraindication" else "pregnancy_safety",
@@ -217,7 +217,50 @@ def adapt_hepatic_dose_report(dose_adjustment_report: dict | None) -> list[Findi
     return findings
 
 
+def adapt_pregnancy_dose_report(dose_adjustment_report: dict | None) -> list[Finding]:
+    """Adapt pregnancy dose-adjustment block — NOT reproductive safety (pregnancy_report)."""
+    pregnancy = (dose_adjustment_report or {}).get("pregnancy_dose") or {}
+    trimester = pregnancy.get("pregnancy_trimester")
+    findings: list[Finding] = []
+    for adjustment in pregnancy.get("adjustments") or []:
+        evidence_items = [
+            _evidence_from_dict(
+                adjustment,
+                default_source=adjustment.get("source") or adjustment.get("guideline") or "Pregnancy dose guidance",
+                default_source_type="label" if adjustment.get("reference_url") else "consensus",
+                fallback_url=adjustment.get("reference_url"),
+            )
+        ]
+        rule_id = adjustment.get("rule_id") or f"pregnancy_dose_{adjustment.get('medication') or 'medication'}"
+        rationale = "pregnancy"
+        if trimester is not None:
+            rationale = f"pregnancy trimester {trimester}"
+        elif adjustment.get("pregnancy_trimester") is not None:
+            rationale = f"pregnancy trimester {adjustment.get('pregnancy_trimester')}"
+        findings.append(_finalize_finding(Finding(
+            category="pregnancy_dose",
+            severity=adjustment.get("severity") or "moderate",
+            recommendation=adjustment.get("how_to_adjust") or adjustment.get("recommendation") or adjustment.get("action") or "",
+            rationale=rationale,
+            evidence=evidence_items,
+            confidence=_confidence_from_finding(adjustment, evidence_items),
+            medication=adjustment.get("medication") or adjustment.get("matched_ingredient"),
+            display_name=adjustment.get("raw_name") or adjustment.get("medication"),
+            rule_id=rule_id,
+            engine="pregnancy_dose_adjustment",
+            match_type="pregnancy_dose_rule",
+            reference_url=adjustment.get("reference_url"),
+            finding_id=str(rule_id).upper(),
+            legacy_finding_type="pregnancy_dose_adjustment",
+            extra={"pregnancy_trimester": adjustment.get("pregnancy_trimester") or trimester},
+            **explainability_kwargs(adjustment),
+            audit=audit_from_legacy(adjustment, engine="pregnancy_dose_adjustment", evidence=evidence_items),
+        ), adjustment))
+    return findings
+
+
 def adapt_pregnancy_report(report: dict | None) -> list[Finding]:
+    """Reproductive safety findings — NOT pregnancy dose adjustments."""
     findings: list[Finding] = []
     for entry in (report or {}).get("findings") or []:
         evidence_items = [
@@ -296,6 +339,14 @@ def adapt_lactation_report(report: dict | None) -> list[Finding]:
             extra["lactmed"] = entry["lactmed"]
         if entry.get("mothertobaby"):
             extra["mothertobaby"] = entry["mothertobaby"]
+        if entry.get("rag"):
+            extra["rag"] = entry["rag"]
+        if entry.get("supporting_sources"):
+            extra["supporting_sources"] = entry["supporting_sources"]
+        if entry.get("primary_source"):
+            extra["primary_source"] = entry["primary_source"]
+        if entry.get("guidance_theme"):
+            extra["guidance_theme"] = entry["guidance_theme"]
         findings.append(_finalize_finding(Finding(
             category="lactation",
             severity=entry.get("severity") or "moderate",
@@ -603,5 +654,4 @@ def collect_pipeline_findings(
     findings.extend(adapt_pregnancy_report(pregnancy_report))
     findings.extend(adapt_deprescribing_report(deprescribing_report))
     findings.extend(adapt_geriatric_safety_report(geriatric_safety_report))
-    findings.extend(adapt_guideline_gap_report(guideline_report))
     return findings

@@ -1,0 +1,46 @@
+{
+  "id": "crit_thiazide_anuria",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "5487",
+      "display": "hydrochlorothiazide"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2409",
+      "display": "chlorthalidone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6916",
+      "display": "metolazone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5764",
+      "display": "indapamide"
+    }
+  ],
+  "criterionType": "contraindication",
+  "matchedCondition": "anuria",
+  "triggerId": "anuria",
+  "applicability": {
+    "kind": "presence",
+    "factType": "diagnosis",
+    "code": "anuria",
+    "expected": true
+  },
+  "sourceAction": "Avoid thiazide diuretics in anuria; recommend an alternative diuretic strategy.",
+  "sourceLanguage": "Contraindicated in anuria. Thiazide diuretics require renal excretion of sodium and water.",
+  "evidenceIds": [
+    "ev_dailymed_thiazide_anuria"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "provenanceClassification": "manually_authored_test_only",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

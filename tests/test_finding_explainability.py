@@ -4,7 +4,7 @@ from backend.models.finding import Evidence
 from backend.services.findings.emitter import emit_catalog_rule_finding, emit_finding, finding_to_legacy_dict
 from backend.services.findings.explainability import explainability_from_source, explainability_kwargs
 from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
-from backend.reference_db import load_deprescribing_rules_catalog, load_pregnancy_dose_rules_catalog
+from backend.reference_db import load_deprescribing_rules_catalog
 
 
 def _valid_evidence(**overrides) -> Evidence:
@@ -46,11 +46,21 @@ def test_explainability_from_interaction_label_fields():
 
 
 def test_emit_catalog_rule_finding_carries_explainability():
-    catalog = load_pregnancy_dose_rules_catalog()
-    rule = next(
-        item for item in catalog["rules"]
-        if item["rule_id"] == "pregnancy_warfarin_first_trimester"
-    )
+    rule = {
+        "rule_id": "pregnancy_warfarin_first_trimester",
+        "recommendation": "Avoid warfarin in first trimester when possible.",
+        "reason": "Teratogenic risk in first trimester.",
+        "source": "MotherToBaby",
+        "reference_url": "https://mothertobaby.org/fact-sheets/warfarin-pregnancy/",
+        "citation": "Teratogenic risk in first trimester.",
+        "last_reviewed": "2026-06-27",
+        "dose_suggestions": [{
+            "alternative": "enoxaparin",
+            "suggested_dose": "1 mg/kg SC q12h",
+            "monitoring": "Anti-Xa peak 0.6–1.0 IU/mL when high-risk",
+        }],
+    }
+    catalog = {"rules": [rule], "catalog_version": "fixture", "evidence_defaults": {}}
     legacy = emit_catalog_rule_finding(
         category="pregnancy",
         rule=rule,
@@ -67,11 +77,17 @@ def test_emit_catalog_rule_finding_carries_explainability():
 
 
 def test_deprescribing_rule_reason_surfaces_as_potential_consequence():
-    catalog = load_deprescribing_rules_catalog()
-    rule = next(
-        item for item in catalog["rules"]
-        if item["rule_id"] == "beers_zolpidem_elderly"
-    )
+    rule = {
+        "rule_id": "beers_zolpidem_elderly",
+        "recommendation": "Avoid in older adults.",
+        "reason": "Increased fall and delirium risk.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://example.org/beers",
+        "citation": "Beers criteria excerpt.",
+        "last_reviewed": "2026-06-27",
+        "confidence": "high",
+    }
+    catalog = {"rules": [rule], "catalog_version": "fixture", "evidence_defaults": {}}
     legacy = emit_catalog_rule_finding(
         category="deprescribing",
         rule=rule,

@@ -1,0 +1,102 @@
+{
+  "id": "crit_ddi_ssri_maoi_serotonin_syndrome",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "4493",
+      "display": "fluoxetine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "36437",
+      "display": "sertraline"
+    },
+    {
+      "system": "rxnorm",
+      "code": "32937",
+      "display": "paroxetine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2556",
+      "display": "citalopram"
+    },
+    {
+      "system": "rxnorm",
+      "code": "321988",
+      "display": "escitalopram"
+    },
+    {
+      "system": "rxnorm",
+      "code": "42355",
+      "display": "fluvoxamine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1086769",
+      "display": "vilazodone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1455099",
+      "display": "vortioxetine"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "8123",
+      "display": "phenelzine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10734",
+      "display": "tranylcypromine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6011",
+      "display": "isocarboxazid"
+    },
+    {
+      "system": "rxnorm",
+      "code": "9639",
+      "display": "selegiline"
+    },
+    {
+      "system": "rxnorm",
+      "code": "190376",
+      "display": "linezolid"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6878",
+      "display": "methylene blue"
+    },
+    {
+      "system": "rxnorm",
+      "code": "134748",
+      "display": "134748"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Contraindicated. Allow adequate washout between SSRI and MAOI (fluoxetine requires longer interval).",
+  "sourceLanguage": "Combined serotonergic activity with MAO inhibition.. Serotonin syndrome \u2014 potentially fatal.",
+  "evidenceIds": [
+    "ev_ddi_ssri_maoi_serotonin_syndrome"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "ssri_maoi_serotonin_syndrome",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

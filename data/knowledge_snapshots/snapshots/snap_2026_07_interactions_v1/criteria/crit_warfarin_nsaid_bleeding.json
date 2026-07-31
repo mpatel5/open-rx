@@ -1,0 +1,32 @@
+{
+  "id": "crit_warfarin_nsaid_bleeding",
+  "knowledgeSnapshotId": "snap_2026_07_interactions_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "11289",
+      "display": "warfarin"
+    }
+  ],
+  "objectCodes": [
+    { "system": "rxnorm", "code": "5640", "display": "ibuprofen" },
+    { "system": "rxnorm", "code": "7258", "display": "naproxen" },
+    { "system": "rxnorm", "code": "35827", "display": "ketorolac" },
+    { "system": "rxnorm", "code": "5781", "display": "indomethacin" },
+    { "system": "rxnorm", "code": "3355", "display": "diclofenac" },
+    { "system": "rxnorm", "code": "41493", "display": "meloxicam" },
+    { "system": "rxnorm", "code": "140587", "display": "celecoxib" }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid NSAIDs if possible; prefer acetaminophen for analgesia. If an NSAID is required, use the lowest dose briefly, consider gastroprotection, and monitor INR and bleeding.",
+  "sourceLanguage": "NSAIDs inhibit platelet function and can cause GI mucosal injury; warfarin impairs coagulation. Concomitant use markedly increases bleeding risk, especially GI bleeding.",
+  "evidenceIds": ["ev_dailymed_warfarin_nsaid"],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major"
+}

@@ -6,19 +6,15 @@ Central index for where clinical knowledge lives. Start here when asking
 
 CURATED (static JSON in data/reference/, editable in-repo)
 ---------------------------------------------------------
-• contraindications/critical_contraindication_rules.json
-• therapeutic_alternatives/therapeutic_alternatives.json
+• contraindications/critical_contraindication_rules.json (trigger definitions for DailyMed label scan only)
 
 SYNCED (API → JSON → SQLite cache; refresh via sync scripts)
 -----------------------------------------------------------
 • catalogs/cpic_pharmacogenomics.json (scripts/sync_cpic.py → CPIC API)
-• catalogs/clinical_dose_overrides.json (geriatric, weight/BSA, pregnancy dose, Child-Pugh hepatic)
-• contraindications/lactation_rules.json
 • Retrieved at runtime: LactMed® (NCBI Bookshelf NBK501922) via backend/services/evidence/lactmed.py
 • Retrieved at runtime: MotherToBaby fact sheets via backend/services/evidence/mothertobaby.py
-• Curated MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (RAG + drug-specific links)
-• contraindications/pregnancy_dose_rules.json
-• deprescribing/deprescribing_rules.json
+• Synced MotherToBaby URL catalog: data/reference/mothertobaby/fact_sheets.json (scripts/sync_mothertobaby.py)
+• Dynamic guideline route profiles: data/reference/guideline_routes/guideline_route_profiles.json
 
 DYNAMIC (runtime / separate DB, not hand-edited catalogs)
 --------------------------------------------------------
@@ -566,48 +562,45 @@ def load_contraindication_critical_catalog() -> dict:
 
 
 def load_curated_drug_interactions_catalog() -> dict:
-    """Internal curated DDI trigger pairs; supplements openFDA label scan. Shipped citations use DailyMed."""
-    return _load_static_catalog("interactions/curated_drug_interactions.json")
+    """Retired — DDI findings come from FDA DailyMed label scan only."""
+    return {"catalog_version": 0, "pairs": [], "title": "Curated DDI pairs (retired)"}
 
 
 def load_lactation_rules_catalog() -> dict:
-    """Curated lactation safety rules when breastfeeding is documented."""
-    return _load_static_catalog("contraindications/lactation_rules.json")
+    """Retired — lactation findings come from LactMed, MotherToBaby, and DailyMed labels."""
+    return {"catalog_version": 0, "rules": [], "title": "Lactation rules (retired)"}
 
 
 def load_pregnancy_dose_rules_catalog() -> dict:
-    """Curated pregnancy dose adjustment and monitoring rules."""
-    return _load_static_catalog("contraindications/pregnancy_dose_rules.json")
+    """Retired — pregnancy findings come from MotherToBaby and DailyMed labels."""
+    return {"catalog_version": 0, "rules": [], "title": "Pregnancy dose rules (retired)"}
 
 
 def load_deprescribing_rules_catalog() -> dict:
-    """Curated deprescribing rules (Beers/STOPP-inspired)."""
-    return _load_static_catalog("deprescribing/deprescribing_rules.json")
+    """Retired — deprescribing findings come from upstream evidence and governed snapshots."""
+    return {"catalog_version": 0, "rules": [], "title": "Deprescribing rules (retired)"}
 
 
 def load_geriatric_safety_rules_catalog() -> dict:
-    """Curated geriatric safety rules (burden, fall risk, frailty)."""
-    return _load_static_catalog("geriatric/geriatric_safety_rules.json")
-
-
-def load_therapeutic_alternatives_catalog() -> dict:
-    """Curated medication swap suggestions for contraindication and allergy findings."""
-    return _load_static_catalog("therapeutic_alternatives/therapeutic_alternatives.json")
+    """Retired — geriatric findings come from DailyMed labels and governed snapshots."""
+    return {"catalog_version": 0, "rules": [], "title": "Geriatric safety rules (retired)"}
 
 
 def load_guideline_routes_catalog() -> dict:
-    """Curated condition → society guideline routing for RAG retrieval."""
-    return _load_static_catalog("guideline_routes/guideline_routes.json")
+    """Condition → guideline routing for RAG retrieval (dynamic profile bindings)."""
+    from backend.services.evidence.guideline_route_catalog import load_guideline_routes_catalog as _load_dynamic
+
+    return _load_dynamic()
 
 
 def load_guideline_recommendation_topics_catalog() -> dict:
-    """Curated structured recommendation topics keyed by guideline route_id."""
-    return _load_static_catalog("guideline_routes/guideline_recommendation_topics.json")
+    """Retired — recommendations come from retrieved guideline evidence only."""
+    return {"catalog_version": 0, "topics_by_route": {}, "title": "Guideline topics (retired)"}
 
 
 def load_guideline_optimizer_rules_catalog() -> dict:
-    """Curated medication-list guideline optimization rules keyed by condition route."""
-    return _load_static_catalog("guideline_routes/guideline_optimizer_rules.json")
+    """Retired — guideline gaps come from governed snapshots and RAG evidence only."""
+    return {"catalog_version": 0, "rules": [], "title": "Guideline optimizer rules (retired)"}
 
 
 def load_guideline_society_portals_catalog() -> dict:
@@ -636,8 +629,8 @@ def iter_guideline_society_portals() -> list[dict]:
 
 
 def load_assessment_gaps_catalog() -> dict:
-    """Curated assessment gaps requiring data beyond the medication list."""
-    return _load_static_catalog("guideline_routes/assessment_gaps.json")
+    """Retired — assessment prompts must come from retrieved guideline evidence only."""
+    return {"catalog_version": 0, "gaps": [], "title": "Assessment gaps (retired)"}
 
 
 def load_statin_intensity_catalog() -> dict:
@@ -646,8 +639,19 @@ def load_statin_intensity_catalog() -> dict:
     return table if isinstance(table, dict) else load_catalog_blob("statin_intensity")
 
 
+_RETIRED_CATALOG_STUBS = {
+    "clinical_dose_overrides": {
+        "catalog_version": 0,
+        "rules": [],
+        "title": "Clinical dose overrides (retired)",
+    },
+}
+
+
 def load_catalog_blob(catalog_id: str) -> dict:
     """Load full JSON catalog (e.g. statin intensity table)."""
+    if catalog_id in _RETIRED_CATALOG_STUBS:
+        return dict(_RETIRED_CATALOG_STUBS[catalog_id])
     ensure_reference_db()
     manifest = _load_manifest()
     entry = next(c for c in manifest["catalogs"] if c["catalog_id"] == catalog_id)
@@ -718,10 +722,11 @@ def load_cpic_rules(family: str | None = None) -> list[dict]:
 
 
 def load_clinical_override_rules(family: str | None = None) -> list[dict]:
-    """Load curated clinical dose override rules (geriatric, weight/BSA, pregnancy, hepatic)."""
+    """Curated clinical dose overrides retired — DailyMed dose_rule_db + CPIC only."""
     ensure_reference_db()
     version = _stored_catalog_version(CLINICAL_OVERRIDE_CATALOG_ID) or 0
-    return list(_cached_clinical_override_rules(version, family or ""))
+    rules = list(_cached_clinical_override_rules(version, family or ""))
+    return [rule for rule in rules if rule.get("rule_id")]
 
 
 def load_all_override_rules(family: str | None = None) -> list[dict]:

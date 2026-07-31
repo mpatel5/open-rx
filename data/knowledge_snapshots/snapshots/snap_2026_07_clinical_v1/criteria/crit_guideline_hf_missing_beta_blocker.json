@@ -1,0 +1,35 @@
+{
+  "id": "crit_guideline_hf_missing_beta_blocker",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_beta_blocker",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider initiating or optimizing a guideline-directed beta-blocker if not contraindicated.",
+  "sourceLanguage": "Evidence-based beta-blocker therapy is a core GDMT pillar for HFrEF when tolerated.",
+  "evidenceIds": [
+    "ev_guideline_hf_missing_beta_blocker"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "hf_missing_beta_blocker",
+  "absentRxclassKeywords": [
+    "beta-adrenergic blocker",
+    "beta adrenergic blocker"
+  ],
+  "absentIngredients": [
+    "metoprolol",
+    "carvedilol",
+    "bisoprolol",
+    "nebivolol"
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

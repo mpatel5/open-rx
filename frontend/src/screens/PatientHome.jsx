@@ -12,6 +12,11 @@ import {
 import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
+import CostIntakeFlow from "../components/CostIntakeFlow";
+import { medicationNamesFromCostProfile } from "../lib/costIntakeForm";
+import MedicationQuestionFlow from "../components/MedicationQuestionFlow";
+import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
+import SideEffectIntakeFlow from "../components/SideEffectIntakeFlow";
 import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
 import {
   ALLERGY_PROMPT,
@@ -38,31 +43,36 @@ import {
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
 } from "../lib/adaptiveIntake";
-import { intakeFromExtracted, looksLikeCaseUpdate } from "../lib/conversation";
+import {
+  createFormNotice,
+  insertMessageAfterIntake,
+  intakeFromExtracted,
+  looksLikeCaseUpdate,
+} from "../lib/conversation";
 import { evidenceLinksForAction } from "../lib/evidenceLinks";
 import { askAnswerEvidenceLinks } from "../lib/patientAskCards";
 import { isPatientComposerLocked, COMPOSER_CHIP_STEPS } from "../lib/patientComposerLock";
 import { computePatientIntakeProgress } from "../lib/patientIntakeProgress";
+import {
+  applyReproductiveIntakeSkipProfile,
+  pregnancyIntakeApplicable,
+} from "../lib/pregnancyIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
+import { patientFacingError } from "../lib/patientFacingError";
 import {
   choicesForMedicationQuestionMenu,
+  classifyMedicationQuestion,
   medicationQuestionAsk,
   MEDICATION_QUESTION_FOLLOW_UP,
   questionTextForSuggestion,
+  resolveMedicationQuestionId,
+  isReviewMetaFollowUpQuestion,
   applyGateAnswer,
   extractOtherMedicationFromQuestion,
   requiredGatesForMedicationQuestion,
 } from "../lib/medicationQuestion";
 import {
-  SIDE_EFFECT_AFTER_OPTIONS,
-  SIDE_EFFECT_AFTER_PROMPT,
-  SIDE_EFFECT_MEDICATION_FOLLOW_UP,
   SIDE_EFFECT_QUESTION_ID,
-  SIDE_EFFECT_SYMPTOM_OPTIONS,
-  SIDE_EFFECT_SYMPTOM_PROMPT,
-  SIDE_EFFECT_TIMING_OPTIONS,
-  SIDE_EFFECT_TIMING_PROMPT,
-  buildSideEffectQuestion,
 } from "../lib/sideEffectFlow";
 import {
   currentMedToken,
@@ -73,51 +83,69 @@ import {
   suggestionDisplay,
   suggestionName,
 } from "../lib/medAutocomplete";
+import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
+import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
 const HELP_INTENTS = [
   {
     id: "review_all",
+    icon: "✓",
     label: "Review all of my medications",
+    description: "A comprehensive safety review with a clear summary.",
     followUp:
       "Let’s review your medications together.\n\n"
-      + "Type to search, then pick each medication from the suggestions — or upload photos of your "
+      + "Fill in the form below — search and pick each medication, or upload photos of your "
       + "prescription bottles or a PDF of your list.",
   },
   {
     id: "questions",
+    icon: "?",
     label: "I have questions about a medication",
-    followUp: MEDICATION_QUESTION_FOLLOW_UP,
+    description: "Get clear answers about dosing, interactions, and what to expect.",
+    followUp:
+      "Fill in the form below — search and pick the medication, then choose what you’d like to know.",
   },
   {
     id: "side_effect",
+    icon: "!",
     label: "I'm experiencing a side effect",
-    followUp: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
+    description: "Understand what you are noticing and when to seek help.",
+    followUp:
+      "Fill in the form below — which medicine, what you’re noticing, and when it started.",
   },
   {
     id: "new_med",
+    icon: "+",
     label: "I recently started a new medication",
+    description: "Check how a new prescription fits with your current medicines.",
     followUp:
-      "Which medication did you recently start?\n\n"
-      + "Type to search and pick it from the suggestions — or upload a photo or PDF — "
-      + "so we can check how it fits with your other medicines.",
+      "Fill in the form below — pick the medicine you recently started, then any other medicines "
+      + "you take so we can check how it fits with the rest of your regimen.",
   },
   {
     id: "lower_cost",
+    icon: "$",
     label: "I'm looking for a lower-cost medication or alternative",
+    description: "Explore practical lower-cost options and alternatives.",
     followUp:
-      "Which medicine are you hoping to lower the cost of or replace?\n\n"
-      + "Type to search and pick medicines from the suggestions — or upload a photo or PDF. "
-      + "When your list is ready, tap Finished entering my medications.",
+      "Fill in the form below — search and pick the medicines you hope to lower the cost of or replace.",
   },
 ];
+
+/** Intents that use progressive form-card intake (not chat gather chips). */
+const FORM_INTENTS = new Set([
+  "review_all",
+  "questions",
+  "side_effect",
+  "new_med",
+  "lower_cost",
+]);
 
 const NEW_MED_OTHERS_FOLLOW_UP =
   "Got it. Now add any other medicines you take (search and pick each one), "
   + "then tap Finished entering my medications so we can check the new one with the rest of your regimen.";
 
-const COST_AFTER_PROMPT =
-  "Want a full safety review of these medicines too?";
 const COST_AFTER_OPTIONS = [
   { id: "review_all", label: "Review all of my medications for safety too" },
 ];
@@ -215,10 +243,43 @@ function suggestAges(text, { limit = 120 } = {}) {
 /** Skip empty / in-flight streaming bubbles from the provider printout. */
 function messageSkipsPrint(message) {
   if (!message || message.streaming) return true;
+  if (message.kind === "review_form" || message.kind === "intake_form") return true;
   const hasText = Boolean(String(message.text || "").trim());
   const hasAnalysis = Boolean(message.analysis);
   const hasEvidence = Array.isArray(message.evidence) && message.evidence.length > 0;
   return !hasText && !hasAnalysis && !hasEvidence;
+}
+
+function appendReviewFormAnchor(messages) {
+  if ((messages || []).some((message) => message?.kind === "review_form")) {
+    return messages;
+  }
+  return [
+    ...(messages || []),
+    {
+      id: `${Date.now()}-review-form`,
+      role: "system",
+      kind: "review_form",
+    },
+  ];
+}
+
+/** Thread anchor for progressive forms on non–review_all intents. */
+function appendIntakeFormAnchor(messages, formIntent) {
+  if ((messages || []).some(
+    (message) => message?.kind === "intake_form" && message?.formIntent === formIntent
+  )) {
+    return messages;
+  }
+  return [
+    ...(messages || []),
+    {
+      id: `${Date.now()}-intake-form`,
+      role: "system",
+      kind: "intake_form",
+      formIntent,
+    },
+  ];
 }
 
 function formatPrintDate(date = new Date()) {
@@ -229,8 +290,135 @@ function formatPrintDate(date = new Date()) {
   });
 }
 
-function PatientHome({ onBack, onAnalyzed }) {
-  const [messages, setMessages] = useState([
+function intakeProgressTitleForIntent(helpIntent) {
+  switch (helpIntent) {
+    case "questions":
+      return "Medication question";
+    case "side_effect":
+      return "Side effect check";
+    case "new_med":
+      return "New medication review";
+    case "lower_cost":
+      return "Lower-cost options";
+    case "review_all":
+    default:
+      return "Medication review";
+  }
+}
+
+/** Print handout title — keep review_all wording; specialize other intents. */
+function printTitleForIntent(helpIntent) {
+  switch (helpIntent) {
+    case "questions":
+      return "Medication question";
+    case "side_effect":
+      return "Side effect notes";
+    case "new_med":
+      return "New medication review";
+    case "lower_cost":
+      return "Lower-cost medication options";
+    case "review_all":
+    default:
+      return "Patient medication review";
+  }
+}
+
+function printReportSectionTitle(findingsVariant) {
+  if (findingsVariant === "cost") return "Cost findings";
+  if (findingsVariant === "new_med") return "New medication review";
+  return "Medication review report";
+}
+
+function printAnswerSectionTitle(helpIntent) {
+  return helpIntent === "side_effect" ? "Side effect answer" : "Medication answer";
+}
+
+function formatSavedReviewWhen(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function hydratePatientCase(savedCase) {
+  if (savedCase.sessionType === "qa") {
+    const profile = savedCase.intakeProfile || {};
+    const medication = savedCase.qaMeta?.medication || null;
+    const isSideEffect = savedCase.helpIntent === "side_effect";
+    return {
+      caseId: savedCase.id,
+      latestAnalysis: null,
+      caseSaved: true,
+      savedReviewName: savedCase.name,
+      helpIntent: savedCase.helpIntent || null,
+      profileDraft: profile,
+      gatherStep: "form_intake",
+      messages: savedCase.messages?.length
+        ? savedCase.messages
+        : [{ id: "welcome", role: "system", text: "How can I help you today?" }],
+      askSessionDone: true,
+      mqMedication: isSideEffect ? null : medication,
+      seMedication: isSideEffect ? medication : null,
+      mqQuestionId: savedCase.qaMeta?.questionId || null,
+    };
+  }
+
+  const analysis = savedCase.report;
+  const findingsVariant = savedCase.findingsVariant || "full";
+  const profile = savedCase.intakeProfile || analysis?.intakeProfile || {};
+  return {
+    caseId: savedCase.id,
+    latestAnalysis: analysis,
+    caseSaved: true,
+    savedReviewName: savedCase.name,
+    helpIntent: savedCase.helpIntent || null,
+    findingsVariant,
+    profileDraft: profile,
+    gatherStep: null,
+    messages: [
+      { id: "welcome", role: "system", text: "How can I help you today?" },
+      {
+        id: `${savedCase.id}-analysis`,
+        role: "system",
+        text: SAVED_REVIEW_LEAD,
+        analysis,
+        findingsVariant,
+      },
+    ],
+  };
+}
+
+function latestAskAnswerMessage(messageList) {
+  return [...messageList].reverse().find(
+    (message) => message.kind === "ask_answer" && !message.streaming && message.text
+  );
+}
+
+function messagesForPatientCaseSave(messageList) {
+  return compactMessagesForPatientCaseSave(messageList);
+}
+
+function PatientHome({
+  patientSession = null,
+  initialCase = null,
+  savedReviews = [],
+  onOpenSavedReview,
+  onDeleteSavedReview,
+  onSaveReview,
+  onNewReview,
+  onBack,
+  onAnalyzed,
+  showBack = true,
+}) {
+  const hydrated = initialCase ? hydratePatientCase(initialCase) : null;
+  const [messages, setMessages] = useState(hydrated?.messages || [
     {
       id: "welcome",
       role: "system",
@@ -241,20 +429,25 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [extracting, setExtracting] = useState(false);
   const [running, setRunning] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [latestAnalysis, setLatestAnalysis] = useState(null);
+  const [latestAnalysis, setLatestAnalysis] = useState(hydrated?.latestAnalysis || null);
   const [error, setError] = useState(null);
-  const [helpIntent, setHelpIntent] = useState(null);
-  const [gatherStep, setGatherStep] = useState(null);
-  const [mqMedication, setMqMedication] = useState(null);
+  const [helpIntent, setHelpIntent] = useState(hydrated?.helpIntent || null);
+  const [gatherStep, setGatherStep] = useState(hydrated?.gatherStep || null);
+  const [mqMedication, setMqMedication] = useState(hydrated?.mqMedication || null);
   const [mqQuestion, setMqQuestion] = useState("");
   const [mqQuestionId, setMqQuestionId] = useState(null);
   const [mqQuestionMenu, setMqQuestionMenu] = useState("topics");
   const [mqFacts, setMqFacts] = useState({});
   const [mqGate, setMqGate] = useState(null);
-  const [seMedication, setSeMedication] = useState(null);
-  const [seSymptom, setSeSymptom] = useState(null);
+  const [seMedication, setSeMedication] = useState(hydrated?.seMedication || null);
   const [caseDraft, setCaseDraft] = useState("");
-  const [profileDraft, setProfileDraft] = useState({});
+  const [profileDraft, setProfileDraft] = useState(hydrated?.profileDraft || {});
+  const [caseId, setCaseId] = useState(hydrated?.caseId || null);
+  const [reviewSaved, setReviewSaved] = useState(Boolean(hydrated?.caseSaved));
+  const [savedReviewName, setSavedReviewName] = useState(hydrated?.savedReviewName || "");
+  const [saveNaming, setSaveNaming] = useState(false);
+  const [saveNameDraft, setSaveNameDraft] = useState("");
+  const [saveNotice, setSaveNotice] = useState(null);
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [selectedReactions, setSelectedReactions] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
@@ -276,6 +469,8 @@ function PatientHome({ onBack, onAnalyzed }) {
   const [medSuggestions, setMedSuggestions] = useState([]);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [composerFocused, setComposerFocused] = useState(false);
+  /** True after mq/se form path produces an answer (composer useful for follow-ups). */
+  const [askSessionDone, setAskSessionDone] = useState(Boolean(hydrated?.askSessionDone));
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const autocompleteTimerRef = useRef(null);
@@ -283,6 +478,7 @@ function PatientHome({ onBack, onAnalyzed }) {
   const suggestionsListRef = useRef(null);
   const medCatalogRef = useRef(new Map());
   const editReturnToConfirmRef = useRef(false);
+  const reviewFlowRef = useRef(null);
   const autocompleteTimer = useRef(null);
   const autocompleteRequest = useRef(0);
 
@@ -290,18 +486,115 @@ function PatientHome({ onBack, onAnalyzed }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, error, running, asking, gatherStep, reviewTick]);
 
+  function markReviewDirty() {
+    setReviewSaved(false);
+    setSaveNotice(null);
+    setSaveNaming(false);
+  }
+
+  function openSaveNaming() {
+    if (!onSaveReview) return;
+    const profile = latestAnalysis?.intakeProfile || profileDraft || null;
+    if (latestAnalysis) {
+      setSaveNameDraft(savedReviewName || patientCaseLabel(latestAnalysis, profile));
+    } else {
+      const answer = latestAskAnswerMessage(messages);
+      if (!answer) return;
+      setSaveNameDraft(savedReviewName || patientCaseDefaultName({
+        helpIntent,
+        medication: mqMedication || seMedication,
+        profile,
+      }));
+    }
+    setSaveNaming(true);
+  }
+
+  function cancelSaveNaming() {
+    setSaveNaming(false);
+    setSaveNameDraft(savedReviewName || "");
+  }
+
+  function handleDeleteSavedReview(entry, event) {
+    event?.stopPropagation?.();
+    event?.preventDefault?.();
+    onDeleteSavedReview?.(entry);
+    if (entry.id === caseId) {
+      onNewReview?.();
+    }
+  }
+
+  async function confirmSaveReview() {
+    if (!onSaveReview) return;
+    const name = saveNameDraft.trim();
+    if (!name) return;
+    const id = caseId || `review-${Date.now()}`;
+    if (!caseId) setCaseId(id);
+
+    if (latestAnalysis) {
+      const profile = latestAnalysis.intakeProfile || profileDraft || null;
+      const activeMessage = [...messages].reverse().find((message) => message.analysis);
+      const entry = await onSaveReview({
+        id,
+        analysis: latestAnalysis,
+        intakeProfile: profile,
+        name,
+        helpIntent,
+        findingsVariant: activeMessage?.findingsVariant || "full",
+      });
+      if (!entry) {
+        setSaveNotice("Could not save this review. Try again in a moment.");
+        return;
+      }
+      setSavedReviewName(entry.name || name);
+      setReviewSaved(true);
+      setSaveNaming(false);
+      setSaveNotice(`Saved “${entry.name || name}”.`);
+      return;
+    }
+
+    const answer = latestAskAnswerMessage(messages);
+    if (!answer) return;
+    const profile = profileDraft || null;
+    const entry = await onSaveReview({
+      id,
+      name,
+      helpIntent,
+      sessionType: "qa",
+      messages: messagesForPatientCaseSave(messages),
+      intakeProfile: profile,
+      qaMeta: {
+        medication: mqMedication || seMedication || null,
+        questionId: mqQuestionId || (helpIntent === "side_effect" ? SIDE_EFFECT_QUESTION_ID : null),
+      },
+    });
+    if (!entry) {
+      setSaveNotice("Could not save this review. Try again in a moment.");
+      return;
+    }
+    setSavedReviewName(entry.name || name);
+    setReviewSaved(true);
+    setSaveNaming(false);
+    setSaveNotice(`Saved “${entry.name || name}”.`);
+  }
+
   function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {
+    markReviewDirty();
+    setCaseId((prev) => prev || `review-${Date.now()}`);
     setLatestAnalysis(analysis);
-    setMessages((prev) => [
-      ...prev,
-      {
+    setMessages((prev) => {
+      const analysisMessage = {
         id: `${Date.now()}-analysis`,
         role: "system",
         text: lead,
         analysis,
         findingsVariant,
-      },
-    ]);
+      };
+      // Drop prior report bubbles so a re-run does not stack old findings.
+      const withoutReports = prev.filter((message) => !message.analysis);
+      return insertMessageAfterIntake(withoutReports, analysisMessage, {
+        anchor: (message) => message.kind === "review_form" || message.kind === "intake_form",
+      });
+    });
     onAnalyzed?.(analysis);
   }
 
@@ -339,7 +632,8 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   async function runCostLookup(profile) {
     const medications = profile?.medications || [];
-    if (!medications.length || running) return;
+    const names = medicationNamesFromCostProfile(profile);
+    if (!names.length || running) return;
     setRunning(true);
     setReviewTick(0);
     setGatherStep("reviewing");
@@ -360,32 +654,27 @@ function PatientHome({ onBack, onAnalyzed }) {
           labs: {},
         })
       );
-      const enriched = enrichAnalysisWithIntake(analysis, profile);
+      const enriched = enrichAnalysisWithIntake(analysis, { ...profile, medications: names });
       setReviewTick(REVIEW_STEPS.length);
-      setGatherStep(null);
+      // Keep form mounted after cost findings (edit / re-run / safety handoff).
+      setGatherStep("form_intake");
+      setProfileDraft((prev) => ({ ...prev, ...profile, medications: profile.medications || names }));
+      setCaseDraft(names.join("\n"));
       pushAnalysis(
         enriched,
         "Here are cash price estimates and lower-cost alternatives to discuss with your doctor or pharmacist.",
         { findingsVariant: "cost" }
       );
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-cost-after`,
-          role: "system",
-          text: COST_AFTER_PROMPT,
-        },
-      ]);
     } catch (err) {
-      setError(err.message);
-      setGatherStep("intent");
+      setError(patientFacingError(err));
+      setGatherStep("form_intake");
     } finally {
       clearInterval(tickTimer);
       setRunning(false);
     }
   }
 
-  async function runConfirmed(profile) {
+  async function runConfirmed(profile, { returnStep = "confirm" } = {}) {
     const extracted = profileToExtracted(profile);
     if (!extracted.medications?.length || running) return;
     setRunning(true);
@@ -402,15 +691,17 @@ function PatientHome({ onBack, onAnalyzed }) {
       const analysis = await analyzeManual(intakeFromExtracted(extracted));
       const enriched = enrichAnalysisWithIntake(analysis, profile);
       setReviewTick(REVIEW_STEPS.length);
-      setGatherStep(null);
+      // Keep form_intake so ReviewIntakeFlow stays mounted with the filled cards
+      // after findings (editable for a re-run). Other return paths still use null.
+      setGatherStep(returnStep === "form_intake" ? "form_intake" : null);
       const newMed = profile?.newMedication;
       const lead = newMed
         ? `I reviewed ${newMed} with the rest of your regimen and the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.`
         : "I reviewed your medications with the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.";
       pushAnalysis(enriched, lead, newMed ? { findingsVariant: "new_med" } : {});
     } catch (err) {
-      setError(err.message);
-      setGatherStep("confirm");
+      setError(patientFacingError(err));
+      setGatherStep(returnStep);
     } finally {
       clearInterval(tickTimer);
       setRunning(false);
@@ -686,6 +977,63 @@ function PatientHome({ onBack, onAnalyzed }) {
     };
   }
 
+  function resolveFollowUpMedication(question, analysis, profile) {
+    const summary = analysis?.summary;
+    const q = String(question || "").toLowerCase();
+    for (const med of summary?.medications || []) {
+      const name = String(med.generic_name || med.raw_name || med.name || "").trim();
+      if (!name) continue;
+      const token = name.toLowerCase().split(/\s+/)[0];
+      if (q.includes(name.toLowerCase()) || (token.length >= 4 && q.includes(token))) {
+        return name;
+      }
+    }
+    if (profile?.newMedication) {
+      return String(profile.newMedication).trim();
+    }
+    const meds = summary?.medications || [];
+    if (meds.length === 1) {
+      const med = meds[0];
+      return String(med.generic_name || med.raw_name || med.name || "").trim() || null;
+    }
+    if ((profile?.medications || []).length === 1) {
+      return String(profile.medications[0]).trim();
+    }
+    return null;
+  }
+
+  function clarifiedMedicationQuestion(question, medication) {
+    const q = String(question || "").trim();
+    const med = String(medication || "").trim();
+    if (!q || !med) return q;
+    const qLower = q.toLowerCase();
+    const medLower = med.toLowerCase();
+    const medToken = medLower.split(/\s+/)[0];
+    if (qLower.includes(medLower) || (medToken.length >= 4 && qLower.includes(medToken))) {
+      return q;
+    }
+    if (/\b(with|without)\s+food\b/i.test(q) || /\bempty stomach\b/i.test(q)) {
+      return `Should I take ${med} with food?`;
+    }
+    if (!/\?\s*$/.test(q)) {
+      return `${q} about ${med}?`;
+    }
+    return q;
+  }
+
+  async function submitPostReviewFollowUp(question) {
+    const trimmed = String(question || "").trim();
+    if (!trimmed || !latestAnalysis?.summary) return;
+    const medication = resolveFollowUpMedication(trimmed, latestAnalysis, profileDraft);
+    if (medication && !isReviewMetaFollowUpQuestion(trimmed)) {
+      const questionText = clarifiedMedicationQuestion(trimmed, medication);
+      const questionId = resolveMedicationQuestionId(questionText);
+      await answerMedicationQuestion(medication, questionText, {}, questionId);
+      return;
+    }
+    await askAboutReview(trimmed);
+  }
+
   async function askAboutReview(question) {
     if (!latestAnalysis?.summary) return;
     setAsking(true);
@@ -740,7 +1088,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId
             ? {
                 ...m,
-                text: err.message,
+                text: patientFacingError(err),
                 streaming: false,
                 evidence: askAnswerEvidenceLinks(question, latestAnalysis),
               }
@@ -771,8 +1119,28 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
 
+    if (gatherStep === "form_intake") {
+      if (latestAnalysis && !looksLikeCaseUpdate(trimmed)) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `${Date.now()}-user`, role: "user", text: trimmed },
+        ]);
+        setInput("");
+        await submitPostReviewFollowUp(trimmed);
+        return;
+      }
+      // Conversational input feeds the progressive form via /api/extract/case.
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-user`, role: "user", text: trimmed },
+      ]);
+      setInput("");
+      reviewFlowRef.current?.ingestFreeText(trimmed);
+      return;
+    }
+
     if (gatherStep === "intent" || gatherStep === "mq_medication"
-      || gatherStep === "se_medication" || gatherStep === "nm_medication") {
+      || gatherStep === "nm_medication") {
       // Medications are added only by picking a suggestion — not by free-typing Send.
       if (medSuggestions[activeSuggestion]) {
         addPickedMedication(medSuggestions[activeSuggestion]);
@@ -786,11 +1154,6 @@ function PatientHome({ onBack, onAnalyzed }) {
           text: "Type to search, then tap a medication from the suggestions list to add it.",
         },
       ]);
-      return;
-    }
-
-    if (gatherStep === "se_symptom_other") {
-      submitSeSymptomOther(trimmed);
       return;
     }
 
@@ -871,7 +1234,13 @@ function PatientHome({ onBack, onAnalyzed }) {
       setInput("");
       setMedSuggestions([]);
       setComposerFocused(false);
-      const nextProfile = { ...profileDraft, age };
+      const nextProfile = (() => {
+        let profile = { ...profileDraft, age };
+        if (profile.sex === "female" && !pregnancyIntakeApplicable(profile)) {
+          profile = applyReproductiveIntakeSkipProfile(profile);
+        }
+        return profile;
+      })();
       setProfileDraft(nextProfile);
       if (resumeAfterSectionEdit(nextProfile)) return;
       setGatherStep("sex");
@@ -950,7 +1319,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       beginAgeStep({ medications: medicationsFromDraft(trimmed) });
       return;
     }
-    await askAboutReview(trimmed);
+    await submitPostReviewFollowUp(trimmed);
   }
 
   async function handleUpload(event) {
@@ -972,7 +1341,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         "We checked what we could read from your file. Ask a question about these notes, or update your list to re-check. Talk with your doctor before changing anything."
       );
     } catch (err) {
-      setError(err.message);
+      setError(patientFacingError(err));
     } finally {
       setExtracting(false);
     }
@@ -993,10 +1362,18 @@ function PatientHome({ onBack, onAnalyzed }) {
 
   const busy = extracting || running || asking;
   const showHelpIntents = !helpIntent && !latestAnalysis && !gatherStep;
+
+  function handleBack() {
+    if (showHelpIntents) {
+      onBack?.();
+      return;
+    }
+    onNewReview?.();
+  }
+
   const showMedUpload = (
     gatherStep === "intent"
     || gatherStep === "mq_medication"
-    || gatherStep === "se_medication"
     || gatherStep === "nm_medication"
   ) && !latestAnalysis;
   const showMqTopics =
@@ -1014,14 +1391,27 @@ function PatientHome({ onBack, onAnalyzed }) {
       Boolean(caseDraft.trim())
       || (helpIntent === "new_med" && Boolean(profileDraft.newMedication))
     );
-  const showSeSymptoms = gatherStep === "se_symptom" && !latestAnalysis;
-  const showSeTiming = gatherStep === "se_timing" && !latestAnalysis;
-  const showSeAfter = gatherStep === "se_after" && !latestAnalysis && !asking;
+  // Progressive intake forms: stay mounted (hidden) while the engine runs, and
+  // remain after findings/answers so filled cards stay editable / printable.
+  // Declared before showCostAfter / showComposer (const TDZ).
+  const showIntentForm =
+    FORM_INTENTS.has(helpIntent)
+    && (
+      gatherStep === "form_intake"
+      || gatherStep === "reviewing"
+      || gatherStep === "mq_answering"
+      || gatherStep === "se_answering"
+      || Boolean(latestAnalysis)
+      || Boolean(askSessionDone)
+    );
+  // After-cost chips live in CostIntakeFlow when the form is mounted; this
+  // fallback is only for a cost result without the form still on screen.
   const showCostAfter =
     Boolean(latestAnalysis)
     && helpIntent === "lower_cost"
     && !asking
-    && !running;
+    && !running
+    && !showIntentForm;
   const showSexPrompts = gatherStep === "sex" && !latestAnalysis;
   const showReproductivePrompts = gatherStep === "reproductive" && !latestAnalysis;
   const showObCarePrompts = gatherStep === "ob_care" && !latestAnalysis;
@@ -1038,6 +1428,9 @@ function PatientHome({ onBack, onAnalyzed }) {
   const showMedFollowUp = gatherStep === "med_followup" && currentFollowUpQuestion && !latestAnalysis;
   const showConfirm = gatherStep === "confirm" && !latestAnalysis;
   const showReviewing = gatherStep === "reviewing" || running;
+  // Form owns intake; composer is for post-result follow-ups (not cost lookup).
+  const formIntakeActive = Boolean(showIntentForm && !latestAnalysis);
+  const showComposer = !formIntakeActive;
   const followUpOptions = currentFollowUpQuestion?.id === "allergy_reaction"
     && allergyReactionOptions.length
     ? allergyReactionOptions
@@ -1063,10 +1456,11 @@ function PatientHome({ onBack, onAnalyzed }) {
     mqFacts,
     mqGate,
   });
-  const intakeProgress = intakeProgressRaw
+  const intakeProgress = intakeProgressRaw && gatherStep !== "form_intake"
     ? {
       ...intakeProgressRaw,
       percent: Math.max(progressFloor, intakeProgressRaw.percent),
+      title: intakeProgressTitleForIntent(helpIntent),
     }
     : null;
 
@@ -1087,7 +1481,6 @@ function PatientHome({ onBack, onAnalyzed }) {
     && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
-      || gatherStep === "se_medication"
       || gatherStep === "nm_medication"
       || mqOtherMedGate
       || gatherStep === "age"
@@ -1121,26 +1514,6 @@ function PatientHome({ onBack, onAnalyzed }) {
           id: `${Date.now()}-mq-ask`,
           role: "system",
           text: medicationQuestionAsk(canonical),
-        },
-      ]);
-      return;
-    }
-
-    if (gatherStep === "se_medication") {
-      rememberMedicationNames(medCatalogRef.current, [canonical]);
-      setInput("");
-      setMedSuggestions([]);
-      setActiveSuggestion(0);
-      setSeMedication(canonical);
-      setSeSymptom(null);
-      setGatherStep("se_symptom");
-      setMessages((prev) => [
-        ...prev,
-        { id: `${Date.now()}-user`, role: "user", text: canonical },
-        {
-          id: `${Date.now()}-se-symptom`,
-          role: "system",
-          text: SIDE_EFFECT_SYMPTOM_PROMPT,
         },
       ]);
       return;
@@ -1232,7 +1605,7 @@ function PatientHome({ onBack, onAnalyzed }) {
       return;
     }
     setMqGate(null);
-    void answerMedicationQuestion(medication, questionText, nextFacts);
+    void answerMedicationQuestion(medication, questionText, nextFacts, questionId);
   }
 
   function returnToMedicationQuestionTopics() {
@@ -1332,18 +1705,26 @@ function PatientHome({ onBack, onAnalyzed }) {
     advanceMedicationQuestion(mqQuestion, mqQuestionId, nextFacts);
   }
 
-  async function answerMedicationQuestion(medication, questionText, facts) {
+  async function answerMedicationQuestion(medication, questionText, facts, questionId = mqQuestionId) {
     setGatherStep("mq_answering");
     setAsking(true);
+    setAskSessionDone(false);
     const answerId = `${Date.now()}-mq-answer`;
     setMessages((prev) => [
       ...prev,
-      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+      {
+        id: answerId,
+        role: "system",
+        kind: "ask_answer",
+        text: "",
+        streaming: true,
+        evidence: [],
+      },
     ]);
     let evidence = [];
     try {
       const full = await streamMedicationQuestion(
-        { medication, question: questionText, facts, questionId: mqQuestionId },
+        { medication, question: questionText, facts, questionId },
         {
           onDelta: (_delta, soFar) => {
             setMessages((prev) =>
@@ -1366,6 +1747,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId
             ? {
                 ...m,
+                kind: "ask_answer",
                 text:
                   full
                   || "I couldn’t find enough label information to answer that safely. "
@@ -1376,27 +1758,21 @@ function PatientHome({ onBack, onAnalyzed }) {
             : m
         )
       );
-      setGatherStep("mq_question");
-      setMqQuestionMenu("topics");
-      setMqQuestion("");
-      setMqQuestionId(null);
+      setMqMedication(medication);
+      setMqQuestion(questionText);
+      setMqQuestionId(questionId);
+      setMqFacts(facts || {});
       setMqGate(null);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-mq-topics`,
-          role: "system",
-          text: medicationQuestionAsk(medication),
-        },
-      ]);
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+          m.id === answerId ? { ...m, text: patientFacingError(err), streaming: false } : m
         )
       );
-      setGatherStep("mq_question");
-      setMqQuestionMenu("topics");
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } finally {
       setAsking(false);
     }
@@ -1512,7 +1888,6 @@ function PatientHome({ onBack, onAnalyzed }) {
     const show = !busy && (
       gatherStep === "intent"
       || gatherStep === "mq_medication"
-      || gatherStep === "se_medication"
       || gatherStep === "nm_medication"
       || (gatherStep === "mq_gate" && mqGate?.id === "other_medication")
     );
@@ -1631,98 +2006,42 @@ function PatientHome({ onBack, onAnalyzed }) {
     setMqFacts({});
     setMqGate(null);
     setSeMedication(null);
-    setSeSymptom(null);
+    setAskSessionDone(false);
     medCatalogRef.current = new Map();
     setError(null);
-    if (intent.id === "questions") {
-      setGatherStep("mq_medication");
-    } else if (intent.id === "side_effect") {
-      setGatherStep("se_medication");
-    } else if (intent.id === "new_med") {
-      setGatherStep("nm_medication");
+    if (FORM_INTENTS.has(intent.id)) {
+      // Progressive form-card intake — handlers below still run the same pipelines.
+      setGatherStep("form_intake");
     } else {
       setGatherStep("intent");
     }
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: intent.label },
-      { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
-    ]);
-  }
-
-  function chooseSeSymptom(option) {
-    if (busy || gatherStep !== "se_symptom" || !seMedication) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    if (option.freeText || option.id === "other") {
-      setSeSymptom(option);
-      setGatherStep("se_symptom_other");
-      setMessages((prev) => [
+    setMessages((prev) => {
+      const next = [
         ...prev,
-        {
-          id: `${Date.now()}-se-other`,
-          role: "system",
-          text: "Describe what you’re noticing in a few words.",
-        },
-      ]);
-      return;
-    }
-    setSeSymptom(option);
-    setGatherStep("se_timing");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-se-timing`,
-        role: "system",
-        text: SIDE_EFFECT_TIMING_PROMPT,
-      },
-    ]);
-  }
-
-  function submitSeSymptomOther(text) {
-    const trimmed = String(text || "").trim();
-    if (busy || gatherStep !== "se_symptom_other" || !trimmed || !seMedication) return;
-    setSeSymptom({ id: "other", label: trimmed, freeText: true });
-    setInput("");
-    setGatherStep("se_timing");
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: trimmed },
-      {
-        id: `${Date.now()}-se-timing`,
-        role: "system",
-        text: SIDE_EFFECT_TIMING_PROMPT,
-      },
-    ]);
-  }
-
-  function chooseSeTiming(option) {
-    if (busy || gatherStep !== "se_timing" || !seMedication || !seSymptom) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    const otherText = seSymptom.id === "other" || seSymptom.freeText
-      ? seSymptom.label
-      : "";
-    const questionText = buildSideEffectQuestion({
-      medication: seMedication,
-      symptom: seSymptom,
-      timing: option,
-      otherText,
+        { id: `${Date.now()}-user`, role: "user", text: intent.label },
+        { id: `${Date.now()}-followup`, role: "system", text: intent.followUp },
+      ];
+      if (intent.id === "review_all") return appendReviewFormAnchor(next);
+      if (FORM_INTENTS.has(intent.id)) return appendIntakeFormAnchor(next, intent.id);
+      return next;
     });
-    void answerSideEffectQuestion(seMedication, questionText);
   }
 
   async function answerSideEffectQuestion(medication, questionText) {
     setGatherStep("se_answering");
     setAsking(true);
+    setAskSessionDone(false);
     const answerId = `${Date.now()}-se-answer`;
     setMessages((prev) => [
       ...prev,
-      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+      {
+        id: answerId,
+        role: "system",
+        kind: "ask_answer",
+        text: "",
+        streaming: true,
+        evidence: [],
+      },
     ]);
     let evidence = [];
     try {
@@ -1755,6 +2074,7 @@ function PatientHome({ onBack, onAnalyzed }) {
           m.id === answerId
             ? {
                 ...m,
+                kind: "ask_answer",
                 text:
                   full
                   || "I couldn’t find enough label information to answer that safely. "
@@ -1765,22 +2085,17 @@ function PatientHome({ onBack, onAnalyzed }) {
             : m
         )
       );
-      setGatherStep("se_after");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${Date.now()}-se-after`,
-          role: "system",
-          text: SIDE_EFFECT_AFTER_PROMPT,
-        },
-      ]);
+      setSeMedication(medication);
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+          m.id === answerId ? { ...m, text: patientFacingError(err), streaming: false } : m
         )
       );
-      setGatherStep("se_after");
+      setAskSessionDone(true);
+      setGatherStep("form_intake");
     } finally {
       setAsking(false);
     }
@@ -1789,29 +2104,22 @@ function PatientHome({ onBack, onAnalyzed }) {
   function restartSideEffectFlow() {
     if (busy) return;
     setSeMedication(null);
-    setSeSymptom(null);
-    setGatherStep("se_medication");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-se-restart`,
-        role: "system",
-        text: SIDE_EFFECT_MEDICATION_FOLLOW_UP,
-      },
-    ]);
+    setAskSessionDone(false);
+    setGatherStep("form_intake");
   }
 
   function handoffToReviewAllFromSideEffect() {
     if (busy) return;
     setHelpIntent("review_all");
     setSeMedication(null);
-    setSeSymptom(null);
+    setAskSessionDone(false);
     setCaseDraft("");
     setProfileDraft({});
     setLatestAnalysis(null);
-    setGatherStep("intent");
+    markReviewDirty();
+    setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
-    setMessages((prev) => [
+    setMessages((prev) => appendReviewFormAnchor([
       ...prev,
       {
         id: `${Date.now()}-user`,
@@ -1824,37 +2132,25 @@ function PatientHome({ onBack, onAnalyzed }) {
         text: reviewIntent?.followUp
           || "Let’s review your medications together.",
       },
-    ]);
-  }
-
-  function chooseSeAfterOption(option) {
-    if (busy || gatherStep !== "se_after") return;
-    setMessages((prev) => [
-      ...prev,
-      { id: `${Date.now()}-user`, role: "user", text: option.label },
-    ]);
-    if (option.id === "another") {
-      restartSideEffectFlow();
-      return;
-    }
-    if (option.id === "review_all") {
-      handoffToReviewAllFromSideEffect();
-    }
+    ]));
   }
 
   function handoffToReviewAllFromCost() {
     if (busy || !latestAnalysis) return;
     const fromProfile = latestAnalysis?.summary?.intake_profile?.medications;
-    const medications = (Array.isArray(fromProfile) && fromProfile.length)
+    const rawMeds = (Array.isArray(fromProfile) && fromProfile.length)
       ? fromProfile
       : medicationsFromDraft();
+    const medications = medicationNamesFromCostProfile({ medications: rawMeds });
     setHelpIntent("review_all");
+    setAskSessionDone(false);
     setLatestAnalysis(null);
+    markReviewDirty();
     setCaseDraft(medications.join("\n"));
     setProfileDraft(medications.length ? { medications } : {});
-    setGatherStep("intent");
+    setGatherStep("form_intake");
     const reviewIntent = HELP_INTENTS.find((item) => item.id === "review_all");
-    setMessages((prev) => [
+    setMessages((prev) => appendReviewFormAnchor([
       ...prev,
       {
         id: `${Date.now()}-user`,
@@ -1867,11 +2163,11 @@ function PatientHome({ onBack, onAnalyzed }) {
         text: medications.length
           ? (
             `We’ll review ${medications.join(", ")} for safety.\n\n`
-            + "Add or remove medicines if needed, then tap Finished entering my medications."
+            + "Your medicines are already in the form below — add or remove any, then continue."
           )
           : (reviewIntent?.followUp || "Let’s review your medications together."),
       },
-    ]);
+    ]));
   }
 
   function chooseSexOption(option) {
@@ -1883,6 +2179,13 @@ function PatientHome({ onBack, onAnalyzed }) {
     ]);
 
     if (option.sex === "female") {
+      if (!pregnancyIntakeApplicable(nextProfile)) {
+        nextProfile = applyReproductiveIntakeSkipProfile(nextProfile);
+        setProfileDraft(nextProfile);
+        if (resumeAfterSectionEdit(nextProfile)) return;
+        completeDemographicIntake(nextProfile);
+        return;
+      }
       setProfileDraft(nextProfile);
       setGatherStep("reproductive");
       setMessages((prev) => [
@@ -2552,11 +2855,78 @@ function PatientHome({ onBack, onAnalyzed }) {
     window.print();
   }
 
+  // Print when there is a review/cost report or a completed ask / side-effect answer.
+  const canPrintForProvider = Boolean(latestAnalysis) || Boolean(askSessionDone);
+  const latestAnalysisMessageId = [...messages].reverse().find((message) => message.analysis)?.id;
+  const isLatestAnalysisMessage = (message) => message.id === latestAnalysisMessageId;
+  const latestAskAnswerMessageId = latestAskAnswerMessage(messages)?.id;
+  const isLatestAskAnswerMessage = (message) => message.id === latestAskAnswerMessageId;
+
   return (
-    <div className="patient-shell">
+    <div className="patient-shell patient-shell--with-sidebar">
+      <aside className="provider-sidebar patient-sidebar no-print">
+        <div className="provider-identity">
+          <p className="provider-identity-label">Patient</p>
+          <p className="provider-identity-name">
+            {patientSession?.email || "Guest"}
+          </p>
+        </div>
+
+        {patientSession && (latestAnalysis || askSessionDone) && onNewReview && (
+          <button
+            type="button"
+            className="primary-button provider-new-review"
+            onClick={onNewReview}
+          >
+            Start a new review
+          </button>
+        )}
+
+        {patientSession && (
+          <>
+        <h3 className="sidebar-heading">Saved reviews</h3>
+        <div className="sidebar-history">
+          {savedReviews.length === 0 && <p className="muted">No saved reviews yet.</p>}
+          {savedReviews.map((entry) => (
+            <div
+              key={entry.id}
+              className={`sidebar-history-row${
+                entry.id === caseId ? " sidebar-history-row--active" : ""
+              }`}
+            >
+              <button
+                type="button"
+                className="sidebar-history-item"
+                onClick={() => onOpenSavedReview?.(entry)}
+                disabled={!isPatientCaseOpenable(entry)}
+              >
+                <span>{entry.name}</span>
+                <span className="muted">
+                  {entry.sessionType === "qa"
+                    ? (entry.qaMeta?.medication || "Q&A")
+                    : `${entry.medCount ?? "—"} meds · ${entry.risk || "—"}`}
+                  {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="sidebar-history-delete"
+                onClick={(event) => handleDeleteSavedReview(entry, event)}
+                aria-label={`Delete ${entry.name}`}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+          </>
+        )}
+      </aside>
+
+      <section className="patient-main">
       <header className="patient-print-header print-only" aria-hidden="true">
         <p className="patient-print-brand">OpenRx</p>
-        <h1 className="patient-print-title">Patient medication review</h1>
+        <h1 className="patient-print-title">{printTitleForIntent(helpIntent)}</h1>
         <p className="patient-print-date">{formatPrintDate()}</p>
         <p className="patient-print-note">
           Bring this printout to your doctor or pharmacist. These notes are for discussion —
@@ -2564,9 +2934,12 @@ function PatientHome({ onBack, onAnalyzed }) {
         </p>
       </header>
 
-      <button className="link-button no-print" onClick={onBack}>← Back</button>
+      {showBack && (
+        <button className="link-button no-print" type="button" onClick={handleBack}>← Back</button>
+      )}
       {intakeProgress?.visible && (
         <IntakeProgress
+          title={intakeProgress.title}
           label={intakeProgress.label}
           current={intakeProgress.current}
           total={intakeProgress.total}
@@ -2582,7 +2955,7 @@ function PatientHome({ onBack, onAnalyzed }) {
         onChange={handleUpload}
       />
 
-      {latestAnalysis && (
+      {canPrintForProvider && (
         <div className="patient-print-bar no-print">
           <button
             type="button"
@@ -2596,69 +2969,263 @@ function PatientHome({ onBack, onAnalyzed }) {
 
       <div className="conversation-thread">
         <h2 className="patient-print-section-title print-only">Conversation</h2>
-        {messages.map((message) => (
+        {messages.map((message) => {
+          if (message.kind === "review_form") {
+            if (!showIntentForm || helpIntent !== "review_all") return null;
+            return (
+              // Stable list key — never remount/wipe filled answers when the
+              // review_form message id is recreated or the thread is reordered.
+              <div key="review-intake-anchor" className="intake-form-print-anchor">
+                <h2 className="patient-print-section-title print-only">Your answers</h2>
+                <ReviewIntakeFlow
+                  ref={reviewFlowRef}
+                  initialMedications={profileDraft.medications || []}
+                  hidden={gatherStep === "reviewing"}
+                  disabled={busy}
+                  reviewed={Boolean(latestAnalysis)}
+                  onSubmit={(profile) => {
+                    setLatestAnalysis(null);
+                    markReviewDirty();
+                    setProfileDraft(profile);
+                    setCaseDraft((profile.medications || []).join("\n"));
+                    void runConfirmed(profile, { returnStep: "form_intake" });
+                  }}
+                />
+              </div>
+            );
+          }
+          if (message.kind === "intake_form") {
+            if (!showIntentForm || message.formIntent !== helpIntent) return null;
+            const formKey = `intake-form-${message.formIntent}`;
+            const insertNotice = (text) => {
+              setMessages((prev) => insertMessageAfterIntake(prev, createFormNotice(text), {
+                anchor: (item) => item.kind === "intake_form" && item.formIntent === message.formIntent,
+              }));
+            };
+            return (
+              <div key={formKey} className="intake-form-print-anchor">
+                <h2 className="patient-print-section-title print-only">Your answers</h2>
+                {message.formIntent === "questions" && (
+                  <MedicationQuestionFlow
+                    disabled={busy}
+                    hidden={gatherStep === "mq_answering"}
+                    answered={askSessionDone}
+                    onNotice={insertNotice}
+                    onAsk={({ medication, question, questionId, facts }) => {
+                      setMqMedication(medication);
+                      setMqQuestion(question);
+                      setMqQuestionId(questionId);
+                      setMqFacts(facts || {});
+                      setMessages((prev) => [
+                        ...prev,
+                        {
+                          id: `${Date.now()}-user`,
+                          role: "user",
+                          text: question,
+                        },
+                      ]);
+                      void answerMedicationQuestion(
+                        medication,
+                        question,
+                        facts || {},
+                        questionId
+                      );
+                    }}
+                  />
+                )}
+                {message.formIntent === "side_effect" && (
+                  <SideEffectIntakeFlow
+                    disabled={busy}
+                    hidden={gatherStep === "se_answering"}
+                    answered={askSessionDone}
+                    onNotice={insertNotice}
+                    onAsk={({ medication, question }) => {
+                      setSeMedication(medication);
+                      setMessages((prev) => [
+                        ...prev,
+                        {
+                          id: `${Date.now()}-user`,
+                          role: "user",
+                          text: question,
+                        },
+                      ]);
+                      void answerSideEffectQuestion(medication, question);
+                    }}
+                    onAfterOption={(option) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: `${Date.now()}-user`, role: "user", text: option.label },
+                      ]);
+                      if (option.id === "another") {
+                        restartSideEffectFlow();
+                        return;
+                      }
+                      if (option.id === "review_all") {
+                        handoffToReviewAllFromSideEffect();
+                      }
+                    }}
+                  />
+                )}
+                {message.formIntent === "new_med" && (
+                  <ReviewIntakeFlow
+                    ref={reviewFlowRef}
+                    mode="new_med"
+                    initialMedications={(profileDraft.medications || []).filter(
+                      (name) => !profileDraft.newMedication
+                        || name.toLowerCase() !== String(profileDraft.newMedication).toLowerCase()
+                    )}
+                    initialNewMedication={profileDraft.newMedication || null}
+                    hidden={gatherStep === "reviewing"}
+                    disabled={busy}
+                    reviewed={Boolean(latestAnalysis)}
+                    onSubmit={(profile) => {
+                      setLatestAnalysis(null);
+                      markReviewDirty();
+                      setProfileDraft(profile);
+                      setCaseDraft((profile.medications || []).join("\n"));
+                      void runConfirmed(profile, { returnStep: "form_intake" });
+                    }}
+                  />
+                )}
+                {message.formIntent === "lower_cost" && (
+                  <CostIntakeFlow
+                    initialMedications={profileDraft.medications || medicationsFromDraft()}
+                    initialProfile={profileDraft}
+                    disabled={busy}
+                    hidden={gatherStep === "reviewing"}
+                    answered={Boolean(latestAnalysis)}
+                    onNotice={insertNotice}
+                    onSubmit={(profile) => {
+                      setLatestAnalysis(null);
+                      markReviewDirty();
+                      setProfileDraft((prev) => ({ ...prev, ...profile }));
+                      setCaseDraft(medicationNamesFromCostProfile(profile).join("\n"));
+                      void runCostLookup(profile);
+                    }}
+                    onAfterOption={(option) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: `${Date.now()}-user`, role: "user", text: option.label },
+                      ]);
+                      if (option.id === "review_all") {
+                        handoffToReviewAllFromCost();
+                      }
+                    }}
+                  />
+                )}
+              </div>
+            );
+          }
+          const isAskAnswer = message.kind === "ask_answer";
+          const messageBody = (
+            <>
+              {message.text && (
+                <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
+              )}
+              {Array.isArray(message.evidence) && message.evidence.length > 0 && (
+                <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
+                  <span className="finding-evidence-label">Source</span>
+                  <ul className="mq-evidence-list">
+                    {message.evidence.map((link) => (
+                      <li key={link.url} className="mq-evidence-item">
+                        <a
+                          className="finding-evidence-link"
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label} ↗
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          );
+          return (
           <div
             key={message.id}
             className={
               `thread-message thread-message--${message.role}`
+              + (isAskAnswer ? " thread-message--ask-answer" : "")
               + (messageSkipsPrint(message) ? " thread-message--print-skip" : "")
             }
           >
-            {message.text && (
-              <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
-            )}
-            {Array.isArray(message.evidence) && message.evidence.length > 0 && (
-              <div className="finding-evidence mq-evidence" aria-label="Evidence sources">
-                <span className="finding-evidence-label">Source</span>
-                <ul className="mq-evidence-list">
-                  {message.evidence.map((link) => (
-                    <li key={link.url} className="mq-evidence-item">
-                      <a
-                        className="finding-evidence-link"
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.label} ↗
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            {isAskAnswer ? (
+              <div className="patient-print-report patient-print-answer">
+                <h2 className="patient-print-section-title print-only">
+                  {printAnswerSectionTitle(helpIntent)}
+                </h2>
+                {messageBody}
+                {onSaveReview && isLatestAskAnswerMessage(message) && (
+                  <PatientReviewSaveActions
+                    onRequestSaveReview={openSaveNaming}
+                    saveNaming={saveNaming && isLatestAskAnswerMessage(message)}
+                    saveNameDraft={saveNameDraft}
+                    onSaveNameDraftChange={setSaveNameDraft}
+                    onConfirmSaveReview={confirmSaveReview}
+                    onCancelSaveReview={cancelSaveNaming}
+                    savedReviewName={savedReviewName}
+                    reviewSaved={reviewSaved}
+                    onPrint={handlePrintForProvider}
+                  />
+                )}
               </div>
+            ) : (
+              messageBody
             )}
             {message.analysis && (
-              <>
-                <h2 className="patient-print-section-title print-only">Medication review report</h2>
+              <div className="patient-print-report">
+                <h2 className="patient-print-section-title print-only">
+                  {printReportSectionTitle(message.findingsVariant)}
+                </h2>
                 <PatientFindingCards
                   analysis={message.analysis}
                   variant={message.findingsVariant || "full"}
                   asking={asking}
                   onPrint={handlePrintForProvider}
+                  onRequestSaveReview={
+                    onSaveReview && isLatestAnalysisMessage(message) ? openSaveNaming : undefined
+                  }
+                  saveNaming={saveNaming && isLatestAnalysisMessage(message)}
+                  saveNameDraft={saveNameDraft}
+                  onSaveNameDraftChange={setSaveNameDraft}
+                  onConfirmSaveReview={confirmSaveReview}
+                  onCancelSaveReview={cancelSaveNaming}
+                  savedReviewName={savedReviewName}
+                  reviewSaved={reviewSaved}
                   onAskQuestion={(question) => {
                     if (asking || busy) return;
                     setMessages((prev) => [
                       ...prev,
                       { id: `${Date.now()}-user`, role: "user", text: question },
                     ]);
-                    askAboutReview(question);
+                    submitPostReviewFollowUp(question);
                   }}
                 />
-              </>
+              </div>
             )}
           </div>
-        ))}
+          );
+        })}
 
         {showHelpIntents && (
-          <div className="intent-prompts" role="group" aria-label="How can I help">
+          <div className="intent-prompts intent-prompts--entry" role="group" aria-label="How can I help">
             {HELP_INTENTS.map((intent) => (
               <button
                 key={intent.id}
                 type="button"
-                className="intent-prompt"
+                className="intent-prompt intent-prompt--entry"
                 disabled={busy}
                 onClick={() => chooseHelpIntent(intent)}
               >
-                {intent.label}
+                <span className="intent-prompt-icon" aria-hidden="true">{intent.icon}</span>
+                <span className="intent-prompt-copy">
+                  <span className="intent-prompt-title">{intent.label}</span>
+                  <span className="intent-prompt-desc">{intent.description}</span>
+                </span>
+                <span className="intent-prompt-arrow" aria-hidden="true">→</span>
               </button>
             ))}
           </div>
@@ -2674,54 +3241,6 @@ function PatientHome({ onBack, onAnalyzed }) {
             >
               Finished entering my medications
             </button>
-          </div>
-        )}
-
-        {showSeSymptoms && (
-          <div className="intent-prompts" role="group" aria-label="What are you noticing">
-            {SIDE_EFFECT_SYMPTOM_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeSymptom(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showSeTiming && (
-          <div className="intent-prompts" role="group" aria-label="When did this start">
-            {SIDE_EFFECT_TIMING_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeTiming(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {showSeAfter && (
-          <div className="intent-prompts" role="group" aria-label="After side effect answer">
-            {SIDE_EFFECT_AFTER_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="intent-prompt"
-                disabled={busy}
-                onClick={() => chooseSeAfterOption(option)}
-              >
-                {option.label}
-              </button>
-            ))}
           </div>
         )}
 
@@ -3113,9 +3632,11 @@ function PatientHome({ onBack, onAnalyzed }) {
         {showReviewing && <ReviewProgress completedCount={reviewTick} />}
 
         {error && <div className="error-banner">{error}</div>}
+        {saveNotice && <p className="provider-save-notice muted" role="status">{saveNotice}</p>}
         <div ref={bottomRef} />
       </div>
 
+      {showComposer && (
       <div className="composer-wrap no-print">
         {autocompleteEnabled
           && medSuggestions.length > 0
@@ -3157,7 +3678,7 @@ function PatientHome({ onBack, onAnalyzed }) {
             e.preventDefault();
             if (composerInputLocked) return;
             if (gatherStep === "intent" || gatherStep === "mq_medication"
-              || gatherStep === "se_medication" || gatherStep === "nm_medication"
+              || gatherStep === "nm_medication"
               || mqOtherMedGate) {
               if (medSuggestions[activeSuggestion]) {
                 addPickedMedication(medSuggestions[activeSuggestion]);
@@ -3209,7 +3730,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                 return;
               }
               if ((gatherStep === "intent" || gatherStep === "mq_medication"
-                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || gatherStep === "nm_medication"
                 || mqOtherMedGate || gatherStep === "allergy_other") && medSuggestions.length > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -3273,7 +3794,7 @@ function PatientHome({ onBack, onAnalyzed }) {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 if (gatherStep === "intent" || gatherStep === "mq_medication"
-                  || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                  || gatherStep === "nm_medication"
                   || mqOtherMedGate || gatherStep === "allergy_other") return;
                 setMedSuggestions([]);
                 submitText(input);
@@ -3286,8 +3807,6 @@ function PatientHome({ onBack, onAnalyzed }) {
                   ? "Type to search, then pick a suggestion…"
                   : followUpNeedsOtherText
                     ? "Describe your reaction…"
-                  : gatherStep === "se_symptom_other"
-                    ? "Describe what you’re noticing…"
                   : gatherStep === "mq_question"
                     ? "Or type your own question…"
                   : mqOtherMedGate
@@ -3300,7 +3819,7 @@ function PatientHome({ onBack, onAnalyzed }) {
                   : composerInputLocked || gatherStep === "lab_enter" || gatherStep === "reviewing"
                     ? "Choose an option above…"
                     : gatherStep === "intent" || gatherStep === "mq_medication"
-                      || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                      || gatherStep === "nm_medication"
                       ? "Type to search, then pick a medication…"
                       : gatherStep === "age"
                         ? AGE_PLACEHOLDER
@@ -3316,12 +3835,12 @@ function PatientHome({ onBack, onAnalyzed }) {
             disabled={
               composerInputLocked
               || (gatherStep === "intent" || gatherStep === "mq_medication"
-                || gatherStep === "se_medication" || gatherStep === "nm_medication"
+                || gatherStep === "nm_medication"
                 || mqOtherMedGate || gatherStep === "allergy_other"
                 ? medSuggestions.length === 0
                 : gatherStep === "age"
                   ? !input.trim() || parsePositiveAge(input) == null
-                  : followUpNeedsOtherText || gatherStep === "se_symptom_other"
+                  : followUpNeedsOtherText
                     ? !input.trim()
                     : !input.trim())
             }
@@ -3329,6 +3848,8 @@ function PatientHome({ onBack, onAnalyzed }) {
           </button>
         </form>
       </div>
+      )}
+      </section>
     </div>
   );
 }

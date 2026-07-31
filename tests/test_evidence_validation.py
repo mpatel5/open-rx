@@ -4,11 +4,6 @@ import pytest
 
 from backend.reference_db import (
     load_contraindication_critical_catalog,
-    load_deprescribing_rules_catalog,
-    load_guideline_optimizer_rules_catalog,
-    load_lactation_rules_catalog,
-    load_pregnancy_dose_rules_catalog,
-    load_catalog_blob,
 )
 from backend.services.reports.evidence_metadata import (
     EvidenceValidationError,
@@ -32,11 +27,6 @@ def test_validate_evidence_metadata_requires_core_fields():
 def test_curated_catalog_rules_have_resolvable_evidence():
     catalogs = [
         load_contraindication_critical_catalog(),
-        load_lactation_rules_catalog(),
-        load_pregnancy_dose_rules_catalog(),
-        load_deprescribing_rules_catalog(),
-        load_guideline_optimizer_rules_catalog(),
-        load_catalog_blob("clinical_dose_overrides"),
     ]
     for catalog in catalogs:
         errors = validate_curated_catalog_rules(catalog)
@@ -44,11 +34,19 @@ def test_curated_catalog_rules_have_resolvable_evidence():
 
 
 def test_curated_contraindication_finding_carries_evidence_metadata():
-    catalog = load_contraindication_critical_catalog()
-    rule = next(r for r in catalog["rules"] if r["rule_id"] == "ace_inhibitor_pregnancy")
+    rule = {
+        "rule_id": "fixture_deprescribing_rule",
+        "recommendation": "Avoid in elderly patients.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://example.org/beers",
+        "citation": "Beers criteria excerpt.",
+        "last_reviewed": "2026-06-27",
+        "confidence": "high",
+    }
+    catalog = {"rules": [rule], "evidence_defaults": {}}
     finding = attach_rule_evidence_to_finding({
-        "medication": "lisinopril",
-        "matched_condition": "pregnancy",
+        "medication": "zolpidem",
+        "matched_condition": "geriatric",
         "severity": "high",
         "recommendation": rule["recommendation"],
         "match_type": "curated_rule",
@@ -56,6 +54,28 @@ def test_curated_contraindication_finding_carries_evidence_metadata():
     assert finding.get("evidence_metadata")
     assert finding["evidence_metadata"]["reference_url"].startswith("http")
     assert finding["evidence_metadata"]["citation"]
+
+
+def test_attach_rule_evidence_uses_catalog_defaults():
+    rule = {
+        "rule_id": "fixture_deprescribing_rule",
+        "recommendation": "Avoid in elderly patients.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://example.org/beers",
+        "citation": "Beers criteria excerpt.",
+        "last_reviewed": "2026-06-27",
+        "confidence": "high",
+    }
+    catalog = {"rules": [rule], "evidence_defaults": {}}
+    finding = attach_rule_evidence_to_finding({
+        "medication": "zolpidem",
+        "recommendation": rule["recommendation"],
+        "match_type": "curated_rule",
+    }, rule, catalog)
+    metadata = finding["evidence_metadata"]
+    assert metadata["reference_url"].startswith("http")
+    assert metadata["confidence"] in {"high", "moderate", "low"}
+    assert metadata.get("citation") or metadata.get("evidence_excerpt")
 
 
 def test_medication_safety_catalog_passes_evidence_validation():
@@ -105,20 +125,6 @@ def test_catalog_entry_rejects_missing_evidence_metadata():
         validate_findings_catalog({"TEST_FINDING": entry})
 
 
-def test_attach_rule_evidence_uses_catalog_defaults():
-    catalog = load_contraindication_critical_catalog()
-    rule = next(r for r in catalog["rules"] if r["rule_id"] == "ace_inhibitor_pregnancy")
-    finding = attach_rule_evidence_to_finding({
-        "medication": "lisinopril",
-        "recommendation": rule["recommendation"],
-        "match_type": "curated_rule",
-    }, rule, catalog)
-    metadata = finding["evidence_metadata"]
-    assert metadata["reference_url"].startswith("http")
-    assert metadata["confidence"] in {"high", "moderate", "low"}
-    assert metadata.get("citation") or metadata.get("evidence_excerpt")
-
-
 def test_reproductive_fixture_metadata_is_valid():
     finding = enrich_catalog_entry({
         "finding_id": "LACTATION_LITHIUM_LACTMED_RECORD",
@@ -138,13 +144,3 @@ def test_reproductive_fixture_metadata_is_valid():
     assert not errors, errors
 
 
-def test_deprescribing_rule_evidence_metadata():
-    catalog = load_deprescribing_rules_catalog()
-    rule = next(r for r in catalog["rules"] if r["rule_id"] == "beers_zolpidem_elderly")
-    finding = attach_rule_evidence_to_finding({
-        "medication": "zolpidem",
-        "recommendation": rule["recommendation"],
-        "match_type": "deprescribing_rule",
-    }, rule, catalog)
-    assert finding["evidence_metadata"]["reference_url"].startswith("http")
-    assert finding["evidence_metadata"]["citation"]

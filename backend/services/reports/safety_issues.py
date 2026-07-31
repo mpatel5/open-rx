@@ -7,7 +7,7 @@ HARDCODED
 
 CURATED
 -------
-• Therapeutic alternatives attached via therapeutic_alternatives.json
+• Therapeutic alternatives attached from retrieved evidence (LactMed, etc.)
 
 DYNAMIC
 -------
@@ -19,9 +19,6 @@ from __future__ import annotations
 
 import re
 
-from backend.services.optimization.therapeutic_alternatives import (
-    attach_therapeutic_alternatives_to_finding,
-)
 from backend.services.normalization.rxnorm import _clean_lookup_name
 from backend.services.reports.clinical_text import (
     clean_clinical_text,
@@ -878,14 +875,6 @@ def build_medication_safety_report(
             finding["evidence"] = _sort_evidence(finding["evidence"])
             finding["evidence_sources"] = _evidence_labels(finding["evidence"])
             finding.pop("_dedup_key", None)
-            attach_therapeutic_alternatives_to_finding(
-                finding,
-                medication=bucket.medication,
-                display_name=bucket.display_name,
-                medications=patient_medications,
-                patient=patient,
-                egfr=egfr,
-            )
             findings.append(_public_finding(finding))
         findings.sort(
             key=lambda item: (

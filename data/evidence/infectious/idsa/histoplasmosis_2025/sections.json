@@ -1,0 +1,42 @@
+{
+  "parserVersion": "guideline_section_parser_v1",
+  "sectionCount": 4,
+  "sections": [
+    {
+      "sectionKey": "2025_clinical_practice_guideline_update_by_the_infectious",
+      "title": "2025 Clinical Practice Guideline Update by the Infectious",
+      "hierarchy": [
+        "2025 Clinical Practice Guideline Update by the Infectious"
+      ],
+      "charCount": 5582,
+      "lineStart": 781
+    },
+    {
+      "sectionKey": "2025_infectious_diseases_society_of_america_clinical_practice_guideline_update_on_histoplasmosis_cid_2025_81_15_october_i27",
+      "title": "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i27",
+      "hierarchy": [
+        "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i27"
+      ],
+      "charCount": 11005,
+      "lineStart": 6460
+    },
+    {
+      "sectionKey": "2025_infectious_diseases_society_of_america_clinical_practice_guideline_update_on_histoplasmosis_cid_2025_81_15_october_i29",
+      "title": "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i29",
+      "hierarchy": [
+        "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i29"
+      ],
+      "charCount": 15954,
+      "lineStart": 17725
+    },
+    {
+      "sectionKey": "2025_infectious_diseases_society_of_america_clinical_practice_guideline_update_on_histoplasmosis_cid_2025_81_15_october_i31",
+      "title": "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i31",
+      "hierarchy": [
+        "2025 Infectious Diseases Society of America Clinical Practice Guideline Update on Histoplasmosis • CID 2025:81 (15 October) • i31"
+      ],
+      "charCount": 2685,
+      "lineStart": 33974
+    }
+  ]
+}

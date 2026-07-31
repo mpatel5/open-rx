@@ -1,0 +1,74 @@
+{
+  "id": "crit_src_af_anticoagulant_antiplatelet_nsaid_triple",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_anticoagulant_antiplatelet_nsaid_triple",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Stop the NSAID when possible (prefer acetaminophen); reassess whether aspirin is still indicated with anticoagulation; monitor for bleeding and educate on warning signs.",
+  "sourceLanguage": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+  "evidenceIds": [
+    "ev_src_af_anticoagulant_antiplatelet_nsaid_triple"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "headline": "Triple antithrombotic bleeding risk",
+  "requiresAllRxclassGroups": [
+    [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    [
+      "antiplatelet",
+      "platelet aggregation inhibitor"
+    ],
+    [
+      "nonsteroidal anti-inflammatory"
+    ]
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Stop the NSAID when possible (prefer acetaminophen); reassess whether aspirin is still indicated with anticoagulation; monitor for bleeding and educate on warning signs.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_af_2023",
+    "sourceVersion": "2024",
+    "sourceSection": "bleeding_risk_antithrombotic_optimization",
+    "sourceSpan": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+    "sourceSpanOriginal": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+    "sourceSpanNormalized": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_af_bleeding_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
+    "labelSetId": "acc_aha_af_2023",
+    "documentHash": "217e897d1e3435644e4b1be25f476185a5033b10ea14f310ca2b8284812c60a9",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ACC/AHA 2023 Atrial Fibrillation",
+    "sourceOrganization": "ACC/AHA",
+    "sectionHierarchy": [
+      "Bleeding Risk"
+    ],
+    "sourceQuoteHash": "fe4935ea"
+  }
+}

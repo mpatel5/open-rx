@@ -1,0 +1,117 @@
+{
+  "id": "crit_ddi_opioid_benzodiazepine_respiratory_depression",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "7052",
+      "display": "morphine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7804",
+      "display": "oxycodone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "5489",
+      "display": "hydrocodone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "4337",
+      "display": "fentanyl"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10689",
+      "display": "tramadol"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2670",
+      "display": "codeine"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6813",
+      "display": "methadone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1819",
+      "display": "buprenorphine"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "596",
+      "display": "alprazolam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6470",
+      "display": "lorazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3322",
+      "display": "diazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2598",
+      "display": "clonazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "39993",
+      "display": "zolpidem"
+    },
+    {
+      "system": "rxnorm",
+      "code": "74667",
+      "display": "zaleplon"
+    },
+    {
+      "system": "rxnorm",
+      "code": "461016",
+      "display": "eszopiclone"
+    },
+    {
+      "system": "rxnorm",
+      "code": "10355",
+      "display": "10355"
+    },
+    {
+      "system": "rxnorm",
+      "code": "6960",
+      "display": "6960"
+    },
+    {
+      "system": "rxnorm",
+      "code": "7781",
+      "display": "7781"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid combination when possible; if required, limit doses and duration; counsel on sedation risks (FDA boxed warning class).",
+  "sourceLanguage": "Additive CNS and respiratory depression.. Profound sedation, respiratory depression, overdose death.",
+  "evidenceIds": [
+    "ev_ddi_opioid_benzodiazepine_respiratory_depression"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "opioid_benzodiazepine_respiratory_depression",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

@@ -1,0 +1,48 @@
+{
+  "organization": "SCCM",
+  "organization_id": "sccm",
+  "clinical_domain": "critical_care",
+  "domain": "critical_care",
+  "document_slug": "fever_critically_ill_patients_2023",
+  "title": "SCCM/IDSA Evaluation and Management of Fever in Critically Ill Adult Patients (2023)",
+  "publication_year": 2023,
+  "version": "2023",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1097/CCM.0000000000006022",
+  "retrieved_at": "2026-07-25T18:08:47Z",
+  "document_hash": "4560d44b23d6c3ded7b2a917b8fde5fc9518cb3e95f17b6f80c769fb22705e1a",
+  "extracted_text_hash": "5a005b813743d7a8a9c2a87ffd3670cf3296c3006151a4373040c7475895fbe6",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/critical_care/sccm/fever_critically_ill_patients_2023/source.pdf",
+  "governed_package_path": "data/evidence/critical_care/sccm/fever_critically_ill_patients_2023",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:47Z",
+    "source_url": "doi:10.1097/CCM.0000000000006022",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 17,
+    "char_count": 86574,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "critical_care/sccm"
+}

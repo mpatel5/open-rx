@@ -1,0 +1,46 @@
+{
+  "id": "crit_dose_override_simvastatin_geriatric_max",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "dose_override",
+  "matchedCondition": "simvastatin_geriatric_max",
+  "doseOverrideFamily": "geriatric",
+  "legacyRuleGates": {
+    "rule_id": "simvastatin_geriatric_max",
+    "family": "geriatric",
+    "rule_source": "fda_label",
+    "parse_geriatric_max_dose": true,
+    "ingredient_keywords": [
+      "simvastatin"
+    ],
+    "label_section": "geriatric_use",
+    "triggers": [
+      {
+        "type": "age",
+        "op": ">=",
+        "value": 65
+      }
+    ],
+    "action": "reduce_dose",
+    "how_to_adjust": "Higher myopathy risk in older adults; do not exceed FDA geriatric maximum daily dose.",
+    "guideline": "FDA label"
+  },
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Higher myopathy risk in older adults; do not exceed FDA geriatric maximum daily dose.",
+  "sourceLanguage": "Higher myopathy risk in older adults; do not exceed FDA geriatric maximum daily dose.",
+  "evidenceIds": [
+    "ev_dose_override_simvastatin_geriatric_max"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "simvastatin_geriatric_max",
+  "clinicalAction": "reduce_dose",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

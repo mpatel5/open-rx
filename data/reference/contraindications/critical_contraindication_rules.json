@@ -1,9 +1,9 @@
 {
-  "catalog_version": 5,
-  "documentation": "High-yield curated contraindication rules (seed). FDA DailyMed remains the primary label source at runtime.",
-  "title": "Contraindication rules (curated seed)",
+  "catalog_version": 6,
+  "documentation": "Patient trigger definitions and DailyMed label keywords only. Contraindication findings are emitted exclusively from FDA DailyMed label sections at runtime — no hand-curated drug-condition rules.",
+  "title": "Contraindication triggers (DailyMed label scan)",
   "source_type": "static",
-  "summary": "High-yield condition/lab contraindications when FDA label parsing is unavailable or as a deterministic supplement.",
+  "summary": "Defines which patient states activate contraindication label scanning and which label keywords match each trigger.",
   "evidence_defaults": {
     "source": "FDA DailyMed drug labeling",
     "reference_url": "https://dailymed.nlm.nih.gov/",
@@ -101,120 +101,5 @@
       "recommendation": "Avoid or adjust therapy when serum potassium is elevated."
     }
   },
-  "rules": [
-    {
-      "rule_id": "ace_inhibitor_pregnancy",
-      "trigger_id": "pregnancy",
-      "ingredient_keywords": [
-        "lisinopril",
-        "enalapril",
-        "ramipril",
-        "benazepril",
-        "captopril",
-        "fosinopril",
-        "quinapril",
-        "trandolapril",
-        "perindopril",
-        "moexipril"
-      ],
-      "rxclass_keywords": [
-        "ace inhibitor"
-      ],
-      "severity": "high",
-      "recommendation": "Contraindicated during pregnancy. ACE inhibitors are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
-      "source": "FDA ACE inhibitor pregnancy labeling",
-      "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
-      "citation": "ACE inhibitors can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
-      "last_reviewed": "2026-06-27",
-      "evidence_level": "guideline",
-      "ingredient_rxcuis": [
-        "29046",
-        "3827",
-        "35296",
-        "18867",
-        "1998",
-        "50166",
-        "35208",
-        "38454",
-        "54552",
-        "30131"
-      ]
-    },
-    {
-      "rule_id": "arb_pregnancy",
-      "trigger_id": "pregnancy",
-      "ingredient_keywords": [
-        "losartan",
-        "valsartan",
-        "irbesartan",
-        "candesartan",
-        "olmesartan",
-        "telmisartan",
-        "azilsartan"
-      ],
-      "rxclass_keywords": [
-        "angiotensin receptor blocker",
-        "angiotensin ii receptor antagonist"
-      ],
-      "severity": "high",
-      "recommendation": "Contraindicated during pregnancy. ARBs are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
-      "source": "FDA ARB pregnancy labeling",
-      "reference_url": "https://www.acog.org/clinical/clinical-guidance/practice-advisory/articles/2017/07/urgent-maternal-warning-on-ace-inhibitors-and-arbs",
-      "citation": "ARBs can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
-      "last_reviewed": "2026-06-27",
-      "evidence_level": "guideline",
-      "ingredient_rxcuis": [
-        "52175",
-        "69749",
-        "83818",
-        "214354",
-        "321064",
-        "73494",
-        "1091643"
-      ]
-    },
-    {
-      "rule_id": "metformin_severe_renal",
-      "trigger_id": "severe_renal_impairment",
-      "ingredient_keywords": [
-        "metformin"
-      ],
-      "severity": "high",
-      "recommendation": "Contraindicated when eGFR is below 30 mL/min/1.73 m\u00b2. Metformin increases lactic acidosis risk in severe renal impairment.",
-      "source": "FDA metformin labeling",
-      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=metformin",
-      "citation": "Metformin is contraindicated in patients with an eGFR below 30 mL/min/1.73 m\u00b2 due to lactic acidosis risk.",
-      "last_reviewed": "2026-06-27",
-      "evidence_level": "label",
-      "ingredient_rxcuis": [
-        "6809"
-      ]
-    },
-    {
-      "rule_id": "thiazide_anuria",
-      "trigger_id": "anuria",
-      "ingredient_keywords": [
-        "hydrochlorothiazide",
-        "chlorthalidone",
-        "metolazone",
-        "indapamide"
-      ],
-      "rxclass_keywords": [
-        "thiazide diuretic"
-      ],
-      "severity": "high",
-      "recommendation": "Contraindicated in anuria. Thiazide diuretics require renal excretion of sodium and water; recommend alternative diuretic strategy.",
-      "source": "FDA thiazide diuretic labeling",
-      "reference_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=hydrochlorothiazide",
-      "citation": "Thiazide diuretics are contraindicated in anuria.",
-      "last_reviewed": "2026-06-27",
-      "evidence_level": "label",
-      "ingredient_rxcuis": [
-        "5487",
-        "2409",
-        "6916",
-        "5764"
-      ]
-    }
-  ]
+  "rules": []
 }

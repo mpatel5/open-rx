@@ -1,9 +1,57 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "" : "http://127.0.0.1:8000");
+const AUTH_TOKEN_KEY = "openrx.clinician_auth_token";
+const PATIENT_AUTH_TOKEN_KEY = "openrx.patient_auth_token";
 
-async function request(path, options = {}) {
+export function getClinicianAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setClinicianAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // ignore quota
+  }
+}
+
+export function getPatientAuthToken() {
+  try {
+    return localStorage.getItem(PATIENT_AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setPatientAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(PATIENT_AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(PATIENT_AUTH_TOKEN_KEY);
+  } catch {
+    // ignore quota
+  }
+}
+
+export async function request(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const clinicianToken = getClinicianAuthToken();
+  const patientToken = getPatientAuthToken();
+  if (!headers.Authorization) {
+    if (clinicianToken) headers.Authorization = `Bearer ${clinicianToken}`;
+    else if (patientToken) headers.Authorization = `Bearer ${patientToken}`;
+  }
+
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, options);
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+      credentials: path.startsWith("/api/knowledge/") ? "include" : options.credentials,
+    });
   } catch {
     throw new Error(
       "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
@@ -25,12 +73,63 @@ async function request(path, options = {}) {
   return json;
 }
 
-function postJson(path, body) {
+export function postJson(path, body) {
   return request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+export function patchJson(path, body) {
+  return request(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function fetchKnowledgeDashboard() {
+  return request("/api/knowledge/dashboard");
+}
+
+export function fetchKnowledgeRegistry() {
+  return request("/api/knowledge/registry");
+}
+
+export function fetchKnowledgeSnapshots() {
+  return request("/api/knowledge/snapshots");
+}
+
+export function activateKnowledgeSnapshot(snapshotId) {
+  return postJson("/api/knowledge/snapshots/activate", { snapshot_id: snapshotId });
+}
+
+export function rollbackKnowledgeSnapshot() {
+  return request("/api/knowledge/snapshots/rollback", { method: "POST" });
+}
+
+export function fetchKnowledgeCandidates() {
+  return request("/api/knowledge/candidates");
+}
+
+export function fetchKnowledgeCandidateDetail(guidelineId, candidateId) {
+  return request(`/api/knowledge/candidates/${encodeURIComponent(guidelineId)}/${encodeURIComponent(candidateId)}`);
+}
+
+export function reviewKnowledgeCandidate(guidelineId, candidateId, disposition) {
+  return postJson(
+    `/api/knowledge/candidates/${encodeURIComponent(guidelineId)}/${encodeURIComponent(candidateId)}/review`,
+    { disposition },
+  );
+}
+
+export function promoteKnowledgeCandidates(payload) {
+  return postJson("/api/knowledge/promote", payload);
+}
+
+export function fetchKnowledgeProvenance(criterionId) {
+  return request(`/api/knowledge/provenance/${encodeURIComponent(criterionId)}`);
 }
 
 export function analyzeFile(file) {
@@ -73,6 +172,20 @@ export function autocompleteMedications(query, limit = 600) {
   return request(`/api/medications/autocomplete?${params.toString()}`);
 }
 
+export function fetchSideEffectSymptoms(medication) {
+  const params = new URLSearchParams({
+    medication: medication || "",
+  });
+  return request(`/api/medication/side-effect-symptoms?${params.toString()}`);
+}
+
+export function fetchCostplusOptions(query, { strength, form } = {}) {
+  const params = new URLSearchParams({ q: query || "" });
+  if (strength) params.set("strength", strength);
+  if (form) params.set("form", form);
+  return request(`/api/costplus/options?${params}`);
+}
+
 /** DailyMed-driven adaptive interview branches (labs + follow-ups). */
 export function evaluateAdaptiveIntake(snapshot) {
   return postJson("/api/intake/adaptive", snapshot);
@@ -80,6 +193,81 @@ export function evaluateAdaptiveIntake(snapshot) {
 
 export function verifyNpi(npi) {
   return postJson("/api/npi/verify", { npi });
+}
+
+export function clinicianDevInfo() {
+  return request("/api/clinician/auth/dev-info");
+}
+
+export function patientOAuthConfig() {
+  return request("/api/patient/auth/oauth-config");
+}
+
+export function patientOAuthLogin({ provider, idToken, name }) {
+  return postJson("/api/patient/auth/oauth", {
+    provider,
+    id_token: idToken,
+    name: name || null,
+  });
+}
+
+export function patientDevOAuthLogin(provider) {
+  return postJson("/api/patient/auth/oauth/dev", { provider });
+}
+
+export function patientMe() {
+  return request("/api/patient/auth/me");
+}
+
+export function patientLogout() {
+  return request("/api/patient/auth/logout", { method: "POST" });
+}
+
+export function listPatientReviews() {
+  return request("/api/patient/reviews");
+}
+
+export function upsertPatientReview(reviewId, entry) {
+  return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entry }),
+  });
+}
+
+export function deletePatientReview(reviewId) {
+  return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function clinicianRegister({ email, password, npi }) {
+  return postJson("/api/clinician/auth/register", { email, password, npi });
+}
+
+export function clinicianVerifyEmail(token) {
+  const params = new URLSearchParams({ token });
+  return request(`/api/clinician/auth/verify-email?${params.toString()}`);
+}
+
+export function clinicianLogin({ email, password }) {
+  return postJson("/api/clinician/auth/login", { email, password });
+}
+
+export function clinicianMe() {
+  return request("/api/clinician/auth/me");
+}
+
+export function clinicianLogout() {
+  return request("/api/clinician/auth/logout", { method: "POST" });
+}
+
+export function clinicianForgotPassword({ email, npi }) {
+  return postJson("/api/clinician/auth/forgot-password", { email, npi });
+}
+
+export function clinicianResetPassword({ token, password }) {
+  return postJson("/api/clinician/auth/reset-password", { token, password });
 }
 
 export function fetchDemoCases() {

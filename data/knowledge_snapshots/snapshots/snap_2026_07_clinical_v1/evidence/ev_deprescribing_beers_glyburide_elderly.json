@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_beers_glyburide_elderly",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Glyburide causes prolonged hypoglycemia in older adults with reduced renal clearance.",
+  "sectionTitle": "Switch Therapy",
+  "sourceId": "ags_beers_2023"
+}

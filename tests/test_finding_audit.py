@@ -4,7 +4,7 @@ from backend.models.finding import Evidence
 from backend.services.findings.audit import build_audit_metadata, build_patient_context_used
 from backend.services.findings.emitter import emit_catalog_rule_finding, emit_finding, finding_to_legacy_dict
 from backend.services.reports.finding_catalog import build_findings_catalog_from_findings
-from backend.reference_db import load_deprescribing_rules_catalog, load_pregnancy_dose_rules_catalog
+from backend.reference_db import load_deprescribing_rules_catalog
 
 
 def _valid_evidence(**overrides) -> Evidence:
@@ -53,34 +53,45 @@ def test_emit_finding_records_audit_metadata():
 
 
 def test_emit_catalog_rule_finding_includes_source_version():
-    catalog = load_pregnancy_dose_rules_catalog()
-    rule = next(
-        item for item in catalog["rules"]
-        if item["rule_id"] == "pregnancy_warfarin_first_trimester"
-    )
+    catalog = load_deprescribing_rules_catalog()
+    rule = {
+        "rule_id": "beers_zolpidem_elderly",
+        "recommendation": "Avoid in elderly patients.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://geriatricscareonline.org/",
+        "citation": "Avoid in elderly patients.",
+        "last_reviewed": "2026-06-27",
+        "evidence_level": "guideline",
+    }
     legacy = emit_catalog_rule_finding(
-        category="pregnancy",
+        category="deprescribing",
         rule=rule,
         catalog=catalog,
-        engine="pregnancy_dosing",
-        match_type="pregnancy_dose_rule",
+        engine="deprescribing",
+        match_type="deprescribing_rule",
         recommendation=rule["recommendation"],
-        rationale="first_trimester",
-        medication="warfarin",
-        extra={"matched_condition": "first_trimester", "matched_value": "warfarin"},
+        rationale="geriatric",
+        medication="zolpidem",
+        extra={"matched_condition": "geriatric", "matched_value": "zolpidem"},
     )
     audit = legacy["audit"]
     assert audit["source_version"] == catalog["catalog_version"]
-    assert audit["patient_context_used"]["matched_condition"] == "first_trimester"
-    assert audit["recommendation_path"] == "pregnancy_dose_rule:pregnancy_warfarin_first_trimester"
+    assert audit["patient_context_used"]["matched_condition"] == "geriatric"
+    assert audit["recommendation_path"] == "deprescribing_rule:beers_zolpidem_elderly"
 
 
 def test_deprescribing_audit_captures_rule_and_reason_path():
-    catalog = load_deprescribing_rules_catalog()
-    rule = next(
-        item for item in catalog["rules"]
-        if item["rule_id"] == "beers_zolpidem_elderly"
-    )
+    rule = {
+        "rule_id": "beers_zolpidem_elderly",
+        "recommendation": "Avoid in older adults.",
+        "reason": "Increased fall and delirium risk.",
+        "source": "AGS Beers Criteria",
+        "reference_url": "https://example.org/beers",
+        "citation": "Beers criteria excerpt.",
+        "last_reviewed": "2026-06-27",
+        "confidence": "high",
+    }
+    catalog = {"rules": [rule], "catalog_version": "fixture", "evidence_defaults": {}}
     legacy = emit_catalog_rule_finding(
         category="deprescribing",
         rule=rule,

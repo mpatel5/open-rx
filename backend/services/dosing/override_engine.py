@@ -11,9 +11,8 @@ from __future__ import annotations
 from backend.dose_rule_db import ensure_rules_for_medications, load_dose_documents
 from backend.reference_db import ensure_reference_db, load_all_override_rules
 from backend.engine_defaults import calculator_config
-from backend.services.safety.allergies import _get_ingredients, _normalize
+from backend.services.clinical.allergy_detection import _get_ingredients, _normalize
 from backend.services.dosing.lab import enrich_electrolyte_labs
-from backend.services.findings.emitter import emit_hepatic_adjustment
 from backend.services.dosing.parser import (
     find_interaction_clause,
     parse_apixaban_dose_reduction_criteria,
@@ -379,13 +378,14 @@ def _eval_geriatric(rules: list[dict], medications: list[dict], patient: dict, d
                     "status": "exceeds_limit",
                     "estimated_daily_dose_mg": estimated,
                     "max_parsed_mg": max_mg,
-                    "note": f"Documented regimen exceeds FDA label geriatric max (~{max_mg} mg/day).",
+                    "note": f"Documented regimen exceeds the FDA-recommended geriatric dose of {max_mg:g} mg/day.",
                 }
             elif max_mg and sig.get("strength_mg") and sig["strength_mg"] > max_mg:
                 dose_check = {
                     "status": "exceeds_limit",
                     "strength_mg": sig["strength_mg"],
                     "max_parsed_mg": max_mg,
+                    "note": f"Documented regimen exceeds the FDA-recommended geriatric dose of {max_mg:g} mg/day.",
                 }
 
             how = rule.get("how_to_adjust", "")
@@ -660,58 +660,17 @@ def _eval_bsa(rules: list[dict], medications: list[dict], patient: dict, documen
 
 
 def _eval_hepatic(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
-    cp = calculate_child_pugh(patient)
-    child_class = (cp or {}).get("class")
-    if not child_class:
-        return []
+    from backend.services.clinical.hepatic_dosing_detection import evaluate_hepatic_override_adjustments
 
-    adjustments = []
-    for rule in rules:
-        if rule.get("family") != "hepatic" or not _triggers_match(rule, patient):
-            continue
-        for med in _find_meds(medications, rule):
-            adj = {
-                "rule_id": rule["rule_id"],
-                "family": "hepatic",
-                "medication": med.get("generic_name") or med.get("raw_name"),
-                "action": rule.get("action"),
-                "how_to_adjust": rule.get("how_to_adjust"),
-                "child_pugh_score": cp.get("score"),
-                "child_pugh_class": child_class,
-                "sig": get_med_sig(med),
-                "severity": rule.get("severity", "moderate"),
-                "guideline": rule.get("guideline"),
-            }
-            adjustments.append(emit_hepatic_adjustment(
-                _attach_label_reference(adj, rule, documents, med),
-                source_family="child_pugh_override",
-            ))
-    return adjustments
+    return evaluate_hepatic_override_adjustments(rules, medications, patient, documents)
 
 
 def _eval_pregnancy(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
-    if not patient.get("pregnant"):
-        return []
+    from backend.services.clinical.pregnancy_dosing_detection import (
+        evaluate_pregnancy_override_adjustments,
+    )
 
-    adjustments = []
-    for rule in rules:
-        if rule.get("family") != "pregnancy_dose" or not _triggers_match(rule, patient):
-            continue
-        for med in _find_meds(medications, rule):
-            adj = {
-                "rule_id": rule["rule_id"],
-                "family": "pregnancy_dose",
-                "medication": med.get("generic_name") or med.get("raw_name"),
-                "action": rule.get("action"),
-                "how_to_adjust": rule.get("how_to_adjust"),
-                "pregnant": True,
-                "pregnancy_trimester": patient.get("pregnancy_trimester"),
-                "sig": get_med_sig(med),
-                "severity": rule.get("severity", "moderate"),
-                "guideline": rule.get("guideline"),
-            }
-            adjustments.append(_attach_label_reference(adj, rule, documents, med))
-    return adjustments
+    return evaluate_pregnancy_override_adjustments(rules, medications, patient, documents)
 
 
 def _eval_indication(rules: list[dict], medications: list[dict], patient: dict, documents: dict) -> list[dict]:
@@ -913,3 +872,22 @@ def build_family_override_report(
         "overall_severity": _severity_from_adjustments(report["by_family"].get(family, [])),
         "adjustments": report["by_family"].get(family, []),
     }
+
+
+def match_dose_override_rule(
+    rule: dict,
+    *,
+    override_report: dict,
+) -> tuple[bool, list[str]]:
+    """Return whether a single clinical dose override rule fired in a precomputed report."""
+    rule_id = rule.get("rule_id")
+    if not rule_id:
+        return False, []
+    names: list[str] = []
+    for adjustments in override_report.get("by_family", {}).values():
+        for adj in adjustments:
+            if adj.get("rule_id") == rule_id:
+                medication = adj.get("medication")
+                if medication:
+                    names.append(str(medication))
+    return bool(names), names

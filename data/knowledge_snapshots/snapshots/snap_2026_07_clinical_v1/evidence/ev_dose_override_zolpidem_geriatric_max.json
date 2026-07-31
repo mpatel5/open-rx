@@ -1,0 +1,10 @@
+{
+  "id": "ev_dose_override_zolpidem_geriatric_max",
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA label",
+  "excerpt": "Use the lowest effective dose in elderly or debilitated patients per FDA geriatric use section.",
+  "organization": "FDA",
+  "sectionTitle": "Geriatric Use",
+  "retrievedAt": "2026-07-20",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abdcf77-d3ed-42bc-acd9-545aab75d567"
+}

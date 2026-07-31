@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from backend.services.reports.expected_clinical_outcomes import build_expected_clinical_outcomes
 from backend.services.reports.shared_decision_making import build_shared_decision_making_report
-from backend.services.safety.interactions import check_interactions
+from backend.services.clinical.interaction_detection import detect_interactions
 
 
 def test_omeprazole_simvastatin_not_forced_by_curated_catalog():
@@ -25,7 +25,7 @@ def test_omeprazole_simvastatin_not_forced_by_curated_catalog():
             "related_concepts": ["HMG-CoA Reductase Inhibitors"],
         },
     ]
-    result = check_interactions(medications)
+    result = detect_interactions(medications)
     assert not any(item.get("curated_pair_id") for item in result["interactions"])
     for item in result["interactions"]:
         blob = " ".join(

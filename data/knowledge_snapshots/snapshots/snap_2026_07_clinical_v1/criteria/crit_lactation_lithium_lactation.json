@@ -1,0 +1,36 @@
+{
+  "id": "crit_lactation_lithium_lactation",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "lactation_contraindication",
+  "matchedCondition": "breastfeeding",
+  "triggerId": "breastfeeding",
+  "catalogMatchRule": {
+    "rule_id": "lithium_lactation",
+    "trigger_id": "breastfeeding",
+    "ingredient_keywords": [
+      "lithium"
+    ],
+    "severity": "high",
+    "recommendation": "Lithium passes into breast milk and may cause infant toxicity. Avoid breastfeeding or choose alternative mood stabilizer with specialist input."
+  },
+  "applicability": {
+    "kind": "presence",
+    "factType": "demographic",
+    "code": "breastfeeding",
+    "expected": true
+  },
+  "sourceAction": "Lithium passes into breast milk and may cause infant toxicity. Avoid breastfeeding or choose alternative mood stabilizer with specialist input.",
+  "sourceLanguage": "Lithium passes into breast milk and may cause infant toxicity. Avoid breastfeeding or choose alternative mood stabilizer with specialist input.",
+  "evidenceIds": [
+    "ev_lactation_lithium_lactation"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "lithium_lactation",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

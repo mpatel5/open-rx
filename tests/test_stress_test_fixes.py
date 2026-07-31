@@ -10,11 +10,11 @@ from backend.services.reports.safety_issues import (
     _renal_adjustment_headline,
     build_medication_safety_report,
 )
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
-from backend.services.safety.interactions import (
+from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
+from backend.services.clinical.interaction_detection import (
     _get_ingredients,
     _split_ingredient_tokens,
-    check_interactions,
+    detect_interactions,
 )
 
 
@@ -57,7 +57,7 @@ def test_get_ingredients_uses_clean_tokens_without_rxnorm_in():
     assert _get_ingredients(med) == {"warfarin"}
 
 
-@patch("backend.services.safety.interactions.get_openfda_label_sections")
+@patch("backend.services.clinical.interaction_detection.get_openfda_label_sections")
 def test_interactions_match_with_full_sig_raw_names(mock_labels):
     def _labels(ingredient: str) -> dict:
         if ingredient == "warfarin":
@@ -72,7 +72,7 @@ def test_interactions_match_with_full_sig_raw_names(mock_labels):
         _med("Warfarin 5 mg daily"),
         _med("Aspirin 81 mg daily"),
     ]
-    result = check_interactions(meds)
+    result = detect_interactions(meds)
 
     assert result["interaction_count"] >= 1
     pair = result["interactions"][0]
@@ -96,7 +96,7 @@ def test_duplicate_statin_therapy_detection():
         ),
     ]
 
-    result = check_duplicate_therapy(meds)
+    result = evaluate_duplicate_therapy_report(medications=meds)
 
     assert result["duplicate_therapy_count"] == 1
     duplicate = result["duplicates"][0]

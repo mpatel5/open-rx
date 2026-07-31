@@ -72,6 +72,27 @@ describe("medicationPricesForDisplay", () => {
     assert.equal(prices[1].has_price, false);
   });
 
+  it("surfaces Cost Plus catalog product name alongside entered medication", () => {
+    const prices = medicationPricesForDisplay({
+      summary: {
+        cost: {
+          medication_prices: [
+            {
+              medication: "Zestril",
+              estimated_monthly_cost: 5.21,
+              has_price: true,
+              catalog_product: "Lisinopril 5mg Tablet",
+              match_display: "Lisinopril",
+            },
+          ],
+        },
+      },
+    });
+    assert.equal(prices[0].medication, "Zestril");
+    assert.equal(prices[0].catalog_product, "Lisinopril 5mg Tablet");
+    assert.equal(prices[0].estimated_monthly_cost, 5.21);
+  });
+
   it("falls back to patient_report prices", () => {
     const prices = medicationPricesForDisplay({
       summary: { cost: { medication_prices: [] } },
@@ -111,6 +132,35 @@ describe("medicationPricesForDisplay", () => {
       "Cash estimate · Cost Plus Drugs · before shipping"
     );
     assert.equal(COST_PLUS_DRUGS_URL, "https://www.costplusdrugs.com");
+  });
+
+  it("passes brand/generic presentation fields through", () => {
+    const prices = medicationPricesForDisplay({
+      summary: {
+        cost: {
+          medication_prices: [
+            {
+              medication: "Advair Diskus 115/21 mcg inhaler",
+              estimated_monthly_cost: 580.39,
+              has_price: true,
+              prescription_kind: "brand",
+              generic_available: true,
+              equivalent_generic_product: "Fluticasone-Salmeterol 115-21 mcg/act Aerosol Inhalation",
+            },
+            {
+              medication: "Lisinopril 10 mg tablet",
+              estimated_monthly_cost: 6.18,
+              has_price: true,
+              prescription_kind: "generic",
+            },
+          ],
+        },
+      },
+    });
+    assert.equal(prices[0].prescription_kind, "brand");
+    assert.equal(prices[0].generic_available, true);
+    assert.equal(prices[1].prescription_kind, "generic");
+    assert.equal(prices[1].generic_available, null);
   });
 });
 
@@ -286,6 +336,24 @@ describe("buildAskCards", () => {
     });
     assert.ok(cards.some((card) => /metformin/i.test(askCardText(card))));
     assert.ok(cards.some((card) => /lisinopril/i.test(askCardText(card)) || /metformin/i.test(askCardText(card))));
+  });
+
+  it("includes a with-food question for the regimen", () => {
+    const cards = buildAskCards({
+      summary: {
+        patient: { age: 55 },
+        medications: [{ generic_name: "Medrol", disposition: "Continue" }],
+        actions: [],
+        cost: {
+          medication_prices: [
+            { medication: "Medrol", estimated_monthly_cost: 18.5 },
+          ],
+        },
+        patient_messages: { questions_for_your_doctor: [] },
+        data_quality: { missing: [] },
+      },
+    });
+    assert.ok(cards.some((card) => /take Medrol with food/i.test(askCardText(card))));
   });
 
   it("keeps multi-source evidence on pregnancy/allergy card data for answer matching", () => {

@@ -1,0 +1,78 @@
+{
+  "id": "crit_ci_arb_pregnancy",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "52175",
+      "display": "losartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "69749",
+      "display": "valsartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "83818",
+      "display": "irbesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "214354",
+      "display": "candesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "321064",
+      "display": "olmesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "73494",
+      "display": "telmisartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1091643",
+      "display": "azilsartan"
+    }
+  ],
+  "criterionType": "contraindication",
+  "matchedCondition": "pregnancy",
+  "triggerId": "pregnancy",
+  "applicability": {
+    "kind": "all",
+    "expressions": [
+      {
+        "kind": "presence",
+        "factType": "demographic",
+        "code": "pregnant",
+        "expected": true
+      },
+      {
+        "kind": "not",
+        "expression": {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "age",
+          "operator": ">=",
+          "value": 55
+        }
+      }
+    ]
+  },
+  "sourceAction": "Contraindicated during pregnancy. ARBs are associated with fetal renal injury and fetal death. Recommend alternative antihypertensive.",
+  "sourceLanguage": "ARBs can cause fetal harm including renal dysfunction and death when used in the second and third trimesters.",
+  "evidenceIds": [
+    "ev_ci_arb_pregnancy"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "arb_pregnancy",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

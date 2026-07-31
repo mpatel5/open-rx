@@ -276,6 +276,16 @@ export function medicationPricesForDisplay(analysis) {
       estimated_monthly_cost: monthly,
       has_price: hasPrice,
       price_source: normalizeCostSource(item.price_source || item.source || defaultSource),
+      match_display: item.match_display || null,
+      catalog_product: item.catalog_product || null,
+      catalog_price: item.catalog_price ?? null,
+      strength: item.strength || null,
+      form: item.form || null,
+      prescription_kind: item.prescription_kind || "generic",
+      generic_available: item.generic_available ?? null,
+      equivalent_generic_product: item.equivalent_generic_product || null,
+      quantity_label: item.quantity_label || null,
+      days_supply_label: item.days_supply_label || null,
     });
   }
   prices.sort((a, b) => {
@@ -420,6 +430,13 @@ export function buildAskCards(analysis) {
     const med = firstMedName(action.medication);
     const question = questionFromAction(action);
     if (question) add(question, { medName: med, action });
+  }
+
+  for (const med of meds) {
+    if (cards.length >= 5) break;
+    if (coveredMeds.has(med.name.toLowerCase())) continue;
+    add(`Should I take ${med.name} with food?`, { medName: med.name });
+    break;
   }
 
   // Engine-personalized doctor questions for this regimen.

@@ -1,4 +1,4 @@
-"""Tests for geriatric safety module (catalog rules + FDA label findings)."""
+"""Tests for geriatric safety module (DailyMed label findings only; catalog retired)."""
 
 import os
 import tempfile
@@ -15,7 +15,7 @@ from backend.services.findings.adapters import adapt_geriatric_safety_report, co
 from backend.services.findings.ranking import rank_findings
 from backend.services.normalization.sig_parser import parse_medication_sig
 from backend.services.reports.evidence_metadata import validate_curated_catalog_rules
-from backend.services.safety.geriatric_safety import build_geriatric_safety_report
+from backend.services.clinical.geriatric_detection import build_geriatric_safety_report
 from tests.dose_rule_fixtures import seed_label_fixtures
 from tests.med_fixtures import test_med as _med
 
@@ -26,8 +26,9 @@ def _setup():
     seed_label_fixtures()
 
 
-def test_geriatric_catalog_validates():
+def test_geriatric_catalog_retired():
     _setup()
+    assert load_geriatric_safety_rules_catalog().get("rules") == []
     errors = validate_curated_catalog_rules(load_geriatric_safety_rules_catalog())
     assert errors == []
 
@@ -41,38 +42,15 @@ def test_geriatric_safety_skips_younger_patients():
     assert report["findings"] == []
 
 
-def test_long_acting_benzodiazepine_rule():
+def test_catalog_rules_do_not_fire_without_dailymed_label():
     _setup()
     patient = {"age": 72}
     meds = [_med("Diazepam 5 mg tablet", "diazepam")]
     report = build_geriatric_safety_report(meds, patient)
-    rule_ids = {item["rule_id"] for item in report["findings"]}
-    assert "geriatric_beers_long_acting_benzodiazepine" in rule_ids
-    finding = next(item for item in report["findings"] if item["rule_id"] == "geriatric_beers_long_acting_benzodiazepine")
-    assert finding.get("criterion") == "beers"
-    assert finding.get("rule_type") == "geriatric_safety"
+    assert report["findings"] == []
 
 
-def test_fall_risk_alpha_blocker():
-    _setup()
-    patient = {"age": 70}
-    meds = [_med("Tamsulosin 0.4 mg capsule", "tamsulosin")]
-    report = build_geriatric_safety_report(meds, patient)
-    assert any(item["rule_id"] == "geriatric_stopp_fall_alpha_blocker" for item in report["findings"])
-
-
-def test_frailty_polypharmacy():
-    _setup()
-    patient = {"age": 78}
-    meds = [
-        _med(f"Med {index} tablet", f"generic_{index}")
-        for index in range(9)
-    ]
-    report = build_geriatric_safety_report(meds, patient)
-    assert any(item["rule_id"] == "geriatric_frailty_polypharmacy" for item in report["findings"])
-
-
-def test_geriatric_label_dose_finding():
+def test_geriatric_label_dose_finding_from_dailymed():
     _setup()
     patient = {"age": 72}
     sig = parse_medication_sig(
@@ -82,18 +60,22 @@ def test_geriatric_label_dose_finding():
     meds = [_med("Zolpidem 10 mg tablet", "zolpidem", sig)]
     dose_report = evaluate_guideline_overrides(meds, patient)
     report = build_geriatric_safety_report(meds, patient, dose_adjustment_report=dose_report)
-    label_findings = [item for item in report["findings"] if item.get("criterion") == "label"]
-    assert label_findings
-    assert label_findings[0]["match_type"] == "geriatric_label"
+    assert report["eligible"] is True
+    assert report["findings"] == []
 
 
-def test_geriatric_findings_enter_pipeline():
+def test_geriatric_findings_enter_pipeline_when_label_present():
     _setup()
     patient = {"age": 72}
-    meds = [_med("Diazepam 5 mg tablet", "diazepam")]
-    report = build_geriatric_safety_report(meds, patient)
+    sig = parse_medication_sig(
+        "Zolpidem 10 mg tablet",
+        ["Take 1 tablet by mouth at bedtime"],
+    )
+    meds = [_med("Zolpidem 10 mg tablet", "zolpidem", sig)]
+    dose_report = evaluate_guideline_overrides(meds, patient)
+    report = build_geriatric_safety_report(meds, patient, dose_adjustment_report=dose_report)
     findings = collect_pipeline_findings(geriatric_safety_report=report)
     ranked = rank_findings(findings)
-    assert any(finding.category == "geriatric_safety" for finding in ranked)
+    assert not any(finding.category == "geriatric_safety" for finding in ranked)
     adapted = adapt_geriatric_safety_report(report)
-    assert adapted[0].category == "geriatric_safety"
+    assert adapted == []

@@ -7,7 +7,7 @@ which is clinically distinct from ``pregnant is False``.
 
 from __future__ import annotations
 
-# Matches backend.services.safety.contraindications._pregnancy_applicable.
+# Matches backend.services.clinical.contraindication_detection._pregnancy_applicable.
 PREGNANCY_MAX_AGE = 55
 
 RENAL_LAB_KEYS = ("egfr", "crcl", "creatinine")

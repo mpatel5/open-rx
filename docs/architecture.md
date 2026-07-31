@@ -2,6 +2,8 @@
 
 This document describes how OpenRx turns a patient medication list into ranked, auditable clinical findings and reports.
 
+**Constitution (principles, invariants, governed policy):** [constitution.md](./constitution.md)
+
 ## Agreed principles
 
 1. **Authoritative evidence sources are plural, per domain** — not a single “source of truth.” Each clinical domain declares which external sources may ground findings.
@@ -10,6 +12,7 @@ This document describes how OpenRx turns a patient medication list into ranked, 
 4. **Calculation Engine is foundational** — dosing calculators, scores, and lab-derived metrics are a shared service layer, not a clinical evidence domain.
 5. **Evidence Acquisition is foundational** — peer to Calculation, Interview, and Evidence Retrieval. Ask “What is the best **authorized** acquisition method?” — not “How do I bypass 403?”
 6. **Migrate in phases** — see [Migration phases](#migration-phases) below. Phase 0/2 plumbing (this document + finding provenance) lands first; catalog removal is later.
+7. **Clinical policy is versioned, not coded** — severity mapping, source hierarchy, and conflict-resolution rules live in **governed clinical-policy snapshots** under `data/knowledge_snapshots/policy_snapshots/`, activated via `active_policy_snapshot_id` in `data/knowledge_snapshots/active.json`. Application code loads and executes policy; it does not define it. See [constitution.md](./constitution.md#policy-vs-implementation).
 
 ## Four pillars
 
@@ -24,7 +27,38 @@ OpenRx separates **acquiring** evidence, **retrieving** it, **computing** findin
 
 Full connector tiers, source metadata, and partition layout: [evidence_acquisition.md](./evidence_acquisition.md).
 
-## Target clinical architecture
+## Target clinical architecture (frozen — Clinical Intelligence refactor)
+
+Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md) · Roadmap: [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md) (Phase 1–2 ✅, Phase 3 current)
+
+```
+               Knowledge Layer
+────────────────────────────────────────
+ DailyMed │ Guidelines │ RxNorm │ MedlinePlus │ Cost Plus │ …
+────────────────────────────────────────
+        Immutable Knowledge Records
+                    │
+         Clinical Intelligence
+────────────────────────────────────────
+ Normalize → Calculate → Resolve Knowledge
+      → Match → Compare → Infer → Merge
+────────────────────────────────────────
+              Policy Engine
+────────────────────────────────────────
+ Severity │ Ranking │ Confidence │ Conflicts │ Ordering
+────────────────────────────────────────
+            Clinical Findings
+                    │
+         Alternative Engine (Finding-triggered)
+                    │
+    Provider Report │ Patient Report │ LLM Explanation
+```
+
+**Invariants:** Knowledge records are immutable. Clinical Intelligence never assigns severity. Policy never reads source documents. Alternative Engine requires a parent Finding.
+
+Legacy domain engines remain active behind `LegacyClinicalAdapter` until parity gates pass.
+
+## Target clinical architecture (prior diagram)
 
 ```
 Patient
@@ -144,6 +178,8 @@ Do **not** strip curated DDI/Beers catalogs in Phase 0/2.
 
 Connector priority (prefer lower tier): **1** official API → **2** official bulk → **3** PMC XML → **4** official PDF via society portals → **5** licensed APIs → **6** manual upload. Registry: `data/reference/evidence_acquisition/source_connectors.json`. Partitioned stores: `data/evidence/`. Stub module: `backend/services/evidence/acquisition/`.
 
+**Storage contract:** Raw documents enter through `Guidelines/` or another source-specific raw folder (`ISMP/` for ISMP PDFs). Processed source evidence lives in `data/evidence/`. Reviewed executable knowledge lives in `data/knowledge_snapshots/`. License agreements remain in `Licenses/` and are referenced from evidence metadata.
+
 `guideline_society_portals.json` remains the **portal registry for Tier 4 discovery / connector config** — not a “scrape everything” plan. DailyMed bulk SPL is already Tier 2. MedlinePlus Connect is Patient Education (link/API), not scraping third-party body text.
 
 Details: [evidence_acquisition.md](./evidence_acquisition.md).
@@ -241,7 +277,11 @@ open-rx/
 │   │   ├── openrx_references.db
 │   │   └── openrx_dose_rules.db
 │   ├── evidence/                   # Partitioned RAG stores (acquisition targets)
-│   ├── reference/                  # Curated JSON (catalogs, routes, connector registry)
+│   ├── knowledge_snapshots/        # Governed knowledge + clinical-policy snapshots
+│   │   ├── active.json
+│   │   ├── policy_snapshots/       # Severity mapping, source hierarchy, conflict policy
+│   │   └── snapshots/              # StructuredCriterion bundles
+│   ├── reference/                  # Curated JSON (legacy — migration in progress)
 │   │   └── evidence_acquisition/
 │   └── generated/
 ├── backend/

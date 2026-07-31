@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_start_statin_ascvd",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "START criteria",
+  "excerpt": "Clinical ASCVD is present without a statin on the medication list.",
+  "sectionTitle": "Start Therapy",
+  "sourceId": "stopp_start"
+}

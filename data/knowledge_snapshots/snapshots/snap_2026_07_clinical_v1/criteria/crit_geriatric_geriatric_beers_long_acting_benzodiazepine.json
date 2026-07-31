@@ -1,0 +1,79 @@
+{
+  "id": "crit_geriatric_geriatric_beers_long_acting_benzodiazepine",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "3322",
+      "display": "diazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2356",
+      "display": "chlordiazepoxide"
+    },
+    {
+      "system": "rxnorm",
+      "code": "4501",
+      "display": "flurazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2598",
+      "display": "clonazepam"
+    },
+    {
+      "system": "rxnorm",
+      "code": "2353",
+      "display": "clorazepate"
+    }
+  ],
+  "criterionType": "geriatric_safety",
+  "matchedCondition": "geriatric_beers_long_acting_benzodiazepine",
+  "legacyRuleGates": {
+    "rule_id": "geriatric_beers_long_acting_benzodiazepine",
+    "criterion": "beers",
+    "source": "AGS Beers Criteria",
+    "requires_age_gte": 65,
+    "ingredient_keywords": [
+      "diazepam",
+      "chlordiazepoxide",
+      "flurazepam",
+      "clonazepam",
+      "clorazepate"
+    ],
+    "severity": "high",
+    "action": "deprescribe",
+    "reason": "Long-acting benzodiazepines accumulate and increase fall, fracture, and delirium risk in older adults.",
+    "recommendation": "Taper and switch to shorter-acting agent or non-pharmacologic sleep/anxiety strategies when possible.",
+    "ingredient_rxcuis": [
+      "3322",
+      "2356",
+      "4501",
+      "2598",
+      "2353"
+    ]
+  },
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Taper and switch to shorter-acting agent or non-pharmacologic sleep/anxiety strategies when possible.",
+  "sourceLanguage": "Long-acting benzodiazepines accumulate and increase fall, fracture, and delirium risk in older adults.",
+  "evidenceIds": [
+    "ev_geriatric_geriatric_beers_long_acting_benzodiazepine"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "geriatric_beers_long_acting_benzodiazepine",
+  "clinicalAction": "deprescribe",
+  "geriatricCriterion": "beers",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

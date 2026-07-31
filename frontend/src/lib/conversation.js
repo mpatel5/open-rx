@@ -1,3 +1,35 @@
+export const FORM_NOTICE_KIND = "form_notice";
+
+function isIntakeAnchor(message) {
+  return message?.kind === "review_form" || message?.kind === "intake_form";
+}
+
+/** Index after the intake block: form anchor plus any form notices. */
+export function intakeBlockEndIndex(messages, { anchor = isIntakeAnchor } = {}) {
+  const formIdx = (messages || []).findIndex(anchor);
+  if (formIdx < 0) return -1;
+  let end = formIdx + 1;
+  while (end < messages.length && messages[end]?.kind === FORM_NOTICE_KIND) {
+    end += 1;
+  }
+  return end;
+}
+
+export function insertMessageAfterIntake(messages, message, options = {}) {
+  const end = intakeBlockEndIndex(messages, options);
+  if (end < 0) return [...(messages || []), message];
+  return [...messages.slice(0, end), message, ...messages.slice(end)];
+}
+
+export function createFormNotice(text) {
+  return {
+    id: `${Date.now()}-form-note`,
+    role: "system",
+    kind: FORM_NOTICE_KIND,
+    text,
+  };
+}
+
 /** Heuristic: does this follow-up look like a case amendment vs a question? */
 export function looksLikeCaseUpdate(text) {
   const t = (text || "").trim();

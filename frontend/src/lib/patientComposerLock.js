@@ -6,13 +6,12 @@
  *   labs, lab_enter, confirm, reviewing, mq_answering, mq_gate (option chips),
  *   med_followup (all adaptive follow-ups: allergy reaction/timing/emergency,
  *   currently taking, start_date chips, duration, etc.),
- *   se_symptom / se_timing / se_answering / se_after (side-effect chips)
+ *   se_answering (side-effect answer streaming)
  *
  * Typing allowed:
- *   age, intent/mq_medication/se_medication/nm_medication (med search),
+ *   age, intent/mq_medication/nm_medication (med search),
  *   allergy_other (search),
  *   med_followup + followUpNeedsOtherText (free-text reaction / indication Other),
- *   se_symptom_other (free-text “Something else…” symptom),
  *   mq_question, mq_gate.freeText, post-analysis Q&A
  *
  * Exact dates use a separate <input type="date"> — composer stays locked.

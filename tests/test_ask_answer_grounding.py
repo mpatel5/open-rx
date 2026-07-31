@@ -343,6 +343,71 @@ def test_allergy_ask_keeps_dailymed_and_medlineplus_link(monkeypatch):
     assert not by_source["MedlinePlus"].get("excerpt")
 
 
+def test_methotrexate_pregnancy_ask_keeps_link_only_mothertobaby(monkeypatch):
+    """DailyMed grounding excerpt must not crowd out catalog MotherToBaby URL."""
+    monkeypatch.setattr(
+        "backend.services.ask_answer_grounding._fetch_live_excerpts",
+        lambda **kwargs: None,
+    )
+    actions = [
+        {
+            "id": "mtx-preg",
+            "medication": "methotrexate",
+            "category": "pregnancy",
+            "plain_language": (
+                "Methotrexate is not safe for pregnant women and should not be "
+                "taken during pregnancy."
+            ),
+            "section": "contraindications",
+            "evidence": [
+                {
+                    "source": "FDA DailyMed",
+                    "reference_url": (
+                        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?"
+                        "setid=abc#section-contraindications"
+                    ),
+                    "evidence_excerpt": (
+                        "Methotrexate is contraindicated in pregnant women."
+                    ),
+                    "section": "contraindications",
+                },
+            ],
+            "mothertobaby": {
+                "database_url": "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/",
+            },
+        }
+    ]
+    excerpts = collect_source_excerpts_for_ask(
+        question="Why is methotrexate a concern in pregnancy?",
+        actions=actions,
+        fetch_missing=False,
+    )
+    sources = {item["source"] for item in excerpts}
+    assert "FDA DailyMed" in sources
+    assert "MotherToBaby" in sources
+    mtb = next(item for item in excerpts if item["source"] == "MotherToBaby")
+    assert mtb["reference_url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+
+
+def test_fetch_live_excerpts_uses_mothertobaby_catalog_when_fetch_fails(monkeypatch):
+    monkeypatch.setattr(
+        "backend.services.evidence.mothertobaby.fetch_mothertobaby_record",
+        lambda *args, **kwargs: None,
+    )
+    buckets: dict = {}
+    from backend.services.ask_answer_grounding import _fetch_live_excerpts
+
+    _fetch_live_excerpts(
+        medication="methotrexate",
+        question="Why is methotrexate a concern in pregnancy?",
+        buckets=buckets,
+    )
+    assert "MotherToBaby" in buckets
+    assert buckets["MotherToBaby"]["reference_url"] == (
+        "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
+    )
+
+
 def test_filter_ask_evidence_omits_irrelevant_rows():
     mixed = [
         {

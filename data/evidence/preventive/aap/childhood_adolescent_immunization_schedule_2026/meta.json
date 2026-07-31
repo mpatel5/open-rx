@@ -1,0 +1,48 @@
+{
+  "organization": "AAP",
+  "organization_id": "aap",
+  "clinical_domain": "preventive",
+  "domain": "preventive",
+  "document_slug": "childhood_adolescent_immunization_schedule_2026",
+  "title": "AAP Recommended Childhood and Adolescent Immunization Schedule: United States, 2026",
+  "publication_year": 2026,
+  "version": "2026",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1542/peds.2025-075754",
+  "retrieved_at": "2026-07-25T18:08:47Z",
+  "document_hash": "9cf3cd8ccef224e0c1695b3476593aa8670353f9389c6d3c32401958981c367d",
+  "extracted_text_hash": "bc50e9094063ec503e7107bee29bbfa14c11b14983ba30fe9b574cb61e25b6dc",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/preventive/aap/childhood_adolescent_immunization_schedule_2026/source.pdf",
+  "governed_package_path": "data/evidence/preventive/aap/childhood_adolescent_immunization_schedule_2026",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:47Z",
+    "source_url": "doi:10.1542/peds.2025-075754",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 5,
+    "char_count": 19209,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "preventive/aap"
+}

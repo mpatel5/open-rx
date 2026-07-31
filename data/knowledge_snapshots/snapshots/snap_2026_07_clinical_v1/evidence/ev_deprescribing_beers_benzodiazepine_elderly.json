@@ -1,0 +1,8 @@
+{
+  "id": "ev_deprescribing_beers_benzodiazepine_elderly",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Benzodiazepines increase fall, fracture, cognitive impairment, and motor vehicle crash risk in older adults.",
+  "sectionTitle": "Deprescribe",
+  "sourceId": "ags_beers_2023"
+}

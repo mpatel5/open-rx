@@ -36,7 +36,7 @@ from backend.services.reports.formatter import (
 )
 from backend.services.reports.safety_issues import build_medication_safety_report, build_safety_issue_report
 from backend.services.reports.issue_registry import annotate_reports_with_issue_ids
-from backend.services.safety.interactions import (
+from backend.services.clinical.interaction_detection import (
     _apply_curated_severity_overrides,
     _build_clinical_significance,
     _build_interaction_evidence_summary,

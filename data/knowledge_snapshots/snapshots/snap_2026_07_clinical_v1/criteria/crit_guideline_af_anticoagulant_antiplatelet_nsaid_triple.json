@@ -1,0 +1,40 @@
+{
+  "id": "crit_guideline_af_anticoagulant_antiplatelet_nsaid_triple",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "atrial_fibrillation",
+  "matchedCondition": "af_anticoagulant_antiplatelet_nsaid_triple",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Stop the NSAID when possible (prefer acetaminophen); reassess whether aspirin is still indicated with anticoagulation; monitor for bleeding and educate on warning signs.",
+  "sourceLanguage": "Anticoagulant plus antiplatelet plus NSAID creates stacked major bleeding risk (GI and intracranial) without additive stroke-prevention benefit for most patients with AF.",
+  "evidenceIds": [
+    "ev_guideline_af_anticoagulant_antiplatelet_nsaid_triple"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "major",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "af_anticoagulant_antiplatelet_nsaid_triple",
+  "headline": "Triple antithrombotic bleeding risk",
+  "requiresAllRxclassGroups": [
+    [
+      "vitamin k antagonist",
+      "direct factor xa inhibitor",
+      "direct thrombin inhibitor"
+    ],
+    [
+      "antiplatelet",
+      "platelet aggregation inhibitor"
+    ],
+    [
+      "nonsteroidal anti-inflammatory"
+    ]
+  ],
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

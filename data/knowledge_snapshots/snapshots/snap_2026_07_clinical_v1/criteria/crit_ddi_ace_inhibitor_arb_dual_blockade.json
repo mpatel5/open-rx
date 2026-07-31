@@ -1,0 +1,87 @@
+{
+  "id": "crit_ddi_ace_inhibitor_arb_dual_blockade",
+  "knowledgeSnapshotId": "snap_2026_07_clinical_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "29046",
+      "display": "lisinopril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "3827",
+      "display": "enalapril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "35296",
+      "display": "ramipril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "18867",
+      "display": "benazepril"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1998",
+      "display": "captopril"
+    }
+  ],
+  "objectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "52175",
+      "display": "losartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "69749",
+      "display": "valsartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "83818",
+      "display": "irbesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "214354",
+      "display": "candesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "321064",
+      "display": "olmesartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "73494",
+      "display": "telmisartan"
+    },
+    {
+      "system": "rxnorm",
+      "code": "1091643",
+      "display": "1091643"
+    }
+  ],
+  "criterionType": "drug_interaction",
+  "applicability": {
+    "kind": "presence",
+    "factType": "medication",
+    "expected": true
+  },
+  "sourceAction": "Avoid ACE + ARB combination; use single RAAS agent.",
+  "sourceLanguage": "Dual RAAS blockade without added benefit.. Hyperkalemia, hypotension, and acute kidney injury.",
+  "evidenceIds": [
+    "ev_ddi_ace_inhibitor_arb_dual_blockade"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "contraindicated",
+  "catalogSource": "legacy_catalog_retired",
+  "catalogSourceId": "ace_inhibitor_arb_dual_blockade",
+  "provenanceClassification": "legacy_migrated",
+  "sourceAuthoritative": false,
+  "compatibilityBridge": true
+}

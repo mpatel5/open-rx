@@ -1,0 +1,75 @@
+{
+  "id": "crit_src_lipid_ascvd_statin_gap",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_lipids_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "diabetes",
+  "matchedCondition": "lipid_ascvd_statin_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Confirm appropriate-intensity statin therapy is prescribed unless contraindicated.",
+  "sourceLanguage": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+  "evidenceIds": [
+    "ev_src_lipid_ascvd_statin_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "absentRxclassKeywords": [
+    "hmg-coa reductase inhibitor",
+    "statin"
+  ],
+  "requiresConditionKeywords": [
+    "hyperlipidemia",
+    "dyslipidemia",
+    "coronary",
+    "ascvd",
+    "atherosclerotic",
+    "statin",
+    "ldl"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "hmg-coa reductase inhibitor",
+        "statin"
+      ],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Confirm appropriate-intensity statin therapy is prescribed unless contraindicated.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_lipid",
+    "sourceVersion": "2024",
+    "sourceSection": "ascvd_statin_therapy",
+    "sourceSpan": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+    "sourceSpanOriginal": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+    "sourceSpanNormalized": "Patients with ASCVD or high cardiovascular risk generally require statin therapy for LDL lowering.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_lipid_ascvd_statin_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_lipids_v1",
+    "labelSetId": "acc_aha_lipid",
+    "documentHash": "fc8fdf1077fa36642caee1023b3caf93713be95e66a0b9845cd4bf75d8e64180",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ACC/AHA Cholesterol Guideline",
+    "sourceOrganization": "ACC/AHA",
+    "sectionHierarchy": [
+      "Ascvd Statin"
+    ],
+    "sourceQuoteHash": "21675fe5"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "organization": "IDSA",
+  "organization_id": "idsa",
+  "clinical_domain": "infectious",
+  "domain": "infectious",
+  "document_slug": "diabetes_related_foot_infections_2023",
+  "title": "IWGDF/IDSA Guidelines on Diagnosis and Treatment of Diabetes-Related Foot Infections (2023)",
+  "publication_year": 2023,
+  "version": "2023",
+  "source_kind": "guideline",
+  "source_url": "doi:10.1093/cid/ciad527",
+  "retrieved_at": "2026-07-25T18:07:16Z",
+  "document_hash": "c070d8d62ac661ffee3eac9ff16b3d3bad6a1f366e6c06e889565d7f74583d82",
+  "extracted_text_hash": "fd09120b3b4d4283a8800993672b39074f72a4968707b23009ccff1e063cd9c2",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/infectious/idsa/diabetes_related_foot_infections_2023/source.pdf",
+  "governed_package_path": "data/evidence/infectious/idsa/diabetes_related_foot_infections_2023",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:07:16Z",
+    "source_url": "doi:10.1093/cid/ciad527",
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 24,
+    "char_count": 149595,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "infectious/idsa"
+}

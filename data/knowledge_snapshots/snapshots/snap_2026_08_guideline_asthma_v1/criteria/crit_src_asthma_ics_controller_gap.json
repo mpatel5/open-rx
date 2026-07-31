@@ -1,0 +1,79 @@
+{
+  "id": "crit_src_asthma_ics_controller_gap",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_asthma_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "asthma",
+  "matchedCondition": "asthma_ics_controller_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Add or optimize an ICS-containing controller regimen per GINA step therapy.",
+  "sourceLanguage": "Persistent asthma generally requires daily inhaled corticosteroid controller therapy.",
+  "evidenceIds": [
+    "ev_src_asthma_ics_controller_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "absentRxclassKeywords": [
+    "inhaled corticosteroid",
+    "corticosteroid, inhalation"
+  ],
+  "absentIngredients": [
+    "fluticasone",
+    "budesonide",
+    "beclomethasone",
+    "mometasone",
+    "ciclesonide"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "inhaled corticosteroid",
+        "corticosteroid, inhalation"
+      ],
+      "absentIngredients": [
+        "fluticasone",
+        "budesonide",
+        "beclomethasone",
+        "mometasone",
+        "ciclesonide"
+      ]
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Add or optimize an ICS-containing controller regimen per GINA step therapy.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:gina_asthma",
+    "sourceVersion": "2024",
+    "sourceSection": "asthma_controller_therapy",
+    "sourceSpan": "Persistent asthma generally requires daily inhaled corticosteroid controller therapy.",
+    "sourceSpanOriginal": "Persistent asthma generally requires daily inhaled corticosteroid controller therapy.",
+    "sourceSpanNormalized": "Persistent asthma generally requires daily inhaled corticosteroid controller therapy.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_asthma_ics_controller_gap",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_asthma_v1",
+    "labelSetId": "gina_asthma",
+    "documentHash": "4be83586a53cfba7c5b47974fd117d8a901b448065903ff628a99e7f9c1ccd89",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "GINA Asthma",
+    "sourceOrganization": "GINA",
+    "sectionHierarchy": [
+      "Asthma Controller"
+    ],
+    "sourceQuoteHash": "d4ad22ac"
+  }
+}

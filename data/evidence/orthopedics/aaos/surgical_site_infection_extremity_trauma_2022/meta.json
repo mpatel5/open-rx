@@ -1,0 +1,48 @@
+{
+  "organization": "AAOS",
+  "organization_id": "aaos",
+  "clinical_domain": "orthopedics",
+  "domain": "orthopedics",
+  "document_slug": "surgical_site_infection_extremity_trauma_2022",
+  "title": "AAOS Prevention of Surgical Site Infections After Major Extremity Trauma (2022)",
+  "publication_year": 2022,
+  "version": "2022",
+  "source_kind": "guideline",
+  "source_url": null,
+  "retrieved_at": "2026-07-25T18:08:56Z",
+  "document_hash": "343f799251f11721f99721241ee6550ba345416116ad54e0024fef32565dace8",
+  "extracted_text_hash": "f59faf219ba700d0ae8c1087a69b122b4e715c2e715167935ae5a186ae8ecf84",
+  "parser_version": "guideline_section_parser_v1",
+  "ingestion_pipeline_version": "guideline_ingestion_pipeline_v1",
+  "original_raw_path": "Guidelines/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022/source.pdf",
+  "governed_package_path": "data/evidence/orthopedics/aaos/surgical_site_infection_extremity_trauma_2022",
+  "license": {
+    "status": "source_specific",
+    "notes": null,
+    "file": null
+  },
+  "acquisition": {
+    "tier": 6,
+    "method": "manual_guideline_ingest",
+    "acquired_at": "2026-07-25T18:08:56Z",
+    "source_url": null,
+    "source_filename": "source.pdf"
+  },
+  "text_extraction": {
+    "method": "pymupdf_text_layer",
+    "page_count": 71,
+    "char_count": 188975,
+    "ocr_needed": false,
+    "notes": null,
+    "extracted_path": "extracted.txt"
+  },
+  "files": {
+    "source": "source.pdf",
+    "extracted": "extracted.txt",
+    "metadata": "metadata.json",
+    "sections": "sections.json",
+    "document_hash": "document_hash.txt",
+    "extraction_report": "extraction_report.json"
+  },
+  "rag_partition": "orthopedics/aaos"
+}

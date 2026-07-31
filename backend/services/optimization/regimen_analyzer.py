@@ -14,7 +14,7 @@ from backend.services.dosing.calculators import (
 from backend.services.evidence.dailymed import fetch_label_sections, search_dailymed
 from backend.services.evidence.openfda import summarize_reaction_frequency
 from backend.services.optimization.alternatives import suggest_combination_pills
-from backend.services.optimization.deprescribing import build_deprescribing_report
+from backend.services.intelligence.families.deprescribing import build_deprescribing_report
 from backend.services.optimization.guideline_optimizer import (
     build_optimization_report,
     compute_metric_driven_safety_score,
@@ -27,10 +27,16 @@ from backend.services.reports.cost_optimization import (
     estimate_regimen_monthly_cost,
     filter_cost_report,
 )
-from backend.services.safety.allergies import check_allergy_conflicts
-from backend.services.safety.contraindications import check_contraindications
-from backend.services.safety.duplicate_therapy import check_duplicate_therapy
-from backend.services.safety.interactions import check_interactions
+from backend.services.intelligence.families.allergies import (
+    evaluate_allergy_findings,
+    evaluate_allergy_report,
+)
+from backend.services.intelligence.families.contraindications import evaluate_contraindication_report
+from backend.services.intelligence.families.duplicate_therapy import evaluate_duplicate_therapy_report
+from backend.services.intelligence.families.interactions import evaluate_interaction_report
+from backend.services.intelligence.families.hepatic_dosing import evaluate_hepatic_dose_reports
+from backend.services.intelligence.families.pregnancy_dosing import evaluate_pregnancy_dose_report
+from backend.services.intelligence.families.renal_dosing import evaluate_renal_dose_report
 from backend.pipeline.cache import store_label_sections
 
 
@@ -163,22 +169,27 @@ def _run_regimen_safety_checks(
     dailymed_cache: dict,
     label_sections_cache: dict,
 ) -> dict[str, dict]:
-    allergies = patient.get("allergies", [])
     with ThreadPoolExecutor(max_workers=4) as executor:
         futures = {
-            "interaction_report": executor.submit(check_interactions, medications),
-            "duplicate_therapy_report": executor.submit(check_duplicate_therapy, medications),
+            "interaction_report": executor.submit(
+                evaluate_interaction_report,
+                medications=medications,
+            ),
+            "duplicate_therapy_report": executor.submit(
+                evaluate_duplicate_therapy_report,
+                medications=medications,
+            ),
             "allergy_report": executor.submit(
-                check_allergy_conflicts,
-                medications,
-                allergies,
+                evaluate_allergy_report,
+                patient=patient,
+                medications=medications,
                 dailymed_cache=dailymed_cache,
                 label_sections_cache=label_sections_cache,
             ),
             "contraindication_report": executor.submit(
-                check_contraindications,
-                medications,
-                patient,
+                evaluate_contraindication_report,
+                patient=patient,
+                medications=medications,
                 dailymed_cache=dailymed_cache,
                 label_sections_cache=label_sections_cache,
             ),
@@ -311,9 +322,23 @@ def analyze_regimen(
         calculators_patient,
         ascvd_result=ascvd,
     )
+    dose_adjustment_report["renal"] = evaluate_renal_dose_report(
+        patient=calculators_patient,
+        medications=medications,
+    )
+    dose_adjustment_report.update(
+        evaluate_hepatic_dose_reports(
+            patient=calculators_patient,
+            medications=medications,
+        ),
+    )
+    dose_adjustment_report["pregnancy_dose"] = evaluate_pregnancy_dose_report(
+        patient=calculators_patient,
+        medications=medications,
+    )
     deprescribing_report = build_deprescribing_report(
-        medications,
-        calculators_patient,
+        patient=calculators_patient,
+        medications=medications,
         risk_calculators=risk,
     )
     combination_report = suggest_combination_pills(medications)

@@ -4,14 +4,15 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 from backend.pipeline.orchestrator import (  # noqa: E402
     NoMedicationsFound,
@@ -21,6 +22,70 @@ from backend.pipeline.orchestrator import (  # noqa: E402
 from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
 from backend.services.documentation.note_context import build_note_context  # noqa: E402
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
+from backend.services.identity.clinician_auth import (  # noqa: E402
+    AuthError,
+    get_dev_auth_info,
+    init_clinician_auth_db,
+    login as clinician_login,
+    logout as clinician_logout,
+    register_clinician,
+    request_password_reset,
+    reset_password,
+    validate_session,
+    verify_email,
+)
+from backend.services.identity.patient_auth import (  # noqa: E402
+    AuthError as PatientAuthError,
+    dev_oauth_login,
+    init_patient_auth_db,
+    logout as patient_logout,
+    oauth_config as patient_oauth_config,
+    oauth_login as patient_oauth_login,
+    validate_session as validate_patient_session,
+)
+from backend.services.patient.saved_reviews import (  # noqa: E402
+    delete_saved_review as delete_patient_saved_review,
+    init_patient_saved_reviews_db,
+    list_saved_reviews as list_patient_saved_reviews,
+    upsert_saved_review as upsert_patient_saved_review,
+)
+from backend.services.identity.platform_auth import (  # noqa: E402
+    PlatformAuthError,
+    dev_oauth_login as platform_dev_oauth_login,
+    get_dev_auth_info as platform_dev_auth_info,
+    init_platform_auth_db,
+    login as platform_login,
+    logout as platform_logout,
+    oauth_config as platform_oauth_config,
+    oauth_login as platform_oauth_login,
+    request_password_reset as platform_request_password_reset,
+    reset_password as platform_reset_password,
+    validate_session as validate_platform_session,
+    verify_email as platform_verify_email,
+)
+from backend.services.identity.platform_csrf import (  # noqa: E402
+    CSRF_COOKIE_NAME,
+    CSRF_HEADER_NAME,
+    csrf_cookie_flags,
+    new_csrf_token,
+    validate_csrf,
+)
+from backend.services.identity.platform_rate_limit import RateLimitError  # noqa: E402
+from backend.services.identity.platform_rbac import (  # noqa: E402
+    PERM_KM_ACTIVATE,
+    PERM_KM_PROMOTE,
+    PERM_KM_REVIEW,
+    PERM_KM_VIEW,
+    has_permission,
+    primary_workspace_route,
+)
+from backend.services.identity.platform_sessions import (  # noqa: E402
+    clear_session_cookie,
+    read_csrf_token,
+    read_session_token,
+    session_cookie_secure,
+    set_session_cookie,
+)
 from backend.services.identity.nppes import lookup_npi  # noqa: E402
 from backend.services.llm import (  # noqa: E402
     answer_question,
@@ -35,6 +100,21 @@ from backend.services.llm import (  # noqa: E402
 logger = logging.getLogger("openrx.api")
 
 app = FastAPI(title="OpenRx API")
+
+
+@app.on_event("startup")
+def _init_auth_databases():
+    from backend.services.knowledge.production_ops import bootstrap_production_operations
+
+    init_clinician_auth_db()
+    init_patient_auth_db()
+    init_patient_saved_reviews_db()
+    init_platform_auth_db()
+    from backend.services.clinical.clinician_registry import init_clinician_registry_db
+
+    init_clinician_registry_db()
+    bootstrap_production_operations()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -126,7 +206,7 @@ def analyze_medication_file(file: UploadFile = File(...)):
 class ManualIntake(BaseModel):
     """Structured intake from the manual-entry form (either role)."""
 
-    medications: list[str] = Field(min_length=1)
+    medications: list[str | dict] = Field(min_length=1)
     name: str | None = None
     age: float | None = None
     sex: str | None = None
@@ -215,6 +295,23 @@ def medications_autocomplete(q: str = "", limit: int = 600):
     }
 
 
+@app.get("/api/costplus/options")
+def costplus_options(
+    q: str = "",
+    strength: str | None = None,
+    form: str | None = None,
+):
+    """Available Cost Plus strengths / forms / packs for a medication name."""
+    from backend.services.optimization.cost import list_costplus_options
+    from backend.services.optimization.costplus_loader import ensure_costplus_products
+
+    query = (q or "").strip()
+    if len(query) < 1:
+        return {"query": query, "forms": [], "strengths": [], "packs": []}
+    ensure_costplus_products()
+    return list_costplus_options(query, strength=strength, form=form)
+
+
 class AdaptiveIntakeRequest(BaseModel):
     """Patient interview snapshot for the adaptive trigger engine."""
 
@@ -278,6 +375,443 @@ def verify_npi(request: NpiLookupRequest):
     return result
 
 
+def _auth_error(exc: AuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _patient_auth_error(exc: PatientAuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _platform_auth_error(exc: PlatformAuthError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _rate_limit_error(exc: RateLimitError) -> HTTPException:
+    return HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+def _set_csrf_cookie(response: Response, token: str | None = None) -> str:
+    value = token or new_csrf_token()
+    response.set_cookie(CSRF_COOKIE_NAME, value, **csrf_cookie_flags(secure=session_cookie_secure()))
+    return value
+
+
+def _require_csrf(request: Request) -> None:
+    if not validate_csrf(
+        cookie_value=read_csrf_token(request),
+        header_value=request.headers.get(CSRF_HEADER_NAME),
+    ):
+        raise HTTPException(status_code=403, detail="CSRF validation failed.")
+
+
+def _current_platform_user(request: Request) -> dict | None:
+    return validate_platform_session(read_session_token(request))
+
+
+def _require_platform_user(request: Request) -> dict[str, Any]:
+    user = _current_platform_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return user
+
+
+def _require_permission(request: Request, permission: str) -> dict[str, Any]:
+    user = _require_platform_user(request)
+    if not has_permission(user.get("roles", []), permission):
+        raise HTTPException(status_code=403, detail="Access denied.")
+    return user
+
+
+def _attach_platform_session(response: Response, session_token: str) -> str:
+    set_session_cookie(response, session_token)
+    return _set_csrf_cookie(response)
+
+
+def _bearer_token(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    parts = authorization.split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        return None
+    return parts[1].strip() or None
+
+
+class ClinicianRegisterRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=256)
+    npi: str = Field(min_length=10, max_length=20)
+
+
+class ClinicianLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class ClinicianForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    npi: str = Field(min_length=10, max_length=20)
+
+
+class ClinicianResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=256)
+    password: str = Field(min_length=8, max_length=256)
+
+
+class PatientOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+    id_token: str = Field(min_length=10, max_length=8192)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PatientDevOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+
+
+class PatientSavedReviewRequest(BaseModel):
+    entry: dict
+
+
+@app.get("/api/patient/auth/oauth-config")
+def patient_auth_oauth_config():
+    """Public OAuth client configuration for patient sign-in."""
+    return {"ok": True, **patient_oauth_config()}
+
+
+@app.post("/api/patient/auth/oauth")
+def patient_auth_oauth(request: PatientOAuthRequest):
+    """Sign in with a verified Google or Apple identity token."""
+    try:
+        return patient_oauth_login(
+            provider=request.provider,
+            id_token=request.id_token,
+            name=request.name,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/oauth/dev")
+def patient_auth_oauth_dev(request: PatientDevOAuthRequest):
+    """Local dev sign-in when OAuth client IDs are not configured."""
+    try:
+        return dev_oauth_login(provider=request.provider)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.get("/api/patient/auth/me")
+def patient_auth_me(authorization: str | None = Header(default=None)):
+    patient = validate_patient_session(_bearer_token(authorization))
+    if not patient:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return {"ok": True, "patient": patient}
+
+
+@app.post("/api/patient/auth/logout")
+def patient_auth_logout(authorization: str | None = Header(default=None)):
+    return patient_logout(_bearer_token(authorization))
+
+
+@app.get("/api/patient/reviews")
+def patient_list_saved_reviews(authorization: str | None = Header(default=None)):
+    """List saved medication reviews and Q&A sessions for the signed-in patient."""
+    try:
+        reviews = list_patient_saved_reviews(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
+
+
+@app.put("/api/patient/reviews/{review_id}")
+def patient_upsert_saved_review(
+    review_id: str,
+    request: PatientSavedReviewRequest,
+    authorization: str | None = Header(default=None),
+):
+    """Create or update a saved review for the signed-in patient."""
+    entry = dict(request.entry or {})
+    entry["id"] = review_id
+    try:
+        reviews = upsert_patient_saved_review(_bearer_token(authorization), entry)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
+
+
+@app.delete("/api/patient/reviews/{review_id}")
+def patient_delete_saved_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    """Delete a saved review for the signed-in patient."""
+    try:
+        reviews = delete_patient_saved_review(_bearer_token(authorization), review_id)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "reviews": reviews}
+
+
+@app.get("/api/clinician/auth/dev-info")
+def clinician_dev_info():
+    """Expose local dev login credentials when auth email delivery is disabled."""
+    info = get_dev_auth_info()
+    if not info:
+        raise HTTPException(status_code=404, detail="Not available.")
+    return {"ok": True, **info}
+
+
+@app.post("/api/clinician/auth/register")
+def clinician_register(request: ClinicianRegisterRequest):
+    """Register a clinician account; remains inactive until email is verified."""
+    try:
+        return register_clinician(email=request.email, password=request.password, npi=request.npi)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.get("/api/clinician/auth/verify-email")
+def clinician_verify_email(token: str):
+    """Activate a clinician account after the user clicks the verification link."""
+    try:
+        return verify_email(token)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.post("/api/clinician/auth/login")
+def clinician_auth_login(request: ClinicianLoginRequest):
+    """Sign in with email and password after the account email is verified."""
+    try:
+        return clinician_login(email=request.email, password=request.password)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.get("/api/clinician/auth/me")
+def clinician_auth_me(authorization: str | None = Header(default=None)):
+    """Return the signed-in clinician profile for a bearer session token."""
+    provider = validate_session(_bearer_token(authorization))
+    if not provider:
+        raise HTTPException(status_code=401, detail="Invalid or expired session.")
+    return {"ok": True, "provider": provider}
+
+
+@app.post("/api/clinician/auth/logout")
+def clinician_auth_logout(authorization: str | None = Header(default=None)):
+    return clinician_logout(_bearer_token(authorization))
+
+
+@app.post("/api/clinician/auth/forgot-password")
+def clinician_forgot_password(request: ClinicianForgotPasswordRequest):
+    """Send a password reset link when email and NPI match a verified account."""
+    try:
+        return request_password_reset(email=request.email, npi=request.npi)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+@app.post("/api/clinician/auth/reset-password")
+def clinician_reset_password(request: ClinicianResetPasswordRequest):
+    """Set a new password using a one-time reset token."""
+    try:
+        return reset_password(token=request.token, password=request.password)
+    except AuthError as exc:
+        raise _auth_error(exc)
+
+
+class PlatformOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+    id_token: str = Field(min_length=10, max_length=8192)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PlatformDevOAuthRequest(BaseModel):
+    provider: str = Field(min_length=3, max_length=16)
+
+
+class PlatformLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class PlatformForgotPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+
+
+class PlatformResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=256)
+    password: str = Field(min_length=8, max_length=256)
+
+
+@app.get("/api/auth/oauth-config")
+def platform_auth_oauth_config(http_request: Request, response: Response):
+    """Public OAuth client configuration for unified OpenRx sign-in."""
+    existing = (read_csrf_token(http_request) or "").strip()
+    if existing:
+        csrf_token = existing
+    else:
+        csrf_token = _set_csrf_cookie(response)
+    return {"ok": True, "csrf_token": csrf_token, **platform_oauth_config()}
+
+
+@app.post("/api/auth/csrf")
+def platform_auth_refresh_csrf(request: Request, response: Response):
+    """Issue a fresh CSRF token for cookie-authenticated requests."""
+    _require_csrf(request)
+    token = _set_csrf_cookie(response)
+    return {"ok": True, "csrf_token": token}
+
+
+@app.post("/api/auth/oauth")
+def platform_auth_oauth(request: PlatformOAuthRequest, http_request: Request, response: Response):
+    """Sign in with a verified Google or Microsoft identity token."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_oauth_login(
+            provider=request.provider,
+            id_token=request.id_token,
+            name=request.name,
+        )
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
+
+
+@app.post("/api/auth/oauth/dev")
+def platform_auth_oauth_dev(request: PlatformDevOAuthRequest, http_request: Request, response: Response):
+    """Local dev sign-in when OAuth client IDs are not configured."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_dev_oauth_login(provider=request.provider)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
+
+
+@app.post("/api/auth/login")
+def platform_auth_login(request: PlatformLoginRequest, http_request: Request, response: Response):
+    """Sign in with email and password after the account email is verified."""
+    _require_csrf(http_request)
+    try:
+        session_token, payload = platform_login(email=request.email, password=request.password)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+    csrf_token = _attach_platform_session(response, session_token)
+    return {**payload, "csrf_token": csrf_token}
+
+
+@app.get("/api/auth/me")
+def platform_auth_me(http_request: Request):
+    """Return the signed-in platform user from the session cookie."""
+    user = _current_platform_user(http_request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+    return {
+        "ok": True,
+        "user": user,
+        "workspace_route": primary_workspace_route(user.get("roles", [])),
+    }
+
+
+@app.post("/api/auth/logout")
+def platform_auth_logout(http_request: Request, response: Response):
+    """Sign out and clear the platform session cookie."""
+    _require_csrf(http_request)
+    platform_logout(read_session_token(http_request))
+    clear_session_cookie(response)
+    response.delete_cookie(
+        CSRF_COOKIE_NAME,
+        path="/",
+        secure=session_cookie_secure(),
+        samesite="lax",
+    )
+    return {"ok": True}
+
+
+@app.get("/api/auth/verify-email")
+def platform_auth_verify_email(token: str):
+    """Activate a platform account after the user clicks the verification link."""
+    try:
+        return platform_verify_email(token)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+
+
+@app.post("/api/auth/forgot-password")
+def platform_auth_forgot_password(
+    request: PlatformForgotPasswordRequest,
+    http_request: Request,
+):
+    """Send a password reset link when a verified account exists."""
+    _require_csrf(http_request)
+    try:
+        return platform_request_password_reset(email=request.email)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+    except RateLimitError as exc:
+        raise _rate_limit_error(exc)
+
+
+@app.post("/api/auth/reset-password")
+def platform_auth_reset_password(
+    request: PlatformResetPasswordRequest,
+    http_request: Request,
+):
+    """Set a new password using a one-time reset token."""
+    _require_csrf(http_request)
+    try:
+        return platform_reset_password(token=request.token, password=request.password)
+    except PlatformAuthError as exc:
+        raise _platform_auth_error(exc)
+
+
+@app.get("/api/auth/dev-info")
+def platform_auth_dev_info():
+    """Expose local dev login credentials when auth email delivery is disabled."""
+    info = platform_dev_auth_info()
+    if not info:
+        raise HTTPException(status_code=404, detail="Not available.")
+    return {"ok": True, **info}
+
+
+def _normalize_manual_medications(items):
+    """Accept plain names or {name, strength, form, pack_size} dicts from cost intake."""
+    names = []
+    extras = []
+    for item in items or []:
+        if isinstance(item, dict):
+            name = str(item.get("name") or item.get("medication") or "").strip()
+            if not name:
+                continue
+            names.append(name)
+            strength = item.get("strength") or item.get("prescribed_strength")
+            form = item.get("form") or item.get("prescribed_form")
+            pack_size = item.get("pack_size")
+            if pack_size is None:
+                pack_size = item.get("prescribed_pack_size")
+            pack_label = item.get("pack_label") or item.get("sample_pack_size")
+            extras.append({
+                "prescribed_strength": (str(strength).strip() if strength else None) or None,
+                "prescribed_form": (str(form).strip() if form else None) or None,
+                "prescribed_pack_size": pack_size if pack_size is not None and pack_size != "" else None,
+                "pack_label": (str(pack_label).strip() if pack_label else None) or None,
+            })
+        else:
+            name = str(item or "").strip()
+            if not name:
+                continue
+            names.append(name)
+            extras.append({})
+    return names, extras
+
+
 @app.post("/api/analyze/manual")
 def analyze_manual_entry(intake: ManualIntake):
     patient: dict = {
@@ -308,8 +842,28 @@ def analyze_manual_entry(intake: ManualIntake):
     if intake.weight_kg is not None:
         patient["vitals"] = {"weight_kg": intake.weight_kg}
 
+    names, extras = _normalize_manual_medications(intake.medications)
+    if not names:
+        raise HTTPException(status_code=400, detail="At least one medication is required.")
+    wrapped = _wrap_medication_entries(names)
+    for med, extra in zip(wrapped, extras):
+        strength = extra.get("prescribed_strength")
+        form = extra.get("prescribed_form")
+        pack_size = extra.get("prescribed_pack_size")
+        pack_label = extra.get("pack_label")
+        if strength:
+            med["prescribed_strength"] = strength
+            raw = str(med.get("raw_line") or med.get("name") or "").strip()
+            if strength.lower() not in raw.lower():
+                med["raw_line"] = f"{raw} {strength}".strip()
+        if form:
+            med["prescribed_form"] = form
+        if pack_size is not None and pack_size != "":
+            med["prescribed_pack_size"] = pack_size
+        if pack_label:
+            med["pack_label"] = pack_label
     input_result = {
-        "medications": _wrap_medication_entries([m for m in intake.medications if m.strip()]),
+        "medications": wrapped,
         "patient": patient,
         "extraction_method": "manual_entry",
         "raw_text_length": 0,
@@ -337,7 +891,7 @@ def analyze_demo_case(case_id: str):
 
 class NoteRequest(BaseModel):
     result: dict
-    note_type: str = "pharmacist-soap"
+    note_type: str = "clinical-note"
     selected_medications: list[str] | None = None
     polish: bool = False
     # When set with polish=True, rephrase this text instead of rebuilding the note.
@@ -530,15 +1084,8 @@ def medication_question_stream(request: MedicationQuestionRequest):
     """
     Answer one patient medication question with Minimum Information context.
 
-    Uses DailyMed/label excerpts for that medicine plus optional patient facts —
-    not a comprehensive multi-med intake review.
+    Uses DailyMed/label excerpts and MedlinePlus parsing only — not an LLM.
     """
-    if not llm_available():
-        raise HTTPException(
-            status_code=503,
-            detail="Assistant is unavailable — GROQ_API_KEY is not configured.",
-        )
-
     from backend.services.medication_question import (
         build_medication_question_context,
         try_deterministic_medication_answer,
@@ -550,26 +1097,28 @@ def medication_question_stream(request: MedicationQuestionRequest):
         facts=request.facts or {},
         question_id=request.question_id,
     )
-    deterministic = try_deterministic_medication_answer(context)
+    answer = try_deterministic_medication_answer(context)
 
     def events():
-        produced = False
-        if deterministic:
-            yield f"data: {json.dumps({'delta': deterministic})}\n\n"
-            produced = True
-        else:
-            for delta in iter_answer_question(
-                request.question.strip(),
-                context,
-                audience="patient",
-            ):
-                produced = True
-                yield f"data: {json.dumps({'delta': delta})}\n\n"
-        if not produced:
-            yield f"data: {json.dumps({'error': 'Assistant stream produced no text.'})}\n\n"
-        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or []}})}\n\n"
+        yield f"data: {json.dumps({'delta': answer})}\n\n"
+        yield f"data: {json.dumps({'done': True, 'evidence': context.get('evidence') or [], 'context': {'reference_url': context.get('reference_url'), 'medication': context.get('medication'), 'evidence': context.get('evidence') or [], 'answer_metadata': context.get('answer_metadata') or [], 'sources_checked': context.get('sources_checked') or [], 'guidance_type': context.get('guidance_type')}})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@app.get("/api/medication/side-effect-symptoms")
+def medication_side_effect_symptoms(medication: str = Query(..., min_length=1)):
+    """Medication-specific side-effect symptom chips from MedlinePlus."""
+    from backend.services.medication_question import build_side_effect_symptom_options
+
+    name = medication.strip()
+    symptoms = build_side_effect_symptom_options(name)
+    return {
+        "ok": True,
+        "medication": name,
+        "symptoms": symptoms,
+        "source": "medlineplus" if symptoms else "none",
+    }
 
 
 def build_risk_block(executive: dict, completeness: dict) -> dict:
@@ -603,6 +1152,8 @@ def build_risk_block(executive: dict, completeness: dict) -> dict:
 
 
 def build_frontend_summary(result: dict) -> dict:
+    from backend.services.findings.clinical_bundle import build_clinical_analysis_bundle
+
     patient = result.get("patient", {})
     meds = result.get("medications", [])
 
@@ -616,6 +1167,17 @@ def build_frontend_summary(result: dict) -> dict:
 
     labs = patient.get("labs", {})
 
+    lab_assessment = result.get("lab_assessment") or {}
+    missing_labs = [
+        {
+            "lab": item.get("lab"),
+            "label": item.get("label") or item.get("lab"),
+            "reason": item.get("reason"),
+        }
+        for item in (lab_assessment.get("missing_labs") or [])
+        if item.get("lab")
+    ]
+
     score_tiers = executive.get("score_tiers", [])
 
     def get_score_tier(key: str):
@@ -624,7 +1186,9 @@ def build_frontend_summary(result: dict) -> dict:
                 return item.get("score")
         return None
 
-    return {
+    clinical_bundle = build_clinical_analysis_bundle(result)
+
+    summary = {
         "patient": {
             "name": patient.get("name"),
             "age": patient.get("age"),
@@ -637,6 +1201,7 @@ def build_frontend_summary(result: dict) -> dict:
                 "inr": labs.get("inr"),
             },
         },
+        "missing_labs": missing_labs,
         "medication_count": len(meds),
         "medications": _medications_for_frontend(
             meds,
@@ -669,7 +1234,12 @@ def build_frontend_summary(result: dict) -> dict:
             "reliability": completeness.get("reliability"),
             "critical_labs_missing": bool(completeness.get("critical_labs_missing")),
             "missing": [
-                {"label": m.get("label"), "domain": m.get("domain"), "recommendation": m.get("recommendation")}
+                {
+                    "key": m.get("key"),
+                    "label": m.get("label"),
+                    "domain": m.get("domain"),
+                    "recommendation": m.get("recommendation"),
+                }
                 for m in completeness.get("missing") or []
             ],
             "blocked_analyses": completeness.get("blocked_analyses") or [],
@@ -695,17 +1265,50 @@ def build_frontend_summary(result: dict) -> dict:
             recommendation_registry,
             guideline_report=result.get("guideline_report"),
             findings_catalog=result.get("findings_catalog"),
+            clinical_recommendations_report=result.get("clinical_recommendations_report"),
         ),
+        "clinical_recommendations": (
+            (result.get("clinical_recommendations_report") or {}).get("governed") or {}
+        ).get("api")
+        or [],
+        "executive_summary": {
+            "clinical_narrative": executive.get("clinical_narrative"),
+            "overall_risk": executive.get("overall_risk"),
+            "overall_risk_label": executive.get("overall_risk_label"),
+            "top_priorities": executive.get("top_priorities") or [],
+            "key_findings": executive.get("key_findings") or [],
+            "optimization_score_display": executive.get("optimization_score_display"),
+            "pill_burden": executive.get("pill_burden"),
+        },
+        "timeline": (result.get("patient_report") or {}).get("change_timeline"),
+        "analysis_version": clinical_bundle["analysis_version"],
+        "clinical_findings": clinical_bundle["clinical_findings"],
+        "evidence_gate": clinical_bundle["evidence_gate"],
     }
+    if result.get("governed_slice_parity") is not None:
+        summary["governed_slice_parity"] = result["governed_slice_parity"]
+    return summary
 
 
 def _cost_summary_for_frontend(result: dict) -> dict:
     """Cash-price cost estimates for conversational Q&A and patient cards."""
+    from backend.services.optimization.cost import _catalog_base_name
+
+    def _cost_name_keys(name: str | None) -> set[str]:
+        keys: set[str] = set()
+        text = str(name or "").strip().lower()
+        if text:
+            keys.add(text)
+        base = str(_catalog_base_name(name) or "").strip().lower()
+        if base:
+            keys.add(base)
+        return keys
+
     cost_report = result.get("cost_optimization_report") or {}
     patient_report = result.get("patient_report") or {}
     prices = cost_report.get("medication_prices") or patient_report.get("medication_prices") or []
     slim_prices = []
-    seen = set()
+    seen: set[str] = set()
     for item in prices:
         if not isinstance(item, dict):
             continue
@@ -716,17 +1319,26 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         has_price = item.get("has_price")
         if has_price is None:
             has_price = monthly is not None
-        key = str(name).strip().lower()
-        seen.add(key)
+        seen.update(_cost_name_keys(name))
         generic = item.get("generic_name")
         if generic:
-            seen.add(str(generic).strip().lower())
+            seen.update(_cost_name_keys(generic))
         price_source = item.get("price_source") or item.get("source")
         slim_prices.append({
             "medication": name,
             "estimated_monthly_cost": monthly,
             "has_price": bool(has_price),
             "price_source": price_source or "Cost Plus Drugs",
+            "strength": item.get("strength"),
+            "match_display": item.get("match_display"),
+            "catalog_product": item.get("catalog_product"),
+            "catalog_price": item.get("catalog_price"),
+            "form": item.get("form"),
+            "prescription_kind": item.get("prescription_kind"),
+            "generic_available": item.get("generic_available"),
+            "equivalent_generic_product": item.get("equivalent_generic_product"),
+            "quantity_label": item.get("quantity_label"),
+            "days_supply_label": item.get("days_supply_label"),
         })
     # Backfill any entered meds missing from the price list (lookup failures).
     for med in result.get("medications") or []:
@@ -735,10 +1347,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         name = med.get("raw_name") or med.get("generic_name")
         if not name:
             continue
-        keys = {
-            str(med.get("raw_name") or "").strip().lower(),
-            str(med.get("generic_name") or "").strip().lower(),
-        }
+        keys = _cost_name_keys(med.get("raw_name")) | _cost_name_keys(med.get("generic_name"))
         keys.discard("")
         if keys & seen:
             continue
@@ -757,6 +1366,16 @@ def _cost_summary_for_frontend(result: dict) -> dict:
             "medication": item.get("medication"),
             "issue": item.get("issue"),
             "suggestion": item.get("suggestion") or item.get("recommendation"),
+            "alternative": item.get("alternative"),
+            "rationale": item.get("rationale"),
+            "clinical_value": item.get("clinical_value"),
+            "rule_id": item.get("rule_id"),
+            "structured_criterion_id": (
+                item.get("structured_criterion_id") or item.get("criterion_id")
+            ),
+            "estimated_monthly_cost": item.get("estimated_monthly_cost"),
+            "estimated_monthly_savings": item.get("estimated_monthly_savings"),
+            "url": item.get("url"),
         })
     cheaper = (
         cost_report.get("cheaper_alternatives")
@@ -788,6 +1407,7 @@ def _cost_summary_for_frontend(result: dict) -> dict:
         "estimated_monthly_savings": cost_report.get("estimated_monthly_savings"),
         "medication_prices": slim_prices,
         "opportunities": opportunities,
+        "integrity_warnings": cost_report.get("integrity_warnings") or [],
         "cheaper_alternatives": {
             "headline": cheaper.get("headline")
             or "Cheaper alternatives to discuss with your doctor or pharmacist",
@@ -817,8 +1437,13 @@ def _priority_from_severity(severity: str | None) -> str:
 def _actions_from_guideline_findings(
     guideline_report: dict | None,
     findings_catalog: dict | None = None,
+    clinical_recommendations_report: dict | None = None,
 ) -> list[dict]:
     """Surface high-value guideline optimizer findings in conversational FindingCards."""
+    from backend.services.recommendations.render import (
+        enrich_action_with_governed,
+        governed_alternatives_for_rule,
+    )
     from backend.services.reports.executive_summary import format_immediate_action
 
     actions: list[dict] = []
@@ -851,7 +1476,12 @@ def _actions_from_guideline_findings(
             or payload.get("rule_type")
             or "guideline_optimization",
         })
-        actions.append({
+        governed_alts = governed_alternatives_for_rule(
+            clinical_recommendations_report,
+            rule_id,
+            surface="provider",
+        )
+        actions.append(enrich_action_with_governed({
             "id": f"GUIDELINE-{rule_id}",
             "priority": _priority_from_severity(severity),
             "urgency": "Urgent" if severity in {"high", "critical", "major"} else "Soon",
@@ -862,7 +1492,7 @@ def _actions_from_guideline_findings(
             "expected_benefit": None,
             "risk_if_ignored": None,
             "monitoring": [],
-            "alternatives": payload.get("therapeutic_alternatives") or [],
+            "alternatives": governed_alts or payload.get("therapeutic_alternatives") or [],
             "evidence": payload.get("evidence") or [],
             "confidence": None,
             "confidence_label": None,
@@ -872,7 +1502,7 @@ def _actions_from_guideline_findings(
             "source": "guideline_optimizer",
             "rule_id": rule_id,
             "headline": payload.get("headline"),
-        })
+        }, clinical_recommendations_report, surface="provider"))
     return actions
 
 
@@ -920,6 +1550,10 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
         # link to discuss with their clinician, even at moderate severity.
         if not is_hard and not is_reproductive:
             continue
+
+        from backend.services.clinical.pregnancy_co_sources import attach_pregnancy_co_sources
+
+        entry = attach_pregnancy_co_sources(dict(entry))
 
         medication = entry.get("medication") or entry.get("display_name") or "A medicine"
         recommendation = (
@@ -1105,8 +1739,18 @@ def _actions_from_findings_catalog(findings_catalog: dict | None) -> list[dict]:
             "match_type": entry.get("match_type"),
         }
         prior = best_by_key.get(key)
-        if prior is None or quality > prior[0]:
+        if prior is None:
             best_by_key[key] = (quality, action)
+        elif quality > prior[0]:
+            from backend.services.clinical.pregnancy_co_sources import merge_pregnancy_action_evidence
+
+            merged = merge_pregnancy_action_evidence(action, prior[1]) if is_reproductive else action
+            best_by_key[key] = (quality, merged)
+        else:
+            from backend.services.clinical.pregnancy_co_sources import merge_pregnancy_action_evidence
+
+            merged = merge_pregnancy_action_evidence(prior[1], action) if is_reproductive else prior[1]
+            best_by_key[key] = (prior[0], merged)
 
     return [item for _, item in best_by_key.values()]
 
@@ -1116,6 +1760,7 @@ def extract_actions(
     *,
     guideline_report: dict | None = None,
     findings_catalog: dict | None = None,
+    clinical_recommendations_report: dict | None = None,
 ) -> list[dict]:
     actions = []
 
@@ -1158,7 +1803,11 @@ def extract_actions(
     }
 
     # Prefer guideline optimizer actions before raw catalog fallback.
-    guideline_actions = _actions_from_guideline_findings(guideline_report, findings_catalog)
+    guideline_actions = _actions_from_guideline_findings(
+        guideline_report,
+        findings_catalog,
+        clinical_recommendations_report,
+    )
     for item in guideline_actions:
         title = (item.get("action") or "").lower()
         if title and title in existing_titles:
@@ -1197,3 +1846,741 @@ def extract_actions(
     priority_rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
     actions.sort(key=lambda item: (priority_rank.get(item.get("priority") or "Low", 9), item.get("id") or ""))
     return actions
+
+
+# ── Knowledge Management (Phase 3.3) ───────────────────────────────────────────
+
+class KnowledgeReviewRequest(BaseModel):
+    disposition: str = Field(..., description="reviewed or rejected")
+
+
+class KnowledgePromoteRequest(BaseModel):
+    guideline_id: str
+    candidate_ids: list[str]
+    snapshot_id: str
+    description: str = "Promoted via Knowledge Management UI"
+
+
+class KnowledgeActivateRequest(BaseModel):
+    snapshot_id: str
+
+
+class KnowledgeSourceVerifyRequest(BaseModel):
+    action: str = Field(..., description="verify | replace_and_verify | needs_review | invalid")
+    new_original_source_url: str | None = None
+    reason: str | None = None
+    source_url_method: str | None = None
+
+
+def _require_clinician(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    provider = validate_session(_bearer_token(authorization))
+    if not provider:
+        raise HTTPException(status_code=401, detail="Invalid or expired session.")
+    return provider
+
+
+def _knowledge_actor_identity(user: dict[str, Any]) -> str:
+    return user.get("email") or f"account:{user.get('id')}"
+
+
+@app.get("/api/knowledge/dashboard")
+def knowledge_dashboard(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import build_knowledge_dashboard
+
+    return build_knowledge_dashboard()
+
+
+@app.get("/api/knowledge/snapshots")
+def knowledge_snapshots(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import list_snapshot_history
+
+    return {"snapshots": list_snapshot_history()}
+
+
+@app.get("/api/knowledge/snapshots/active")
+def knowledge_active_snapshot(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import get_active_snapshot_status
+
+    return get_active_snapshot_status()
+
+
+@app.post("/api/knowledge/snapshots/activate")
+def knowledge_activate_snapshot(
+    request: KnowledgeActivateRequest,
+    http_request: Request,
+):
+    _require_permission(http_request, PERM_KM_ACTIVATE)
+    from backend.services.knowledge.management import activate_snapshot
+
+    try:
+        return activate_snapshot(request.snapshot_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/snapshots/rollback")
+def knowledge_rollback_snapshot(http_request: Request):
+    _require_permission(http_request, PERM_KM_ACTIVATE)
+    from backend.services.knowledge.management import rollback_activation
+
+    return rollback_activation()
+
+
+@app.get("/api/knowledge/candidates")
+def knowledge_candidate_packages(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import list_candidate_packages
+
+    return {"packages": list_candidate_packages()}
+
+
+@app.get("/api/knowledge/candidates/{guideline_id}")
+def knowledge_candidates_for_guideline(
+    guideline_id: str,
+    http_request: Request,
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import list_candidates_for_guideline
+
+    return {"guideline_id": guideline_id, "candidates": list_candidates_for_guideline(guideline_id)}
+
+
+@app.get("/api/knowledge/candidates/{guideline_id}/{candidate_id}")
+def knowledge_candidate_detail(
+    guideline_id: str,
+    candidate_id: str,
+    http_request: Request,
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import get_candidate_detail
+
+    try:
+        return get_candidate_detail(guideline_id, candidate_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/candidates/{guideline_id}/{candidate_id}/review")
+def knowledge_review_candidate(
+    guideline_id: str,
+    candidate_id: str,
+    request: KnowledgeReviewRequest,
+    http_request: Request,
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    from backend.services.knowledge.management import review_candidate
+
+    try:
+        return review_candidate(
+            guideline_id,
+            candidate_id,
+            disposition=request.disposition,
+            reviewer_identity=_knowledge_actor_identity(user),
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/promote")
+def knowledge_promote_candidates(
+    request: KnowledgePromoteRequest,
+    http_request: Request,
+):
+    user = _require_permission(http_request, PERM_KM_PROMOTE)
+    from backend.services.knowledge.management import promote_candidates
+
+    try:
+        return promote_candidates(
+            request.guideline_id,
+            request.candidate_ids,
+            snapshot_id=request.snapshot_id,
+            description=request.description,
+            reviewer_identity=_knowledge_actor_identity(user),
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/registry")
+def knowledge_migration_registry(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import get_migration_registry_summary
+
+    return get_migration_registry_summary()
+
+
+@app.get("/api/knowledge/feature-flags")
+def knowledge_feature_flags(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import get_runtime_feature_flags
+
+    return {"flags": get_runtime_feature_flags()}
+
+
+@app.get("/api/knowledge/health")
+def knowledge_production_health(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.production_ops import build_production_health_report
+
+    return build_production_health_report()
+
+
+@app.post("/api/knowledge/production/bootstrap")
+def knowledge_production_bootstrap(http_request: Request):
+    _require_permission(http_request, PERM_KM_ACTIVATE)
+    from backend.services.knowledge.production_ops import bootstrap_production_operations
+
+    return bootstrap_production_operations(activate_snapshot=True)
+
+
+@app.get("/api/knowledge/promotions")
+def knowledge_promotion_history(
+    http_request: Request,
+    guideline_id: str | None = Query(default=None),
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import list_promotion_history
+
+    return {"promotions": list_promotion_history(guideline_id)}
+
+
+@app.get("/api/knowledge/provenance/{criterion_id}")
+def knowledge_provenance(
+    criterion_id: str,
+    http_request: Request,
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import get_provenance_for_criterion
+
+    try:
+        return get_provenance_for_criterion(criterion_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/sources")
+def knowledge_sources_dashboard(http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import list_knowledge_sources_for_dashboard
+
+    return list_knowledge_sources_for_dashboard()
+
+
+@app.post("/api/knowledge/sources")
+async def knowledge_source_create(
+    http_request: Request,
+    file: UploadFile = File(...),
+    source_id: str = Form(...),
+    title: str = Form(...),
+    organization: str = Form(...),
+    clinical_domain: str = Form(...),
+    organization_slug: str | None = Form(default=None),
+    version: str | None = Form(default=None),
+    original_source_url: str | None = Form(default=None),
+    navigation_url: str | None = Form(default=None),
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    _require_csrf(http_request)
+    from backend.services.knowledge.source_intake import (
+        SourceIntakeError,
+        create_knowledge_source_from_pdf,
+    )
+
+    filename = (file.filename or "").lower()
+    if not filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="A PDF file is required.")
+
+    pdf_bytes = await file.read()
+    try:
+        return create_knowledge_source_from_pdf(
+            pdf_bytes=pdf_bytes,
+            source_id=source_id,
+            title=title,
+            organization=organization,
+            clinical_domain=clinical_domain,
+            organization_slug=organization_slug,
+            version=version,
+            original_source_url=original_source_url,
+            navigation_url=navigation_url,
+            reviewer_identity=_knowledge_actor_identity(user),
+        )
+    except SourceIntakeError as exc:
+        message = str(exc)
+        status_code = 409 if message.endswith("_exists") or "exists" in message else 400
+        raise HTTPException(status_code=status_code, detail=message) from exc
+
+
+@app.get("/api/knowledge/sources/{source_id}")
+def knowledge_source_detail(source_id: str, http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import get_knowledge_source_detail
+
+    try:
+        return get_knowledge_source_detail(source_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/knowledge/sources/{source_id}/pdf")
+def knowledge_source_pdf(source_id: str, http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.source_verification import resolve_source_pdf_path
+
+    try:
+        pdf_path = resolve_source_pdf_path(source_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename="source.pdf",
+        content_disposition_type="inline",
+    )
+
+
+@app.post("/api/knowledge/sources/{source_id}/pdf")
+async def knowledge_source_replace_pdf(
+    source_id: str,
+    http_request: Request,
+    file: UploadFile = File(...),
+    reason: str | None = Form(default=None),
+    reextract_url: str = Form(default="true"),
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    _require_csrf(http_request)
+    from backend.services.knowledge.source_intake import (
+        SourceIntakeError,
+        replace_knowledge_source_pdf,
+    )
+
+    filename = (file.filename or "").lower()
+    if not filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="A PDF file is required.")
+
+    pdf_bytes = await file.read()
+    should_reextract = str(reextract_url).strip().lower() not in {"false", "0", "no"}
+    try:
+        return replace_knowledge_source_pdf(
+            source_id=source_id,
+            pdf_bytes=pdf_bytes,
+            reviewer_identity=_knowledge_actor_identity(user),
+            reason=reason,
+            reextract_url=should_reextract,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except SourceIntakeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/sources/{source_id}/verify")
+def knowledge_source_verify(
+    source_id: str,
+    request: KnowledgeSourceVerifyRequest,
+    http_request: Request,
+):
+    user = _require_permission(http_request, PERM_KM_REVIEW)
+    from backend.services.knowledge.source_verification import apply_verification_action
+
+    try:
+        return apply_verification_action(
+            source_id,
+            action=request.action,  # type: ignore[arg-type]
+            reviewer_identity=_knowledge_actor_identity(user),
+            new_original_source_url=request.new_original_source_url,
+            reason=request.reason,
+            source_url_method=request.source_url_method,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+# ---------------------------------------------------------------------------
+# Clinician patient registry (server-authoritative lifecycle)
+# ---------------------------------------------------------------------------
+
+from backend.services.clinical.clinician_registry import (  # noqa: E402
+    RegistryError,
+    archive_patient as registry_archive_patient,
+    complete_review as registry_complete_review,
+    create_patient as registry_create_patient,
+    create_review as registry_create_review,
+    delete_patient as registry_delete_patient,
+    get_patient as registry_get_patient,
+    get_review as registry_get_review,
+    list_audit_events as registry_list_audit_events,
+    list_patients as registry_list_patients,
+    merge_patients as registry_merge_patients,
+    restore_patient as registry_restore_patient,
+    update_patient_display_name as registry_update_patient_display_name,
+    update_review_draft as registry_update_review_draft,
+)
+
+
+def _registry_actor(provider: dict[str, Any]) -> str:
+    return provider.get("email") or f"clinician:{provider.get('id')}"
+
+
+def _handle_registry_error(exc: RegistryError) -> None:
+    raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+class RegistryPatientCreateRequest(BaseModel):
+    display_name: str
+    environment: str = "production"
+    assigned_clinician: str | None = None
+    demographics: dict[str, Any] | None = None
+    date_of_birth: str | None = None
+    medical_record_number: str | None = None
+    contact: dict[str, Any] | None = None
+
+
+class RegistryPatientUpdateRequest(BaseModel):
+    display_name: str
+    record_version: int | None = None
+
+
+class RegistryReviewCreateRequest(BaseModel):
+    status: str = "draft"
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    intake_step: str | None = None
+    report: dict[str, Any] | None = None
+    based_on_review_id: str | None = None
+    review_id: str | None = None
+
+
+class RegistryReviewDraftRequest(BaseModel):
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    intake_step: str | None = None
+    record_version: int | None = None
+
+
+class RegistryReviewCompleteRequest(BaseModel):
+    report: dict[str, Any]
+    intake_profile: dict[str, Any] | None = None
+    workspace: dict[str, Any] | None = None
+    record_version: int | None = None
+
+
+class RegistryArchiveRequest(BaseModel):
+    reason: str
+    record_version: int | None = None
+
+
+class RegistryMergeRequest(BaseModel):
+    source_patient_id: str
+    target_patient_id: str
+    source_version: int | None = None
+    target_version: int | None = None
+
+
+@app.get("/api/clinician/registry")
+def clinician_registry_snapshot(
+    authorization: str | None = Header(default=None),
+    include_demo: bool = Query(default=True),
+    include_archived: bool = Query(default=True),
+    audit_limit: int = Query(default=50, ge=1, le=200),
+):
+    provider = _require_clinician(authorization)
+    from backend.services.clinical.clinician_registry import get_registry_snapshot
+
+    try:
+        return get_registry_snapshot(
+            provider["id"],
+            include_demo=include_demo,
+            include_archived=include_archived,
+            audit_limit=audit_limit,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients")
+def clinician_registry_list_patients(
+    authorization: str | None = Header(default=None),
+    include_demo: bool = Query(default=True),
+    include_archived: bool = Query(default=True),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_list_patients(
+            provider["id"],
+            include_demo=include_demo,
+            include_archived=include_archived,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients")
+def clinician_registry_create_patient(
+    request: RegistryPatientCreateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_create_patient(
+            provider["id"],
+            display_name=request.display_name,
+            environment=request.environment,
+            assigned_clinician=request.assigned_clinician,
+            demographics=request.demographics,
+            date_of_birth=request.date_of_birth,
+            medical_record_number=request.medical_record_number,
+            contact=request.contact,
+            actor=_registry_actor(provider),
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients/{patient_id}")
+def clinician_registry_get_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return {"patient": registry_get_patient(provider["id"], patient_id)}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.patch("/api/clinician/patients/{patient_id}")
+def clinician_registry_update_patient(
+    patient_id: str,
+    request: RegistryPatientUpdateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_update_patient_display_name(
+            provider["id"],
+            patient_id,
+            display_name=request.display_name,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/archive")
+def clinician_registry_archive_patient(
+    patient_id: str,
+    request: RegistryArchiveRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_archive_patient(
+            provider["id"],
+            patient_id,
+            reason=request.reason,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/restore")
+def clinician_registry_restore_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+    record_version: int | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_restore_patient(
+            provider["id"],
+            patient_id,
+            actor=_registry_actor(provider),
+            expected_version=record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.delete("/api/clinician/patients/{patient_id}")
+def clinician_registry_delete_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+    record_version: int | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_delete_patient(
+            provider["id"],
+            patient_id,
+            actor=_registry_actor(provider),
+            expected_version=record_version,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/merge")
+def clinician_registry_merge_patients(
+    request: RegistryMergeRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_merge_patients(
+            provider["id"],
+            request.source_patient_id,
+            request.target_patient_id,
+            actor=_registry_actor(provider),
+            source_version=request.source_version,
+            target_version=request.target_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/patients/{patient_id}/reviews")
+def clinician_registry_list_reviews(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_get_patient(provider["id"], patient_id)
+        return {"reviews": patient.get("reviews") or []}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/patients/{patient_id}/reviews")
+def clinician_registry_create_review(
+    patient_id: str,
+    request: RegistryReviewCreateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_create_review(
+            provider["id"],
+            patient_id,
+            status=request.status,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            intake_step=request.intake_step,
+            report=request.report,
+            based_on_review_id=request.based_on_review_id,
+            actor=_registry_actor(provider),
+            review_id=request.review_id,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/reviews/{review_id}")
+def clinician_registry_get_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return {"review": registry_get_review(provider["id"], review_id)}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/complete")
+def clinician_registry_complete_review(
+    review_id: str,
+    request: RegistryReviewCompleteRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_complete_review(
+            provider["id"],
+            review_id,
+            report=request.report,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/draft")
+def clinician_registry_update_review_draft(
+    review_id: str,
+    request: RegistryReviewDraftRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        review = registry_update_review_draft(
+            provider["id"],
+            review_id,
+            intake_profile=request.intake_profile,
+            workspace=request.workspace,
+            intake_step=request.intake_step,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"review": review}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.post("/api/clinician/reviews/{review_id}/follow-up")
+def clinician_registry_create_follow_up_review(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    """Create a new draft review derived from a completed review (immutable source)."""
+    provider = _require_clinician(authorization)
+    try:
+        source = registry_get_review(provider["id"], review_id)
+        review = registry_create_review(
+            provider["id"],
+            source["patientId"],
+            status="draft",
+            intake_profile=source.get("intakeProfile"),
+            based_on_review_id=review_id,
+            actor=_registry_actor(provider),
+        )
+        return {"review": review, "basedOnReviewId": review_id}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.get("/api/clinician/audit-events")
+def clinician_registry_audit_events(
+    authorization: str | None = Header(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    action: str | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_list_audit_events(
+            provider["id"],
+            limit=limit,
+            offset=offset,
+            action=action,
+        )
+    except RegistryError as exc:
+        _handle_registry_error(exc)

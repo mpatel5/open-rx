@@ -4,8 +4,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.pipeline.workflow import extract_patient_context, process_input
-from backend.services.safety.allergies import check_allergy_conflicts
-from backend.services.safety.contraindications import check_contraindications
+from backend.services.clinical.allergy_detection import detect_allergy_conflicts
+from backend.services.clinical.contraindication_detection import detect_contraindications
+from tests.test_contraindications import (
+    HCTZ_ANURIA_LABEL,
+    LISINOPRIL_LABEL,
+    METFORMIN_LABEL,
+)
 
 DEMO_PATH = Path(__file__).resolve().parents[1] / "examples" / "demo_inputs" / "test_contraindication_demo.txt"
 
@@ -72,10 +77,25 @@ def test_contraindication_demo_parses_medications():
     assert "sulfamethoxazole" in names or any("sulfamethoxazole" in n for n in names)
 
 
-@patch("backend.services.safety.contraindications._get_label_sections_for_med")
-@patch("backend.services.safety.allergies._get_label_sections_for_med")
+@patch("backend.services.clinical.contraindication_detection._get_label_sections_for_med")
+@patch("backend.services.clinical.allergy_detection._get_label_sections_for_med")
 def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra_sections):
-    mock_contra_sections.return_value = {}
+    def _contra_sections(med, *args, **kwargs):
+        name = (med.get("generic_name") or "").lower()
+        if name == "metformin":
+            return METFORMIN_LABEL
+        if name == "lisinopril":
+            return LISINOPRIL_LABEL
+        if name == "hydrochlorothiazide":
+            return HCTZ_ANURIA_LABEL
+        return {
+            "contraindications": [],
+            "warnings": [],
+            "boxed_warning": [],
+            "hypersensitivity": [],
+        }
+
+    mock_contra_sections.side_effect = _contra_sections
 
     def _allergy_sections(med, *args, **kwargs):
         name = (med.get("generic_name") or "").lower()
@@ -112,25 +132,23 @@ def test_contraindication_demo_safety_reports(mock_allergy_sections, mock_contra
     patient = extract_patient_context(DEMO_PATH.read_text())
     meds = _demo_medications()
 
-    contra = check_contraindications(meds, patient)
-    curated = {
+    contra = detect_contraindications(meds, patient)
+    label_hits = {
         (item["medication"], item["matched_condition"])
         for item in contra["contraindications"]
-        if any(ev.get("type") == "curated_rule" for ev in item.get("evidence", []))
+        if any(ev.get("type") == "label_contraindication" for ev in item.get("evidence", []))
     }
-    assert ("metformin", "severe_renal_impairment") in curated
-    assert ("lisinopril", "pregnancy") in curated
-    assert ("hydrochlorothiazide", "anuria") in curated
-    # ACE-inhibitor severe renal was previously a ClinicalKey class-overview rule;
-    # seed catalog keeps pregnancy only — DailyMed label parsing covers renal when present.
-    assert ("lisinopril", "severe_renal_impairment") not in curated
+    assert ("metformin", "severe_renal_impairment") in label_hits
+    assert ("lisinopril", "pregnancy") in label_hits
+    assert ("hydrochlorothiazide", "anuria") in label_hits
+    assert ("lisinopril", "severe_renal_impairment") not in label_hits
     assert contra["contraindication_count"] == 3
 
-    allergy = check_allergy_conflicts(meds, patient["allergies"])
+    allergy = detect_allergy_conflicts(meds, patient["allergies"])
     conflict_meds = {item["medication"] for item in allergy["conflicts"]}
     caution_meds = {item["medication"] for item in allergy["cautions"]}
     # SMX is flagged from DailyMed sulfonamide hypersensitivity language.
     # HCTZ is not flagged without sulfonamide language on its label (no curated crosswalk).
     assert "sulfamethoxazole" in conflict_meds
     assert "hydrochlorothiazide" not in conflict_meds | caution_meds
-    assert ("hydrochlorothiazide", "anuria") in curated
+    assert ("hydrochlorothiazide", "anuria") in label_hits

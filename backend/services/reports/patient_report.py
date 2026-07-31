@@ -453,6 +453,7 @@ def build_patient_report(
     cost_optimization_report: dict | None = None,
     recommended_regimen: dict | None = None,
     recommendation_registry: dict | None = None,
+    clinical_recommendations_report: dict | None = None,
 ) -> dict:
     exec_summary = executive_summary or {}
     plan = medication_optimization_plan or {}
@@ -478,6 +479,21 @@ def build_patient_report(
     for message in cost_messages:
         if message not in key_messages:
             key_messages.append(message)
+
+    for item in (clinical_recommendations_report or {}).get("governed", {}).get("patient") or []:
+        summary = item.get("summary")
+        if not summary:
+            continue
+        evidence = item.get("evidence") or []
+        has_url = any(
+            str(ev.get("reference_url") or ev.get("url") or "").startswith("http")
+            for ev in evidence
+        )
+        legacy_url = str((item.get("legacyAlternative") or {}).get("reference_url") or "")
+        if not has_url and not legacy_url.startswith("http"):
+            continue
+        if summary not in key_messages:
+            key_messages.append(summary)
 
     if not key_messages:
         key_messages.append(

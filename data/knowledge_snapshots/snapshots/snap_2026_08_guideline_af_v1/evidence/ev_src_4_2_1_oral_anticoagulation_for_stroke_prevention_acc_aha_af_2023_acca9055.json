@@ -1,0 +1,12 @@
+{
+  "id": "ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+  "sourceType": "clinical_guideline",
+  "sourceTitle": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "excerpt": "For patients with atrial fibrillation and a CHA2DS2-VASc score of 2 or greater in men, or 3 or greater in women, oral anticoagulation with a vitamin K antagonist or a direct-acting oral anticoagulant (direct factor Xa inhibitor or direct thrombin inhibitor) is recommended to reduce the risk of stroke and systemic thromboembolism (Class I; Level of Evidence A).",
+  "sectionTitle": "4.2.1 Oral Anticoagulation for Stroke Prevention",
+  "documentHash": "acca905502a92c9746d6e96428795ee561507d610189f507263cd16aad4bce23",
+  "recommendationClass": "class_i",
+  "evidenceLevel": "A",
+  "sourceActionClassification": "mandatory_treatment_requirement",
+  "sourceId": "acc_aha_af_2023"
+}

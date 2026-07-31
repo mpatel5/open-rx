@@ -7,8 +7,7 @@ from backend.services.findings.arbitration import (
     classify_disposition,
     classify_finding,
 )
-from backend.services.safety.curated_interactions import _pair_matches_entry
-from backend.services.safety.contraindications import _med_matches_curated_rule
+from backend.services.knowledge.interaction_catalog import _pair_matches_entry
 
 
 def test_high_severity_contraindication_is_hard_stop():
@@ -60,21 +59,3 @@ def test_class_member_rxcui_matches_ssri_side():
     med_a = {"drug_classes": [], "ingredient_rxcuis": ["36437"]}
     med_b = {"drug_classes": [], "ingredient_rxcuis": ["8123"]}
     assert _pair_matches_entry("unknown-brand", "unknown-maoi", med_a, med_b, entry)
-
-
-def test_contraindication_rule_matches_by_ingredient_rxcui():
-    rule = {
-        "rule_id": "test_rxcui_contra",
-        "ingredient_keywords": ["metformin"],
-        "ingredient_rxcuis": ["6809"],
-        "rxclass_keywords": [],
-    }
-    med = {
-        "status": "found",
-        "generic_name": "weird-brand-name",
-        "raw_name": "Weird Brand",
-        "ingredient_rxcuis": ["6809"],
-        "related": {"IN": []},
-        "related_concepts": [],
-    }
-    assert _med_matches_curated_rule(med, rule)
