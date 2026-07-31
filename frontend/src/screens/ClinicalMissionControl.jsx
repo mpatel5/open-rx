@@ -4,6 +4,7 @@ import PatientHeader from "../components/clinical/PatientHeader";
 import MetricStrip from "../components/clinical/MetricStrip";
 import PatientInfoRail from "../components/clinical/PatientInfoRail";
 import PriorityFinding from "../components/clinical/PriorityFinding";
+import CmcEvidenceList from "../components/clinical/CmcEvidenceList";
 import SupportingGuidelinesDrawer from "../components/clinical/SupportingGuidelinesDrawer";
 import IntentShortcuts from "../components/clinical/IntentShortcuts";
 import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
@@ -183,11 +184,7 @@ function RecommendationsSection({ recommendations }) {
             {rec.evidence?.length > 0 && (
               <>
                 <p className="cmc-recommendation-label">Evidence</p>
-                <ul>
-                  {rec.evidence.map((item) => (
-                    <li key={item.label || item.sourceTitle || item}>{item.label || item.sourceTitle || String(item)}</li>
-                  ))}
-                </ul>
+                <CmcEvidenceList items={rec.evidence} />
               </>
             )}
           </article>
@@ -235,11 +232,7 @@ function MedicationReviewSection({ cards }) {
               {card.evidence?.length > 0 && (
                 <div>
                   <p className="cmc-recommendation-label">Evidence</p>
-                  <ul>
-                    {card.evidence.map((item) => (
-                      <li key={`${item.label}-${item.url || "chart"}`}>{item.label}</li>
-                    ))}
-                  </ul>
+                  <CmcEvidenceList items={card.evidence} />
                 </div>
               )}
             </div>
@@ -278,7 +271,6 @@ export default function ClinicalMissionControl({
   savedDispositions = {},
   onDispositionChange,
   onNavigate,
-  onOpenFullReport,
   onDraftNote,
   onNewReview,
 }) {
@@ -450,11 +442,6 @@ export default function ClinicalMissionControl({
             <p className="cmc-dashboard-clinician cmc-workspace-clinician">{clinicianName}</p>
           )}
           <div className="cmc-workspace-actions">
-            {onOpenFullReport && (
-              <button type="button" className="secondary-button" onClick={onOpenFullReport}>
-                Full findings dashboard
-              </button>
-            )}
             {onDraftNote && (
               <button type="button" className="secondary-button" onClick={onDraftNote}>
                 Draft note

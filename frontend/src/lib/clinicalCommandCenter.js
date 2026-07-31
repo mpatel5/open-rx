@@ -1,4 +1,55 @@
 import { buildFindingsFromReport } from "./clinicalMissionControl.js";
+import { guidelineNavigationUrl } from "./guidelineRegistry.js";
+
+export function normalizeClinicalEvidenceLinks(items) {
+  if (!Array.isArray(items)) return [];
+
+  return items.map((item, index) => {
+    if (typeof item === "string") {
+      const label = item.trim();
+      if (!label) return null;
+      return {
+        id: `evidence-${index}`,
+        label,
+        url: guidelineNavigationUrl({ title: label }),
+      };
+    }
+    if (!item || typeof item !== "object") return null;
+
+    const label = (
+      item.label
+      || item.sourceTitle
+      || item.source_title
+      || item.document_title
+      || item.documentTitle
+      || item.title
+      || item.source
+      || "View source"
+    );
+    const url = (
+      item.url
+      || item.reference_url
+      || item.referenceUrl
+      || item.navigationUrl
+      || item.navigation_url
+      || guidelineNavigationUrl({
+        sourceId: item.sourceId || item.source_id,
+        title: label,
+        organization: item.organization,
+      })
+    );
+
+    return {
+      id: item.id || `${label}-${index}`,
+      label,
+      url: typeof url === "string" && /^https?:\/\//i.test(url) ? url : null,
+      section: item.section || item.sectionTitle || item.section_title || null,
+      relationship: item.relationship || null,
+      excerpt: item.excerpt || item.evidence_excerpt || item.citation || null,
+      chart: Boolean(item.chart),
+    };
+  }).filter(Boolean);
+}
 
 export const PRIORITY_TIERS = {
   immediate: { label: "Immediate", emoji: "🔴", rank: 0 },
@@ -195,10 +246,18 @@ export function buildClinicalTimeline(report) {
 export function buildRecommendationCards(report, findings = []) {
   const governed = (report?.summary?.clinical_recommendations || []).map((rec) => ({
     id: rec.id || rec.recommendation_id || rec.title,
-    title: rec.title || rec.action || "Recommendation",
-    expectedBenefit: rec.expected_benefit || rec.benefit || rec.rationale || null,
-    evidence: rec.evidence || rec.sources || [],
-    supportingFindings: rec.supporting_findings || rec.supportingFindingIds || [],
+    title: rec.title || rec.summary || rec.providerSummary || rec.action || "Recommendation",
+    expectedBenefit: (
+      rec.expected_benefit
+      || rec.expectedBenefit
+      || rec.estimatedBenefit
+      || rec.governance?.estimatedBenefit
+      || rec.benefit
+      || rec.rationale
+      || null
+    ),
+    evidence: normalizeClinicalEvidenceLinks(rec.evidence || rec.sources || []),
+    supportingFindings: rec.supporting_findings || rec.supportingFindings || [],
   }));
 
   if (governed.length) return governed;
@@ -209,7 +268,7 @@ export function buildRecommendationCards(report, findings = []) {
       id: finding.id,
       title: finding.title,
       expectedBenefit: finding.subtitle || finding.reason,
-      evidence: finding.evidence || [],
+      evidence: normalizeClinicalEvidenceLinks(finding.evidence || []),
       supportingFindings: [finding.reason].filter(Boolean),
     }));
 }
@@ -240,7 +299,9 @@ export function buildMedicationReviewCards(report, findings = []) {
         `${finding.title} ${finding.reason}`
       )).length,
       monitoring: related.map((finding) => finding.recommendation).filter(Boolean).slice(0, 2),
-      evidence: related.flatMap((finding) => finding.evidence || []).slice(0, 4),
+      evidence: normalizeClinicalEvidenceLinks(
+        related.flatMap((finding) => finding.evidence || []).slice(0, 4)
+      ),
     };
   });
 }

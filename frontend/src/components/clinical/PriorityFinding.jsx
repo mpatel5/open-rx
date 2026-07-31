@@ -1,4 +1,5 @@
 import { useId } from "react";
+import CmcEvidenceList from "./CmcEvidenceList";
 
 const SEVERITY_LABEL = {
   high: "High",
@@ -71,28 +72,7 @@ export default function PriorityFinding({
         <div className="cmc-finding-evidence">
           <h4>Evidence</h4>
           {finding.evidence?.length ? (
-            <ul className="cmc-evidence-list">
-              {finding.evidence.map((item) => (
-                <li key={`${item.label}-${item.url || item.excerpt || "chart"}`}>
-                  <div className="cmc-evidence-item">
-                    {item.url ? (
-                      <a href={item.url} target="_blank" rel="noreferrer">
-                        {item.label}
-                      </a>
-                    ) : (
-                      <span>{item.chart ? `${item.label} (patient chart)` : item.label}</span>
-                    )}
-                    {item.section ? <span className="cmc-evidence-section"> · {item.section}</span> : null}
-                    {item.relationship === "supporting" ? (
-                      <span className="cmc-evidence-relationship"> · Supporting</span>
-                    ) : null}
-                  </div>
-                  {item.excerpt ? (
-                    <p className="cmc-evidence-excerpt muted">{item.excerpt}</p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <CmcEvidenceList items={finding.evidence} />
           ) : (
             <p className="muted">No linked sources — see patient chart rail.</p>
           )}

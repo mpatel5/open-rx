@@ -62,6 +62,13 @@ import {
 } from "./lib/clinicianRegistryPanel";
 import { sortAttentionRows } from "./lib/clinicalCommandCenter";
 import {
+  CLINICIAN_REVIEW_NAV_ITEMS,
+  isClinicianReviewScreen,
+  reviewNavActiveIdForScreen,
+} from "./lib/clinicianNav";
+import { ClinicianReviewNavProvider } from "./components/clinical/ClinicianReviewNavContext";
+import ClinicianReviewShell from "./components/clinical/ClinicianReviewShell";
+import {
   loadClinicianWorkspace,
   markInboxRead,
   recordFindingDisposition,
@@ -505,6 +512,17 @@ function App() {
 
   function handleClinicianNav(item) {
     if (!item?.screen) return;
+    if (isClinicianReviewScreen(item.screen) && !report) {
+      if (
+        item.screen === "clinical-mission-control"
+        && (activeDraftId || screen === "provider-home")
+      ) {
+        setScreen("provider-home");
+        return;
+      }
+      setScreen("clinician-home");
+      return;
+    }
     setScreen(item.screen);
   }
 
@@ -831,10 +849,6 @@ function App() {
     completeClinicianReview(analysis, options);
   }
 
-  function openClinicianReportDashboard() {
-    setScreen("report");
-  }
-
   async function rerunClinicianAnalysis(profile) {
     setRerunningAnalysis(true);
     try {
@@ -877,6 +891,16 @@ function App() {
   const activeCaseDispositions = activeCaseId
     ? (clinicianWorkspace.dispositions?.[activeCaseId] || {})
     : {};
+  const clinicianReviewNav = useMemo(() => ({
+    hasActiveReview: Boolean(
+      role === "clinician"
+      && (report || activeDraftId || screen === "provider-home")
+    ),
+    hasCompletedReview: Boolean(report),
+    activeReviewScreen: reviewNavActiveIdForScreen(screen),
+    items: CLINICIAN_REVIEW_NAV_ITEMS,
+    onNavigate: handleClinicianNav,
+  }), [report, role, screen, activeDraftId]);
 
   return (
     <div className="shell">
@@ -918,6 +942,7 @@ function App() {
       </header>
 
       <main className={`content ${isClinicianShell || screen === "patient-home" ? "content--wide" : ""}`}>
+        <ClinicianReviewNavProvider value={clinicianReviewNav}>
         <Suspense fallback={<ScreenFallback />}>
         {screen === "landing" && <Landing onChooseRole={chooseRole} />}
 
@@ -1082,22 +1107,36 @@ function App() {
         )}
 
         {screen === "provider-home" && role === "clinician" && provider?.verified && authToken && (
-          <ProviderHome
-            key={providerHomeKey}
-            provider={provider}
-            initialCase={providerWorkspace?.messages?.length ? null : providerInitialCase}
-            workspace={providerWorkspace}
-            activeAnalysis={report}
-            draftId={activeDraftId}
-            savedCases={clinicianCases}
-            onOpenSavedCase={openClinicianCase}
-            onArchiveSavedCase={handleDeleteClinicianCase}
-            onAnalysisComplete={handleProviderAnalysisComplete}
-            onDraftUpdate={handleDraftUpdate}
-            onLeaveToPanel={leaveProviderHomeToPanel}
-            onNewReview={startNewClinicianReview}
-            onSaveCase={handleSaveClinicianCase}
-          />
+          <ClinicianReviewShell
+            title="Patient review"
+            onNavigate={handleClinicianNav}
+            footerAction={(
+              <button
+                type="button"
+                className="secondary-button cmc-nav-back"
+                onClick={() => handleClinicianNav({ screen: "clinician-home" })}
+              >
+                Dashboard
+              </button>
+            )}
+          >
+            <ProviderHome
+              key={providerHomeKey}
+              provider={provider}
+              initialCase={providerWorkspace?.messages?.length ? null : providerInitialCase}
+              workspace={providerWorkspace}
+              activeAnalysis={report}
+              draftId={activeDraftId}
+              savedCases={clinicianCases}
+              onOpenSavedCase={openClinicianCase}
+              onArchiveSavedCase={handleDeleteClinicianCase}
+              onAnalysisComplete={handleProviderAnalysisComplete}
+              onDraftUpdate={handleDraftUpdate}
+              onLeaveToPanel={leaveProviderHomeToPanel}
+              onNewReview={startNewClinicianReview}
+              onSaveCase={handleSaveClinicianCase}
+            />
+          </ClinicianReviewShell>
         )}
 
         {screen === "patient-home" && role === "patient" && (
@@ -1157,7 +1196,6 @@ function App() {
             savedDispositions={activeCaseDispositions}
             onDispositionChange={handleFindingDisposition}
             onNavigate={handleClinicianNav}
-            onOpenFullReport={openClinicianReportDashboard}
             onDraftNote={() => {
               setNoteReturn("clinical-mission-control");
               setScreen("note");
@@ -1166,18 +1204,32 @@ function App() {
           />
         )}
 
-        {screen === "report" && report && (
-          <ClinicianReport
-            report={report}
-            intakeProfile={intakeProfile || report.intakeProfile}
-            onNewReview={startNewClinicianReview}
-            onRerunAnalysis={rerunClinicianAnalysis}
-            rerunning={rerunningAnalysis}
-            onDraftNote={() => {
-              setNoteReturn("report");
-              setScreen("note");
-            }}
-          />
+        {screen === "report" && report && role === "clinician" && (
+          <ClinicianReviewShell
+            title="Full findings"
+            onNavigate={handleClinicianNav}
+            footerAction={(
+              <button
+                type="button"
+                className="secondary-button cmc-nav-back"
+                onClick={() => handleClinicianNav({ screen: "clinician-home" })}
+              >
+                Dashboard
+              </button>
+            )}
+          >
+            <ClinicianReport
+              report={report}
+              intakeProfile={intakeProfile || report.intakeProfile}
+              onNewReview={startNewClinicianReview}
+              onRerunAnalysis={rerunClinicianAnalysis}
+              rerunning={rerunningAnalysis}
+              onDraftNote={() => {
+                setNoteReturn("report");
+                setScreen("note");
+              }}
+            />
+          </ClinicianReviewShell>
         )}
 
         {screen === "patient-report" && report && (
@@ -1185,13 +1237,28 @@ function App() {
         )}
 
         {screen === "note" && report && role === "clinician" && provider?.verified && authToken && (
-          <NoteBuilder
-            report={report}
-            onBack={() => setScreen(noteReturn || "clinical-mission-control")}
-            onNewReview={startNewClinicianReview}
-          />
+          <ClinicianReviewShell
+            title="Draft note"
+            onNavigate={handleClinicianNav}
+            footerAction={(
+              <button
+                type="button"
+                className="secondary-button cmc-nav-back"
+                onClick={() => handleClinicianNav({ screen: "clinician-home" })}
+              >
+                Dashboard
+              </button>
+            )}
+          >
+            <NoteBuilder
+              report={report}
+              onBack={() => setScreen(noteReturn || "clinical-mission-control")}
+              onNewReview={startNewClinicianReview}
+            />
+          </ClinicianReviewShell>
         )}
         </Suspense>
+        </ClinicianReviewNavProvider>
       </main>
     </div>
   );
