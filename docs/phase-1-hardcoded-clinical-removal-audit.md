@@ -187,11 +187,18 @@ export OPENRX_GOVERNED_PARALLEL=1
 
 | Test file | Covers |
 |-----------|--------|
-| `tests/test_catalog_importer.py` | Bulk catalog → criterion import; merged snapshot build |
+| `tests/test_catalog_importer.py` | Catalog-retired import paths return empty; merged snapshot build |
 | `tests/test_clinical_contract.py` | Canonical contracts, severity policy, clinicianPrompt |
 | `tests/test_evidence_gate.py` | Evidence gate report-only / enforce |
-| `tests/test_canonical_findings.py` | Legacy Finding adapters (until retired) |
-| Per-domain parity tests | **Not yet written** — required before each row's "Safe to remove" |
+| `tests/test_guideline_gaps_parity.py` | Governed guideline gap parity |
+| `tests/test_guideline_gaps_governed_runtime.py` | Governed runtime authority flags |
+| `tests/test_guideline_gaps_legacy_removal.py` | Structural guards against catalog reintroduction |
+| `tests/test_guideline_migration_registry.py` | Coverage registry completeness |
+| `tests/test_phase1f_guideline_parity.py` | Hyperkalemia governed runtime (governed-only) |
+| Per-domain CI parity tests | `test_*_ci_parity.py` families — see `test_clinical_intelligence_registry.py` |
+
+**Removed 2026-07-31:** transitional bridge parity files (`test_guideline_governed_bridge_parity.py`,
+`test_deprescribing_geriatric_parity.py`) and permanently skipped catalog-import tests.
 
 ---
 
@@ -199,8 +206,11 @@ export OPENRX_GOVERNED_PARALLEL=1
 
 | State | Legacy catalogs active | Governed snapshot active | Findings emitted |
 |-------|------------------------|--------------------------|------------------|
-| **Today (default)** | Yes | No | Legacy engine |
+| **Today (default)** | No (zero-legacy cutover) | Optional / env-driven | Governed evaluator when snapshot active |
 | **Governed enforced, no snapshot** | Skipped | No | **Zero** (invariant 8) |
 | **Target** | No | Yes (validated criteria) | Governed evaluator only |
 
-**No legacy row in this audit is safe to remove yet.** Next step: ingest DailyMed renal criteria into `data/knowledge_snapshots/snapshots/<id>/criteria/`, validate, run `OPENRX_GOVERNED_PARALLEL=1`, compare against legacy metformin/eGFR path, then remove `clinical_recommendation._rewrite_renal_recommendation` metformin branch.
+**Guideline optimizer catalog:** all 15 rules `catalog_retired` — see
+[`governed-guideline-migration-coverage.md`](./governed-guideline-migration-coverage.md).
+Remaining audit rows still track other legacy catalogs (interactions, monitoring, etc.) not yet
+fully migrated.

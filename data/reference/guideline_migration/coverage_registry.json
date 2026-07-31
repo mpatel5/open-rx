@@ -1,8 +1,8 @@
 {
   "registry_version": "3",
   "title": "Governed guideline migration coverage registry",
-  "last_updated": "2026-07-25",
-  "documentation": "All catalog rules retired. Governed criteria are authoritative when runtime flags are enabled. guideline_optimizer_rules.json remains as historical reference only.",
+  "last_updated": "2026-07-31",
+  "documentation": "All catalog rules retired. Governed criteria are authoritative when runtime flags are enabled. guideline_optimizer_rules.json remains as historical reference only. Transitional bridge parity tests removed 2026-07-31.",
   "migration_states": [
     "catalog_only",
     "candidate_available",
@@ -35,11 +35,12 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
           "tests/test_guideline_gaps_parity.py",
           "tests/test_guideline_gaps_governed_runtime.py",
-          "tests/test_phase1f_guideline_parity.py"
+          "tests/test_phase1f_guideline_parity.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_AF",
@@ -57,10 +58,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -78,10 +80,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -99,10 +102,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -120,11 +124,12 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
           "tests/test_phase1f_guideline_parity.py",
           "tests/test_guideline_gaps_governed_runtime.py",
-          "tests/test_guideline_governed_bridge_parity.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "runtime_authority_flag": "OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA",
@@ -143,10 +148,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -164,10 +170,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -185,10 +192,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -206,10 +214,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -227,10 +236,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -248,10 +258,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -269,10 +280,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -290,10 +302,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -311,10 +324,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,
@@ -332,10 +346,11 @@
       "parity": {
         "status": "passing",
         "passed": true,
-        "lastVerified": "2026-07-25",
+        "lastVerified": "2026-07-31",
         "testSuite": [
-          "tests/test_guideline_governed_bridge_parity.py",
-          "tests/test_guideline_gaps_governed_runtime.py"
+          "tests/test_guideline_gaps_parity.py",
+          "tests/test_guideline_gaps_governed_runtime.py",
+          "tests/test_guideline_gaps_legacy_removal.py"
         ]
       },
       "catalog_runtime_skipped_when_authoritative": true,

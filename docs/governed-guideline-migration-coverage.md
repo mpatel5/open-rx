@@ -1,11 +1,12 @@
 # Governed Guideline Migration Coverage
 
-**Phase:** 3.1d (inventory checkpoint)  
-**Last updated:** 2026-07-25
+**Phase:** 3.1d (inventory checkpoint — **complete**)  
+**Last updated:** 2026-07-31
 
-Phase 3.1d is a **coverage expansion program**, not a single catalog deletion event.
-`guideline_optimizer_rules.json` is retired only after every active rule reaches
-`catalog_retired` with a governed equivalent.
+Phase 3.1d was a **coverage expansion program**, not a single catalog deletion event.
+All 15 `guideline_optimizer_rules.json` entries are now `catalog_retired` with governed
+equivalents. Transitional catalog-bridge parity test files were removed after the
+zero-legacy cutover (`3bf0641`).
 
 ---
 
@@ -60,10 +61,11 @@ Each rule carries a `parity` block:
 {
   "status": "passing",
   "passed": true,
-  "lastVerified": "2026-07-25",
+  "lastVerified": "2026-07-31",
   "testSuite": [
     "tests/test_guideline_gaps_parity.py",
-    "tests/test_guideline_gaps_governed_runtime.py"
+    "tests/test_guideline_gaps_governed_runtime.py",
+    "tests/test_guideline_gaps_legacy_removal.py"
   ]
 }
 ```
@@ -78,6 +80,22 @@ Each rule carries a `parity` block:
 `parity.passed` and `parity.lastVerified` record the latest successful equivalence check.
 `parity.testSuite` lists the tests that establish or guard parity for that rule.
 
+### Post-cutover test hygiene (2026-07-31)
+
+Removed after zero-legacy cutover — they only asserted legacy-vs-governed bridge parity and
+were permanently skipped or redundant:
+
+| Removed | Reason |
+|---------|--------|
+| `tests/test_guideline_governed_bridge_parity.py` | Entire file skipped; bridge parity retired |
+| `tests/test_deprescribing_geriatric_parity.py` | Entire file skipped; bridge parity retired |
+| Skipped tests in `tests/test_catalog_importer.py` | Catalog import paths return empty post-retirement |
+| Legacy parity tests in `tests/test_phase1f_guideline_parity.py` | Governed-only hyperkalemia tests remain |
+
+Active parity guardrails: `test_guideline_gaps_parity.py`, `test_guideline_gaps_governed_runtime.py`,
+`test_guideline_gaps_legacy_removal.py`, `test_guideline_migration_registry.py`, and domain slices
+such as `test_phase1f_guideline_parity.py` (governed runtime only).
+
 Validation: `validate_migration_coverage_registry()`  
 Tests: `tests/test_guideline_migration_registry.py`
 
@@ -88,27 +106,24 @@ Tests: `tests/test_guideline_migration_registry.py`
 | Clinical domain | Rules | Runtime today |
 |-----------------|------:|---------------|
 | Atrial fibrillation (anticoagulation) | 1 | **Governed** (`OPENRX_GUIDELINE_GAPS_GOVERNED_AF`) |
-| Atrial fibrillation (bleeding risk) | 3 | Catalog |
-| Hyperkalemia | 1 | **Catalog retired** — governed via `OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA` |
-| Heart failure | 3 | **Catalog retired** |
-| CKD + diabetes | 1 | **Catalog retired** |
-| Diabetes | 1 | **Catalog retired** |
-| Hypertension | 1 | **Catalog retired** |
-| COPD / asthma | 3 | **Catalog retired** |
-| Lipids | 1 | **Catalog retired** |
+| Atrial fibrillation (bleeding risk) | 3 | **Governed** (`OPENRX_GUIDELINE_GAPS_GOVERNED_RUNTIME`) |
+| Hyperkalemia | 1 | **Governed** (`OPENRX_GUIDELINE_GAPS_GOVERNED_HYPERKALEMIA`) |
+| Heart failure | 3 | **Governed** |
+| CKD + diabetes | 1 | **Governed** |
+| Diabetes | 1 | **Governed** |
+| Hypertension | 1 | **Governed** |
+| COPD / asthma | 3 | **Governed** |
+| Lipids | 1 | **Governed** |
 
-**All 15 catalog rules:** `catalog_retired` with passing parity metadata.
+**All 15 catalog rules:** `catalog_retired` with passing parity metadata.  
+**Registry:** `data/reference/guideline_migration/coverage_registry.json` (`last_updated: 2026-07-31`).
 
 ---
 
 ## Recommended domain order
 
-1. **Hyperkalemia** — bridge criterion and parity helpers already exist
-2. **Heart failure** — structured GDMT gap logic
-3. **CKD / diabetes** — structured eligibility and treatment gaps
-4. **Diabetes ASCVD** — overlaps with lipids domain
-5. **Pregnancy** — when evidence packages are ready
-6. **CAP and infectious disease** — higher contextual complexity (severity, microbiology, resistance)
+All domains in the registry are `catalog_retired`. Order below is retained for historical
+reference during evidence expansion (Phase 3.2+), not active migration sequencing.
 
 ---
 

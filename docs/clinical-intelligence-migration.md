@@ -263,12 +263,12 @@ See [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md).
 
 | Suite | Result |
 |-------|--------|
-| Guideline gaps parity + retirement | `test_guideline_gaps_parity.py`, `test_guideline_gaps_legacy_removal.py` |
+| Guideline gaps parity + retirement | `test_guideline_gaps_parity.py`, `test_guideline_gaps_legacy_removal.py`, `test_guideline_gaps_governed_runtime.py` |
+| Guideline migration registry | `test_guideline_migration_registry.py` |
 | CI registry (12 families) | `test_clinical_intelligence_registry.py` |
-| Full `tests/` | **1343+ passed** (2 pre-existing failures in `test_phase1c_snapshot_deactivation.py`; 1 xfail in `test_source_first_cutover.py`) |
+| Full `tests/` | **1478+ passed** (3 pre-existing DailyMed label failures; 8 skipped; 1 xfail) |
 
-### Pre-existing failure
+### Post-cutover cleanup (2026-07-31)
 
-- `tests/test_provenance_policy.py::test_source_extracted_requires_complete_provenance`
-
-Confirmed failing on base commit `bdc906d` and on branch HEAD.
+Removed transitional catalog-bridge parity tests that were permanently skipped after
+zero-legacy cutover. See [`governed-guideline-migration-coverage.md`](./governed-guideline-migration-coverage.md#post-cutover-test-hygiene-2026-07-31).
