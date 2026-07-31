@@ -140,10 +140,20 @@ def find_ags_processed_package(slug: str) -> Path | None:
     return None
 
 
+def _diabetes_legacy_dir() -> Path | None:
+    """Return legacy ADA PDF folder, matching Diabetes or diabetes after casing fix."""
+    if not GUIDELINES_ROOT.exists():
+        return None
+    for child in GUIDELINES_ROOT.iterdir():
+        if child.is_dir() and child.name.lower() == "diabetes":
+            return child
+    return None
+
+
 def plan_ada_migrations() -> list[MigrationEntry]:
     index = build_ada_filename_index()
-    diabetes_dir = GUIDELINES_ROOT / "Diabetes"
-    if not diabetes_dir.exists():
+    diabetes_dir = _diabetes_legacy_dir()
+    if diabetes_dir is None:
         return []
 
     entries: list[MigrationEntry] = []
