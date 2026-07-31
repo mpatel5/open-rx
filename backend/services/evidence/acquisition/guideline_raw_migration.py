@@ -318,8 +318,8 @@ def execute_guidelines_raw_migration(
     dry_run: bool = True,
 ) -> dict[str, Any]:
     manifest_path = manifest_path or DEFAULT_MANIFEST_PATH
-    planned = plan_guidelines_raw_migration()
     domain_casing_fix = fix_diabetes_domain_casing(dry_run=dry_run)
+    planned = plan_guidelines_raw_migration()
     if blocking_entries(planned) and not dry_run:
         raise ValueError(
             "Blocking migration mappings present; refusing to execute. "

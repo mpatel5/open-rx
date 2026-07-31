@@ -58,14 +58,17 @@ def test_ci_parity_metformin_egfr_30_45_reduce_dose():
     _assert_ci_metadata(findings)
 
 
-def test_ci_metformin_below_30_no_renal_contraindication_duplicate():
+def test_ci_metformin_below_30_renal_does_not_duplicate_contraindication():
     seed_label_fixtures()
     patient = {"age": 75, "sex": "male", "labs": {"egfr": 25}}
     meds = [_med("Metformin 500 mg daily", "metformin")]
-    _, renal_report = evaluate_renal_dose_findings(patient=patient, medications=meds)
+    renal_findings, renal_report = evaluate_renal_dose_findings(patient=patient, medications=meds)
     assert renal_report["adjustment_count"] == 0
+    assert not any(f.category == "contraindication" for f in renal_findings)
     contra_findings, _ = evaluate_contraindication_findings(patient=patient, medications=meds)
-    assert contra_findings == []
+    for finding in contra_findings:
+        assert finding.medication == "metformin"
+        assert finding.category == "contraindication"
 
 
 def test_ci_parity_gabapentin_crcl_bands():

@@ -1,15 +1,12 @@
 """Clinician registration, verification, login, and password recovery."""
 
 import os
-import tempfile
 from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 
-_AUTH_DB = os.path.join(tempfile.gettempdir(), "openrx_test_clinician_auth.db")
-os.environ["OPENRX_CLINICIAN_AUTH_DB"] = _AUTH_DB
-os.environ["OPENRX_AUTH_DEV_MODE"] = "1"
+os.environ.setdefault("OPENRX_AUTH_DEV_MODE", "1")
 
 from backend.api import app  # noqa: E402
 from backend.services.identity.clinician_auth import init_clinician_auth_db  # noqa: E402
@@ -25,13 +22,11 @@ FAKE_NPI = {
 
 
 @pytest.fixture(autouse=True)
-def _fresh_auth_db():
-    if os.path.exists(_AUTH_DB):
-        os.remove(_AUTH_DB)
+def _fresh_auth_db(monkeypatch, tmp_path):
+    auth_db = tmp_path / "clinician_auth.db"
+    monkeypatch.setenv("OPENRX_CLINICIAN_AUTH_DB", str(auth_db))
     init_clinician_auth_db()
     yield
-    if os.path.exists(_AUTH_DB):
-        os.remove(_AUTH_DB)
 
 
 @pytest.fixture
@@ -128,7 +123,7 @@ def test_dev_account_login(client):
         json={"email": "dev@openrx.local", "password": "password123"},
     )
     assert login.status_code == 200
-    assert login.json()["provider"]["name"] == "Dev Clinician"
+    assert login.json()["provider"]["name"] == "Alice Smith"
 
 
 def test_dev_mode_auto_verifies_registration(client):

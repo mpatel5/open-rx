@@ -80,6 +80,9 @@ def test_source_detail_includes_evidence_items():
 
 
 def test_resolve_source_pdf_path_for_beers():
+    beers_pdf = REPO_ROOT / "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf"
+    if not beers_pdf.is_file():
+        pytest.skip("Beers PDF fixture not present")
     pdf_path = resolve_source_pdf_path("ags_beers_2023")
     assert pdf_path.is_file()
     assert pdf_path.name == "source.pdf"
