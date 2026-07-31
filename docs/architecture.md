@@ -172,6 +172,68 @@ domain engine, full Patient Education domain engine. See
 
 Do **not** reintroduce curated catalog producers for retired CI families.
 
+---
+
+## Remaining work (prioritized checklist)
+
+**Platform status:** Findings path is stable (CI families 1–12 → policy → reports). Remaining work is
+recommendations, operations, content growth, and structural cleanup. Full phase detail:
+[openrx-completion-charter.md](./openrx-completion-charter.md).
+
+### Priority 1 — Clinical Recommendation Engine (Phase 3.2, Family #13)
+
+- [ ] Define canonical `ClinicalRecommendation` contract (3.2a)
+- [ ] Implement Family #13 producer — extend `backend/services/alternatives/`, inputs from findings + patient context (3.2b)
+- [ ] Wire Family #13 into `ClinicalIntelligencePipeline` / `generator.py` (3.2c)
+- [ ] Render provider, patient, API, and CLI reports from `ClinicalRecommendation[]` only (3.2d)
+- [ ] Retire `therapeutic_alternatives.py` and report-layer rewrite modules after parity (3.2e)
+- [ ] Wire Alternative Engine scaffold (`triggers_alternative_engine` → execution)
+
+### Priority 2 — Knowledge Management UI (Phase 3.3)
+
+- [ ] Candidate queue, clinical review, promotion, activation, rollback
+- [ ] Snapshot history, provenance explorer, registry status, parity status views
+
+### Priority 3 — Content expansion (Phase 3.5)
+
+- [ ] Convert remaining bridge criteria (`crit_guideline_*`) → source-extracted (`crit_src_*`) via governed lifecycle
+- [ ] Expand evidence packages domain by domain (no new architecture — use existing PDF → snapshot path)
+
+### Priority 4 — Production operations (Phase 3.6)
+
+- [ ] Default active snapshot + production feature flags documented and enforced
+- [ ] Health monitoring (`GET /api/knowledge/health`) and rollback runbooks operational
+
+### Priority 5 — SPARC deliverables (Phase 3.7)
+
+- [ ] Architecture / lifecycle diagrams, TDD updates, demo scenarios
+
+### Ongoing — report-layer legacy retirement
+
+Retire hardcoded clinical text once Family #13 consumes findings. Audit:
+[phase-1-hardcoded-clinical-removal-audit.md](./phase-1-hardcoded-clinical-removal-audit.md).
+
+- [ ] `clinical_recommendation.py` — per-drug rewrite templates
+- [ ] `monitoring_care_plan.py` — hardcoded monitoring schedules
+- [ ] `recommendation_engine.py` — follow-up profiles and priority heuristics
+- [ ] `interaction_copy.py`, `shared_decision_making.py` — recommendation prose
+
+### Phase 4 — structural target (not started)
+
+- [ ] Recommendation Orchestrator separated from evidence retrieval
+- [ ] LLM Communication Layer isolated (explain findings only; never invent evidence)
+- [ ] Calculation, Interview, Evidence Acquisition, Evidence Retrieval as explicit foundational service layers
+- [ ] Evidence Acquisition connectors beyond registry stub (Tier 1–6 → `data/evidence/` partitions)
+
+### Future domain engines
+
+- [ ] Pharmacogenomics (CPIC) — first-class domain engine
+- [ ] Patient Education (MedlinePlus) — first-class domain engine beyond conversational links
+- [ ] Pediatric dosing — canonical `Finding` emit (label report exists today)
+- [ ] Infer graph (`clinical_infer_v1`) — parity hardening
+
+---
+
 ### Evidence Acquisition (summary)
 
 Connector priority (prefer lower tier): **1** official API → **2** official bulk → **3** PMC XML → **4** official PDF via society portals → **5** licensed APIs → **6** manual upload. Registry: `data/reference/evidence_acquisition/source_connectors.json`. Partitioned stores: `data/evidence/`. Stub module: `backend/services/evidence/acquisition/`.

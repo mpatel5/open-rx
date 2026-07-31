@@ -2,7 +2,7 @@
 
 **Milestone tag:** `v0.9.0-governed-runtime`  
 **Branch:** `feature/clinical-intelligence`  
-**Last updated:** 2026-07-25  
+**Last updated:** 2026-07-31  
 **Status:** Active program charter for autonomous execution
 
 This document is the **program charter** for all remaining OpenRx work after the
@@ -263,16 +263,17 @@ catalog to add or change clinical behavior.
 
 The project is **complete** when:
 
-- [x] All 13 Clinical Intelligence families exist
-- [x] All recommendations originate from Family #13 (production attach paths retired)
-- [x] No legacy therapeutic recommendation path remains
-- [x] All clinical knowledge flows through the governed lifecycle
-- [x] Knowledge Management UI operates the full extraction → activation lifecycle
-- [x] New guideline ingestion requires no architectural changes
-- [x] Reports render entirely from canonical findings and canonical recommendations
-- [x] `guideline_optimizer_rules.json` is retained only as historical / parity reference
-- [x] The platform supports ongoing clinical expansion through governed content rather
-      than new infrastructure
+- [x] All 12 Clinical Intelligence finding families exist and own production emission
+- [ ] Family #13 (Clinical Recommendation Engine) wired end-to-end; reports consume `ClinicalRecommendation[]`
+- [ ] No legacy therapeutic recommendation or report-layer rewrite path remains
+- [x] Clinical findings flow through governed snapshots + migration registry where applicable
+- [ ] Knowledge Management UI operates the full extraction → activation lifecycle
+- [x] New guideline ingestion requires no architectural changes (governed lifecycle in place)
+- [ ] Reports render entirely from canonical findings and canonical recommendations
+- [x] `guideline_optimizer_rules.json` retained only as historical / parity reference
+- [x] Platform supports ongoing clinical expansion through governed content rather than new infrastructure
+
+See [architecture.md](./architecture.md#remaining-work-prioritized-checklist) for the prioritized checklist.
 
 ---
 
