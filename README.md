@@ -86,6 +86,12 @@ Programmatic entry point: `backend.pipeline.orchestrator.execute_pipeline()`.
 pytest tests/ -q
 ```
 
+For faster local runs (skips DailyMed dose enrichment):
+
+```bash
+PYTHONPATH=. OPENRX_SKIP_DAILYMED_DOSE_ENRICH=1 pytest tests/ -q
+```
+
 Frontend lib unit tests (Node’s built-in test runner):
 
 ```bash
@@ -97,6 +103,26 @@ The pytest suite includes an offline validation harness
 conflicting labs, dialysis, polypharmacy, pregnancy-unknown, and more —
 against the core engines with behavioral assertions.
 
+## Clinical knowledge & migration
+
+Clinical findings are driven by **governed knowledge snapshots** under
+`data/knowledge_snapshots/`, not hardcoded JSON catalogs. The zero-legacy
+cutover is complete for guideline optimizer rules (all 15 catalog entries
+`catalog_retired`).
+
+| Topic | Doc |
+|-------|-----|
+| Migration coverage & parity tests | [`docs/governed-guideline-migration-coverage.md`](docs/governed-guideline-migration-coverage.md) |
+| CI family migration status | [`docs/clinical-intelligence-migration.md`](docs/clinical-intelligence-migration.md) |
+| Legacy catalog audit | [`docs/phase-1-hardcoded-clinical-removal-audit.md`](docs/phase-1-hardcoded-clinical-removal-audit.md) |
+| Architecture | [`docs/architecture.md`](docs/architecture.md) |
+
+Governed-only mode (no active snapshot → zero findings):
+
+```bash
+export OPENRX_REQUIRE_GOVERNED_KNOWLEDGE=1
+```
+
 ## Project layout
 
 ```
@@ -105,7 +131,8 @@ backend/api.py          FastAPI app (analyze, intake, autocomplete, assistant)
 backend/pipeline/       Orchestration, input parsing (PDF/OCR/LLM), caching
 backend/services/       Clinical engines (safety, dosing, optimization,
                         evidence, adaptive intake, reports, …)
-data/reference/         Curated clinical catalogs seeded into SQLite
+data/reference/         Curated clinical catalogs (many retired; governed snapshots authoritative)
+data/knowledge_snapshots/  Governed criteria + policy snapshots
 data/db/                Runtime SQLite (gitignored caches + optional SPL bulk)
 examples/               Demo input files (demo_cases/, demo_inputs/)
 scripts/                Data build, sync, and validation utilities
