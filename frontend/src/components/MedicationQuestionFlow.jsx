@@ -26,6 +26,45 @@ import {
   CardSearchInput,
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
+import FormProgressBar from "./FormProgressBar";
+
+function mqCardBaseId(cardId) {
+  const id = String(cardId || "");
+  if (id.startsWith("gate:")) return "gate";
+  return id;
+}
+
+function mqProgressForCards(cards, answered) {
+  if (answered) {
+    return {
+      phaseLabel: "Complete",
+      percent: 100,
+      detail: "Your answers are still here — edit a section to ask again.",
+    };
+  }
+  const completedCount = cards.filter((card) => card.complete).length;
+  const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
+  const baseId = mqCardBaseId(active?.id);
+  const labels = {
+    medication: "Medication",
+    question: "Your question",
+    gate: "A few details first",
+    ask: "Ready to ask",
+  };
+  const percents = {
+    medication: 25,
+    question: 50,
+    gate: 70,
+    ask: 90,
+  };
+  return {
+    phaseLabel: labels[baseId] || "Medication question",
+    percent: percents[baseId] || 15,
+    detail: completedCount
+      ? `${completedCount} step${completedCount === 1 ? "" : "s"} completed`
+      : "Let’s get started",
+  };
+}
 
 /**
  * Progressive form for medication Q&A. On ask, calls onAsk with the same
@@ -47,6 +86,7 @@ export default function MedicationQuestionFlow({
   const medCatalogRef = useRef(new Map());
 
   const cards = useMemo(() => visibleMqCards(form), [form]);
+  const mqProgress = mqProgressForCards(cards, answered);
   const busy = disabled || fileBusy;
   const choices = mqQuestionChoices(form);
   const awaitingOwnQuestion = form.questionId === "other" && !form.questionText;
@@ -128,13 +168,18 @@ export default function MedicationQuestionFlow({
       ].filter(Boolean).join(" ")}
       aria-label="Medication question form"
     >
-      <p className="intake-form-progress muted">
-        {answered
-          ? "Your answers are still here — edit a section to ask again."
-          : `${cards.filter((c) => c.complete).length} of ${cards.length}${
-            cards.at(-1)?.id === "ask" ? "" : "+"
-          } steps done`}
-      </p>
+      {answered ? (
+        <p className="review-form-retained">
+          {mqProgress.detail}
+        </p>
+      ) : (
+        <FormProgressBar
+          title="Medication question"
+          phaseLabel={mqProgress.phaseLabel}
+          percent={mqProgress.percent}
+          detail={mqProgress.detail}
+        />
+      )}
 
       {cards.map((card, index) => {
         const step = index + 1;

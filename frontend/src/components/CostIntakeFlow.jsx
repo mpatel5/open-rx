@@ -35,12 +35,59 @@ import {
   CardSearchInput,
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
+import FormProgressBar from "./FormProgressBar";
 
 const COST_AFTER_OPTIONS = [
   { id: "review_all", label: "Review all of my medications for safety too" },
 ];
 
 const SKIP_OPTION = { id: "__skip__", label: "I'm not sure / skip" };
+
+function costCardBaseId(cardId) {
+  const id = String(cardId || "");
+  if (id.startsWith("form:")) return "form";
+  if (id.startsWith("strength:")) return "strength";
+  if (id.startsWith("pack:")) return "pack";
+  return id;
+}
+
+function costProgressForCards(cards, reviewed) {
+  if (reviewed) {
+    return {
+      phaseLabel: "Complete",
+      percent: 100,
+      detail: "Your medicines are still here — edit the list or review for safety too.",
+    };
+  }
+  const completedCount = cards.filter((card) => card.complete).length;
+  const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
+  const baseId = costCardBaseId(active?.id);
+  const labels = {
+    medications: "Medications",
+    form: "Form & strength",
+    strength: "Form & strength",
+    pack: "Quantity",
+    options_loading: "Loading options",
+    submit: "Final check",
+    after: "Next steps",
+  };
+  const percents = {
+    medications: 15,
+    options_loading: 35,
+    form: 45,
+    strength: 60,
+    pack: 75,
+    submit: 90,
+    after: 100,
+  };
+  return {
+    phaseLabel: labels[baseId] || "Lower-cost check",
+    percent: percents[baseId] || 20,
+    detail: completedCount
+      ? `${completedCount} step${completedCount === 1 ? "" : "s"} completed`
+      : "Let’s get started",
+  };
+}
 
 /**
  * Progressive form for lower-cost alternatives. onSubmit receives
@@ -107,6 +154,7 @@ export default function CostIntakeFlow({
     () => costIntakeReviewMode(form, { answered }),
     [form, answered]
   );
+  const costProgress = costProgressForCards(cards, reviewMode);
   const busy = disabled || fileBusy;
 
   async function fetchMedSuggestions(token) {
@@ -282,13 +330,18 @@ export default function CostIntakeFlow({
       ].filter(Boolean).join(" ")}
       aria-label="Lower-cost medication form"
     >
-      <p className="intake-form-progress muted">
-        {reviewMode
-          ? "Your medicines are still here — edit the list or review for safety too."
-          : `${cards.filter((c) => c.complete).length} of ${cards.length}${
-            cards.at(-1)?.id === "submit" || cards.at(-1)?.id === "after" ? "" : "+"
-          } steps done`}
-      </p>
+      {reviewMode ? (
+        <p className="review-form-retained">
+          {costProgress.detail}
+        </p>
+      ) : (
+        <FormProgressBar
+          title="Lower-cost options"
+          phaseLabel={costProgress.phaseLabel}
+          percent={costProgress.percent}
+          detail={costProgress.detail}
+        />
+      )}
 
       {cards.map((card, index) => {
         const step = index + 1;

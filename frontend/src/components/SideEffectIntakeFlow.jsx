@@ -31,6 +31,41 @@ import {
   CardSearchInput,
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
+import FormProgressBar from "./FormProgressBar";
+
+function seProgressForCards(cards, answered) {
+  if (answered) {
+    return {
+      phaseLabel: "Complete",
+      percent: 100,
+      detail: "Your answers are still here — edit a section or choose what to do next.",
+    };
+  }
+  const completedCount = cards.filter((card) => card.complete).length;
+  const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
+  const id = active?.id || "medication";
+  const labels = {
+    medication: "Medication",
+    symptom: "What you're noticing",
+    timing: "When it started",
+    ask: "Ready to ask",
+    after: "Next steps",
+  };
+  const percents = {
+    medication: 20,
+    symptom: 50,
+    timing: 75,
+    ask: 90,
+    after: 100,
+  };
+  return {
+    phaseLabel: labels[id] || "Side effect check",
+    percent: percents[id] || 15,
+    detail: completedCount
+      ? `${completedCount} step${completedCount === 1 ? "" : "s"} completed`
+      : "Let’s get started",
+  };
+}
 
 /**
  * Progressive form for the side-effect path. Calls onAsk with
@@ -62,6 +97,7 @@ export default function SideEffectIntakeFlow({
     () => visibleSeCards(form, { answered }),
     [form, answered]
   );
+  const seProgress = seProgressForCards(cards, answered);
   const busy = disabled || fileBusy;
   const needsOtherText = form.symptom?.id === "other"
     && !String(form.symptomOther || "").trim()
@@ -184,13 +220,18 @@ export default function SideEffectIntakeFlow({
       ].filter(Boolean).join(" ")}
       aria-label="Side effect form"
     >
-      <p className="intake-form-progress muted">
-        {answered
-          ? "Your answers are still here — edit a section or choose what to do next."
-          : `${cards.filter((c) => c.complete).length} of ${cards.length}${
-            cards.at(-1)?.id === "ask" || cards.at(-1)?.id === "after" ? "" : "+"
-          } steps done`}
-      </p>
+      {answered ? (
+        <p className="review-form-retained">
+          {seProgress.detail}
+        </p>
+      ) : (
+        <FormProgressBar
+          title="Side effect check"
+          phaseLabel={seProgress.phaseLabel}
+          percent={seProgress.percent}
+          detail={seProgress.detail}
+        />
+      )}
 
       {cards.map((card, index) => {
         const step = index + 1;

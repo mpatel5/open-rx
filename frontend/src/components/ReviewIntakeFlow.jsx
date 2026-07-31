@@ -100,6 +100,7 @@ import {
   CardSearchInput,
   OptionButtons,
 } from "./intake/IntakeCardPrimitives";
+import FormProgressBar from "./FormProgressBar";
 
 const STRENGTH_SKIP_OPTION = { id: "__skip__", label: "I'm not sure / skip" };
 
@@ -1885,23 +1886,16 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             : "Your answers are still here — tap a section to edit, then update the review."}
         </p>
       ) : audience === "patient" ? (
-        <div
-          className="review-form-progress"
-          role="progressbar"
-          aria-label={`Medication review: ${reviewProgress.label}`}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={reviewProgress.percent}
-        >
-          <div className="review-form-progress-meta">
-            <span>Medication review</span>
-            <span>{reviewProgress.label}</span>
-          </div>
-          <div className="review-form-progress-track" aria-hidden="true">
-            <span style={{ width: `${reviewProgress.percent}%` }} />
-          </div>
-          <p>{completedCount ? `${completedCount} section${completedCount === 1 ? "" : "s"} completed` : "Let’s get started"}</p>
-        </div>
+        <FormProgressBar
+          title="Medication review"
+          phaseLabel={reviewProgress.label}
+          percent={reviewProgress.percent}
+          detail={
+            completedCount
+              ? `${completedCount} section${completedCount === 1 ? "" : "s"} completed`
+              : "Let’s get started"
+          }
+        />
       ) : (
         <p className="intake-form-progress muted">
           {completedCount} of {cards.length}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done

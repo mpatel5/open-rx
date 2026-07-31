@@ -290,6 +290,22 @@ function formatPrintDate(date = new Date()) {
   });
 }
 
+function intakeProgressTitleForIntent(helpIntent) {
+  switch (helpIntent) {
+    case "questions":
+      return "Medication question";
+    case "side_effect":
+      return "Side effect check";
+    case "new_med":
+      return "New medication review";
+    case "lower_cost":
+      return "Lower-cost options";
+    case "review_all":
+    default:
+      return "Medication review";
+  }
+}
+
 /** Print handout title — keep review_all wording; specialize other intents. */
 function printTitleForIntent(helpIntent) {
   switch (helpIntent) {
@@ -1440,10 +1456,11 @@ function PatientHome({
     mqFacts,
     mqGate,
   });
-  const intakeProgress = intakeProgressRaw
+  const intakeProgress = intakeProgressRaw && gatherStep !== "form_intake"
     ? {
       ...intakeProgressRaw,
       percent: Math.max(progressFloor, intakeProgressRaw.percent),
+      title: intakeProgressTitleForIntent(helpIntent),
     }
     : null;
 
@@ -2922,6 +2939,7 @@ function PatientHome({
       )}
       {intakeProgress?.visible && (
         <IntakeProgress
+          title={intakeProgress.title}
           label={intakeProgress.label}
           current={intakeProgress.current}
           total={intakeProgress.total}
