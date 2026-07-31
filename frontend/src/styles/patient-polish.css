@@ -1,0 +1,557 @@
+/* Patient-facing visual polish (ported from fan/ui-polish, scoped to patient + landing). */
+
+.shell--entry,
+.shell--patient {
+  --ink: #18332f;
+  --ink-soft: #4c625e;
+  --ink-muted: #70807d;
+  --line: #dfe8e3;
+  --line-strong: #c8d8d2;
+  --paper: #ffffff;
+  --paper-soft: #f2f7f4;
+  --wash: #f7f3ea;
+  --accent: #11796d;
+  --accent-deep: #0b5c54;
+  --accent-soft: #dcefe9;
+  --accent-ink: #ffffff;
+  --ok-wash: #e8f6f1;
+  --ok-ink: #0b5c54;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(24, 51, 47, 0.05);
+  --shadow-md: 0 12px 36px rgba(35, 74, 67, 0.09);
+  --shadow-accent: 0 10px 28px rgba(17, 121, 109, 0.18);
+  background:
+    radial-gradient(circle at 50% -8%, rgba(17, 121, 109, 0.11), transparent 32rem),
+    var(--wash);
+}
+
+.shell--entry .topbar,
+.shell--patient .topbar {
+  background: rgba(247, 243, 234, 0.9);
+  border-bottom-color: rgba(17, 121, 109, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.shell--entry .brand,
+.shell--patient .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+
+.shell--clinician .brand-mark {
+  display: none;
+}
+
+.shell--patient .role-chip {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-color: rgba(17, 121, 109, 0.18);
+}
+
+/* Landing */
+.landing {
+  padding: clamp(48px, 10vh, 96px) 16px 56px;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 39rem;
+}
+
+.landing-rx-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 56px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.09em;
+}
+
+.landing-eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shell--entry .landing-brand,
+.shell--patient .landing-brand {
+  display: block;
+  font-size: clamp(42px, 7vw, 58px);
+}
+
+.shell--entry .landing-tagline,
+.shell--patient .landing-tagline {
+  font-size: clamp(17px, 2.5vw, 20px);
+  margin: 14px 0 38px;
+  max-width: 36rem;
+  line-height: 1.55;
+}
+
+.shell--entry .role-grid,
+.shell--patient .role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(760px, 100%);
+}
+
+.shell--entry .role-card,
+.shell--patient .role-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.shell--entry .role-card:hover,
+.shell--patient .role-card:hover {
+  border-color: rgba(17, 121, 109, 0.45);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.role-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.role-card-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.role-card-kicker {
+  margin-bottom: 3px;
+  color: var(--accent-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.role-card-copy strong {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.role-card-copy > span:last-child {
+  margin-top: 5px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.role-card-arrow {
+  color: var(--accent);
+  font-size: 22px;
+  transition: transform 0.18s ease;
+}
+
+.role-card:hover .role-card-arrow {
+  transform: translateX(3px);
+}
+
+.landing-trust {
+  margin: 20px 0 0;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+/* Patient home intent cards */
+.intent-prompts--entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 42rem;
+}
+
+.intent-prompt--entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 86px;
+  padding: 14px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.intent-prompt--entry:first-child {
+  grid-column: 1 / -1;
+  min-height: 96px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-accent);
+}
+
+.intent-prompt--entry:first-child:hover:not(:disabled) {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+.intent-prompt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.intent-prompt--entry:first-child .intent-prompt-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.intent-prompt-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.intent-prompt--entry .intent-prompt-title {
+  line-height: 1.35;
+}
+
+.intent-prompt--entry:first-child .intent-prompt-title,
+.intent-prompt--entry:first-child .intent-prompt-desc {
+  color: #ffffff;
+}
+
+.intent-prompt-arrow {
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.intent-prompt--entry:first-child .intent-prompt-arrow {
+  color: #ffffff;
+}
+
+/* Analysis progress */
+.shell--patient .review-progress {
+  border: 1px solid rgba(17, 121, 109, 0.2);
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-md);
+}
+
+.review-progress-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.review-progress-kicker {
+  margin: 0 0 2px;
+  color: var(--accent-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.shell--patient .review-progress-lead {
+  margin: 0;
+}
+
+.review-progress-percent {
+  color: var(--accent-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.review-progress-track {
+  height: 7px;
+  margin: 14px 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: #dce6e1;
+}
+
+.review-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #34a693);
+  transition: width 0.35s ease;
+}
+
+.shell--patient .review-progress-item--done {
+  color: var(--accent-deep);
+  font-weight: 500;
+}
+
+/* Intake form progress + summary */
+@media screen {
+  .intake-form-stack--ready > .intake-card--complete {
+    display: none;
+  }
+}
+
+.review-form-progress {
+  padding: 14px 16px;
+  border: 1px solid rgba(17, 121, 109, 0.16);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--shadow-sm);
+}
+
+.review-form-progress-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+
+.review-form-progress-meta span:first-child {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.review-form-progress-track {
+  height: 7px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: #dce6e1;
+}
+
+.review-form-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #34a693);
+  transition: width 0.3s ease;
+}
+
+.review-form-progress > p {
+  margin: 7px 0 0;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+.review-form-retained {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 13px;
+}
+
+.review-ready-summary {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+}
+
+.review-ready-heading {
+  padding: 14px 15px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.review-ready-heading p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.review-ready-heading .review-ready-kicker {
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.review-ready-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.review-ready-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-ready-copy {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.42fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.review-ready-label {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-ready-value {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.review-ready-edit {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-ready-edit:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.review-ready-control-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 15px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.review-ready-control-note > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.review-ready-control-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .shell--entry .role-grid,
+  .shell--patient .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .intent-prompts--entry {
+    grid-template-columns: 1fr;
+  }
+
+  .intent-prompt--entry:first-child {
+    grid-column: auto;
+  }
+
+  .review-ready-copy {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .review-form-progress-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .shell--entry .role-card,
+  .shell--patient .role-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .role-card-arrow {
+    display: none;
+  }
+
+  .intent-prompt--entry {
+    grid-template-columns: auto 1fr;
+  }
+
+  .intent-prompt-arrow {
+    display: none;
+  }
+}

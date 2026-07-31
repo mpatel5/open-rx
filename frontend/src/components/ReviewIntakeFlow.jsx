@@ -68,6 +68,7 @@ import {
   confirmMedStrength,
   emptyReviewForm,
   followUpAnswerBagKey,
+  followUpCardKey,
   formatMedicationListSummary,
   medicationListItems,
   medicationNamesFromAnalysis,
@@ -93,6 +94,7 @@ import {
   visibleReviewCards,
   withReviewObCare,
 } from "../lib/reviewIntakeForm";
+import { patientFacingError } from "../lib/patientFacingError";
 import {
   CardFrame,
   CardSearchInput,
@@ -171,6 +173,46 @@ function cardCopyForAudience(audience) {
   return audience === "clinician" ? CLINICIAN_CARD_COPY : PATIENT_CARD_COPY;
 }
 
+const REVIEW_PROGRESS_BY_CARD = {
+  new_medication: 8,
+  medications: 12,
+  age: 25,
+  sex: 38,
+  reproductive: 48,
+  ob_care: 52,
+  allergies: 64,
+  followups_loading: 72,
+  labs_loading: 84,
+  labs: 88,
+  submit: 94,
+};
+
+function reviewProgressForCards(cards, reviewed) {
+  if (reviewed) return { label: "Review complete", percent: 100 };
+  const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
+  const id = active?.id || "medications";
+  if (id.startsWith("followup:")) {
+    return { label: "A few more questions", percent: 76 };
+  }
+  const labels = {
+    new_medication: "New medication",
+    medications: "Your medications",
+    age: "About you",
+    sex: "About you",
+    reproductive: "About you",
+    ob_care: "About you",
+    allergies: "Medication allergies",
+    followups_loading: "Personalizing your review",
+    labs_loading: "Checking recommended labs",
+    labs: "Recent lab results",
+    submit: "Final check",
+  };
+  return {
+    label: labels[id] || "Medication review",
+    percent: REVIEW_PROGRESS_BY_CARD[id] || 10,
+  };
+}
+
 /**
  * Progressive intake form for "Review all of my medications".
  *
@@ -196,7 +238,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 ) {
   const CARD_COPY = cardCopyForAudience(audience);
   const collectMedStrengths = audience === "clinician";
-  const submitRunLabel = audience === "clinician" ? "Run clinical analysis" : "Run my medication review";
+  const submitRunLabel = audience === "clinician"
+    ? "Run clinical analysis"
+    : "Confirm and run my review";
   const submitRerunLabel = audience === "clinician" ? "Re-run analysis" : "Update my medication review";
   const [form, setForm] = useState(() => {
     if (initialProfile) {
@@ -523,7 +567,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       });
       invalidateAdaptive();
     } catch (err) {
-      setCardError(err.message);
+      setCardError(patientFacingError(err));
     } finally {
       setFileBusy(false);
     }
@@ -551,7 +595,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
           );
         }
       } catch (err) {
-        setCardError(err.message);
+        setCardError(patientFacingError(err));
       } finally {
         setParsing(false);
       }
@@ -562,6 +606,11 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   function activateEdit(cardId) {
     setCardError(null);
     if (cardId === "age") setAgeDraft(form.age != null ? String(form.age) : "");
+    if (cardId === "allergies") {
+      setAllergyOtherRecords([...(form.allergies || [])]);
+      setAllergySelectedIds([]);
+      setAllergyListPick([]);
+    }
     if (cardId === "labs") {
       const draft = {};
       for (const field of flattenLabFields(mergedLabPanels || [])) {
@@ -876,7 +925,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
                 return next;
               }, { invalidate: true });
             } catch (err) {
-              setCardError(err.message);
+              setCardError(patientFacingError(err));
             } finally {
               setFileBusy(false);
             }
@@ -1660,7 +1709,95 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     );
   }
 
+  function editSummaryCard(cardId) {
+    const target = cards.find((card) => card.id === cardId);
+    if (target?.followUp) {
+      resetFollowUpDrafts();
+      setForm((prev) => clearFollowUpBlockAnswers(prev, target.followUp));
+    }
+    activateEdit(cardId);
+  }
+
   function renderSubmitCard(card, step) {
+    const isPatient = audience === "patient";
+    const medicationSummary = formatMedicationListSummary(form, { includeStrengths: collectMedStrengths })
+      || allMedications.join(", ")
+      || "None added";
+    const summaryItems = isPatient ? [
+      {
+        id: "medications",
+        label: mode === "new_med" ? "New and current medications" : "Medications",
+        value: medicationSummary,
+        editId: mode === "new_med" ? "new_medication" : "medications",
+      },
+      {
+        id: "age",
+        label: "Age",
+        value: form.age != null ? `${form.age} years old` : "Not provided",
+        editId: "age",
+      },
+      {
+        id: "sex",
+        label: "Sex",
+        value: form.sex ? form.sex[0].toUpperCase() + form.sex.slice(1) : "Not provided",
+        editId: "sex",
+      },
+    ] : [];
+
+    if (isPatient && form.sex === "female") {
+      summaryItems.push({
+        id: "reproductive",
+        label: "About you",
+        value: [
+          reproductiveLabel({
+            sex: form.sex,
+            pregnant: form.pregnant,
+            breastfeeding: form.breastfeeding,
+            menopausal: form.menopausal,
+          }),
+          form.obCare ? `OB care: ${form.obCare}` : null,
+        ].filter(Boolean).join(" · ") || "Not provided",
+        editId: "reproductive",
+      });
+    }
+
+    if (isPatient) {
+      summaryItems.push({
+        id: "allergies",
+        label: "Medication allergies",
+        value: form.allergiesReviewed
+          ? (form.allergies.length
+            ? form.allergies.map((item) => allergyDisplayLabel(item)).join(", ")
+            : "No known drug allergies")
+          : "Not reviewed",
+        editId: "allergies",
+      });
+
+      const labFields = flattenLabFields(mergedLabPanels || labPanels || []);
+      const labValues = labFields
+        .filter((field) => form.labs?.[field.key] != null && form.labs[field.key] !== "")
+        .map((field) => `${field.label}: ${form.labs[field.key]}${field.unit ? ` ${field.unit}` : ""}`);
+      if (labFields.length) {
+        summaryItems.push({
+          id: "labs",
+          label: "Recent lab results",
+          value: labValues.length ? labValues.join(" · ") : "None provided",
+          editId: "labs",
+        });
+      }
+
+      for (const item of followUpQueue || []) {
+        const rows = answeredFollowUpRows(item, form.medFollowUps);
+        if (!rows.length) continue;
+        summaryItems.push({
+          id: followUpCardKey(item),
+          label: followUpBlockLabel(item),
+          value: rows.map((row) => row.display).join(" · "),
+          editId: followUpCardKey(item),
+        });
+      }
+    }
+
     return (
       <CardFrame
         key={card.id}
@@ -1678,6 +1815,39 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         status="active"
         disabled={busy}
       >
+        {isPatient && summaryItems.length > 0 && (
+          <div className="review-ready-summary" aria-label="Review your information">
+            <div className="review-ready-heading">
+              <p className="review-ready-kicker">Review your information</p>
+              <p>Make sure everything looks right before OpenRx begins the analysis.</p>
+            </div>
+            <div className="review-ready-list" role="list">
+              {summaryItems.map((item) => (
+                <div key={item.id} className="review-ready-row" role="listitem">
+                  <div className="review-ready-copy">
+                    <span className="review-ready-label">{item.label}</span>
+                    <span className="review-ready-value">{item.value}</span>
+                  </div>
+                  {item.editId && (
+                    <button
+                      type="button"
+                      className="review-ready-edit"
+                      disabled={busy}
+                      aria-label={`Edit ${item.label}`}
+                      onClick={() => editSummaryCard(item.editId)}
+                    >
+                      Edit
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="review-ready-control-note">
+              <span aria-hidden="true">✓</span>
+              <p>You stay in control. OpenRx will only start the review after you confirm below.</p>
+            </div>
+          </div>
+        )}
         <div className="intake-card-actions">
           <button
             type="button"
@@ -1693,28 +1863,48 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   const completedCount = cards.filter((card) => card.complete).length;
-  const knownTotal = cards.length;
+  const reviewProgress = reviewProgressForCards(cards, reviewed);
 
   return (
     <div
       className={[
         "intake-form-stack",
         reviewed ? "intake-form-stack--reviewed" : "",
+        audience === "patient" && cards.at(-1)?.id === "submit" ? "intake-form-stack--ready" : "",
         // Screen-only hide while the engine runs. Print CSS overrides this so
         // filled summaries still appear on the provider handout.
         hidden ? "intake-form-stack--screen-hide" : "",
       ].filter(Boolean).join(" ")}
       aria-label={mode === "new_med" ? "New medication review form" : "Medication review form"}
+      aria-busy={busy}
     >
       {reviewed ? (
-        <p className="intake-form-progress muted">
+        <p className={audience === "patient" ? "review-form-retained" : "intake-form-progress muted"}>
           {audience === "clinician"
             ? "Intake answers remain editable — update any section, then re-run the analysis."
             : "Your answers are still here — tap a section to edit, then update the review."}
         </p>
+      ) : audience === "patient" ? (
+        <div
+          className="review-form-progress"
+          role="progressbar"
+          aria-label={`Medication review: ${reviewProgress.label}`}
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow={reviewProgress.percent}
+        >
+          <div className="review-form-progress-meta">
+            <span>Medication review</span>
+            <span>{reviewProgress.label}</span>
+          </div>
+          <div className="review-form-progress-track" aria-hidden="true">
+            <span style={{ width: `${reviewProgress.percent}%` }} />
+          </div>
+          <p>{completedCount ? `${completedCount} section${completedCount === 1 ? "" : "s"} completed` : "Let’s get started"}</p>
+        </div>
       ) : (
         <p className="intake-form-progress muted">
-          {completedCount} of {knownTotal}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done
+          {completedCount} of {cards.length}{cards.at(-1)?.id === "submit" ? "" : "+"} steps done
         </p>
       )}
       {cards.map((card, index) => {

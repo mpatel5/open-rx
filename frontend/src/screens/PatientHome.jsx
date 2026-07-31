@@ -58,6 +58,7 @@ import {
   pregnancyIntakeApplicable,
 } from "../lib/pregnancyIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
+import { patientFacingError } from "../lib/patientFacingError";
 import {
   choicesForMedicationQuestionMenu,
   classifyMedicationQuestion,
@@ -89,7 +90,9 @@ const AUTOCOMPLETE_DEBOUNCE_MS = 180;
 const HELP_INTENTS = [
   {
     id: "review_all",
+    icon: "✓",
     label: "Review all of my medications",
+    description: "A comprehensive safety review with a clear summary.",
     followUp:
       "Let’s review your medications together.\n\n"
       + "Fill in the form below — search and pick each medication, or upload photos of your "
@@ -97,26 +100,34 @@ const HELP_INTENTS = [
   },
   {
     id: "questions",
+    icon: "?",
     label: "I have questions about a medication",
+    description: "Get clear answers about dosing, interactions, and what to expect.",
     followUp:
       "Fill in the form below — search and pick the medication, then choose what you’d like to know.",
   },
   {
     id: "side_effect",
+    icon: "!",
     label: "I'm experiencing a side effect",
+    description: "Understand what you are noticing and when to seek help.",
     followUp:
       "Fill in the form below — which medicine, what you’re noticing, and when it started.",
   },
   {
     id: "new_med",
+    icon: "+",
     label: "I recently started a new medication",
+    description: "Check how a new prescription fits with your current medicines.",
     followUp:
       "Fill in the form below — pick the medicine you recently started, then any other medicines "
       + "you take so we can check how it fits with the rest of your regimen.",
   },
   {
     id: "lower_cost",
+    icon: "$",
     label: "I'm looking for a lower-cost medication or alternative",
+    description: "Explore practical lower-cost options and alternatives.",
     followUp:
       "Fill in the form below — search and pick the medicines you hope to lower the cost of or replace.",
   },
@@ -639,7 +650,7 @@ function PatientHome({
         { findingsVariant: "cost" }
       );
     } catch (err) {
-      setError(err.message);
+      setError(patientFacingError(err));
       setGatherStep("form_intake");
     } finally {
       clearInterval(tickTimer);
@@ -673,7 +684,7 @@ function PatientHome({
         : "I reviewed your medications with the details you shared. Here’s what stood out for you to discuss with your doctor or pharmacist.";
       pushAnalysis(enriched, lead, newMed ? { findingsVariant: "new_med" } : {});
     } catch (err) {
-      setError(err.message);
+      setError(patientFacingError(err));
       setGatherStep(returnStep);
     } finally {
       clearInterval(tickTimer);
@@ -1061,7 +1072,7 @@ function PatientHome({
           m.id === answerId
             ? {
                 ...m,
-                text: err.message,
+                text: patientFacingError(err),
                 streaming: false,
                 evidence: askAnswerEvidenceLinks(question, latestAnalysis),
               }
@@ -1314,7 +1325,7 @@ function PatientHome({
         "We checked what we could read from your file. Ask a question about these notes, or update your list to re-check. Talk with your doctor before changing anything."
       );
     } catch (err) {
-      setError(err.message);
+      setError(patientFacingError(err));
     } finally {
       setExtracting(false);
     }
@@ -1740,7 +1751,7 @@ function PatientHome({
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+          m.id === answerId ? { ...m, text: patientFacingError(err), streaming: false } : m
         )
       );
       setAskSessionDone(true);
@@ -2063,7 +2074,7 @@ function PatientHome({
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === answerId ? { ...m, text: err.message, streaming: false } : m
+          m.id === answerId ? { ...m, text: patientFacingError(err), streaming: false } : m
         )
       );
       setAskSessionDone(true);
@@ -3182,16 +3193,21 @@ function PatientHome({
         })}
 
         {showHelpIntents && (
-          <div className="intent-prompts" role="group" aria-label="How can I help">
+          <div className="intent-prompts intent-prompts--entry" role="group" aria-label="How can I help">
             {HELP_INTENTS.map((intent) => (
               <button
                 key={intent.id}
                 type="button"
-                className="intent-prompt"
+                className="intent-prompt intent-prompt--entry"
                 disabled={busy}
                 onClick={() => chooseHelpIntent(intent)}
               >
-                {intent.label}
+                <span className="intent-prompt-icon" aria-hidden="true">{intent.icon}</span>
+                <span className="intent-prompt-copy">
+                  <span className="intent-prompt-title">{intent.label}</span>
+                  <span className="intent-prompt-desc">{intent.description}</span>
+                </span>
+                <span className="intent-prompt-arrow" aria-hidden="true">→</span>
               </button>
             ))}
           </div>

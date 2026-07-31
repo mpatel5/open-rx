@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import "./App.css";
+import "./styles/patient-polish.css";
 import Landing from "./screens/Landing";
 import {
   ClinicianForgotPassword,
@@ -1016,10 +1017,11 @@ function App() {
   }), [report, role, screen, activeDraftId]);
 
   return (
-    <div className="shell">
+    <div className={`shell shell--${role || "entry"}`}>
       <header className="topbar">
         <button className="brand" type="button" onClick={goHome}>
-          OpenRx
+          <span className="brand-mark" aria-hidden="true">Rx</span>
+          <span>OpenRx</span>
         </button>
         {isPatientFlow && (
           <span className="role-chip role-chip--patient">Patient</span>

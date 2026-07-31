@@ -124,9 +124,13 @@ export function CardSearchInput({
 export function CardFrame({ step, title, hint, status, summary, onEdit, disabled, children }) {
   const complete = status === "complete";
   return (
-    <section className={`intake-card intake-card--${status}`}>
+    <section className={`intake-card intake-card--${status}`} data-status={status}>
       <header className="intake-card-head">
-        <span className="intake-card-step" aria-hidden="true">
+        <span
+          className="intake-card-step"
+          aria-hidden="true"
+          data-current={status === "active" ? "true" : undefined}
+        >
           {complete ? "✓" : step}
         </span>
         <div className="intake-card-heading">
@@ -138,6 +142,7 @@ export function CardFrame({ step, title, hint, status, summary, onEdit, disabled
             type="button"
             className="intake-card-edit"
             disabled={disabled}
+            aria-label={`Edit ${title}`}
             onClick={onEdit}
           >
             Edit
@@ -172,6 +177,7 @@ export function OptionButtons({ prompt, options, onPick, disabled, selected = []
                   : "intake-option"
               }
               disabled={disabled}
+              aria-pressed={isSelected}
               onClick={() => onPick(option)}
             >
               {label}
