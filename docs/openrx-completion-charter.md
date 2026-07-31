@@ -3,10 +3,10 @@
 **Milestone tag:** `v0.9.0-governed-runtime`  
 **Branch:** `feature/clinical-intelligence`  
 **Last updated:** 2026-07-31  
-**Status:** Active program charter for autonomous execution
+**Status:** Active program charter
 
 This document is the **program charter** for all remaining OpenRx work after the
-governed Clinical Intelligence platform milestone. Cursor and contributors should
+governed Clinical Intelligence platform milestone. Contributors should
 execute against this charter rather than ad-hoc task lists.
 
 Related docs:
@@ -292,9 +292,9 @@ contract in 3.2a, enrich fields incrementally as report and API consumers requir
 
 ---
 
-## Autonomous execution notes for agents
+## Execution notes
 
-When executing this charter:
+When working from this charter:
 
 1. Read this document and the linked phase-specific docs before starting a checkpoint
 2. Pick the next unchecked checkpoint in priority order
