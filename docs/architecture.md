@@ -29,7 +29,7 @@ Full connector tiers, source metadata, and partition layout: [evidence_acquisiti
 
 ## Target clinical architecture (frozen — Clinical Intelligence refactor)
 
-Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md) · Roadmap: [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md) (Phase 1–2 ✅, Phase 3 current)
+Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-migration.md) · Roadmap: [openrx-architecture-roadmap.md](./openrx-architecture-roadmap.md) (Phase 1–2 ✅, Phase 3.1 ✅, Phase 3.2+ current)
 
 ```
                Knowledge Layer
@@ -56,7 +56,7 @@ Migration tracker: [clinical-intelligence-migration.md](./clinical-intelligence-
 
 **Invariants:** Knowledge records are immutable. Clinical Intelligence never assigns severity. Policy never reads source documents. Alternative Engine requires a parent Finding.
 
-Legacy domain engines remain active behind `LegacyClinicalAdapter` until parity gates pass.
+Production findings flow through `ClinicalIntelligencePipeline` (12 CI families). `LegacyClinicalAdapter` remains for governed-snapshot merge and optional `OPENRX_GOVERNED_PARALLEL=1` parity only — legacy catalog producers are retired for all CI families.
 
 ## Target clinical architecture (prior diagram)
 
@@ -97,13 +97,13 @@ Clinical Orchestrator
 | Cost | Cost Plus, CMS, formularies |
 | Patient Education | MedlinePlus |
 
-Curated JSON (Beers, STOPP-inspired rules, DDI catalogs, contraindication catalogs, guideline optimizer rules) remains useful for **routing and scoring** until Phase 1+ migration replaces those triggers with retrieval against the sources above.
+Curated JSON (Beers, STOPP-inspired rules, DDI catalogs, contraindication catalogs, guideline optimizer rules) was used for **routing and scoring** during migration. CI families 1–12 now own production finding emission; remaining curated JSON is report-layer text or historical reference only.
 
 ---
 
 ## Clinical pipeline today (canonical path)
 
-The live report path still converges engines onto one presentation spine. Engines below mix **label/retrieved evidence** with **curated JSON triggers** — that mix is intentional during migration, not the end state.
+The live report path runs **Clinical Intelligence** (`backend/services/intelligence/pipeline.py`) and merges findings onto one presentation spine. Twelve CI families (allergies through guideline gaps) own production finding emission. Governed knowledge snapshots under `data/knowledge_snapshots/` back guideline-gap and other governed criteria when active.
 
 ```
 Patient + medication list
@@ -112,20 +112,13 @@ Patient + medication list
 Normalization (RxNorm)
         │
         ▼
-Foundational services (partial today)
- ├─ Calculation / labs     dosing calculators, eGFR, Child-Pugh components
- ├─ Evidence acquisition   connector registry + partition scaffold (no scrape engine)
- └─ Evidence retrieval     DailyMed / openFDA caches, LactMed, MotherToBaby, guideline RAG index
-        │
-        ▼
-Domain-oriented engines (today’s modules)
- ├─ Medication Safety      interactions, allergies, contraindications, renal/hepatic/geriatric,
- │                         deprescribing (still largely catalog-triggered + DailyMed labels)
- ├─ Reproductive Safety    pregnancy / lactation (curated rules + MotherToBaby / LactMed / labels)
- ├─ Guideline Optimization condition router → RAG retriever → topics → optimizer (partial)
- ├─ Cost                   Cost Plus loader + formulary helpers
- ├─ Pharmacogenomics       not yet a first-class domain engine
- └─ Patient Education      MedlinePlus links in conversational UI (not a full domain engine)
+ClinicalIntelligencePipeline
+ ├─ normalize → calculate → resolve_knowledge
+ ├─ CI family stages (allergies, interactions, contraindications, renal/hepatic dosing,
+ │   pregnancy, reproductive, lactation, geriatric, deprescribing, guideline gaps)
+ ├─ match → compare (generic Match/Compare slices)
+ ├─ governed evaluator merge (LegacyClinicalAdapter — snapshot criteria when active)
+ ├─ merge → infer → clinical recommendations
         │
         ▼
 emit_finding()             backend/services/findings/emitter.py
@@ -154,6 +147,11 @@ Reports / API              backend/services/reports/
   findings_catalog → executive summary → ranked sections → public view
 ```
 
+**Still outside CI / in progress:** recommendation text rewrites (`clinical_recommendation.py`,
+`monitoring_care_plan.py`), therapeutic alternatives wiring (Family #13 scaffold), pharmacogenomics
+domain engine, full Patient Education domain engine. See
+[phase-1-hardcoded-clinical-removal-audit.md](./phase-1-hardcoded-clinical-removal-audit.md).
+
 ### Design rules
 
 1. **Evidence at emit time** — Every `Finding` must carry traceable `Evidence` (source, URL, citation or excerpt) when created. Engines copy clinical text from DailyMed/openFDA labels, retrieved guideline chunks, or (during migration) curated rule payloads that themselves cite an authoritative URL.
@@ -167,12 +165,12 @@ Reports / API              backend/services/reports/
 
 | Phase | Intent | Status |
 |-------|--------|--------|
-| **0 / 2** | Architecture contract + finding provenance fields + calm UI surfacing of domain · source | **In progress** (this plumbing) |
-| **1** | Stop treating curated DDI / Beers / similar catalogs as clinical evidence; keep them as triggers/tests only, or remove once DailyMed (and peers) cover the path | **Not executed** — catalogs still emit and display |
-| **3** | Expand domain engines onto their full source sets; grow Acquisition connectors (PMC, upload path, society PDFs) feeding partitioned RAG | Target |
+| **0 / 2** | Architecture contract + finding provenance fields + calm UI surfacing of domain · source | **Complete** |
+| **1** | CI migration: retire curated catalog producers; governed snapshots authoritative | **Complete** for CI families 1–12 (zero-legacy cutover). Remaining legacy catalogs are recommendation text, monitoring schedules, and similar report-layer artifacts — see [phase-1-hardcoded-clinical-removal-audit.md](./phase-1-hardcoded-clinical-removal-audit.md) |
+| **3** | Expand evidence acquisition connectors; knowledge management UI; source-derived criteria expansion | **In progress** (Phase 3.2–3.5 per [openrx-completion-charter.md](./openrx-completion-charter.md)) |
 | **4** | Recommendation Orchestrator + LLM Communication fully separated from evidence retrieval; Calculation / Interview / Evidence Acquisition / Evidence Retrieval as explicit foundational services | Target |
 
-Do **not** strip curated DDI/Beers catalogs in Phase 0/2.
+Do **not** reintroduce curated catalog producers for retired CI families.
 
 ### Evidence Acquisition (summary)
 
@@ -186,7 +184,11 @@ Details: [evidence_acquisition.md](./evidence_acquisition.md).
 
 ### Guideline RAG sub-pipeline
 
-Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack. **Partial today:** optimizer rules still drive many gaps; RAG enriches with retrieved chunks when the index and route match. Long-term retrieval scopes align with `data/evidence/` partitions (domain → org → version → section → vector).
+Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack.
+**Guideline gaps** are governed via `evaluate_governed_criteria()` and source-extracted criteria in
+immutable snapshots — `guideline_optimizer_rules.json` is retired (all 15 rules `catalog_retired`).
+RAG enriches findings with retrieved chunks when the index and route match. Long-term retrieval
+scopes align with `data/evidence/` partitions (domain → org → version → section → vector).
 
 **Authoritative sources** for Guideline Optimization are society publications acquired via authorized connectors (Tier 4 PDF / Tier 5 licensed API / Tier 3 PMC when available), not curated JSON. The portal registry (`data/reference/guideline_routes/guideline_society_portals.json`) is **seed/routing metadata** for connector discovery — it must not be treated as clinical evidence text. Prefer authorized downloads from those hubs over HTML scraping. CPIC/DPWG portals are listed for PGx RAG seeds even though the CPIC clinical engine is a separate domain path; AGS Beers / STOPP/START portals map to Medication Safety (deprescribing).
 
@@ -200,10 +202,10 @@ condition_router.py        data/reference/guideline_routes/guideline_routes.json
 guidelines_retriever.py    embed query → cosine search → metadata filter by route
         │
         ▼
-guideline_recommendations.py   topics + calculator score gates
+governed_evaluator.py      source-extracted criteria from active knowledge snapshot
         │
         ▼
-guideline_optimizer_rules.py   curated gaps enriched with RAG evidence
+run_guideline_gaps_stage() CI Family #12 — merge governed findings + RAG evidence
         │
         ▼
 emit_catalog_rule_finding() + evidence_from_rag()
@@ -227,15 +229,15 @@ Index build (offline): `scripts/build_guideline_index.py` → crawler → chunke
 
 | Engine family | Primary module | Emit-time wired |
 |---------------|----------------|-----------------|
-| Interactions | `services/safety/interactions.py` | Yes |
-| Contraindications | `services/safety/contraindications.py` | Yes |
-| Allergies | `services/safety/allergies.py` | Yes |
-| Renal / hepatic | `services/dosing/label_engine.py` | Yes |
-| Pregnancy / lactation | `services/safety/pregnancy_dosing.py`, `lactation.py` | Yes |
+| Interactions | `intelligence/stages/interactions.py` | Yes (CI Family #3) |
+| Contraindications | `intelligence/stages/contraindications.py` | Yes (CI Family #4) |
+| Allergies | `intelligence/stages/allergies.py` | Yes (CI Family #2) |
+| Renal / hepatic | `intelligence/stages/renal_dosing.py`, `hepatic_dosing.py` | Yes (CI Families #5–6) |
+| Pregnancy / lactation | `intelligence/stages/pregnancy_dosing.py`, `lactation_guidance.py` | Yes (CI Families #7–8) |
 | Pediatric | `services/dosing/adjustments.py`, `label_engine.py` | Label report (not yet canonical Finding emit) |
-| Deprescribing | `services/optimization/deprescribing.py` | Yes |
-| Geriatric safety | `services/safety/geriatric_safety.py` | Yes (catalog + FDA geriatric label) |
-| Guideline RAG | `services/optimization/guidelines.py` | Yes (optimizer + retrieved evidence) |
+| Deprescribing | `intelligence/stages/deprescribing.py` | Yes (CI Family #11) |
+| Geriatric safety | `intelligence/stages/geriatric_safety.py` | Yes (CI Family #10) |
+| Guideline gaps | `intelligence/stages/guideline_gaps.py` | Yes (CI Family #12 — governed + RAG) |
 
 ---
 
@@ -281,7 +283,7 @@ open-rx/
 │   │   ├── active.json
 │   │   ├── policy_snapshots/       # Severity mapping, source hierarchy, conflict policy
 │   │   └── snapshots/              # StructuredCriterion bundles
-│   ├── reference/                  # Curated JSON (legacy — migration in progress)
+│   ├── reference/                  # Curated JSON (many catalogs retired; governed snapshots authoritative)
 │   │   └── evidence_acquisition/
 │   └── generated/
 ├── backend/
