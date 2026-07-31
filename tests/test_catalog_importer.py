@@ -2,8 +2,6 @@
 
 import json
 
-import pytest
-
 from backend.services.knowledge.catalog_importer import (
     import_contraindication_criteria,
     import_deprescribing_criteria,
@@ -12,7 +10,6 @@ from backend.services.knowledge.catalog_importer import (
     import_guideline_optimizer_criteria,
     import_interaction_criteria,
     import_lactation_criteria,
-    interaction_pair_to_criterion,
 )
 from backend.services.knowledge.snapshot_builder import build_clinical_snapshot_v1
 
@@ -61,69 +58,10 @@ def test_dose_override_import_returns_empty_when_catalog_retired():
     assert evidence == []
 
 
-@pytest.mark.skip(reason="catalog retired — guideline optimizer rules no longer imported")
-def test_guideline_import_maps_af_anticoagulant_nsaid():
-    criteria, evidence = import_guideline_optimizer_criteria(
-        snapshot_id="test_snap",
-        skip_rule_ids={"hyperkalemia_raas_triple"},
-    )
-    rule = next(item for item in criteria if item["catalogSourceId"] == "af_anticoagulant_nsaid")
-    assert rule["id"] == "crit_guideline_af_anticoagulant_nsaid"
-    assert rule["requiresAllRxclassGroups"]
-    assert rule["routeId"] == "atrial_fibrillation"
-    assert evidence[0]["sourceType"] == "guideline_rag"
-
-
-@pytest.mark.skip(reason="catalog retired — guideline optimizer rules no longer imported")
-def test_guideline_import_includes_af_anticoagulation_gap():
-    criteria, _ = import_guideline_optimizer_criteria(
-        snapshot_id="test_snap",
-        skip_rule_ids={"hyperkalemia_raas_triple"},
-    )
-    rule = next(item for item in criteria if item["catalogSourceId"] == "af_anticoagulation_gap")
-    assert rule["id"] == "crit_guideline_af_anticoagulation_gap"
-    assert rule["requiresCalculator"] == {"cha2ds2_vasc_gte": 2}
-
-
-@pytest.mark.skip(reason="catalog retired — deprescribing rules no longer imported")
-def test_deprescribing_import_maps_beers_benzodiazepine():
-    criteria, evidence = import_deprescribing_criteria(snapshot_id="test_snap")
-    rule = next(item for item in criteria if item["catalogSourceId"] == "beers_benzodiazepine_elderly")
-    assert rule["id"] == "crit_deprescribing_beers_benzodiazepine_elderly"
-    assert rule["criterionType"] == "deprescribing"
-    assert rule["provenanceClassification"] == "legacy_migrated"
-    assert rule["compatibilityBridge"] is True
-    assert rule["legacyRuleGates"]["rule_id"] == "beers_benzodiazepine_elderly"
-    assert len(evidence) == 15
-
-
-@pytest.mark.skip(reason="catalog retired — geriatric safety rules no longer imported")
-def test_geriatric_import_maps_long_acting_benzodiazepine():
-    criteria, evidence = import_geriatric_safety_criteria(snapshot_id="test_snap")
-    rule = next(
-        item for item in criteria if item["catalogSourceId"] == "geriatric_beers_long_acting_benzodiazepine"
-    )
-    assert rule["id"] == "crit_geriatric_geriatric_beers_long_acting_benzodiazepine"
-    assert rule["criterionType"] == "geriatric_safety"
-    assert rule["geriatricCriterion"] == "beers"
-    assert len(evidence) == 5
-
-
 def test_lactation_import_returns_empty_when_catalog_retired():
     criteria, evidence = import_lactation_criteria(snapshot_id="test_snap")
     assert criteria == []
     assert evidence == []
-
-
-@pytest.mark.skip(reason="catalog retired — dose override rules no longer imported")
-def test_dose_override_import_maps_zolpidem_geriatric_max():
-    criteria, evidence = import_dose_override_criteria(snapshot_id="test_snap")
-    rule = next(item for item in criteria if item["catalogSourceId"] == "zolpidem_geriatric_max")
-    assert rule["id"] == "crit_dose_override_zolpidem_geriatric_max"
-    assert rule["criterionType"] == "dose_override"
-    assert rule["doseOverrideFamily"] == "geriatric"
-    assert rule["legacyRuleGates"]["rule_id"] == "zolpidem_geriatric_max"
-    assert len(evidence) == 17
 
 
 def test_build_clinical_snapshot_v1_contains_proof_and_imported_rules(tmp_path, monkeypatch):
