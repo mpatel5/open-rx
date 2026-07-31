@@ -7,6 +7,7 @@ import PriorityFinding from "../components/clinical/PriorityFinding";
 import CmcEvidenceList from "../components/clinical/CmcEvidenceList";
 import SupportingGuidelinesDrawer from "../components/clinical/SupportingGuidelinesDrawer";
 import IntentShortcuts from "../components/clinical/IntentShortcuts";
+import ClinicianSaveCaseControl from "../components/clinical/ClinicianSaveCaseControl";
 import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
 import {
   assistantContextFromReport,
@@ -40,10 +41,6 @@ function ExecutiveSummarySection({ executive, metrics }) {
         <article className="cmc-executive-card">
           <p className="cmc-metric-label">Findings</p>
           <p className="cmc-metric-value">{executive.findingCount}</p>
-        </article>
-        <article className="cmc-executive-card">
-          <p className="cmc-metric-label">Recommendations</p>
-          <p className="cmc-metric-value">{executive.recommendationCount}</p>
         </article>
         <article className="cmc-executive-card">
           <p className="cmc-metric-label">Immediate review</p>
@@ -154,46 +151,6 @@ function FindingsByBandSection({
   );
 }
 
-function RecommendationsSection({ recommendations }) {
-  if (!recommendations?.length) return null;
-
-  return (
-    <section className="cmc-recommendations" aria-labelledby="cmc-recommendations-title">
-      <h2 id="cmc-recommendations-title" className="cmc-section-title">Recommendations</h2>
-      <div className="cmc-recommendation-list">
-        {recommendations.map((rec) => (
-          <article key={rec.id} className="cmc-recommendation-card">
-            <p className="cmc-recommendation-kicker">Recommended action</p>
-            <h3>{rec.title}</h3>
-            {rec.expectedBenefit && (
-              <>
-                <p className="cmc-recommendation-label">Expected benefit</p>
-                <p>{rec.expectedBenefit}</p>
-              </>
-            )}
-            {rec.supportingFindings?.length > 0 && (
-              <>
-                <p className="cmc-recommendation-label">Supporting findings</p>
-                <ul>
-                  {rec.supportingFindings.map((item) => (
-                    <li key={String(item)}>{typeof item === "string" ? item : item.title || item.label}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {rec.evidence?.length > 0 && (
-              <>
-                <p className="cmc-recommendation-label">Evidence</p>
-                <CmcEvidenceList items={rec.evidence} />
-              </>
-            )}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function MedicationReviewSection({ cards }) {
   if (!cards?.length) return null;
 
@@ -273,6 +230,11 @@ export default function ClinicalMissionControl({
   onNavigate,
   onDraftNote,
   onNewReview,
+  onSaveCase,
+  onArchiveCase,
+  savedCaseName = "",
+  caseSaved = false,
+  savingCase = false,
 }) {
   const model = useMemo(
     () => buildMissionControlModel(report, intakeProfile),
@@ -442,6 +404,16 @@ export default function ClinicalMissionControl({
             <p className="cmc-dashboard-clinician cmc-workspace-clinician">{clinicianName}</p>
           )}
           <div className="cmc-workspace-actions">
+            <ClinicianSaveCaseControl
+              report={report}
+              intakeProfile={intakeProfile}
+              caseId={caseId}
+              savedName={savedCaseName}
+              caseSaved={caseSaved}
+              saving={savingCase}
+              onSave={onSaveCase}
+              onArchive={onArchiveCase}
+            />
             {onDraftNote && (
               <button type="button" className="secondary-button" onClick={onDraftNote}>
                 Draft note
@@ -472,7 +444,6 @@ export default function ClinicalMissionControl({
           onViewSupportingGuidelines={handleViewSupportingGuidelines}
           onAskOpenRx={handleAskOpenRx}
         />
-        <RecommendationsSection recommendations={model.recommendations} />
         <MedicationReviewSection cards={model.medicationReviews} />
         <ClinicalTimelineSection timeline={model.timeline} />
 

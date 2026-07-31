@@ -105,6 +105,23 @@ def test_create_patient_and_follow_up_review(client):
     assert source.json()["review"]["status"] == "completed"
 
 
+def test_rename_patient_display_name(client):
+    token = _login(client)
+    created = client.post(
+        "/api/clinician/patients",
+        headers=_auth(token),
+        json={"display_name": "Mary Smith", "environment": "production"},
+    )
+    patient_id = created.json()["patient"]["id"]
+
+    renamed = client.patch(
+        f"/api/clinician/patients/{patient_id}",
+        headers=_auth(token),
+        json={"display_name": "Mary Smith · warfarin polypharmacy"},
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["patient"]["displayName"] == "Mary Smith · warfarin polypharmacy"
+
 def test_archive_restore_and_audit(client):
     token = _login(client)
     patient = client.post(
@@ -131,6 +148,50 @@ def test_archive_restore_and_audit(client):
     )
     assert restored.status_code == 200
     assert restored.json()["patient"]["status"] == "active"
+
+
+def test_delete_archived_patient(client):
+    token = _login(client)
+    patient = client.post(
+        "/api/clinician/patients",
+        headers=_auth(token),
+        json={"display_name": "To delete", "environment": "production"},
+    ).json()["patient"]
+
+    archived = client.post(
+        f"/api/clinician/patients/{patient['id']}/archive",
+        headers=_auth(token),
+        json={"reason": "Test patient"},
+    )
+    assert archived.status_code == 200
+
+    deleted = client.delete(
+        f"/api/clinician/patients/{patient['id']}",
+        headers=_auth(token),
+    )
+    assert deleted.status_code == 200
+
+    snapshot = client.get("/api/clinician/registry", headers=_auth(token))
+    patient_ids = [item["id"] for item in snapshot.json()["patients"]]
+    assert patient["id"] not in patient_ids
+
+    audit = client.get("/api/clinician/audit-events", headers=_auth(token))
+    assert any(event["action"] == "patient_deleted" for event in audit.json()["events"])
+
+
+def test_delete_active_patient_rejected(client):
+    token = _login(client)
+    patient = client.post(
+        "/api/clinician/patients",
+        headers=_auth(token),
+        json={"display_name": "Active patient", "environment": "production"},
+    ).json()["patient"]
+
+    deleted = client.delete(
+        f"/api/clinician/patients/{patient['id']}",
+        headers=_auth(token),
+    )
+    assert deleted.status_code == 409
 
 
 def test_merge_patients_marks_source_merged(client):

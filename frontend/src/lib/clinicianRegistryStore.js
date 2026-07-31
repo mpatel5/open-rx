@@ -4,19 +4,55 @@ import {
   createClinicianReviewApi,
   createFollowUpReviewApi,
   completeClinicianReviewApi,
+  deleteClinicianPatientApi,
   fetchClinicianAuditEvents,
   fetchClinicianRegistrySnapshot,
   mergeClinicianPatientsApi,
   restoreClinicianPatientApi,
+  updateClinicianPatientApi,
   updateClinicianReviewDraftApi,
 } from "./clinicianRegistryApi.js";
 import {
   REVIEW_STATUS,
   buildCaseEntryFromReview,
+  enrichCaseEntryForPersist,
+  getPatient,
+  getReview,
   listOpenCaseEntries,
   loadRegistry,
+  renameCompletedCase,
+  mergePatientRecord,
+  deletePatientRecord,
   saveRegistry,
 } from "./clinicianRegistry.js";
+
+export { enrichCaseEntryForPersist };
+
+function isReviewCompleted(review) {
+  if (!review) return false;
+  return review.status === REVIEW_STATUS.COMPLETED
+    || review.readOnly === true
+    || Boolean(review.completedAt);
+}
+
+function isReviewConflictError(err) {
+  const message = String(err?.message || "");
+  return /immutable|modified by another session/i.test(message);
+}
+
+async function hydrateRegistryForSave(localRegistry, reviewId) {
+  const localReview = getReview(localRegistry, reviewId);
+  if (isReviewCompleted(localReview)) {
+    return localRegistry;
+  }
+  try {
+    const loaded = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+    saveRegistry(loaded.registry);
+    return loaded.registry;
+  } catch {
+    return localRegistry;
+  }
+}
 
 export async function loadRegistryFromServer(options = {}) {
   const payload = await fetchClinicianRegistrySnapshot(options);
@@ -63,6 +99,17 @@ export async function persistPatientRestore(patientId, { recordVersion, localReg
   } catch {
     const { restorePatient, saveRegistry: save } = await import("./clinicianRegistry.js");
     return save(restorePatient(localRegistry, patientId, { actor }));
+  }
+}
+
+export async function persistPatientDelete(patientId, { recordVersion, localRegistry, actor }) {
+  try {
+    await deleteClinicianPatientApi(patientId, { recordVersion });
+    const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+    return registry;
+  } catch {
+    const { saveRegistry: save } = await import("./clinicianRegistry.js");
+    return save(deletePatientRecord(localRegistry, patientId, { actor }));
   }
 }
 
@@ -119,20 +166,110 @@ export async function persistDraftUpdate(reviewId, patch, { localRegistry, actor
 }
 
 export async function persistCompletedReview(caseEntry, { localRegistry, actor }) {
-  try {
-    if (caseEntry.patientId && caseEntry.id) {
-      await completeClinicianReviewApi(caseEntry.id, {
-        report: caseEntry.report,
-        intakeProfile: caseEntry.intakeProfile,
-        recordVersion: caseEntry.recordVersion,
-      });
-    }
-    const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
-    return { registry, cases: listOpenCaseEntries(registry, { includeDemo: true }) };
-  } catch {
-    const { upsertClinicianCase } = await import("./clinicianCases.js");
-    return { registry: localRegistry, cases: upsertClinicianCase(caseEntry) };
+  const enriched = enrichCaseEntryForPersist(localRegistry, caseEntry);
+  const review = getReview(localRegistry, enriched.id);
+
+  if (isReviewCompleted(review)) {
+    return persistCaseRename(caseEntry, { localRegistry, actor });
   }
+
+  try {
+    if (enriched.patientId && enriched.id) {
+      await completeClinicianReviewApi(enriched.id, {
+        report: enriched.report,
+        intakeProfile: enriched.intakeProfile,
+        recordVersion: enriched.recordVersion,
+      });
+      const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+      saveRegistry(registry);
+      return {
+        registry,
+        cases: listOpenCaseEntries(registry, { includeDemo: true }),
+        serverSynced: true,
+      };
+    }
+  } catch (err) {
+    if (isReviewConflictError(err)) {
+      return persistCaseRename(caseEntry, { localRegistry, actor });
+    }
+    // Fall back to local registry persistence below.
+  }
+
+  const { upsertClinicianCase } = await import("./clinicianCases.js");
+  const cases = upsertClinicianCase(enriched, localRegistry);
+  return {
+    registry: loadRegistry(),
+    cases,
+    serverSynced: false,
+  };
+}
+
+export async function persistCaseRename(caseEntry, { localRegistry, actor }) {
+  const enriched = enrichCaseEntryForPersist(localRegistry, caseEntry);
+  const review = getReview(localRegistry, enriched.id);
+  const patientId = enriched.patientId || review?.patientId || null;
+  const patient = patientId ? getPatient(localRegistry, patientId) : null;
+  const renameArgs = {
+    reviewId: enriched.id,
+    name: enriched.name,
+    patientId,
+    actor,
+  };
+
+  if (!patientId) {
+    const { upsertCompletedReview } = await import("./clinicianRegistry.js");
+    const registry = saveRegistry(upsertCompletedReview(localRegistry, enriched, { actor }));
+    const { MAX_CLINICIAN_CASES } = await import("./clinicianCases.js");
+    return {
+      registry,
+      cases: listOpenCaseEntries(registry, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES),
+      serverSynced: false,
+    };
+  }
+
+  let registry = saveRegistry(renameCompletedCase(localRegistry, renameArgs));
+  let serverSynced = false;
+
+  try {
+    const displayName = String(enriched.name || "").trim();
+    if (displayName) {
+      const response = await updateClinicianPatientApi(patientId, {
+        displayName,
+        recordVersion: patient?.recordVersion ?? enriched.recordVersion,
+      });
+      serverSynced = true;
+      if (response?.patient) {
+        registry = saveRegistry(renameCompletedCase(
+          mergePatientRecord(registry, response.patient),
+          renameArgs,
+        ));
+      }
+      try {
+        const loaded = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+        registry = saveRegistry(renameCompletedCase(loaded.registry, renameArgs));
+      } catch {
+        // Keep the locally renamed registry from above.
+      }
+    }
+  } catch {
+    // Keep the locally renamed registry from above.
+  }
+
+  const { MAX_CLINICIAN_CASES } = await import("./clinicianCases.js");
+  return {
+    registry,
+    cases: listOpenCaseEntries(registry, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES),
+    serverSynced,
+  };
+}
+
+export async function persistCaseSave(caseEntry, { localRegistry, actor }) {
+  const registry = await hydrateRegistryForSave(localRegistry, caseEntry.id);
+  const review = getReview(registry, caseEntry.id);
+  if (isReviewCompleted(review)) {
+    return persistCaseRename(caseEntry, { localRegistry: registry, actor });
+  }
+  return persistCompletedReview(caseEntry, { localRegistry: registry, actor });
 }
 
 export async function persistFollowUpReview(reviewId, { localRegistry, actor }) {

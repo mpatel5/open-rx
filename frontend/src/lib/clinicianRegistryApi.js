@@ -1,4 +1,4 @@
-import { request, postJson } from "../api.js";
+import { patchJson, request, postJson } from "../api.js";
 
 export function fetchClinicianRegistrySnapshot(options = {}) {
   const params = new URLSearchParams();
@@ -21,6 +21,15 @@ export function fetchClinicianPatient(patientId) {
   return request(`/api/clinician/patients/${encodeURIComponent(patientId)}`);
 }
 
+export function updateClinicianPatientApi(patientId, payload) {
+  const displayName = String(payload.displayName || "").trim();
+  const recordVersion = payload.recordVersion;
+  return patchJson(`/api/clinician/patients/${encodeURIComponent(patientId)}`, {
+    display_name: displayName,
+    record_version: recordVersion != null ? Number(recordVersion) : null,
+  });
+}
+
 export function createClinicianPatient(payload) {
   return postJson("/api/clinician/patients", {
     display_name: payload.displayName,
@@ -30,6 +39,13 @@ export function createClinicianPatient(payload) {
     date_of_birth: payload.dateOfBirth || null,
     medical_record_number: payload.medicalRecordNumber || null,
     contact: payload.contact || null,
+  });
+}
+
+export function deleteClinicianPatientApi(patientId, { recordVersion } = {}) {
+  const params = recordVersion != null ? `?record_version=${recordVersion}` : "";
+  return request(`/api/clinician/patients/${encodeURIComponent(patientId)}${params}`, {
+    method: "DELETE",
   });
 }
 

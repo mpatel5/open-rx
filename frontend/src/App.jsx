@@ -40,17 +40,22 @@ import {
   prepareClinicianReviewRegistration,
 } from "./lib/clinicianReview";
 import {
+  buildCaseEntryFromReview,
   dashboardWorkflowCounts,
   getPatient,
-  listOpenCaseEntries,
+  getReview,
+  listSavedReviewEntries,
+  repairRegistryPatientLinks,
   WORKFLOW_BUCKET,
 } from "./lib/clinicianRegistry";
 import {
   loadAuditEventsFromServer,
+  persistCaseSave,
   persistCompletedReview,
   persistDraftUpdate,
   persistFollowUpReview,
   persistPatientArchive,
+  persistPatientDelete,
   persistPatientMerge,
   persistPatientRestore,
   persistStartDraftReview,
@@ -198,6 +203,7 @@ function App() {
   const [activeDraftId, setActiveDraftId] = useState(null);
   const [clinicianRegistry, setClinicianRegistry] = useState(loadClinicianRegistry);
   const [clinicianCases, setClinicianCases] = useState(loadClinicianCases);
+  const [clinicianSavingCase, setClinicianSavingCase] = useState(false);
   const [workflowBucketFilter, setWorkflowBucketFilter] = useState(WORKFLOW_BUCKET.ACTIVE_PATIENTS);
   const [workflowCounts, setWorkflowCounts] = useState({});
   const [registryOffline, setRegistryOffline] = useState(false);
@@ -276,9 +282,11 @@ function App() {
       });
       if (cancelled) return;
       setRegistryOffline(Boolean(loaded.offline));
-      setClinicianRegistry(loaded.registry);
-      setWorkflowCounts(loaded.workflowCounts || dashboardWorkflowCounts(loaded.registry, { includeDemo: true }));
-      setClinicianCases(listOpenCaseEntriesFromRegistry(loaded.registry, workspace.settings));
+      const repaired = repairRegistryPatientLinks(loaded.registry);
+      setClinicianRegistry(repaired);
+      saveClinicianRegistry(repaired);
+      setWorkflowCounts(loaded.workflowCounts || dashboardWorkflowCounts(repaired, { includeDemo: true }));
+      setClinicianCases(listSavedReviewEntries(repaired, { includeDemo: workspace.settings?.showDemoPatient !== false }));
     })();
     return () => {
       cancelled = true;
@@ -290,7 +298,9 @@ function App() {
   }
 
   function loadClinicianCasesFromRegistry(registry, settings = {}) {
-    return listOpenCaseEntries(registry, { includeDemo: settings?.showDemoPatient !== false });
+    return listSavedReviewEntries(repairRegistryPatientLinks(registry), {
+      includeDemo: settings?.showDemoPatient !== false,
+    });
   }
 
   const showDemoPatients = clinicianWorkspace.settings?.showDemoPatient !== false;
@@ -311,9 +321,11 @@ function App() {
   const lifecycleCounts = workflowCounts;
 
   function refreshRegistryState(registry, settings = clinicianWorkspace.settings) {
-    setClinicianRegistry(registry);
-    setWorkflowCounts(dashboardWorkflowCounts(registry, { includeDemo: settings?.showDemoPatient !== false }));
-    setClinicianCases(loadClinicianCasesFromRegistry(registry, settings));
+    const repaired = repairRegistryPatientLinks(registry);
+    saveClinicianRegistry(repaired);
+    setClinicianRegistry(repaired);
+    setWorkflowCounts(dashboardWorkflowCounts(repaired, { includeDemo: settings?.showDemoPatient !== false }));
+    setClinicianCases(loadClinicianCasesFromRegistry(repaired, settings));
   }
 
   function syncRegistryState(registry, settings = clinicianWorkspace.settings) {
@@ -398,6 +410,29 @@ function App() {
       actor: provider?.email || "clinician",
     });
     refreshRegistryState(next);
+  }
+
+  async function handleDeletePatient(patientId) {
+    const patient = getPatient(clinicianRegistry, patientId);
+    if (!patient) return;
+    const label = patient.displayName || "this patient";
+    if (!window.confirm(`Permanently delete “${label}”? This cannot be undone.`)) {
+      return;
+    }
+    const next = await persistPatientDelete(patientId, {
+      recordVersion: patient?.recordVersion,
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(next);
+    if (activePatientId === patientId) {
+      setActivePatientId(null);
+      setScreen("clinician-patients");
+    }
+    if (providerInitialCase?.patientId === patientId) {
+      setProviderInitialCase(null);
+      setReport(null);
+    }
   }
 
   async function handleMergePatients(sourcePatientId, targetPatientId) {
@@ -523,6 +558,9 @@ function App() {
       setScreen("clinician-home");
       return;
     }
+    if (item.screen === "clinician-patients") {
+      refreshRegistryState(repairRegistryPatientLinks(clinicianRegistry));
+    }
     setScreen(item.screen);
   }
 
@@ -592,14 +630,37 @@ function App() {
     setScreen("patient-home");
   }
 
-  function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
-    const entry = buildClinicianCase({ id, analysis, intakeProfile: profile, name });
-    const cases = upsertClinicianCase(entry);
-    setClinicianCases(cases);
-    setClinicianRegistry(loadClinicianRegistry());
-    setIntakeProfile(entry.intakeProfile);
-    setReport(entry.report);
-    return entry;
+  async function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
+    setClinicianSavingCase(true);
+    try {
+      const registry = loadClinicianRegistry();
+      const review = getReview(registry, id);
+      const entry = {
+        ...buildClinicianCase({
+          id,
+          analysis,
+          intakeProfile: profile,
+          name,
+          patientId: review?.patientId || providerInitialCase?.patientId || null,
+        }),
+        recordVersion: review?.recordVersion ?? providerInitialCase?.recordVersion ?? null,
+      };
+      const result = await persistCaseSave(entry, {
+        localRegistry: registry,
+        actor: provider?.email || "clinician",
+      });
+      const repaired = repairRegistryPatientLinks(result.registry);
+      refreshRegistryState(repaired);
+      const saved = loadClinicianCasesFromRegistry(repaired).find((item) => item.id === id)
+        || buildCaseEntryFromReview(repaired, id)
+        || { ...entry, name };
+      setProviderInitialCase(saved);
+      setIntakeProfile(saved.intakeProfile);
+      setReport(saved.report);
+      return saved;
+    } finally {
+      setClinicianSavingCase(false);
+    }
   }
 
   function openClinicianCase(entry) {
@@ -619,6 +680,31 @@ function App() {
     setIntakeProfile(registration.normalized.intakeProfile || null);
     setReport(registration.normalized);
     setScreen("clinical-mission-control");
+  }
+
+  async function handleArchiveCurrentCase() {
+    const entry = activeSavedCase;
+    if (!entry?.id) return;
+    const label = entry.name || "this review";
+    if (!window.confirm(`Archive “${label}”? You can restore the patient from Archived patients later.`)) {
+      return;
+    }
+    const patientId = entry.patientId || getReview(clinicianRegistry, entry.id)?.patientId;
+    if (patientId) {
+      const patient = getPatient(clinicianRegistry, patientId);
+      const next = await persistPatientArchive(patientId, {
+        reason: "Archived from review",
+        recordVersion: patient?.recordVersion,
+        localRegistry: clinicianRegistry,
+        actor: provider?.email || "clinician",
+      });
+      refreshRegistryState(next);
+    } else {
+      handleDeleteClinicianCase(entry);
+    }
+    setReport(null);
+    setProviderInitialCase(null);
+    setScreen("clinician-home");
   }
 
   function handleDeleteClinicianCase(entry) {
@@ -805,14 +891,22 @@ function App() {
     return next;
   }
 
-  function completeClinicianReview(analysis, options = {}) {
+  async function completeClinicianReview(analysis, options = {}) {
     const registration = prepareClinicianReviewRegistration(analysis, options);
+    const review = getReview(clinicianRegistry, registration.caseEntry.id);
+    const caseEntry = {
+      ...registration.caseEntry,
+      patientId: registration.caseEntry.patientId || review?.patientId || null,
+      recordVersion: review?.recordVersion ?? null,
+    };
     setIntakeProfile(registration.normalized.intakeProfile || null);
     setReport(registration.normalized);
-    setProviderInitialCase(registration.caseEntry);
-    const cases = upsertClinicianCase(registration.caseEntry);
-    setClinicianCases(cases);
-    setClinicianRegistry(loadClinicianRegistry());
+    setProviderInitialCase(caseEntry);
+    const result = await persistCompletedReview(caseEntry, {
+      localRegistry: clinicianRegistry,
+      actor: provider?.email || "clinician",
+    });
+    refreshRegistryState(repairRegistryPatientLinks(result.registry));
     if (options.workspace) {
       setProviderWorkspace(options.workspace);
     }
@@ -825,7 +919,7 @@ function App() {
   }
 
   function handleProviderAnalysisComplete(analysis, profile, workspace, draftId) {
-    completeClinicianReview(analysis, {
+    void completeClinicianReview(analysis, {
       intakeProfile: profile,
       caseId: workspace?.caseId,
       workspace,
@@ -888,6 +982,11 @@ function App() {
 
   const clinicianDisplayName = formatClinicianDisplayName(provider);
   const activeCaseId = report?.caseId || providerInitialCase?.id || null;
+  const activeSavedCase = useMemo(() => {
+    if (!activeCaseId) return providerInitialCase;
+    return clinicianCases.find((item) => item.id === activeCaseId) || providerInitialCase;
+  }, [activeCaseId, clinicianCases, providerInitialCase]);
+  const activeCaseSaved = Boolean(activeSavedCase?.report);
   const activeCaseDispositions = activeCaseId
     ? (clinicianWorkspace.dispositions?.[activeCaseId] || {})
     : {};
@@ -1040,6 +1139,7 @@ function App() {
             onOpenCompletedReview={openCompletedReviewFromPanel}
             onResumeDraft={resumeClinicianDraft}
             onStartNewReview={startNewClinicianIntake}
+            onDeletePatient={handleDeletePatient}
           />
         )}
 
@@ -1053,6 +1153,7 @@ function App() {
             onOpenReview={openReviewById}
             onArchivePatient={handleArchivePatient}
             onRestorePatient={handleRestorePatient}
+            onDeletePatient={handleDeletePatient}
             onMergePatients={handleMergePatients}
             onStartFollowUpReview={handleStartFollowUpReview}
           />
@@ -1201,6 +1302,11 @@ function App() {
               setScreen("note");
             }}
             onNewReview={startNewClinicianReview}
+            onSaveCase={handleSaveClinicianCase}
+            onArchiveCase={handleArchiveCurrentCase}
+            savedCaseName={activeSavedCase?.name || ""}
+            caseSaved={activeCaseSaved}
+            savingCase={clinicianSavingCase}
           />
         )}
 
@@ -1228,6 +1334,12 @@ function App() {
                 setNoteReturn("report");
                 setScreen("note");
               }}
+              caseId={activeCaseId}
+              onSaveCase={handleSaveClinicianCase}
+              onArchiveCase={handleArchiveCurrentCase}
+              savedCaseName={activeSavedCase?.name || ""}
+              caseSaved={activeCaseSaved}
+              savingCase={clinicianSavingCase}
             />
           </ClinicianReviewShell>
         )}

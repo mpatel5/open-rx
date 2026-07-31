@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   archivePatient,
+  buildCaseEntryFromReview,
   createPatient,
   createReview,
   deriveWorkflowBucket,
   derivePatientStatus,
+  getPatient,
   loadRegistry,
   mergePatients,
   PATIENT_ENVIRONMENT,
   PATIENT_STATUS,
+  renameCompletedCase,
   restorePatient,
   REVIEW_STATUS,
   saveRegistry,
@@ -135,5 +138,33 @@ describe("clinicianRegistry", () => {
     } finally {
       global.localStorage = original;
     }
+  });
+
+  it("renameCompletedCase updates display name when patient record is missing", () => {
+    const review = {
+      id: "review-1",
+      patientId: "patient-1",
+      status: REVIEW_STATUS.COMPLETED,
+      report: sampleReport("Mary Smith"),
+      intakeProfile: { medications: ["warfarin"], age: 78, sex: "female" },
+      savedAt: "2026-01-01T00:00:00.000Z",
+      completedAt: "2026-01-01T00:00:00.000Z",
+    };
+    const registry = renameCompletedCase(
+      { version: 3, patients: [], reviews: [review], auditLog: [] },
+      { reviewId: "review-1", name: "Mary Smith · warfarin polypharmacy" },
+    );
+    const patient = getPatient(registry, "patient-1");
+    assert.equal(patient.displayName, "Mary Smith · warfarin polypharmacy");
+    const caseEntry = buildCaseEntryFromReview(registry, "review-1");
+    assert.equal(caseEntry.name, "Mary Smith · warfarin polypharmacy");
+  });
+
+  it("renameCompletedCase updates display name when review id is missing from registry", () => {
+    const registry = renameCompletedCase(
+      { version: 3, patients: [{ id: "patient-1", displayName: "New patient", status: PATIENT_STATUS.ACTIVE }], reviews: [], auditLog: [] },
+      { reviewId: null, patientId: "patient-1", name: "Renamed patient" },
+    );
+    assert.equal(getPatient(registry, "patient-1").displayName, "Renamed patient");
   });
 });

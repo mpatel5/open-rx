@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SummaryCards from "../components/SummaryCards";
+import ClinicianSaveCaseControl from "../components/clinical/ClinicianSaveCaseControl";
 import DataQualityPanel from "../components/DataQualityPanel";
 import MissingLabsPanel from "../components/MissingLabsPanel";
 import InteractionTable from "../components/InteractionTable";
@@ -35,6 +36,10 @@ function ClinicianReport({
   onCancelSaveCase,
   onRequestSaveCase,
   savedCaseName = "",
+  caseId = null,
+  onSaveCase,
+  onArchiveCase,
+  savingCase = false,
 }) {
   const summary = report.summary;
   const result = report.result;
@@ -64,6 +69,18 @@ function ClinicianReport({
             </p>
           </div>
           <div className="report-actions no-print">
+            {onSaveCase && (
+              <ClinicianSaveCaseControl
+                report={report}
+                intakeProfile={intakeProfile}
+                caseId={caseId}
+                savedName={savedCaseName}
+                caseSaved={caseSaved}
+                saving={savingCase}
+                onSave={onSaveCase}
+                onArchive={onArchiveCase}
+              />
+            )}
             <button className="secondary-button" type="button" onClick={() => window.print()}>
               Print
             </button>

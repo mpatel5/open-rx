@@ -85,11 +85,9 @@ export function deleteClinicianCase(id, { reason = "Archived from saved cases", 
   return listOpenCaseEntries(next, { includeDemo: true });
 }
 
-export function upsertClinicianCase(entry) {
-  let registry = loadRegistry();
-  registry = upsertCompletedReview(registry, entry);
-  registry = saveRegistry(registry);
-  return listOpenCaseEntries(registry, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES);
+export function upsertClinicianCase(entry, registry = loadRegistry()) {
+  const next = saveRegistry(upsertCompletedReview(registry, entry));
+  return listOpenCaseEntries(next, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES);
 }
 
 export function ensureDemoCasesInRegistry(registry, settings = {}) {

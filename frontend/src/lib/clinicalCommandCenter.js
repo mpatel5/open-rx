@@ -171,7 +171,6 @@ export function buildExecutiveWorkspaceFromReport(report, findings = null) {
     recommendationCount: recommendations.length,
     immediateReviewCount: resolvedFindings.filter((finding) => finding.severity === "high").length,
     pillBurden: typeof pillBurden === "string" ? pillBurden : pillBurden?.display || null,
-    optimizationScore: exec.optimization_score_display || report?.summary?.mos?.current_display || null,
     keyFindings: exec.key_findings || [],
   };
 }

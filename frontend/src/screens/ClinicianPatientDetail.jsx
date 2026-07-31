@@ -21,6 +21,7 @@ export default function ClinicianPatientDetail({
   onOpenReview,
   onArchivePatient,
   onRestorePatient,
+  onDeletePatient,
   onMergePatients,
   onStartFollowUpReview,
   mergeCandidates = [],
@@ -42,6 +43,7 @@ export default function ClinicianPatientDetail({
   const reviews = listReviewsForPatient(registry, patient.id, { includeArchived: true });
   const isArchived = [PATIENT_STATUS.ARCHIVED, PATIENT_STATUS.MERGED, PATIENT_STATUS.DECEASED, PATIENT_STATUS.TRANSFERRED]
     .includes(patient.status);
+  const canDelete = patient.status === PATIENT_STATUS.ARCHIVED;
   const latestReview = patient.latestReview || reviews.find((review) => review.status === REVIEW_STATUS.COMPLETED);
 
   return (
@@ -64,9 +66,20 @@ export default function ClinicianPatientDetail({
           <div className="cmc-dashboard-header-side">
             {clinicianName && <p className="cmc-dashboard-clinician">Assigned: {clinicianName}</p>}
             {isArchived ? (
-              <button type="button" className="primary-button" onClick={() => onRestorePatient?.(patient.id)}>
-                Restore
-              </button>
+              <div className="cmc-save-case-actions">
+                <button type="button" className="primary-button" onClick={() => onRestorePatient?.(patient.id)}>
+                  Restore
+                </button>
+                {canDelete && (
+                  <button
+                    type="button"
+                    className="secondary-button cmc-save-case-delete"
+                    onClick={() => onDeletePatient?.(patient.id)}
+                  >
+                    Delete permanently
+                  </button>
+                )}
+              </div>
             ) : (
               <button type="button" className="secondary-button" onClick={() => setShowArchiveDialog(true)}>
                 Archive patient
@@ -89,6 +102,7 @@ export default function ClinicianPatientDetail({
             <h2 className="cmc-section-title">Archived</h2>
             <p className="muted">
               Archived {formatPanelTimestamp(patient.archivedAt)} · {patient.archiveReason || "No reason recorded"}
+              {canDelete ? " · You can restore this record or delete it permanently." : ""}
             </p>
           </section>
         )}

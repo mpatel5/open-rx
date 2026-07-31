@@ -336,6 +336,74 @@ export function getReview(registry, reviewId) {
   return (registry.reviews || []).find((review) => review.id === reviewId) || null;
 }
 
+export function enrichCaseEntryForPersist(registry, caseEntry) {
+  const review = getReview(registry, caseEntry.id);
+  return {
+    ...caseEntry,
+    patientId: caseEntry.patientId || review?.patientId || null,
+    recordVersion: caseEntry.recordVersion ?? review?.recordVersion ?? null,
+  };
+}
+
+export function mergePatientRecord(registry, patientRecord) {
+  if (!patientRecord?.id) return registry;
+  const existing = getPatient(registry, patientRecord.id);
+  const patients = existing
+    ? (registry.patients || []).map((patient) => (
+      patient.id === patientRecord.id ? { ...patient, ...patientRecord } : patient
+    ))
+    : [...(registry.patients || []), patientRecord];
+  return syncRegistryPatientStatuses({ ...registry, patients });
+}
+
+export function renameCompletedCase(registry, {
+  reviewId,
+  name,
+  patientId: patientIdOverride = null,
+  actor = "clinician",
+}) {
+  const review = reviewId ? getReview(registry, reviewId) : null;
+  const patientId = review?.patientId || patientIdOverride;
+  if (!patientId) return registry;
+  const displayName = String(name || "").trim();
+  if (!displayName) return registry;
+
+  const existingPatient = getPatient(registry, patientId);
+  const profile = review?.intakeProfile || review?.report?.intakeProfile || null;
+  const report = review?.report || null;
+  const patients = existingPatient
+    ? (registry.patients || []).map((patient) => (
+      patient.id === patientId
+        ? { ...patient, displayName, updatedAt: nowIso() }
+        : patient
+    ))
+    : [
+      ...(registry.patients || []),
+      {
+        id: patientId,
+        displayName,
+        status: PATIENT_STATUS.ACTIVE,
+        environment: PATIENT_ENVIRONMENT.PRODUCTION,
+        assignedClinician: null,
+        createdAt: review?.savedAt || review?.completedAt || nowIso(),
+        updatedAt: nowIso(),
+        demographics: {
+          age: profile?.age ?? report?.summary?.patient?.age ?? null,
+          sex: profile?.sex ?? report?.summary?.patient?.sex ?? null,
+        },
+      },
+    ];
+
+  const next = { ...registry, patients };
+  return appendAudit(syncRegistryPatientStatuses(next), {
+    action: "patient_renamed",
+    patientId,
+    reviewId: reviewId || null,
+    actor,
+    details: { displayName },
+  });
+}
+
 export function listReviewsForPatient(registry, patientId, { includeArchived = true } = {}) {
   return (registry.reviews || [])
     .filter((review) => review.patientId === patientId && (includeArchived || review.status !== REVIEW_STATUS.ARCHIVED))
@@ -481,6 +549,21 @@ export function archivePatient(registry, patientId, { reason, actor = "clinician
     details: { displayName: patient.displayName },
   });
   return syncRegistryPatientStatuses(next);
+}
+
+export function deletePatientRecord(registry, patientId, { actor = "clinician" } = {}) {
+  const patient = getPatient(registry, patientId);
+  if (!patient || patient.status !== PATIENT_STATUS.ARCHIVED) return registry;
+  const next = {
+    ...registry,
+    patients: (registry.patients || []).filter((item) => item.id !== patientId),
+    reviews: (registry.reviews || []).filter((item) => item.patientId !== patientId),
+  };
+  return appendAudit(next, {
+    action: "patient_deleted",
+    actor,
+    details: { displayName: patient.displayName, deletedPatientId: patientId },
+  });
 }
 
 export function restorePatient(registry, patientId, { actor = "clinician" }) {
@@ -640,22 +723,62 @@ export function buildCaseEntryFromReview(registry, reviewId) {
 }
 
 export function listOpenCaseEntries(registry, options = {}) {
-  const patients = listPatients(registry, {
+  return listSavedReviewEntries(registry, {
+    ...options,
+    requireFindingsData: true,
+  });
+}
+
+export function listSavedReviewEntries(registry, options = {}) {
+  const {
+    requireFindingsData = false,
+    includeDemo = true,
+    includeTest = true,
+  } = options;
+  const repaired = repairRegistryPatientLinks(registry);
+  const patients = listPatients(repaired, {
     includeArchived: false,
-    includeDemo: options.includeDemo === true,
-    includeTest: options.includeTest !== false,
+    includeDemo,
+    includeTest,
   });
   const patientIds = new Set(patients.map((patient) => patient.id));
-  return (registry.reviews || [])
+
+  return (repaired.reviews || [])
     .filter((review) => (
-      patientIds.has(review.patientId)
+      review.patientId
+      && patientIds.has(review.patientId)
       && review.status === REVIEW_STATUS.COMPLETED
       && review.report
-      && hasReportFindingsData(review.report)
+      && (!requireFindingsData || hasReportFindingsData(review.report))
     ))
     .sort((a, b) => String(b.completedAt || b.savedAt).localeCompare(String(a.completedAt || a.savedAt)))
-    .map((review) => buildCaseEntryFromReview(registry, review.id))
+    .map((review) => buildCaseEntryFromReview(repaired, review.id))
     .filter(Boolean);
+}
+
+export function repairRegistryPatientLinks(registry) {
+  const patients = [...(registry.patients || [])];
+  const patientIds = new Set(patients.map((patient) => patient.id));
+  let changed = false;
+
+  for (const review of registry.reviews || []) {
+    if (!review.patientId || patientIds.has(review.patientId)) continue;
+    const profile = review.intakeProfile || review.report?.intakeProfile || null;
+    const report = review.report || null;
+    patients.push({
+      id: review.patientId,
+      displayName: patientDisplayName(null, profile, report),
+      status: PATIENT_STATUS.ACTIVE,
+      environment: PATIENT_ENVIRONMENT.PRODUCTION,
+      createdAt: review.savedAt || nowIso(),
+      updatedAt: review.completedAt || review.savedAt || nowIso(),
+    });
+    patientIds.add(review.patientId);
+    changed = true;
+  }
+
+  if (!changed) return registry;
+  return syncRegistryPatientStatuses({ ...registry, patients });
 }
 
 export function upsertCompletedReview(registry, caseLikeEntry, { actor = "clinician" } = {}) {
@@ -668,17 +791,17 @@ export function upsertCompletedReview(registry, caseLikeEntry, { actor = "clinic
       status: REVIEW_STATUS.COMPLETED,
       actor,
     });
-    if (caseLikeEntry.name) {
-      next = {
-        ...next,
-        patients: (next.patients || []).map((patient) => (
-          patient.id === existingReview.patientId
-            ? { ...patient, displayName: caseLikeEntry.name, updatedAt: nowIso() }
-            : patient
-        )),
-      };
+    if (caseLikeEntry.name && existingReview.patientId) {
+      next = renameCompletedCase(next, {
+        reviewId,
+        name: caseLikeEntry.name,
+        patientId: existingReview.patientId,
+        actor,
+      });
+    } else {
+      next = syncRegistryPatientStatuses(next);
     }
-    return syncRegistryPatientStatuses(next);
+    return next;
   }
 
   const profile = caseLikeEntry.intakeProfile || caseLikeEntry.report?.intakeProfile || null;

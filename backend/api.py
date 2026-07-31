@@ -2210,12 +2210,14 @@ from backend.services.clinical.clinician_registry import (  # noqa: E402
     complete_review as registry_complete_review,
     create_patient as registry_create_patient,
     create_review as registry_create_review,
+    delete_patient as registry_delete_patient,
     get_patient as registry_get_patient,
     get_review as registry_get_review,
     list_audit_events as registry_list_audit_events,
     list_patients as registry_list_patients,
     merge_patients as registry_merge_patients,
     restore_patient as registry_restore_patient,
+    update_patient_display_name as registry_update_patient_display_name,
     update_review_draft as registry_update_review_draft,
 )
 
@@ -2236,6 +2238,11 @@ class RegistryPatientCreateRequest(BaseModel):
     date_of_birth: str | None = None
     medical_record_number: str | None = None
     contact: dict[str, Any] | None = None
+
+
+class RegistryPatientUpdateRequest(BaseModel):
+    display_name: str
+    record_version: int | None = None
 
 
 class RegistryReviewCreateRequest(BaseModel):
@@ -2347,6 +2354,26 @@ def clinician_registry_get_patient(
         _handle_registry_error(exc)
 
 
+@app.patch("/api/clinician/patients/{patient_id}")
+def clinician_registry_update_patient(
+    patient_id: str,
+    request: RegistryPatientUpdateRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        patient = registry_update_patient_display_name(
+            provider["id"],
+            patient_id,
+            display_name=request.display_name,
+            actor=_registry_actor(provider),
+            expected_version=request.record_version,
+        )
+        return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
 @app.post("/api/clinician/patients/{patient_id}/archive")
 def clinician_registry_archive_patient(
     patient_id: str,
@@ -2382,6 +2409,24 @@ def clinician_registry_restore_patient(
             expected_version=record_version,
         )
         return {"patient": patient}
+    except RegistryError as exc:
+        _handle_registry_error(exc)
+
+
+@app.delete("/api/clinician/patients/{patient_id}")
+def clinician_registry_delete_patient(
+    patient_id: str,
+    authorization: str | None = Header(default=None),
+    record_version: int | None = Query(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        return registry_delete_patient(
+            provider["id"],
+            patient_id,
+            actor=_registry_actor(provider),
+            expected_version=record_version,
+        )
     except RegistryError as exc:
         _handle_registry_error(exc)
 

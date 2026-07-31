@@ -720,6 +720,52 @@ def archive_patient(
         return _patient_row_to_dict(updated)
 
 
+def update_patient_display_name(
+    clinician_id: int,
+    patient_id: str,
+    *,
+    display_name: str,
+    actor: str,
+    expected_version: int | None = None,
+) -> dict[str, Any]:
+    name = str(display_name or "").strip()
+    if not name:
+        raise RegistryError("Display name is required.", status_code=400)
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM clinician_patients WHERE clinician_id = ? AND id = ?",
+            (clinician_id, patient_id),
+        ).fetchone()
+        if not row:
+            raise RegistryError("Patient not found.", status_code=404)
+        _assert_patient_version(row, expected_version)
+        now = _iso()
+        conn.execute(
+            """
+            UPDATE clinician_patients
+            SET display_name = ?,
+                updated_at = ?,
+                row_version = row_version + 1
+            WHERE id = ?
+            """,
+            (name[:120], now, patient_id),
+        )
+        _append_audit(
+            conn,
+            clinician_id=clinician_id,
+            action="patient_renamed",
+            actor=actor,
+            patient_id=patient_id,
+            details={"displayName": name[:120], "previousName": row["display_name"]},
+        )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM clinician_patients WHERE id = ?",
+            (patient_id,),
+        ).fetchone()
+        return _patient_row_to_dict(updated)
+
+
 def restore_patient(
     clinician_id: int,
     patient_id: str,
@@ -765,6 +811,48 @@ def restore_patient(
             (patient_id,),
         ).fetchone()
         return _patient_row_to_dict(updated)
+
+
+def delete_patient(
+    clinician_id: int,
+    patient_id: str,
+    *,
+    actor: str,
+    expected_version: int | None = None,
+) -> dict[str, Any]:
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM clinician_patients WHERE clinician_id = ? AND id = ?",
+            (clinician_id, patient_id),
+        ).fetchone()
+        if not row:
+            raise RegistryError("Patient not found.", status_code=404)
+        if row["status"] != "archived":
+            raise RegistryError(
+                "Only archived patients can be permanently deleted.",
+                status_code=409,
+            )
+        _assert_patient_version(row, expected_version)
+        display_name = row["display_name"]
+        conn.execute(
+            "DELETE FROM clinician_reviews WHERE clinician_id = ? AND patient_id = ?",
+            (clinician_id, patient_id),
+        )
+        conn.execute(
+            "DELETE FROM clinician_patients WHERE clinician_id = ? AND id = ?",
+            (clinician_id, patient_id),
+        )
+        _append_audit(
+            conn,
+            clinician_id=clinician_id,
+            action="patient_deleted",
+            actor=actor,
+            patient_id=None,
+            reason="Permanently deleted from archive",
+            details={"displayName": display_name, "deletedPatientId": patient_id},
+        )
+        conn.commit()
+        return {"ok": True, "patientId": patient_id}
 
 
 def merge_patients(

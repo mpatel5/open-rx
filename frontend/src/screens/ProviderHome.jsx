@@ -236,23 +236,27 @@ function ProviderHome({
     setArchiveTarget(null);
   }
 
-  function confirmSaveCase() {
+  async function confirmSaveCase() {
     if (!latestAnalysis || !onSaveCase) return;
     const name = saveNameDraft.trim();
     if (!name) return;
     const profile = latestAnalysis.intakeProfile || null;
     const id = caseId || draftId || `case-${Date.now()}`;
     if (!caseId) setCaseId(id);
-    const entry = onSaveCase({
-      id,
-      analysis: latestAnalysis,
-      intakeProfile: profile,
-      name,
-    });
-    setSavedCaseName(entry?.name || name);
-    setCaseSaved(true);
-    setSaveNaming(false);
-    setSaveNotice(`Saved “${entry?.name || name}”.`);
+    try {
+      const entry = await onSaveCase({
+        id,
+        analysis: latestAnalysis,
+        intakeProfile: profile,
+        name,
+      });
+      setSavedCaseName(entry?.name || name);
+      setCaseSaved(true);
+      setSaveNaming(false);
+      setSaveNotice(`Saved “${entry?.name || name}”.`);
+    } catch (err) {
+      setSaveNotice(err?.message || "Could not save this review.");
+    }
   }
 
   function buildWorkspaceSnapshot(overrides = {}) {

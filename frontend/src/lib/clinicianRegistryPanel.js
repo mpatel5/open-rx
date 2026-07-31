@@ -6,6 +6,7 @@ import {
   REVIEW_STATUS_LABELS,
   listPatients,
   listReviewsForPatient,
+  repairRegistryPatientLinks,
 } from "./clinicianRegistry.js";
 import { clinicianCaseLabel } from "./clinicianCases.js";
 import { buildDraftIntakeRecord } from "./clinicianDraftIntakes.js";
@@ -96,7 +97,8 @@ export function buildPatientPanelRow(registry, patient) {
 }
 
 export function loadPatientPanelRows(registry, options = {}) {
-  return listPatients(registry, options).map((patient) => buildPatientPanelRow(registry, patient));
+  const repaired = repairRegistryPatientLinks(registry);
+  return listPatients(repaired, options).map((patient) => buildPatientPanelRow(repaired, patient));
 }
 
 export function listDraftIntakesFromRegistry(registry) {

@@ -1,5 +1,6 @@
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
 import {
+  PATIENT_STATUS,
   PATIENT_STATUS_LABELS,
   REVIEW_STATUS_LABELS,
   WORKFLOW_BUCKET,
@@ -7,7 +8,7 @@ import {
 } from "../lib/clinicianRegistry";
 import "../styles/clinical-mission-control.css";
 
-function PatientListRow({ row, onOpenPatient, onOpenReview }) {
+function PatientListRow({ row, onOpenPatient, onOpenReview, onDeletePatient, showDelete = false }) {
   const latestReview = row.latestReview || row.patient?.latestReview;
   return (
     <button type="button" className="cmc-panel-row" onClick={() => onOpenPatient?.(row)}>
@@ -21,6 +22,18 @@ function PatientListRow({ row, onOpenPatient, onOpenReview }) {
         <p className="cmc-panel-row-diagnoses">{row.display.lastReviewedAt || row.display.diagnoses}</p>
       </div>
       <div className="cmc-panel-row-side">
+        {showDelete && row.patientId && (
+          <button
+            type="button"
+            className="secondary-button cmc-save-case-delete"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDeletePatient?.(row.patientId);
+            }}
+          >
+            Delete
+          </button>
+        )}
         {row.caseEntry && (
           <button
             type="button"
@@ -38,6 +51,15 @@ function PatientListRow({ row, onOpenPatient, onOpenReview }) {
   );
 }
 
+const PATIENT_BUCKET_ORDER = [
+  WORKFLOW_BUCKET.RECENTLY_COMPLETED,
+  WORKFLOW_BUCKET.NEEDS_CLINICIAN_REVIEW,
+  WORKFLOW_BUCKET.IN_PROGRESS_REVIEWS,
+  WORKFLOW_BUCKET.ACTIVE_PATIENTS,
+  WORKFLOW_BUCKET.ARCHIVED_PATIENTS,
+  WORKFLOW_BUCKET.DEMO_PATIENTS,
+];
+
 export default function ClinicianPatients({
   patientRows = [],
   draftIntakes = [],
@@ -46,9 +68,10 @@ export default function ClinicianPatients({
   onOpenCompletedReview,
   onResumeDraft,
   onStartNewReview,
+  onDeletePatient,
 }) {
   const grouped = Object.fromEntries(
-    Object.values(WORKFLOW_BUCKET).map((bucket) => [bucket, []])
+    PATIENT_BUCKET_ORDER.map((bucket) => [bucket, []])
   );
   for (const row of patientRows) {
     const bucket = row.workflowBucket || row.patient?.workflowBucket || WORKFLOW_BUCKET.ACTIVE_PATIENTS;
@@ -70,8 +93,10 @@ export default function ClinicianPatients({
           </button>
         </header>
 
-        {Object.entries(grouped).map(([bucket, rows]) => (
-          rows.length > 0 && (
+        {PATIENT_BUCKET_ORDER.map((bucket) => {
+          const rows = grouped[bucket] || [];
+          if (!rows.length) return null;
+          return (
             <section key={bucket} className="cmc-panel-section" aria-labelledby={`patients-${bucket}`}>
               <h2 id={`patients-${bucket}`} className="cmc-section-title">
                 {WORKFLOW_BUCKET_LABELS[bucket]} ({rows.length})
@@ -83,12 +108,17 @@ export default function ClinicianPatients({
                     row={row}
                     onOpenPatient={onOpenPatient}
                     onOpenReview={onOpenCompletedReview}
+                    onDeletePatient={onDeletePatient}
+                    showDelete={
+                      bucket === WORKFLOW_BUCKET.ARCHIVED_PATIENTS
+                      && row.patient?.status === PATIENT_STATUS.ARCHIVED
+                    }
                   />
                 ))}
               </div>
             </section>
-          )
-        ))}
+          );
+        })}
 
         <section className="cmc-panel-section" aria-labelledby="cmc-in-progress-title">
           <h2 id="cmc-in-progress-title" className="cmc-section-title">Draft intakes</h2>

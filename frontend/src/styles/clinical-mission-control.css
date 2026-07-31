@@ -135,6 +135,56 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: flex-start;
+}
+
+.cmc-save-case-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cmc-save-case-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.cmc-save-case-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+}
+
+.cmc-save-case-field input {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.cmc-save-case-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cmc-save-case-current {
+  font-size: 13px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmc-save-case-delete {
+  color: var(--danger-ink);
+}
+
+.cmc-save-case-notice {
+  margin: 0;
+  font-size: 12px;
 }
 
 .cmc-patient-header {
