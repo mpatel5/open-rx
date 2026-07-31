@@ -40,6 +40,22 @@ function isReviewConflictError(err) {
   return /immutable|modified by another session/i.test(message);
 }
 
+function isVersionConflictError(err) {
+  const message = String(err?.message || "");
+  return /modified by another session/i.test(message);
+}
+
+async function patchPatientDisplayName(patientId, { displayName, recordVersion }) {
+  try {
+    return await updateClinicianPatientApi(patientId, { displayName, recordVersion });
+  } catch (err) {
+    if (isVersionConflictError(err) && recordVersion != null) {
+      return updateClinicianPatientApi(patientId, { displayName, recordVersion: null });
+    }
+    throw err;
+  }
+}
+
 async function hydrateRegistryForSave(localRegistry, reviewId) {
   const localReview = getReview(localRegistry, reviewId);
   if (isReviewCompleted(localReview)) {
@@ -182,6 +198,9 @@ export async function persistCompletedReview(caseEntry, { localRegistry, actor }
       });
       const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
       saveRegistry(registry);
+      if (String(caseEntry.name || "").trim()) {
+        return persistCaseRename(caseEntry, { localRegistry: registry, actor });
+      }
       return {
         registry,
         cases: listOpenCaseEntries(registry, { includeDemo: true }),
@@ -205,10 +224,23 @@ export async function persistCompletedReview(caseEntry, { localRegistry, actor }
 }
 
 export async function persistCaseRename(caseEntry, { localRegistry, actor }) {
-  const enriched = enrichCaseEntryForPersist(localRegistry, caseEntry);
-  const review = getReview(localRegistry, enriched.id);
-  const patientId = enriched.patientId || review?.patientId || null;
-  const patient = patientId ? getPatient(localRegistry, patientId) : null;
+  let registry = localRegistry;
+  let enriched = enrichCaseEntryForPersist(registry, caseEntry);
+  let review = getReview(registry, enriched.id);
+  let patientId = enriched.patientId || review?.patientId || null;
+
+  if (!patientId) {
+    try {
+      const loaded = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+      registry = loaded.registry;
+      enriched = enrichCaseEntryForPersist(registry, caseEntry);
+      review = getReview(registry, enriched.id);
+      patientId = enriched.patientId || review?.patientId || null;
+    } catch {
+      // Keep using the local registry snapshot.
+    }
+  }
+
   const renameArgs = {
     reviewId: enriched.id,
     name: enriched.name,
@@ -218,24 +250,25 @@ export async function persistCaseRename(caseEntry, { localRegistry, actor }) {
 
   if (!patientId) {
     const { upsertCompletedReview } = await import("./clinicianRegistry.js");
-    const registry = saveRegistry(upsertCompletedReview(localRegistry, enriched, { actor }));
+    const next = saveRegistry(upsertCompletedReview(registry, enriched, { actor }));
     const { MAX_CLINICIAN_CASES } = await import("./clinicianCases.js");
     return {
-      registry,
-      cases: listOpenCaseEntries(registry, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES),
+      registry: next,
+      cases: listOpenCaseEntries(next, { includeDemo: true }).slice(0, MAX_CLINICIAN_CASES),
       serverSynced: false,
     };
   }
 
-  let registry = saveRegistry(renameCompletedCase(localRegistry, renameArgs));
+  registry = saveRegistry(renameCompletedCase(registry, renameArgs));
   let serverSynced = false;
 
   try {
     const displayName = String(enriched.name || "").trim();
     if (displayName) {
-      const response = await updateClinicianPatientApi(patientId, {
+      const patient = getPatient(registry, patientId);
+      const response = await patchPatientDisplayName(patientId, {
         displayName,
-        recordVersion: patient?.recordVersion ?? enriched.recordVersion,
+        recordVersion: enriched.patientRecordVersion ?? patient?.recordVersion ?? null,
       });
       serverSynced = true;
       if (response?.patient) {

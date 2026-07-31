@@ -45,6 +45,7 @@ import {
   getPatient,
   getReview,
   listSavedReviewEntries,
+  mergeRegistryPatientNames,
   repairRegistryPatientLinks,
   WORKFLOW_BUCKET,
 } from "./lib/clinicianRegistry";
@@ -282,7 +283,10 @@ function App() {
       });
       if (cancelled) return;
       setRegistryOffline(Boolean(loaded.offline));
-      const repaired = repairRegistryPatientLinks(loaded.registry);
+      const merged = loaded.offline
+        ? registry
+        : mergeRegistryPatientNames(loaded.registry, registry);
+      const repaired = repairRegistryPatientLinks(merged);
       setClinicianRegistry(repaired);
       saveClinicianRegistry(repaired);
       setWorkflowCounts(loaded.workflowCounts || dashboardWorkflowCounts(repaired, { includeDemo: true }));
@@ -346,13 +350,17 @@ function App() {
     : null;
 
   async function reloadRegistryFromServer(settings = clinicianWorkspace.settings) {
-    const loaded = await tryLoadRegistryHybrid(clinicianRegistry, {
+    const previous = clinicianRegistry;
+    const loaded = await tryLoadRegistryHybrid(previous, {
       includeDemo: settings?.showDemoPatient !== false,
       includeArchived: true,
     });
     setRegistryOffline(Boolean(loaded.offline));
-    refreshRegistryState(loaded.registry, settings);
-    return loaded.registry;
+    const registry = loaded.offline
+      ? previous
+      : mergeRegistryPatientNames(loaded.registry, previous);
+    refreshRegistryState(registry, settings);
+    return registry;
   }
 
   function persistClinicianWorkspace(nextWorkspace) {
@@ -559,7 +567,9 @@ function App() {
       return;
     }
     if (item.screen === "clinician-patients") {
-      refreshRegistryState(repairRegistryPatientLinks(clinicianRegistry));
+      void reloadRegistryFromServer().catch(() => {
+        refreshRegistryState(repairRegistryPatientLinks(clinicianRegistry));
+      });
     }
     setScreen(item.screen);
   }
@@ -633,17 +643,20 @@ function App() {
   async function handleSaveClinicianCase({ id, analysis, intakeProfile: profile, name }) {
     setClinicianSavingCase(true);
     try {
-      const registry = loadClinicianRegistry();
+      const registry = clinicianRegistry;
       const review = getReview(registry, id);
+      const patientId = review?.patientId || providerInitialCase?.patientId || null;
+      const patient = patientId ? getPatient(registry, patientId) : null;
       const entry = {
         ...buildClinicianCase({
           id,
           analysis,
           intakeProfile: profile,
           name,
-          patientId: review?.patientId || providerInitialCase?.patientId || null,
+          patientId,
         }),
         recordVersion: review?.recordVersion ?? providerInitialCase?.recordVersion ?? null,
+        patientRecordVersion: patient?.recordVersion ?? null,
       };
       const result = await persistCaseSave(entry, {
         localRegistry: registry,
@@ -651,9 +664,10 @@ function App() {
       });
       const repaired = repairRegistryPatientLinks(result.registry);
       refreshRegistryState(repaired);
-      const saved = loadClinicianCasesFromRegistry(repaired).find((item) => item.id === id)
-        || buildCaseEntryFromReview(repaired, id)
-        || { ...entry, name };
+      const saved = buildCaseEntryFromReview(repaired, id);
+      if (!saved) {
+        throw new Error("Could not save this review to the patient registry.");
+      }
       setProviderInitialCase(saved);
       setIntakeProfile(saved.intakeProfile);
       setReport(saved.report);

@@ -338,10 +338,13 @@ export function getReview(registry, reviewId) {
 
 export function enrichCaseEntryForPersist(registry, caseEntry) {
   const review = getReview(registry, caseEntry.id);
+  const patientId = caseEntry.patientId || review?.patientId || null;
+  const patient = patientId ? getPatient(registry, patientId) : null;
   return {
     ...caseEntry,
-    patientId: caseEntry.patientId || review?.patientId || null,
+    patientId,
     recordVersion: caseEntry.recordVersion ?? review?.recordVersion ?? null,
+    patientRecordVersion: caseEntry.patientRecordVersion ?? patient?.recordVersion ?? null,
   };
 }
 
@@ -354,6 +357,26 @@ export function mergePatientRecord(registry, patientRecord) {
     ))
     : [...(registry.patients || []), patientRecord];
   return syncRegistryPatientStatuses({ ...registry, patients });
+}
+
+export function mergeRegistryPatientNames(serverRegistry, localRegistry) {
+  if (!localRegistry?.patients?.length) return serverRegistry;
+  const localById = new Map(
+    (localRegistry.patients || []).map((patient) => [patient.id, patient]),
+  );
+  const patients = (serverRegistry.patients || []).map((patient) => {
+    const localPatient = localById.get(patient.id);
+    if (!localPatient?.displayName || localPatient.displayName === patient.displayName) {
+      return patient;
+    }
+    const localUpdated = Date.parse(localPatient.updatedAt || 0);
+    const serverUpdated = Date.parse(patient.updatedAt || 0);
+    if (Number.isFinite(localUpdated) && (!Number.isFinite(serverUpdated) || localUpdated >= serverUpdated)) {
+      return { ...patient, displayName: localPatient.displayName };
+    }
+    return patient;
+  });
+  return syncRegistryPatientStatuses({ ...serverRegistry, patients });
 }
 
 export function renameCompletedCase(registry, {

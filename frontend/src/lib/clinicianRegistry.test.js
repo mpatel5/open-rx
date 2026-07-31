@@ -14,6 +14,7 @@ import {
   PATIENT_STATUS,
   renameCompletedCase,
   restorePatient,
+  mergeRegistryPatientNames,
   REVIEW_STATUS,
   saveRegistry,
   upsertCompletedReview,
@@ -166,5 +167,32 @@ describe("clinicianRegistry", () => {
       { reviewId: null, patientId: "patient-1", name: "Renamed patient" },
     );
     assert.equal(getPatient(registry, "patient-1").displayName, "Renamed patient");
+  });
+
+  it("mergeRegistryPatientNames keeps a newer local display name", () => {
+    const serverRegistry = {
+      version: 3,
+      patients: [{
+        id: "patient-1",
+        displayName: "New patient",
+        status: PATIENT_STATUS.ACTIVE,
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      }],
+      reviews: [],
+      auditLog: [],
+    };
+    const localRegistry = {
+      version: 3,
+      patients: [{
+        id: "patient-1",
+        displayName: "Mary Smith · warfarin polypharmacy",
+        status: PATIENT_STATUS.ACTIVE,
+        updatedAt: "2026-01-02T00:00:00.000Z",
+      }],
+      reviews: [],
+      auditLog: [],
+    };
+    const merged = mergeRegistryPatientNames(serverRegistry, localRegistry);
+    assert.equal(getPatient(merged, "patient-1").displayName, "Mary Smith · warfarin polypharmacy");
   });
 });
