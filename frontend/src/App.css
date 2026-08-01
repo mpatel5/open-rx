@@ -1199,6 +1199,37 @@ tbody tr:hover {
 
 .patient-finding p { margin: 0; color: var(--ink-soft); }
 
+.patient-preventive-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.patient-preventive-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--paper-soft);
+}
+
+.patient-preventive-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.patient-preventive-text {
+  color: var(--ink-soft);
+}
+
+.patient-preventive-source {
+  margin: 10px 0 0;
+}
+
+.patient-preventive-footer {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
 /* ── Assistant ────────────────────────────────────────────── */
 .assistant {
   margin-top: 36px;

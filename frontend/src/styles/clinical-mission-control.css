@@ -1445,3 +1445,91 @@
   gap: 10px;
   margin-top: 20px;
 }
+
+.cmc-preventive {
+  margin-top: 28px;
+}
+
+.cmc-preventive-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.cmc-preventive-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.cmc-preventive-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--paper);
+}
+
+.cmc-preventive-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cmc-preventive-grade {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent, #2563eb);
+}
+
+.cmc-preventive-topic {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.cmc-preventive-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.cmc-preventive-text {
+  color: var(--ink-soft);
+}
+
+.cmc-preventive-source {
+  margin: 10px 0 0;
+}
+
+.cmc-preventive-ask {
+  margin-top: 10px;
+}
+
+.cmc-preventive-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.cmc-preventive-footer {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.cmc-preventive-operational {
+  margin-top: 8px;
+}
+
+.uspstf-html-content :is(p, ul, ol) {
+  margin: 0 0 8px;
+}
+
+.uspstf-html-content :is(p, ul, ol):last-child {
+  margin-bottom: 0;
+}

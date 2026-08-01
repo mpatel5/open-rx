@@ -94,10 +94,52 @@ def test_preventive_care_includes_uspstf_when_cache_available(monkeypatch):
     )
 
     report = build_preventive_care_report(patient={"age": 50, "sex": "female"})
+    assert report.get("uspstf_status") == "ready"
     assert report.get("uspstf_recommendations")
     text = format_preventive_care_text(report)
     assert "USPSTF Preventive Recommendations" in text
     assert "Copyright:" in text
+
+
+def test_preventive_care_uspstf_status_unavailable_without_cache(monkeypatch):
+    monkeypatch.setattr(
+        "backend.services.evidence.uspstf_api.load_cached_payload",
+        lambda cache_dir=None: None,
+    )
+    report = build_preventive_care_report(patient={"age": 50, "sex": "female"})
+    assert report.get("uspstf_status") == "unavailable"
+    assert report.get("uspstf_recommendations") is None
+    assert report.get("primary_prevention")
+
+
+def test_preventive_care_uspstf_status_incomplete_without_sex(monkeypatch):
+    fixture = json.loads(
+        (Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "uspstf" / "prevention_taskforce_sample.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.uspstf_api.load_cached_payload",
+        lambda cache_dir=None: fixture,
+    )
+    report = build_preventive_care_report(patient={"age": 50})
+    assert report.get("uspstf_status") == "incomplete_profile"
+    assert report.get("uspstf_recommendations", {}).get("status") == "incomplete_profile"
+
+
+def test_preventive_care_suppresses_primary_prevention_when_uspstf_ready(monkeypatch):
+    fixture = json.loads(
+        (Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "uspstf" / "prevention_taskforce_sample.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.uspstf_api.load_cached_payload",
+        lambda cache_dir=None: fixture,
+    )
+    report = build_preventive_care_report(patient={"age": 50, "sex": "female"})
+    assert report.get("uspstf_status") == "ready"
+    assert report.get("primary_prevention") == []
 
 
 def test_preventive_care_diabetes_and_ckd_gaps():

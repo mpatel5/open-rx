@@ -15,6 +15,10 @@ import {
 } from "./guidelineRegistry.js";
 import { resolveKnowledgeSource, normalizeEvidenceRecord } from "./knowledgeSourceRegistry.js";
 import { documentedLabsFromReport, missingLabsFromReport } from "./missingLabs.js";
+import {
+  buildUspstfPreventiveCareModel,
+  preventiveCareReportFromAnalysis,
+} from "./uspstfPreventiveCare.js";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -812,6 +816,9 @@ export function buildPatientInfoFromReport(report, intakeProfile = null) {
 export function buildMissionControlModel(report, intakeProfile = null) {
   const { findings, integrityWarnings } = buildFindingsResultFromReport(report);
   const patientInfo = buildPatientInfoFromReport(report, intakeProfile);
+  const preventiveCare = buildUspstfPreventiveCareModel(
+    preventiveCareReportFromAnalysis(report),
+  );
   return {
     patient: buildPatientFromReport(report, intakeProfile),
     findings,
@@ -824,6 +831,7 @@ export function buildMissionControlModel(report, intakeProfile = null) {
     recommendations: buildRecommendationCards(report, findings),
     medicationReviews: buildMedicationReviewCards(report, findings),
     timeline: buildClinicalTimeline(report),
+    preventiveCare,
   };
 }
 
