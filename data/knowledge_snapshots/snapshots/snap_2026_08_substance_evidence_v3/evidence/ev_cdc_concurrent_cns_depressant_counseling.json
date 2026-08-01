@@ -1,0 +1,19 @@
+{
+  "id": "ev_cdc_concurrent_cns_depressant_counseling",
+  "evidence_id": "ev_cdc_concurrent_cns_depressant_counseling",
+  "source_id": "cdc:guidance:opioid_prescribing",
+  "source_version": "2022-11-04",
+  "sourceType": "cdc_fda_guidance",
+  "sourceTitle": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain",
+  "excerpt": "When prescribing opioids and benzodiazepines concurrently, clinicians should use particular caution and weigh the benefits and risks of continuing both medications.",
+  "exact_source_passage": "When prescribing opioids and benzodiazepines concurrently, clinicians should use particular caution and weigh the benefits and risks of continuing both medications.",
+  "content_hash": "a4e2f8c1b9d03e7f6a1c2d4e8f0a3b5c7d9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8",
+  "review_status": "needs_review",
+  "section_name": "Concurrent opioid and benzodiazepine use",
+  "section_identifier": "concurrent_cns_depressant_counseling",
+  "recommendation_identifier": "cdc_concurrent_cns_depressant_counseling",
+  "canonicalUrl": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "population": "adults_with_pain",
+  "qualifiers": ["use particular caution", "weigh the benefits and risks"]
+}

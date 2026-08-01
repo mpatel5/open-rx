@@ -1,0 +1,48 @@
+{
+  "source_id": "openfda:label:00960fbd-a5da-408b-9867-62982f20906f",
+  "source_type": "openfda_drug_label",
+  "official_source_url": "https://api.fda.gov/drug/label.json",
+  "publisher": "FDA openFDA",
+  "document_identifier": "00960fbd-a5da-408b-9867-62982f20906f",
+  "document_version": "20250724",
+  "effective_date": "20250724",
+  "retrieved_at": "2026-08-01T04:27:26Z",
+  "content_hash": "896978607f8f140c39316a2b3dd95fc51aff20b10995b024315410fbcbf01db9",
+  "media_type": "application/json",
+  "local_artifact_path": "data/knowledge_sources/artifacts/openfda_drug_label/00960fbd-a5da-408b-9867-62982f20906f/20250724/896978607f8f140c.json",
+  "license_metadata": {
+    "license": "openFDA terms of use",
+    "sync_pipeline": "openfda_label_sync",
+    "sync_provenance": "production_offline_sync",
+    "openfda_record_id": "22212bf6-1414-4b32-bc67-25d614c357ee",
+    "spl_set_id": "00960fbd-a5da-408b-9867-62982f20906f",
+    "query_definition": {
+      "search": "openfda.generic_name:\"lorazepam\"",
+      "endpoint": "https://api.fda.gov/drug/label.json",
+      "limit": 100,
+      "skip": 0
+    },
+    "api_source_metadata": {
+      "endpoint": "https://api.fda.gov/drug/label.json",
+      "publisher": "FDA openFDA",
+      "media_type": "application/json"
+    },
+    "normalized_medication_identifiers": [
+      {
+        "system": "rxnorm_ingredient",
+        "display": "LORAZEPAM"
+      }
+    ],
+    "label_sections": [
+      "abuse",
+      "boxed_warning",
+      "controlled_substance",
+      "dependence",
+      "drug_abuse_and_dependence",
+      "drug_interactions",
+      "overdosage",
+      "warnings"
+    ],
+    "related_dailymed_source_id": "dailymed:spl:00960fbd-a5da-408b-9867-62982f20906f"
+  }
+}

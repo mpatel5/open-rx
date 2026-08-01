@@ -1,0 +1,19 @@
+{
+  "case_id": "tc_medication_only_partial",
+  "description": "Medication-only partial match (opioid group only)",
+  "patient": {
+    "age": 65
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "tc_combination_product_representation",
+  "description": "Combination opioid product with separate benzodiazepine",
+  "patient": {
+    "age": 52
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone and acetaminophen",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": true,
+  "expected_parallel_candidate": true
+}

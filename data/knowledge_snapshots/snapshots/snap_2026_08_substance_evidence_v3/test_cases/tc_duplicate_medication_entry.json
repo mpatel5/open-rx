@@ -1,0 +1,34 @@
+{
+  "case_id": "tc_duplicate_medication_entry",
+  "description": "Duplicate opioid entries with benzodiazepine",
+  "patient": {
+    "age": 61
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": true,
+  "expected_parallel_candidate": true
+}

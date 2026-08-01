@@ -1,0 +1,18 @@
+{
+  "case_id": "tc_second_medication_only",
+  "description": "Benzodiazepine only; missing opioid agonist group",
+  "patient": {
+    "age": 40
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

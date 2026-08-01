@@ -1,0 +1,115 @@
+{
+  "review_id": "KR-00016",
+  "criterion_id": "crit_production_concurrent_cns_depressant_v3",
+  "criterion_version": "3.0.0",
+  "snapshot_id": "snap_2026_08_substance_evidence_v3",
+  "clinical_reviewer": null,
+  "review_status": "pending",
+  "clinical_accuracy": null,
+  "evidence_complete": true,
+  "terminology_verified": false,
+  "source_provenance_verified": true,
+  "tests_passing": true,
+  "test_summary": {
+    "passed": 29,
+    "total": 29,
+    "suite": "test_substance_evidence_v3_production_candidate"
+  },
+  "parallel_validation_status": "waiting",
+  "approved_for_snapshot": false,
+  "workflow_stage": "knowledge_review",
+  "knowledge_review_packet_ref": "clinical_review_packets/crit_production_concurrent_cns_depressant_v3.json",
+  "patient_language_review_ref": "patient_language_reviews/crit_production_concurrent_cns_depressant_v3.json",
+  "approval_blockers": [
+    "clinical_reviewer_approval",
+    "patient_language_approval",
+    "terminology_approval",
+    "parallel_validation_approval",
+    "snapshot_production_approval"
+  ],
+  "checklist": {
+    "source_provenance_verified": {
+      "status": "complete",
+      "label": "Source provenance verified",
+      "detail": "Production openFDA label artifact and FDA safety communication artifact linked"
+    },
+    "label_passage_verified": {
+      "status": "complete",
+      "label": "Label passage verified",
+      "detail": "Lorazepam drug-interactions passage pinned with source version 20250724"
+    },
+    "guidance_passage_verified": {
+      "status": "complete",
+      "label": "Guidance passage verified",
+      "detail": "FDA concurrent CNS depressant communication passage pinned with source version 2016-08-31"
+    },
+    "terminology_verified": {
+      "status": "pending",
+      "label": "Terminology verified",
+      "detail": "RxClass-derived entity groups pending clinical terminology approval"
+    },
+    "trigger_expression_verified": {
+      "status": "complete",
+      "label": "Trigger expression verified",
+      "detail": "Concurrent eg_synthetic_group_a and eg_synthetic_group_b minimum_matches=1"
+    },
+    "outcomes_verified": {
+      "status": "complete",
+      "label": "Outcomes verified",
+      "detail": "respiratory_depression_risk linked to label and guidance evidence"
+    },
+    "priority_verified": {
+      "status": "complete",
+      "label": "Priority verified",
+      "detail": "moderate priority linked to ev_guidance_synthetic_consider"
+    },
+    "recommendation_verified": {
+      "status": "complete",
+      "label": "Recommendation verified",
+      "detail": "rec_synthetic_review_exposure linked to source passages"
+    },
+    "patient_language_reviewed": {
+      "status": "pending",
+      "label": "Patient language reviewed",
+      "detail": "Governed patient presentation pending clinical reviewer sign-off"
+    },
+    "clinician_language_reviewed": {
+      "status": "pending",
+      "label": "Clinician language reviewed",
+      "detail": "Governed clinician presentation pending clinical reviewer sign-off"
+    },
+    "positive_test_cases_passed": {
+      "status": "complete",
+      "label": "Positive test cases passed",
+      "detail": "29 / 29 passed in test_substance_evidence_v3_production_candidate"
+    },
+    "negative_test_cases_passed": {
+      "status": "complete",
+      "label": "Negative test cases passed",
+      "detail": "29 / 29 passed in test_substance_evidence_v3_production_candidate"
+    },
+    "parallel_validation_passed": {
+      "status": "complete",
+      "label": "Parallel validation passed",
+      "detail": "12 parallel staging cases passed; runtime emission remains disabled"
+    },
+    "clinical_reviewer_approval": {
+      "status": "pending",
+      "label": "Clinical reviewer approval",
+      "detail": "No reviewer assigned"
+    },
+    "production_approval": {
+      "status": "pending",
+      "label": "Production approval",
+      "detail": "Snapshot remains inactive and not production eligible"
+    }
+  },
+  "audit_history": [
+    {
+      "timestamp": "2026-08-01T05:15:00Z",
+      "action": "production_candidate_package_created",
+      "actor": "governed_content_pipeline",
+      "detail": "Successor v3 production candidate copied from inactive v2 evidence slice without modifying v2"
+    }
+  ]
+}

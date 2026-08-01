@@ -1,0 +1,19 @@
+{
+  "id": "ev_cdc_naloxone_consideration",
+  "evidence_id": "ev_cdc_naloxone_consideration",
+  "source_id": "cdc:guidance:opioid_prescribing",
+  "source_version": "2022-11-04",
+  "sourceType": "cdc_fda_guidance",
+  "sourceTitle": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain",
+  "excerpt": "Clinicians should consider offering naloxone when factors that increase risk for opioid overdose are present.",
+  "exact_source_passage": "Clinicians should consider offering naloxone when factors that increase risk for opioid overdose are present.",
+  "content_hash": "b5f3a9d2c8e14f7a6b2d5e9f1a4c7d0e3f6a9b2c5d8e1f4a7b0c3d6e9f2a5b8",
+  "review_status": "needs_review",
+  "section_name": "Naloxone",
+  "section_identifier": "naloxone_consideration",
+  "recommendation_identifier": "cdc_naloxone_consideration",
+  "canonicalUrl": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "population": "patients_at_overdose_risk",
+  "qualifiers": ["consider", "when factors that increase risk for opioid overdose are present"]
+}

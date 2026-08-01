@@ -5,18 +5,19 @@
   "active": false,
   "review_status": "needs_review",
   "policy_snapshot_id": "clinical_policy_v1",
-  "description": "Inactive staging snapshot for TAPS content admission (inst_nida_taps_v1 admission revision)",
+  "description": "Inactive staging snapshot for first clinically reviewable substance_related_risk production candidate and TAPS content admission",
   "families": [
     "substance_related_risk"
   ],
-  "clinical_criteria_count": 0,
-  "recommendation_count": 0,
-  "evidence_count": 0,
-  "safety_signal_count": 0,
+  "clinical_criteria_count": 1,
+  "recommendation_count": 3,
+  "evidence_count": 4,
+  "safety_signal_count": 1,
   "screening_instrument_count": 1,
-  "intervention_pathway_count": 0,
-  "source_artifact_count": 1,
-  "knowledge_review_count": 1,
+  "intervention_pathway_count": 1,
+  "source_artifact_count": 7,
+  "knowledge_review_count": 2,
+  "test_case_count": 16,
   "terminology_dependencies": [
     "rxnorm",
     "rxclass"
@@ -27,12 +28,28 @@
     "collapsible_default_expanded": false
   },
   "license_statuses": {
-    "nida_screening_instrument": "verified_pending_clinical_validation"
+    "openfda_drug_label": "openfda_terms_of_use",
+    "openfda_drug_event": "openfda_terms_of_use",
+    "fda_safety_communication": "public_domain",
+    "cdc_fda_guidance": "public_domain_verified",
+    "nida_screening_instrument": "verified_pending_clinical_validation",
+    "samhsa_intervention_pathway": "pending_license_review"
   },
   "review_approvals": [],
   "source_roles": {
-    "nida_screening_instrument": "validated_screening_instruments"
+    "openfda_drug_label": "evidence_discovery_and_label_evidence",
+    "openfda_drug_event": "research_only_safety_signal",
+    "cdc_fda_guidance": "clinical_recommendations_and_risk_mitigation",
+    "fda_safety_communication": "medication_and_substance_safety_evidence",
+    "nida_screening_instrument": "validated_screening_instruments",
+    "samhsa_intervention_pathway": "intervention_and_referral_pathways"
   },
   "predecessor_snapshot_id": "snap_2026_08_substance_evidence_v2",
-  "validation_pass": "taps_content_admission_v1"
+  "validation_pass": "production_candidate_review_v3",
+  "production_candidate": {
+    "criterion_id": "crit_production_concurrent_cns_depressant_v3",
+    "criterion_version": "3.0.0",
+    "knowledge_review_id": "KR-00016",
+    "source_snapshot_lineage": "snap_2026_08_substance_evidence_v2"
+  }
 }

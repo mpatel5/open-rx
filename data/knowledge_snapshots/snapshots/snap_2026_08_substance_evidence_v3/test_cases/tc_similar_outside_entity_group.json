@@ -1,0 +1,26 @@
+{
+  "case_id": "tc_similar_outside_entity_group",
+  "description": "Sedating medicine outside governed benzodiazepine group",
+  "patient": {
+    "age": 50
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "diphenhydramine",
+      "related_concepts": [
+        "Antihistamine"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

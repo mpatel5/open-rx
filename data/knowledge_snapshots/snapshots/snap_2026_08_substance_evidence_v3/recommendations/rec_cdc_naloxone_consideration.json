@@ -1,0 +1,18 @@
+{
+  "recommendation_id": "rec_cdc_naloxone_consideration",
+  "recommendation_identifier": "cdc_naloxone_consideration",
+  "clinician_text": "Consider offering naloxone when factors that increase risk for opioid overdose are present.",
+  "patient_text": "Ask your healthcare professional whether naloxone may be appropriate for you.",
+  "evidence_refs": ["ev_cdc_naloxone_consideration"],
+  "source_document_id": "cdc:guidance:opioid_prescribing",
+  "source_version": "2022-11-04",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "review_status": "needs_review",
+  "active": false,
+  "qualifiers": ["consider", "when factors that increase risk for opioid overdose are present"],
+  "presentation": {
+    "patient": {
+      "summary": "Ask your healthcare professional whether naloxone may be appropriate for you."
+    }
+  }
+}

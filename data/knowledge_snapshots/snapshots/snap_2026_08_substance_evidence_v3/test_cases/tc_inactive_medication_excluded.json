@@ -1,0 +1,26 @@
+{
+  "case_id": "tc_inactive_medication_excluded",
+  "description": "Inactive opioid should not satisfy trigger",
+  "patient": {
+    "age": 45
+  },
+  "medications": [
+    {
+      "status": "discontinued",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

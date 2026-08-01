@@ -1,0 +1,30 @@
+{
+  "case_id": "tc_adverse_event_only",
+  "description": "Adverse-event research signal present but no approved criterion evidence path",
+  "patient": {
+    "age": 72
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "research_signal_ids": [
+    "sig_openfda_event_research_001"
+  ],
+  "expected_match": true,
+  "expected_ae_supports_criterion": false,
+  "expected_parallel_candidate": true
+}

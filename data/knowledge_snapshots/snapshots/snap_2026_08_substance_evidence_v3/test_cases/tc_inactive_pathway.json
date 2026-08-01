@@ -1,0 +1,25 @@
+{
+  "case_id": "tc_inactive_pathway",
+  "description": "Inactive pathway must remain non-executable",
+  "patient": {
+    "age": 45
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_pathway_executable": false
+}

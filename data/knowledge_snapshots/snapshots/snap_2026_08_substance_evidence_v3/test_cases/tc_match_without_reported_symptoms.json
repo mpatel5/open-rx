@@ -1,0 +1,27 @@
+{
+  "case_id": "tc_match_without_reported_symptoms",
+  "description": "Matching combination without reported symptoms",
+  "patient": {
+    "age": 40,
+    "reported_symptoms": []
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": true,
+  "expected_parallel_candidate": true
+}

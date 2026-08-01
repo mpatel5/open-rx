@@ -1,0 +1,21 @@
+{
+  "case_id": "tc_missing_normalization",
+  "description": "Medication names without governed normalization concepts",
+  "patient": {
+    "age": 38
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": []
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": []
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

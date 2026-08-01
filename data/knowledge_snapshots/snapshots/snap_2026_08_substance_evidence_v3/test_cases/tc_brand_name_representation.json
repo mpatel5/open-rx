@@ -1,0 +1,28 @@
+{
+  "case_id": "tc_brand_name_representation",
+  "description": "Brand-name benzodiazepine with opioid agonist ingredient",
+  "patient": {
+    "age": 40
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "brand_name": "Oxycodone And Acetaminophen",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "alprazolam",
+      "brand_name": "Xanax",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_match": true,
+  "expected_parallel_candidate": true
+}

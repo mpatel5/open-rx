@@ -1,0 +1,25 @@
+{
+  "case_id": "tc_inactive_screening",
+  "description": "Inactive screening instrument must not be offered",
+  "patient": {
+    "age": 45
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "expected_screening_offered": false
+}

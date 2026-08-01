@@ -1,0 +1,155 @@
+{
+  "packet_id": "crp_crit_candidate_production_label_guidance_combo_v3",
+  "criterion_id": "crit_production_concurrent_cns_depressant_v3",
+  "criterion_version": "3.0.0",
+  "snapshot_id": "snap_2026_08_substance_evidence_v3",
+  "review_status": "needs_review",
+  "trigger_expression": {
+    "all": [
+      {
+        "entity_group_ref": "eg_synthetic_group_a",
+        "minimum_matches": 1
+      },
+      {
+        "entity_group_ref": "eg_synthetic_group_b",
+        "minimum_matches": 1
+      }
+    ]
+  },
+  "normalized_medication_or_substance_concepts": [
+    {
+      "entity_group_id": "eg_synthetic_group_a",
+      "members": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "entity_group_id": "eg_synthetic_group_b",
+      "members": [
+        "Benzodiazepine"
+      ]
+    },
+    {
+      "system": "rxnorm_ingredient",
+      "display": "LORAZEPAM",
+      "source": "production_openfda_label"
+    }
+  ],
+  "matched_entity_groups": [
+    "eg_synthetic_group_a",
+    "eg_synthetic_group_b"
+  ],
+  "supported_outcomes": [
+    {
+      "concept": "respiratory_depression_risk",
+      "evidence_refs": [
+        "ev_label_production_interaction",
+        "ev_guidance_synthetic_consider"
+      ]
+    }
+  ],
+  "priority": {
+    "value": "moderate",
+    "evidence_refs": [
+      "ev_guidance_synthetic_consider"
+    ],
+    "source_strength": "major"
+  },
+  "priority_evidence": [
+    "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+  ],
+  "recommendation": {
+    "recommendation_id": "rec_synthetic_review_exposure",
+    "clinician_text": "Review concurrent exposure using source-defined guidance.",
+    "patient_text": "Discuss your medicines and substances with your healthcare professional.",
+    "qualifiers": [
+      "when alternative treatment options are inadequate"
+    ]
+  },
+  "recommendation_evidence": [
+    "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+  ],
+  "exact_source_passages": [
+    {
+      "evidence_id": "ev_label_production_interaction",
+      "source_id": "openfda:label:00960fbd-a5da-408b-9867-62982f20906f",
+      "section_name": "drug_interactions",
+      "passage": "Drug Interactions The concomitant use of benzodiazepines and opioids increases the risk of respiratory depression because of actions at different receptor sites in the CNS that control respiration. Benzodiazepines interact at GABA A sites and opioids interact primarily at mu receptors. When benzodiazepines and opioids are combined, the potential for benzodiazepines to significantly worsen opioid-related respiratory depression exists. Limit dosage and duration of concomitant use of benzodiazepines and opioids, and monitor patients closely for respiratory depression and sedation. The benzodiazepines, including lorazepam, produce increased CNS-depressant effects when administered with other CNS depressants such as alcohol, barbiturates, antipsychotics, sedative/hypnotics, anxiolytics, antidepressants, narcotic analgesics, sedative antihistamines, anticonvulsants, and anesthetics. Concomitant use of clozapine and lorazepam may produce marked sedation, excessive salivation, hypotension, ataxia, delirium, and respiratory arrest. Concurrent administration of lorazepam with valproate results in increased plasma concentrations and reduced clearance of lorazepam. Lorazepam dosage should be reduced to approximately 50% when coadministered with valproate. Concurrent administration of lorazepam with probenecid may result in a more rapid onset or prolonged effect of lorazepam due to increased half-life and decreased total clearance. Lorazepam dosage needs to be reduced by approximately 50% when coadministered with probenecid. The effects of probenecid and valproate on lorazepam may be due to inhibition of glucuronidation. Administration of theophylline or aminophylline may reduce the sedative effects of benzodiazepines, including lorazepam."
+    },
+    {
+      "evidence_id": "ev_guidance_synthetic_consider",
+      "source_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+      "section_name": "Health care professional recommendations",
+      "passage": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+    }
+  ],
+  "source_documents_and_versions": [
+    {
+      "source_id": "openfda:label:00960fbd-a5da-408b-9867-62982f20906f",
+      "document_version": "20250724",
+      "effective_date": "20250724",
+      "openfda_record_id": "22212bf6-1414-4b32-bc67-25d614c357ee",
+      "spl_set_id": "00960fbd-a5da-408b-9867-62982f20906f",
+      "sync_pipeline": "openfda_label_sync"
+    },
+    {
+      "source_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+      "document_version": "2016-08-31",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or"
+    }
+  ],
+  "preserved_qualifiers_and_exceptions": {
+    "qualifiers": [
+      "when alternative treatment options are inadequate"
+    ],
+    "exceptions": [],
+    "source_provenance": {
+      "sourceDocumentId": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+      "sourceVersion": "2016-08-31",
+      "sourceSection": "Health care professional recommendations",
+      "sourceSpan": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+    }
+  },
+  "positive_test_cases": [
+    {
+      "case_id": "tc_full_match",
+      "description": "Concurrent opioid agonist and benzodiazepine exposure",
+      "expected_match": true
+    },
+    {
+      "case_id": "tc_medication_only_partial",
+      "description": "Opioid agonist only; missing benzodiazepine group",
+      "expected_match": false
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "case_id": "tc_nonmatching",
+      "description": "No matching entity groups",
+      "expected_match": false
+    },
+    {
+      "case_id": "tc_inactive_screening",
+      "description": "Inactive screening instrument must not be offered",
+      "expected_screening_offered": false
+    },
+    {
+      "case_id": "tc_inactive_pathway",
+      "description": "Inactive pathway must remain non-executable",
+      "expected_pathway_executable": false
+    }
+  ],
+  "ambiguity_notes": [
+    "Entity groups remain rxclass-derived staging groups pending terminology binding review.",
+    "Production openFDA label passage is lorazepam-specific; criterion generalization to all concurrent CNS depressant pairs requires clinical review."
+  ],
+  "open_clinical_review_questions": [
+    "Is lorazepam label drug-interactions language sufficient corroboration for the opioid+benzodiazepine combination criterion?",
+    "Should entity group membership be narrowed to exact RxNorm ingredients supported by label text?",
+    "Are patient-facing summaries sufficiently non-directive given qualified FDA guidance language?"
+  ],
+  "adverse_event_evidence_excluded": true,
+  "research_appendix_ref": "research_appendix/adverse_event_signals.json",
+  "review_id": ""
+}

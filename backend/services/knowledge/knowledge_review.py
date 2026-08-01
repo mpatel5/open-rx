@@ -51,8 +51,8 @@ def validate_knowledge_review(record: dict[str, Any]) -> list[str]:
     review_id = str(record.get("review_id") or "")
     if not review_id:
         errors.append("knowledge_review_missing_review_id")
-    if not str(record.get("criterion_id") or ""):
-        errors.append(f"knowledge_review_missing_criterion_id:{review_id}")
+    if not str(record.get("criterion_id") or "") and not str(record.get("instrument_id") or ""):
+        errors.append(f"knowledge_review_missing_subject_id:{review_id}")
     if not str(record.get("snapshot_id") or ""):
         errors.append(f"knowledge_review_missing_snapshot_id:{review_id}")
     if record.get("approved_for_snapshot") and str(record.get("review_status") or "") != "approved":

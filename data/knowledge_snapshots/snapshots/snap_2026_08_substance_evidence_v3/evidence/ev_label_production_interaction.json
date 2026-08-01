@@ -1,0 +1,21 @@
+{
+  "id": "ev_label_production_interaction",
+  "evidence_id": "ev_label_production_interaction",
+  "source_id": "openfda:label:00960fbd-a5da-408b-9867-62982f20906f",
+  "source_version": "20250724",
+  "sourceType": "openfda_drug_label",
+  "sourceTitle": "openFDA drug label \u2014 drug interactions section (lorazepam, production sync)",
+  "excerpt": "Drug Interactions The concomitant use of benzodiazepines and opioids increases the risk of respiratory depression because of actions at different receptor sites in the CNS that control respiration. Benzodiazepines interact at GABA A sites and opioids interact primarily at mu receptors. When benzodiazepines and opioids are combined, the potential for benzodiazepines to significantly worsen opioid-related respiratory depression exists. Limit dosage and duration of concomitant use of benzodiazepine...",
+  "exact_source_passage": "Drug Interactions The concomitant use of benzodiazepines and opioids increases the risk of respiratory depression because of actions at different receptor sites in the CNS that control respiration. Benzodiazepines interact at GABA A sites and opioids interact primarily at mu receptors. When benzodiazepines and opioids are combined, the potential for benzodiazepines to significantly worsen opioid-related respiratory depression exists. Limit dosage and duration of concomitant use of benzodiazepines and opioids, and monitor patients closely for respiratory depression and sedation. The benzodiazepines, including lorazepam, produce increased CNS-depressant effects when administered with other CNS depressants such as alcohol, barbiturates, antipsychotics, sedative/hypnotics, anxiolytics, antidepressants, narcotic analgesics, sedative antihistamines, anticonvulsants, and anesthetics. Concomitant use of clozapine and lorazepam may produce marked sedation, excessive salivation, hypotension, ataxia, delirium, and respiratory arrest. Concurrent administration of lorazepam with valproate results in increased plasma concentrations and reduced clearance of lorazepam. Lorazepam dosage should be reduced to approximately 50% when coadministered with valproate. Concurrent administration of lorazepam with probenecid may result in a more rapid onset or prolonged effect of lorazepam due to increased half-life and decreased total clearance. Lorazepam dosage needs to be reduced by approximately 50% when coadministered with probenecid. The effects of probenecid and valproate on lorazepam may be due to inhibition of glucuronidation. Administration of theophylline or aminophylline may reduce the sedative effects of benzodiazepines, including lorazepam.",
+  "content_hash": "4e988ab38cd35df43266bb509f64107bf873330849d09415c3be353c7858e77b",
+  "review_status": "needs_review",
+  "section_name": "drug_interactions",
+  "canonicalUrl": "https://api.fda.gov/drug/label.json",
+  "normalized_concepts": [
+    {
+      "system": "rxnorm_ingredient",
+      "display": "LORAZEPAM"
+    }
+  ],
+  "related_dailymed_source_id": "dailymed:spl:00960fbd-a5da-408b-9867-62982f20906f"
+}

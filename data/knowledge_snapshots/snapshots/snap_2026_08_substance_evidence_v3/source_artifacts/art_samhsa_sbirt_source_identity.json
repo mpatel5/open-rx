@@ -1,0 +1,21 @@
+{
+  "source_id": "samhsa:pathway:sbirt",
+  "source_type": "samhsa_intervention_pathway",
+  "official_source_url": "https://www.samhsa.gov/sbirt",
+  "publisher": "Substance Abuse and Mental Health Services Administration",
+  "document_identifier": "sbirt-overview",
+  "document_version": "2024",
+  "publication_date": "2024-01-01",
+  "retrieved_at": "2026-08-01T04:30:00Z",
+  "content_hash": "49f65bf4fbc2b9f3c7605d572cf355f462f269644b2ec3c0e82032744cbaed1a",
+  "media_type": "application/json",
+  "local_artifact_path": "knowledge/substance_related_risk/manifests/samhsa_sbirt_source_identity.json",
+  "license_metadata": {
+    "license": "pending_license_review",
+    "license_status": "pending_review",
+    "executable": false,
+    "publication_title": "Screening, Brief Intervention, and Referral to Treatment (SBIRT)",
+    "publication_identifier": "samhsa:publication:sbirt-overview",
+    "full_content_stored": false
+  }
+}
