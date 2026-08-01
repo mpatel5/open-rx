@@ -2,20 +2,18 @@ import { useState } from "react";
 import PreventiveCollapsibleSection from "./PreventiveCollapsibleSection.jsx";
 import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
 import {
-  buildAdditionalToolsPresentation,
+  buildPatientSubstanceRelatedRiskPresentation,
   completedScreeningPresentation,
   screeningPresentationFromOption,
   shouldShowStartScreening,
+  substanceRelatedRiskReportFromAnalysis,
   usesFullScreenStepper,
 } from "../../lib/substanceScreening";
 
-export function substanceRelatedRiskReportFromAnalysis(report) {
-  return report?.result?.substance_related_risk_report || report?.substance_related_risk_report || null;
-}
-
-export function buildPatientSubstanceRelatedRiskPresentation(section) {
-  return buildAdditionalToolsPresentation(section || {});
-}
+export {
+  buildPatientSubstanceRelatedRiskPresentation,
+  substanceRelatedRiskReportFromAnalysis,
+};
 
 export default function PatientSubstanceRelatedRiskSection({
   section,

@@ -1,8 +1,7 @@
 import AssistantBox from "../components/AssistantBox";
 import PatientPreventiveSection from "../components/preventive/PatientPreventiveSection.jsx";
-import PatientSubstanceRelatedRiskSection, {
-  substanceRelatedRiskReportFromAnalysis,
-} from "../components/substance/PatientSubstanceRelatedRiskSection.jsx";
+import PatientSubstanceRelatedRiskSection from "../components/substance/PatientSubstanceRelatedRiskSection.jsx";
+import { patientSubstanceSectionFromAnalysis } from "../lib/substanceScreening.js";
 import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
 import {
@@ -23,9 +22,7 @@ function PatientReport({ report, onNewReview }) {
   const preventiveCare = buildUspstfPreventiveCareModel(
     preventiveCareReportFromAnalysis(report),
   );
-  const substanceRiskSection = report.result?.patient_report?.substance_related_risk
-    || report.result?.substance_related_risk_report?.patient
-    || substanceRelatedRiskReportFromAnalysis(report)?.patient;
+  const substanceRiskSection = patientSubstanceSectionFromAnalysis(report);
 
   return (
     <div className="patient-report">

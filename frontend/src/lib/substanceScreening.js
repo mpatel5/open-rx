@@ -1,5 +1,126 @@
+const SUBSTANCE_RISK_CATEGORIES = new Set([
+  "substance_related_risk",
+  "substance_combination_safety",
+  "substance_medication_safety",
+]);
+
+const SUBSTANCE_EMPTY_STATUSES = new Set([
+  "no_findings",
+  "not_evaluated",
+  "unavailable",
+  "wired",
+]);
+
 export function isScreeningToolOffered(tool) {
   return Boolean(tool?.offered || tool?.optional_screening_available);
+}
+
+export function substanceRelatedRiskReportFromAnalysis(analysis) {
+  return analysis?.result?.substance_related_risk_report
+    || analysis?.substance_related_risk_report
+    || null;
+}
+
+export function isSubstanceRelatedRiskAction(action) {
+  const family = String(
+    action?.finding_family
+    || action?.extra?.finding_family
+    || "",
+  ).toLowerCase();
+  if (family === "substance_related_risk") return true;
+  const category = String(action?.category || action?.finding_type || "").toLowerCase();
+  return SUBSTANCE_RISK_CATEGORIES.has(category);
+}
+
+function substanceSectionDefaultExpanded(governed, embeddedSection) {
+  const display = governed?.display_config || {};
+  if (display.collapsible_default_expanded === true) return true;
+  if (embeddedSection?.collapsible_default_expanded === true) return true;
+
+  const severity = String(
+    governed?.summary?.overall_severity
+    || governed?.overall_severity
+    || governed?.priority
+    || "",
+  ).toLowerCase();
+  if (severity === "high" || severity === "critical") return true;
+
+  if (display.collapsible_default_expanded === false) return false;
+  if (embeddedSection?.collapsible_default_expanded === false) return false;
+  return false;
+}
+
+function buildAdditionalToolsFromScreeningOptions(screeningOptions) {
+  return (screeningOptions || []).map((option) => ({
+    instrument_id: option.instrument_id,
+    tool_id: option.instrument_id,
+    tool_kind: "screening_instrument",
+    title: option.tool_card?.title || option.patient_title,
+    description: option.tool_card?.description,
+    offered: Boolean(option.offered),
+    optional_screening_available: Boolean(option.optional_screening_available),
+    tool_card: option.tool_card || {},
+    patient_title: option.patient_title,
+  }));
+}
+
+function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = null) {
+  if (!governed) return null;
+
+  const patient = embeddedSection || governed.patient || {};
+  const items = patient.items || [];
+  const screeningResults = patient.screening_results || governed.screening_results || [];
+  const screeningOptions = patient.screening_options || governed.screening_options || [];
+  const status = String(governed.status || "").toLowerCase();
+
+  const hasSafetyContent = items.length > 0 || screeningResults.length > 0;
+  if (!hasSafetyContent) return null;
+  if (!items.length && SUBSTANCE_EMPTY_STATUSES.has(status)) return null;
+
+  const additionalTools = patient.additional_tools?.length
+    ? patient.additional_tools
+    : buildAdditionalToolsFromScreeningOptions(screeningOptions);
+
+  return {
+    section_title: patient.section_title
+      || governed.display_config?.patient_section_title
+      || "Medicine and substance safety",
+    items,
+    screening_options: screeningOptions.filter(
+      (option) => option.patient_title || option.tool_card?.title,
+    ),
+    additional_tools: additionalTools,
+    optional_screening_available: patient.optional_screening_available
+      ?? additionalTools.some((tool) => tool.optional_screening_available),
+    screening_results: screeningResults,
+    collapsible_default_expanded: substanceSectionDefaultExpanded(governed, embeddedSection),
+    summary: governed.summary || null,
+    status: governed.status || null,
+    evidence: governed.evidence || patient.evidence || [],
+  };
+}
+
+/**
+ * Canonical patient-facing substance section from governed analysis payload.
+ */
+export function patientSubstanceSectionFromAnalysis(analysis) {
+  const governed = substanceRelatedRiskReportFromAnalysis(analysis);
+  if (!governed) return null;
+
+  const embedded = analysis?.result?.patient_report?.substance_related_risk;
+  if (embedded) {
+    return buildPatientSubstanceSectionFromGoverned(governed, embedded);
+  }
+
+  return buildPatientSubstanceSectionFromGoverned(governed);
+}
+
+export function actionsWithoutDedicatedSubstanceFindings(actions, substanceSection) {
+  if (!substanceSection) return actions || [];
+  if (!buildAdditionalToolsPresentation(substanceSection).showSection) {
+    return actions || [];
+  }
+  return (actions || []).filter((action) => !isSubstanceRelatedRiskAction(action));
 }
 
 export function buildAdditionalToolsPresentation(section) {
@@ -14,6 +135,10 @@ export function buildAdditionalToolsPresentation(section) {
     screeningResults: results,
     optionalScreeningAvailable: Boolean(section?.optional_screening_available),
   };
+}
+
+export function buildPatientSubstanceRelatedRiskPresentation(section) {
+  return buildAdditionalToolsPresentation(section || {});
 }
 
 export function shouldShowStartScreening(tool) {

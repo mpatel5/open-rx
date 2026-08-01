@@ -11,6 +11,11 @@ import {
 import MedicationCostCard from "./MedicationCostCard";
 import PatientPreventiveSection from "./preventive/PatientPreventiveSection.jsx";
 import PatientReviewSaveActions from "./PatientReviewSaveActions";
+import PatientSubstanceRelatedRiskSection from "./substance/PatientSubstanceRelatedRiskSection.jsx";
+import {
+  actionsWithoutDedicatedSubstanceFindings,
+  patientSubstanceSectionFromAnalysis,
+} from "../lib/substanceScreening.js";
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
@@ -225,6 +230,7 @@ function PatientFindingCards({
   asking,
   onPrint,
   variant = "full",
+  guestSessionId,
   onRequestSaveReview,
   saveNaming = false,
   saveNameDraft = "",
@@ -239,7 +245,9 @@ function PatientFindingCards({
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
-  const actions = costOnly ? [] : sortActions(summary?.actions).slice(0, 8);
+  const substanceRiskSection = costOnly ? null : patientSubstanceSectionFromAnalysis(analysis);
+  const rawActions = costOnly ? [] : sortActions(summary?.actions).slice(0, 8);
+  const actions = actionsWithoutDedicatedSubstanceFindings(rawActions, substanceRiskSection);
   const sections = costOnly ? [] : buildPatientFindingSections(actions);
   const keyMessages = costOnly
     ? []
@@ -266,6 +274,11 @@ function PatientFindingCards({
   // Cost section is rendered once at the end via MedicationCostSection;
   // omit a duplicate cost bucket of actions when prices are shown separately.
   const findingSections = sections.filter((section) => section.id !== "cost");
+  const immediateSections = findingSections.filter((section) => section.id === "immediate");
+  const medicationSections = findingSections.filter((section) => section.id === "medication");
+  const secondaryFindingSections = findingSections.filter(
+    (section) => !["immediate", "medication", "cost"].includes(section.id),
+  );
   const hasCostContent = prices.length > 0 || Boolean(cheaper?.suggestions?.length);
   const preventiveCare = costOnly
     ? null
@@ -346,9 +359,22 @@ function PatientFindingCards({
         )}
       </div>
 
-      {!costOnly && <PatientPreventiveSection model={preventiveCare} />}
+      {!costOnly && immediateSections.map((section) => (
+        <section
+          key={section.id}
+          className="patient-summary-section"
+          aria-label={section.title}
+        >
+          <p className="patient-summary-section-title">{section.title}</p>
+          <div className="inline-finding-list">
+            {section.actions.map((action) => (
+              <FindingArticle key={action.id} action={action} />
+            ))}
+          </div>
+        </section>
+      ))}
 
-      {!costOnly && findingSections.map((section) => (
+      {!costOnly && medicationSections.map((section) => (
         <section
           key={section.id}
           className="patient-summary-section"
@@ -392,6 +418,30 @@ function PatientFindingCards({
           </section>
         );
       })()}
+
+      {!costOnly && (
+        <PatientSubstanceRelatedRiskSection
+          section={substanceRiskSection}
+          guestSessionId={guestSessionId}
+        />
+      )}
+
+      {!costOnly && <PatientPreventiveSection model={preventiveCare} />}
+
+      {!costOnly && secondaryFindingSections.map((section) => (
+        <section
+          key={section.id}
+          className="patient-summary-section"
+          aria-label={section.title}
+        >
+          <p className="patient-summary-section-title">{section.title}</p>
+          <div className="inline-finding-list">
+            {section.actions.map((action) => (
+              <FindingArticle key={action.id} action={action} />
+            ))}
+          </div>
+        </section>
+      ))}
 
       <MedicationCostSection analysis={analysis} />
 

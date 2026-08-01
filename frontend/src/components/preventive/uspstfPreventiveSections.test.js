@@ -112,27 +112,37 @@ describe("USPSTF preventive section presentation", () => {
     assert.ok(immediateIdx >= 0 && preventiveIdx > immediateIdx && medicationIdx > preventiveIdx);
   });
 
-  it("places patient section after key messages and before findings", () => {
+  it("places patient preventive section after substance safety in inline review", () => {
+    const inlineSource = readFileSync(
+      new URL("../PatientFindingCards.jsx", import.meta.url),
+      "utf8",
+    );
+    const headerIdx = inlineSource.indexOf("inline-findings-header");
+    const inlineSubstanceIdx = inlineSource.indexOf("<PatientSubstanceRelatedRiskSection");
+    const inlinePreventiveIdx = inlineSource.indexOf("<PatientPreventiveSection");
+    const inlineFindingsIdx = inlineSource.indexOf("secondaryFindingSections.map");
+    assert.ok(
+      headerIdx >= 0
+      && inlineSubstanceIdx > headerIdx
+      && inlinePreventiveIdx > inlineSubstanceIdx
+      && inlineFindingsIdx > inlinePreventiveIdx,
+    );
+  });
+
+  it("places patient substance section after key messages and before findings on full report", () => {
     const reportSource = readFileSync(
       new URL("../../screens/PatientReport.jsx", import.meta.url),
       "utf8",
     );
     const keyMessagesIdx = reportSource.indexOf("The most important things");
     const preventiveIdx = reportSource.indexOf("<PatientPreventiveSection");
+    const substanceIdx = reportSource.indexOf("<PatientSubstanceRelatedRiskSection");
     const findingsIdx = reportSource.indexOf("What we found");
-    assert.ok(keyMessagesIdx >= 0 && preventiveIdx > keyMessagesIdx && findingsIdx > preventiveIdx);
-
-    const inlineSource = readFileSync(
-      new URL("../PatientFindingCards.jsx", import.meta.url),
-      "utf8",
-    );
-    const headerIdx = inlineSource.indexOf("inline-findings-header");
-    const inlinePreventiveIdx = inlineSource.indexOf("<PatientPreventiveSection");
-    const inlineFindingsIdx = inlineSource.indexOf("findingSections.map");
     assert.ok(
-      headerIdx >= 0
-      && inlinePreventiveIdx > headerIdx
-      && inlineFindingsIdx > inlinePreventiveIdx,
+      keyMessagesIdx >= 0
+      && preventiveIdx > keyMessagesIdx
+      && substanceIdx > preventiveIdx
+      && findingsIdx > substanceIdx,
     );
   });
 
