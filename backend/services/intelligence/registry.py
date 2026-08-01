@@ -30,7 +30,9 @@ _STAGE_TRACE_OVERRIDES = {
 PENDING_WIRING_FAMILIES: frozenset[str] = frozenset()
 
 # Wired in CI but not yet consumed by the report generator.
-GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset()
+GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset({
+    "substance_related_risk",
+})
 
 # Families with live CI stages that do not yet emit findings.
 NON_FINDING_EMITTING_FAMILIES: frozenset[str] = frozenset({
@@ -145,6 +147,12 @@ CLINICAL_INTELLIGENCE_REGISTRY: dict[str, ClinicalIntelligenceFamily] = {
         stage_module="backend.services.intelligence.stages.clinical_recommendations",
         report_attribute="clinical_recommendations_report",
     ),
+    "substance_related_risk": ClinicalIntelligenceFamily(
+        finding_family="substance_related_risk",
+        producer_module="backend.services.intelligence.families.substance_related_risk",
+        stage_module="backend.services.intelligence.stages.substance_related_risk",
+        report_attribute="substance_related_risk_report",
+    ),
 }
 
 FINDING_EMITTING_FAMILIES = frozenset(
@@ -191,9 +199,9 @@ def validate_clinical_intelligence_registry() -> None:
     """Validate registry invariants. Call explicitly from tests or diagnostics."""
     errors: list[str] = []
 
-    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 13:
+    if len(CLINICAL_INTELLIGENCE_REGISTRY) != 14:
         errors.append(
-            f"expected exactly 13 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
+            f"expected exactly 14 registry entries, found {len(CLINICAL_INTELLIGENCE_REGISTRY)}",
         )
 
     report_attributes = [entry.report_attribute for entry in registry_entries()]

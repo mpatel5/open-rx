@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/criterion",
+  "title": "SubstanceRelatedRiskCriterion",
+  "type": "object",
+  "required": [
+    "criterion_id",
+    "family",
+    "status",
+    "knowledgeSnapshotId",
+    "criterionType",
+    "applicability",
+    "trigger_expression",
+    "outcomes",
+    "priority",
+    "evidence_refs"
+  ],
+  "properties": {
+    "criterion_id": { "type": "string" },
+    "id": { "type": "string" },
+    "family": { "const": "substance_related_risk" },
+    "status": { "type": "string" },
+    "lifecycleStatus": { "type": "string" },
+    "version": { "type": "string" },
+    "knowledgeSnapshotId": { "type": "string" },
+    "criterionType": { "type": "string" },
+    "finding_kind": { "enum": ["combination_safety", "medication_substance_safety", "substance_substance_safety"] },
+    "applicability": { "type": "object" },
+    "trigger_expression": { "type": "object" },
+    "risk_modifiers": { "type": "array" },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["concept", "evidence_refs"],
+        "properties": {
+          "concept": { "type": "string" },
+          "evidence_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "priority": {
+      "type": "object",
+      "required": ["value", "evidence_refs"],
+      "properties": {
+        "value": { "type": "string" },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "source_strength": { "type": "string" }
+      }
+    },
+    "recommendation_refs": { "type": "array", "items": { "type": "string" } },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } },
+    "presentation": { "type": "object" },
+    "sourceProvenance": { "type": "object" }
+  }
+}

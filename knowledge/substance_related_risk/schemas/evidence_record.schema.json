@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/evidence_record",
+  "title": "SubstanceRiskEvidenceRecord",
+  "type": "object",
+  "required": ["id", "sourceType", "sourceTitle", "excerpt"],
+  "properties": {
+    "id": { "type": "string" },
+    "sourceType": { "type": "string" },
+    "sourceTitle": { "type": "string" },
+    "excerpt": { "type": "string" },
+    "canonicalUrl": { "type": "string" },
+    "sourceDocumentId": { "type": "string" },
+    "sourceVersion": { "type": "string" },
+    "sourceSection": { "type": "string" }
+  }
+}

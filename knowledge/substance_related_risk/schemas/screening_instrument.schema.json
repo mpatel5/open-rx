@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/screening_instrument",
+  "title": "SubstanceRiskScreeningInstrument",
+  "type": "object",
+  "required": ["instrument_id", "questions", "scoring_rules", "evidence_refs"],
+  "properties": {
+    "instrument_id": { "type": "string" },
+    "title": { "type": "string" },
+    "questions": { "type": "array" },
+    "scoring_rules": { "type": "object" },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } },
+    "emits_diagnosis": { "const": false }
+  }
+}

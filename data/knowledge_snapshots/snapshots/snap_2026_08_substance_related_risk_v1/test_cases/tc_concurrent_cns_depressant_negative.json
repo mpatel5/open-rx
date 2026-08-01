@@ -1,0 +1,16 @@
+{
+  "test_case_id": "tc_concurrent_cns_depressant_negative",
+  "criterion_id": "crit_src_concurrent_cns_depressant_exposure",
+  "expected_match": false,
+  "patient": { "age": 45, "sex": "male" },
+  "medications": [
+    {
+      "status": "found",
+      "raw_name": "lisinopril 10 mg",
+      "generic_name": "lisinopril",
+      "ingredients": ["lisinopril"],
+      "related": { "IN": ["lisinopril"] },
+      "related_concepts": ["ACE Inhibitor"]
+    }
+  ]
+}

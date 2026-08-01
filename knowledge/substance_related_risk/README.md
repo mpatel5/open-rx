@@ -1,0 +1,63 @@
+# Substance-related medication risk knowledge
+
+Governed, versioned clinical knowledge for the `substance_related_risk` Clinical Intelligence family.
+
+## Lifecycle
+
+```text
+source ingestion
+→ extraction
+→ terminology normalization
+→ candidate criterion
+→ evidence validation
+→ clinical review
+→ generated test cases
+→ staging snapshot
+→ parallel evaluation
+→ approval
+→ activation
+```
+
+## Layout
+
+```text
+knowledge/substance_related_risk/
+  sources/                 # raw source documents and intake manifests
+  evidence/                # working evidence records before snapshot promotion
+  criteria/                # candidate criteria before snapshot promotion
+  entity_groups/           # medication and substance group definitions
+  recommendations/         # source-supported recommendations
+  screening_instruments/   # NIDA / SAMHSA instrument definitions and scoring rules
+  test_cases/              # generated regression cases
+  snapshots/               # snapshot build manifests
+  schemas/                 # JSON schema contracts
+```
+
+Runtime evaluation loads **only** promoted snapshot artifacts under `data/knowledge_snapshots/snapshots/`.
+
+## Supported ingestion sources
+
+- DailyMed SPL XML/API
+- FDA guidance and safety documents
+- CDC guideline documents
+- NIDA screening instruments
+- SAMHSA guidance
+- RxNorm
+- RxClass / MED-RT
+
+## Finding kinds
+
+| Kind | Description |
+|------|-------------|
+| `combination_safety` | Concurrent medication/substance exposure risk from governed criteria |
+| `validated_screening_result` | Instrument score band only — never a diagnosis |
+| `clinical_diagnosis` | **Not produced by this family** |
+
+## Staging snapshot
+
+`snap_2026_08_substance_related_risk_v1` is intentionally **inactive**. Enable parallel evaluation with:
+
+```bash
+export OPENRX_GOVERNED_PARALLEL=1
+export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_08_substance_related_risk_v1
+```

@@ -1,0 +1,17 @@
+{
+  "snapshot_id": "snap_2026_08_substance_related_risk_v1",
+  "snapshot_kind": "substance_related_risk_staging",
+  "production_eligible": false,
+  "active": false,
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Inactive staging snapshot for substance_related_risk governed criteria",
+  "validation_status": "technically_validated",
+  "source": "FDA concurrent CNS depressant safety communication (candidate extraction)",
+  "families": ["substance_related_risk"],
+  "criterion_count": 1,
+  "entity_group_count": 2,
+  "evidence_count": 1,
+  "recommendation_count": 1,
+  "screening_instrument_count": 1,
+  "test_case_count": 2
+}

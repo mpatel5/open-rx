@@ -1,0 +1,8 @@
+{
+  "recommendation_id": "rec_review_concurrent_cns_depressants",
+  "clinician_text": "Review concurrent central nervous system depressant exposure and consider safer alternatives when clinically appropriate.",
+  "patient_text": "Talk with your healthcare professional about the risks of combining these medicines.",
+  "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"],
+  "source_document_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+  "source_version": "2016-08-31"
+}

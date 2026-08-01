@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/entity_group",
+  "title": "SubstanceRiskEntityGroup",
+  "type": "object",
+  "required": ["entity_group_id", "display_name", "members"],
+  "properties": {
+    "entity_group_id": { "type": "string" },
+    "display_name": { "type": "string" },
+    "group_kind": { "enum": ["medication", "substance", "mixed"] },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["system"],
+        "properties": {
+          "system": { "enum": ["rxnorm", "rxnorm_ingredient", "rxclass", "substance", "snomed", "medrt"] },
+          "code": { "type": "string" },
+          "display": { "type": "string" }
+        }
+      }
+    },
+    "terminology_sources": { "type": "array", "items": { "type": "string" } },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -19,6 +19,7 @@ from backend.services.intelligence.stages.lactation_guidance import run_lactatio
 from backend.services.intelligence.stages.pregnancy_dosing import run_pregnancy_dosing_stage
 from backend.services.intelligence.stages.reproductive_safety import run_reproductive_safety_stage
 from backend.services.intelligence.stages.renal_dosing import run_renal_dosing_stage
+from backend.services.intelligence.stages.substance_related_risk import run_substance_related_risk_stage
 from backend.services.intelligence.stages.calculate import calculate_patient_values
 from backend.services.intelligence.stages.compare import compare_workflows
 from backend.services.intelligence.stages.infer import infer_findings
@@ -36,6 +37,7 @@ from backend.services.intelligence.families.lactation_guidance import EMPTY_LACT
 from backend.services.intelligence.families.pregnancy_dosing import EMPTY_PREGNANCY_DOSE_REPORT
 from backend.services.intelligence.families.reproductive_safety import EMPTY_REPRODUCTIVE_SAFETY_REPORT
 from backend.services.intelligence.families.geriatric_safety import EMPTY_GERIATRIC_SAFETY_REPORT
+from backend.services.intelligence.families.substance_related_risk import EMPTY_SUBSTANCE_RELATED_RISK_REPORT
 from backend.services.recommendations.apply import apply_recommendations_to_findings
 
 
@@ -188,6 +190,13 @@ class ClinicalIntelligencePipeline:
         )
         trace.append("guideline_gaps")
 
+        substance_related_risk_findings, substance_related_risk_report = run_substance_related_risk_stage(
+            patient=context.patient_for_calculators or context.patient,
+            medications=context.medications,
+            risk_calculators=context.risk_calculators,
+        )
+        trace.append("substance_related_risk")
+
         match_result = match_workflows(
             patient=context.patient,
             medications=context.medications,
@@ -215,6 +224,7 @@ class ClinicalIntelligencePipeline:
             geriatric_safety_findings=geriatric_safety_findings,
             deprescribing_findings=deprescribing_findings,
             guideline_gaps_findings=guideline_gaps_findings,
+            substance_related_risk_findings=substance_related_risk_findings,
         )
         trace.append("merge")
 
@@ -261,6 +271,7 @@ class ClinicalIntelligencePipeline:
             geriatric_safety_report=geriatric_safety_report,
             deprescribing_report=deprescribing_report,
             guideline_gaps_report=guideline_gaps_report,
+            substance_related_risk_report=substance_related_risk_report or dict(EMPTY_SUBSTANCE_RELATED_RISK_REPORT),
             clinical_recommendations=clinical_recommendations,
             clinical_recommendations_report=clinical_recommendations_report,
         )

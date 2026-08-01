@@ -1,0 +1,73 @@
+{
+  "criterion_id": "crit_src_concurrent_cns_depressant_exposure",
+  "id": "crit_src_concurrent_cns_depressant_exposure",
+  "family": "substance_related_risk",
+  "status": "technically_validated",
+  "lifecycleStatus": "technically_validated",
+  "version": "1.0.0",
+  "knowledgeSnapshotId": "snap_2026_08_substance_related_risk_v1",
+  "criterionType": "substance_combination_safety",
+  "finding_kind": "combination_safety",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "trigger_expression": {
+    "all": [
+      {
+        "entity_group_ref": "eg_group_a_cns_depressant_exposure",
+        "minimum_matches": 1
+      },
+      {
+        "entity_group_ref": "eg_group_b_cns_depressant_exposure",
+        "minimum_matches": 1
+      }
+    ]
+  },
+  "risk_modifiers": [
+    {
+      "modifier_id": "mod_elderly_age_65",
+      "when": {
+        "kind": "comparison",
+        "factType": "demographic",
+        "code": "age",
+        "operator": ">=",
+        "value": 65
+      },
+      "effect": {
+        "priority": "high"
+      },
+      "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"]
+    }
+  ],
+  "outcomes": [
+    {
+      "concept": "respiratory_depression_risk",
+      "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"]
+    }
+  ],
+  "priority": {
+    "value": "high",
+    "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"],
+    "source_strength": "major"
+  },
+  "recommendation_refs": ["rec_review_concurrent_cns_depressants"],
+  "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"],
+  "presentation": {
+    "clinician": {
+      "title": "Concurrent central nervous system depressant exposure",
+      "summary": "Concurrent exposure to governed group A and group B central nervous system depressants may increase serious sedation and respiratory depression risk.",
+      "recommendation": "Review concurrent central nervous system depressant exposure and consider safer alternatives when clinically appropriate."
+    },
+    "patient": {
+      "title": "Medicine combination safety",
+      "summary": "Combining certain sedating medicines can increase serious side effects. Discuss your medicines with your healthcare professional."
+    }
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+    "sourceVersion": "2016-08-31",
+    "sourceSection": "Health care professional recommendations",
+    "sourceSpan": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+  }
+}

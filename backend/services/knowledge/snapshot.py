@@ -15,6 +15,15 @@ _SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
 _ACTIVE_POINTER = _SNAPSHOT_ROOT / "active.json"
 
 
+def _load_json_directory(directory: Path) -> tuple[dict[str, Any], ...]:
+    if not directory.is_dir():
+        return ()
+    records: list[dict[str, Any]] = []
+    for path in sorted(directory.glob("*.json")):
+        records.append(json.loads(path.read_text()))
+    return tuple(records)
+
+
 @dataclass(frozen=True)
 class KnowledgeSnapshot:
     snapshot_id: str
@@ -23,6 +32,10 @@ class KnowledgeSnapshot:
     evidence: tuple[dict[str, Any], ...]
     policy_snapshot_id: str
     policy_snapshot_hash: str
+    entity_groups: tuple[dict[str, Any], ...] = ()
+    recommendations: tuple[dict[str, Any], ...] = ()
+    screening_instruments: tuple[dict[str, Any], ...] = ()
+    test_cases: tuple[dict[str, Any], ...] = ()
 
     @property
     def is_active(self) -> bool:
@@ -70,16 +83,13 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
     if not manifest_path.exists():
         return None
     manifest = json.loads(manifest_path.read_text())
-    criteria_dir = manifest_path.parent / "criteria"
-    criteria: list[dict[str, Any]] = []
-    if criteria_dir.is_dir():
-        for path in sorted(criteria_dir.glob("*.json")):
-            criteria.append(json.loads(path.read_text()))
-    evidence_dir = manifest_path.parent / "evidence"
-    evidence: list[dict[str, Any]] = []
-    if evidence_dir.is_dir():
-        for path in sorted(evidence_dir.glob("*.json")):
-            evidence.append(json.loads(path.read_text()))
+    snapshot_root = manifest_path.parent
+    criteria = list(_load_json_directory(snapshot_root / "criteria"))
+    evidence = list(_load_json_directory(snapshot_root / "evidence"))
+    entity_groups = list(_load_json_directory(snapshot_root / "entity_groups"))
+    recommendations = list(_load_json_directory(snapshot_root / "recommendations"))
+    screening_instruments = list(_load_json_directory(snapshot_root / "screening_instruments"))
+    test_cases = list(_load_json_directory(snapshot_root / "test_cases"))
     policy_path = _SNAPSHOT_ROOT / "policy_snapshots" / f"{manifest.get('policy_snapshot_id', 'default')}.json"
     policy_manifest: dict[str, Any] = {}
     if policy_path.exists():
@@ -92,6 +102,10 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
         evidence=tuple(evidence),
         policy_snapshot_id=str(manifest.get("policy_snapshot_id") or "default"),
         policy_snapshot_hash=policy_hash,
+        entity_groups=tuple(entity_groups),
+        recommendations=tuple(recommendations),
+        screening_instruments=tuple(screening_instruments),
+        test_cases=tuple(test_cases),
     )
 
 

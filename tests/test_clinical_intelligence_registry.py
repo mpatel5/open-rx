@@ -31,7 +31,7 @@ def test_validate_clinical_intelligence_registry_passes():
 
 def test_registry_covers_all_ci_families():
     validate_clinical_intelligence_registry()
-    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 13
+    assert len(CLINICAL_INTELLIGENCE_REGISTRY) == 14
     assert {entry.finding_family for entry in registry_entries()} == set(CLINICAL_INTELLIGENCE_REGISTRY)
     assert PENDING_WIRING_FAMILIES <= set(CLINICAL_INTELLIGENCE_REGISTRY)
 
@@ -119,7 +119,7 @@ def test_finding_emitting_registry_excludes_non_emitting_families():
     assert "duplicate_therapy" not in FINDING_EMITTING_FAMILIES
     assert "deprescribing" in FINDING_EMITTING_FAMILIES
     assert "guideline_gaps" in FINDING_EMITTING_FAMILIES
-    assert len(FINDING_EMITTING_FAMILIES) == 11
+    assert len(FINDING_EMITTING_FAMILIES) == 12
 
 
 def test_migration_doc_points_at_canonical_registry():

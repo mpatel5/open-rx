@@ -1,0 +1,22 @@
+{
+  "instrument_id": "inst_nida_modified_assist_candidate",
+  "title": "NIDA-modified ASSIST (candidate instrument)",
+  "emits_diagnosis": false,
+  "questions": [
+    {
+      "question_id": "assist_q1",
+      "prompt": "In the past 3 months, how often have you used the substance?"
+    }
+  ],
+  "scoring_rules": {
+    "items": [
+      { "question_id": "assist_q1", "response": "monthly", "points": 2 },
+      { "question_id": "assist_q1", "response": "weekly", "points": 4 }
+    ],
+    "bands": [
+      { "band_id": "lower_risk", "label": "lower_risk", "minimum_score": 0, "maximum_score": 3 },
+      { "band_id": "intervention_recommended", "label": "intervention_recommended", "minimum_score": 4 }
+    ]
+  },
+  "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"]
+}

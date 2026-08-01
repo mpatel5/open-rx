@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/recommendation",
+  "title": "SubstanceRiskRecommendation",
+  "type": "object",
+  "required": ["recommendation_id", "evidence_refs", "clinician_text"],
+  "properties": {
+    "recommendation_id": { "type": "string" },
+    "clinician_text": { "type": "string" },
+    "patient_text": { "type": "string" },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } },
+    "source_document_id": { "type": "string" },
+    "source_version": { "type": "string" }
+  }
+}

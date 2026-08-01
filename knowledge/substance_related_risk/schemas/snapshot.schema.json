@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/snapshot",
+  "title": "SubstanceRiskSnapshotManifest",
+  "type": "object",
+  "required": ["snapshot_id", "active", "policy_snapshot_id"],
+  "properties": {
+    "snapshot_id": { "type": "string" },
+    "snapshot_kind": { "type": "string" },
+    "active": { "type": "boolean" },
+    "policy_snapshot_id": { "type": "string" },
+    "families": { "type": "array", "items": { "const": "substance_related_risk" } },
+    "criterion_count": { "type": "integer" },
+    "entity_group_count": { "type": "integer" },
+    "evidence_count": { "type": "integer" },
+    "recommendation_count": { "type": "integer" },
+    "screening_instrument_count": { "type": "integer" },
+    "test_case_count": { "type": "integer" }
+  }
+}

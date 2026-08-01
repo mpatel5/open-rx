@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/substance_related_risk/test_case",
+  "title": "SubstanceRiskTestCase",
+  "type": "object",
+  "required": ["test_case_id", "criterion_id", "expected_match"],
+  "properties": {
+    "test_case_id": { "type": "string" },
+    "criterion_id": { "type": "string" },
+    "expected_match": { "type": "boolean" },
+    "patient": { "type": "object" },
+    "medications": { "type": "array" }
+  }
+}

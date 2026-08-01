@@ -1,0 +1,24 @@
+{
+  "test_case_id": "tc_concurrent_cns_depressant_positive",
+  "criterion_id": "crit_src_concurrent_cns_depressant_exposure",
+  "expected_match": true,
+  "patient": { "age": 72, "sex": "female" },
+  "medications": [
+    {
+      "status": "found",
+      "raw_name": "oxycodone 5 mg",
+      "generic_name": "oxycodone",
+      "ingredients": ["oxycodone"],
+      "related": { "IN": ["oxycodone"] },
+      "related_concepts": ["Opioid Agonist", "Opiate"]
+    },
+    {
+      "status": "found",
+      "raw_name": "lorazepam 0.5 mg",
+      "generic_name": "lorazepam",
+      "ingredients": ["lorazepam"],
+      "related": { "IN": ["lorazepam"] },
+      "related_concepts": ["Benzodiazepine"]
+    }
+  ]
+}

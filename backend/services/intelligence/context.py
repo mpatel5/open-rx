@@ -50,3 +50,4 @@ class ClinicalIntelligenceResult:
     guideline_gaps_report: dict[str, Any] = field(default_factory=dict)
     clinical_recommendations: list[ClinicalRecommendation] = field(default_factory=list)
     clinical_recommendations_report: dict[str, Any] = field(default_factory=dict)
+    substance_related_risk_report: dict[str, Any] = field(default_factory=dict)

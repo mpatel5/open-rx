@@ -1,0 +1,11 @@
+{
+  "entity_group_id": "eg_group_a_cns_depressant_exposure",
+  "display_name": "Governed exposure group A (source-defined)",
+  "group_kind": "medication",
+  "members": [
+    { "system": "rxclass", "display": "Opioid Agonist" },
+    { "system": "rxclass", "display": "Opiate" }
+  ],
+  "terminology_sources": ["rxclass", "rxnorm"],
+  "evidence_refs": ["ev_src_fda_concurrent_cns_depressants"]
+}
