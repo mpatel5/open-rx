@@ -117,7 +117,7 @@ Registry of planned/active connectors: [`data/reference/evidence_acquisition/sou
 | `ISMP/` | Raw ISMP PDF intake archive |
 | `data/evidence/` | Processed, governed evidence packages |
 | `data/knowledge_snapshots/` | Reviewed executable criteria |
-| `Licenses/` | License agreements referenced from metadata; not moved into evidence packages |
+| `Licenses/` | License agreements referenced from metadata; not moved into evidence packages — see [licenses.md](./licenses.md) |
 
 > Raw documents enter through `Guidelines/` or another source-specific raw folder. Processed source evidence lives in `data/evidence/`. Reviewed executable knowledge lives in `data/knowledge_snapshots/`.
 
