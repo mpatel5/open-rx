@@ -1,0 +1,32 @@
+{
+  "review_id": "KR-00014",
+  "criterion_id": "crit_candidate_production_label_guidance_combo",
+  "snapshot_id": "snap_2026_08_substance_evidence_v2",
+  "clinical_reviewer": null,
+  "review_status": "pending",
+  "clinical_accuracy": null,
+  "evidence_complete": true,
+  "terminology_verified": true,
+  "source_provenance_verified": true,
+  "tests_passing": true,
+  "test_summary": {
+    "passed": 20,
+    "total": 20,
+    "suite": "test_substance_evidence_v2_production_validation"
+  },
+  "parallel_validation_status": "waiting",
+  "approved_for_snapshot": false,
+  "workflow_stage": "knowledge_review",
+  "knowledge_review_packet_ref": "clinical_review_packets/crit_candidate_production_label_guidance_combo.json",
+  "patient_language_review_ref": "patient_language_reviews/crit_candidate_production_label_guidance_combo.json",
+  "checklist": {
+    "fda_label": { "status": "complete", "label": "FDA Label", "detail": "Provenance" },
+    "cdc_guideline": { "status": "complete", "label": "CDC Guideline", "detail": "Provenance" },
+    "fda_guidance": { "status": "complete", "label": "FDA Guidance", "detail": "Provenance" },
+    "terminology": { "status": "complete", "label": "Terminology", "detail": "Normalized" },
+    "evidence": { "status": "complete", "label": "Evidence", "detail": "Complete" },
+    "clinical_review": { "status": "pending", "label": "Clinical Review", "detail": "Pending" },
+    "tests": { "status": "complete", "label": "Tests", "detail": "20 / 20 passed" },
+    "parallel_validation": { "status": "waiting", "label": "Parallel Validation", "detail": "Waiting" }
+  }
+}

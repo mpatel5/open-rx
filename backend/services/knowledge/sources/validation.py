@@ -124,9 +124,18 @@ def validate_screening_instrument_governance(record: dict[str, Any]) -> list[str
         errors.append(f"screening_missing_version:{instrument_id}")
     if record.get("active") and str(record.get("license_status") or "") not in {
         "approved",
+        "verified",
         "public_domain_verified",
     }:
         errors.append(f"screening_missing_license_review:{instrument_id}")
+    if record.get("active") and str(record.get("clinical_validation_status") or "") != "approved":
+        errors.append(f"screening_active_without_clinical_validation:{instrument_id}")
+    implementation_status = str(record.get("implementation_status") or governance.get("implementation_status") or "")
+    content_status = str(record.get("content_status") or governance.get("content_status") or "")
+    if implementation_status == "metadata_only" and content_status not in {"", "withheld"}:
+        errors.append(f"screening_metadata_only_requires_withheld_content:{instrument_id}")
+    if content_status == "withheld" and (record.get("questions") or record.get("scoring_rules")):
+        errors.append(f"screening_withheld_content_must_not_store_questions:{instrument_id}")
     if record.get("active") and str(record.get("review_status") or "") != "approved":
         errors.append(f"screening_active_without_review:{instrument_id}")
     for forbidden in FORBIDDEN_SCREENING_DIAGNOSIS_FIELDS:
@@ -233,6 +242,11 @@ def validate_substance_evidence_snapshot(snapshot: KnowledgeSnapshot) -> tuple[b
 
     for pathway in getattr(snapshot, "intervention_pathways", ()) or ():
         errors.extend(validate_pathway_governance(pathway))
+
+    for review in getattr(snapshot, "knowledge_reviews", ()) or ():
+        from backend.services.knowledge.knowledge_review import validate_knowledge_review
+
+        errors.extend(validate_knowledge_review(review))
 
     errors.extend(validate_corroboration_sources(snapshot))
     return not errors, errors

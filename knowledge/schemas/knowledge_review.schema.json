@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openrx://schemas/knowledge_review",
+  "title": "KnowledgeReview",
+  "type": "object",
+  "required": [
+    "review_id",
+    "criterion_id",
+    "snapshot_id",
+    "review_status",
+    "approved_for_snapshot"
+  ],
+  "properties": {
+    "review_id": { "type": "string" },
+    "criterion_id": { "type": "string" },
+    "snapshot_id": { "type": "string" },
+    "clinical_reviewer": { "type": ["string", "null"] },
+    "review_status": {
+      "enum": ["pending", "in_review", "approved", "rejected"]
+    },
+    "clinical_accuracy": { "type": ["boolean", "null"] },
+    "evidence_complete": { "type": "boolean" },
+    "terminology_verified": { "type": "boolean" },
+    "source_provenance_verified": { "type": "boolean" },
+    "tests_passing": { "type": ["boolean", "null"] },
+    "parallel_validation_status": { "type": "string" },
+    "approved_for_snapshot": { "type": "boolean" },
+    "workflow_stage": {
+      "enum": [
+        "candidate",
+        "knowledge_review",
+        "approved",
+        "snapshot",
+        "parallel",
+        "production"
+      ]
+    },
+    "checklist": { "type": "object" }
+  }
+}

@@ -159,9 +159,9 @@ def test_nida_instrument_identity_is_taps_not_modified_assist(v2_snapshot):
     governance = instrument.get("governance") or {}
     assert governance.get("instrument_identity") == "TAPS"
     assert "NIDA-modified ASSIST" in (governance.get("distinct_from") or [])
-    assert instrument.get("content_available") is False
-    assert instrument.get("active") is False
-    assert not instrument.get("questions")
+    assert instrument.get("content_status") == "withheld"
+    assert instrument.get("implementation_status") == "metadata_only"
+    assert instrument.get("license_status") == "verified"
     assert not instrument.get("branching_rules")
     assert not instrument.get("scoring_rules")
 
@@ -169,7 +169,8 @@ def test_nida_instrument_identity_is_taps_not_modified_assist(v2_snapshot):
         (_REPO_ROOT / "knowledge/substance_related_risk/manifests/nida_modified_assist_metadata.json").read_text()
     )
     assert assist_manifest["instrument_identity"] == "NIDA-modified ASSIST"
-    assert assist_manifest["content_available"] is False
+    assert assist_manifest["content_status"] == "withheld"
+    assert assist_manifest["license_status"] == "pending"
     assert "TAPS" in assist_manifest["distinct_from"]
 
 
@@ -308,7 +309,8 @@ def test_inactive_screening_not_offered(v2_snapshot, v2_parallel_env):
     assert options
     assert all(option.get("offered") is False for option in options)
     assert all(option.get("availability") == "not_offered" for option in options)
-    assert all(option.get("content_available") is False for option in options)
+    assert all(option.get("content_status") == "withheld" for option in options)
+    assert all(option.get("implementation_status") == "metadata_only" for option in options)
 
 
 def test_inactive_pathway_not_executable():
@@ -347,3 +349,27 @@ def test_v1_unchanged_still_validates(v1_snapshot):
     ok, errors = validate_substance_evidence_snapshot(v1_snapshot)
     assert ok, errors
     assert v1_snapshot.is_active is False
+
+
+def test_knowledge_review_record_present(v2_snapshot):
+    reviews = getattr(v2_snapshot, "knowledge_reviews", ())
+    assert len(reviews) == 1
+    review = reviews[0]
+    assert review["review_id"] == "KR-00014"
+    assert review["criterion_id"] == "crit_candidate_production_label_guidance_combo"
+    assert review["approved_for_snapshot"] is False
+    assert review["workflow_stage"] == "knowledge_review"
+
+
+def test_knowledge_ops_dashboard_for_v2():
+    from backend.services.knowledge.management import build_substance_knowledge_ops_dashboard
+
+    panel = build_substance_knowledge_ops_dashboard("snap_2026_08_substance_evidence_v2")
+    assert panel["title"] == "Candidate Knowledge"
+    assert panel["candidates"]
+    candidate = panel["candidates"][0]
+    assert candidate["knowledge_review_id"] == "KR-00014"
+    assert candidate["checklist"]["fda_label"]["status"] == "complete"
+    assert candidate["checklist"]["clinical_review"]["status"] == "pending"
+    assert candidate["checklist"]["parallel_validation"]["status"] == "waiting"
+    assert candidate["actions"]["can_approve_snapshot"] is False

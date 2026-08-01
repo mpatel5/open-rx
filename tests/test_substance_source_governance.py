@@ -159,24 +159,27 @@ def test_nida_taps_license_metadata_present():
     payload = json.loads(
         (_REPO_ROOT / "knowledge/substance_related_risk/licensing/nida_taps_v1.json").read_text()
     )
-    assert payload["license_status"] == "public_domain_verified"
+    assert payload["license_status"] == "verified"
+    assert payload["clinical_validation_status"] == "pending"
+    assert payload["implementation_status"] == "metadata_only"
+    assert payload["content_status"] == "withheld"
     assert payload["attribution_required"] is True
     assert payload["official_source_url"].startswith("https://")
     assert payload["source_hash"]
 
 
-def test_nida_taps_inactive_and_governed_questions():
+def test_nida_taps_inactive_metadata_only():
     instrument = ScreeningInstrumentRegistry().load("inst_nida_taps_v1")
     assert instrument is not None
     assert instrument.active is False
-    assert instrument.license_status == "public_domain_verified"
-    assert instrument.questions
-    assert instrument.branching_rules
-    assert instrument.scoring_rules
-    assert instrument.interpretation_rules
+    assert instrument.license_status == "verified"
+    assert not instrument.questions
+    assert not instrument.branching_rules
+    assert not instrument.scoring_rules
+    assert not instrument.interpretation_rules
     result = ScreeningEngine().evaluate(
         instrument=instrument,
-        responses={"taps_tobacco_frequency": "weekly", "taps_alcohol_frequency": "weekly"},
+        responses={},
     )
     assert result["result_kind"] == "validated_screening_result"
     assert result["emits_diagnosis"] is False

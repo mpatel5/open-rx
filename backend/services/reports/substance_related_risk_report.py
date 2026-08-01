@@ -185,17 +185,35 @@ def _serialize_research_signal(signal: dict[str, Any]) -> dict[str, Any]:
 def _serialize_screening_option(instrument: dict[str, Any]) -> dict[str, Any]:
     active = bool(instrument.get("active"))
     license_status = str(instrument.get("license_status") or "pending_review")
+    implementation_status = str(
+        instrument.get("implementation_status")
+        or ("metadata_only" if not instrument.get("questions") else "full")
+    )
+    content_status = str(
+        instrument.get("content_status")
+        or ("withheld" if implementation_status == "metadata_only" else "available")
+    )
+    clinical_validation_status = instrument.get("clinical_validation_status")
     presentation = dict(instrument.get("presentation") or {})
+    offered = (
+        active
+        and license_status in {"approved", "verified"}
+        and clinical_validation_status == "approved"
+        and content_status == "available"
+        and implementation_status == "full"
+    )
     return {
         "instrument_id": instrument.get("instrument_id") or instrument.get("id"),
         "title": presentation.get("clinician", {}).get("title") or instrument.get("title"),
         "patient_title": presentation.get("patient", {}).get("title"),
         "active": active,
         "license_status": license_status,
-        "offered": active and license_status == "approved",
-        "availability": "available" if active and license_status == "approved" else "not_offered",
+        "clinical_validation_status": clinical_validation_status,
+        "implementation_status": implementation_status,
+        "content_status": content_status,
+        "offered": offered,
+        "availability": "available" if offered else "not_offered",
         "source_provenance": instrument.get("source_provenance") or {},
-        "content_available": bool(instrument.get("content_available", instrument.get("questions"))),
     }
 
 

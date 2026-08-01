@@ -39,6 +39,7 @@ class KnowledgeSnapshot:
     safety_signals: tuple[dict[str, Any], ...] = ()
     intervention_pathways: tuple[dict[str, Any], ...] = ()
     source_artifacts: tuple[dict[str, Any], ...] = ()
+    knowledge_reviews: tuple[dict[str, Any], ...] = ()
 
     @property
     def is_active(self) -> bool:
@@ -96,6 +97,7 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
     safety_signals = list(_load_json_directory(snapshot_root / "safety_signals"))
     intervention_pathways = list(_load_json_directory(snapshot_root / "intervention_pathways"))
     source_artifacts = list(_load_json_directory(snapshot_root / "source_artifacts"))
+    knowledge_reviews = list(_load_json_directory(snapshot_root / "knowledge_reviews"))
     policy_path = _SNAPSHOT_ROOT / "policy_snapshots" / f"{manifest.get('policy_snapshot_id', 'default')}.json"
     policy_manifest: dict[str, Any] = {}
     if policy_path.exists():
@@ -115,6 +117,7 @@ def _load_snapshot(snapshot_id: str) -> KnowledgeSnapshot | None:
         safety_signals=tuple(safety_signals),
         intervention_pathways=tuple(intervention_pathways),
         source_artifacts=tuple(source_artifacts),
+        knowledge_reviews=tuple(knowledge_reviews),
     )
 
 

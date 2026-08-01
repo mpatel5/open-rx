@@ -10,16 +10,16 @@
   "content_hash": "9d9993355058b97f839a7d680486dfbc7ee31720f4378bec937a04f866007b74",
   "media_type": "application/json",
   "local_artifact_path": "knowledge/substance_related_risk/manifests/nida_taps_source_identity.json",
-  "license_status": "public_domain_verified",
+  "license_status": "verified",
   "license_metadata": {
-    "license": "public_domain_us_government",
+    "license_status": "verified",
+    "clinical_validation_status": "pending",
+    "implementation_status": "metadata_only",
+    "content_status": "withheld",
+    "public_domain_status": "us_government_work",
     "attribution_required": true,
-    "content_available": false,
     "full_content_stored": false,
-    "clinical_review_required_before_activation": true,
     "instrument_identity": "TAPS",
-    "distinct_from": [
-      "NIDA-modified ASSIST"
-    ]
+    "distinct_from": ["NIDA-modified ASSIST"]
   }
 }

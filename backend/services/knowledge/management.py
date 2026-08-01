@@ -289,6 +289,10 @@ def get_provenance_for_criterion(criterion_id: str) -> dict[str, Any]:
 def build_knowledge_dashboard() -> dict[str, Any]:
     from backend.services.knowledge.production_ops import build_production_health_report
 
+    substance_ops_snapshots = [
+        "snap_2026_08_substance_evidence_v2",
+        "snap_2026_08_substance_evidence_v1",
+    ]
     return {
         "active_snapshot": get_active_snapshot_status(),
         "snapshots": list_snapshot_history()[:20],
@@ -297,5 +301,25 @@ def build_knowledge_dashboard() -> dict[str, Any]:
         "feature_flags": get_runtime_feature_flags(),
         "promotion_history": list_promotion_history()[:20],
         "production_health": build_production_health_report(),
+        "knowledge_ops": {
+            "substance_review_snapshots": substance_ops_snapshots,
+            "workflow": [
+                "evidence",
+                "candidate",
+                "knowledge_review",
+                "approved",
+                "snapshot",
+                "parallel",
+                "production",
+            ],
+        },
         "generated_at": datetime.now(UTC).isoformat(),
     }
+
+
+def build_substance_knowledge_ops_dashboard(snapshot_id: str, criterion_id: str | None = None) -> dict[str, Any]:
+    from backend.services.knowledge.knowledge_review import build_candidate_knowledge_ops_panel
+
+    panel = build_candidate_knowledge_ops_panel(snapshot_id, criterion_id=criterion_id)
+    panel["generated_at"] = datetime.now(UTC).isoformat()
+    return panel

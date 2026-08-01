@@ -1948,6 +1948,21 @@ def knowledge_candidates_for_guideline(
     return {"guideline_id": guideline_id, "candidates": list_candidates_for_guideline(guideline_id)}
 
 
+@app.get("/api/knowledge/ops/substance/{snapshot_id}")
+def knowledge_substance_ops_dashboard(
+    snapshot_id: str,
+    http_request: Request,
+    criterion_id: str | None = None,
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.management import build_substance_knowledge_ops_dashboard
+
+    try:
+        return build_substance_knowledge_ops_dashboard(snapshot_id, criterion_id=criterion_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/api/knowledge/candidates/{guideline_id}/{candidate_id}")
 def knowledge_candidate_detail(
     guideline_id: str,

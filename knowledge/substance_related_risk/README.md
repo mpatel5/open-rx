@@ -8,15 +8,37 @@ Governed, versioned clinical knowledge for the `substance_related_risk` Clinical
 source ingestion
 → extraction
 → terminology normalization
+→ evidence
 → candidate criterion
-→ evidence validation
-→ clinical review
-→ generated test cases
+→ knowledge review
+→ approved
 → staging snapshot
 → parallel evaluation
-→ approval
-→ activation
+→ production activation
 ```
+
+Governed review objects live under each snapshot's `knowledge_reviews/` directory. Use the Knowledge Ops API for the review checklist:
+
+```bash
+GET /api/knowledge/ops/substance/{snapshot_id}
+```
+
+## Instrument governance state machine
+
+Screening instruments use explicit, non-contradictory states instead of mixing license and content flags:
+
+| Field | Example (TAPS metadata-only) |
+|-------|------------------------------|
+| `license_status` | `verified` |
+| `clinical_validation_status` | `pending` |
+| `implementation_status` | `metadata_only` |
+| `content_status` | `withheld` |
+
+`public_domain_status` remains a separate attribution/provenance field when applicable.
+
+## Future: KnowledgeStatement
+
+Recommendations will migrate to a unified `KnowledgeStatement` object (`risk`, `recommendation`, `monitoring`, `counseling`, etc.) shared across all Clinical Intelligence families. Schema: `knowledge/schemas/knowledge_statement.schema.json`.
 
 ## Layout
 

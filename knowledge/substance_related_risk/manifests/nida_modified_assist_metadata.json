@@ -8,15 +8,16 @@
   "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/nida-modified-assist",
   "publication_date": null,
   "source_hash": "pending_license_review",
-  "license_status": "pending_review",
+  "license_status": "pending",
+  "clinical_validation_status": "pending",
+  "implementation_status": "metadata_only",
+  "content_status": "withheld",
   "attribution_required": null,
   "attribution_requirements": [],
   "modification_policy": "pending_license_review",
   "redistribution_policy": "pending_license_review",
   "commercial_use_policy": "pending_license_review",
-  "clinical_review_status": "needs_review",
-  "content_available": false,
   "active": false,
   "distinct_from": ["TAPS"],
-  "usage_notes": "Separate instrument identity from TAPS. No questions, scoring, branching, or interpretation stored until per-instrument reuse terms are verified."
+  "usage_notes": "Separate instrument identity from TAPS. License and clinical content remain withheld until per-instrument reuse terms are verified."
 }

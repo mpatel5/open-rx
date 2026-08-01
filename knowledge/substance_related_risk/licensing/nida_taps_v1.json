@@ -5,7 +5,10 @@
   "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
   "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/taps-tool",
   "publication_date": "2016-03-01",
-  "license_status": "public_domain_verified",
+  "license_status": "verified",
+  "clinical_validation_status": "pending",
+  "implementation_status": "metadata_only",
+  "content_status": "withheld",
   "public_domain_status": "us_government_work",
   "attribution_requirements": [
     "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
@@ -20,11 +23,12 @@
   "activation_requirements": [
     "source_provenance_validation",
     "instrument_version_validation",
-    "clinical_review",
+    "clinical_validation",
+    "content_release_approval",
     "branching_tests",
     "scoring_tests",
     "interpretation_tests",
     "snapshot_approval"
   ],
-  "usage_notes": "NIDA-developed screening tool. U.S. government work is generally public domain; attribution is still required. Instrument remains inactive pending clinical review and snapshot approval."
+  "usage_notes": "Source and reuse metadata are verified at the identity level. Clinical content remains withheld (metadata_only) until clinical validation completes and content_status is released."
 }
