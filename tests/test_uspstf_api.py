@@ -9,9 +9,11 @@ import pytest
 
 from backend.services.evidence.uspstf_api import (
     build_api_url,
+    consumer_fields_for_recommendation,
     filter_recommendations,
     load_cached_payload,
     recommendations_for_patient,
+    select_consumer_tool,
     sync_recommendations,
 )
 
@@ -79,7 +81,56 @@ def test_recommendations_for_patient_from_cache(tmp_path, sample_payload):
     assert result is not None
     assert result["recommendation_count"] >= 1
     assert result["items"][0]["title_html"]
+    assert result["items"][0]["consumer"]["title_html"]
+    assert "breast cancer" in result["items"][0]["consumer"]["title_html"].lower()
+    assert result["items"][0]["consumer"]["summary_html"]
     assert "Preventive Services Task Force" in result["citation"]
+
+
+def test_select_consumer_tool_prefers_consumer_guide(sample_payload):
+    tool = select_consumer_tool(["101"], sample_payload.get("tools"))
+    assert tool is not None
+    assert "Consumer Guide" in tool["title"]
+
+
+def test_consumer_fields_for_recommendation(sample_payload):
+    rec = sample_payload["specificRecommendations"][0]
+    general = sample_payload["generalRecommendations"]["1"]
+    consumer = consumer_fields_for_recommendation(
+        sample_payload,
+        rec,
+        general,
+        grade_statement="The USPSTF recommends the service.",
+    )
+    assert "Breast Cancer" in consumer["title_html"]
+    assert consumer["summary_html"]
+    assert (
+        "Screen women aged 40 to 74" in consumer["summary_html"]
+        or "patients should know about breast cancer screening" in consumer["summary_html"].lower()
+    )
+    assert "high certainty" not in consumer["summary_html"]
+    assert consumer["url"].startswith("https://")
+
+
+def test_consumer_summary_uses_recommendation_text_when_tool_text_missing(sample_payload):
+    rec = sample_payload["specificRecommendations"][0]
+    general = dict(sample_payload["generalRecommendations"]["1"])
+    general["tool"] = ["999"]
+    payload = dict(sample_payload)
+    payload["tools"] = dict(sample_payload.get("tools") or {})
+    payload["tools"]["999"] = {
+        "title": "Screening for Breast Cancer: Consumer Guide",
+        "text": "",
+        "url": "https://www.uspreventiveservicestaskforce.org/example",
+    }
+    consumer = consumer_fields_for_recommendation(
+        payload,
+        rec,
+        general,
+        grade_statement="The USPSTF recommends the service.",
+    )
+    assert "Screen women aged 40 to 74" in consumer["summary_html"]
+    assert "high certainty" not in consumer["summary_html"]
 
 
 def test_sync_not_modified(tmp_path, monkeypatch):

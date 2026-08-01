@@ -378,7 +378,7 @@ def _lifestyle_items(conditions_blob: str) -> list[str]:
 
 
 from backend.services.dosing.calculator_report import format_risk_calculator_panel
-from backend.services.evidence.uspstf_api import recommendations_for_patient
+from backend.services.evidence.uspstf_api import load_cache_meta, recommendations_for_patient
 from backend.services.reports.clinical_formatting import format_risk_value, polish_clinical_display
 
 _VACCINE_META: dict[str, dict] = {
@@ -515,6 +515,38 @@ def _risk_scores(guideline_report: dict | None) -> list[dict]:
     return scores
 
 
+def _patient_has_uspstf_demographics(patient: dict | None) -> bool:
+    patient = patient or {}
+    if patient.get("age") is None:
+        return False
+    sex_raw = str(patient.get("sex") or "").strip().lower()
+    return sex_raw in {"male", "female", "m", "f"}
+
+
+def _uspstf_section_status(patient: dict | None, uspstf: dict | None) -> str:
+    if uspstf is None:
+        return "unavailable"
+    explicit = uspstf.get("status")
+    if explicit in {"ready", "unavailable", "incomplete_profile", "none_due"}:
+        return str(explicit)
+    if not _patient_has_uspstf_demographics(patient):
+        return "incomplete_profile"
+    if not (uspstf.get("items") or []):
+        return "none_due"
+    return "ready"
+
+
+def _enrich_uspstf_block(uspstf: dict, *, status: str) -> dict:
+    enriched = dict(uspstf)
+    enriched["status"] = status
+    meta = load_cache_meta()
+    if meta.get("synced_at") and not enriched.get("retrieved_at"):
+        enriched["retrieved_at"] = meta["synced_at"]
+    if meta.get("etag") and not enriched.get("dataset_version"):
+        enriched["dataset_version"] = meta["etag"]
+    return enriched
+
+
 def build_preventive_care_report(
     *,
     patient: dict | None = None,
@@ -530,10 +562,19 @@ def build_preventive_care_report(
     med_names = _regimen_med_names(recommended_regimen) or _med_names(medications)
     due_screening, completed_screening = _preventive_gaps(patient, blob, visit_date=visit_date)
     uspstf = recommendations_for_patient(patient, grades=["A", "B"])
+    uspstf_status = _uspstf_section_status(patient, uspstf)
+    if uspstf is not None:
+        uspstf = _enrich_uspstf_block(uspstf, status=uspstf_status)
+    primary_prevention = (
+        []
+        if uspstf_status in {"ready", "none_due"}
+        else _primary_prevention(patient, blob)
+    )
 
     return {
         "title": "Preventive Care & Guideline Optimization",
-        "primary_prevention": _primary_prevention(patient, blob),
+        "uspstf_status": uspstf_status,
+        "primary_prevention": primary_prevention,
         "uspstf_recommendations": uspstf,
         "disease_sections": _disease_sections(
             blob,

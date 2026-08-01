@@ -8,6 +8,7 @@ import CmcEvidenceList from "../components/clinical/CmcEvidenceList";
 import SupportingGuidelinesDrawer from "../components/clinical/SupportingGuidelinesDrawer";
 import IntentShortcuts from "../components/clinical/IntentShortcuts";
 import ClinicianSaveCaseControl from "../components/clinical/ClinicianSaveCaseControl";
+import PreventiveCareSection from "../components/preventive/PreventiveCareSection.jsx";
 import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
 import {
   assistantContextFromReport,
@@ -432,6 +433,10 @@ export default function ClinicalMissionControl({
         <ExecutiveSummarySection executive={model.executive} metrics={model.metrics} />
         <ClinicalStorySection story={model.executive?.clinicalStory} onAsk={handleExplainStory} />
         <ImmediateActionsSection actions={model.immediateActions} />
+        <PreventiveCareSection
+          model={model.preventiveCare}
+          onAskOpenRx={openAssistantScope}
+        />
         <FindingsByBandSection
           bands={model.findingBands}
           expandedId={expandedId}

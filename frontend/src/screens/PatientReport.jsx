@@ -1,6 +1,11 @@
 import AssistantBox from "../components/AssistantBox";
+import PatientPreventiveSection from "../components/preventive/PatientPreventiveSection.jsx";
 import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
+import {
+  buildUspstfPreventiveCareModel,
+  preventiveCareReportFromAnalysis,
+} from "../lib/uspstfPreventiveCare.js";
 
 function PatientReport({ report, onNewReview }) {
   const summary = report.summary;
@@ -12,6 +17,9 @@ function PatientReport({ report, onNewReview }) {
   const keyMessages = patientReport.key_messages || [];
   const questions = patientReport.questions_for_your_doctor || [];
   const prices = patientReport.medication_prices || [];
+  const preventiveCare = buildUspstfPreventiveCareModel(
+    preventiveCareReportFromAnalysis(report),
+  );
 
   return (
     <div className="patient-report">
@@ -57,6 +65,8 @@ function PatientReport({ report, onNewReview }) {
           </ul>
         </section>
       )}
+
+      <PatientPreventiveSection model={preventiveCare} />
 
       {actions.length > 0 && (
         <section className="patient-section">
