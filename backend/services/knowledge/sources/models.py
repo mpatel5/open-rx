@@ -188,6 +188,9 @@ class ScreeningInstrument:
     review_status: ReviewStatus = "needs_review"
     active: bool = False
     license_status: str = "pending_review"
+    clinical_validation_status: str | None = None
+    implementation_status: str | None = None
+    content_status: str | None = None
     population_expression: dict[str, Any] = field(default_factory=dict)
     questions: list[dict[str, Any]] = field(default_factory=list)
     branching_rules: list[dict[str, Any]] = field(default_factory=list)
@@ -205,6 +208,7 @@ class ScreeningInstrument:
     commercial_use_policy: str | None = None
     public_domain_status: str | None = None
     presentation: dict[str, Any] = field(default_factory=dict)
+    stages: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

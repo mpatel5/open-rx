@@ -10,6 +10,7 @@ import AuthVerifyEmail from "../screens/AuthVerifyEmail";
 import AccessDenied from "../screens/AccessDenied";
 
 const KnowledgeManagementHome = lazy(() => import("../screens/KnowledgeManagementHome"));
+const PatientScreeningSession = lazy(() => import("../screens/PatientScreeningSession"));
 
 function RouteFallback() {
   return (
@@ -29,6 +30,14 @@ export default function AppRouter() {
           <Route path="/sign-in/reset-password" element={<AuthResetPassword />} />
           <Route path="/sign-in/verify-email" element={<AuthVerifyEmail />} />
           <Route path="/access-denied" element={<AccessDenied />} />
+          <Route
+            path="/patient/screening/:instrumentId/session/:sessionId"
+            element={(
+              <Suspense fallback={<RouteFallback />}>
+                <PatientScreeningSession />
+              </Suspense>
+            )}
+          />
           <Route
             path="/knowledge-management/*"
             element={(

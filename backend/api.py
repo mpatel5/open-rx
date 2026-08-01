@@ -102,14 +102,21 @@ logger = logging.getLogger("openrx.api")
 app = FastAPI(title="OpenRx API")
 
 
+from backend.screening_routes import router as screening_router  # noqa: E402
+
+app.include_router(screening_router)
+
+
 @app.on_event("startup")
 def _init_auth_databases():
     from backend.services.knowledge.production_ops import bootstrap_production_operations
+    from backend.services.knowledge.sources.screening.session_store import init_screening_session_db
 
     init_clinician_auth_db()
     init_patient_auth_db()
     init_patient_saved_reviews_db()
     init_platform_auth_db()
+    init_screening_session_db()
     from backend.services.clinical.clinician_registry import init_clinician_registry_db
 
     init_clinician_registry_db()

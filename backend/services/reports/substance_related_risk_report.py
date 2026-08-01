@@ -202,19 +202,85 @@ def _serialize_screening_option(instrument: dict[str, Any]) -> dict[str, Any]:
         and content_status == "available"
         and implementation_status == "full"
     )
+    patient_presentation = dict(presentation.get("patient") or {})
+    tool_card = dict(patient_presentation.get("tool_card") or {})
     return {
         "instrument_id": instrument.get("instrument_id") or instrument.get("id"),
         "title": presentation.get("clinician", {}).get("title") or instrument.get("title"),
-        "patient_title": presentation.get("patient", {}).get("title"),
+        "patient_title": patient_presentation.get("title"),
         "active": active,
         "license_status": license_status,
         "clinical_validation_status": clinical_validation_status,
         "implementation_status": implementation_status,
         "content_status": content_status,
         "offered": offered,
+        "optional_screening_available": offered,
         "availability": "available" if offered else "not_offered",
+        "tool_card": {
+            "title": tool_card.get("title"),
+            "description": tool_card.get("description"),
+            "disclaimer": tool_card.get("disclaimer"),
+            "start_label": tool_card.get("start_label"),
+            "decline_label": tool_card.get("decline_label"),
+            "official_source_label": tool_card.get("official_source_label"),
+            "official_source_url": tool_card.get("official_source_url")
+            or instrument.get("official_source_url")
+            or (instrument.get("governance") or {}).get("official_source_url"),
+        },
         "source_provenance": instrument.get("source_provenance") or {},
     }
+
+
+def _serialize_screening_result_for_clinician(result: dict[str, Any]) -> dict[str, Any]:
+    score_result = result.get("score_result") or result.get("score_details") or {}
+    interpretation = score_result.get("interpretation") or result.get("interpretation") or {}
+    source_defined = result.get("source_defined_results")
+    if not source_defined and interpretation.get("label"):
+        source_defined = [interpretation.get("label")]
+    return {
+        "session_id": result.get("session_id"),
+        "instrument_id": result.get("instrument_id"),
+        "instrument_version": result.get("instrument_version"),
+        "status": result.get("status") or "completed",
+        "completed_at": result.get("completed_at"),
+        "source_defined_results": source_defined or [],
+        "responses": result.get("responses") or {},
+        "branching_history": result.get("branching_history") or [],
+        "score_details": score_result,
+        "interpretation": interpretation,
+        "source_provenance": result.get("source_provenance") or {},
+        "clinical_diagnosis": "Not determined",
+        "display_as_diagnosis": False,
+        "result_type": "screening_result",
+        "requires_clinical_interpretation": True,
+    }
+
+
+def _screening_results_for_clinician_review(clinician_review_id: str | None) -> list[dict[str, Any]]:
+    if not clinician_review_id:
+        return []
+    from backend.services.knowledge.sources.screening.session_store import ScreeningSessionStore
+
+    store = ScreeningSessionStore()
+    sessions = store.list_for_clinician_review(str(clinician_review_id), include_responses=True)
+    results: list[dict[str, Any]] = []
+    for session in sessions:
+        score_result = session.get("score_result") or {}
+        instrument_snapshot = session.get("instrument_snapshot") or {}
+        results.append(
+            _serialize_screening_result_for_clinician(
+                {
+                    **session,
+                    "score_result": score_result,
+                    "source_provenance": {
+                        "official_source_url": instrument_snapshot.get("official_source_url"),
+                        "source_refs": instrument_snapshot.get("source_refs") or [],
+                        "snapshot_id": session.get("snapshot_id"),
+                    },
+                }
+            )
+        )
+    return results
 
 
 def _serialize_pathway(pathway: dict[str, Any]) -> dict[str, Any]:
@@ -330,6 +396,16 @@ def build_governed_substance_related_risk_report(
             ):
                 instrument = instrument_by_id.get(str(result.get("instrument_id") or ""), {})
                 screening_results.append(_serialize_screening_result(result, instrument))
+
+        clinician_review_id = (patient_facts or {}).get("clinician_review_id")
+        for session_result in _screening_results_for_clinician_review(
+            str(clinician_review_id) if clinician_review_id else None
+        ):
+            if not any(
+                existing.get("session_id") == session_result.get("session_id")
+                for existing in screening_results
+            ):
+                screening_results.append(session_result)
 
         if pathway_context is not None:
             evaluator = PathwayEvaluator()
@@ -504,16 +580,36 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
     governed = report or {}
     patient = governed.get("patient") or {}
     items = patient.get("items") or []
-    if not items and not (governed.get("screening_options") or []):
+    screening_options = list(governed.get("screening_options") or [])
+    screening_results = list(governed.get("screening_results") or [])
+    if not items and not screening_options and not screening_results:
         return None
     display = governed.get("display_config") or {}
+    offered_tools = [option for option in screening_options if option.get("offered")]
+    additional_tools = [
+        {
+            "tool_id": option.get("instrument_id"),
+            "tool_kind": "screening_instrument",
+            "title": (option.get("tool_card") or {}).get("title") or option.get("patient_title"),
+            "description": (option.get("tool_card") or {}).get("description"),
+            "offered": bool(option.get("offered")),
+            "optional_screening_available": bool(option.get("optional_screening_available")),
+            "tool_card": option.get("tool_card") or {},
+        }
+        for option in screening_options
+    ]
     return {
         "section_title": patient.get("section_title") or display.get("patient_section_title"),
         "items": items,
         "screening_options": [
             option
-            for option in (governed.get("screening_options") or [])
-            if option.get("patient_title")
+            for option in screening_options
+            if option.get("patient_title") or option.get("tool_card", {}).get("title")
         ],
+        "additional_tools": additional_tools,
+        "optional_screening_available": any(
+            tool.get("optional_screening_available") for tool in additional_tools
+        ),
+        "screening_results": screening_results,
         "collapsible_default_expanded": display.get("collapsible_default_expanded", False),
     }

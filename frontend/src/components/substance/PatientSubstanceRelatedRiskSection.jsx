@@ -1,68 +1,169 @@
 import { useState } from "react";
 import PreventiveCollapsibleSection from "./PreventiveCollapsibleSection.jsx";
+import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
+import {
+  buildAdditionalToolsPresentation,
+  completedScreeningPresentation,
+  screeningPresentationFromOption,
+  shouldShowStartScreening,
+  usesFullScreenStepper,
+} from "../../lib/substanceScreening";
 
 export function substanceRelatedRiskReportFromAnalysis(report) {
   return report?.result?.substance_related_risk_report || report?.substance_related_risk_report || null;
 }
 
 export function buildPatientSubstanceRelatedRiskPresentation(section) {
-  if (!section?.items?.length && !section?.screening_options?.length) {
-    return { showSection: false };
-  }
-  return {
-    showSection: true,
-    header: section.section_title || "Medicine and substance safety",
-    collapsedPreview: section.items?.[0]?.what_openrx_detected || null,
-    items: section.items || [],
-    screeningOptions: (section.screening_options || []).filter((option) => option.patient_title),
-  };
+  return buildAdditionalToolsPresentation(section || {});
 }
 
-export default function PatientSubstanceRelatedRiskSection({ section }) {
+export default function PatientSubstanceRelatedRiskSection({
+  section,
+  guestSessionId,
+}) {
   const [expanded, setExpanded] = useState(
     () => Boolean(section?.collapsible_default_expanded),
   );
-  const presentation = buildPatientSubstanceRelatedRiskPresentation(section);
+  const [activeScreening, setActiveScreening] = useState(null);
+  const [completedResults, setCompletedResults] = useState(
+    () => section?.screening_results || [],
+  );
+  const presentation = buildPatientSubstanceRelatedRiskPresentation({
+    ...section,
+    screening_results: completedResults,
+  });
   if (!presentation.showSection) return null;
 
+  const screeningTools = presentation.additionalTools.filter(
+    (tool) => tool.tool_kind === "screening_instrument" || tool.instrument_id,
+  );
+
   return (
-    <PreventiveCollapsibleSection
-      className="patient-section patient-substance-risk"
-      headingClassName="patient-substance-risk-heading"
-      toggleClassName="patient-substance-risk-toggle uspstf-collapsible-toggle"
-      panelClassName="patient-substance-risk-panel uspstf-collapsible-panel"
-      title={presentation.header}
-      preview={!expanded ? presentation.collapsedPreview : null}
-      expanded={expanded}
-      onToggle={() => setExpanded((current) => !current)}
-      HeadingTag="h3"
-    >
-      <div className="patient-substance-risk-list">
-        {presentation.items.map((item, index) => (
-          <article key={item.finding_kind + String(index)} className="patient-substance-risk-card">
-            {item.what_openrx_detected ? (
-              <h4 className="patient-substance-risk-title">{item.what_openrx_detected}</h4>
-            ) : null}
-            {item.why_it_may_matter ? <p>{item.why_it_may_matter}</p> : null}
-            {item.source_supported_next_step ? (
-              <p className="muted">{item.source_supported_next_step}</p>
-            ) : null}
-            {item.optional_screening_available ? (
-              <p className="muted">Optional screening may be available.</p>
-            ) : null}
-            {item.clinician_review_required ? (
-              <p className="muted">Your clinician should review this.</p>
-            ) : null}
-          </article>
-        ))}
-      </div>
-      {presentation.screeningOptions.length > 0 ? (
-        <footer className="patient-substance-risk-footer muted">
-          {presentation.screeningOptions.map((option) => (
-            <p key={option.instrument_id}>{option.patient_title}</p>
+    <>
+      <PreventiveCollapsibleSection
+        className="patient-section patient-substance-risk"
+        headingClassName="patient-substance-risk-heading"
+        toggleClassName="patient-substance-risk-toggle uspstf-collapsible-toggle"
+        panelClassName="patient-substance-risk-panel uspstf-collapsible-panel"
+        title={presentation.header}
+        preview={!expanded ? presentation.items?.[0]?.what_openrx_detected : null}
+        expanded={expanded}
+        onToggle={() => setExpanded((current) => !current)}
+        HeadingTag="h3"
+      >
+        <div className="patient-substance-risk-list">
+          {presentation.items.map((item, index) => (
+            <article key={(item.finding_kind || "finding") + String(index)} className="patient-substance-risk-card">
+              {item.what_openrx_detected ? (
+                <>
+                  <h4 className="patient-substance-risk-label">What OpenRx detected</h4>
+                  <p className="patient-substance-risk-title">{item.what_openrx_detected}</p>
+                </>
+              ) : null}
+              {item.why_it_may_matter ? (
+                <>
+                  <h4 className="patient-substance-risk-label">Why it may matter</h4>
+                  <p>{item.why_it_may_matter}</p>
+                </>
+              ) : null}
+              {item.source_supported_next_step ? (
+                <>
+                  <h4 className="patient-substance-risk-label">Recommended next step</h4>
+                  <p className="muted">{item.source_supported_next_step}</p>
+                </>
+              ) : null}
+              {item.evidence?.length ? (
+                <>
+                  <h4 className="patient-substance-risk-label">Evidence</h4>
+                  <ul className="patient-list">
+                    {item.evidence.map((entry, evidenceIndex) => (
+                      <li key={evidenceIndex}>{entry.source_title || entry.source || "Source evidence"}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {item.optional_screening_available ? (
+                <p className="muted">Optional screening may be available.</p>
+              ) : null}
+              {item.clinician_review_required ? (
+                <p className="muted">Your clinician should review this.</p>
+              ) : null}
+            </article>
           ))}
-        </footer>
+        </div>
+
+        {screeningTools.length || presentation.screeningResults.length ? (
+          <section className="patient-substance-risk-tools">
+            <h4 className="patient-substance-risk-label">Additional tools</h4>
+            <ul className="patient-list">
+              <li>Substance-use screening</li>
+              <li className="muted">Other future governed tools</li>
+            </ul>
+            {screeningTools.map((tool) => {
+              const card = screeningPresentationFromOption(tool);
+              if (!shouldShowStartScreening(tool)) {
+                return (
+                  <p key={tool.tool_id || tool.instrument_id} className="muted">
+                    {tool.title || tool.patient_title || "Optional substance-use screening"}
+                  </p>
+                );
+              }
+              return (
+                <article key={tool.tool_id || tool.instrument_id} className="patient-screening-tool-card">
+                  <h5>{card.title}</h5>
+                  {card.description ? <p>{card.description}</p> : null}
+                  {card.disclaimer ? <p className="muted">{card.disclaimer}</p> : null}
+                  <div className="patient-screening-tool-actions">
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => setActiveScreening(card)}
+                    >
+                      {card.startLabel}
+                    </button>
+                    <button type="button" className="secondary-button">
+                      {card.declineLabel}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        ) : null}
+
+        {presentation.screeningResults.map((result, index) => {
+          const card = completedScreeningPresentation(result);
+          if (!card) return null;
+          return (
+            <article key={card.instrument || index} className="patient-screening-result-card">
+              <h4>{card.title}</h4>
+              <p className="muted">Instrument: {card.instrument}</p>
+              {card.completedAt ? <p className="muted">Completed: {card.completedAt}</p> : null}
+              {card.sourceDefinedResult ? <p>{card.sourceDefinedResult}</p> : null}
+              {card.recommendedNextStep ? <p>{card.recommendedNextStep}</p> : null}
+              <p className="muted">{card.disclaimer}</p>
+            </article>
+          );
+        })}
+      </PreventiveCollapsibleSection>
+
+      {activeScreening ? (
+        <div className="screening-flow-overlay">
+          <ScreeningSessionFlow
+            instrumentId={activeScreening.instrumentId}
+            guestSessionId={guestSessionId}
+            presentation={activeScreening}
+            mode={usesFullScreenStepper() ? "fullscreen" : "modal"}
+            onClose={() => setActiveScreening(null)}
+            onCompleted={(payload) => {
+              if (payload?.screening_result) {
+                setCompletedResults((current) => [...current, payload.screening_result]);
+              }
+              setActiveScreening(null);
+            }}
+          />
+        </div>
       ) : null}
-    </PreventiveCollapsibleSection>
+    </>
   );
 }

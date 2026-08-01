@@ -378,3 +378,60 @@ export async function streamMedicationQuestion(
     { onDelta, onDone, signal }
   );
 }
+
+function screeningHeaders(ownerToken) {
+  return ownerToken ? { "Screening-Session-Token": ownerToken } : {};
+}
+
+export function getScreeningAvailability(instrumentId) {
+  return request(`/api/screening/instruments/${encodeURIComponent(instrumentId)}/availability`);
+}
+
+export function getScreeningSession({ sessionId, ownerToken }) {
+  return request(`/api/screening/sessions/${encodeURIComponent(sessionId)}`, {
+    headers: screeningHeaders(ownerToken),
+  });
+}
+
+export function startScreeningSession({
+  instrumentId,
+  guestSessionId,
+  clinicianReviewId,
+  consentOrAcknowledgment = false,
+}) {
+  return postJson("/api/screening/sessions", {
+    instrument_id: instrumentId,
+    guest_session_id: guestSessionId || null,
+    clinician_review_id: clinicianReviewId || null,
+    consent_or_acknowledgment: consentOrAcknowledgment,
+  });
+}
+
+export function submitScreeningResponse({ sessionId, ownerToken, questionId, response }) {
+  return request(`/api/screening/sessions/${encodeURIComponent(sessionId)}/responses`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...screeningHeaders(ownerToken),
+    },
+    body: JSON.stringify({ question_id: questionId, response }),
+  });
+}
+
+export function completeScreeningSession({ sessionId, ownerToken, finalConfirmation = true }) {
+  return request(`/api/screening/sessions/${encodeURIComponent(sessionId)}/complete`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...screeningHeaders(ownerToken),
+    },
+    body: JSON.stringify({ final_confirmation: finalConfirmation }),
+  });
+}
+
+export function declineScreeningSession({ sessionId, ownerToken }) {
+  return request(`/api/screening/sessions/${encodeURIComponent(sessionId)}/decline`, {
+    method: "POST",
+    headers: screeningHeaders(ownerToken),
+  });
+}

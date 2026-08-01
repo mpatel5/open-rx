@@ -45,6 +45,9 @@ class ScreeningEngine:
             "instrument_id": instrument.instrument_id,
             "instrument_version": instrument.version,
             "result_kind": "validated_screening_result",
+            "result_type": "screening_result",
+            "display_as_diagnosis": False,
+            "requires_clinical_interpretation": True,
             "score": score,
             "interpretation": interpretation,
             "answered_questions": [
@@ -52,10 +55,87 @@ class ScreeningEngine:
                 for question_id in visible_questions
                 if question_id in responses
             ],
+            "branching_history": self._branching_history(instrument, responses),
             "source_refs": list(instrument.source_refs),
             "license_status": instrument.license_status,
             "emits_diagnosis": False,
         }
+
+    def next_items(
+        self,
+        *,
+        instrument: ScreeningInstrument,
+        responses: dict[str, Any],
+    ) -> dict[str, Any]:
+        visible_ids = self._visible_questions(instrument, responses)
+        answered = {str(key) for key in responses.keys()}
+        pending_ids = [question_id for question_id in visible_ids if question_id not in answered]
+        question_by_id = {
+            str(question.get("question_id") or ""): question
+            for question in instrument.questions
+            if str(question.get("question_id") or "")
+        }
+        items = [self._serialize_question(question_by_id[question_id]) for question_id in pending_ids]
+        return {
+            "items": items,
+            "pending_count": len(pending_ids),
+            "complete": not pending_ids,
+            "current_stage": self._current_stage(instrument, visible_ids, pending_ids),
+            "visible_question_ids": visible_ids,
+        }
+
+    def _serialize_question(self, question: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "question_id": question.get("question_id"),
+            "stage_id": question.get("stage_id"),
+            "group_id": question.get("group_id"),
+            "prompt": question.get("prompt"),
+            "answer_options": list(question.get("answer_options") or []),
+            "presentation": dict(question.get("presentation") or {}),
+        }
+
+    def _current_stage(
+        self,
+        instrument: ScreeningInstrument,
+        visible_ids: list[str],
+        pending_ids: list[str],
+    ) -> str | None:
+        question_id = pending_ids[0] if pending_ids else (visible_ids[-1] if visible_ids else None)
+        if not question_id:
+            return instrument.stages[0].get("stage_id") if instrument.stages else None
+        for question in instrument.questions:
+            if str(question.get("question_id") or "") == question_id:
+                return question.get("stage_id")
+        return None
+
+    def _branching_history(
+        self,
+        instrument: ScreeningInstrument,
+        responses: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        history: list[dict[str, Any]] = []
+        for rule in instrument.branching_rules:
+            when = rule.get("when") or {}
+            question_id = str(when.get("question_id") or "")
+            if not question_id or question_id not in responses:
+                continue
+            response_value = responses.get(question_id)
+            matched = False
+            if "response_not" in when:
+                matched = response_value != when.get("response_not")
+            elif "response" in when:
+                matched = response_value == when.get("response")
+            if matched:
+                history.append(
+                    {
+                        "rule_id": rule.get("rule_id"),
+                        "question_id": question_id,
+                        "response": response_value,
+                        "show_questions": list(rule.get("show_questions") or []),
+                        "show_groups": list(rule.get("show_groups") or []),
+                    }
+                )
+        return history
 
     def _visible_questions(
         self,
@@ -70,11 +150,23 @@ class ScreeningEngine:
                 continue
             question_id = str(when.get("question_id") or "")
             expected = when.get("response")
-            if question_id and responses.get(question_id) == expected:
+            response_value = responses.get(question_id)
+            matched = False
+            if "response_not" in when:
+                matched = response_value is not None and response_value != when.get("response_not")
+            elif expected is not None:
+                matched = response_value == expected
+            if question_id and matched:
                 for follow_up in rule.get("show_questions") or []:
                     follow_up_id = str(follow_up)
                     if follow_up_id and follow_up_id not in visible:
                         visible.append(follow_up_id)
+                for group_id in rule.get("show_groups") or []:
+                    for question in instrument.questions:
+                        if str(question.get("group_id") or "") == str(group_id):
+                            follow_up_id = str(question.get("question_id") or "")
+                            if follow_up_id and follow_up_id not in visible:
+                                visible.append(follow_up_id)
         return visible
 
     def _score(

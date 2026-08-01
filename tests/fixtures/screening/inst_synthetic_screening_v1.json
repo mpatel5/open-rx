@@ -1,0 +1,92 @@
+{
+  "instrument_id": "inst_synthetic_screening_v1",
+  "version": "1.0.0",
+  "title": "Synthetic governed screening instrument",
+  "active": true,
+  "license_status": "verified",
+  "clinical_validation_status": "approved",
+  "implementation_status": "full",
+  "content_status": "available",
+  "review_status": "approved",
+  "emits_diagnosis": false,
+  "source_refs": ["synthetic:screening:test_v1"],
+  "official_source_url": "https://example.test/screening/synthetic",
+  "population_expression": { "kind": "all", "expressions": [] },
+  "stages": [
+    { "stage_id": "taps_1", "title": "Initial questions" },
+    { "stage_id": "taps_2", "title": "Follow-up questions" }
+  ],
+  "presentation": {
+    "clinician": {
+      "title": "Synthetic screening instrument"
+    },
+    "patient": {
+      "title": "Optional substance-use screening",
+      "tool_card": {
+        "title": "Optional confidential screening",
+        "description": "Answer a short set of questions about tobacco, alcohol, prescription medication, and other substance use.",
+        "disclaimer": "This screening is optional and is not a diagnosis.",
+        "start_label": "Start screening",
+        "decline_label": "Not now",
+        "official_source_label": "View official source (opens in new tab)",
+        "official_source_url": "https://example.test/screening/synthetic"
+      },
+      "completed_title": "Screening completed",
+      "result_next_step": "Discuss these results with your healthcare professional if you have questions.",
+      "disclaimer": "This screening is not a diagnosis.",
+      "show_numeric_score": false
+    }
+  },
+  "questions": [
+    {
+      "question_id": "syn_taps1_use",
+      "stage_id": "taps_1",
+      "prompt": "In the past 12 months, how often have you used tobacco?",
+      "answer_options": [
+        { "value": "never", "label": "Never" },
+        { "value": "monthly", "label": "Monthly" },
+        { "value": "weekly", "label": "Weekly" }
+      ]
+    },
+    {
+      "question_id": "syn_taps2_alcohol",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "prompt": "In the past 12 months, how often have you had 5 or more drinks in a day?",
+      "answer_options": [
+        { "value": "never", "label": "Never" },
+        { "value": "monthly", "label": "Monthly" },
+        { "value": "weekly", "label": "Weekly" }
+      ]
+    }
+  ],
+  "branching_rules": [
+    {
+      "rule_id": "branch_taps1_to_alcohol",
+      "when": { "question_id": "syn_taps1_use", "response_not": "never" },
+      "show_groups": ["alcohol"]
+    }
+  ],
+  "scoring_rules": {
+    "items": [
+      { "question_id": "syn_taps1_use", "response": "monthly", "points": 1 },
+      { "question_id": "syn_taps1_use", "response": "weekly", "points": 2 },
+      { "question_id": "syn_taps2_alcohol", "response": "monthly", "points": 1 },
+      { "question_id": "syn_taps2_alcohol", "response": "weekly", "points": 2 }
+    ]
+  },
+  "interpretation_rules": [
+    {
+      "band_id": "low",
+      "label": "No elevated substance-specific concerns identified by this screening.",
+      "when": { "minimum_score": 0, "maximum_score": 1 },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "moderate",
+      "label": "Some substance-specific responses may warrant follow-up discussion.",
+      "when": { "minimum_score": 2, "maximum_score": 4 },
+      "result_kind": "validated_screening_result"
+    }
+  ]
+}

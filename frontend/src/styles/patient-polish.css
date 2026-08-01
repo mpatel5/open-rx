@@ -532,6 +532,66 @@
   }
 }
 
+.screening-flow-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.screening-flow {
+  width: min(720px, 100%);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  background: var(--surface, #fff);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+  padding: 1.25rem 1.5rem;
+}
+
+.screening-flow--fullscreen {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screening-flow-header,
+.screening-flow-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.screening-flow-options,
+.screening-flow-actions,
+.patient-screening-tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.patient-screening-tool-card,
+.patient-screening-result-card {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.screening-flow-prompt {
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+
 @media (max-width: 440px) {
   .brand-mark {
     width: 28px;

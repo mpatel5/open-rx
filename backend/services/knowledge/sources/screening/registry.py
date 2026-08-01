@@ -43,6 +43,11 @@ def _instrument_from_dict(payload: dict[str, Any]) -> ScreeningInstrument:
         review_status=payload.get("review_status") or "needs_review",
         active=bool(payload.get("active")),
         license_status=str(payload.get("license_status") or governance.get("license_status") or "pending_review"),
+        clinical_validation_status=payload.get("clinical_validation_status")
+        or governance.get("clinical_validation_status"),
+        implementation_status=payload.get("implementation_status")
+        or governance.get("implementation_status"),
+        content_status=payload.get("content_status") or governance.get("content_status"),
         population_expression=dict(payload.get("population_expression") or {}),
         questions=list(payload.get("questions") or []),
         branching_rules=list(payload.get("branching_rules") or []),
@@ -64,4 +69,5 @@ def _instrument_from_dict(payload: dict[str, Any]) -> ScreeningInstrument:
         commercial_use_policy=governance.get("commercial_use_policy") or payload.get("commercial_use_policy"),
         public_domain_status=governance.get("public_domain_status") or payload.get("public_domain_status"),
         presentation=dict(payload.get("presentation") or {}),
+        stages=list(payload.get("stages") or []),
     )

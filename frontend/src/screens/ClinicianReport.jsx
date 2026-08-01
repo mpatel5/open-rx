@@ -6,6 +6,7 @@ import MissingLabsPanel from "../components/MissingLabsPanel";
 import InteractionTable from "../components/InteractionTable";
 import MedicationTable from "../components/MedicationTable";
 import AssistantBox from "../components/AssistantBox";
+import ClinicianSubstanceScreeningPanel from "../components/substance/ClinicianSubstanceScreeningPanel.jsx";
 import NoteBuilder from "./NoteBuilder";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -48,6 +49,7 @@ function ClinicianReport({
   const [noteOpen, setNoteOpen] = useState(false);
   const [hasGeneratedNote, setHasGeneratedNote] = useState(false);
   const selected = actions.find((a) => a.id === selectedId) || null;
+  const substanceRiskReport = result?.substance_related_risk_report || null;
 
   function closeNotePanel() {
     setNoteOpen(false);
@@ -208,6 +210,8 @@ function ClinicianReport({
           )}
         </div>
       </div>
+
+      <ClinicianSubstanceScreeningPanel report={substanceRiskReport} />
 
       <InteractionTable result={result} />
       <MedicationTable medications={summary.medications} />
