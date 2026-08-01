@@ -1278,6 +1278,11 @@ tbody tr:hover {
   margin-top: 12px;
 }
 
+.inline-findings .patient-preventive {
+  margin-top: 16px;
+  margin-bottom: 4px;
+}
+
 .patient-preventive-card {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1290,12 +1295,25 @@ tbody tr:hover {
   margin-bottom: 8px;
 }
 
+.patient-preventive-summary {
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
 .patient-preventive-text {
   color: var(--ink-soft);
 }
 
 .patient-preventive-source {
   margin: 10px 0 0;
+}
+
+.patient-preventive-visibility {
+  margin: 0 0 12px;
+}
+
+.patient-preventive-more {
+  margin-top: 12px;
 }
 
 .patient-preventive-footer {

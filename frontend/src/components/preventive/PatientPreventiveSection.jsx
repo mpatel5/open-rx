@@ -14,7 +14,8 @@ export default function PatientPreventiveSection({ model }) {
   const [sectionExpanded, setSectionExpanded] = useState(
     () => patientPreventiveSectionDefaultExpanded(),
   );
-  const presentation = buildPatientPreventivePresentation(model);
+  const [cardsExpanded, setCardsExpanded] = useState(false);
+  const presentation = buildPatientPreventivePresentation(model, { expanded: cardsExpanded });
   if (!presentation.showSection) return null;
 
   return (
@@ -30,12 +31,18 @@ export default function PatientPreventiveSection({ model }) {
       HeadingTag="h3"
     >
       <p className="muted">{presentation.intro}</p>
+      {presentation.visibilitySummary ? (
+        <p className="patient-preventive-visibility muted">{presentation.visibilitySummary}</p>
+      ) : null}
 
       <div className="patient-preventive-list">
         {presentation.visibleCards.map((card) => (
           <article key={card.id} className="patient-preventive-card">
             {card.titleHtml ? (
               <UspstfHtmlContent html={card.titleHtml} className="patient-preventive-title" />
+            ) : null}
+            {card.summaryHtml ? (
+              <UspstfHtmlContent html={card.summaryHtml} className="patient-preventive-summary" />
             ) : null}
             {card.textHtml ? (
               <UspstfHtmlContent html={card.textHtml} className="patient-preventive-text" />
@@ -48,7 +55,9 @@ export default function PatientPreventiveSection({ model }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View on USPSTF ↗
+                  {card.materialTitle
+                    ? `Read: ${card.materialTitle} ↗`
+                    : presentation.consumerLinkLabel}
                 </a>
               </p>
             ) : null}
@@ -56,11 +65,16 @@ export default function PatientPreventiveSection({ model }) {
         ))}
       </div>
 
-      {presentation.hiddenCount > 0 ? (
-        <p className="muted">
-          {presentation.hiddenCount} additional preventive recommendation
-          {presentation.hiddenCount === 1 ? "" : "s"} may apply. Discuss the full list with your healthcare professional.
-        </p>
+      {presentation.hiddenCount > 0 && !cardsExpanded ? (
+        <div className="patient-preventive-more">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setCardsExpanded(true)}
+          >
+            {presentation.expandLabel}
+          </button>
+        </div>
       ) : null}
 
       <footer className="patient-preventive-footer muted">

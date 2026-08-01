@@ -68,9 +68,13 @@ describe("buildUspstfPreventiveCareModel", () => {
     const model = buildUspstfPreventiveCareModel(buildSamplePreventiveCareReport());
     assert.equal(model.status, "ready");
     assert.equal(model.totalCount, 2);
-    assert.equal(model.cards[0].titleHtml, "<strong>Breast Cancer Screening</strong>");
-    assert.match(model.cards[0].textHtml, /Screen women aged 40 to 74 years/);
-    assert.equal(model.cards[0].grade, "B");
+    assert.equal(model.patientTotalCount, 2);
+    assert.match(model.cards[0].titleHtml, /Cervical Cancer/);
+    assert.match(model.cards[0].textHtml, /USPSTF recommends screening for cervical cancer/i);
+    assert.match(model.patientCards[0].titleHtml, /Cervical Cancer: Screening/i);
+    assert.match(model.patientCards[0].summaryHtml, /screening for cervical cancer every 3 years/i);
+    assert.doesNotMatch(model.patientCards[0].summaryHtml, /high certainty that the net benefit/i);
+    assert.equal(model.cards[0].grade, "A");
   });
 
   it("handles missing recommendation array as unavailable when status is absent", () => {

@@ -13,11 +13,19 @@ import {
 function manyCards(count) {
   return Array.from({ length: count }, (_, index) => ({
     id: index + 1,
-    title_html: `<p>Recommendation ${index + 1}</p>`,
-    text_html: `<p>Full recommendation text ${index + 1}.</p>`,
+    title_html: `<p>Clinician recommendation ${index + 1}</p>`,
+    text_html: `<p>The USPSTF recommends service ${index + 1} for clinicians.</p>`,
     grade: "A",
     topic: `Topic ${index + 1}`,
     url: "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/example",
+    consumer: {
+      title_html: `<p>Topic ${index + 1}</p>`,
+      summary_html: `<p>USPSTF recommends preventive service ${index + 1} for this patient.</p>`,
+      text_html: "",
+      material_title: `Consumer guide ${index + 1}`,
+      url: "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/example",
+      material_type: "consumer_tool",
+    },
   }));
 }
 
@@ -43,16 +51,25 @@ describe("USPSTF preventive section presentation", () => {
   it("applies clinician limit of 12 and patient limit of 5", () => {
     const clinician = buildClinicianPreventivePresentation(readyModel);
     const patient = buildPatientPreventivePresentation(readyModel);
+    const patientExpanded = buildPatientPreventivePresentation(readyModel, { expanded: true });
     assert.equal(clinician.visibleCards.length, CLINICIAN_USPSTF_CARD_LIMIT);
     assert.equal(patient.visibleCards.length, PATIENT_USPSTF_CARD_LIMIT);
+    assert.equal(patientExpanded.visibleCards.length, 14);
     assert.equal(clinician.hiddenCount, 2);
     assert.equal(patient.hiddenCount, 9);
+    assert.equal(patient.expandLabel, "Show 9 more recommendations");
+    assert.match(patient.visibilitySummary, /Showing 5 of 14 recommendations/);
+    assert.match(patient.visibleCards[0].titleHtml, /Topic 1/i);
+    assert.doesNotMatch(patient.visibleCards[0].summaryHtml || "", /USPSTF recommends service/i);
   });
 
   it("keeps displayed recommendation text complete and verbatim", () => {
     const clinician = buildClinicianPreventivePresentation(readyModel);
-    assert.match(clinician.visibleCards[0].textHtml, /Full recommendation text 1\./);
-    assert.match(clinician.visibleCards[11].textHtml, /Full recommendation text 12\./);
+    const patient = buildPatientPreventivePresentation(readyModel);
+    assert.match(clinician.visibleCards[0].textHtml, /USPSTF recommends service 1/);
+    assert.match(patient.visibleCards[0].titleHtml, /Topic 1/i);
+    assert.match(patient.visibleCards[0].summaryHtml, /USPSTF recommends preventive service 1/i);
+    assert.match(clinician.visibleCards[11].textHtml, /USPSTF recommends service 12/);
   });
 
   it("renders citation and copyright links in patient presentation", () => {
@@ -60,6 +77,8 @@ describe("USPSTF preventive section presentation", () => {
     assert.match(patient.citation, /Citation line/);
     assert.match(patient.copyrightUrl, /copyright-notice/);
     assert.match(patient.sourceLabel, /U\.S\. Preventive Services Task Force/);
+    assert.match(patient.intro, /USPSTF consumer materials/i);
+    assert.match(patient.consumerLinkLabel, /information for consumers/i);
   });
 
   it("hides patient operational failures but keeps clinician notices", () => {
@@ -94,14 +113,27 @@ describe("USPSTF preventive section presentation", () => {
   });
 
   it("places patient section after key messages and before findings", () => {
-    const source = readFileSync(
+    const reportSource = readFileSync(
       new URL("../../screens/PatientReport.jsx", import.meta.url),
       "utf8",
     );
-    const keyMessagesIdx = source.indexOf("The most important things");
-    const preventiveIdx = source.indexOf("<PatientPreventiveSection");
-    const findingsIdx = source.indexOf("What we found");
+    const keyMessagesIdx = reportSource.indexOf("The most important things");
+    const preventiveIdx = reportSource.indexOf("<PatientPreventiveSection");
+    const findingsIdx = reportSource.indexOf("What we found");
     assert.ok(keyMessagesIdx >= 0 && preventiveIdx > keyMessagesIdx && findingsIdx > preventiveIdx);
+
+    const inlineSource = readFileSync(
+      new URL("../PatientFindingCards.jsx", import.meta.url),
+      "utf8",
+    );
+    const headerIdx = inlineSource.indexOf("inline-findings-header");
+    const inlinePreventiveIdx = inlineSource.indexOf("<PatientPreventiveSection");
+    const inlineFindingsIdx = inlineSource.indexOf("findingSections.map");
+    assert.ok(
+      headerIdx >= 0
+      && inlinePreventiveIdx > headerIdx
+      && inlineFindingsIdx > inlinePreventiveIdx,
+    );
   });
 
   it("uses collapsible section with accessibility attributes", () => {
@@ -127,6 +159,8 @@ describe("USPSTF preventive section presentation", () => {
     assert.match(clinicianSource, /clinicianPreventiveSectionDefaultExpanded/);
     assert.match(patientSource, /patientPreventiveSectionDefaultExpanded/);
     assert.match(patientSource, /collapsedPreview/);
+    assert.match(patientSource, /cardsExpanded/);
+    assert.match(patientSource, /expandLabel/);
     assert.doesNotMatch(patientSource, /cmc-preventive-grade|Grade \{card\.grade\}/);
   });
 

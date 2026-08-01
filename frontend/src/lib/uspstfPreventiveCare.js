@@ -124,6 +124,68 @@ function normalizeCard(item, index) {
   };
 }
 
+function normalizePatientCard(item, index) {
+  if (!item || typeof item !== "object") return null;
+
+  const grade = String(item.grade || "").trim().toUpperCase();
+  if (grade && grade !== "A" && grade !== "B") return null;
+  const id = item.id ?? item.recommendation_id ?? `uspstf-${index}`;
+  const topic = String(item.topic || "").trim() || null;
+  const consumer = item.consumer && typeof item.consumer === "object" ? item.consumer : null;
+
+  if (consumer) {
+    const titleHtml = pickHtml(consumer, "title_html", "title");
+    const summaryHtml = pickHtml(consumer, "summary_html", "summary");
+    const textHtml = pickHtml(consumer, "text_html", "text");
+    const sourceUrl = normalizeUspstfSourceUrl(
+      consumer.url || consumer.source_url || consumer.sourceUrl,
+    );
+    if (!titleHtml && !summaryHtml && !textHtml && !sourceUrl) return null;
+    return {
+      id: String(id),
+      grade: grade || null,
+      topic,
+      titleHtml,
+      summaryHtml,
+      textHtml,
+      sourceUrl,
+      materialType: consumer.material_type || consumer.materialType || null,
+      materialTitle: consumer.material_title || consumer.materialTitle || null,
+    };
+  }
+
+  const legacyTitle = pickHtml(item, "consumer_title_html", "consumer_title");
+  const legacySummary = pickHtml(item, "consumer_summary_html", "consumer_summary");
+  const legacyText = pickHtml(item, "consumer_text_html", "consumer_text");
+  const sourceUrl = normalizeUspstfSourceUrl(
+    item.consumer_url || item.consumerUrl || item.url || item.source_url,
+  );
+  if (legacyTitle || legacySummary || legacyText) {
+    return {
+      id: String(id),
+      grade: grade || null,
+      topic,
+      titleHtml: legacyTitle,
+      summaryHtml: legacySummary || legacyText,
+      textHtml: legacyText && legacyText !== legacySummary ? legacyText : "",
+      sourceUrl,
+      materialType: "consumer_tool",
+    };
+  }
+
+  if (!topic && !sourceUrl) return null;
+  return {
+    id: String(id),
+    grade,
+    topic,
+    titleHtml: topic ? sanitizeUspstfHtml(`<p>${topic}</p>`) : "",
+    summaryHtml: "",
+    textHtml: "",
+    sourceUrl,
+    materialType: "topic_link",
+  };
+}
+
 function dedupeCards(cards) {
   const seen = new Set();
   const output = [];
@@ -158,7 +220,9 @@ export function buildUspstfPreventiveCareModel(preventiveCareReport) {
     return {
       status: "unavailable",
       cards: [],
+      patientCards: [],
       totalCount: 0,
+      patientTotalCount: 0,
       citation: USPSTF_CITATION_FALLBACK,
       copyrightUrl: USPSTF_COPYRIGHT_FALLBACK_URL,
       sourceName: USPSTF_SOURCE_NAME,
@@ -174,6 +238,9 @@ export function buildUspstfPreventiveCareModel(preventiveCareReport) {
   const cards = dedupeCards(
     rawItems.map((item, index) => normalizeCard(item, index)).filter(Boolean),
   );
+  const patientCards = dedupeCards(
+    rawItems.map((item, index) => normalizePatientCard(item, index)).filter(Boolean),
+  );
 
   const citation = String(
     uspstf?.citation || report.uspstf_citation || USPSTF_CITATION_FALLBACK,
@@ -185,7 +252,9 @@ export function buildUspstfPreventiveCareModel(preventiveCareReport) {
   const model = {
     status: status === "ready" && cards.length === 0 ? "none_due" : status,
     cards,
+    patientCards,
     totalCount: cards.length,
+    patientTotalCount: patientCards.length,
     citation,
     copyrightUrl,
     sourceName: String(uspstf?.organization || USPSTF_SOURCE_NAME),
@@ -215,7 +284,14 @@ export function shouldShowClinicianPreventiveSection(model) {
 }
 
 export function shouldShowPatientPreventiveSection(model) {
-  return model?.status === "ready" && model.cards.length > 0;
+  return model?.status === "ready" && (model.patientCards?.length || 0) > 0;
+}
+
+export function selectUspstfPatientCards(model, { limit = PATIENT_USPSTF_CARD_LIMIT, expanded = false } = {}) {
+  const cards = model?.patientCards || [];
+  if (!cards.length) return [];
+  if (expanded || !Number.isFinite(limit)) return cards;
+  return cards.slice(0, Math.max(0, limit));
 }
 
 export function summarizeUspstfGrades(cards) {
@@ -249,8 +325,9 @@ export function formatClinicianPreventiveHeader(model) {
 
 export function formatPatientPreventiveHeader(model) {
   const base = "Screenings and preventive care to discuss with your doctor";
-  if (model?.totalCount > 0) {
-    return `${base} (${model.totalCount})`;
+  const count = model?.patientTotalCount ?? model?.totalCount ?? 0;
+  if (count > 0) {
+    return `${base} (${count})`;
   }
   return base;
 }
@@ -259,6 +336,12 @@ export function formatPatientPreventiveCollapsedPreview(count) {
   if (!count || count < 1) return null;
   const label = count === 1 ? "recommendation is" : "recommendations are";
   return `${count} preventive care ${label} available based on the information in your profile.`;
+}
+
+export function formatPatientPreventiveVisibilitySummary(visibleCount, totalCount) {
+  if (!totalCount || visibleCount >= totalCount) return null;
+  const label = totalCount === 1 ? "recommendation" : "recommendations";
+  return `Showing ${visibleCount} of ${totalCount} ${label}.`;
 }
 
 export function buildClinicianPreventivePresentation(model, { expanded = false } = {}) {
@@ -284,9 +367,13 @@ export function buildClinicianPreventivePresentation(model, { expanded = false }
   };
 }
 
-export function buildPatientPreventivePresentation(model) {
-  const visibleCards = selectUspstfCards(model, { limit: PATIENT_USPSTF_CARD_LIMIT });
-  const hiddenCount = Math.max(0, (model?.totalCount || 0) - visibleCards.length);
+export function buildPatientPreventivePresentation(model, { expanded = false } = {}) {
+  const visibleCards = selectUspstfPatientCards(model, {
+    limit: PATIENT_USPSTF_CARD_LIMIT,
+    expanded,
+  });
+  const totalCount = model?.patientTotalCount ?? model?.totalCount ?? 0;
+  const hiddenCount = Math.max(0, totalCount - visibleCards.length);
   return {
     showSection: shouldShowPatientPreventiveSection(model),
     visibleCards,
@@ -294,11 +381,17 @@ export function buildPatientPreventivePresentation(model) {
     showGradeBadges: false,
     cardLimit: PATIENT_USPSTF_CARD_LIMIT,
     header: formatPatientPreventiveHeader(model),
-    collapsedPreview: formatPatientPreventiveCollapsedPreview(model?.totalCount || 0),
+    collapsedPreview: formatPatientPreventiveCollapsedPreview(totalCount),
+    visibilitySummary: formatPatientPreventiveVisibilitySummary(visibleCards.length, totalCount),
     defaultSectionExpanded: patientPreventiveSectionDefaultExpanded(),
+    expandLabel: hiddenCount > 0
+      ? `Show ${hiddenCount} more recommendation${hiddenCount === 1 ? "" : "s"}`
+      : null,
+    indexUrl: USPSTF_INDEX_URL,
     intro:
-      "Based on the information available in your profile, these preventive services may be appropriate to discuss with your healthcare professional.",
+      "Based on the information available in your profile, these USPSTF consumer materials may be helpful to discuss with your healthcare professional.",
     sourceLabel: `Source: ${USPSTF_SOURCE_NAME}`,
+    consumerLinkLabel: "View USPSTF information for consumers ↗",
     copyrightUrl: model?.copyrightUrl || USPSTF_COPYRIGHT_FALLBACK_URL,
     citation: model?.citation || USPSTF_CITATION_FALLBACK,
   };

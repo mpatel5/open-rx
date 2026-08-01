@@ -34,7 +34,29 @@
       "uspstfAlias": "breast-cancer-screening",
       "title": "Breast Cancer Screening",
       "topic": "Breast Cancer",
-      "keywords": "breast|cancer|screening"
+      "keywords": "breast|cancer|screening",
+      "tool": ["101"]
+    },
+    "2": {
+      "topicType": "Counseling",
+      "topicYear": "2021",
+      "uspstfAlias": "tobacco-use-in-adults",
+      "title": "Tobacco Use in Adults",
+      "topic": "Tobacco",
+      "keywords": "tobacco|smoking",
+      "tool": ["201"]
+    }
+  },
+  "tools": {
+    "101": {
+      "title": "Screening for Breast Cancer: Consumer Guide",
+      "text": "<p>This guide explains what patients should know about breast cancer screening.</p>",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/lets-talk-about-it-screening-breast-cancer"
+    },
+    "201": {
+      "title": "Tobacco Use in Adults: What You Should Know",
+      "text": "<p>Quitting tobacco can improve your health. Talk with your doctor about support options.</p>",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-use-in-adults"
     }
   },
   "risks": {

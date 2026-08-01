@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import html as html_module
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -327,6 +328,163 @@ def recommendation_url(payload: dict[str, Any], recommendation: dict[str, Any]) 
     return f"https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/{alias}"
 
 
+_CONSUMER_TOOL_PATTERNS: list[tuple[int, re.Pattern[str]]] = [
+    (10, re.compile(r"consumer guide", re.I)),
+    (20, re.compile(r"what you should know", re.I)),
+    (30, re.compile(r"what is\b", re.I)),
+    (40, re.compile(r"information for patients", re.I)),
+    (50, re.compile(r"jama patient page", re.I)),
+    (60, re.compile(r"let's talk about it", re.I)),
+]
+_CONSUMER_TOOL_EXCLUDE = re.compile(
+    r"information for professionals|putting prevention into practice|podcast|clinician|provider guide",
+    re.I,
+)
+
+
+def select_consumer_tool(
+    tool_ids: list[Any] | None,
+    tools: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Pick the best USPSTF Information for Consumers tool for a recommendation."""
+    tools = tools or {}
+    candidates: list[tuple[int, int, dict[str, Any]]] = []
+    for tool_id in tool_ids or []:
+        entry = tools.get(str(tool_id))
+        if not isinstance(entry, dict):
+            continue
+        title = str(entry.get("title") or "").strip()
+        if not title or _CONSUMER_TOOL_EXCLUDE.search(title):
+            continue
+        score = 999
+        for pattern_score, pattern in _CONSUMER_TOOL_PATTERNS:
+            if pattern.search(title):
+                score = min(score, pattern_score)
+        if score == 999:
+            continue
+        text_len = len(str(entry.get("text") or "").strip())
+        candidates.append((score, -text_len, entry))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    return candidates[0][2]
+
+
+def _as_html_fragment(value: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if "<" in text and ">" in text:
+        return text
+    return f"<p>{html_module.escape(text)}</p>"
+
+
+def _first_paragraph_html(html: str) -> str:
+    text = str(html or "").strip()
+    if not text:
+        return ""
+    match = re.search(r"<p[^>]*>.*?</p>", text, flags=re.I | re.S)
+    if match:
+        return match.group(0).strip()
+    return _as_html_fragment(_strip_html(text))
+
+
+def _short_consumer_summary_html(
+    *,
+    tool_text: str = "",
+    recommendation_text: str = "",
+    pathway_to_benefit: str = "",
+    service_frequency: str = "",
+    max_plain_chars: int = 320,
+) -> str:
+    """Pick a short verbatim USPSTF excerpt suitable for patient reading."""
+    tool_text = str(tool_text or "").strip()
+    if tool_text:
+        plain_len = len(_strip_html(tool_text))
+        if plain_len <= max_plain_chars:
+            return tool_text
+        first_paragraph = _first_paragraph_html(tool_text)
+        if first_paragraph and len(_strip_html(first_paragraph)) <= max_plain_chars:
+            return first_paragraph
+
+    recommendation_text = str(recommendation_text or "").strip()
+    if recommendation_text:
+        plain_len = len(_strip_html(recommendation_text))
+        if plain_len <= max_plain_chars:
+            return recommendation_text if "<" in recommendation_text else _as_html_fragment(_strip_html(recommendation_text))
+        first_paragraph = _first_paragraph_html(recommendation_text)
+        if first_paragraph:
+            return first_paragraph
+
+    pathway = str(pathway_to_benefit or "").strip()
+    if pathway:
+        plain_pathway = _strip_html(pathway)
+        if plain_pathway and len(plain_pathway) <= max_plain_chars:
+            return _as_html_fragment(plain_pathway) if "<" not in pathway else _first_paragraph_html(pathway) or _as_html_fragment(plain_pathway)
+
+    service_frequency = str(service_frequency or "").strip()
+    if service_frequency:
+        first_paragraph = _first_paragraph_html(service_frequency)
+        if first_paragraph and len(_strip_html(first_paragraph)) <= max_plain_chars:
+            return first_paragraph
+
+    return ""
+
+
+def _consumer_topic_title(general: dict[str, Any], recommendation: dict[str, Any]) -> str:
+    for candidate in (
+        general.get("topic"),
+        general.get("title"),
+        _strip_html(str(recommendation.get("title") or "")),
+    ):
+        text = str(candidate or "").strip()
+        if text:
+            return text.split(" -- ", 1)[0].strip()
+    return ""
+
+
+def consumer_fields_for_recommendation(
+    payload: dict[str, Any],
+    recommendation: dict[str, Any],
+    general: dict[str, Any],
+    *,
+    grade_statement: str = "",
+) -> dict[str, Any]:
+    """Build patient-facing USPSTF fields from Information for Consumers materials."""
+    tool = select_consumer_tool(general.get("tool"), payload.get("tools") or {})
+    topic_url = recommendation_url(payload, recommendation)
+    tool_text = str(tool.get("text") or "").strip() if tool else ""
+    recommendation_text = str(recommendation.get("text") or "").strip()
+    title = _consumer_topic_title(general, recommendation)
+    summary_html = _short_consumer_summary_html(
+        tool_text=tool_text,
+        recommendation_text=recommendation_text,
+        pathway_to_benefit=str(general.get("pathwayToBenefit") or ""),
+        service_frequency=str(recommendation.get("servFreq") or ""),
+    )
+    material_title = str(tool.get("title") or "").strip() if tool else ""
+    if tool:
+        url = str(tool.get("url") or topic_url or "").strip() or None
+        detail_html = tool_text if tool_text and tool_text != summary_html else ""
+        return {
+            "title_html": _as_html_fragment(title),
+            "summary_html": summary_html,
+            "text_html": detail_html,
+            "url": url,
+            "material_title": material_title or None,
+            "material_type": "consumer_tool",
+        }
+
+    return {
+        "title_html": _as_html_fragment(title),
+        "summary_html": summary_html,
+        "text_html": "",
+        "url": topic_url,
+        "material_title": None,
+        "material_type": "topic_link",
+    }
+
+
 def recommendations_for_patient(
     patient: dict | None,
     *,
@@ -368,6 +526,12 @@ def recommendations_for_patient(
                 "topic": general.get("topic") or general.get("title"),
                 "topic_year": general.get("topicYear"),
                 "url": recommendation_url(payload, rec),
+                "consumer": consumer_fields_for_recommendation(
+                    payload,
+                    rec,
+                    general,
+                    grade_statement=grade_statement,
+                ),
             }
         )
 

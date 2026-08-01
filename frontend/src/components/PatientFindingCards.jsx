@@ -9,11 +9,16 @@ import {
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
 import MedicationCostCard from "./MedicationCostCard";
+import PatientPreventiveSection from "./preventive/PatientPreventiveSection.jsx";
 import PatientReviewSaveActions from "./PatientReviewSaveActions";
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
 } from "../lib/patientReviewPresentation";
+import {
+  buildUspstfPreventiveCareModel,
+  preventiveCareReportFromAnalysis,
+} from "../lib/uspstfPreventiveCare.js";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
@@ -262,6 +267,9 @@ function PatientFindingCards({
   // omit a duplicate cost bucket of actions when prices are shown separately.
   const findingSections = sections.filter((section) => section.id !== "cost");
   const hasCostContent = prices.length > 0 || Boolean(cheaper?.suggestions?.length);
+  const preventiveCare = costOnly
+    ? null
+    : buildUspstfPreventiveCareModel(preventiveCareReportFromAnalysis(analysis));
 
   return (
     <div className={`inline-findings patient-findings${costOnly ? " patient-findings--cost" : ""}`}>
@@ -337,6 +345,8 @@ function PatientFindingCards({
           </div>
         )}
       </div>
+
+      {!costOnly && <PatientPreventiveSection model={preventiveCare} />}
 
       {!costOnly && findingSections.map((section) => (
         <section
