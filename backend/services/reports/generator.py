@@ -76,6 +76,11 @@ from backend.services.reports.shared_decision_making import build_shared_decisio
 from backend.services.reports.monitoring_care_plan import build_monitoring_care_plan
 from backend.services.reports.patient_report import build_patient_report
 from backend.services.reports.preventive_care import build_preventive_care_report
+from backend.services.reports.substance_related_risk_report import (
+    build_governed_substance_related_risk_report,
+    public_substance_related_risk_report,
+    substance_related_risk_finding_count,
+)
 from backend.services.optimization.optimized_regimen import build_recommended_regimen
 from backend.services.optimization.score_simulator import (
     build_optimization_projection,
@@ -216,6 +221,7 @@ def build_clinical_report(
     pregnancy_dose_adjustment_report = ci_result.pregnancy_dose_adjustment_report
     pregnancy_report = ci_result.reproductive_safety_report
     geriatric_safety_report = ci_result.geriatric_safety_report
+    substance_related_risk_report = ci_result.substance_related_risk_report
     deprescribing_report = ci_result.deprescribing_report
     guideline_raw = merge_guideline_context_with_ci_report(
         guideline_raw,
@@ -279,6 +285,12 @@ def build_clinical_report(
     pregnancy_report = public_pregnancy_report(pregnancy_report)
     deprescribing_report = public_deprescribing_report(deprescribing_report)
     geriatric_safety_report = public_geriatric_safety_report(geriatric_safety_report)
+    substance_related_risk_report = public_substance_related_risk_report(
+        build_governed_substance_related_risk_report(
+            substance_related_risk_report,
+            patient_facts={"patient": patient, "medications": medications},
+        )
+    )
     guideline_report = public_guideline_report(guideline_raw)
     medication_safety_report = build_ref_based_medication_report(medication_safety_report_full)
     safety_issue_report = build_ref_based_safety_issue_report(findings_catalog)
@@ -477,6 +489,7 @@ def build_clinical_report(
         recommended_regimen=recommended_regimen,
         recommendation_registry=recommendation_registry,
         clinical_recommendations_report=clinical_recommendations_report,
+        substance_related_risk_report=substance_related_risk_report,
     )
     optimization_pathways = build_optimization_pathways_preview(
         recommended_regimen=recommended_regimen,
@@ -562,9 +575,13 @@ def build_clinical_report(
         "hepatic_dose_count": hepatic_dose_count(dose_adjustment_report),
         "deprescribing_finding_count": deprescribing_finding_count(deprescribing_report),
         "geriatric_safety_finding_count": geriatric_safety_finding_count(geriatric_safety_report),
+        "substance_related_risk_finding_count": substance_related_risk_finding_count(
+            substance_related_risk_report
+        ),
         "guideline_optimizer_finding_count": guideline_optimizer_finding_count(guideline_report),
         "deprescribing_report": deprescribing_report,
         "geriatric_safety_report": geriatric_safety_report,
+        "substance_related_risk_report": substance_related_risk_report,
         "safety_issue_report": safety_issue_report,
         "medication_safety_report": medication_safety_report,
         "guideline_report": guideline_report,

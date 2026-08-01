@@ -4,11 +4,15 @@
   "source_id": "openfda:label:synthetic_set_001",
   "source_version": "20260101",
   "sourceType": "openfda_drug_label",
-  "sourceTitle": "Synthetic openFDA label interaction section",
+  "sourceTitle": "openFDA drug label — drug interactions section",
   "excerpt": "Concurrent use of governed exposure groups may increase sedation risk.",
   "exact_source_passage": "Concurrent use of governed exposure groups may increase sedation risk.",
-  "content_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "content_hash": "f2095c9c01e07ef4bd33974129dc3dde4a4b0b3bc7c54fc30e325619b77bb665",
   "review_status": "needs_review",
   "section_name": "drug_interactions",
+  "canonicalUrl": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id:synthetic_set_001",
+  "normalized_concepts": [
+    { "system": "rxnorm_ingredient", "display": "synthetic ingredient a" }
+  ],
   "related_dailymed_source_id": "dailymed:spl:synthetic_set_001"
 }

@@ -1,13 +1,14 @@
 {
   "id": "ev_guidance_synthetic_consider",
   "evidence_id": "ev_guidance_synthetic_consider",
-  "source_id": "cdc_fda:guidance:synthetic_001",
-  "source_version": "2025",
-  "sourceType": "cdc_fda_guidance",
-  "sourceTitle": "Synthetic CDC/FDA guidance excerpt",
-  "excerpt": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present.",
-  "exact_source_passage": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present.",
-  "content_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+  "source_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+  "source_version": "2016-08-31",
+  "sourceType": "fda_safety_communication",
+  "sourceTitle": "FDA Drug Safety Communication — concurrent CNS depressant prescribing",
+  "excerpt": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate.",
+  "exact_source_passage": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate.",
+  "content_hash": "b2f31895b8e735966a56f33ab07b071fb89d4cdef5519a32c0425dc9455ad05a",
   "review_status": "needs_review",
-  "section_name": "Recommendations"
+  "section_name": "Health care professional recommendations",
+  "canonicalUrl": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or"
 }

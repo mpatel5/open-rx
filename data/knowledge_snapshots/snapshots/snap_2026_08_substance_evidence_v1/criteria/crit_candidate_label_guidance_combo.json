@@ -19,34 +19,39 @@
   },
   "outcomes": [
     {
-      "concept": "sedation_risk",
+      "concept": "respiratory_depression_risk",
       "evidence_refs": ["ev_label_synthetic_interaction", "ev_guidance_synthetic_consider"]
     }
   ],
   "priority": {
     "value": "moderate",
-    "evidence_refs": ["ev_guidance_synthetic_consider"]
+    "evidence_refs": ["ev_guidance_synthetic_consider"],
+    "source_strength": "major"
   },
   "recommendation_refs": ["rec_synthetic_review_exposure"],
   "evidence_refs": ["ev_label_synthetic_interaction", "ev_guidance_synthetic_consider"],
-  "corroborating_source_ids": ["openfda:label:synthetic_set_001", "cdc_fda:guidance:synthetic_001"],
-  "screening_instrument_refs": ["inst_synthetic_two_question_v1"],
+  "corroborating_source_ids": [
+    "openfda:label:synthetic_set_001",
+    "fda:safety_communication:opioid_benzodiazepine_cns_depressants"
+  ],
+  "screening_instrument_refs": ["inst_nida_taps_v1"],
   "pathway_refs": ["pathway_synthetic_sbirt_v1"],
   "presentation": {
     "clinician": {
-      "title": "Candidate concurrent exposure review",
-      "summary": "Candidate criterion from corroborated label and guidance evidence.",
+      "title": "Candidate concurrent exposure review (label + guidance)",
+      "summary": "Candidate criterion from corroborated openFDA label and FDA safety communication evidence.",
       "recommendation": "Review concurrent exposure using source-defined guidance."
     },
     "patient": {
       "title": "Medicine and substance safety",
-      "summary": "Some combinations may need review with your healthcare professional."
+      "summary": "Some combinations may need review with your healthcare professional.",
+      "next_step": "Discuss your medicines and substances with your healthcare professional."
     }
   },
   "sourceProvenance": {
-    "sourceDocumentId": "cdc_fda:guidance:synthetic_001",
-    "sourceVersion": "2025",
-    "sourceSection": "Recommendations",
-    "sourceSpan": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present."
+    "sourceDocumentId": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+    "sourceVersion": "2016-08-31",
+    "sourceSection": "Health care professional recommendations",
+    "sourceSpan": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
   }
 }

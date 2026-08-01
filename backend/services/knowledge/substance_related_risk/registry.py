@@ -28,6 +28,11 @@ def _lifecycle_allowed(raw: dict[str, Any]) -> bool:
     return False
 
 
+def _staging_report_lifecycle_allowed(raw: dict[str, Any]) -> bool:
+    status = str(raw.get("lifecycleStatus") or raw.get("status") or "").strip()
+    return status in {"active", "technically_validated", "candidate"}
+
+
 def _criterion_family(raw: dict[str, Any]) -> str:
     return str(raw.get("family") or raw.get("finding_family") or "").strip()
 
@@ -51,6 +56,28 @@ class SubstanceRiskRegistry:
             for raw in snapshot.criteria
             if _criterion_family(raw) == SUBSTANCE_RISK_FAMILY and _lifecycle_allowed(raw)
         )
+        return cls._build(snapshot, criteria)
+
+    @classmethod
+    def from_snapshot_for_staging_report(
+        cls,
+        snapshot: KnowledgeSnapshot | None,
+    ) -> SubstanceRiskRegistry | None:
+        if snapshot is None:
+            return None
+        criteria = tuple(
+            raw
+            for raw in snapshot.criteria
+            if _criterion_family(raw) == SUBSTANCE_RISK_FAMILY and _staging_report_lifecycle_allowed(raw)
+        )
+        return cls._build(snapshot, criteria)
+
+    @classmethod
+    def _build(
+        cls,
+        snapshot: KnowledgeSnapshot,
+        criteria: tuple[dict[str, Any], ...],
+    ) -> SubstanceRiskRegistry:
         return cls(
             snapshot=snapshot,
             criteria=criteria,
@@ -88,3 +115,9 @@ def active_substance_risk_criteria(
     if registry is None:
         return []
     return registry.active_criteria()
+
+
+def staging_report_registry(
+    snapshot: KnowledgeSnapshot | None,
+) -> SubstanceRiskRegistry | None:
+    return SubstanceRiskRegistry.from_snapshot_for_staging_report(snapshot)

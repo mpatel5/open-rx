@@ -1,0 +1,17 @@
+{
+  "source_id": "samhsa:pathway:sbirt",
+  "source_type": "samhsa_intervention_pathway",
+  "official_source_url": "https://www.samhsa.gov/sbirt",
+  "publisher": "Substance Abuse and Mental Health Services Administration",
+  "document_identifier": "sbirt",
+  "document_version": "2024",
+  "retrieved_at": "2026-08-01T04:00:00Z",
+  "content_hash": "pending_license_review",
+  "media_type": "application/json",
+  "local_artifact_path": "knowledge/substance_related_risk/manifests/samhsa_sbirt_metadata.json",
+  "license_metadata": {
+    "license": "pending_license_review",
+    "license_status": "pending_review",
+    "full_content_stored": false
+  }
+}

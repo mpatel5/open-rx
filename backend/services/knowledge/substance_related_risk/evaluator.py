@@ -23,9 +23,10 @@ def evaluate_substance_related_risk_criteria(
     medications: list[dict[str, Any]] | None = None,
     snapshot: KnowledgeSnapshot | None = None,
     risk_calculators: dict[str, Any] | None = None,
+    registry: SubstanceRiskRegistry | None = None,
 ) -> list[Finding]:
     snapshot = snapshot or active_knowledge_snapshot()
-    registry = SubstanceRiskRegistry.from_snapshot(snapshot)
+    registry = registry or SubstanceRiskRegistry.from_snapshot(snapshot)
     if registry is None or not registry.criteria:
         return []
 

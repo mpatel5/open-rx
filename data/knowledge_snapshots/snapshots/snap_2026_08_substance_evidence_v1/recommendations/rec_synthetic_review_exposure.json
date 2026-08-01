@@ -1,8 +1,18 @@
 {
   "recommendation_id": "rec_synthetic_review_exposure",
+  "recommendation_identifier": "fda_concurrent_cns_depressant_review",
   "clinician_text": "Review concurrent exposure using source-defined guidance.",
   "patient_text": "Discuss your medicines and substances with your healthcare professional.",
   "evidence_refs": ["ev_guidance_synthetic_consider"],
-  "source_document_id": "cdc_fda:guidance:synthetic_001",
-  "source_version": "2025"
+  "source_document_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+  "source_version": "2016-08-31",
+  "official_source_url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or",
+  "review_status": "needs_review",
+  "active": false,
+  "qualifiers": ["when alternative treatment options are inadequate"],
+  "presentation": {
+    "patient": {
+      "summary": "Discuss your medicines and substances with your healthcare professional."
+    }
+  }
 }

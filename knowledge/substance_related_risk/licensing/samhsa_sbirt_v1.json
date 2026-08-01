@@ -1,0 +1,27 @@
+{
+  "pathway_id": "pathway_samhsa_sbirt_v1",
+  "title": "SAMHSA SBIRT pathway",
+  "version": "1.0.0",
+  "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+  "official_source_url": "https://www.samhsa.gov/sbirt",
+  "publication_date": "2024-01-01",
+  "license_status": "pending_review",
+  "public_domain_status": "mixed_government_and_third_party_review_required",
+  "attribution_requirements": [
+    "Cite SAMHSA as the source publication.",
+    "Do not imply SAMHSA endorsement of OpenRx."
+  ],
+  "third_party_content_status": "review_required_for_embedded_materials",
+  "modification_policy": "no_modification_until_license_review_complete",
+  "redistribution_policy": "pending_license_review",
+  "source_hash": "49f65bf4fbc2b9f3c7605d572cf355f462f269644b2ec3c0e82032744cbaed1a",
+  "review_status": "needs_review",
+  "activation_requirements": [
+    "per_document_license_review",
+    "third_party_content_resolution",
+    "clinical_review",
+    "pathway_step_tests",
+    "snapshot_approval"
+  ],
+  "usage_notes": "SAMHSA SBIRT materials may include third-party content. Pathway remains inactive until per-document license review is complete."
+}

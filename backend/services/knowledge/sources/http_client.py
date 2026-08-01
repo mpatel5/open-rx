@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -19,6 +20,7 @@ class HttpClientConfig:
     max_retries: int = 4
     base_backoff_seconds: float = 0.5
     rate_limit_status_codes: tuple[int, ...] = (429,)
+    require_https: bool = True
 
 
 @dataclass
@@ -30,6 +32,23 @@ class HttpResponse:
 
     def json(self) -> Any:
         return json.loads(self.body.decode("utf-8"))
+
+
+_API_KEY_QUERY_RE = re.compile(r"([?&]api_key=)[^&]+", re.IGNORECASE)
+
+
+def redact_sensitive_url(url: str, api_key: str | None = None) -> str:
+    """Remove authentication parameters from URLs for logging and exceptions."""
+    redacted = _API_KEY_QUERY_RE.sub(r"\1[REDACTED]", url)
+    if api_key:
+        redacted = redacted.replace(api_key, "[REDACTED]")
+    return redacted
+
+
+def _assert_https_url(url: str) -> None:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https":
+        raise ValueError(f"governed_http_requires_https:{parsed.scheme or 'missing'}")
 
 
 class GovernedHttpClient:
@@ -45,8 +64,12 @@ class GovernedHttpClient:
         return query
 
     def get(self, url: str, *, params: dict[str, Any] | None = None) -> HttpResponse:
+        if self.config.require_https:
+            _assert_https_url(url)
         query = self.serialize_params(params or {})
         request_url = f"{url}?{query}" if query else url
+        if self.config.require_https:
+            _assert_https_url(request_url.split("?", 1)[0])
         last_error: Exception | None = None
         for attempt in range(self.config.max_retries + 1):
             try:
@@ -61,14 +84,20 @@ class GovernedHttpClient:
                         status_code=response.status,
                         headers=headers,
                         body=body,
-                        url=request_url,
+                        url=redact_sensitive_url(request_url, self.config.api_key),
                     )
             except urllib.error.HTTPError as exc:
                 last_error = exc
                 if exc.code in self.config.rate_limit_status_codes and attempt < self.config.max_retries:
                     time.sleep(self.config.base_backoff_seconds * (2 ** attempt))
                     continue
-                raise
+                raise urllib.error.HTTPError(
+                    redact_sensitive_url(exc.url, self.config.api_key),
+                    exc.code,
+                    exc.msg,
+                    exc.hdrs,
+                    exc.fp,
+                ) from exc
             except urllib.error.URLError as exc:
                 last_error = exc
                 if attempt < self.config.max_retries:

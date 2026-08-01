@@ -14,10 +14,28 @@ This document describes the governed evidence ingestion layer for the `substance
 | Snapshot loader / parallel mode | `backend/services/knowledge/snapshot.py` |
 | Canonical findings | `backend/models/finding.py`, `substance_related_risk/finding_emitter.py` |
 | CI registry / pipeline | `backend/services/intelligence/registry.py`, `pipeline.py` |
+| Report serialization | `backend/services/reports/substance_related_risk_report.py` |
 
-## Architectural note on path layout
+## Source roles
 
-The user-facing layout references `backend/knowledge/sources/openfda/`. OpenRx implements this under `backend/services/knowledge/sources/` to align with the existing `backend/services/knowledge/ingestion/` tree.
+| Source | Role |
+|--------|------|
+| openFDA Drug Label API | Evidence discovery and label evidence (offline sync only) |
+| openFDA Drug Event API | Research-only safety signals |
+| FDA guidance / safety communications | Medication and substance safety evidence |
+| CDC guidance | Clinical recommendations and risk mitigation |
+| NIDA screening instruments | Validated screening instruments |
+| SAMHSA intervention pathways | Intervention and referral pathways |
+
+## openFDA production configuration
+
+- API key environment variable: `OPENRX_OPENFDA_API_KEY`
+- Loaded only from environment (`backend/services/knowledge/sources/openfda/config.py`)
+- Never logged or serialized in artifacts (`redact_sensitive_url`, preflight checks)
+- Production sync requires key: `sync_openfda_labels(require_api_key=True)` / `sync_openfda_events(require_api_key=True)`
+- Preflight: `preflight_openfda_production_sync()` returns redaction-safe status
+- HTTPS required for all governed HTTP requests
+- Fixture-based tests work without a real API key
 
 ## Duplication risks
 
@@ -39,13 +57,26 @@ export OPENRX_GOVERNED_PARALLEL=1
 export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_08_substance_evidence_v1
 ```
 
-## Licensing blockers
+Parallel staging report evaluation:
 
-- Full NIDA instrument text and SAMHSA pathway reproduction require license review before `active: true`.
-- openFDA API key optional but recommended for production sync (`OPENRX_OPENFDA_API_KEY`).
+```bash
+export OPENRX_SUBSTANCE_PARALLEL_STAGING=1
+export OPENRX_SUBSTANCE_STAGING_SNAPSHOT=snap_2026_08_substance_evidence_v1
+```
 
-## Remaining work
+## Licensing status
 
-- Wire report generator for `substance_related_risk_report`
+| Source | Status | Notes |
+|--------|--------|-------|
+| openFDA | `openfda_terms_of_use` | Offline sync only |
+| FDA safety communications | `public_domain` | U.S. government work |
+| CDC guidance | `public_domain_verified` | Attribution required |
+| NIDA TAPS (`inst_nida_taps_v1`) | `public_domain_verified` | Attribution required; **inactive** pending clinical review |
+| SAMHSA SBIRT (`pathway_samhsa_sbirt_v1`) | `pending_license_review` | Third-party content review required |
+
+## Remaining blockers
+
+- NIDA TAPS: clinical review, branching/scoring/interpretation tests, snapshot approval before `active: true`
+- SAMHSA SBIRT: per-document license review, third-party content resolution
+- CDC/FDA candidate recommendations: clinical review before activation
 - Promote reviewed candidates from staging to active snapshot
-- Resource provider interface for configurable referral destinations

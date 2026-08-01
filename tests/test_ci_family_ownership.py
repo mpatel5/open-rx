@@ -55,6 +55,10 @@ from backend.services.intelligence.families.renal_dosing import (
     evaluate_renal_dose_findings,
     is_renal_dose_family_finding,
 )
+from backend.services.intelligence.families.substance_related_risk import (
+    evaluate_substance_related_risk_findings,
+    is_substance_related_risk_family_finding,
+)
 from backend.services.intelligence.legacy_adapter import LegacyClinicalAdapter, LegacyClinicalBundle
 from backend.services.intelligence.registry import (
     CLINICAL_INTELLIGENCE_REGISTRY,
@@ -94,6 +98,7 @@ FAMILY_BELONGS: dict[str, Callable[[Finding], bool]] = {
     "geriatric_safety": is_geriatric_safety_family_finding,
     "deprescribing": is_deprescribing_family_finding,
     "guideline_gaps": is_guideline_gaps_family_finding,
+    "substance_related_risk": is_substance_related_risk_family_finding,
 }
 
 
@@ -324,6 +329,35 @@ def _collect_representative_ci_findings() -> list[tuple[ClinicalIntelligenceFami
         )
     samples.append((guideline_entry, guideline_findings[0] if guideline_findings else _ci_finding(guideline_entry)))
 
+    substance_entry = CLINICAL_INTELLIGENCE_REGISTRY["substance_related_risk"]
+    with patch.dict(
+        "os.environ",
+        {
+            "OPENRX_GOVERNED_PARALLEL": "1",
+            "OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT": "snap_2026_08_substance_related_risk_v1",
+        },
+        clear=False,
+    ):
+        substance_findings, _ = evaluate_substance_related_risk_findings(
+            patient={"age": 72, "sex": "female"},
+            medications=[
+                {
+                    "status": "found",
+                    "generic_name": "oxycodone",
+                    "related_concepts": ["Opioid Agonist", "Opiate"],
+                },
+                {
+                    "status": "found",
+                    "generic_name": "lorazepam",
+                    "related_concepts": ["Benzodiazepine"],
+                },
+            ],
+        )
+    samples.append((
+        substance_entry,
+        substance_findings[0] if substance_findings else _ci_finding(substance_entry),
+    ))
+
     return samples
 
 
@@ -341,6 +375,7 @@ def _legacy_impostor(entry: ClinicalIntelligenceFamily) -> Finding:
         "geriatric_safety": "geriatric_safety",
         "deprescribing": "deprescribing",
         "guideline_gaps": "guideline_optimization",
+        "substance_related_risk": "substance_combination_safety",
     }
     return Finding(
         category=category_by_family[entry.finding_family],
@@ -370,6 +405,7 @@ def _ci_finding(entry: ClinicalIntelligenceFamily) -> Finding:
         "geriatric_safety": "geriatric_safety",
         "deprescribing": "deprescribing",
         "guideline_gaps": "guideline_optimization",
+        "substance_related_risk": "substance_combination_safety",
     }[entry.finding_family]
     return Finding(
         category=category,
@@ -407,6 +443,7 @@ def _merge_with_ci_family(
         "geriatric_safety": "geriatric_safety_findings",
         "deprescribing": "deprescribing_findings",
         "guideline_gaps": "guideline_gaps_findings",
+        "substance_related_risk": "substance_related_risk_findings",
     }
     kwarg = merge_kwarg_by_family.get(entry.finding_family)
     if kwarg is None:

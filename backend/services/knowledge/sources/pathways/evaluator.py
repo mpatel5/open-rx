@@ -7,9 +7,15 @@ from typing import Any
 from backend.models.structured_criterion import CriterionExpression
 from backend.services.knowledge.expression_evaluator import evaluate_expression
 from backend.services.knowledge.sources.models import InterventionPathway
+from backend.services.knowledge.sources.pathways.resource_provider import (
+    ConfigurableResourceProvider,
+    ReferralResourceProvider,
+)
 
 
 class PathwayEvaluator:
+    def __init__(self, resource_provider: ReferralResourceProvider | None = None) -> None:
+        self.resource_provider = resource_provider or ConfigurableResourceProvider()
     def evaluate(
         self,
         *,
@@ -46,6 +52,11 @@ class PathwayEvaluator:
                 "action_refs": list(step.get("action_refs") or []),
                 "content_refs": list(step.get("content_refs") or []),
                 "resource_provider_ref": step.get("resource_provider_ref"),
+                "referral_resources": self.resource_provider.resolve_resources(
+                    provider_ref=str(step.get("resource_provider_ref") or ""),
+                    context={**(patient_facts or {}), **context},
+                    patient_facts=patient_facts,
+                ),
             })
 
         return {

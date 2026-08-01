@@ -389,6 +389,7 @@ def strip_developer_fields(payload: dict) -> dict:
         "pregnancy_dose_report",
         "deprescribing_report",
         "geriatric_safety_report",
+        "substance_related_risk_report",
         "guideline_report",
         "allergy_report",
         "contraindication_report",

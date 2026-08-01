@@ -30,9 +30,7 @@ _STAGE_TRACE_OVERRIDES = {
 PENDING_WIRING_FAMILIES: frozenset[str] = frozenset()
 
 # Wired in CI but not yet consumed by the report generator.
-GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset({
-    "substance_related_risk",
-})
+GENERATOR_PENDING_REPORT_FAMILIES: frozenset[str] = frozenset()
 
 # Families with live CI stages that do not yet emit findings.
 NON_FINDING_EMITTING_FAMILIES: frozenset[str] = frozenset({

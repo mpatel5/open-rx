@@ -25,6 +25,33 @@ def _drop_none(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @dataclass
+class SourceGovernanceMetadata:
+    publisher: str | None = None
+    official_source_url: str | None = None
+    document_identifier: str | None = None
+    document_version: str | None = None
+    publication_date: str | None = None
+    effective_date: str | None = None
+    retrieved_at: str | None = None
+    content_hash: str | None = None
+    source_hash: str | None = None
+    media_type: str | None = None
+    local_artifact_path: str | None = None
+    license_status: str = "pending_review"
+    public_domain_status: str | None = None
+    attribution_requirements: list[str] = field(default_factory=list)
+    attribution_required: bool = False
+    modification_policy: str | None = None
+    redistribution_policy: str | None = None
+    commercial_use_policy: str | None = None
+    third_party_content_status: str | None = None
+    review_status: ReviewStatus = "needs_review"
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(asdict(self))
+
+
+@dataclass
 class SourceArtifact:
     source_id: str
     source_type: str
@@ -39,6 +66,9 @@ class SourceArtifact:
     license_metadata: dict[str, Any] = field(default_factory=dict)
     publication_date: str | None = None
     effective_date: str | None = None
+    license_status: str | None = None
+    attribution_requirements: list[str] = field(default_factory=list)
+    review_status: ReviewStatus = "needs_review"
 
     def to_dict(self) -> dict[str, Any]:
         return _drop_none(asdict(self))
@@ -78,6 +108,12 @@ class EvidenceRecord:
     source_title: str | None = None
     canonical_url: str | None = None
     related_dailymed_source_id: str | None = None
+    official_source_url: str | None = None
+    recommendation_identifier: str | None = None
+    population: str | None = None
+    qualifiers: list[str] = field(default_factory=list)
+    exceptions: list[str] = field(default_factory=list)
+    evidence_strength: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _drop_none(asdict(self))
@@ -158,6 +194,17 @@ class ScreeningInstrument:
     scoring_rules: dict[str, Any] = field(default_factory=dict)
     interpretation_rules: list[dict[str, Any]] = field(default_factory=list)
     emits_diagnosis: bool = False
+    publisher: str | None = None
+    official_source_url: str | None = None
+    publication_date: str | None = None
+    source_hash: str | None = None
+    attribution_requirements: list[str] = field(default_factory=list)
+    attribution_required: bool = False
+    modification_policy: str | None = None
+    redistribution_policy: str | None = None
+    commercial_use_policy: str | None = None
+    public_domain_status: str | None = None
+    presentation: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -172,6 +219,18 @@ class InterventionPathway:
     active: bool = False
     entry_conditions: dict[str, Any] = field(default_factory=dict)
     steps: list[dict[str, Any]] = field(default_factory=list)
+    title: str | None = None
+    publisher: str | None = None
+    official_source_url: str | None = None
+    publication_date: str | None = None
+    license_status: str = "pending_review"
+    source_hash: str | None = None
+    attribution_requirements: list[str] = field(default_factory=list)
+    third_party_content_status: str | None = None
+    modification_policy: str | None = None
+    redistribution_policy: str | None = None
+    public_domain_status: str | None = None
+    source_provenance: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

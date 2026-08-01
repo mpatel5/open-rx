@@ -16,6 +16,7 @@ from backend.services.knowledge.sources.openfda.label_parser import (
     label_document_identifier,
     label_ingredient_names,
 )
+from backend.services.knowledge.sources.openfda.preflight import preflight_openfda_production_sync
 
 
 @dataclass
@@ -98,7 +99,10 @@ def sync_openfda_labels(
     max_pages: int | None = 1,
     resume: bool = True,
     related_dailymed_by_set_id: dict[str, str] | None = None,
+    require_api_key: bool = False,
 ) -> LabelSyncResult:
+    if require_api_key:
+        preflight_openfda_production_sync(require_api_key=True)
     config = config or openfda_config_from_env()
     client = client or OpenFdaClient(config)
     sync_root = Path(config.sync_root)

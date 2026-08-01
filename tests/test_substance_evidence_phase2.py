@@ -164,13 +164,13 @@ def test_candidate_criterion_not_emitted_at_runtime(evidence_snapshot):
         medications=[
             {
                 "status": "found",
-                "generic_name": "synthetic a",
-                "related_concepts": ["SyntheticClassA"],
+                "generic_name": "oxycodone",
+                "related_concepts": ["Opioid Agonist", "Opiate"],
             },
             {
                 "status": "found",
-                "generic_name": "synthetic b",
-                "related_concepts": ["SyntheticClassB"],
+                "generic_name": "lorazepam",
+                "related_concepts": ["Benzodiazepine"],
             },
         ],
         snapshot=evidence_snapshot,
@@ -218,10 +218,11 @@ def test_snapshot_screening_via_registry(evidence_snapshot):
     registry = SubstanceRiskRegistry.from_snapshot(evidence_snapshot)
     assert registry is not None
     results = evaluate_screening_instruments(
-        responses={"q1": "yes", "q2": "often"},
+        responses={},
         registry=registry,
     )
     assert results[0]["result_kind"] == "validated_screening_result"
+    assert results[0]["emits_diagnosis"] is False
 
 
 def test_detector_modules_have_no_hardcoded_clinical_tokens():

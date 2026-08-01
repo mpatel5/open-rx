@@ -1,4 +1,4 @@
-"""Generic governed screening instrument registry."""
+"""Governed screening instrument registry."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ class ScreeningInstrumentRegistry:
 
 
 def _instrument_from_dict(payload: dict[str, Any]) -> ScreeningInstrument:
+    governance = payload.get("governance") or {}
     return ScreeningInstrument(
         instrument_id=str(payload.get("instrument_id") or payload.get("id") or ""),
         version=str(payload.get("version") or ""),
@@ -41,11 +42,26 @@ def _instrument_from_dict(payload: dict[str, Any]) -> ScreeningInstrument:
         source_refs=list(payload.get("source_refs") or []),
         review_status=payload.get("review_status") or "needs_review",
         active=bool(payload.get("active")),
-        license_status=str(payload.get("license_status") or "pending_review"),
+        license_status=str(payload.get("license_status") or governance.get("license_status") or "pending_review"),
         population_expression=dict(payload.get("population_expression") or {}),
         questions=list(payload.get("questions") or []),
         branching_rules=list(payload.get("branching_rules") or []),
         scoring_rules=dict(payload.get("scoring_rules") or {}),
         interpretation_rules=list(payload.get("interpretation_rules") or []),
         emits_diagnosis=bool(payload.get("emits_diagnosis")),
+        publisher=governance.get("publisher") or payload.get("publisher"),
+        official_source_url=governance.get("official_source_url") or payload.get("official_source_url"),
+        publication_date=governance.get("publication_date") or payload.get("publication_date"),
+        source_hash=governance.get("source_hash") or payload.get("source_hash"),
+        attribution_requirements=list(
+            governance.get("attribution_requirements") or payload.get("attribution_requirements") or []
+        ),
+        attribution_required=bool(
+            governance.get("attribution_required", payload.get("attribution_required", False))
+        ),
+        modification_policy=governance.get("modification_policy") or payload.get("modification_policy"),
+        redistribution_policy=governance.get("redistribution_policy") or payload.get("redistribution_policy"),
+        commercial_use_policy=governance.get("commercial_use_policy") or payload.get("commercial_use_policy"),
+        public_domain_status=governance.get("public_domain_status") or payload.get("public_domain_status"),
+        presentation=dict(payload.get("presentation") or {}),
     )

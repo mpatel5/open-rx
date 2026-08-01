@@ -1,0 +1,18 @@
+{
+  "source_id": "cdc:guidance:opioid_prescribing",
+  "source_type": "cdc_fda_guidance",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "publisher": "Centers for Disease Control and Prevention",
+  "document_identifier": "opioid_prescribing",
+  "document_version": "2022-11-04",
+  "publication_date": "2022-11-04",
+  "retrieved_at": "2026-08-01T04:00:00Z",
+  "content_hash": "cdc_opioid_prescribing_guideline_excerpt_v2022",
+  "media_type": "text/html",
+  "local_artifact_path": "data/knowledge_sources/fixtures/cdc/opioid_prescribing_guideline_excerpt.json",
+  "license_status": "public_domain_verified",
+  "license_metadata": {
+    "license": "public_domain_us_government",
+    "attribution_required": true
+  }
+}

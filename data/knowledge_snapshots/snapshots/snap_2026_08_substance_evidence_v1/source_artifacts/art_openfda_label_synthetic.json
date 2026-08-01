@@ -1,13 +1,13 @@
 {
   "source_id": "openfda:label:synthetic_set_001",
   "source_type": "openfda_drug_label",
-  "official_source_url": "https://api.fda.gov/drug/label.json",
+  "official_source_url": "https://api.fda.gov/drug/label.json?search=openfda.spl_set_id:synthetic_set_001",
   "publisher": "FDA openFDA",
   "document_identifier": "synthetic_set_001",
   "document_version": "20260101",
   "retrieved_at": "2026-08-01T04:00:00Z",
-  "content_hash": "a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456",
+  "content_hash": "f2095c9c01e07ef4bd33974129dc3dde4a4b0b3bc7c54fc30e325619b77bb665",
   "media_type": "application/json",
-  "local_artifact_path": "data/knowledge_sources/fixtures/openfda/label_synthetic_set_001.json",
+  "local_artifact_path": "tests/fixtures/openfda/label_page.json",
   "license_metadata": { "license": "openFDA terms of use" }
 }

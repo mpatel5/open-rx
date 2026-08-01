@@ -1,0 +1,62 @@
+{
+  "instrument_id": "inst_nida_taps_v1",
+  "version": "1.0.0",
+  "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+  "active": false,
+  "license_status": "public_domain_verified",
+  "review_status": "needs_review",
+  "emits_diagnosis": false,
+  "source_refs": ["nida:screening:taps_tool"],
+  "governance": {
+    "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+    "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/taps-tool",
+    "publication_date": "2016-03-01",
+    "license_status": "public_domain_verified",
+    "public_domain_status": "us_government_work",
+    "attribution_required": true,
+    "attribution_requirements": [
+      "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
+      "Do not imply NIDA endorsement of OpenRx."
+    ],
+    "source_hash": "9d9993355058b97f839a7d680486dfbc7ee31720f4378bec937a04f866007b74",
+    "review_status": "needs_review"
+  },
+  "presentation": {
+    "clinician": {
+      "title": "TAPS screening instrument (inactive pending clinical review)"
+    },
+    "patient": {
+      "title": "Optional substance use screening may be available after clinician review"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "taps_tobacco_frequency",
+      "prompt": "In the past 12 months, how often have you used tobacco?"
+    },
+    {
+      "question_id": "taps_alcohol_frequency",
+      "prompt": "In the past 12 months, how often have you had 5 or more drinks in a day?"
+    }
+  ],
+  "branching_rules": [
+    {
+      "when": { "question_id": "taps_tobacco_frequency", "response": "never" },
+      "show_questions": ["taps_alcohol_frequency"]
+    }
+  ],
+  "scoring_rules": {
+    "items": [
+      { "question_id": "taps_tobacco_frequency", "response": "monthly", "points": 1 },
+      { "question_id": "taps_alcohol_frequency", "response": "weekly", "points": 2 }
+    ]
+  },
+  "interpretation_rules": [
+    {
+      "band_id": "higher_use_band",
+      "label": "higher_use_band",
+      "when": { "minimum_score": 3 },
+      "result_kind": "validated_screening_result"
+    }
+  ]
+}

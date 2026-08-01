@@ -3,11 +3,14 @@
   "source_type": "openfda_drug_event",
   "primary_exposure_refs": ["exposure_group_a"],
   "co_exposure_refs": ["exposure_group_b"],
-  "reaction_concept_refs": ["sedation"],
-  "report_count": 12,
-  "serious_report_count": 4,
-  "date_range": { "start": "20240101", "end": "20251231" },
-  "query_definition": { "search": "synthetic_query", "endpoint": "drug/event.json" },
+  "reaction_concept_refs": ["sedation", "respiratory_depression"],
+  "report_count": 2,
+  "serious_report_count": 2,
+  "date_range": { "start": "20250601", "end": "20250615" },
+  "query_definition": {
+    "search": "patient.reaction.reactionmeddrapt:\"sedation\"",
+    "endpoint": "https://api.fda.gov/drug/event.json"
+  },
   "limitations": [
     "spontaneous_reporting",
     "cannot_establish_causation",
@@ -15,5 +18,10 @@
   ],
   "status": "research_only",
   "eligible_for_runtime_detection": false,
-  "evidence_refs": []
+  "evidence_refs": [],
+  "source_provenance": {
+    "official_source_url": "https://api.fda.gov/drug/event.json",
+    "fixture_artifact_path": "tests/fixtures/openfda/event_page.json",
+    "document_version": "20250615"
+  }
 }

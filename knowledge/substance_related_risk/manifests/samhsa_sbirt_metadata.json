@@ -1,0 +1,31 @@
+{
+  "pathway_id": "samhsa_sbirt_metadata",
+  "version": "1.0.0",
+  "active": false,
+  "license_status": "pending_review",
+  "review_status": "needs_review",
+  "source_refs": ["samhsa:pathway:sbirt"],
+  "source_provenance": {
+    "official_source_url": "https://www.samhsa.gov/sbirt",
+    "document_version": "2024",
+    "license_status": "pending_review",
+    "full_content_stored": false
+  },
+  "entry_conditions": {
+    "kind": "comparison",
+    "factType": "calculator",
+    "code": "screening_score",
+    "operator": ">=",
+    "value": 3
+  },
+  "steps": [
+    {
+      "step_id": "step_brief_intervention",
+      "step_type": "brief_intervention",
+      "requires_clinician_review": true,
+      "content_refs": ["content_manifest_only"],
+      "action_refs": ["action_discuss_risk_reduction"],
+      "resource_provider_ref": "resource_provider_configurable"
+    }
+  ]
+}

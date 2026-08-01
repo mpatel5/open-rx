@@ -12,6 +12,7 @@ from backend.services.knowledge.sources.models import SafetySignal, SourceArtifa
 from backend.services.knowledge.sources.openfda.client import OpenFdaClient
 from backend.services.knowledge.sources.openfda.config import OpenFdaConfig, openfda_config_from_env
 from backend.services.knowledge.sources.openfda.event_parser import normalize_event_record
+from backend.services.knowledge.sources.openfda.preflight import preflight_openfda_production_sync
 from backend.services.knowledge.sources.openfda.signal_aggregator import aggregate_event_signals
 
 
@@ -69,7 +70,10 @@ def sync_openfda_events(
     client: OpenFdaClient | None = None,
     max_pages: int | None = 1,
     resume: bool = True,
+    require_api_key: bool = False,
 ) -> EventSyncResult:
+    if require_api_key:
+        preflight_openfda_production_sync(require_api_key=True)
     config = config or openfda_config_from_env()
     client = client or OpenFdaClient(config)
     sync_root = Path(config.sync_root)

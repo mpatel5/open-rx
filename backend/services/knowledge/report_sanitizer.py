@@ -66,6 +66,7 @@ def apply_governed_clinical_policy(report: dict[str, Any]) -> dict[str, Any]:
         "pregnancy_dose_report",
         "deprescribing_report",
         "geriatric_safety_report",
+        "substance_related_risk_report",
         "guideline_report",
         "safety_issue_report",
         "medication_safety_report",
@@ -78,6 +79,7 @@ def apply_governed_clinical_policy(report: dict[str, Any]) -> dict[str, Any]:
         "hepatic_dose_count",
         "deprescribing_finding_count",
         "geriatric_safety_finding_count",
+        "substance_related_risk_finding_count",
         "guideline_optimizer_finding_count",
     ):
         report[count_key] = 0

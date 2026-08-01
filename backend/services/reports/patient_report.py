@@ -4,6 +4,7 @@ from __future__ import annotations
 
 
 from backend.services.reports.cost_optimization import format_medication_prices_lines
+from backend.services.reports.substance_related_risk_report import patient_substance_related_risk_section
 
 
 def _patient_action_key(text: str) -> str:
@@ -454,6 +455,7 @@ def build_patient_report(
     recommended_regimen: dict | None = None,
     recommendation_registry: dict | None = None,
     clinical_recommendations_report: dict | None = None,
+    substance_related_risk_report: dict | None = None,
 ) -> dict:
     exec_summary = executive_summary or {}
     plan = medication_optimization_plan or {}
@@ -562,6 +564,9 @@ def build_patient_report(
             recommended_regimen=recommended_regimen,
             recommendation_registry=recommendation_registry,
             cost_optimization_report=cost_optimization_report,
+        ),
+        "substance_related_risk": patient_substance_related_risk_section(
+            substance_related_risk_report
         ),
     }
 

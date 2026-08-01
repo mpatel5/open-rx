@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from backend.services.knowledge.snapshot import KnowledgeSnapshot
-from backend.services.knowledge.sources.models import SafetySignal
 from backend.services.knowledge.substance_related_risk.registry import SUBSTANCE_RISK_FAMILY
 from backend.services.knowledge.substance_related_risk.validation import (
     FORBIDDEN_SCREENING_DIAGNOSIS_FIELDS,
@@ -13,6 +12,21 @@ from backend.services.knowledge.substance_related_risk.validation import (
 )
 
 FORBIDDEN_RUNTIME_ONLY_EVIDENCE = frozenset({"openfda_drug_event"})
+QUALIFIER_HINTS = (
+    "consider",
+    "when appropriate",
+    "use particular caution",
+    "individualize",
+    "weigh benefits and risks",
+    "use clinical judgment",
+)
+MANDATORY_ACTION_MARKERS = (
+    "must ",
+    "required",
+    "do not ",
+    "never ",
+    "always ",
+)
 
 
 def validate_evidence_record(record: dict[str, Any]) -> list[str]:
@@ -29,6 +43,38 @@ def validate_evidence_record(record: dict[str, Any]) -> list[str]:
         errors.append(f"evidence_missing_exact_passage:{evidence_id}")
     if not str(record.get("content_hash") or record.get("contentHash") or ""):
         errors.append(f"evidence_missing_content_hash:{evidence_id}")
+    if not str(record.get("canonicalUrl") or record.get("canonical_url") or record.get("official_source_url") or ""):
+        errors.append(f"evidence_missing_official_url:{evidence_id}")
+    return errors
+
+
+def validate_recommendation_record(record: dict[str, Any], snapshot: KnowledgeSnapshot) -> list[str]:
+    errors: list[str] = []
+    recommendation_id = str(record.get("recommendation_id") or record.get("id") or "")
+    if not recommendation_id:
+        errors.append("recommendation_missing_id")
+        return errors
+    if not str(record.get("official_source_url") or record.get("canonical_url") or record.get("source_document_id") or ""):
+        errors.append(f"recommendation_missing_official_url:{recommendation_id}")
+    if not str(record.get("source_version") or ""):
+        errors.append(f"recommendation_missing_source_version:{recommendation_id}")
+    if not str(record.get("recommendation_identifier") or record.get("source_section") or ""):
+        errors.append(f"recommendation_missing_identifier:{recommendation_id}")
+    evidence_refs = list(record.get("evidence_refs") or [])
+    if not evidence_refs:
+        errors.append(f"recommendation_missing_evidence:{recommendation_id}")
+    for evidence_id in evidence_refs:
+        if not _evidence_exists(snapshot, evidence_id):
+            errors.append(f"recommendation_unknown_evidence:{recommendation_id}:{evidence_id}")
+    if record.get("active") and str(record.get("review_status") or "") != "approved":
+        errors.append(f"recommendation_active_without_review:{recommendation_id}")
+    action_text = " ".join(
+        str(record.get(key) or "")
+        for key in ("clinician_text", "patient_text", "action", "display")
+    ).lower()
+    qualifiers = list(record.get("qualifiers") or [])
+    if qualifiers and any(marker in action_text for marker in MANDATORY_ACTION_MARKERS):
+        errors.append(f"recommendation_qualified_source_mandatory_action:{recommendation_id}")
     return errors
 
 
@@ -47,8 +93,12 @@ def validate_source_artifact(record: dict[str, Any]) -> list[str]:
     source_id = str(record.get("source_id") or "")
     if not source_id:
         errors.append("source_artifact_missing_source_id")
+    official_url = str(record.get("official_source_url") or "")
+    if not official_url:
+        errors.append(f"source_artifact_missing_official_source_url:{source_id}")
+    elif not official_url.startswith("https://"):
+        errors.append(f"source_artifact_requires_https:{source_id}")
     for field in (
-        "official_source_url",
         "publisher",
         "document_identifier",
         "document_version",
@@ -62,9 +112,82 @@ def validate_source_artifact(record: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_screening_instrument_governance(record: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    instrument_id = str(record.get("instrument_id") or record.get("id") or "")
+    governance = record.get("governance") or {}
+    if not str(governance.get("official_source_url") or record.get("official_source_url") or ""):
+        errors.append(f"screening_missing_official_url:{instrument_id}")
+    if not str(governance.get("source_hash") or record.get("source_hash") or ""):
+        errors.append(f"screening_missing_source_hash:{instrument_id}")
+    if not str(record.get("version") or ""):
+        errors.append(f"screening_missing_version:{instrument_id}")
+    if record.get("active") and str(record.get("license_status") or "") not in {
+        "approved",
+        "public_domain_verified",
+    }:
+        errors.append(f"screening_missing_license_review:{instrument_id}")
+    if record.get("active") and str(record.get("review_status") or "") != "approved":
+        errors.append(f"screening_active_without_review:{instrument_id}")
+    for forbidden in FORBIDDEN_SCREENING_DIAGNOSIS_FIELDS:
+        if forbidden in record:
+            errors.append(f"screening_diagnosis_field:{instrument_id}:{forbidden}")
+    return errors
+
+
+def validate_pathway_governance(record: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    pathway_id = str(record.get("pathway_id") or record.get("id") or "")
+    governance = record.get("governance") or {}
+    if not (record.get("source_refs") or []):
+        errors.append(f"pathway_missing_source_provenance:{pathway_id}")
+    if not str(governance.get("official_source_url") or record.get("official_source_url") or ""):
+        errors.append(f"pathway_missing_official_url:{pathway_id}")
+    if not str(governance.get("source_hash") or record.get("source_hash") or ""):
+        errors.append(f"pathway_missing_source_hash:{pathway_id}")
+    if record.get("active") and str(record.get("license_status") or "") not in {
+        "approved",
+        "public_domain_verified",
+    }:
+        errors.append(f"pathway_missing_license_review:{pathway_id}")
+    if record.get("active") and str(record.get("review_status") or "") != "approved":
+        errors.append(f"pathway_active_without_review:{pathway_id}")
+    return errors
+
+
+def validate_corroboration_sources(snapshot: KnowledgeSnapshot) -> list[str]:
+    errors: list[str] = []
+    dailymed_links: dict[str, set[str]] = {}
+    for record in snapshot.evidence:
+        evidence_id = str(record.get("id") or record.get("evidence_id") or "")
+        dailymed_id = str(record.get("related_dailymed_source_id") or "")
+        if dailymed_id:
+            dailymed_links.setdefault(dailymed_id, set()).add(evidence_id)
+
+    for criterion in snapshot.criteria:
+        if str(criterion.get("family") or "") != SUBSTANCE_RISK_FAMILY:
+            continue
+        criterion_id = str(criterion.get("criterion_id") or criterion.get("id") or "")
+        corroborating = list(criterion.get("corroborating_source_ids") or [])
+        if len(corroborating) < 2:
+            continue
+        linked_groups = {
+            dailymed_id
+            for source_id in corroborating
+            for dailymed_id, evidence_ids in dailymed_links.items()
+            if any(
+                _evidence_source_id(snapshot, evidence_id) == source_id
+                for evidence_id in evidence_ids
+            )
+        }
+        openfda_only = all(source_id.startswith("openfda:") for source_id in corroborating)
+        if openfda_only and len(linked_groups) == 1 and len(corroborating) > 1:
+            errors.append(f"criterion_dailymed_openfda_duplicate_corroboration:{criterion_id}")
+    return errors
+
+
 def validate_substance_evidence_snapshot(snapshot: KnowledgeSnapshot) -> tuple[bool, list[str]]:
     ok, errors = _validate_core_snapshot(snapshot)
-    evidence_ids = {str(record.get("id") or record.get("evidence_id") or "") for record in snapshot.evidence}
     pathway_ids = {
         str(record.get("pathway_id") or record.get("id") or "")
         for record in getattr(snapshot, "intervention_pathways", ())
@@ -73,13 +196,12 @@ def validate_substance_evidence_snapshot(snapshot: KnowledgeSnapshot) -> tuple[b
         str(record.get("instrument_id") or record.get("id") or "")
         for record in snapshot.screening_instruments
     }
-    artifact_ids = {
-        str(record.get("source_id") or "")
-        for record in getattr(snapshot, "source_artifacts", ())
-    }
 
     for record in snapshot.evidence:
         errors.extend(validate_evidence_record(record))
+
+    for record in snapshot.recommendations:
+        errors.extend(validate_recommendation_record(record, snapshot))
 
     for record in getattr(snapshot, "safety_signals", ()) or ():
         errors.extend(validate_safety_signal(record))
@@ -107,19 +229,20 @@ def validate_substance_evidence_snapshot(snapshot: KnowledgeSnapshot) -> tuple[b
                 errors.append(f"criterion_unknown_screening_instrument:{criterion_id}:{instrument_id}")
 
     for instrument in snapshot.screening_instruments:
-        instrument_id = str(instrument.get("instrument_id") or instrument.get("id") or "")
-        if instrument.get("active") and str(instrument.get("license_status") or "") != "approved":
-            errors.append(f"screening_missing_license_review:{instrument_id}")
-        for forbidden in FORBIDDEN_SCREENING_DIAGNOSIS_FIELDS:
-            if forbidden in instrument:
-                errors.append(f"screening_diagnosis_field:{instrument_id}:{forbidden}")
+        errors.extend(validate_screening_instrument_governance(instrument))
 
     for pathway in getattr(snapshot, "intervention_pathways", ()) or ():
-        pathway_id = str(pathway.get("pathway_id") or pathway.get("id") or "")
-        if not (pathway.get("source_refs") or []):
-            errors.append(f"pathway_missing_source_provenance:{pathway_id}")
+        errors.extend(validate_pathway_governance(pathway))
 
+    errors.extend(validate_corroboration_sources(snapshot))
     return not errors, errors
+
+
+def _evidence_exists(snapshot: KnowledgeSnapshot, evidence_id: str) -> bool:
+    return any(
+        str(record.get("id") or record.get("evidence_id") or "") == evidence_id
+        for record in snapshot.evidence
+    )
 
 
 def _evidence_source_type(snapshot: KnowledgeSnapshot, evidence_id: str) -> str:
@@ -129,4 +252,11 @@ def _evidence_source_type(snapshot: KnowledgeSnapshot, evidence_id: str) -> str:
     for record in getattr(snapshot, "source_artifacts", ()) or ():
         if str(record.get("source_id") or "") == evidence_id:
             return str(record.get("source_type") or "")
+    return ""
+
+
+def _evidence_source_id(snapshot: KnowledgeSnapshot, evidence_id: str) -> str:
+    for record in snapshot.evidence:
+        if str(record.get("id") or record.get("evidence_id") or "") == evidence_id:
+            return str(record.get("source_id") or "")
     return ""

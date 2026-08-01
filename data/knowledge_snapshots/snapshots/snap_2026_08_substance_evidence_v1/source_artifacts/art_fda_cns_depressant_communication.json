@@ -1,0 +1,13 @@
+{
+  "source_id": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+  "source_type": "fda_safety_communication",
+  "official_source_url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or",
+  "publisher": "U.S. Food and Drug Administration",
+  "document_identifier": "opioid_benzodiazepine_cns_depressants",
+  "document_version": "2016-08-31",
+  "retrieved_at": "2026-08-01T04:00:00Z",
+  "content_hash": "b2f31895b8e735966a56f33ab07b071fb89d4cdef5519a32c0425dc9455ad05a",
+  "media_type": "text/html",
+  "local_artifact_path": "data/knowledge_sources/fixtures/fda/cns_depressant_communication_excerpt.json",
+  "license_metadata": { "license": "public_domain" }
+}
