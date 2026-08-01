@@ -206,6 +206,15 @@ def test_taps_inactive_via_api(client):
     assert blocked.status_code == 403
 
 
+def test_questions_and_answers_load_from_governed_data(synthetic_workflow):
+    started = synthetic_workflow.start_session(instrument_id="inst_synthetic_screening_v1")
+    first_item = started["next"]["items"][0]
+    assert first_item["prompt"]
+    assert first_item["answer_options"]
+    assert all("value" in option and "label" in option for option in first_item["answer_options"])
+    assert first_item["question_id"] == "syn_taps1_use"
+
+
 def test_report_generator_has_no_hardcoded_screening_content():
     report_path = _REPO_ROOT / "backend" / "services" / "reports" / "substance_related_risk_report.py"
     text = report_path.read_text(encoding="utf-8")

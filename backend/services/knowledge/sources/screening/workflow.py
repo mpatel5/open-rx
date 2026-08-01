@@ -272,6 +272,8 @@ class ScreeningWorkflow:
             "source_defined_result": interpretation.get("label"),
             "recommended_next_step": patient_presentation.get("result_next_step")
             or patient_presentation.get("next_step"),
+            "view_details_label": patient_presentation.get("result_view_details_label"),
+            "discuss_with_clinician_label": patient_presentation.get("result_discuss_label"),
             "patient_title": patient_presentation.get("result_title")
             or patient_presentation.get("completed_title")
             or "Screening completed",

@@ -34,7 +34,9 @@
       "completed_title": "Screening completed",
       "result_next_step": "Discuss these results with your healthcare professional if you have questions.",
       "disclaimer": "This screening is not a diagnosis.",
-      "show_numeric_score": false
+      "show_numeric_score": false,
+      "result_view_details_label": "View screening details",
+      "result_discuss_label": "Discuss with clinician"
     }
   },
   "questions": [

@@ -130,7 +130,7 @@ function PatientReport({ report, onNewReview }) {
       )}
 
       {questions.length > 0 && (
-        <section className="patient-section">
+        <section className="patient-section" id="questions-for-your-doctor">
           <h3>Questions to ask your doctor or pharmacist</h3>
           <ul className="patient-list">
             {questions.map((question, index) => (

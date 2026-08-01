@@ -82,5 +82,8 @@ export function completedScreeningPresentation(result) {
     disclaimer: result.disclaimer || "This screening is not a diagnosis.",
     showNumericScore: Boolean(result.show_numeric_score),
     score: result.show_numeric_score ? result.score : null,
+    viewDetailsLabel: result.view_details_label,
+    discussWithClinicianLabel: result.discuss_with_clinician_label,
+    interpretation: result.interpretation || null,
   };
 }

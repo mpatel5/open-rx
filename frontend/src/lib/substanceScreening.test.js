@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   buildAdditionalToolsPresentation,
+  completedScreeningPresentation,
   screeningPresentationFromOption,
   screeningRoutePath,
   shouldShowStartScreening,
@@ -51,6 +52,18 @@ describe("substanceScreening presentation", () => {
     const path = screeningRoutePath("inst_synthetic_screening_v1", "abc123");
     assert.equal(path, "/patient/screening/inst_synthetic_screening_v1/session/abc123");
     assert.doesNotMatch(path, /[?&]/);
+  });
+
+  it("shows governed result action labels when provided", () => {
+    const card = completedScreeningPresentation({
+      patient_title: "Screening completed",
+      instrument_id: "inst_synthetic_screening_v1",
+      source_defined_result: "Lower concern",
+      view_details_label: "View screening details",
+      discuss_with_clinician_label: "Discuss with clinician",
+    });
+    assert.equal(card.viewDetailsLabel, "View screening details");
+    assert.equal(card.discussWithClinicianLabel, "Discuss with clinician");
   });
 });
 

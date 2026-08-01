@@ -25,6 +25,8 @@ export default function PatientSubstanceRelatedRiskSection({
     () => Boolean(section?.collapsible_default_expanded),
   );
   const [activeScreening, setActiveScreening] = useState(null);
+  const [declinedToolIds, setDeclinedToolIds] = useState(() => new Set());
+  const [expandedResultKeys, setExpandedResultKeys] = useState(() => new Set());
   const [completedResults, setCompletedResults] = useState(
     () => section?.screening_results || [],
   );
@@ -100,16 +102,18 @@ export default function PatientSubstanceRelatedRiskSection({
               <li className="muted">Other future governed tools</li>
             </ul>
             {screeningTools.map((tool) => {
+              const toolKey = tool.tool_id || tool.instrument_id;
+              if (declinedToolIds.has(toolKey)) return null;
               const card = screeningPresentationFromOption(tool);
               if (!shouldShowStartScreening(tool)) {
                 return (
-                  <p key={tool.tool_id || tool.instrument_id} className="muted">
+                  <p key={toolKey} className="muted">
                     {tool.title || tool.patient_title || "Optional substance-use screening"}
                   </p>
                 );
               }
               return (
-                <article key={tool.tool_id || tool.instrument_id} className="patient-screening-tool-card">
+                <article key={toolKey} className="patient-screening-tool-card">
                   <h5>{card.title}</h5>
                   {card.description ? <p>{card.description}</p> : null}
                   {card.disclaimer ? <p className="muted">{card.disclaimer}</p> : null}
@@ -121,7 +125,11 @@ export default function PatientSubstanceRelatedRiskSection({
                     >
                       {card.startLabel}
                     </button>
-                    <button type="button" className="secondary-button">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => setDeclinedToolIds((current) => new Set(current).add(toolKey))}
+                    >
                       {card.declineLabel}
                     </button>
                   </div>
@@ -134,14 +142,45 @@ export default function PatientSubstanceRelatedRiskSection({
         {presentation.screeningResults.map((result, index) => {
           const card = completedScreeningPresentation(result);
           if (!card) return null;
+          const resultKey = `${card.instrument || "screening"}-${index}`;
+          const detailsExpanded = expandedResultKeys.has(resultKey);
           return (
-            <article key={card.instrument || index} className="patient-screening-result-card">
+            <article key={resultKey} className="patient-screening-result-card">
               <h4>{card.title}</h4>
               <p className="muted">Instrument: {card.instrument}</p>
               {card.completedAt ? <p className="muted">Completed: {card.completedAt}</p> : null}
               {card.sourceDefinedResult ? <p>{card.sourceDefinedResult}</p> : null}
               {card.recommendedNextStep ? <p>{card.recommendedNextStep}</p> : null}
               <p className="muted">{card.disclaimer}</p>
+              {detailsExpanded && card.interpretation?.description ? (
+                <p className="patient-screening-result-details">{card.interpretation.description}</p>
+              ) : null}
+              {card.showNumericScore && card.score != null ? (
+                <p className="muted">Score: {String(card.score)}</p>
+              ) : null}
+              <div className="patient-screening-tool-actions">
+                {card.viewDetailsLabel ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => {
+                      setExpandedResultKeys((current) => {
+                        const next = new Set(current);
+                        if (next.has(resultKey)) next.delete(resultKey);
+                        else next.add(resultKey);
+                        return next;
+                      });
+                    }}
+                  >
+                    {card.viewDetailsLabel}
+                  </button>
+                ) : null}
+                {card.discussWithClinicianLabel ? (
+                  <a className="secondary-button" href="#questions-for-your-doctor">
+                    {card.discussWithClinicianLabel}
+                  </a>
+                ) : null}
+              </div>
             </article>
           );
         })}
