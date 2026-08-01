@@ -1,0 +1,21 @@
+{
+  "organization": "U.S. Preventive Services Task Force",
+  "organization_id": "uspstf",
+  "domain": "preventive",
+  "rag_partition": "preventive/uspstf",
+  "acquisition": {
+    "tier": 1,
+    "method": "official_api",
+    "source_url": "https://data.uspreventiveservicestaskforce.org/api/json",
+    "license_status": "authorized_api",
+    "license_notes": "Authorized Prevention TaskForce API. Present USPSTF text verbatim with appropriate citation. See copyright notice URL.",
+    "copyright_notice_url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics/copyright-notice",
+    "instructions_url": "https://www.uspreventiveservicestaskforce.org/files/preventiontaskforce_data_api_wi_wlink.pdf",
+    "audience": "United States"
+  },
+  "synced_at": "2026-08-01T01:34:01Z",
+  "recommendation_count": 142,
+  "etag": "json-1|||||||1785524922",
+  "last_modified": "Fri, 31 Jul 2026 19:08:42 GMT",
+  "http_status": 202
+}

@@ -1,6 +1,6 @@
 {
   "registryVersion": "1",
-  "sourceCount": 179,
+  "sourceCount": 182,
   "sources": {
     "6273083159d84e03e0e5f3ee_fentanylupdateoct2013_v3": {
       "sourceId": "6273083159d84e03e0e5f3ee_fentanylupdateoct2013_v3",
@@ -1124,6 +1124,14 @@
       "status": "manifest_only",
       "sourceUrlMethod": "missing"
     },
+    "fda:safety_communication:opioid_benzodiazepine_cns_depressants": {
+      "sourceId": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+      "guideline": "FDA Drug Safety Communication \u2014 concurrent CNS depressant prescribing",
+      "snapshotIds": [
+        "snap_2026_08_substance_evidence_v1"
+      ],
+      "status": "legacy"
+    },
     "fever_critically_ill_patients_2023": {
       "sourceId": "fever_critically_ill_patients_2023",
       "organization": "SCCM",
@@ -2028,6 +2036,14 @@
       "pdfExtractionPage": 1,
       "extractionContext": "Treatment of Nontuberculous Mycobacterial Pulmonary Disease: An O{icial ATS/ERS/ESCMID/IDSA Clinical Practice Guideline Charles L Daley, Jonathan M Iaccarino, Christoph Lange, E..."
     },
+    "openfda:label:synthetic_set_001": {
+      "sourceId": "openfda:label:synthetic_set_001",
+      "guideline": "openFDA drug label \u2014 drug interactions section",
+      "snapshotIds": [
+        "snap_2026_08_substance_evidence_v1"
+      ],
+      "status": "legacy"
+    },
     "outpatient_parenteral_antimicrobial_therapy_2018": {
       "sourceId": "outpatient_parenteral_antimicrobial_therapy_2018",
       "organization": "IDSA",
@@ -2299,6 +2315,16 @@
       "localPdf": "data/evidence/preventive/uspstf/breast_cancer_screening_final_rec_bulletin_2024_04/source.pdf",
       "ingestionMetaFile": "data/evidence/preventive/uspstf/breast_cancer_screening_final_rec_bulletin_2024_04/meta.json",
       "retrievedAt": "2026-07-18T02:28:25Z",
+      "status": "governed",
+      "sourceUrlMethod": "ingestion_metadata"
+    },
+    "uspstf_prevention_taskforce_api": {
+      "sourceId": "uspstf_prevention_taskforce_api",
+      "organization": "U.S. Preventive Services Task Force",
+      "guideline": "prevention_taskforce_api",
+      "publisher": "uspstf",
+      "navigationUrl": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics",
+      "ingestionMetaFile": "data/evidence/preventive/uspstf/prevention_taskforce_api/meta.json",
       "status": "governed",
       "sourceUrlMethod": "ingestion_metadata"
     },
