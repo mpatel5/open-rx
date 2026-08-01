@@ -19,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(ROOT / ".env", override=True)
+
 from backend.services.evidence.uspstf_api import (  # noqa: E402
     DEFAULT_CACHE_DIR,
     filter_recommendations,
