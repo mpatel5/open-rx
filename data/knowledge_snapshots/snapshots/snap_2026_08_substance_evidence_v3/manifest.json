@@ -17,7 +17,7 @@
   "intervention_pathway_count": 1,
   "source_artifact_count": 7,
   "knowledge_review_count": 2,
-  "test_case_count": 16,
+  "test_case_count": 17,
   "terminology_dependencies": [
     "rxnorm",
     "rxclass"

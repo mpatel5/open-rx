@@ -48,6 +48,7 @@ _PARALLEL_CASE_IDS = [
     "tc_second_medication_only",
     "tc_similar_outside_entity_group",
     "tc_duplicate_medication_entry",
+    "tc_duplicate_opioid_only",
     "tc_combination_product_representation",
     "tc_brand_name_representation",
     "tc_missing_normalization",
@@ -180,6 +181,20 @@ def test_v3_every_outcome_recommendation_and_priority_linked_to_evidence(v3_snap
             if str(record.get("recommendation_id") or record.get("id")) == recommendation_id
         )
         assert recommendation.get("evidence_refs"), recommendation_id
+
+
+def test_v3_entity_groups_use_production_identifiers(v3_snapshot):
+    group_ids = {group["entity_group_id"] for group in v3_snapshot.entity_groups}
+    assert group_ids == {
+        "eg_rxclass_opioid_agonist_v1",
+        "eg_rxclass_benzodiazepine_v1",
+    }
+    for group in v3_snapshot.entity_groups:
+        assert "synthetic" not in group["entity_group_id"].lower()
+        binding = group.get("terminology_binding") or {}
+        assert binding.get("terminology_source_id") == "rxclass"
+        assert binding.get("terminology_source_version")
+        assert group.get("resolved_members")
 
 
 def test_v3_entity_groups_resolve(v3_snapshot):
@@ -378,6 +393,47 @@ def test_v3_knowledge_ops_dashboard_approval_disabled(v3_snapshot):
     candidate = panel["candidates"][0]
     assert candidate["actions"]["can_approve_snapshot"] is False
     assert candidate["checklist"]["clinical_review"]["status"] == "pending"
+
+
+def test_v3_duplicate_exposures_deduplicated_before_group_counting(v3_snapshot):
+    from backend.services.knowledge.substance_related_risk.exposure_normalizer import normalize_exposures
+    from backend.services.knowledge.substance_related_risk.terminology_registry import TerminologyRegistry
+    from backend.services.knowledge.substance_related_risk.trigger_evaluator import evaluate_trigger_expression
+
+    medications = [
+        {
+            "status": "found",
+            "generic_name": "oxycodone",
+            "related_concepts": ["Opioid Agonist", "Opiate"],
+        },
+        {
+            "status": "found",
+            "generic_name": "oxycodone",
+            "related_concepts": ["Opioid Agonist", "Opiate"],
+        },
+        {
+            "status": "found",
+            "generic_name": "lorazepam",
+            "related_concepts": ["Benzodiazepine"],
+        },
+    ]
+    exposures = normalize_exposures(medications=medications)
+    registry = TerminologyRegistry.from_snapshot_records(v3_snapshot.entity_groups)
+    opioid_matches = registry.matched_exposures_for_group(
+        exposures,
+        "eg_rxclass_opioid_agonist_v1",
+    )
+    assert len(opioid_matches) == 1
+
+    criterion = v3_snapshot.criteria[0]
+    result = evaluate_trigger_expression(
+        criterion["trigger_expression"],
+        exposures=exposures,
+        terminology_registry=registry,
+        patient_facts={},
+    )
+    assert result.matched is True
+    assert len(result.matched_exposures) == 2
 
 
 def test_v2_unchanged_after_v3_bootstrap(v2_snapshot):

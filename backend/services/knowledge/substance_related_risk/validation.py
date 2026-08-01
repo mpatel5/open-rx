@@ -37,6 +37,14 @@ def validate_substance_risk_snapshot(snapshot: KnowledgeSnapshot) -> tuple[bool,
             errors.append(f"entity_group_unresolvable:{group_id}")
         if not (group.get("members") or []):
             errors.append(f"entity_group_missing_members:{group_id}")
+        if group.get("terminology_binding") is not None:
+            binding = group.get("terminology_binding") or {}
+            if not str(binding.get("terminology_source_id") or "").strip():
+                errors.append(f"entity_group_missing_terminology_binding:{group_id}")
+            if not str(binding.get("terminology_source_version") or "").strip():
+                errors.append(f"entity_group_missing_terminology_version:{group_id}")
+            if not (group.get("resolved_members") or []):
+                errors.append(f"entity_group_missing_resolved_members:{group_id}")
 
     for criterion in snapshot.criteria:
         if str(criterion.get("family") or "") != SUBSTANCE_RISK_FAMILY:

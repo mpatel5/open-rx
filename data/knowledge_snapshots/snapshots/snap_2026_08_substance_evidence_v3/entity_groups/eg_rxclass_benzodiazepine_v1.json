@@ -1,0 +1,35 @@
+{
+  "entity_group_id": "eg_rxclass_benzodiazepine_v1",
+  "display_name": "RxClass benzodiazepine exposure",
+  "group_kind": "medication",
+  "version": "1.0.0",
+  "terminology_binding": {
+    "terminology_source_id": "rxclass",
+    "terminology_source_version": "2025-07-24",
+    "release_uri": "https://rxnav.nlm.nih.gov",
+    "binding_status": "resolved_pending_clinical_approval"
+  },
+  "members": [
+    {
+      "system": "rxclass",
+      "code": "N0000007579",
+      "display": "Benzodiazepine"
+    }
+  ],
+  "resolved_members": [
+    {
+      "system": "rxclass",
+      "class_id": "N0000007579",
+      "class_name": "Benzodiazepine",
+      "normalized_name": "benzodiazepine"
+    }
+  ],
+  "terminology_sources": [
+    "rxclass",
+    "rxnorm"
+  ],
+  "evidence_refs": [
+    "ev_label_production_interaction",
+    "ev_guidance_synthetic_consider"
+  ]
+}

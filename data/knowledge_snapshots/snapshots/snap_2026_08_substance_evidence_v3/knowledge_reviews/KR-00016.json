@@ -46,12 +46,12 @@
     "terminology_verified": {
       "status": "pending",
       "label": "Terminology verified",
-      "detail": "RxClass-derived entity groups pending clinical terminology approval"
+      "detail": "Production entity groups eg_rxclass_opioid_agonist_v1 and eg_rxclass_benzodiazepine_v1 bound to RxClass 2025-07-24; awaiting clinical approval"
     },
     "trigger_expression_verified": {
       "status": "complete",
       "label": "Trigger expression verified",
-      "detail": "Concurrent eg_synthetic_group_a and eg_synthetic_group_b minimum_matches=1"
+      "detail": "Concurrent eg_rxclass_opioid_agonist_v1 and eg_rxclass_benzodiazepine_v1 minimum_matches=1"
     },
     "outcomes_verified": {
       "status": "complete",

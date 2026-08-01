@@ -90,12 +90,40 @@ class TerminologyRegistry:
         exposures: list[NormalizedExposure],
         entity_group_ref: str,
     ) -> list[NormalizedExposure]:
-        return [
+        matched = [
             exposure
             for exposure in exposures
             if self.exposure_matches_group(exposure, entity_group_ref)
         ]
+        return dedupe_exposures_by_identity(matched)
 
 
 def _fold_name(value: str | None) -> str:
     return str(value or "").strip().lower().replace("-", " ")
+
+
+def _exposure_identity_key(exposure: NormalizedExposure) -> str:
+    if exposure.exposure_type != "medication":
+        return exposure.exposure_id
+    return "|".join(
+        [
+            "medication",
+            "|".join(sorted(exposure.ingredient_names)),
+            "|".join(sorted(exposure.rxclass_names)),
+            "|".join(sorted(exposure.rxnorm_codes)),
+        ]
+    )
+
+
+def dedupe_exposures_by_identity(
+    exposures: list[NormalizedExposure],
+) -> list[NormalizedExposure]:
+    seen: set[str] = set()
+    unique: list[NormalizedExposure] = []
+    for exposure in exposures:
+        key = _exposure_identity_key(exposure)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(exposure)
+    return unique

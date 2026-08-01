@@ -17,11 +17,11 @@
   "trigger_expression": {
     "all": [
       {
-        "entity_group_ref": "eg_synthetic_group_a",
+        "entity_group_ref": "eg_rxclass_opioid_agonist_v1",
         "minimum_matches": 1
       },
       {
-        "entity_group_ref": "eg_synthetic_group_b",
+        "entity_group_ref": "eg_rxclass_benzodiazepine_v1",
         "minimum_matches": 1
       }
     ]

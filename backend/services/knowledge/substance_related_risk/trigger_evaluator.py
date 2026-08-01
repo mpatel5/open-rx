@@ -8,7 +8,10 @@ from typing import Any
 from backend.models.structured_criterion import CriterionExpression
 from backend.services.knowledge.expression_evaluator import evaluate_expression
 from backend.services.knowledge.substance_related_risk.exposure_normalizer import NormalizedExposure
-from backend.services.knowledge.substance_related_risk.terminology_registry import TerminologyRegistry
+from backend.services.knowledge.substance_related_risk.terminology_registry import (
+    TerminologyRegistry,
+    dedupe_exposures_by_identity,
+)
 
 
 @dataclass
@@ -79,7 +82,7 @@ def _evaluate_trigger_node(
             combined.matched_exposures.extend(result.matched_exposures)
             combined.matched_groups.update(result.matched_groups)
             combined.details.extend(result.details)
-        combined.matched_exposures = _dedupe_exposures(combined.matched_exposures)
+        combined.matched_exposures = dedupe_exposures_by_identity(combined.matched_exposures)
         return combined
 
     if "any" in node:

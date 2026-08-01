@@ -7,25 +7,25 @@
   "trigger_expression": {
     "all": [
       {
-        "entity_group_ref": "eg_synthetic_group_a",
+        "entity_group_ref": "eg_rxclass_opioid_agonist_v1",
         "minimum_matches": 1
       },
       {
-        "entity_group_ref": "eg_synthetic_group_b",
+        "entity_group_ref": "eg_rxclass_benzodiazepine_v1",
         "minimum_matches": 1
       }
     ]
   },
   "normalized_medication_or_substance_concepts": [
     {
-      "entity_group_id": "eg_synthetic_group_a",
+      "entity_group_id": "eg_rxclass_opioid_agonist_v1",
       "members": [
         "Opioid Agonist",
         "Opiate"
       ]
     },
     {
-      "entity_group_id": "eg_synthetic_group_b",
+      "entity_group_id": "eg_rxclass_benzodiazepine_v1",
       "members": [
         "Benzodiazepine"
       ]
@@ -37,8 +37,8 @@
     }
   ],
   "matched_entity_groups": [
-    "eg_synthetic_group_a",
-    "eg_synthetic_group_b"
+    "eg_rxclass_opioid_agonist_v1",
+    "eg_rxclass_benzodiazepine_v1"
   ],
   "supported_outcomes": [
     {
@@ -141,7 +141,7 @@
     }
   ],
   "ambiguity_notes": [
-    "Entity groups remain rxclass-derived staging groups pending terminology binding review.",
+    "Entity groups use production RxClass identifiers with pinned class IDs pending terminology clinical approval.",
     "Production openFDA label passage is lorazepam-specific; criterion generalization to all concurrent CNS depressant pairs requires clinical review."
   ],
   "open_clinical_review_questions": [

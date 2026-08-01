@@ -1,0 +1,27 @@
+{
+  "case_id": "tc_duplicate_opioid_only",
+  "description": "Duplicate opioid entries without benzodiazepine must not satisfy criterion",
+  "patient": {
+    "age": 61
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}
