@@ -1199,6 +1199,79 @@ tbody tr:hover {
 
 .patient-finding p { margin: 0; color: var(--ink-soft); }
 
+.patient-preventive-heading {
+  margin: 0 0 8px;
+}
+
+.patient-preventive-toggle {
+  width: 100%;
+}
+
+.patient-preventive-toggle .uspstf-collapsible-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.patient-preventive-panel {
+  margin-top: 8px;
+}
+
+.patient-preventive-panel[hidden] {
+  display: none;
+}
+
+.uspstf-collapsible-preview {
+  margin: 0 0 8px;
+}
+
+.uspstf-collapsible-toggle {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.uspstf-collapsible-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.uspstf-collapsible-chevron {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.uspstf-collapsible-toggle[aria-expanded="true"] .uspstf-collapsible-chevron {
+  margin-top: 0.2em;
+  transform: rotate(45deg);
+}
+
+.uspstf-collapsible-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uspstf-collapsible-chevron {
+    transition: none;
+  }
+}
+
 .patient-preventive-list {
   display: grid;
   gap: 12px;
@@ -3134,6 +3207,14 @@ pre {
 
   .print-only {
     display: block !important;
+  }
+
+  .uspstf-collapsible-panel[hidden] {
+    display: block !important;
+  }
+
+  .uspstf-collapsible-preview {
+    display: none !important;
   }
 
   .shell,

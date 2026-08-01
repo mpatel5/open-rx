@@ -218,6 +218,49 @@ export function shouldShowPatientPreventiveSection(model) {
   return model?.status === "ready" && model.cards.length > 0;
 }
 
+export function summarizeUspstfGrades(cards) {
+  const counts = {};
+  for (const card of cards || []) {
+    const grade = String(card.grade || "").trim().toUpperCase();
+    if (!grade) continue;
+    counts[grade] = (counts[grade] || 0) + 1;
+  }
+  const parts = Object.keys(counts)
+    .sort()
+    .map((grade) => `${counts[grade]} Grade ${grade}`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+export function clinicianPreventiveSectionDefaultExpanded(model) {
+  return model?.status === "ready" && (model?.totalCount || 0) > 0;
+}
+
+export function patientPreventiveSectionDefaultExpanded() {
+  return false;
+}
+
+export function formatClinicianPreventiveHeader(model) {
+  const base = "USPSTF preventive recommendations";
+  if (model?.status === "ready" && model.totalCount > 0) {
+    return `${base} (${model.totalCount})`;
+  }
+  return base;
+}
+
+export function formatPatientPreventiveHeader(model) {
+  const base = "Screenings and preventive care to discuss with your doctor";
+  if (model?.totalCount > 0) {
+    return `${base} (${model.totalCount})`;
+  }
+  return base;
+}
+
+export function formatPatientPreventiveCollapsedPreview(count) {
+  if (!count || count < 1) return null;
+  const label = count === 1 ? "recommendation is" : "recommendations are";
+  return `${count} preventive care ${label} available based on the information in your profile.`;
+}
+
 export function buildClinicianPreventivePresentation(model, { expanded = false } = {}) {
   const visibleCards = selectUspstfCards(model, {
     limit: CLINICIAN_USPSTF_CARD_LIMIT,
@@ -232,9 +275,10 @@ export function buildClinicianPreventivePresentation(model, { expanded = false }
     visibleCards,
     hiddenCount,
     showGradeBadges: true,
-    showGradeBadges: true,
     cardLimit: CLINICIAN_USPSTF_CARD_LIMIT,
-    header: "USPSTF preventive recommendations",
+    header: formatClinicianPreventiveHeader(model),
+    gradeSummary: model?.status === "ready" ? summarizeUspstfGrades(model.cards) : null,
+    defaultSectionExpanded: clinicianPreventiveSectionDefaultExpanded(model),
     expandLabel: hiddenCount > 0 ? `Show ${hiddenCount} more USPSTF recommendations` : null,
     indexUrl: USPSTF_INDEX_URL,
   };
@@ -249,7 +293,9 @@ export function buildPatientPreventivePresentation(model) {
     hiddenCount,
     showGradeBadges: false,
     cardLimit: PATIENT_USPSTF_CARD_LIMIT,
-    header: "Screenings and preventive care to discuss with your doctor",
+    header: formatPatientPreventiveHeader(model),
+    collapsedPreview: formatPatientPreventiveCollapsedPreview(model?.totalCount || 0),
+    defaultSectionExpanded: patientPreventiveSectionDefaultExpanded(),
     intro:
       "Based on the information available in your profile, these preventive services may be appropriate to discuss with your healthcare professional.",
     sourceLabel: `Source: ${USPSTF_SOURCE_NAME}`,

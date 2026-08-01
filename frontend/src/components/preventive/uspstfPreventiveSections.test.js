@@ -103,4 +103,55 @@ describe("USPSTF preventive section presentation", () => {
     const findingsIdx = source.indexOf("What we found");
     assert.ok(keyMessagesIdx >= 0 && preventiveIdx > keyMessagesIdx && findingsIdx > preventiveIdx);
   });
+
+  it("uses collapsible section with accessibility attributes", () => {
+    const collapsible = readFileSync(
+      new URL("./PreventiveCollapsibleSection.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(collapsible, /aria-expanded=\{expanded\}/);
+    assert.match(collapsible, /aria-controls=\{panelId\}/);
+    assert.match(collapsible, /type="button"/);
+    assert.match(collapsible, /hidden=\{!expanded\}/);
+  });
+
+  it("defaults clinician section expanded and patient section collapsed", () => {
+    const clinicianSource = readFileSync(
+      new URL("./PreventiveCareSection.jsx", import.meta.url),
+      "utf8",
+    );
+    const patientSource = readFileSync(
+      new URL("./PatientPreventiveSection.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(clinicianSource, /clinicianPreventiveSectionDefaultExpanded/);
+    assert.match(patientSource, /patientPreventiveSectionDefaultExpanded/);
+    assert.match(patientSource, /collapsedPreview/);
+    assert.doesNotMatch(patientSource, /cmc-preventive-grade|Grade \{card\.grade\}/);
+  });
+
+  it("renders print styles that expand hidden preventive panels", () => {
+    const clinicianCss = readFileSync(
+      new URL("../../styles/clinical-mission-control.css", import.meta.url),
+      "utf8",
+    );
+    const patientCss = readFileSync(
+      new URL("../../App.css", import.meta.url),
+      "utf8",
+    );
+    assert.match(clinicianCss, /@media print[\s\S]*\.uspstf-collapsible-panel\[hidden\][\s\S]*display:\s*block/);
+    assert.match(patientCss, /@media print[\s\S]*\.uspstf-collapsible-panel\[hidden\][\s\S]*display:\s*block/);
+    assert.match(patientCss, /@media print[\s\S]*\.uspstf-collapsible-preview[\s\S]*display:\s*none/);
+  });
+
+  it("includes clinician grade summary in collapsed header presentation", () => {
+    const clinician = buildClinicianPreventivePresentation(readyModel);
+    assert.match(clinician.header, /\(14\)/);
+    assert.equal(clinician.gradeSummary, "14 Grade A");
+    assert.equal(clinician.defaultSectionExpanded, true);
+    const patient = buildPatientPreventivePresentation(readyModel);
+    assert.match(patient.header, /\(14\)/);
+    assert.match(patient.collapsedPreview, /14 preventive care recommendations are available/);
+    assert.equal(patient.defaultSectionExpanded, false);
+  });
 });

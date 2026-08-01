@@ -10,11 +10,17 @@ import {
   PATIENT_USPSTF_CARD_LIMIT,
   buildUspstfAskPrompt,
   buildUspstfPreventiveCareModel,
+  clinicianPreventiveSectionDefaultExpanded,
+  formatClinicianPreventiveHeader,
+  formatPatientPreventiveCollapsedPreview,
+  formatPatientPreventiveHeader,
   normalizeUspstfSourceUrl,
+  patientPreventiveSectionDefaultExpanded,
   sanitizeUspstfHtml,
   selectUspstfCards,
   shouldShowClinicianPreventiveSection,
   shouldShowPatientPreventiveSection,
+  summarizeUspstfGrades,
 } from "./uspstfPreventiveCare.js";
 
 function manyCards(count) {
@@ -227,5 +233,60 @@ describe("normalizeUspstfSourceUrl", () => {
       "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/example",
     );
     assert.equal(normalizeUspstfSourceUrl("javascript:alert(1)"), null);
+  });
+});
+
+describe("collapsible preventive section helpers", () => {
+  const readyModel = buildUspstfPreventiveCareModel(buildSamplePreventiveCareReport({
+    uspstf_recommendations: {
+      status: "ready",
+      items: manyCards(5),
+    },
+  }));
+
+  it("formats clinician header with recommendation count", () => {
+    assert.equal(
+      formatClinicianPreventiveHeader(readyModel),
+      "USPSTF preventive recommendations (5)",
+    );
+    assert.equal(
+      formatClinicianPreventiveHeader({ status: "unavailable", totalCount: 0 }),
+      "USPSTF preventive recommendations",
+    );
+  });
+
+  it("formats patient header and collapsed preview", () => {
+    assert.equal(
+      formatPatientPreventiveHeader(readyModel),
+      "Screenings and preventive care to discuss with your doctor (5)",
+    );
+    assert.equal(
+      formatPatientPreventiveCollapsedPreview(5),
+      "5 preventive care recommendations are available based on the information in your profile.",
+    );
+    assert.equal(
+      formatPatientPreventiveCollapsedPreview(1),
+      "1 preventive care recommendation is available based on the information in your profile.",
+    );
+  });
+
+  it("summarizes grade counts for collapsed clinician header", () => {
+    assert.equal(summarizeUspstfGrades(readyModel.cards), "3 Grade A · 2 Grade B");
+  });
+
+  it("defaults clinician section expanded only when recommendations exist", () => {
+    assert.equal(clinicianPreventiveSectionDefaultExpanded(readyModel), true);
+    assert.equal(
+      clinicianPreventiveSectionDefaultExpanded({ status: "unavailable", totalCount: 0 }),
+      false,
+    );
+    assert.equal(
+      clinicianPreventiveSectionDefaultExpanded({ status: "incomplete_profile", totalCount: 0 }),
+      false,
+    );
+  });
+
+  it("defaults patient section to collapsed", () => {
+    assert.equal(patientPreventiveSectionDefaultExpanded(), false);
   });
 });

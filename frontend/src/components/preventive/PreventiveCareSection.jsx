@@ -1,8 +1,10 @@
 import { useState } from "react";
+import PreventiveCollapsibleSection from "./PreventiveCollapsibleSection.jsx";
 import UspstfHtmlContent from "./UspstfHtmlContent.jsx";
 import {
   buildClinicianPreventivePresentation,
   buildUspstfAskPrompt,
+  clinicianPreventiveSectionDefaultExpanded,
 } from "../../lib/uspstfPreventiveCare.js";
 
 export function buildPreventiveCareSectionPresentation(model, options = {}) {
@@ -10,24 +12,26 @@ export function buildPreventiveCareSectionPresentation(model, options = {}) {
 }
 
 export default function PreventiveCareSection({ model, onAskOpenRx = null }) {
-  const [expanded, setExpanded] = useState(false);
-  const presentation = buildClinicianPreventivePresentation(model, { expanded });
+  const [sectionExpanded, setSectionExpanded] = useState(
+    () => clinicianPreventiveSectionDefaultExpanded(model),
+  );
+  const [cardsExpanded, setCardsExpanded] = useState(false);
+  const presentation = buildClinicianPreventivePresentation(model, { expanded: cardsExpanded });
 
   if (!presentation.showSection) return null;
 
   return (
-    <section className="cmc-preventive" aria-labelledby="cmc-preventive-title">
-      <div className="cmc-preventive-header">
-        <h2 id="cmc-preventive-title" className="cmc-section-title">
-          {presentation.header}
-        </h2>
-        {model?.status === "ready" && model.totalCount > 0 ? (
-          <p className="cmc-preventive-count muted">
-            {model.totalCount} grade A/B recommendation{model.totalCount === 1 ? "" : "s"}
-          </p>
-        ) : null}
-      </div>
-
+    <PreventiveCollapsibleSection
+      className="cmc-preventive"
+      headingClassName="cmc-preventive-heading"
+      toggleClassName="cmc-preventive-toggle uspstf-collapsible-toggle"
+      panelClassName="cmc-preventive-panel uspstf-collapsible-panel"
+      title={presentation.header}
+      summary={!sectionExpanded ? presentation.gradeSummary : null}
+      expanded={sectionExpanded}
+      onToggle={() => setSectionExpanded((current) => !current)}
+      HeadingTag="h2"
+    >
       {presentation.showOperationalMessage ? (
         <p className="cmc-preventive-operational muted">{presentation.operationalMessage}</p>
       ) : null}
@@ -75,12 +79,12 @@ export default function PreventiveCareSection({ model, onAskOpenRx = null }) {
         </div>
       ) : null}
 
-      {presentation.hiddenCount > 0 && !expanded ? (
+      {presentation.hiddenCount > 0 && !cardsExpanded ? (
         <div className="cmc-preventive-more">
           <button
             type="button"
             className="secondary-button"
-            onClick={() => setExpanded(true)}
+            onClick={() => setCardsExpanded(true)}
           >
             {presentation.expandLabel}
           </button>
@@ -102,6 +106,6 @@ export default function PreventiveCareSection({ model, onAskOpenRx = null }) {
           ) : null}
         </footer>
       ) : null}
-    </section>
+    </PreventiveCollapsibleSection>
   );
 }

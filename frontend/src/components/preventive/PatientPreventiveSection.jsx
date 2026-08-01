@@ -1,17 +1,34 @@
+import { useState } from "react";
+import PreventiveCollapsibleSection from "./PreventiveCollapsibleSection.jsx";
 import UspstfHtmlContent from "./UspstfHtmlContent.jsx";
-import { buildPatientPreventivePresentation } from "../../lib/uspstfPreventiveCare.js";
+import {
+  buildPatientPreventivePresentation,
+  patientPreventiveSectionDefaultExpanded,
+} from "../../lib/uspstfPreventiveCare.js";
 
 export function buildPatientPreventiveSectionPresentation(model) {
   return buildPatientPreventivePresentation(model);
 }
 
 export default function PatientPreventiveSection({ model }) {
+  const [sectionExpanded, setSectionExpanded] = useState(
+    () => patientPreventiveSectionDefaultExpanded(),
+  );
   const presentation = buildPatientPreventivePresentation(model);
   if (!presentation.showSection) return null;
 
   return (
-    <section className="patient-section patient-preventive" aria-labelledby="patient-preventive-title">
-      <h3 id="patient-preventive-title">{presentation.header}</h3>
+    <PreventiveCollapsibleSection
+      className="patient-section patient-preventive"
+      headingClassName="patient-preventive-heading"
+      toggleClassName="patient-preventive-toggle uspstf-collapsible-toggle"
+      panelClassName="patient-preventive-panel uspstf-collapsible-panel"
+      title={presentation.header}
+      preview={!sectionExpanded ? presentation.collapsedPreview : null}
+      expanded={sectionExpanded}
+      onToggle={() => setSectionExpanded((current) => !current)}
+      HeadingTag="h3"
+    >
       <p className="muted">{presentation.intro}</p>
 
       <div className="patient-preventive-list">
@@ -62,6 +79,6 @@ export default function PatientPreventiveSection({ model }) {
           </p>
         ) : null}
       </footer>
-    </section>
+    </PreventiveCollapsibleSection>
   );
 }
