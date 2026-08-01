@@ -378,6 +378,7 @@ def _lifestyle_items(conditions_blob: str) -> list[str]:
 
 
 from backend.services.dosing.calculator_report import format_risk_calculator_panel
+from backend.services.evidence.uspstf_api import recommendations_for_patient
 from backend.services.reports.clinical_formatting import format_risk_value, polish_clinical_display
 
 _VACCINE_META: dict[str, dict] = {
@@ -528,10 +529,12 @@ def build_preventive_care_report(
     blob = _blob(conditions, patient)
     med_names = _regimen_med_names(recommended_regimen) or _med_names(medications)
     due_screening, completed_screening = _preventive_gaps(patient, blob, visit_date=visit_date)
+    uspstf = recommendations_for_patient(patient, grades=["A", "B"])
 
     return {
         "title": "Preventive Care & Guideline Optimization",
         "primary_prevention": _primary_prevention(patient, blob),
+        "uspstf_recommendations": uspstf,
         "disease_sections": _disease_sections(
             blob,
             med_names,
@@ -586,6 +589,24 @@ def format_preventive_care_text(report: dict) -> str:
             status = item.get("status")
             label = item.get("label") or "Preventive measure"
             lines.append(f"□ {label}" + (f" ({status})" if status else ""))
+        lines.append("")
+
+    uspstf = report.get("uspstf_recommendations") or {}
+    uspstf_items = uspstf.get("items") or []
+    if uspstf_items:
+        lines.extend(["USPSTF Preventive Recommendations", ""])
+        for item in uspstf_items[:12]:
+            grade = item.get("grade")
+            title = item.get("title") or "Recommendation"
+            prefix = f"[Grade {grade}] " if grade else ""
+            lines.append(f"• {prefix}{title}")
+            if item.get("text"):
+                lines.append(f"  {item['text']}")
+            if item.get("url"):
+                lines.append(f"  Source: {item['url']}")
+        if uspstf.get("copyright_notice_url"):
+            lines.append(f"  {uspstf.get('citation')}")
+            lines.append(f"  Copyright: {uspstf['copyright_notice_url']}")
         lines.append("")
 
     disease_sections = report.get("disease_sections") or []

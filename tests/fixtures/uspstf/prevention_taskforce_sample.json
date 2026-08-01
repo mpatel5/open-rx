@@ -1,0 +1,44 @@
+{
+  "specificRecommendations": [
+    {
+      "id": 1,
+      "title": "<b>Sample breast cancer screening</b>",
+      "grade": "B",
+      "gradeVer": 1,
+      "sex": "female",
+      "ageRange": [40, 74],
+      "text": "<p>Screen women aged 40 to 74 years for breast cancer.</p>",
+      "general": "1",
+      "risk": []
+    },
+    {
+      "id": 2,
+      "title": "<b>Tobacco cessation</b>",
+      "grade": "A",
+      "gradeVer": 1,
+      "sex": "men and women",
+      "ageRange": [18, 99],
+      "text": "<p>Provide tobacco cessation interventions.</p>",
+      "general": "2",
+      "risk": ["2"]
+    }
+  ],
+  "grades": {
+    "A": ["Grade A legacy", "The USPSTF recommends the service."],
+    "B": ["Grade B legacy", "The USPSTF recommends the service."]
+  },
+  "generalRecommendations": {
+    "1": {
+      "topicType": "Screening",
+      "topicYear": "2024",
+      "uspstfAlias": "breast-cancer-screening",
+      "title": "Breast Cancer Screening",
+      "topic": "Breast Cancer",
+      "keywords": "breast|cancer|screening"
+    }
+  },
+  "risks": {
+    "1": { "code": "PREGNANT", "name": "Pregnant" },
+    "2": { "code": "TOBACCO", "name": "Tobacco user" }
+  }
+}

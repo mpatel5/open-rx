@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from backend.services.reports.monitoring_care_plan import (
     build_monitoring_care_plan,
     format_monitoring_care_plan_text,
@@ -77,6 +80,24 @@ def test_preventive_care_diabetes_gap_separates_current_and_recommended():
     assert "Guideline gap will be resolved if recommendation accepted" in text
     diabetes = next(section for section in report["disease_sections"] if section["condition"] == "Diabetes")
     assert "empagliflozin" not in {name.lower() for name in diabetes["current"]}
+
+
+def test_preventive_care_includes_uspstf_when_cache_available(monkeypatch):
+    fixture = json.loads(
+        (Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "uspstf" / "prevention_taskforce_sample.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.uspstf_api.load_cached_payload",
+        lambda cache_dir=None: fixture,
+    )
+
+    report = build_preventive_care_report(patient={"age": 50, "sex": "female"})
+    assert report.get("uspstf_recommendations")
+    text = format_preventive_care_text(report)
+    assert "USPSTF Preventive Recommendations" in text
+    assert "Copyright:" in text
 
 
 def test_preventive_care_diabetes_and_ckd_gaps():

@@ -890,6 +890,25 @@
       "portal_registry_ref": "data/reference/guideline_routes/guideline_society_portals.json"
     },
     {
+      "id": "uspstf_prevention_taskforce_api",
+      "organization": "U.S. Preventive Services Task Force",
+      "organization_id": "uspstf",
+      "domain": "preventive",
+      "specialty": "Preventive Care",
+      "evidence_domain": "Guideline Optimization",
+      "title": "USPSTF Prevention TaskForce API (authorized JSON)",
+      "version": null,
+      "acquisition_tier": 1,
+      "method": "official_api",
+      "portal_or_api_url": "https://data.uspreventiveservicestaskforce.org/api/json",
+      "rag_partition": "preventive/uspstf",
+      "license_notes": "Authorized API key required. Reproduce USPSTF text verbatim with citation; cache locally; refresh via ETag/Last-Modified. Copyright: uspreventiveservicestaskforce.org/uspstf/recommendation-topics/copyright-notice",
+      "license_status": "authorized_api",
+      "parser": "backend.services.evidence.uspstf_api",
+      "status": "active",
+      "notes": "Sync via scripts/sync_uspstf.py with OPENRX_USPSTF_API_KEY. Client-side filtering recommended."
+    },
+    {
       "id": "society_portal_uspstf",
       "organization": "U.S. Preventive Services Task Force",
       "organization_id": "uspstf",
@@ -906,7 +925,7 @@
       "license_status": "public",
       "parser": "backend.services.evidence.acquisition.official_pdf",
       "status": "partial",
-      "notes": "Sample Tier 4 package: breast cancer screening final-rec bulletin (see tier4_official_pdfs.json). Full recommendation library not mass-downloaded.",
+      "notes": "Tier 1 API sync via uspstf_prevention_taskforce_api / scripts/sync_uspstf.py. Tier 4 PDF sample: breast cancer screening bulletin (tier4_official_pdfs.json).",
       "portal_registry_ref": "data/reference/guideline_routes/guideline_society_portals.json"
     },
     {

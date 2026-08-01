@@ -181,6 +181,7 @@ Cost sources (Cost Plus, CMS) may live outside clinical RAG partitions; they sti
 | `guideline_society_portals.json` | Tier 4 portal registry / connector config — discovery, not “scrape everything” |
 | DailyMed REST + bulk SPL (`dailymed.py`, `spl_bulk_db.py`) | Tier 1 API + Tier 2 bulk — **active** |
 | CPIC API sync (`scripts/sync_cpic.py`) | Tier 1 — catalog sync; PGx RAG partition still planned |
+| USPSTF Prevention TaskForce API (`scripts/sync_uspstf.py`) | Tier 1 — local JSON cache + client-side filtering; key via `OPENRX_USPSTF_API_KEY` |
 | MotherToBaby / LactMed services | Pregnancy partition; acquisition methods evolve toward authorized feeds/uploads |
 | MedlinePlus Connect | **Patient Education** link/API — not scraping ASHP or other third-party body text |
 | Finding provenance fields | Cite versioned docs that Acquisition produces |
