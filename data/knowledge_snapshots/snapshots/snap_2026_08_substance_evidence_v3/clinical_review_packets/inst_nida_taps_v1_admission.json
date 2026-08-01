@@ -1,0 +1,87 @@
+{
+  "packet_id": "crp_inst_nida_taps_v1_admission",
+  "instrument_id": "inst_nida_taps_v1",
+  "instrument_version": "2.0.0-admission",
+  "snapshot_id": "snap_2026_08_substance_evidence_v3",
+  "review_status": "needs_review",
+  "source_verification": {
+    "canonical_name": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+    "official_urls": [
+      "https://nida.nih.gov/taps2",
+      "https://scan-q-002.sitecorecontenthub.cloud/api/public/content/1cee0c59e3814b41b95ceb1c27dff525?v=b814199f"
+    ],
+    "document_version": "2.0; 4.00; 09-19-17",
+    "publication": "McNeely et al., Ann Intern Med. 2016;165:690-699",
+    "source_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+    "retrieval_date": "2026-08-01"
+  },
+  "instrument_structure": {
+    "stages": ["taps_1", "taps_2"],
+    "taps_1_question_count": 5,
+    "taps_2_question_count": 28,
+    "dimensions": [
+      "tobacco",
+      "alcohol",
+      "marijuana",
+      "cocaine_meth",
+      "heroin",
+      "opioid_rx",
+      "sedative_rx",
+      "stimulant_rx",
+      "other_recreational"
+    ],
+    "sex_specific_questions": [
+      "taps1_alcohol_male",
+      "taps1_alcohol_female",
+      "taps2_alcohol_4plus_female",
+      "taps2_alcohol_5plus_male"
+    ]
+  },
+  "branching_summary": {
+    "taps_1_rules": 5,
+    "taps_2_gate_rules": 9,
+    "behavior": "TAPS-1 response other than Never reveals corresponding TAPS-2 groups; TAPS-2 gate Yes reveals follow-up questions"
+  },
+  "scoring_summary": {
+    "method": "Per-dimension sum of yes responses on visible answered questions",
+    "interpretation_bands": {
+      "0": "No Use in Past 3 Months",
+      "1": "Problem Use",
+      "2+": "Higher Risk"
+    }
+  },
+  "positive_test_cases": [
+    {
+      "case_id": "all_never",
+      "description": "All TAPS-1 responses Never; no TAPS-2 groups revealed"
+    },
+    {
+      "case_id": "tobacco_positive",
+      "description": "TAPS-1 tobacco not Never; tobacco TAPS-2 gate and follow-ups available"
+    },
+    {
+      "case_id": "multiple_categories",
+      "description": "Multiple TAPS-1 positives reveal multiple TAPS-2 groups"
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "case_id": "inactive_instrument",
+      "description": "Instrument active:false blocks availability"
+    },
+    {
+      "case_id": "no_diagnosis_emission",
+      "description": "emits_diagnosis:false; result_kind validated_screening_result only"
+    }
+  ],
+  "ambiguity_notes": [
+    "TAPS-1 item 4 screens illicit drugs broadly; TAPS-2 reveals all four illicit-related groups when positive.",
+    "TAPS-1 item 5 screens prescription misuse broadly; TAPS-2 reveals opioid, sedative, and stimulant prescription groups when positive.",
+    "Other recreational follow-up includes a free-text comments field not scored as yes/no."
+  ],
+  "open_clinical_review_questions": [
+    "Confirm sex-specific alcohol visibility expressions match intended clinical workflow.",
+    "Confirm per-dimension scoring when gate question is No but group was revealed by TAPS-1.",
+    "Confirm patient presentation language before any activation consideration."
+  ]
+}

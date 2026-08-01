@@ -1,0 +1,85 @@
+{
+  "dimensions": [
+    {
+      "dimension_id": "tobacco",
+      "label": "Tobacco",
+      "items": [
+        { "question_id": "taps2_tobacco_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_tobacco_more_than_10", "response": "yes", "points": 1 },
+        { "question_id": "taps2_tobacco_within_30min", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "alcohol",
+      "label": "Alcohol",
+      "items": [
+        { "question_id": "taps2_alcohol_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_alcohol_4plus_female", "response": "yes", "points": 1 },
+        { "question_id": "taps2_alcohol_5plus_male", "response": "yes", "points": 1 },
+        { "question_id": "taps2_alcohol_failed_control", "response": "yes", "points": 1 },
+        { "question_id": "taps2_alcohol_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "marijuana",
+      "label": "Marijuana",
+      "items": [
+        { "question_id": "taps2_marijuana_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_marijuana_urge", "response": "yes", "points": 1 },
+        { "question_id": "taps2_marijuana_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "cocaine_meth",
+      "label": "Cocaine, crack, or methamphetamine",
+      "items": [
+        { "question_id": "taps2_cocaine_meth_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_cocaine_meth_weekly", "response": "yes", "points": 1 },
+        { "question_id": "taps2_cocaine_meth_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "heroin",
+      "label": "Heroin",
+      "items": [
+        { "question_id": "taps2_heroin_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_heroin_failed_control", "response": "yes", "points": 1 },
+        { "question_id": "taps2_heroin_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "opioid_rx",
+      "label": "Prescription opiate pain reliever",
+      "items": [
+        { "question_id": "taps2_opioid_rx_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_opioid_rx_failed_control", "response": "yes", "points": 1 },
+        { "question_id": "taps2_opioid_rx_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "sedative_rx",
+      "label": "Prescription medication for anxiety or sleep",
+      "items": [
+        { "question_id": "taps2_sedative_rx_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_sedative_rx_urge", "response": "yes", "points": 1 },
+        { "question_id": "taps2_sedative_rx_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "stimulant_rx",
+      "label": "Prescription medication for ADHD",
+      "items": [
+        { "question_id": "taps2_stimulant_rx_gate", "response": "yes", "points": 1 },
+        { "question_id": "taps2_stimulant_rx_weekly", "response": "yes", "points": 1 },
+        { "question_id": "taps2_stimulant_rx_concern", "response": "yes", "points": 1 }
+      ]
+    },
+    {
+      "dimension_id": "other_recreational",
+      "label": "Other illegal or recreational drug",
+      "items": [
+        { "question_id": "taps2_other_recreational_gate", "response": "yes", "points": 1 }
+      ]
+    }
+  ]
+}

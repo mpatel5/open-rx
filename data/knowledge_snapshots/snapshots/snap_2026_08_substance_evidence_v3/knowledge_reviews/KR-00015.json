@@ -1,0 +1,108 @@
+{
+  "review_id": "KR-00015",
+  "instrument_id": "inst_nida_taps_v1",
+  "instrument_version": "2.0.0-admission",
+  "snapshot_id": "snap_2026_08_substance_evidence_v3",
+  "clinical_reviewer": null,
+  "review_status": "pending",
+  "clinical_accuracy": null,
+  "evidence_complete": true,
+  "terminology_verified": true,
+  "source_provenance_verified": true,
+  "tests_passing": true,
+  "test_summary": {
+    "passed": 19,
+    "total": 19,
+    "suite": "test_taps_content_admission"
+  },
+  "parallel_validation_status": "waiting",
+  "approved_for_snapshot": false,
+  "workflow_stage": "knowledge_review",
+  "knowledge_review_packet_ref": "clinical_review_packets/inst_nida_taps_v1_admission.json",
+  "patient_language_review_ref": "patient_language_reviews/inst_nida_taps_v1_admission.json",
+  "approval_blockers": [
+    "clinical_validation_status_pending",
+    "instrument_inactive",
+    "clinical_reviewer_not_assigned",
+    "patient_language_review_pending",
+    "clinician_language_review_pending",
+    "privacy_review_pending",
+    "accessibility_review_pending",
+    "parallel_validation_waiting"
+  ],
+  "checklist": {
+    "source_verification": {
+      "status": "complete",
+      "label": "Source Verification",
+      "detail": "NIDA TAPS Tool Web Version 2.0; 4.00; 09-19-17 verified against official PDF"
+    },
+    "license_verification": {
+      "status": "complete",
+      "label": "License Verification",
+      "detail": "us_government_work with attribution requirements documented"
+    },
+    "content_completeness": {
+      "status": "complete",
+      "label": "Content Completeness",
+      "detail": "TAPS-1 (5 questions) and TAPS-2 (28 questions) fragments assembled"
+    },
+    "branching_validation": {
+      "status": "complete",
+      "label": "Branching Validation",
+      "detail": "TAPS-1 to TAPS-2 and nested gate follow-ups validated in test_taps_content_admission"
+    },
+    "scoring_validation": {
+      "status": "complete",
+      "label": "Scoring Validation",
+      "detail": "Per-dimension yes=1 scoring validated for tobacco higher-risk scenario"
+    },
+    "interpretation_validation": {
+      "status": "complete",
+      "label": "Interpretation Validation",
+      "detail": "0/1/2+ NIDA risk category labels validated per dimension"
+    },
+    "patient_language_review": {
+      "status": "pending",
+      "label": "Patient Language Review",
+      "detail": "Presentation fragments pending clinician review"
+    },
+    "clinician_language_review": {
+      "status": "pending",
+      "label": "Clinician Language Review",
+      "detail": "Presentation fragments pending clinician review"
+    },
+    "privacy_review": {
+      "status": "pending",
+      "label": "Privacy Review",
+      "detail": "Pending workflow privacy review"
+    },
+    "accessibility_review": {
+      "status": "pending",
+      "label": "Accessibility Review",
+      "detail": "Pending UI accessibility review"
+    },
+    "clinical_review": {
+      "status": "pending",
+      "label": "Clinical Review",
+      "detail": "Pending assigned clinical reviewer"
+    },
+    "tests": {
+      "status": "complete",
+      "label": "Tests",
+      "detail": "19 / 19 passed in test_taps_content_admission"
+    },
+    "parallel_validation": {
+      "status": "waiting",
+      "label": "Parallel Validation",
+      "detail": "Waiting"
+    }
+  },
+  "audit_history": [
+    {
+      "timestamp": "2026-08-01T04:55:00Z",
+      "action": "content_admission_package_created",
+      "actor": "governed_content_pipeline",
+      "detail": "TAPS admission fragments assembled into inactive staging revision 2.0.0-admission"
+    }
+  ]
+}

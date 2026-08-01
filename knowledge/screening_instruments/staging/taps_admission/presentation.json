@@ -1,0 +1,41 @@
+{
+  "clinician": {
+    "title": "TAPS screening instrument",
+    "subtitle": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+    "disclaimer": "Screening results are not a diagnosis and require clinical interpretation.",
+    "attribution_label": "Source: National Institute on Drug Abuse (NIDA) TAPS Tool",
+    "result_labels": {
+      "no_use": "No Use in Past 3 Months",
+      "problem_use": "Problem Use",
+      "higher_risk": "Higher Risk"
+    },
+    "stage_labels": {
+      "taps_1": "TAPS-1 screening (past 12 months)",
+      "taps_2": "TAPS-2 brief assessment (past 3 months)"
+    }
+  },
+  "patient": {
+    "title": "Optional substance use screening",
+    "tool_card": {
+      "title": "Optional confidential screening",
+      "description": "Answer a short set of questions about tobacco, alcohol, prescription medication, and other substance use from the past 12 months and, if needed, the past 3 months.",
+      "disclaimer": "This screening is optional, is meant to be used with a healthcare professional, and is not a diagnosis.",
+      "start_label": "Start screening",
+      "decline_label": "Not now",
+      "official_source_label": "View official NIDA TAPS source (opens in new tab)",
+      "official_source_url": "https://nida.nih.gov/taps2"
+    },
+    "completed_title": "Screening completed",
+    "result_next_step": "Discuss these results with your healthcare professional if you have questions.",
+    "disclaimer": "This screening is not a diagnosis and does not replace advice from your healthcare professional.",
+    "show_numeric_score": false,
+    "result_view_details_label": "View screening details",
+    "result_discuss_label": "Discuss with clinician",
+    "result_labels": {
+      "no_use": "No Use in Past 3 Months",
+      "problem_use": "Problem Use",
+      "higher_risk": "Higher Risk"
+    },
+    "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool"
+  }
+}

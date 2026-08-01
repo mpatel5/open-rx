@@ -1,0 +1,13 @@
+{
+  "frequency": [
+    { "value": "daily_or_almost_daily", "label": "Daily or Almost Daily" },
+    { "value": "weekly", "label": "Weekly" },
+    { "value": "monthly", "label": "Monthly" },
+    { "value": "less_than_monthly", "label": "Less Than Monthly" },
+    { "value": "never", "label": "Never" }
+  ],
+  "yes_no": [
+    { "value": "yes", "label": "Yes" },
+    { "value": "no", "label": "No" }
+  ]
+}

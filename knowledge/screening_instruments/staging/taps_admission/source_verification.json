@@ -1,0 +1,40 @@
+{
+  "canonical_name": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+  "official_urls": [
+    "https://nida.nih.gov/taps2",
+    "https://scan-q-002.sitecorecontenthub.cloud/api/public/content/1cee0c59e3814b41b95ceb1c27dff525?v=b814199f"
+  ],
+  "instrument_document_version": {
+    "web_version": "2.0",
+    "form_version": "4.00",
+    "revision_date": "09-19-17"
+  },
+  "publication": {
+    "citation": "McNeely J, Wu L, Subramaniam G, Sharma G, Cathers LA, Svikis D, et al. Performance of the Tobacco, Alcohol, Prescription Medication, and Other Substance Use (TAPS) Tool for Substance Use Screening in Primary Care Patients. Ann Intern Med. 2016;165:690-699. doi: 10.7326/M16-0317",
+    "year": 2016
+  },
+  "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+  "public_domain_status": "us_government_work",
+  "attribution_required": true,
+  "attribution_requirements": [
+    "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
+    "Do not imply NIDA endorsement of OpenRx."
+  ],
+  "retrieval_date": "2026-08-01",
+  "source_document_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+  "implementation_guidance_notes": [
+    "TAPS-1 is a 4-item screen for tobacco, alcohol, prescription medication misuse, and illicit substance use in the past year; question 2 is answered only by males and question 3 only by females.",
+    "If any TAPS-1 item is endorsed other than Never, TAPS-2 brief assessment questions apply for the corresponding substance categories.",
+    "TAPS-2 assesses past 3 months use only; each gate question uses Yes/No responses with substance-specific follow-ups when Yes is selected.",
+    "Sex-specific alcohol binge thresholds apply in both TAPS-1 and TAPS-2 (5+ drinks for males, 4+ drinks for females).",
+    "Screening tool cutoffs: 0 = No Use in Past 3 Months; 1 = Problem Use; 2+ = Higher Risk.",
+    "This tool is meant to be used under a medical provider's supervision and is not intended to guide self-assessment or replace clinical judgment."
+  ],
+  "modification_policy": "preserve_source_wording_unless_reviewed_adaptation_approved",
+  "restrictions": [
+    "Do not modify question wording, response labels, scoring thresholds, or interpretation labels without governed clinical review.",
+    "Do not activate for patient-facing use until clinical_validation_status is approved and snapshot review is complete.",
+    "Do not present screening results as a diagnosis.",
+    "Do not imply NIDA endorsement of OpenRx or derivative implementations."
+  ]
+}

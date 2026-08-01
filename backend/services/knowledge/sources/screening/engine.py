@@ -35,7 +35,7 @@ class ScreeningEngine:
                     "emits_diagnosis": False,
                 }
 
-        visible_questions = self._visible_questions(instrument, responses)
+        visible_questions = self._visible_questions(instrument, responses, patient_facts)
         score = self._score(instrument, responses, visible_questions)
         interpretation = self._interpret(instrument, score)
         if interpretation and interpretation.get("result_kind") in FORBIDDEN_RESULT_KINDS:
@@ -66,8 +66,9 @@ class ScreeningEngine:
         *,
         instrument: ScreeningInstrument,
         responses: dict[str, Any],
+        patient_facts: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        visible_ids = self._visible_questions(instrument, responses)
+        visible_ids = self._visible_questions(instrument, responses, patient_facts)
         answered = {str(key) for key in responses.keys()}
         pending_ids = [question_id for question_id in visible_ids if question_id not in answered]
         question_by_id = {
@@ -137,13 +138,31 @@ class ScreeningEngine:
                 )
         return history
 
+    def _question_visible_at_start(
+        self,
+        question: dict[str, Any],
+        patient_facts: dict[str, Any] | None,
+    ) -> bool:
+        if question.get("initially_visible") is False:
+            return False
+        expression_payload = question.get("visibility_expression")
+        if expression_payload:
+            expression = CriterionExpression.from_dict(expression_payload)
+            return evaluate_expression(expression, patient_facts or {})
+        return True
+
     def _visible_questions(
         self,
         instrument: ScreeningInstrument,
         responses: dict[str, Any],
+        patient_facts: dict[str, Any] | None = None,
     ) -> list[str]:
-        visible = [str(question.get("question_id") or "") for question in instrument.questions]
-        visible = [question_id for question_id in visible if question_id]
+        visible = [
+            str(question.get("question_id") or "")
+            for question in instrument.questions
+            if str(question.get("question_id") or "")
+            and self._question_visible_at_start(question, patient_facts)
+        ]
         for rule in instrument.branching_rules:
             when = rule.get("when") or {}
             if not isinstance(when, dict):
@@ -220,17 +239,51 @@ class ScreeningEngine:
         instrument: ScreeningInstrument,
         score: int | dict[str, int],
     ) -> dict[str, Any] | None:
+        if isinstance(score, dict):
+            by_dimension: dict[str, Any] = {}
+            labels: list[str] = []
+            for dimension_id, score_value in score.items():
+                matched = None
+                for rule in instrument.interpretation_rules:
+                    when = rule.get("when") or {}
+                    if str(when.get("dimension_id") or "") != str(dimension_id):
+                        continue
+                    minimum = when.get("minimum_score")
+                    maximum = when.get("maximum_score")
+                    value = int(score_value or 0)
+                    if minimum is not None and value < int(minimum):
+                        continue
+                    if maximum is not None and value > int(maximum):
+                        continue
+                    matched = {
+                        "band_id": rule.get("band_id"),
+                        "label": rule.get("label"),
+                        "dimension_id": dimension_id,
+                        "score": value,
+                        "follow_up_action_refs": list(rule.get("follow_up_action_refs") or []),
+                        "result_kind": rule.get("result_kind") or "validated_screening_result",
+                    }
+                    break
+                if matched:
+                    by_dimension[str(dimension_id)] = matched
+                    if matched.get("label"):
+                        labels.append(f"{dimension_id}: {matched.get('label')}")
+            if not by_dimension:
+                return None
+            return {
+                "result_kind": "validated_screening_result",
+                "by_dimension": by_dimension,
+                "label": "; ".join(labels),
+                "source_defined_results": labels,
+            }
+
         for rule in instrument.interpretation_rules:
             when = rule.get("when") or {}
             minimum = when.get("minimum_score")
             maximum = when.get("maximum_score")
             if isinstance(score, dict):
-                dimension_id = when.get("dimension_id")
-                if not dimension_id:
-                    continue
-                score_value = int(score.get(str(dimension_id)) or 0)
-            else:
-                score_value = int(score)
+                continue
+            score_value = int(score)
             if minimum is not None and score_value < int(minimum):
                 continue
             if maximum is not None and score_value > int(maximum):

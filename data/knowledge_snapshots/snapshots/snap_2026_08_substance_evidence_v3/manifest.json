@@ -1,0 +1,38 @@
+{
+  "snapshot_id": "snap_2026_08_substance_evidence_v3",
+  "snapshot_kind": "substance_related_risk_evidence_staging",
+  "production_eligible": false,
+  "active": false,
+  "review_status": "needs_review",
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Inactive staging snapshot for TAPS content admission (inst_nida_taps_v1 admission revision)",
+  "families": [
+    "substance_related_risk"
+  ],
+  "clinical_criteria_count": 0,
+  "recommendation_count": 0,
+  "evidence_count": 0,
+  "safety_signal_count": 0,
+  "screening_instrument_count": 1,
+  "intervention_pathway_count": 0,
+  "source_artifact_count": 1,
+  "knowledge_review_count": 1,
+  "terminology_dependencies": [
+    "rxnorm",
+    "rxclass"
+  ],
+  "display_config": {
+    "clinician_section_title": "Substance-related medication risk",
+    "patient_section_title": "Medicine and substance safety",
+    "collapsible_default_expanded": false
+  },
+  "license_statuses": {
+    "nida_screening_instrument": "verified_pending_clinical_validation"
+  },
+  "review_approvals": [],
+  "source_roles": {
+    "nida_screening_instrument": "validated_screening_instruments"
+  },
+  "predecessor_snapshot_id": "snap_2026_08_substance_evidence_v2",
+  "validation_pass": "taps_content_admission_v1"
+}

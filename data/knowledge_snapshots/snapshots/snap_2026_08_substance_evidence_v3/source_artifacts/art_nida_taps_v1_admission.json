@@ -1,0 +1,27 @@
+{
+  "source_id": "nida:screening:taps_tool",
+  "source_type": "nida_screening_instrument",
+  "official_source_url": "https://nida.nih.gov/taps2",
+  "document_url": "https://scan-q-002.sitecorecontenthub.cloud/api/public/content/1cee0c59e3814b41b95ceb1c27dff525?v=b814199f",
+  "publisher": "National Institute on Drug Abuse",
+  "document_identifier": "taps_tool_web_version_2_0",
+  "document_version": "2.0; 4.00; 09-19-17",
+  "publication_date": "2016-03-01",
+  "retrieved_at": "2026-08-01T04:55:00Z",
+  "content_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+  "media_type": "application/pdf",
+  "local_artifact_path": "knowledge/screening_instruments/staging/taps_admission",
+  "license_status": "verified",
+  "license_metadata": {
+    "license_status": "verified",
+    "clinical_validation_status": "pending",
+    "implementation_status": "full",
+    "content_status": "available",
+    "public_domain_status": "us_government_work",
+    "attribution_required": true,
+    "full_content_stored": true,
+    "instrument_identity": "TAPS",
+    "distinct_from": ["NIDA-modified ASSIST"],
+    "instrument_version": "2.0.0-admission"
+  }
+}

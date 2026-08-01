@@ -68,7 +68,7 @@ class CriterionExpression:
             )
         return cls(
             kind=kind,
-            factType=data.get("factType"),
+            factType=data.get("factType") or data.get("fact_type"),
             code=data.get("code"),
             operator=data.get("operator"),
             value=data.get("value"),

@@ -54,6 +54,7 @@
       "question_id": "syn_taps2_alcohol",
       "stage_id": "taps_2",
       "group_id": "alcohol",
+      "initially_visible": false,
       "prompt": "In the past 12 months, how often have you had 5 or more drinks in a day?",
       "answer_options": [
         { "value": "never", "label": "Never" },

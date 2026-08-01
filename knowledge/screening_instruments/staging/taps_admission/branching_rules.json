@@ -1,0 +1,77 @@
+[
+  {
+    "rule_id": "branch_taps1_tobacco",
+    "when": { "question_id": "taps1_tobacco", "response_not": "never" },
+    "show_groups": ["tobacco"]
+  },
+  {
+    "rule_id": "branch_taps1_alcohol_male",
+    "when": { "question_id": "taps1_alcohol_male", "response_not": "never" },
+    "show_groups": ["alcohol"]
+  },
+  {
+    "rule_id": "branch_taps1_alcohol_female",
+    "when": { "question_id": "taps1_alcohol_female", "response_not": "never" },
+    "show_groups": ["alcohol"]
+  },
+  {
+    "rule_id": "branch_taps1_illicit_drugs",
+    "when": { "question_id": "taps1_illicit_drugs", "response_not": "never" },
+    "show_groups": ["marijuana", "cocaine_meth", "heroin", "other_recreational"]
+  },
+  {
+    "rule_id": "branch_taps1_prescription_meds",
+    "when": { "question_id": "taps1_prescription_meds", "response_not": "never" },
+    "show_groups": ["opioid_rx", "sedative_rx", "stimulant_rx"]
+  },
+  {
+    "rule_id": "branch_taps2_tobacco_followups",
+    "when": { "question_id": "taps2_tobacco_gate", "response": "yes" },
+    "show_questions": ["taps2_tobacco_more_than_10", "taps2_tobacco_within_30min"]
+  },
+  {
+    "rule_id": "branch_taps2_alcohol_followups",
+    "when": { "question_id": "taps2_alcohol_gate", "response": "yes" },
+    "show_questions": [
+      "taps2_alcohol_4plus_female",
+      "taps2_alcohol_5plus_male",
+      "taps2_alcohol_failed_control",
+      "taps2_alcohol_concern"
+    ]
+  },
+  {
+    "rule_id": "branch_taps2_marijuana_followups",
+    "when": { "question_id": "taps2_marijuana_gate", "response": "yes" },
+    "show_questions": ["taps2_marijuana_urge", "taps2_marijuana_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_cocaine_meth_followups",
+    "when": { "question_id": "taps2_cocaine_meth_gate", "response": "yes" },
+    "show_questions": ["taps2_cocaine_meth_weekly", "taps2_cocaine_meth_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_heroin_followups",
+    "when": { "question_id": "taps2_heroin_gate", "response": "yes" },
+    "show_questions": ["taps2_heroin_failed_control", "taps2_heroin_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_opioid_rx_followups",
+    "when": { "question_id": "taps2_opioid_rx_gate", "response": "yes" },
+    "show_questions": ["taps2_opioid_rx_failed_control", "taps2_opioid_rx_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_sedative_rx_followups",
+    "when": { "question_id": "taps2_sedative_rx_gate", "response": "yes" },
+    "show_questions": ["taps2_sedative_rx_urge", "taps2_sedative_rx_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_stimulant_rx_followups",
+    "when": { "question_id": "taps2_stimulant_rx_gate", "response": "yes" },
+    "show_questions": ["taps2_stimulant_rx_weekly", "taps2_stimulant_rx_concern"]
+  },
+  {
+    "rule_id": "branch_taps2_other_recreational_followups",
+    "when": { "question_id": "taps2_other_recreational_gate", "response": "yes" },
+    "show_questions": ["taps2_other_recreational_drugs_used"]
+  }
+]

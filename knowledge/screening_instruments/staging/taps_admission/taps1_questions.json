@@ -1,0 +1,61 @@
+[
+  {
+    "question_id": "taps1_tobacco",
+    "stage_id": "taps_1",
+    "group_id": "tobacco",
+    "prompt": "In the PAST 12 MONTHS, how often have you used any tobacco product (for example, cigarettes, e-cigarettes, cigars, pipes, or smokeless tobacco)?",
+    "answer_options_ref": "frequency"
+  },
+  {
+    "question_id": "taps1_alcohol_male",
+    "stage_id": "taps_1",
+    "group_id": "alcohol",
+    "prompt": "In the PAST 12 MONTHS, how often have you had 5 or more drinks containing alcohol in one day? One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor. (Note: This question should only be answered by males).",
+    "answer_options_ref": "frequency",
+    "visibility_expression": {
+      "kind": "all",
+      "expressions": [
+        {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "sex",
+          "operator": "==",
+          "value": "male"
+        }
+      ]
+    }
+  },
+  {
+    "question_id": "taps1_alcohol_female",
+    "stage_id": "taps_1",
+    "group_id": "alcohol",
+    "prompt": "In the PAST 12 MONTHS, how often have you had 4 or more drinks containing alcohol in one day? One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor. (Note: This question should only be answered by females).",
+    "answer_options_ref": "frequency",
+    "visibility_expression": {
+      "kind": "all",
+      "expressions": [
+        {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "sex",
+          "operator": "==",
+          "value": "female"
+        }
+      ]
+    }
+  },
+  {
+    "question_id": "taps1_illicit_drugs",
+    "stage_id": "taps_1",
+    "group_id": "illicit_drugs",
+    "prompt": "In the PAST 12 MONTHS, how often have you used any drugs including marijuana, cocaine or crack, heroin, methamphetamine (crystal meth), hallucinogens, ecstasy/MDMA?",
+    "answer_options_ref": "frequency"
+  },
+  {
+    "question_id": "taps1_prescription_meds",
+    "stage_id": "taps_1",
+    "group_id": "prescription_meds",
+    "prompt": "In the PAST 12 MONTHS, how often have you used any prescription medications just for the feeling, more than prescribed or that were not prescribed for you? Prescription medications that may be used this way include: Opiate pain relievers (for example, OxyContin, Vicodin, Percocet, Methadone) Medications for anxiety or sleeping (for example, Xanax, Ativan, Klonopin) Medications for ADHD (for example, Adderall or Ritalin)",
+    "answer_options_ref": "frequency"
+  }
+]

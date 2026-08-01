@@ -1,0 +1,260 @@
+[
+  {
+    "question_id": "taps2_tobacco_gate",
+    "stage_id": "taps_2",
+    "group_id": "tobacco",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you smoke a cigarette containing tobacco?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_tobacco_more_than_10",
+    "stage_id": "taps_2",
+    "group_id": "tobacco",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you usually smoke more than 10 cigarettes each day?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_tobacco_within_30min",
+    "stage_id": "taps_2",
+    "group_id": "tobacco",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you usually smoke within 30 minutes after waking?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_alcohol_gate",
+    "stage_id": "taps_2",
+    "group_id": "alcohol",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you have a drink containing alcohol?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_alcohol_4plus_female",
+    "stage_id": "taps_2",
+    "group_id": "alcohol",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you have 4 or more drinks containing alcohol in a day? * (Note: This question should only be answered by females).",
+    "answer_options_ref": "yes_no",
+    "presentation": {
+      "footnote": "One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor."
+    },
+    "visibility_expression": {
+      "kind": "all",
+      "expressions": [
+        {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "sex",
+          "operator": "==",
+          "value": "female"
+        }
+      ]
+    }
+  },
+  {
+    "question_id": "taps2_alcohol_5plus_male",
+    "stage_id": "taps_2",
+    "group_id": "alcohol",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you have 5 or more drinks containing alcohol in a day?* (Note: This question should only be answered by males).",
+    "answer_options_ref": "yes_no",
+    "presentation": {
+      "footnote": "One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor."
+    },
+    "visibility_expression": {
+      "kind": "all",
+      "expressions": [
+        {
+          "kind": "comparison",
+          "factType": "demographic",
+          "code": "sex",
+          "operator": "==",
+          "value": "male"
+        }
+      ]
+    }
+  },
+  {
+    "question_id": "taps2_alcohol_failed_control",
+    "stage_id": "taps_2",
+    "group_id": "alcohol",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop drinking?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_alcohol_concern",
+    "stage_id": "taps_2",
+    "group_id": "alcohol",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your drinking?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_marijuana_gate",
+    "stage_id": "taps_2",
+    "group_id": "marijuana",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use marijuana (hash, weed)?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_marijuana_urge",
+    "stage_id": "taps_2",
+    "group_id": "marijuana",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, have you had a strong desire or urge to use marijuana at least once a week or more often?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_marijuana_concern",
+    "stage_id": "taps_2",
+    "group_id": "marijuana",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of marijuana?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_cocaine_meth_gate",
+    "stage_id": "taps_2",
+    "group_id": "cocaine_meth",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use cocaine, crack, or methamphetamine (crystal meth)?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_cocaine_meth_weekly",
+    "stage_id": "taps_2",
+    "group_id": "cocaine_meth",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use cocaine, crack, or methamphetamine (crystal meth) at least once a week or more often?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_cocaine_meth_concern",
+    "stage_id": "taps_2",
+    "group_id": "cocaine_meth",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of cocaine, crack, or methamphetamine (crystal meth)?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_heroin_gate",
+    "stage_id": "taps_2",
+    "group_id": "heroin",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use heroin?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_heroin_failed_control",
+    "stage_id": "taps_2",
+    "group_id": "heroin",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop using heroin?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_heroin_concern",
+    "stage_id": "taps_2",
+    "group_id": "heroin",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of heroin?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_opioid_rx_gate",
+    "stage_id": "taps_2",
+    "group_id": "opioid_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use a prescription opiate pain reliever (for example, Percocet, Vicodin) not as prescribed or that was not prescribed for you?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_opioid_rx_failed_control",
+    "stage_id": "taps_2",
+    "group_id": "opioid_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop using an opiate pain reliever?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_opioid_rx_concern",
+    "stage_id": "taps_2",
+    "group_id": "opioid_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of an opiate pain reliever?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_sedative_rx_gate",
+    "stage_id": "taps_2",
+    "group_id": "sedative_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use a medication for anxiety or sleep (for example, Xanax, Ativan, or Klonopin) not as prescribed or that was not prescribed for you?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_sedative_rx_urge",
+    "stage_id": "taps_2",
+    "group_id": "sedative_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, have you had a strong desire or urge to use medications for anxiety or sleep at least once a week or more often?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_sedative_rx_concern",
+    "stage_id": "taps_2",
+    "group_id": "sedative_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of medication for anxiety or sleep?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_stimulant_rx_gate",
+    "stage_id": "taps_2",
+    "group_id": "stimulant_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use a medication for ADHD (for example, Adderall, Ritalin) not as prescribed or that was not prescribed for you?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_stimulant_rx_weekly",
+    "stage_id": "taps_2",
+    "group_id": "stimulant_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use a medication for ADHD (for example, Adderall, Ritalin) at least once a week or more often?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_stimulant_rx_concern",
+    "stage_id": "taps_2",
+    "group_id": "stimulant_rx",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of a medication for ADHD (for example, Adderall or Ritalin)?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_other_recreational_gate",
+    "stage_id": "taps_2",
+    "group_id": "other_recreational",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, did you use any other illegal or recreational drug (for example, ecstasy/molly, GHB, poppers, LSD, mushrooms, special K, bath salts, synthetic marijuana ('spice'), whip-its, etc.)?",
+    "answer_options_ref": "yes_no"
+  },
+  {
+    "question_id": "taps2_other_recreational_drugs_used",
+    "stage_id": "taps_2",
+    "group_id": "other_recreational",
+    "initially_visible": false,
+    "prompt": "In the PAST 3 MONTHS, what were the other drug(s) you used?",
+    "presentation": {
+      "input_type": "text",
+      "comments_label": "Comments:"
+    },
+    "answer_options": []
+  }
+]
