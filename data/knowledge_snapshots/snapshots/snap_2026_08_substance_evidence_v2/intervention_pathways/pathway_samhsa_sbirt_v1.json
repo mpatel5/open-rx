@@ -1,0 +1,54 @@
+{
+  "pathway_id": "pathway_samhsa_sbirt_v1",
+  "version": "1.0.0",
+  "title": "SAMHSA SBIRT pathway",
+  "active": false,
+  "executable": false,
+  "license_status": "pending_review",
+  "review_status": "needs_review",
+  "source_refs": [
+    "samhsa:pathway:sbirt"
+  ],
+  "governance": {
+    "publication_title": "Screening, Brief Intervention, and Referral to Treatment (SBIRT)",
+    "publication_identifier": "samhsa:publication:sbirt-overview",
+    "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+    "official_source_url": "https://www.samhsa.gov/sbirt",
+    "publication_date": "2024-01-01",
+    "license_status": "pending_review",
+    "executable": false,
+    "third_party_content_status": "review_required_for_embedded_materials",
+    "source_hash": "49f65bf4fbc2b9f3c7605d572cf355f462f269644b2ec3c0e82032744cbaed1a",
+    "review_status": "needs_review"
+  },
+  "source_provenance": {
+    "official_source_url": "https://www.samhsa.gov/sbirt",
+    "publication_title": "Screening, Brief Intervention, and Referral to Treatment (SBIRT)",
+    "publication_identifier": "samhsa:publication:sbirt-overview",
+    "document_version": "2024",
+    "license_status": "pending_review",
+    "executable": false,
+    "third_party_content_status": "review_required_for_embedded_materials"
+  },
+  "entry_conditions": {
+    "kind": "comparison",
+    "factType": "calculator",
+    "code": "screening_score",
+    "operator": ">=",
+    "value": 3
+  },
+  "steps": [
+    {
+      "step_id": "step_brief_intervention",
+      "step_type": "brief_intervention",
+      "requires_clinician_review": true,
+      "content_refs": [
+        "content_sbirt_brief_intervention"
+      ],
+      "action_refs": [
+        "action_discuss_risk_reduction"
+      ],
+      "resource_provider_ref": "resource_provider_configurable"
+    }
+  ]
+}

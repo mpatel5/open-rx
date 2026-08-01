@@ -1,0 +1,47 @@
+{
+  "snapshot_id": "snap_2026_08_substance_evidence_v2",
+  "snapshot_kind": "substance_related_risk_evidence_staging",
+  "production_eligible": false,
+  "active": false,
+  "review_status": "needs_review",
+  "policy_snapshot_id": "clinical_policy_v1",
+  "description": "Production-source validation staging snapshot for substance-related evidence (openFDA production sync)",
+  "families": [
+    "substance_related_risk"
+  ],
+  "clinical_criteria_count": 1,
+  "recommendation_count": 3,
+  "evidence_count": 4,
+  "safety_signal_count": 1,
+  "screening_instrument_count": 1,
+  "intervention_pathway_count": 1,
+  "source_artifact_count": 6,
+  "terminology_dependencies": [
+    "rxnorm",
+    "rxclass"
+  ],
+  "display_config": {
+    "clinician_section_title": "Substance-related medication risk",
+    "patient_section_title": "Medicine and substance safety",
+    "collapsible_default_expanded": false
+  },
+  "license_statuses": {
+    "openfda_drug_label": "openfda_terms_of_use",
+    "openfda_drug_event": "openfda_terms_of_use",
+    "fda_safety_communication": "public_domain",
+    "cdc_fda_guidance": "public_domain_verified",
+    "nida_screening_instrument": "metadata_only_pending_content_review",
+    "samhsa_intervention_pathway": "pending_license_review"
+  },
+  "review_approvals": [],
+  "source_roles": {
+    "openfda_drug_label": "evidence_discovery_and_label_evidence",
+    "openfda_drug_event": "research_only_safety_signal",
+    "cdc_fda_guidance": "clinical_recommendations_and_risk_mitigation",
+    "fda_safety_communication": "medication_and_substance_safety_evidence",
+    "nida_screening_instrument": "validated_screening_instruments",
+    "samhsa_intervention_pathway": "intervention_and_referral_pathways"
+  },
+  "predecessor_snapshot_id": "snap_2026_08_substance_evidence_v1",
+  "validation_pass": "production_source_validation_v1"
+}

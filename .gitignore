@@ -43,6 +43,9 @@ data/platform_accounts.db
 # Operator-downloaded reference PDFs (licensed; local only)
 data/reference/evidence_acquisition/*.pdf
 
+# Production-synced governed source artifacts (offline sync output; not versioned)
+data/knowledge_sources/artifacts/
+
 # IDE
 .idea/
 

@@ -1,0 +1,18 @@
+{
+  "case_id": "tc_nonmatching",
+  "description": "Nonmatching exposure",
+  "patient": {
+    "age": 55
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "metformin",
+      "related_concepts": [
+        "Biguanide"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

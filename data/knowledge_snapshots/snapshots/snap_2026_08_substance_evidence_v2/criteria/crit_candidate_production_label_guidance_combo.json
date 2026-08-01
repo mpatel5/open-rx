@@ -1,0 +1,80 @@
+{
+  "criterion_id": "crit_candidate_production_label_guidance_combo",
+  "id": "crit_candidate_production_label_guidance_combo",
+  "family": "substance_related_risk",
+  "status": "candidate",
+  "lifecycleStatus": "candidate",
+  "review_status": "needs_review",
+  "active": false,
+  "version": "2.0.0",
+  "knowledgeSnapshotId": "snap_2026_08_substance_evidence_v2",
+  "criterionType": "substance_combination_safety",
+  "finding_kind": "combination_safety",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "trigger_expression": {
+    "all": [
+      {
+        "entity_group_ref": "eg_synthetic_group_a",
+        "minimum_matches": 1
+      },
+      {
+        "entity_group_ref": "eg_synthetic_group_b",
+        "minimum_matches": 1
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "concept": "respiratory_depression_risk",
+      "evidence_refs": [
+        "ev_label_production_interaction",
+        "ev_guidance_synthetic_consider"
+      ]
+    }
+  ],
+  "priority": {
+    "value": "moderate",
+    "evidence_refs": [
+      "ev_guidance_synthetic_consider"
+    ],
+    "source_strength": "major"
+  },
+  "recommendation_refs": [
+    "rec_synthetic_review_exposure"
+  ],
+  "evidence_refs": [
+    "ev_label_production_interaction",
+    "ev_guidance_synthetic_consider"
+  ],
+  "corroborating_source_ids": [
+    "openfda:label:00960fbd-a5da-408b-9867-62982f20906f",
+    "fda:safety_communication:opioid_benzodiazepine_cns_depressants"
+  ],
+  "screening_instrument_refs": [
+    "inst_nida_taps_v1"
+  ],
+  "pathway_refs": [
+    "pathway_samhsa_sbirt_v1"
+  ],
+  "presentation": {
+    "clinician": {
+      "title": "Candidate concurrent exposure review (production label + guidance)",
+      "summary": "Candidate criterion from production-synced openFDA label and FDA safety communication evidence.",
+      "recommendation": "Review concurrent exposure using source-defined guidance."
+    },
+    "patient": {
+      "title": "Medicine and substance safety",
+      "summary": "Some combinations may need review with your healthcare professional.",
+      "next_step": "Discuss your medicines and substances with your healthcare professional."
+    }
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "fda:safety_communication:opioid_benzodiazepine_cns_depressants",
+    "sourceVersion": "2016-08-31",
+    "sourceSection": "Health care professional recommendations",
+    "sourceSpan": "Health care professionals should limit prescribing opioid pain medicines with benzodiazepines or other medicines that depress the central nervous system only to patients for whom alternative treatment options are inadequate."
+  }
+}

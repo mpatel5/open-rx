@@ -1,0 +1,16 @@
+{
+  "appendix_id": "ra_openfda_adverse_event_signals_v2",
+  "purpose": "Research-only adverse-event signals excluded from criterion severity, outcome, and recommendation evidence.",
+  "signals": [
+    {
+      "signal_id": "sig_openfda_event_research_001",
+      "status": "research_only",
+      "eligible_for_runtime_detection": false,
+      "limitations": [
+        "spontaneous_reporting",
+        "cannot_establish_causation",
+        "not_used_for_criterion_evidence"
+      ]
+    }
+  ]
+}

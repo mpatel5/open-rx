@@ -1,0 +1,53 @@
+{
+  "instrument_id": "inst_nida_taps_v1",
+  "version": "1.0.0",
+  "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+  "active": false,
+  "content_available": false,
+  "license_status": "public_domain_verified",
+  "review_status": "needs_review",
+  "emits_diagnosis": false,
+  "source_refs": [
+    "nida:screening:taps_tool"
+  ],
+  "population_expression": {
+    "kind": "all",
+    "expressions": []
+  },
+  "governance": {
+    "canonical_instrument_id": "inst_nida_taps_v1",
+    "instrument_identity": "TAPS",
+    "distinct_from": [
+      "NIDA-modified ASSIST"
+    ],
+    "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+    "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/taps-tool",
+    "publication_date": "2016-03-01",
+    "license_status": "public_domain_verified",
+    "public_domain_status": "us_government_work",
+    "attribution_required": true,
+    "attribution_requirements": [
+      "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
+      "Do not imply NIDA endorsement of OpenRx."
+    ],
+    "modification_policy": "preserve_source_wording_unless_reviewed_adaptation_approved",
+    "redistribution_policy": "allowed_with_attribution",
+    "commercial_use_policy": "allowed_with_attribution",
+    "source_hash": "9d9993355058b97f839a7d680486dfbc7ee31720f4378bec937a04f866007b74",
+    "clinical_review_status": "needs_review",
+    "content_available": false,
+    "review_status": "needs_review"
+  },
+  "presentation": {
+    "clinician": {
+      "title": "TAPS screening instrument (inactive; content not stored pending review)"
+    },
+    "patient": {
+      "title": "Optional substance use screening may be available after clinician review"
+    }
+  },
+  "questions": [],
+  "branching_rules": [],
+  "scoring_rules": {},
+  "interpretation_rules": []
+}

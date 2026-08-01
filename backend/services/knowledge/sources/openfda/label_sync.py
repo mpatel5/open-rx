@@ -65,6 +65,49 @@ def save_label_sync_state(sync_root: Path, state: LabelSyncState) -> None:
     )
 
 
+def _spl_set_id(label_record: dict[str, Any]) -> str | None:
+    openfda = label_record.get("openfda") or {}
+    set_id = openfda.get("spl_set_id") or openfda.get("spl_id")
+    if isinstance(set_id, list) and set_id:
+        return str(set_id[0])
+    if set_id:
+        return str(set_id)
+    return None
+
+
+def _build_label_license_metadata(
+    *,
+    label_record: dict[str, Any],
+    query_definition: dict[str, Any],
+    endpoint_url: str,
+    ingredient_names: list[str],
+    section_names: list[str],
+    related_dailymed_source_id: str | None = None,
+) -> dict[str, Any]:
+    spl_set_id = _spl_set_id(label_record)
+    metadata: dict[str, Any] = {
+        "license": "openFDA terms of use",
+        "sync_pipeline": "openfda_label_sync",
+        "sync_provenance": "production_offline_sync",
+        "openfda_record_id": str(label_record.get("id") or ""),
+        "query_definition": query_definition,
+        "api_source_metadata": {
+            "endpoint": endpoint_url,
+            "publisher": "FDA openFDA",
+            "media_type": "application/json",
+        },
+        "normalized_medication_identifiers": [
+            {"system": "rxnorm_ingredient", "display": name} for name in ingredient_names
+        ],
+        "label_sections": sorted(section_names),
+    }
+    if spl_set_id:
+        metadata["spl_set_id"] = spl_set_id
+    if related_dailymed_source_id:
+        metadata["related_dailymed_source_id"] = related_dailymed_source_id
+    return metadata
+
+
 def _section_to_evidence(
     *,
     section_name: str,
@@ -109,6 +152,12 @@ def sync_openfda_labels(
     state = load_label_sync_state(sync_root) if resume else LabelSyncState()
     result = LabelSyncResult(state=state)
     related_map = related_dailymed_by_set_id or {}
+    query_definition = {
+        "search": search or "",
+        "endpoint": config.label_url,
+        "limit": config.page_size,
+        "skip": state.last_skip,
+    }
 
     pages = client.paginate(
         config.label_url,
@@ -123,6 +172,17 @@ def sync_openfda_labels(
             document_id = label_document_identifier(record)
             version = str(record.get("effective_time") or record.get("version") or "unknown")
             payload = json.dumps(record, sort_keys=True).encode("utf-8")
+            ingredient_names = label_ingredient_names(record)
+            section_map = extract_label_sections(record)
+            dailymed_ref = related_map.get(document_id)
+            license_metadata = _build_label_license_metadata(
+                label_record=record,
+                query_definition=query_definition,
+                endpoint_url=config.label_url,
+                ingredient_names=ingredient_names,
+                section_names=list(section_map.keys()),
+                related_dailymed_source_id=dailymed_ref,
+            )
             artifact = store_artifact(
                 source_id=f"openfda:label:{document_id}",
                 source_type="openfda_drug_label",
@@ -132,13 +192,11 @@ def sync_openfda_labels(
                 document_version=version,
                 media_type="application/json",
                 payload=payload,
-                license_metadata={"license": "openFDA terms of use"},
+                license_metadata=license_metadata,
                 effective_date=version if version != "unknown" else None,
             )
             result.artifacts.append(artifact)
-            ingredient_names = label_ingredient_names(record)
-            dailymed_ref = related_map.get(document_id)
-            for section_name, passages in extract_label_sections(record).items():
+            for section_name, passages in section_map.items():
                 for passage in passages:
                     result.evidence_records.append(
                         _section_to_evidence(

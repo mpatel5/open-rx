@@ -1,0 +1,22 @@
+{
+  "criteria/crit_candidate_label_guidance_combo.json": "b1e0654534f1813072ad1f3729c978f37ce1870b581cbe2a895846d82636a42e",
+  "entity_groups/eg_synthetic_group_a.json": "ef7c5d3304adb0ee2cff536992260a65f4a74e3b027447af2f7f6075af436bee",
+  "entity_groups/eg_synthetic_group_b.json": "51a7cd1f46592f4bb644cee21e87a2abcca0ca79b16c3d9ab1f7e456b537593b",
+  "evidence/ev_cdc_concurrent_cns_depressant_counseling.json": "dc136a5d1327f3360d77a762a686de666a970788b6bf6c46457178e8565e741a",
+  "evidence/ev_cdc_naloxone_consideration.json": "9669d4b79e012c01f98025b5a885fc80e2c79dc069b11c1e2dc00665c4305d61",
+  "evidence/ev_guidance_synthetic_consider.json": "ff185c0d802d52c87d3a0f80f4f70da00f4a8298919fb36b8f3c29b63aadfcf8",
+  "evidence/ev_label_synthetic_interaction.json": "9f7069e40644e8981958a03d061fce1a0b98d78e379f8afe7f9668b251075b4f",
+  "intervention_pathways/pathway_synthetic_sbirt_v1.json": "b7ec0f6f79fa283ab939aaf3e7afc624f2b948e5cc7b35a58d270b69b5d3e196",
+  "manifest.json": "1d7194fa6fd5681668eb793ac95683ed71af15f0e776f263a9817986da980b3b",
+  "recommendations/rec_cdc_individualize_concurrent_exposure.json": "b093e6be064463d85a62a54fbda96d8ca030a3125fd524a3fca2f851422c8732",
+  "recommendations/rec_cdc_naloxone_consideration.json": "a93b286ed3524d343a2028d0b23bc32afb85e0fb866fbe6df7db6d450f0e9cba",
+  "recommendations/rec_synthetic_review_exposure.json": "414ff8179597952a6dfa4d208688ee806dab31f303bb0dfee6024f64b9f532f2",
+  "safety_signals/sig_openfda_event_synthetic_001.json": "c65c13b021aa95d384bd520647ee09dbe55c032299eda4ea52a5cfeb53efe749",
+  "screening_instruments/inst_nida_taps_v1.json": "e648801b576d14cc2418fa4e2be3a9e41fcfc56816e5d17b3505b89abe1d9c7a",
+  "source_artifacts/art_cdc_opioid_prescribing_guidance.json": "d8f272271c3b633d73b70d19e5197933c91dbfecba50d56a353e5fd915029117",
+  "source_artifacts/art_fda_cns_depressant_communication.json": "77b8eef37f962e595828eaa684e72f00cc35046b4ceffd19eb90d664c22cdf45",
+  "source_artifacts/art_nida_modified_assist_metadata.json": "45de1033b4db40d9856721dd839cd4d153ac4aa616b8122e534d87c529992b5a",
+  "source_artifacts/art_nida_taps_v1.json": "c6140a6808a26ecf9d3207bb81decbd0f27cc581a74c99110bf367f9ea696292",
+  "source_artifacts/art_openfda_label_synthetic.json": "fe2211bdb7e512b8333951bc78db36c7bd9a7f3cd8c9983edac3ea19387b165c",
+  "source_artifacts/art_samhsa_sbirt_metadata.json": "5f1243a89d77a08e00066fcf89b6ad6743b57e1d6f008140be3bd30089e7b25b"
+}

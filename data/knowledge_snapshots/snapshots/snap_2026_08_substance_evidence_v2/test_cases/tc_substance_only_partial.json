@@ -1,0 +1,18 @@
+{
+  "case_id": "tc_substance_only_partial",
+  "description": "Substance-only partial match (no governed medication groups)",
+  "patient": {
+    "age": 40
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "ethanol",
+      "related_concepts": [
+        "Alcohol"
+      ]
+    }
+  ],
+  "expected_match": false,
+  "expected_parallel_candidate": false
+}

@@ -1,28 +1,22 @@
 {
-  "instrument_id": "nida_modified_assist_metadata",
-  "title": "NIDA-modified ASSIST (metadata manifest)",
-  "active": false,
+  "instrument_id": "inst_nida_modified_assist_v1",
+  "canonical_instrument_id": "inst_nida_modified_assist_v1",
+  "instrument_identity": "NIDA-modified ASSIST",
+  "full_official_title": "NIDA Modified Alcohol, Smoking and Substance Involvement Screening Test (ASSIST)",
+  "instrument_version": "2024",
+  "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+  "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/nida-modified-assist",
+  "publication_date": null,
+  "source_hash": "pending_license_review",
   "license_status": "pending_review",
-  "review_status": "needs_review",
+  "attribution_required": null,
+  "attribution_requirements": [],
+  "modification_policy": "pending_license_review",
+  "redistribution_policy": "pending_license_review",
+  "commercial_use_policy": "pending_license_review",
+  "clinical_review_status": "needs_review",
   "content_available": false,
-  "emits_diagnosis": false,
-  "source_refs": ["nida:screening:modified_assist"],
-  "source_provenance": {
-    "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/nida-modified-assist",
-    "document_version": "2024",
-    "license_status": "pending_review",
-    "full_content_stored": false
-  },
-  "presentation": {
-    "clinician": {
-      "title": "Screening instrument manifest (license review pending)"
-    },
-    "patient": {
-      "title": "Optional screening may be available after clinician review"
-    }
-  },
-  "questions": [],
-  "branching_rules": [],
-  "scoring_rules": {},
-  "interpretation_rules": []
+  "active": false,
+  "distinct_from": ["TAPS"],
+  "usage_notes": "Separate instrument identity from TAPS. No questions, scoring, branching, or interpretation stored until per-instrument reuse terms are verified."
 }

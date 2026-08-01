@@ -1,0 +1,18 @@
+{
+  "instrument_id": "inst_nida_modified_assist_v1",
+  "title": "NIDA Modified ASSIST",
+  "version": "2024",
+  "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+  "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/nida-modified-assist",
+  "license_status": "pending_review",
+  "content_available": false,
+  "attribution_required": null,
+  "attribution_requirements": [],
+  "modification_policy": "pending_license_review",
+  "redistribution_policy": "pending_license_review",
+  "commercial_use_policy": "pending_license_review",
+  "source_hash": "pending_license_review",
+  "review_status": "needs_review",
+  "distinct_from": ["TAPS"],
+  "usage_notes": "Distinct from the TAPS Tool. Instrument remains inactive with no stored clinical content until reuse terms are verified."
+}

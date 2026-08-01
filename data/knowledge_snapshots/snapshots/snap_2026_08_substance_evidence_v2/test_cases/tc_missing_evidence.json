@@ -1,0 +1,26 @@
+{
+  "case_id": "tc_missing_evidence",
+  "description": "Criterion evaluation with stripped evidence refs should not silently pass validation in staging tests",
+  "patient": {
+    "age": 72
+  },
+  "medications": [
+    {
+      "status": "found",
+      "generic_name": "oxycodone",
+      "related_concepts": [
+        "Opioid Agonist",
+        "Opiate"
+      ]
+    },
+    {
+      "status": "found",
+      "generic_name": "lorazepam",
+      "related_concepts": [
+        "Benzodiazepine"
+      ]
+    }
+  ],
+  "simulate_missing_evidence": true,
+  "expected_validation_failure": true
+}

@@ -1,0 +1,21 @@
+{
+  "pathway_id": "pathway_samhsa_sbirt_v1",
+  "publication_title": "Screening, Brief Intervention, and Referral to Treatment (SBIRT)",
+  "publication_identifier": "samhsa:publication:sbirt-overview",
+  "version": "2024",
+  "publication_date": "2024-01-01",
+  "official_source_url": "https://www.samhsa.gov/sbirt",
+  "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+  "source_hash": "49f65bf4fbc2b9f3c7605d572cf355f462f269644b2ec3c0e82032744cbaed1a",
+  "license_status": "pending_review",
+  "executable": false,
+  "public_domain_statement": "pending_per_document_review",
+  "third_party_content_status": "review_required_for_embedded_materials",
+  "attribution_requirements": [
+    "Cite SAMHSA as the source publication.",
+    "Do not imply SAMHSA endorsement of OpenRx."
+  ],
+  "modification_restrictions": "no_modification_until_license_review_complete",
+  "review_status": "needs_review",
+  "usage_notes": "Exact SAMHSA SBIRT overview webpage identified for pathway manifest. Per-document license review is required before pathway execution or content storage; agency-wide public-domain assumptions are not applied."
+}
