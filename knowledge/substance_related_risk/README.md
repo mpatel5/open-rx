@@ -61,3 +61,5 @@ Runtime evaluation loads **only** promoted snapshot artifacts under `data/knowle
 export OPENRX_GOVERNED_PARALLEL=1
 export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_08_substance_related_risk_v1
 ```
+
+Phase 2 evidence staging snapshot: `snap_2026_08_substance_evidence_v1` (also inactive). See `docs/substance-related-risk-evidence-phase2.md`.

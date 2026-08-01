@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "results": {
+      "total": 1
+    }
+  },
+  "results": [
+    {
+      "effective_time": "20260101",
+      "openfda": {
+        "spl_set_id": ["synthetic_set_001"],
+        "generic_name": ["synthetic ingredient a"]
+      },
+      "drug_interactions": [
+        "Concurrent use of governed exposure groups may increase sedation risk."
+      ],
+      "warnings": ["Use caution when combining sedating medicines."]
+    }
+  ]
+}

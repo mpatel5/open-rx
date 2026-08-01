@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "results": {
+      "total": 2
+    }
+  },
+  "results": [
+    {
+      "safetyreportid": "case-001",
+      "serious": "1",
+      "receivedate": "20250601",
+      "patient": {
+        "drug": [
+          { "medicinalproduct": "Exposure A", "activesubstance": { "activesubstancename": "ingredient a" } },
+          { "medicinalproduct": "Exposure B", "activesubstance": { "activesubstancename": "ingredient b" } }
+        ],
+        "reaction": [{ "reactionmeddrapt": "Sedation" }]
+      },
+      "primarysource": { "qualification": "1", "reportercountry": "US" }
+    },
+    {
+      "safetyreportid": "case-002",
+      "serious": "2",
+      "receivedate": "20250615",
+      "patient": {
+        "drug": [
+          { "medicinalproduct": "Exposure A", "activesubstance": { "activesubstancename": "ingredient a" } }
+        ],
+        "reaction": [{ "reactionmeddrapt": "Respiratory depression" }]
+      },
+      "primarysource": { "qualification": "3", "reportercountry": "US" }
+    }
+  ]
+}

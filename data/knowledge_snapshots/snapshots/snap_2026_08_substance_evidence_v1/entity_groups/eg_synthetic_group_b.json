@@ -1,0 +1,8 @@
+{
+  "entity_group_id": "eg_synthetic_group_b",
+  "display_name": "Synthetic exposure group B",
+  "group_kind": "medication",
+  "members": [{ "system": "rxclass", "display": "SyntheticClassB" }],
+  "terminology_sources": ["rxclass"],
+  "evidence_refs": ["ev_label_synthetic_interaction"]
+}

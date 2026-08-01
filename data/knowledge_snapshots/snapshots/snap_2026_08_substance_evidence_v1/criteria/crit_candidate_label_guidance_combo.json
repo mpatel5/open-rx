@@ -1,0 +1,52 @@
+{
+  "criterion_id": "crit_candidate_label_guidance_combo",
+  "id": "crit_candidate_label_guidance_combo",
+  "family": "substance_related_risk",
+  "status": "candidate",
+  "lifecycleStatus": "candidate",
+  "review_status": "needs_review",
+  "active": false,
+  "version": "1.0.0",
+  "knowledgeSnapshotId": "snap_2026_08_substance_evidence_v1",
+  "criterionType": "substance_combination_safety",
+  "finding_kind": "combination_safety",
+  "applicability": { "kind": "all", "expressions": [] },
+  "trigger_expression": {
+    "all": [
+      { "entity_group_ref": "eg_synthetic_group_a", "minimum_matches": 1 },
+      { "entity_group_ref": "eg_synthetic_group_b", "minimum_matches": 1 }
+    ]
+  },
+  "outcomes": [
+    {
+      "concept": "sedation_risk",
+      "evidence_refs": ["ev_label_synthetic_interaction", "ev_guidance_synthetic_consider"]
+    }
+  ],
+  "priority": {
+    "value": "moderate",
+    "evidence_refs": ["ev_guidance_synthetic_consider"]
+  },
+  "recommendation_refs": ["rec_synthetic_review_exposure"],
+  "evidence_refs": ["ev_label_synthetic_interaction", "ev_guidance_synthetic_consider"],
+  "corroborating_source_ids": ["openfda:label:synthetic_set_001", "cdc_fda:guidance:synthetic_001"],
+  "screening_instrument_refs": ["inst_synthetic_two_question_v1"],
+  "pathway_refs": ["pathway_synthetic_sbirt_v1"],
+  "presentation": {
+    "clinician": {
+      "title": "Candidate concurrent exposure review",
+      "summary": "Candidate criterion from corroborated label and guidance evidence.",
+      "recommendation": "Review concurrent exposure using source-defined guidance."
+    },
+    "patient": {
+      "title": "Medicine and substance safety",
+      "summary": "Some combinations may need review with your healthcare professional."
+    }
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "cdc_fda:guidance:synthetic_001",
+    "sourceVersion": "2025",
+    "sourceSection": "Recommendations",
+    "sourceSpan": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present."
+  }
+}

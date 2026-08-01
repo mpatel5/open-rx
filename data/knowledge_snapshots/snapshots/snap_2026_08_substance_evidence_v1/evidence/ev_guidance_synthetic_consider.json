@@ -1,0 +1,13 @@
+{
+  "id": "ev_guidance_synthetic_consider",
+  "evidence_id": "ev_guidance_synthetic_consider",
+  "source_id": "cdc_fda:guidance:synthetic_001",
+  "source_version": "2025",
+  "sourceType": "cdc_fda_guidance",
+  "sourceTitle": "Synthetic CDC/FDA guidance excerpt",
+  "excerpt": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present.",
+  "exact_source_passage": "Clinicians should consider individualized risk reduction when concurrent sedating exposures are present.",
+  "content_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+  "review_status": "needs_review",
+  "section_name": "Recommendations"
+}
