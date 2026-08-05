@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CLINICAL_DOMAINS,
   createKnowledgeSource,
@@ -19,6 +19,14 @@ export default function AddSourceDrawer({ onClose, onCreated }) {
   const [error, setError] = useState(null);
 
   const suggestedSourceId = useMemo(() => slugifySourceId(title), [title]);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -60,22 +68,27 @@ export default function AddSourceDrawer({ onClose, onCreated }) {
       <aside
         className="km-drawer km-drawer-wide"
         role="dialog"
+        aria-modal="true"
         aria-label="Add knowledge source"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="km-drawer-toolbar">
-          <button className="km-button" type="button" onClick={onClose}>
-            Close
+          <span className="km-drawer-toolbar-label">New source</span>
+          <button className="km-icon-button" type="button" onClick={onClose} aria-label="Close add source form">
+            ×
           </button>
         </div>
 
-        <h2>Add Knowledge Source</h2>
-        <p className="km-muted">
-          Upload an authorized guideline PDF. The source is registered as Needs Review until you
-          verify the publication URL.
-        </p>
+        <div className="km-drawer-heading">
+          <p className="km-eyebrow">Knowledge intake</p>
+          <h2>Add Knowledge Source</h2>
+          <p>
+            Upload an authorized guideline PDF. New sources enter the review queue until their
+            publication URL is verified.
+          </p>
+        </div>
 
-        <form className="km-form" onSubmit={handleSubmit}>
+        <form className="km-form km-add-source-form" onSubmit={handleSubmit}>
           <label className="km-field">
             <span className="label">PDF file</span>
             <input
@@ -175,7 +188,7 @@ export default function AddSourceDrawer({ onClose, onCreated }) {
             />
           </label>
 
-          {error && <p className="km-muted">{error}</p>}
+          {error && <div className="km-feedback error compact" role="alert">{error}</div>}
 
           <div className="km-drawer-actions">
             <button className="km-button primary" type="submit" disabled={submitting}>
