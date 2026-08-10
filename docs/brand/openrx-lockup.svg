@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="48" viewBox="0 0 150 48" fill="none" role="img" aria-label="OpenRx">
+  <g transform="translate(-6.25,4) scale(0.625)" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37.7 51.2 A20 20 0 1 1 49.8 41.2"/>
+    <path d="M25 23 V41"/>
+    <path d="M25 23 H27.5 A4.5 4.5 0 0 1 27.5 32 H25"/>
+    <path d="M25 32 L48 50"/>
+    <path d="M32.1 41.6 L36 36.6"/>
+  </g>
+  <text x="42" y="24" fill="currentColor" dominant-baseline="central"
+        font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+        font-size="26" letter-spacing="-0.5">
+    <tspan font-weight="400">Open</tspan><tspan font-weight="600">Rx</tspan>
+  </text>
+</svg>
