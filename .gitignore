@@ -44,7 +44,12 @@ data/platform_accounts.db
 data/reference/evidence_acquisition/*.pdf
 
 # Production-synced governed source artifacts (offline sync output; not versioned)
-data/knowledge_sources/artifacts/
+data/knowledge_sources/artifacts/*
+# Pinned openFDA label artifact referenced by substance evidence v2/v3 snapshots (CI)
+!data/knowledge_sources/artifacts/openfda_drug_label/
+data/knowledge_sources/artifacts/openfda_drug_label/*
+!data/knowledge_sources/artifacts/openfda_drug_label/00960fbd-a5da-408b-9867-62982f20906f/
+data/knowledge_sources/artifacts/openfda_drug_label/00960fbd-a5da-408b-9867-62982f20906f/**
 
 # IDE
 .idea/

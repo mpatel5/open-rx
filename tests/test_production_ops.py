@@ -196,11 +196,27 @@ def test_guideline_rag_evidence_resolves_reference_url_from_source_registry():
     assert evidence[0].reference_url.startswith("http")
 
 
-def test_polypharmacy_demo_passes_evidence_validation_with_production_defaults():
+def test_polypharmacy_demo_passes_evidence_validation_with_production_defaults(monkeypatch):
     from backend.api import _run_analysis
     from backend.services.knowledge.production_ops import bootstrap_production_operations
     from backend.services.reports.evidence_metadata import validate_findings_catalog
 
+    costplus_stub = lambda *args, **kwargs: {
+        "refreshed": False,
+        "product_count": 0,
+        "latest_updated_at": None,
+        "ttl_seconds": 86400,
+        "db_path": "openrx_costplus.db",
+        "source": "Cost Plus Drugs Local Database",
+    }
+    monkeypatch.setattr(
+        "backend.pipeline.orchestrator.ensure_costplus_products",
+        costplus_stub,
+    )
+    monkeypatch.setattr(
+        "backend.services.optimization.cost.ensure_costplus_products",
+        costplus_stub,
+    )
     bootstrap_production_operations()
     result = _run_analysis(file_path="examples/demo_inputs/test_polypharmacy.txt")
     catalog = result["result"].get("findings_catalog") or {}
