@@ -149,7 +149,7 @@
         "amoxicillin and clavulanic acid"
       ],
       "guideline_id": "mothertobaby_amoxicillin-clavulanate",
-      "modified_gmt": "2026-06-11T16:53:25"
+      "modified_gmt": "2026-07-28T14:03:23"
     },
     {
       "display_name": "Ankylosing Spondylitis",
@@ -903,7 +903,7 @@
         "dextromethorphan"
       ],
       "guideline_id": "mothertobaby_dextromethorphan",
-      "modified_gmt": "2025-12-02T19:51:56"
+      "modified_gmt": "2026-07-27T22:29:14"
     },
     {
       "display_name": "Gestational Diabetes",
@@ -2403,7 +2403,7 @@
         "cytotec"
       ],
       "guideline_id": "mothertobaby_misoprostol-cytotec",
-      "modified_gmt": "2025-12-02T19:56:52"
+      "modified_gmt": "2026-08-05T20:56:46"
     },
     {
       "display_name": "Mold",
@@ -2508,7 +2508,7 @@
         "mumps"
       ],
       "guideline_id": "mothertobaby_mumps",
-      "modified_gmt": "2026-07-24T16:31:11"
+      "modified_gmt": "2026-07-27T15:22:05"
     },
     {
       "display_name": "Mycophenolate (Cellcept®)",
@@ -3478,7 +3478,7 @@
         "zepbound"
       ],
       "guideline_id": "mothertobaby_tirzepatide",
-      "modified_gmt": "2025-12-02T19:58:02"
+      "modified_gmt": "2026-07-27T19:23:15"
     },
     {
       "display_name": "Tocilizumab (Actemra®)",
@@ -3910,7 +3910,7 @@
         "geodon"
       ],
       "guideline_id": "mothertobaby_ziprasidone-geodon",
-      "modified_gmt": "2025-12-02T19:52:03"
+      "modified_gmt": "2026-08-06T17:14:35"
     },
     {
       "display_name": "Zolpidem (Ambien®)",
@@ -3923,12 +3923,12 @@
         "ambien"
       ],
       "guideline_id": "mothertobaby_zolpidem",
-      "modified_gmt": "2025-12-02T19:51:36"
+      "modified_gmt": "2026-07-27T18:43:40"
     }
   ],
   "source_id": "mothertobaby_api",
   "source_type": "synced",
   "title": "MotherToBaby fact sheets (synced from mothertobaby.org API)",
-  "catalog_version": 1,
-  "synced_at": "2026-07-27T05:34:27.607649+00:00"
+  "catalog_version": 2,
+  "synced_at": "2026-08-10T15:02:02.360586+00:00"
 }
