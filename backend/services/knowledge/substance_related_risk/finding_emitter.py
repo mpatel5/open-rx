@@ -148,6 +148,7 @@ def emit_substance_risk_finding(
         or source_provenance.get("source_passage"),
         "patient_presentation": patient,
         "clinician_presentation": clinician,
+        "patient_education_concepts": list(criterion.get("patient_education_concepts") or []),
         "patient_facts_snapshot": patient_facts or {},
     }
     medications = [exposure.label for exposure in trigger_result.matched_exposures]

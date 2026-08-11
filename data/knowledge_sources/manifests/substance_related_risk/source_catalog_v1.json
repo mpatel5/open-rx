@@ -1,0 +1,176 @@
+{
+  "catalog_version": "1",
+  "clinical_domain": "substance_related_risk",
+  "description": "Curated official Substance & Medication Safety source catalog for governed intake sync.",
+  "documents": [
+    {
+      "source_id": "fda_safety_comm_opioid_safe_use_guidance",
+      "source_type": "fda/safety_communications",
+      "publisher_key": "fda.gov",
+      "publisher": "U.S. Food and Drug Administration (FDA)",
+      "title": "FDA updates prescribing information for all opioid pain medicines to provide additional guidance for safe use",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-communications/fda-updates-prescribing-information-all-opioid-pain-medicines-provide-additional-guidance-safe-use",
+      "document_identifier": "opioid_safe_use_guidance",
+      "document_version": "2024-01-01",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "fda_safety_comm_opioid_long_term_rems",
+      "source_type": "fda/safety_communications",
+      "publisher_key": "fda.gov",
+      "publisher": "U.S. Food and Drug Administration (FDA)",
+      "title": "FDA requiring opioid pain medicine manufacturers to update prescribing information regarding long-term use",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-communications/fda-requiring-opioid-pain-medicine-manufacturers-update-prescribing-information-regarding-long-term",
+      "document_identifier": "opioid_long_term_rems",
+      "document_version": "2024-01-01",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "fda_safety_comm_naloxone_coprescribing",
+      "source_type": "fda/safety_communications",
+      "publisher_key": "fda.gov",
+      "publisher": "U.S. Food and Drug Administration (FDA)",
+      "title": "FDA recommends health care professionals discuss naloxone with all patients when prescribing opioid pain relievers",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-communications/fda-recommends-health-care-professionals-discuss-naloxone-all-patients-when-prescribing-opioid-pain",
+      "document_identifier": "naloxone_coprescribing",
+      "document_version": "2020-07-23",
+      "publication_date": "2020-07-23",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "fda_safety_comm_benzodiazepine_dependence",
+      "source_type": "fda/safety_communications",
+      "publisher_key": "fda.gov",
+      "publisher": "U.S. Food and Drug Administration (FDA)",
+      "title": "FDA requiring Boxed Warning for benzodiazepines",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class",
+      "document_identifier": "benzodiazepine_boxed_warning",
+      "document_version": "2020-09-23",
+      "publication_date": "2020-09-23",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "fda_safety_comm_prescription_stimulants",
+      "source_type": "fda/safety_communications",
+      "publisher_key": "fda.gov",
+      "publisher": "U.S. Food and Drug Administration (FDA)",
+      "title": "FDA updating warnings to improve safe use of prescription stimulants",
+      "official_source_url": "https://www.fda.gov/drugs/drug-safety-communications/fda-updating-warnings-improve-safe-use-prescription-stimulants-used-treat-adhd-and-other-conditions",
+      "document_identifier": "prescription_stimulant_warnings",
+      "document_version": "2024-01-01",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "cdc_opioid_clinical_guidance_index",
+      "source_type": "cdc/opioid_guideline",
+      "publisher_key": "cdc.gov",
+      "publisher": "Centers for Disease Control and Prevention (CDC)",
+      "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain — clinical guidance index",
+      "official_source_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+      "document_identifier": "opioid_clinical_guidance_index",
+      "document_version": "2022-11-04",
+      "publication_date": "2022-11-04",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "cdc_opioid_prescribing_guideline_html",
+      "source_type": "cdc/opioid_guideline",
+      "publisher_key": "cdc.gov",
+      "publisher": "Centers for Disease Control and Prevention (CDC)",
+      "title": "CDC Opioid Prescribing Guideline for clinicians",
+      "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+      "document_identifier": "opioid_prescribing_guideline",
+      "document_version": "2022-11-04",
+      "publication_date": "2022-11-04",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "cdc_overdose_prevention_index",
+      "source_type": "cdc/overdose_prevention",
+      "publisher_key": "cdc.gov",
+      "publisher": "Centers for Disease Control and Prevention (CDC)",
+      "title": "CDC overdose prevention for health care providers",
+      "official_source_url": "https://www.cdc.gov/overdose-prevention/",
+      "document_identifier": "overdose_prevention_index",
+      "document_version": "2024-01-01",
+      "license_status": "public_domain_us_government"
+    },
+    {
+      "source_id": "nida_taps2_landing",
+      "source_type": "nida/taps",
+      "publisher_key": "nida.nih.gov",
+      "publisher": "National Institute on Drug Abuse (NIDA)",
+      "title": "NIDA TAPS Tool landing page",
+      "official_source_url": "https://nida.nih.gov/taps2",
+      "document_identifier": "taps2_landing",
+      "document_version": "1.0.0",
+      "instrument_id": "inst_nida_taps_v1",
+      "license_status": "verified",
+      "clinical_validation_status": "pending",
+      "implementation_status": "metadata_only",
+      "content_status": "withheld",
+      "license_metadata": {
+        "license_status": "verified",
+        "attribution_requirements": [
+          "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool."
+        ],
+        "attribution_required": true
+      }
+    },
+    {
+      "source_id": "nida_taps_datashare_instrument",
+      "source_type": "nida/taps",
+      "publisher_key": "nida.nih.gov",
+      "publisher": "National Institute on Drug Abuse (NIDA)",
+      "title": "NIDA DataShare TAPS instrument metadata",
+      "official_source_url": "https://datashare.nida.nih.gov/instrument/tobacco-alcohol-prescription-medication-and-other-substance-use-screening",
+      "document_identifier": "taps_datashare_instrument",
+      "document_version": "1.0.0",
+      "instrument_id": "inst_nida_taps_v1",
+      "license_status": "verified",
+      "clinical_validation_status": "pending",
+      "implementation_status": "metadata_only",
+      "content_status": "withheld"
+    },
+    {
+      "source_id": "samhsa_sbirt_overview",
+      "source_type": "samhsa/sbirt",
+      "publisher_key": "samhsa.gov",
+      "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+      "title": "SAMHSA SBIRT overview",
+      "official_source_url": "https://www.samhsa.gov/substance-use/treatment/sbirt",
+      "document_identifier": "sbirt_overview",
+      "document_version": "1.0.0",
+      "pathway_id": "pathway_samhsa_sbirt_v1",
+      "license_status": "pending_review",
+      "third_party_content_status": "review_required_for_embedded_materials"
+    },
+    {
+      "source_id": "samhsa_tip63_medications_opioid_use_disorder",
+      "source_type": "samhsa/tips",
+      "publisher_key": "samhsa.gov",
+      "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+      "title": "SAMHSA TIP 63: Medications for Opioid Use Disorder",
+      "official_source_url": "https://store.samhsa.gov/product/tip-63-medications-opioid-use-disorder/PEP21-02-01-002",
+      "document_identifier": "tip_63_moud",
+      "document_version": "2021-01-01",
+      "publication_date": "2021-01-01",
+      "license_status": "pending_review",
+      "third_party_content_status": "review_required_for_embedded_materials"
+    },
+    {
+      "source_id": "samhsa_find_help_referral_registry",
+      "source_type": "samhsa/referral_resources",
+      "publisher_key": "samhsa.gov",
+      "publisher": "Substance Abuse and Mental Health Services Administration (SAMHSA)",
+      "title": "SAMHSA Find Help and Treatment",
+      "official_source_url": "https://www.samhsa.gov/find-help",
+      "document_identifier": "find_help",
+      "document_version": "1.0.0",
+      "registry_only": true,
+      "license_status": "pending_review",
+      "third_party_content_status": "external_referral_links_only",
+      "media_type": "text/html"
+    }
+  ]
+}

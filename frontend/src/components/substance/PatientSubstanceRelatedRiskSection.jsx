@@ -4,6 +4,7 @@ import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
 import {
   buildPatientSubstanceRelatedRiskPresentation,
   completedScreeningPresentation,
+  patientEducationPresentation,
   screeningPresentationFromOption,
   shouldShowStartScreening,
   substanceRelatedRiskReportFromAnalysis,
@@ -31,6 +32,11 @@ export default function PatientSubstanceRelatedRiskSection({
   const presentation = buildPatientSubstanceRelatedRiskPresentation({
     ...section,
     screening_results: completedResults,
+  });
+  const education = patientEducationPresentation({
+    ...section,
+    patient_education_resources: presentation.patientEducationResources,
+    patient_education: presentation.patientEducation,
   });
   if (!presentation.showSection) return null;
 
@@ -182,6 +188,40 @@ export default function PatientSubstanceRelatedRiskSection({
             </article>
           );
         })}
+
+        {education.showSection ? (
+          <section className="patient-substance-education">
+            <h4 className="patient-substance-risk-label">{education.sectionLabel}</h4>
+            {education.resources.map((resource) => (
+              <article key={resource.resourceId} className="patient-education-resource-card">
+                <h5 className="patient-education-resource-title">{resource.title}</h5>
+                {resource.learnTopics.length ? (
+                  <>
+                    <p className="patient-education-resource-label">Learn:</p>
+                    <ul className="patient-list patient-education-resource-topics">
+                      {resource.learnTopics.map((topic) => (
+                        <li key={topic}>{topic}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                <p className="muted patient-education-resource-source">
+                  Source: {resource.publisherAttribution}
+                </p>
+                {resource.topicUrl ? (
+                  <a
+                    className="secondary-button patient-education-resource-link"
+                    href={resource.topicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {resource.readLabel}
+                  </a>
+                ) : null}
+              </article>
+            ))}
+          </section>
+        ) : null}
       </PreventiveCollapsibleSection>
 
       {activeScreening ? (

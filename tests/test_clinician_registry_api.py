@@ -194,6 +194,72 @@ def test_delete_active_patient_rejected(client):
     assert deleted.status_code == 409
 
 
+def test_review_complete_and_draft_conflict_checks(client):
+    token = _login(client)
+    patient = client.post(
+        "/api/clinician/patients",
+        headers=_auth(token),
+        json={"display_name": "Conflict Patient"},
+    ).json()["patient"]
+    review = client.post(
+        f"/api/clinician/patients/{patient['id']}/reviews",
+        headers=_auth(token),
+        json={"status": "draft"},
+    ).json()["review"]
+    review_id = review["id"]
+    initial_version = review["recordVersion"]
+
+    draft = client.post(
+        f"/api/clinician/reviews/{review_id}/draft",
+        headers=_auth(token),
+        json={"intake_step": "medications", "record_version": initial_version},
+    )
+    assert draft.status_code == 200
+    bumped_version = draft.json()["review"]["recordVersion"]
+    assert bumped_version > initial_version
+
+    stale_complete = client.post(
+        f"/api/clinician/reviews/{review_id}/complete",
+        headers=_auth(token),
+        json={
+            "report": {"summary": {"patient": {"name": "Conflict Patient"}}},
+            "record_version": initial_version,
+        },
+    )
+    assert stale_complete.status_code == 409
+    assert stale_complete.json()["detail"] == "Review record was modified by another session."
+
+    complete = client.post(
+        f"/api/clinician/reviews/{review_id}/complete",
+        headers=_auth(token),
+        json={
+            "report": {"summary": {"patient": {"name": "Conflict Patient"}}},
+            "record_version": bumped_version,
+        },
+    )
+    assert complete.status_code == 200
+    assert complete.json()["review"]["status"] == "completed"
+
+    draft_after_complete = client.post(
+        f"/api/clinician/reviews/{review_id}/draft",
+        headers=_auth(token),
+        json={"intake_step": "summary"},
+    )
+    assert draft_after_complete.status_code == 409
+    assert (
+        draft_after_complete.json()["detail"]
+        == "Cannot modify a completed review. Create a follow-up review instead."
+    )
+
+    duplicate_complete = client.post(
+        f"/api/clinician/reviews/{review_id}/complete",
+        headers=_auth(token),
+        json={"report": {"summary": {"patient": {"name": "Conflict Patient"}}}},
+    )
+    assert duplicate_complete.status_code == 409
+    assert duplicate_complete.json()["detail"] == "Completed reviews are immutable."
+
+
 def test_merge_patients_marks_source_merged(client):
     token = _login(client)
     source = client.post(

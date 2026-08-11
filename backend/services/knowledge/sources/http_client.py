@@ -80,11 +80,12 @@ class GovernedHttpClient:
                 with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
                     body = response.read()
                     headers = {key.lower(): value for key, value in response.headers.items()}
+                    resolved_url = getattr(response, "url", request_url) or request_url
                     return HttpResponse(
                         status_code=response.status,
                         headers=headers,
                         body=body,
-                        url=redact_sensitive_url(request_url, self.config.api_key),
+                        url=redact_sensitive_url(resolved_url, self.config.api_key),
                     )
             except urllib.error.HTTPError as exc:
                 last_error = exc

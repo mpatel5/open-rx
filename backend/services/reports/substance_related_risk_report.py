@@ -6,6 +6,11 @@ import os
 from typing import Any
 
 from backend.models.finding import Evidence, Finding
+from backend.services.knowledge.sources.patient_education.resource_provider import (
+    collect_patient_education_concepts,
+    patient_education_section_payload,
+    resolve_patient_education_resources,
+)
 from backend.services.knowledge.snapshot import KnowledgeSnapshot, _load_snapshot
 from backend.services.knowledge.sources.pathways.evaluator import PathwayEvaluator
 from backend.services.knowledge.sources.pathways.registry import _pathway_from_dict
@@ -439,6 +444,14 @@ def build_governed_substance_related_risk_report(
             patient_facts=patient_facts,
         )
 
+    education_concepts = collect_patient_education_concepts(findings, snapshot=snapshot)
+    patient_education_resources = resolve_patient_education_resources(
+        snapshot=snapshot,
+        concepts=education_concepts,
+        enrich=True,
+    )
+    patient_education = patient_education_section_payload(patient_education_resources)
+
     status = str((report.get("metadata") or {}).get("status") or "no_findings")
     summary = {
         "finding_count": len(clinician_findings),
@@ -475,6 +488,8 @@ def build_governed_substance_related_risk_report(
         "intervention_pathways": intervention_pathways,
         "research_only_safety_signals": research_signals,
         "evidence": aggregated_evidence,
+        "patient_education": patient_education,
+        "patient_education_resources": patient_education_resources,
         "source_provenance": _aggregate_source_provenance(clinician_findings),
         "snapshot_id": snapshot.snapshot_id if snapshot else None,
         "criterion_version": clinician_findings[0].get("criterion_version") if clinician_findings else None,
@@ -486,6 +501,8 @@ def build_governed_substance_related_risk_report(
         "patient": {
             "section_title": display_config.get("patient_section_title"),
             "items": patient_findings,
+            "patient_education": patient_education,
+            "patient_education_resources": patient_education_resources,
         },
         "metadata": dict(report.get("metadata") or {}),
         "parallel_staging": parallel_staging,
@@ -582,7 +599,13 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
     items = patient.get("items") or []
     screening_options = list(governed.get("screening_options") or [])
     screening_results = list(governed.get("screening_results") or [])
-    if not items and not screening_options and not screening_results:
+    patient_education = patient.get("patient_education") or governed.get("patient_education")
+    patient_education_resources = list(
+        patient.get("patient_education_resources")
+        or governed.get("patient_education_resources")
+        or []
+    )
+    if not items and not screening_options and not screening_results and not patient_education_resources:
         return None
     display = governed.get("display_config") or {}
     offered_tools = [option for option in screening_options if option.get("offered")]
@@ -611,5 +634,7 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
             tool.get("optional_screening_available") for tool in additional_tools
         ),
         "screening_results": screening_results,
+        "patient_education": patient_education,
+        "patient_education_resources": patient_education_resources,
         "collapsible_default_expanded": display.get("collapsible_default_expanded", False),
     }

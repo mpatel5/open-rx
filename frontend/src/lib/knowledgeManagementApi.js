@@ -37,6 +37,55 @@ export function fetchKnowledgeSources() {
   return authRequest("/api/knowledge/sources");
 }
 
+export function fetchSubstanceIntakeRecords({ importMethod, reviewStatus } = {}) {
+  const params = new URLSearchParams();
+  if (importMethod) params.set("import_method", importMethod);
+  if (reviewStatus) params.set("review_status", reviewStatus);
+  const query = params.toString();
+  return authRequest(`/api/knowledge/substance-intake${query ? `?${query}` : ""}`);
+}
+
+export function fetchSubstanceIntakeDetail(sourceId) {
+  return authRequest(`/api/knowledge/substance-intake/${encodeURIComponent(sourceId)}`);
+}
+
+export function importSubstanceSourceManual({
+  file,
+  sourceUrl,
+  publisher,
+  sourceType,
+  title,
+  documentIdentifier,
+  documentVersion,
+  publicationDate,
+  expectedHash,
+  dryRun = false,
+}) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("source_url", sourceUrl.trim());
+  formData.append("publisher", publisher);
+  formData.append("source_type", sourceType);
+  if (title?.trim()) formData.append("title", title.trim());
+  if (documentIdentifier?.trim()) formData.append("document_identifier", documentIdentifier.trim());
+  if (documentVersion?.trim()) formData.append("document_version", documentVersion.trim());
+  if (publicationDate?.trim()) formData.append("publication_date", publicationDate.trim());
+  if (expectedHash?.trim()) formData.append("expected_hash", expectedHash.trim());
+  formData.append("dry_run", dryRun ? "true" : "false");
+
+  return authRequest("/api/knowledge/substance-intake/manual", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export const SUBSTANCE_INTAKE_PUBLISHERS = ["CDC", "SAMHSA"];
+export const SUBSTANCE_INTAKE_SOURCE_TYPES = [
+  { id: "cdc_guideline", label: "CDC opioid prescribing guideline", publisher: "CDC" },
+  { id: "cdc_overdose_prevention", label: "CDC overdose prevention guidance", publisher: "CDC" },
+  { id: "samhsa_tip", label: "SAMHSA TIP 63 (MOUD)", publisher: "SAMHSA" },
+];
+
 export function fetchKnowledgeSourceDetail(sourceId) {
   return authRequest(`/api/knowledge/sources/${encodeURIComponent(sourceId)}`);
 }

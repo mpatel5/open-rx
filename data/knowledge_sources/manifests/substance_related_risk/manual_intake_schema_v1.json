@@ -1,0 +1,77 @@
+{
+  "schema_version": "1",
+  "clinical_domain": "substance_related_risk",
+  "description": "Governed manual intake schema for official Substance & Medication Safety sources blocked from automated sync.",
+  "workflow": [
+    "official_source_url",
+    "user_provided_official_file",
+    "domain_validation",
+    "mime_validation",
+    "sha256_hash",
+    "metadata_extraction",
+    "source_registry_entry",
+    "immutable_artifact_storage",
+    "review_status_needs_review",
+    "active_false"
+  ],
+  "required_fields": [
+    "source_id",
+    "source_type",
+    "publisher",
+    "title",
+    "official_source_url",
+    "document_identifier",
+    "document_version",
+    "content_hash",
+    "media_type",
+    "license_status",
+    "attribution_requirements",
+    "third_party_content_status",
+    "clinical_domain",
+    "review_status",
+    "active",
+    "import_method",
+    "imported_at"
+  ],
+  "approved_publishers": ["CDC", "SAMHSA"],
+  "approved_source_types": {
+    "cdc_guideline": {
+      "description": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain",
+      "artifact_source_type": "cdc/opioid_guideline",
+      "allowed_hosts": ["www.cdc.gov"]
+    },
+    "cdc_overdose_prevention": {
+      "description": "CDC overdose prevention / opioid clinical guidance materials",
+      "artifact_source_type": "cdc/overdose_prevention",
+      "allowed_hosts": ["www.cdc.gov"]
+    },
+    "samhsa_tip": {
+      "description": "SAMHSA TIP 63: Medications for Opioid Use Disorder",
+      "artifact_source_type": "samhsa/tips",
+      "allowed_hosts": ["store.samhsa.gov", "www.samhsa.gov"],
+      "tip_identifier": "TIP 63",
+      "publication_identifier": "PEP21-02-01-002"
+    }
+  },
+  "supported_media_types": ["application/pdf", "text/html"],
+  "governance_defaults": {
+    "review_status": "needs_review",
+    "active": false,
+    "executable": false,
+    "import_method": "manual",
+    "candidate_records_created": 0
+  },
+  "optional_cdc_fields": [
+    "recommendation_identifiers",
+    "section_headings",
+    "page_numbers",
+    "pdf_page_count",
+    "publication_date"
+  ],
+  "optional_samhsa_fields": [
+    "tip_identifier",
+    "publication_identifier",
+    "public_domain_status",
+    "third_party_content_status"
+  ]
+}

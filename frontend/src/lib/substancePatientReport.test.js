@@ -7,6 +7,7 @@ import {
   buildAdditionalToolsPresentation,
   buildPatientSubstanceRelatedRiskPresentation,
   isSubstanceRelatedRiskAction,
+  patientEducationPresentation,
   patientSubstanceSectionFromAnalysis,
   shouldShowStartScreening,
 } from "./substanceScreening.js";
@@ -18,6 +19,17 @@ describe("patient substance report presentation", () => {
     assert.equal(section.section_title, "Medicine and substance safety");
     assert.equal(section.items[0].what_openrx_detected, "Medicine combination safety");
     assert.equal(section.optional_screening_available, false);
+    assert.equal(section.patient_education_resources.length, 1);
+    assert.equal(section.patient_education_resources[0].title, "Opioids and Opioid Use Disorder");
+  });
+
+  it("renders governed MedlinePlus education cards for patient review", () => {
+    const section = patientSubstanceSectionFromAnalysis(buildSampleSubstancePatientReport());
+    const education = patientEducationPresentation(section);
+    assert.equal(education.showSection, true);
+    assert.equal(education.sectionLabel, "Learn about medicine safety");
+    assert.equal(education.resources[0].readLabel, "Read trusted resource");
+    assert.ok(education.resources[0].learnTopics.length >= 3);
   });
 
   it("returns null when governed patient items are empty", () => {

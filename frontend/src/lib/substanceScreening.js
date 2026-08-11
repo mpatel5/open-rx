@@ -72,9 +72,15 @@ function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = nu
   const screeningResults = patient.screening_results || governed.screening_results || [];
   const screeningOptions = patient.screening_options || governed.screening_options || [];
   const status = String(governed.status || "").toLowerCase();
+  const patientEducation = patient.patient_education || governed.patient_education || null;
+  const patientEducationResources = patient.patient_education_resources
+    || governed.patient_education_resources
+    || patientEducation?.resources
+    || [];
 
   const hasSafetyContent = items.length > 0 || screeningResults.length > 0;
-  if (!hasSafetyContent) return null;
+  const hasEducationContent = patientEducationResources.length > 0;
+  if (!hasSafetyContent && !hasEducationContent) return null;
   if (!items.length && SUBSTANCE_EMPTY_STATUSES.has(status)) return null;
 
   const additionalTools = patient.additional_tools?.length
@@ -93,6 +99,8 @@ function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = nu
     optional_screening_available: patient.optional_screening_available
       ?? additionalTools.some((tool) => tool.optional_screening_available),
     screening_results: screeningResults,
+    patient_education: patientEducation,
+    patient_education_resources: patientEducationResources,
     collapsible_default_expanded: substanceSectionDefaultExpanded(governed, embeddedSection),
     summary: governed.summary || null,
     status: governed.status || null,
@@ -127,13 +135,40 @@ export function buildAdditionalToolsPresentation(section) {
   const items = section?.items || [];
   const tools = section?.additional_tools || section?.screening_options || [];
   const results = section?.screening_results || [];
+  const patientEducationResources = section?.patient_education_resources
+    || section?.patient_education?.resources
+    || [];
   return {
-    showSection: Boolean(items.length || tools.length || results.length),
+    showSection: Boolean(items.length || tools.length || results.length || patientEducationResources.length),
     header: section?.section_title || "Medicine and substance safety",
     items,
     additionalTools: tools,
     screeningResults: results,
+    patientEducation: section?.patient_education || null,
+    patientEducationResources,
     optionalScreeningAvailable: Boolean(section?.optional_screening_available),
+  };
+}
+
+export function patientEducationPresentation(section) {
+  const resources = section?.patient_education_resources
+    || section?.patient_education?.resources
+    || [];
+  const education = section?.patient_education || {};
+  return {
+    showSection: resources.length > 0,
+    sectionLabel: education.section_label || "Learn about medicine safety",
+    viewResourcesLabel: education.view_resources_label || "View trusted resources",
+    resources: resources.map((resource) => ({
+      resourceId: resource.resource_id,
+      title: resource.title,
+      publisher: resource.publisher || "MedlinePlus",
+      publisherAttribution:
+        resource.publisher_attribution || "MedlinePlus, National Library of Medicine",
+      topicUrl: resource.topic_url,
+      learnTopics: resource.learn_topics || [],
+      readLabel: resource.read_label || "Read trusted resource",
+    })),
   };
 }
 

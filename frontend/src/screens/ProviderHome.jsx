@@ -19,6 +19,7 @@ import {
 } from "../lib/clinicianDraftIntakes";
 import { missingLabsFromReport } from "../lib/missingLabs";
 import { clinicianCaseLabel } from "../lib/clinicianCases";
+import { blockReviewDrafting } from "../lib/clinicianRegistryStore";
 import ArchivePatientDialog from "../components/clinical/ArchivePatientDialog";
 
 const QUICK_PROMPTS = [
@@ -281,6 +282,7 @@ function ProviderHome({
     setLatestAnalysis(analysis);
     if (profile) setInitialProfile(profile);
 
+    if (draftId) blockReviewDrafting(draftId);
     onAnalysisComplete?.(analysis, profile, buildWorkspaceSnapshot({
       messages: nextMessages,
       caseId: nextCaseId,

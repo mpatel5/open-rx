@@ -144,6 +144,28 @@ def validate_screening_instrument_governance(record: dict[str, Any]) -> list[str
     return errors
 
 
+def validate_patient_education_resource(record: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    resource_id = str(record.get("resource_id") or "")
+    if not resource_id:
+        errors.append("patient_education_resource_missing_id")
+        return errors
+    if str(record.get("resource_type") or "") != "patient_education":
+        errors.append(f"patient_education_resource_invalid_type:{resource_id}")
+    topic_url = str(record.get("topic_url") or "")
+    if not topic_url.startswith("https://"):
+        errors.append(f"patient_education_resource_requires_https:{resource_id}")
+    if not str(record.get("title") or ""):
+        errors.append(f"patient_education_resource_missing_title:{resource_id}")
+    if not (record.get("applicable_concepts") or []):
+        errors.append(f"patient_education_resource_missing_concepts:{resource_id}")
+    if not (record.get("learn_topics") or []):
+        errors.append(f"patient_education_resource_missing_learn_topics:{resource_id}")
+    if str(record.get("source_method") or "") not in {"medlineplus_api", ""}:
+        errors.append(f"patient_education_resource_unknown_source_method:{resource_id}")
+    return errors
+
+
 def validate_pathway_governance(record: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     pathway_id = str(record.get("pathway_id") or record.get("id") or "")
@@ -242,6 +264,9 @@ def validate_substance_evidence_snapshot(snapshot: KnowledgeSnapshot) -> tuple[b
 
     for pathway in getattr(snapshot, "intervention_pathways", ()) or ():
         errors.extend(validate_pathway_governance(pathway))
+
+    for resource in getattr(snapshot, "patient_education_resources", ()) or ():
+        errors.extend(validate_patient_education_resource(resource))
 
     for review in getattr(snapshot, "knowledge_reviews", ()) or ():
         from backend.services.knowledge.knowledge_review import validate_knowledge_review

@@ -51,6 +51,8 @@ import {
   WORKFLOW_BUCKET,
 } from "./lib/clinicianRegistry";
 import {
+  blockReviewDrafting,
+  isReviewDraftingBlocked,
   loadAuditEventsFromServer,
   persistCaseSave,
   persistCompletedReview,
@@ -62,6 +64,7 @@ import {
   persistPatientRestore,
   persistStartDraftReview,
   tryLoadRegistryHybrid,
+  unblockReviewDrafting,
 } from "./lib/clinicianRegistryStore";
 import {
   listDraftIntakesFromRegistry,
@@ -613,8 +616,9 @@ function App() {
   }
 
   async function handleDraftUpdate(draft) {
-    if (!draft?.id) return;
+    if (!draft?.id || isReviewDraftingBlocked(draft.id)) return;
     const review = clinicianRegistry.reviews?.find((item) => item.id === draft.id);
+    if (review?.status === "completed" || review?.readOnly) return;
     const next = await persistDraftUpdate(draft.id, {
       intakeProfile: draft.initialProfile,
       workspace: draft.workspace,
@@ -908,29 +912,42 @@ function App() {
 
   async function completeClinicianReview(analysis, options = {}) {
     const registration = prepareClinicianReviewRegistration(analysis, options);
-    const review = getReview(clinicianRegistry, registration.caseEntry.id);
-    const caseEntry = {
-      ...registration.caseEntry,
-      patientId: registration.caseEntry.patientId || review?.patientId || null,
-      recordVersion: review?.recordVersion ?? null,
-    };
-    setIntakeProfile(registration.normalized.intakeProfile || null);
-    setReport(registration.normalized);
-    setProviderInitialCase(caseEntry);
-    const result = await persistCompletedReview(caseEntry, {
-      localRegistry: clinicianRegistry,
-      actor: provider?.email || "clinician",
-    });
-    refreshRegistryState(repairRegistryPatientLinks(result.registry));
-    if (options.workspace) {
-      setProviderWorkspace(options.workspace);
+    const reviewId = registration.caseEntry.id;
+    if (reviewId) blockReviewDrafting(reviewId);
+    try {
+      const review = getReview(clinicianRegistry, reviewId);
+      if (review?.status === "completed" || review?.readOnly) {
+        setIntakeProfile(registration.normalized.intakeProfile || null);
+        setReport(registration.normalized);
+        setProviderInitialCase(registration.caseEntry);
+        setScreen(registration.screen);
+        return registration.normalized;
+      }
+      const caseEntry = {
+        ...registration.caseEntry,
+        patientId: registration.caseEntry.patientId || review?.patientId || null,
+        recordVersion: review?.recordVersion ?? null,
+      };
+      setIntakeProfile(registration.normalized.intakeProfile || null);
+      setReport(registration.normalized);
+      setProviderInitialCase(caseEntry);
+      const result = await persistCompletedReview(caseEntry, {
+        localRegistry: clinicianRegistry,
+        actor: provider?.email || "clinician",
+      });
+      refreshRegistryState(repairRegistryPatientLinks(result.registry));
+      if (options.workspace) {
+        setProviderWorkspace(options.workspace);
+      }
+      const draftToRemove = options.draftId || activeDraftId;
+      if (draftToRemove) {
+        setActiveDraftId(null);
+      }
+      setScreen(registration.screen);
+      return registration.normalized;
+    } finally {
+      if (reviewId) unblockReviewDrafting(reviewId);
     }
-    const draftToRemove = options.draftId || activeDraftId;
-    if (draftToRemove) {
-      setActiveDraftId(null);
-    }
-    setScreen(registration.screen);
-    return registration.normalized;
   }
 
   function handleProviderAnalysisComplete(analysis, profile, workspace, draftId) {

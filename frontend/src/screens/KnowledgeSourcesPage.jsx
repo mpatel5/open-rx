@@ -103,9 +103,8 @@ export default function KnowledgeSourcesPage() {
 
       <nav className="km-nav">
         <Link to="/knowledge-management">Overview</Link>
-        <Link className="active" to="/knowledge-management/sources">
-          Knowledge Sources
-        </Link>
+        <Link to="/knowledge-management/sources">Knowledge Sources</Link>
+        <Link to="/knowledge-management/substance-intake">Substance Intake</Link>
       </nav>
 
       <div className="km-summary-grid">

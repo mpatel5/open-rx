@@ -12,6 +12,9 @@ AuthoritativeSourceId = Literal[
     "cdc_fda_guidance",
     "nida_screening_instrument",
     "samhsa_intervention_pathway",
+    "fda_safety_communication",
+    "samhsa_tip_publication",
+    "samhsa_referral_resource",
 ]
 
 REGISTERED_SOURCES: dict[str, dict[str, Any]] = {
@@ -90,6 +93,34 @@ REGISTERED_SOURCES: dict[str, dict[str, Any]] = {
         "provenance_contract": "intervention_pathway_identity_v1",
         "licensing_status": "pending_license_review",
         "allowed_products": ["intervention_pathway"],
+    },
+    "fda_safety_communication": {
+        "source_id": "fda_safety_communication",
+        "display_name": "FDA Drug Safety Communication",
+        "role": "substance_related_guidance",
+        "provenance_contract": "guideline_document_identity_v1",
+        "licensing_status": "public_domain_us_government",
+        "allowed_criterion_types": ["substance_combination_safety", "guideline_recommendation"],
+        "runtime_patient_query_forbidden": True,
+    },
+    "samhsa_tip_publication": {
+        "source_id": "samhsa_tip_publication",
+        "display_name": "SAMHSA TIP Publication",
+        "role": "substance_related_guidance",
+        "provenance_contract": "guideline_document_identity_v1",
+        "licensing_status": "pending_license_review",
+        "allowed_products": ["intervention_pathway", "guideline_recommendation"],
+        "runtime_patient_query_forbidden": True,
+    },
+    "samhsa_referral_resource": {
+        "source_id": "samhsa_referral_resource",
+        "display_name": "SAMHSA External Referral Resource",
+        "role": "referral_resource_registry",
+        "provenance_contract": "external_resource_identity_v1",
+        "licensing_status": "pending_license_review",
+        "allowed_products": ["referral_resource"],
+        "full_content_copy_optional": True,
+        "runtime_patient_query_forbidden": True,
     },
 }
 

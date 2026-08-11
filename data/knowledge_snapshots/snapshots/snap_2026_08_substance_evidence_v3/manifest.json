@@ -15,7 +15,8 @@
   "safety_signal_count": 1,
   "screening_instrument_count": 1,
   "intervention_pathway_count": 1,
-  "source_artifact_count": 7,
+  "source_artifact_count": 8,
+  "patient_education_resource_count": 1,
   "knowledge_review_count": 2,
   "test_case_count": 17,
   "terminology_dependencies": [
@@ -42,7 +43,8 @@
     "cdc_fda_guidance": "clinical_recommendations_and_risk_mitigation",
     "fda_safety_communication": "medication_and_substance_safety_evidence",
     "nida_screening_instrument": "validated_screening_instruments",
-    "samhsa_intervention_pathway": "intervention_and_referral_pathways"
+    "samhsa_intervention_pathway": "intervention_and_referral_pathways",
+    "medlineplus_patient_education": "patient_education_resources"
   },
   "predecessor_snapshot_id": "snap_2026_08_substance_evidence_v2",
   "validation_pass": "production_candidate_review_v3",

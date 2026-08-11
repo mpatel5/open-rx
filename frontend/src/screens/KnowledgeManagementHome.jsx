@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../lib/authContext";
 import { highestRoleLabel } from "../lib/rbac";
 import KnowledgeSourcesPage from "./KnowledgeSourcesPage";
+import SubstanceManualIntakePage from "./SubstanceManualIntakePage";
 import "../styles/knowledge-management.css";
 import "../styles/sign-in.css";
 
@@ -30,6 +31,7 @@ function KnowledgeOverview() {
           Overview
         </Link>
         <Link to="/knowledge-management/sources">Knowledge Sources</Link>
+        <Link to="/knowledge-management/substance-intake">Substance Intake</Link>
       </nav>
 
       <p className="km-muted">
@@ -45,6 +47,7 @@ export default function KnowledgeManagementHome() {
     <Routes>
       <Route index element={<KnowledgeOverview />} />
       <Route path="sources" element={<KnowledgeSourcesPage />} />
+      <Route path="substance-intake" element={<SubstanceManualIntakePage />} />
       <Route path="*" element={<Navigate to="/knowledge-management" replace />} />
     </Routes>
   );

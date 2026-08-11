@@ -2222,6 +2222,85 @@ def knowledge_source_verify(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/api/knowledge/substance-intake")
+def knowledge_substance_intake_dashboard(
+    http_request: Request,
+    import_method: str | None = None,
+    review_status: str | None = None,
+):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.substance_source_dashboard import list_substance_intake_for_dashboard
+
+    return list_substance_intake_for_dashboard(
+        import_method=import_method,
+        review_status=review_status,
+    )
+
+
+@app.get("/api/knowledge/substance-intake/{source_id}")
+def knowledge_substance_intake_detail(source_id: str, http_request: Request):
+    _require_permission(http_request, PERM_KM_VIEW)
+    from backend.services.knowledge.substance_source_dashboard import get_substance_intake_record
+
+    try:
+        return get_substance_intake_record(source_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/knowledge/substance-intake/manual")
+async def knowledge_substance_intake_manual(
+    http_request: Request,
+    file: UploadFile = File(...),
+    source_url: str = Form(...),
+    publisher: str = Form(...),
+    source_type: str = Form(...),
+    title: str | None = Form(default=None),
+    document_identifier: str | None = Form(default=None),
+    document_version: str | None = Form(default=None),
+    publication_date: str | None = Form(default=None),
+    expected_hash: str | None = Form(default=None),
+    dry_run: str = Form(default="false"),
+):
+    _require_permission(http_request, PERM_KM_REVIEW)
+    _require_csrf(http_request)
+    import tempfile
+
+    from backend.services.knowledge.sources.substance_related_risk.manual_intake import (
+        import_substance_source_manual,
+    )
+
+    filename = (file.filename or "").lower()
+    if not (filename.endswith(".pdf") or filename.endswith(".html") or filename.endswith(".htm")):
+        raise HTTPException(status_code=400, detail="A PDF or HTML file is required.")
+
+    payload = await file.read()
+    suffix = Path(filename).suffix or ".bin"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(payload)
+        tmp_path = Path(tmp.name)
+
+    try:
+        report = import_substance_source_manual(
+            file_path=tmp_path,
+            source_url=source_url,
+            publisher=publisher,
+            source_type=source_type,
+            title=title,
+            document_identifier=document_identifier,
+            document_version=document_version,
+            publication_date=publication_date,
+            expected_hash=expected_hash,
+            dry_run=str(dry_run).strip().lower() in {"true", "1", "yes"},
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    return report.to_dict()
+
+
 # ---------------------------------------------------------------------------
 # Clinician patient registry (server-authoritative lifecycle)
 # ---------------------------------------------------------------------------

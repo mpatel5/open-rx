@@ -1,0 +1,27 @@
+{
+  "resource_id": "medlineplus_opioids_oud",
+  "resource_type": "patient_education",
+  "publisher": "MedlinePlus",
+  "publisher_attribution": "MedlinePlus, National Library of Medicine",
+  "title": "Opioids and Opioid Use Disorder",
+  "topic_url": "https://medlineplus.gov/opioidsandopioidusedisorderoud.html",
+  "audience": "patient",
+  "applicable_concepts": [
+    "opioids",
+    "opioid_use_disorder",
+    "opioid_overdose"
+  ],
+  "learn_topics": [
+    "What opioids are",
+    "Common prescription opioids",
+    "Risks of opioid use",
+    "Opioid misuse and dependence",
+    "Overdose information",
+    "Treatment and recovery resources"
+  ],
+  "source_method": "medlineplus_api",
+  "source_artifact_id": "art_medlineplus_opioids_oud",
+  "read_label": "Read trusted resource",
+  "active": true,
+  "review_status": "needs_review"
+}

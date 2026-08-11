@@ -13,6 +13,12 @@ import {
   updateClinicianReviewDraftApi,
 } from "./clinicianRegistryApi.js";
 import {
+  blockReviewDrafting,
+  isReviewDraftingBlocked,
+  runSerializedReviewMutation,
+  unblockReviewDrafting,
+} from "./clinicianReviewMutations.js";
+import {
   REVIEW_STATUS,
   buildCaseEntryFromReview,
   enrichCaseEntryForPersist,
@@ -27,6 +33,11 @@ import {
 } from "./clinicianRegistry.js";
 
 export { enrichCaseEntryForPersist };
+export {
+  blockReviewDrafting,
+  isReviewDraftingBlocked,
+  unblockReviewDrafting,
+} from "./clinicianReviewMutations.js";
 
 function isReviewCompleted(review) {
   if (!review) return false;
@@ -35,14 +46,19 @@ function isReviewCompleted(review) {
     || Boolean(review.completedAt);
 }
 
-function isReviewConflictError(err) {
+function isReviewImmutableError(err) {
   const message = String(err?.message || "");
-  return /immutable|modified by another session/i.test(message);
+  return /immutable|Cannot modify a completed review/i.test(message);
 }
 
 function isVersionConflictError(err) {
   const message = String(err?.message || "");
   return /modified by another session/i.test(message);
+}
+
+function isOfflineError(err) {
+  const message = String(err?.message || "");
+  return /Could not reach the OpenRx API/i.test(message);
 }
 
 async function patchPatientDisplayName(patientId, { displayName, recordVersion }) {
@@ -67,6 +83,60 @@ async function hydrateRegistryForSave(localRegistry, reviewId) {
     return loaded.registry;
   } catch {
     return localRegistry;
+  }
+}
+
+async function reloadRegistryFromServer() {
+  const loaded = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
+  saveRegistry(loaded.registry);
+  return loaded.registry;
+}
+
+async function updateReviewDraftOnServer(reviewId, patch) {
+  try {
+    await updateClinicianReviewDraftApi(reviewId, patch);
+    return reloadRegistryFromServer();
+  } catch (err) {
+    if (isVersionConflictError(err) && patch.recordVersion != null) {
+      const registry = await reloadRegistryFromServer();
+      const review = getReview(registry, reviewId);
+      if (isReviewCompleted(review)) {
+        return registry;
+      }
+      await updateClinicianReviewDraftApi(reviewId, {
+        ...patch,
+        recordVersion: review?.recordVersion ?? null,
+      });
+      return reloadRegistryFromServer();
+    }
+    if (isReviewImmutableError(err)) {
+      return reloadRegistryFromServer();
+    }
+    throw err;
+  }
+}
+
+async function completeReviewOnServer(reviewId, payload) {
+  try {
+    await completeClinicianReviewApi(reviewId, payload);
+    return reloadRegistryFromServer();
+  } catch (err) {
+    if (isVersionConflictError(err) && payload.recordVersion != null) {
+      const registry = await reloadRegistryFromServer();
+      const review = getReview(registry, reviewId);
+      if (isReviewCompleted(review)) {
+        return registry;
+      }
+      await completeClinicianReviewApi(reviewId, {
+        ...payload,
+        recordVersion: review?.recordVersion ?? null,
+      });
+      return reloadRegistryFromServer();
+    }
+    if (isReviewImmutableError(err)) {
+      return reloadRegistryFromServer();
+    }
+    throw err;
   }
 }
 
@@ -166,38 +236,69 @@ export async function persistStartDraftReview({ displayName, actor, localRegistr
 }
 
 export async function persistDraftUpdate(reviewId, patch, { localRegistry, actor }) {
-  try {
-    await updateClinicianReviewDraftApi(reviewId, {
-      intakeProfile: patch.intakeProfile,
-      workspace: patch.workspace,
-      intakeStep: patch.intakeStep,
-      recordVersion: patch.recordVersion,
-    });
-    const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
-    return registry;
-  } catch {
-    const { saveDraftReview } = await import("./clinicianCases.js");
-    return saveDraftReview(localRegistry, reviewId, patch, { actor });
+  if (!reviewId || isReviewDraftingBlocked(reviewId)) {
+    return localRegistry;
   }
+  const localReview = getReview(localRegistry, reviewId);
+  if (isReviewCompleted(localReview)) {
+    return localRegistry;
+  }
+
+  return runSerializedReviewMutation(reviewId, async () => {
+    if (isReviewDraftingBlocked(reviewId)) {
+      return localRegistry;
+    }
+    try {
+      return await updateReviewDraftOnServer(reviewId, {
+        intakeProfile: patch.intakeProfile,
+        workspace: patch.workspace,
+        intakeStep: patch.intakeStep,
+        recordVersion: patch.recordVersion,
+      });
+    } catch (err) {
+      if (isOfflineError(err)) {
+        const { saveDraftReview } = await import("./clinicianCases.js");
+        return saveDraftReview(localRegistry, reviewId, patch, { actor });
+      }
+      throw err;
+    }
+  });
 }
 
 export async function persistCompletedReview(caseEntry, { localRegistry, actor }) {
-  const enriched = enrichCaseEntryForPersist(localRegistry, caseEntry);
-  const review = getReview(localRegistry, enriched.id);
+  let registry = await hydrateRegistryForSave(localRegistry, caseEntry.id);
+  let enriched = enrichCaseEntryForPersist(registry, caseEntry);
+  let review = getReview(registry, enriched.id);
 
   if (isReviewCompleted(review)) {
-    return persistCaseRename(caseEntry, { localRegistry, actor });
+    return persistCaseRename(caseEntry, { localRegistry: registry, actor });
   }
 
-  try {
-    if (enriched.patientId && enriched.id) {
-      await completeClinicianReviewApi(enriched.id, {
+  if (!enriched.patientId || !enriched.id) {
+    const { upsertClinicianCase } = await import("./clinicianCases.js");
+    const cases = upsertClinicianCase(enriched, registry);
+    return {
+      registry: loadRegistry(),
+      cases,
+      serverSynced: false,
+    };
+  }
+
+  return runSerializedReviewMutation(enriched.id, async () => {
+    registry = await hydrateRegistryForSave(registry, enriched.id);
+    enriched = enrichCaseEntryForPersist(registry, caseEntry);
+    review = getReview(registry, enriched.id);
+    if (isReviewCompleted(review)) {
+      return persistCaseRename(caseEntry, { localRegistry: registry, actor });
+    }
+
+    blockReviewDrafting(enriched.id);
+    try {
+      registry = await completeReviewOnServer(enriched.id, {
         report: enriched.report,
         intakeProfile: enriched.intakeProfile,
         recordVersion: enriched.recordVersion,
       });
-      const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
-      saveRegistry(registry);
       if (String(caseEntry.name || "").trim()) {
         return persistCaseRename(caseEntry, { localRegistry: registry, actor });
       }
@@ -206,21 +307,25 @@ export async function persistCompletedReview(caseEntry, { localRegistry, actor }
         cases: listOpenCaseEntries(registry, { includeDemo: true }),
         serverSynced: true,
       };
+    } catch (err) {
+      if (isReviewImmutableError(err)) {
+        const freshRegistry = await reloadRegistryFromServer().catch(() => registry);
+        return persistCaseRename(caseEntry, { localRegistry: freshRegistry, actor });
+      }
+      if (isOfflineError(err)) {
+        const { upsertClinicianCase } = await import("./clinicianCases.js");
+        const cases = upsertClinicianCase(enriched, registry);
+        return {
+          registry: loadRegistry(),
+          cases,
+          serverSynced: false,
+        };
+      }
+      throw err;
+    } finally {
+      unblockReviewDrafting(enriched.id);
     }
-  } catch (err) {
-    if (isReviewConflictError(err)) {
-      return persistCaseRename(caseEntry, { localRegistry, actor });
-    }
-    // Fall back to local registry persistence below.
-  }
-
-  const { upsertClinicianCase } = await import("./clinicianCases.js");
-  const cases = upsertClinicianCase(enriched, localRegistry);
-  return {
-    registry: loadRegistry(),
-    cases,
-    serverSynced: false,
-  };
+  });
 }
 
 export async function persistCaseRename(caseEntry, { localRegistry, actor }) {

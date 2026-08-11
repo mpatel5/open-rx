@@ -59,6 +59,11 @@
   "pathway_refs": [
     "pathway_samhsa_sbirt_v1"
   ],
+  "patient_education_concepts": [
+    "opioids",
+    "opioid_use_disorder",
+    "opioid_overdose"
+  ],
   "presentation": {
     "clinician": {
       "title": "Candidate concurrent exposure review (production label + guidance)",

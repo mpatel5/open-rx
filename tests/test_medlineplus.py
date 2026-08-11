@@ -20,9 +20,11 @@ from backend.services.evidence.medlineplus import (  # noqa: E402
     enrich_medlineplus_pregnancy,
     enrich_medlineplus_topic,
     extract_medlineplus_administration_text,
+    extract_medlineplus_health_topic_sections,
     extract_medlineplus_pregnancy_text,
     extract_medlineplus_side_effects_text,
     fetch_medlineplus_drug,
+    fetch_medlineplus_health_topic,
     side_effect_symptom_options,
 )
 from backend.services.medication_question import _collect_evidence_links  # noqa: E402
@@ -364,3 +366,33 @@ def test_extract_medlineplus_side_effects_text_lists_common_and_serious_items():
     assert any(item["label"] == "Dizziness" for item in options)
     assert any(item.get("serious") for item in options)
 
+
+OPIOIDS_TOPIC_HTML = """
+<html><body>
+<h1>Opioids and Opioid Use Disorder</h1>
+<h2>Start Here</h2>
+<h2>What are opioids?</h2>
+<h2>Common prescription opioids</h2>
+<h2>Risks of opioid use</h2>
+</body></html>
+"""
+
+
+def test_extract_medlineplus_health_topic_sections_skips_navigation_headings():
+    fields = extract_medlineplus_health_topic_sections(OPIOIDS_TOPIC_HTML)
+    assert fields["title"] == "Opioids and Opioid Use Disorder"
+    assert "Start Here" not in fields["learn_topics"]
+    assert "What are opioids?" in fields["learn_topics"]
+
+
+@patch("backend.services.evidence.medlineplus._fetch_medlineplus_page_html")
+def test_fetch_medlineplus_health_topic_returns_governed_payload(mock_fetch):
+    mock_fetch.return_value = OPIOIDS_TOPIC_HTML
+    record = fetch_medlineplus_health_topic(
+        "https://medlineplus.gov/opioidsandopioidusedisorderoud.html"
+    )
+    assert record is not None
+    assert record["found"] is True
+    assert record["title"] == "Opioids and Opioid Use Disorder"
+    assert record["learn_topics"]
+    assert record["source_method"] == "medlineplus_api"

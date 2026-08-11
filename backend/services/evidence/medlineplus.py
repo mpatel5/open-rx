@@ -245,9 +245,18 @@ def extract_medlineplus_pregnancy_text(raw_html: str) -> dict[str, str]:
     }
 
 
-def _fetch_drug_page_html(url: str) -> str | None:
+def _is_medlineplus_health_topic_url(url: str) -> bool:
+    cleaned = _clean_medlineplus_url(url).lower()
+    if not cleaned or "medlineplus.gov" not in cleaned:
+        return False
+    if _is_druginfo_meds_url(cleaned):
+        return False
+    return cleaned.endswith(".html")
+
+
+def _fetch_medlineplus_page_html(url: str) -> str | None:
     cleaned = _clean_medlineplus_url(url)
-    if not cleaned or not _is_druginfo_meds_url(cleaned):
+    if not cleaned:
         return None
     response = requests.get(
         cleaned,
@@ -259,6 +268,13 @@ def _fetch_drug_page_html(url: str) -> str | None:
     )
     response.raise_for_status()
     return response.text if response.text else None
+
+
+def _fetch_drug_page_html(url: str) -> str | None:
+    cleaned = _clean_medlineplus_url(url)
+    if not cleaned or not _is_druginfo_meds_url(cleaned):
+        return None
+    return _fetch_medlineplus_page_html(cleaned)
 
 
 def enrich_medlineplus_pregnancy(record: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -773,6 +789,79 @@ def enrich_medlineplus_side_effects(record: dict[str, Any] | None) -> dict[str, 
     fields = extract_medlineplus_side_effects_text(page_html)
     set_cached(cache_key, CACHE_SOURCE, fields)
     return {**record, **fields}
+
+
+def extract_medlineplus_health_topic_sections(raw_html: str) -> dict[str, Any]:
+    """Extract patient-facing section headings from a MedlinePlus health topic page."""
+    html_text = raw_html or ""
+    title_match = re.search(
+        r"<h1[^>]*>(.*?)</h1>",
+        html_text,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    title = _strip_tags(title_match.group(1)) if title_match else ""
+
+    learn_topics: list[str] = []
+    for match in re.finditer(
+        r"<h2\b[^>]*>(.*?)</h2>",
+        html_text,
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        heading = _strip_tags(match.group(1))
+        if not heading:
+            continue
+        normalized = re.sub(r"\s+", " ", heading).strip()
+        if normalized.lower() in {"on this page", "start here", "summary"}:
+            continue
+        if any(normalized == existing for existing in learn_topics):
+            continue
+        learn_topics.append(normalized)
+
+    return {
+        "title": title,
+        "learn_topics": learn_topics,
+    }
+
+
+def fetch_medlineplus_health_topic(topic_url: str) -> dict[str, Any] | None:
+    """
+  Resolve a governed MedlinePlus health-topic page for patient education.
+
+  Used only for education display — never for clinical detection or severity.
+    """
+    cleaned = _clean_medlineplus_url(str(topic_url or "").strip())
+    if not cleaned or not _is_medlineplus_health_topic_url(cleaned):
+        return None
+
+    cache_key = f"medlineplus:health_topic:v1:{cleaned}"
+    cached = get_cached(cache_key, source=CACHE_SOURCE)
+    if isinstance(cached, dict) and cached.get("found") is False:
+        return None
+    if isinstance(cached, dict) and cached.get("found"):
+        return cached
+
+    try:
+        page_html = _fetch_medlineplus_page_html(cleaned)
+    except (requests.RequestException, ValueError, TypeError):
+        return None
+
+    if not page_html:
+        set_cached(cache_key, CACHE_SOURCE, {"found": False})
+        return None
+
+    fields = extract_medlineplus_health_topic_sections(page_html)
+    record = {
+        "found": True,
+        "source": CACHE_SOURCE,
+        "publisher": "MedlinePlus",
+        "publisher_attribution": ATTRIBUTION,
+        "title": fields.get("title") or "",
+        "topic_url": cleaned,
+        "learn_topics": list(fields.get("learn_topics") or []),
+        "source_method": "medlineplus_api",
+    }
+    set_cached(cache_key, CACHE_SOURCE, record)
+    return record
 
 
 def side_effect_symptom_options(

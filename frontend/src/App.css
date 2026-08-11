@@ -1221,6 +1221,37 @@ tbody tr:hover {
   display: none;
 }
 
+.patient-substance-education {
+  margin-top: 20px;
+}
+
+.patient-education-resource-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  background: var(--paper-soft);
+}
+
+.patient-education-resource-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.patient-education-resource-label {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.patient-education-resource-source {
+  margin: 10px 0;
+}
+
+.patient-education-resource-link {
+  display: inline-block;
+  margin-top: 4px;
+}
+
 .uspstf-collapsible-preview {
   margin: 0 0 8px;
 }

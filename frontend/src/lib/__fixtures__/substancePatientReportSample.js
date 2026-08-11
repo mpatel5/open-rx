@@ -44,6 +44,40 @@ export function buildSampleSubstancePatientReport(overrides = {}) {
     },
     screening_options: screeningOptions,
     screening_results: overrides.screening_results ?? [],
+    patient_education: overrides.patient_education ?? {
+      section_label: "Learn about medicine safety",
+      view_resources_label: "View trusted resources",
+      resources: overrides.patient_education_resources ?? [
+        {
+          resource_id: "medlineplus_opioids_oud",
+          title: "Opioids and Opioid Use Disorder",
+          publisher: "MedlinePlus",
+          publisher_attribution: "MedlinePlus, National Library of Medicine",
+          topic_url: "https://medlineplus.gov/opioidsandopioidusedisorderoud.html",
+          learn_topics: [
+            "What opioids are",
+            "Common prescription opioids",
+            "Risks of opioid use",
+          ],
+          read_label: "Read trusted resource",
+        },
+      ],
+    },
+    patient_education_resources: overrides.patient_education_resources ?? [
+      {
+        resource_id: "medlineplus_opioids_oud",
+        title: "Opioids and Opioid Use Disorder",
+        publisher: "MedlinePlus",
+        publisher_attribution: "MedlinePlus, National Library of Medicine",
+        topic_url: "https://medlineplus.gov/opioidsandopioidusedisorderoud.html",
+        learn_topics: [
+          "What opioids are",
+          "Common prescription opioids",
+          "Risks of opioid use",
+        ],
+        read_label: "Read trusted resource",
+      },
+    ],
     evidence: overrides.evidence ?? [],
     ...overrides.substance_report,
   };
@@ -86,6 +120,8 @@ export function buildSampleSubstancePatientReport(overrides = {}) {
           })),
           optional_screening_available: false,
           screening_results: overrides.screening_results ?? [],
+          patient_education: substanceReport.patient_education,
+          patient_education_resources: substanceReport.patient_education_resources,
           collapsible_default_expanded: overrides.collapsible_default_expanded ?? false,
         },
       },

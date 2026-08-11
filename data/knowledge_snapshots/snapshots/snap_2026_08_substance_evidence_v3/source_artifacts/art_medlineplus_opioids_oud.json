@@ -1,0 +1,17 @@
+{
+  "source_id": "medlineplus:health_topic:opioids_and_oud",
+  "source_type": "medlineplus_patient_education",
+  "official_source_url": "https://medlineplus.gov/opioidsandopioidusedisorderoud.html",
+  "publisher": "MedlinePlus, National Library of Medicine",
+  "document_identifier": "opioidsandopioidusedisorderoud",
+  "document_version": "2026-08-01",
+  "retrieved_at": "2026-08-01T04:00:00Z",
+  "content_hash": "medlineplus_opioids_oud_topic_v1",
+  "media_type": "text/html",
+  "local_artifact_path": "data/evidence/patient_education/medlineplus/opioids_and_oud_topic.json",
+  "license_status": "public_domain",
+  "license_metadata": {
+    "license": "public_domain_us_government",
+    "attribution_required": true
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "downloaded_count": 0,
+  "skipped_count": 9,
+  "duplicate_count": 0,
+  "changed_version_count": 0,
+  "error_count": 4,
+  "candidate_records_created": 0,
+  "inventory": [],
+  "downloaded": [],
+  "skipped": [
+    {
+      "source_id": "fda_safety_comm_opioid_safe_use_guidance",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "fda_safety_comm_opioid_long_term_rems",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "fda_safety_comm_naloxone_coprescribing",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "fda_safety_comm_benzodiazepine_dependence",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "fda_safety_comm_prescription_stimulants",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "nida_taps2_landing",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "nida_taps_datashare_instrument",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "samhsa_sbirt_overview",
+      "reason": "unchanged_content_hash"
+    },
+    {
+      "source_id": "samhsa_find_help_referral_registry",
+      "reason": "registry_entry_unchanged"
+    }
+  ],
+  "duplicates": [],
+  "changed_versions": [],
+  "errors": [
+    {
+      "source_id": "cdc_opioid_clinical_guidance_index",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "source_id": "cdc_opioid_prescribing_guideline_html",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "source_id": "cdc_overdose_prevention_index",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "source_id": "samhsa_tip63_medications_opioid_use_disorder",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ]
+}

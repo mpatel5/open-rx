@@ -24,6 +24,17 @@ def content_hash_bytes(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _extension_for_media_type(media_type: str) -> str:
+    lowered = str(media_type or "").lower()
+    if lowered.endswith("json"):
+        return ".json"
+    if lowered in {"text/html", "application/xhtml+xml"}:
+        return ".html"
+    if lowered == "application/pdf":
+        return ".pdf"
+    return ".bin"
+
+
 def content_hash_json(payload: Any) -> str:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return content_hash_bytes(encoded)
@@ -49,10 +60,14 @@ def store_artifact(
     relative_dir = Path(source_type) / document_identifier / document_version
     target_dir = root / relative_dir
     target_dir.mkdir(parents=True, exist_ok=True)
-    extension = ".json" if media_type.endswith("json") else ".bin"
+    extension = _extension_for_media_type(media_type)
     local_path = target_dir / f"{digest[:16]}{extension}"
     if not local_path.exists():
         local_path.write_bytes(payload)
+    try:
+        local_artifact_path = str(local_path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        local_artifact_path = str(local_path)
     return SourceArtifact(
         source_id=source_id,
         source_type=source_type,
@@ -65,7 +80,7 @@ def store_artifact(
         retrieved_at=utc_now_iso(),
         content_hash=digest,
         media_type=media_type,
-        local_artifact_path=str(local_path.relative_to(PROJECT_ROOT)),
+        local_artifact_path=local_artifact_path,
         license_metadata=dict(license_metadata or {}),
     )
 
