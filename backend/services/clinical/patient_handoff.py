@@ -1,0 +1,395 @@
+"""Consent-based patient review submissions into a clinician case queue."""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from backend.services.clinical.clinician_registry import (
+    create_patient as registry_create_patient,
+    create_review as registry_create_review,
+)
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_DEFAULT_DB = _REPO_ROOT / "data" / "patient_clinician_handoff.db"
+
+
+class HandoffError(Exception):
+    def __init__(self, message: str, *, status_code: int = 400):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def _db_path() -> Path:
+    return Path(os.environ.get("OPENRX_PATIENT_HANDOFF_DB", str(_DEFAULT_DB)))
+
+
+def _iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _new_id(prefix: str) -> str:
+    return f"{prefix}-{secrets.token_hex(8)}"
+
+
+def _connect() -> sqlite3.Connection:
+    path = _db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(path))
+    conn.row_factory = sqlite3.Row
+    init_patient_handoff_db(conn)
+    return conn
+
+
+def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
+    owns = conn is None
+    if owns:
+        conn = _connect()
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS patient_clinician_submissions (
+                id TEXT PRIMARY KEY,
+                patient_id INTEGER NOT NULL,
+                patient_review_id TEXT NOT NULL,
+                clinician_id INTEGER NOT NULL,
+                clinician_patient_id TEXT NOT NULL,
+                clinician_review_id TEXT NOT NULL,
+                patient_name TEXT NOT NULL,
+                clinician_name TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                medication_count INTEGER,
+                status TEXT NOT NULL DEFAULT 'submitted',
+                consented_at TEXT NOT NULL,
+                submitted_at TEXT NOT NULL,
+                viewed_at TEXT,
+                snapshot_json TEXT NOT NULL,
+                UNIQUE(patient_id, patient_review_id, clinician_id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_handoff_clinician_submitted
+                ON patient_clinician_submissions(clinician_id, submitted_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_handoff_patient_review
+                ON patient_clinician_submissions(patient_id, patient_review_id);
+            """
+        )
+        conn.commit()
+    finally:
+        if owns:
+            conn.close()
+
+
+def _report_from_review(review: dict[str, Any]) -> dict[str, Any]:
+    report = review.get("report")
+    if review.get("sessionType") != "analysis" or not isinstance(report, dict):
+        raise HandoffError("Only completed medication reviews can be sent to a clinician.")
+    return report
+
+
+def _severity_for_report(report: dict[str, Any]) -> str:
+    summary = report.get("summary") if isinstance(report.get("summary"), dict) else {}
+    arbitration = summary.get("arbitration") if isinstance(summary.get("arbitration"), dict) else {}
+    if int(arbitration.get("hard_stop_count") or 0) > 0:
+        return "high"
+
+    risk_display = str((summary.get("risk") or {}).get("display") or "").lower()
+    if "high" in risk_display or "critical" in risk_display:
+        return "high"
+
+    candidates: list[dict[str, Any]] = []
+    for key in ("clinical_findings", "actions", "safety_issues"):
+        value = summary.get(key)
+        if isinstance(value, list):
+            candidates.extend(item for item in value if isinstance(item, dict))
+    result = report.get("result") if isinstance(report.get("result"), dict) else {}
+    for key in ("clinical_findings", "findings", "actions", "safety_issues"):
+        value = result.get(key)
+        if isinstance(value, list):
+            candidates.extend(item for item in value if isinstance(item, dict))
+
+    severities = {
+        str(item.get("severity") or item.get("priority") or "").strip().lower()
+        for item in candidates
+    }
+    if severities & {"critical", "major", "high", "severe"}:
+        return "high"
+    if severities & {"moderate", "medium"}:
+        return "medium"
+    return "low"
+
+
+def _patient_display_name(patient_name: str, report: dict[str, Any]) -> str:
+    summary = report.get("summary") if isinstance(report.get("summary"), dict) else {}
+    report_patient = summary.get("patient") if isinstance(summary.get("patient"), dict) else {}
+    report_name = str(report_patient.get("name") or "").strip()
+    if report_name and "unknown" not in report_name.lower():
+        return report_name[:120]
+    clean = str(patient_name or "").strip()
+    return (clean or "OpenRx patient")[:120]
+
+
+def _medication_count(review: dict[str, Any], report: dict[str, Any]) -> int | None:
+    summary = report.get("summary") if isinstance(report.get("summary"), dict) else {}
+    value = summary.get("medication_count")
+    if value is None:
+        value = review.get("medCount")
+    if value is None:
+        profile = review.get("intakeProfile") or report.get("intakeProfile") or {}
+        medications = profile.get("medications") if isinstance(profile, dict) else None
+        value = len(medications) if isinstance(medications, list) else None
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _row_to_dict(row: sqlite3.Row, *, include_snapshot: bool = False) -> dict[str, Any]:
+    payload = {
+        "id": row["id"],
+        "patientReviewId": row["patient_review_id"],
+        "clinicianId": int(row["clinician_id"]),
+        "clinicianPatientId": row["clinician_patient_id"],
+        "clinicianReviewId": row["clinician_review_id"],
+        "patientName": row["patient_name"],
+        "clinicianName": row["clinician_name"],
+        "severity": row["severity"],
+        "medicationCount": row["medication_count"],
+        "status": row["status"],
+        "consentedAt": row["consented_at"],
+        "submittedAt": row["submitted_at"],
+        "viewedAt": row["viewed_at"],
+    }
+    if include_snapshot:
+        try:
+            payload["review"] = json.loads(row["snapshot_json"])
+        except json.JSONDecodeError:
+            payload["review"] = None
+    return payload
+
+
+def _existing_submission(
+    conn: sqlite3.Connection,
+    *,
+    patient_id: int,
+    patient_review_id: str,
+    clinician_id: int,
+) -> sqlite3.Row | None:
+    return conn.execute(
+        """
+        SELECT * FROM patient_clinician_submissions
+        WHERE patient_id = ? AND patient_review_id = ? AND clinician_id = ?
+        """,
+        (patient_id, patient_review_id, clinician_id),
+    ).fetchone()
+
+
+def submit_review(
+    *,
+    patient_id: int,
+    patient_name: str,
+    patient_email: str | None,
+    saved_review: dict[str, Any],
+    clinician: dict[str, Any],
+    consented: bool,
+) -> dict[str, Any]:
+    if not consented:
+        raise HandoffError("Confirm consent before sharing this review.")
+    report = _report_from_review(saved_review)
+    patient_review_id = str(saved_review.get("id") or "").strip()
+    if not patient_review_id:
+        raise HandoffError("Saved review id is required.")
+    clinician_id = int(clinician["id"])
+
+    with _connect() as conn:
+        existing = _existing_submission(
+            conn,
+            patient_id=patient_id,
+            patient_review_id=patient_review_id,
+            clinician_id=clinician_id,
+        )
+        if existing:
+            return _row_to_dict(existing)
+        linked = conn.execute(
+            """
+            SELECT clinician_patient_id
+            FROM patient_clinician_submissions
+            WHERE patient_id = ? AND clinician_id = ?
+            ORDER BY submitted_at ASC
+            LIMIT 1
+            """,
+            (patient_id, clinician_id),
+        ).fetchone()
+
+    display_name = _patient_display_name(patient_name, report)
+    clinician_label = " ".join(
+        part for part in (clinician.get("name"), clinician.get("credential")) if part
+    ) or "OpenRx clinician"
+    profile = saved_review.get("intakeProfile") or report.get("intakeProfile") or {}
+    if not isinstance(profile, dict):
+        profile = {}
+
+    clinician_patient_id = linked["clinician_patient_id"] if linked else None
+    if not clinician_patient_id:
+        patient_record = registry_create_patient(
+            clinician_id,
+            display_name=display_name,
+            environment="production",
+            assigned_clinician=clinician_label,
+            demographics={
+                key: profile.get(key)
+                for key in ("age", "sex")
+                if profile.get(key) is not None
+            },
+            contact={"email": patient_email} if patient_email else None,
+            actor=f"patient:{patient_id}",
+        )
+        clinician_patient_id = patient_record["id"]
+
+    clinician_review_id = _new_id("submission-review")
+    registry_create_review(
+        clinician_id,
+        clinician_patient_id,
+        status="needs_review",
+        intake_profile=profile,
+        workspace={"source": "patient_submission", "patientReviewId": patient_review_id},
+        intake_step="patient_submitted",
+        report=report,
+        actor=f"patient:{patient_id}",
+        review_id=clinician_review_id,
+    )
+
+    submission_id = _new_id("submission")
+    now = _iso()
+    severity = _severity_for_report(report)
+    snapshot_json = json.dumps(saved_review, separators=(",", ":"), ensure_ascii=False)
+    with _connect() as conn:
+        try:
+            conn.execute(
+                """
+                INSERT INTO patient_clinician_submissions (
+                    id, patient_id, patient_review_id, clinician_id,
+                    clinician_patient_id, clinician_review_id,
+                    patient_name, clinician_name, severity, medication_count,
+                    status, consented_at, submitted_at, snapshot_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?, ?)
+                """,
+                (
+                    submission_id,
+                    patient_id,
+                    patient_review_id,
+                    clinician_id,
+                    clinician_patient_id,
+                    clinician_review_id,
+                    display_name,
+                    clinician_label,
+                    severity,
+                    _medication_count(saved_review, report),
+                    now,
+                    now,
+                    snapshot_json,
+                ),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            existing = _existing_submission(
+                conn,
+                patient_id=patient_id,
+                patient_review_id=patient_review_id,
+                clinician_id=clinician_id,
+            )
+            if existing:
+                return _row_to_dict(existing)
+            raise
+        row = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    return _row_to_dict(row)
+
+
+def list_patient_submissions(
+    patient_id: int,
+    patient_review_id: str | None = None,
+) -> list[dict[str, Any]]:
+    with _connect() as conn:
+        if patient_review_id:
+            rows = conn.execute(
+                """
+                SELECT * FROM patient_clinician_submissions
+                WHERE patient_id = ? AND patient_review_id = ?
+                ORDER BY submitted_at DESC
+                """,
+                (patient_id, patient_review_id),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT * FROM patient_clinician_submissions
+                WHERE patient_id = ?
+                ORDER BY submitted_at DESC
+                """,
+                (patient_id,),
+            ).fetchall()
+    return [_row_to_dict(row) for row in rows]
+
+
+def list_clinician_inbox(clinician_id: int) -> list[dict[str, Any]]:
+    with _connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM patient_clinician_submissions
+            WHERE clinician_id = ?
+            ORDER BY
+                CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,
+                submitted_at DESC
+            """,
+            (clinician_id,),
+        ).fetchall()
+    return [_row_to_dict(row) for row in rows]
+
+
+def get_clinician_submission(clinician_id: int, submission_id: str) -> dict[str, Any]:
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT * FROM patient_clinician_submissions
+            WHERE clinician_id = ? AND id = ?
+            """,
+            (clinician_id, submission_id),
+        ).fetchone()
+    if not row:
+        raise HandoffError("Submission not found.", status_code=404)
+    return _row_to_dict(row, include_snapshot=True)
+
+
+def mark_submission_viewed(clinician_id: int, submission_id: str) -> dict[str, Any]:
+    now = _iso()
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT * FROM patient_clinician_submissions
+            WHERE clinician_id = ? AND id = ?
+            """,
+            (clinician_id, submission_id),
+        ).fetchone()
+        if not row:
+            raise HandoffError("Submission not found.", status_code=404)
+        conn.execute(
+            """
+            UPDATE patient_clinician_submissions
+            SET status = 'viewed', viewed_at = COALESCE(viewed_at, ?)
+            WHERE id = ?
+            """,
+            (now, submission_id),
+        )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    return _row_to_dict(updated)

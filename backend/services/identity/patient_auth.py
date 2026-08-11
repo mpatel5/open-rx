@@ -359,6 +359,24 @@ def resolve_patient_id(token: str | None) -> int:
         return int(row["patient_id"])
 
 
+def resolve_patient_account(token: str | None) -> dict:
+    """Return the authenticated patient identity needed for an authorized handoff."""
+    patient_id = resolve_patient_id(token)
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM patient_accounts WHERE id = ?",
+            (patient_id,),
+        ).fetchone()
+    if not row:
+        raise AuthError("Patient account not found.", status_code=404)
+    return {
+        "id": patient_id,
+        "email": row["email"],
+        "name": row["display_name"] or "OpenRx patient",
+        "verified": bool(row["email_verified_at"]),
+    }
+
+
 def logout(token: str | None) -> dict:
     clean = (token or "").strip()
     if not clean:

@@ -6,8 +6,10 @@ import {
   autocompleteMedications,
   evaluateAdaptiveIntake,
   fetchAllergyOptions,
+  listPatientSubmissions,
   streamAssistant,
   streamMedicationQuestion,
+  submitPatientReviewToClinician,
 } from "../api";
 import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
@@ -85,8 +87,10 @@ import {
 } from "../lib/medAutocomplete";
 import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
 import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
+import "../styles/clinical-mission-control.css";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
+const SAVED_REVIEW_LEAD = "Here is your saved medication review.";
 const HELP_INTENTS = [
   {
     id: "review_all",
@@ -448,6 +452,10 @@ function PatientHome({
   const [saveNaming, setSaveNaming] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState("");
   const [saveNotice, setSaveNotice] = useState(null);
+  const [patientView, setPatientView] = useState("dashboard");
+  const [submissionUpdates, setSubmissionUpdates] = useState([]);
+  const [submissionUpdatesLoading, setSubmissionUpdatesLoading] = useState(false);
+  const [submissionUpdatesError, setSubmissionUpdatesError] = useState(null);
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [selectedReactions, setSelectedReactions] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
@@ -485,6 +493,30 @@ function PatientHome({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, error, running, asking, gatherStep, reviewTick]);
+
+  useEffect(() => {
+    if (!patientSession || patientView !== "inbox") return;
+    let cancelled = false;
+    setSubmissionUpdatesLoading(true);
+    setSubmissionUpdatesError(null);
+    listPatientSubmissions()
+      .then((result) => {
+        if (!cancelled) {
+          setSubmissionUpdates(Array.isArray(result?.submissions) ? result.submissions : []);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSubmissionUpdatesError(err?.message || "Could not load your Inbox.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSubmissionUpdatesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [patientSession, patientView]);
 
   function markReviewDirty() {
     setReviewSaved(false);
@@ -575,6 +607,40 @@ function PatientHome({
     setReviewSaved(true);
     setSaveNaming(false);
     setSaveNotice(`Saved “${entry.name || name}”.`);
+  }
+
+  async function submitLatestReviewToClinician({ clinicianId, consent }) {
+    if (!patientSession || !onSaveReview || !latestAnalysis) {
+      throw new Error("Sign in and complete a medication review before sending it.");
+    }
+    const id = caseId || `review-${Date.now()}`;
+    if (!caseId) setCaseId(id);
+    const profile = latestAnalysis.intakeProfile || profileDraft || null;
+    const activeMessage = [...messages].reverse().find((message) => message.analysis);
+    const name = savedReviewName || patientCaseLabel(latestAnalysis, profile);
+    const entry = await onSaveReview({
+      id,
+      analysis: latestAnalysis,
+      intakeProfile: profile,
+      name,
+      helpIntent,
+      findingsVariant: activeMessage?.findingsVariant || "full",
+    });
+    if (!entry) {
+      throw new Error("Could not save the review before sending it.");
+    }
+    setSavedReviewName(entry.name || name);
+    setReviewSaved(true);
+    setSaveNaming(false);
+    setSaveNotice(`Saved “${entry.name || name}”.`);
+    const result = await submitPatientReviewToClinician(entry.id, clinicianId, consent);
+    if (result?.submission) {
+      setSubmissionUpdates((current) => [
+        result.submission,
+        ...current.filter((item) => item.id !== result.submission.id),
+      ]);
+    }
+    return result;
   }
 
   function pushAnalysis(analysis, lead, { findingsVariant = "full" } = {}) {
@@ -2864,66 +2930,117 @@ function PatientHome({
 
   return (
     <div className="patient-shell patient-shell--with-sidebar">
-      <aside className="provider-sidebar patient-sidebar no-print">
-        <div className="provider-identity">
-          <p className="provider-identity-label">Patient</p>
-          <p className="provider-identity-name">
-            {patientSession?.email || "Guest"}
-          </p>
+      <aside className="cmc-nav-rail patient-sidebar no-print" aria-label="Patient navigation">
+        <div className="cmc-nav-brand">
+          <p className="cmc-nav-kicker">OpenRx</p>
+          <p className="cmc-nav-title">Patient portal</p>
         </div>
 
-        {patientSession && (latestAnalysis || askSessionDone) && onNewReview && (
-          <button
-            type="button"
-            className="primary-button provider-new-review"
-            onClick={onNewReview}
-          >
-            Start a new review
-          </button>
-        )}
-
-        {patientSession && (
+        {patientSession ? (
           <>
-        <h3 className="sidebar-heading">Saved reviews</h3>
-        <div className="sidebar-history">
-          {savedReviews.length === 0 && <p className="muted">No saved reviews yet.</p>}
-          {savedReviews.map((entry) => (
-            <div
-              key={entry.id}
-              className={`sidebar-history-row${
-                entry.id === caseId ? " sidebar-history-row--active" : ""
-              }`}
-            >
-              <button
-                type="button"
-                className="sidebar-history-item"
-                onClick={() => onOpenSavedReview?.(entry)}
-                disabled={!isPatientCaseOpenable(entry)}
-              >
-                <span>{entry.name}</span>
-                <span className="muted">
-                  {entry.sessionType === "qa"
-                    ? (entry.qaMeta?.medication || "Q&A")
-                    : `${entry.medCount ?? "—"} meds · ${entry.risk || "—"}`}
-                  {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
-                </span>
-              </button>
-              <button
-                type="button"
-                className="sidebar-history-delete"
-                onClick={(event) => handleDeleteSavedReview(entry, event)}
-                aria-label={`Delete ${entry.name}`}
-              >
-                Delete
-              </button>
-            </div>
-          ))}
-        </div>
+            <nav className="cmc-nav-list" aria-label="Primary">
+              {[
+                { id: "dashboard", label: "Dashboard" },
+                { id: "inbox", label: "Inbox" },
+                { id: "reports", label: "Reports" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`cmc-nav-item${patientView === item.id ? " cmc-nav-item--active" : ""}`}
+                  aria-current={patientView === item.id ? "page" : undefined}
+                  onClick={() => setPatientView(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
           </>
+        ) : (
+          <p className="muted patient-nav-guest-note">
+            Sign in to save reports, send a review, and receive updates.
+          </p>
         )}
       </aside>
 
-      <section className="patient-main">
+      <section className={`patient-main${patientView === "dashboard" ? "" : " patient-main--portal"}`}>
+      {patientView === "inbox" && (
+        <section className="patient-portal-panel" aria-labelledby="patient-inbox-title">
+          <header className="patient-portal-header">
+            <p className="cmc-nav-kicker">Patient portal</p>
+            <h1 id="patient-inbox-title">Inbox</h1>
+            <p>Track medication reviews you have shared with a clinician.</p>
+          </header>
+          {submissionUpdatesLoading && <p className="muted" role="status">Loading updates…</p>}
+          {submissionUpdatesError && <p className="error-banner" role="alert">{submissionUpdatesError}</p>}
+          {!submissionUpdatesLoading && !submissionUpdatesError && submissionUpdates.length === 0 && (
+            <div className="patient-portal-empty">
+              <h2>No messages yet</h2>
+              <p>When you send a review, its status will appear here.</p>
+            </div>
+          )}
+          <div className="patient-submission-list">
+            {submissionUpdates.map((submission) => (
+              <article key={submission.id} className="patient-submission-row">
+                <div>
+                  <h2>{submission.clinicianName}</h2>
+                  <p>
+                    Medication review · {submission.medicationCount ?? "—"} medicines · {formatSavedReviewWhen(submission.submittedAt)}
+                  </p>
+                </div>
+                <span className={`patient-submission-status patient-submission-status--${submission.status}`}>
+                  {submission.status === "viewed" ? "Viewed" : "Sent"}
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {patientView === "reports" && (
+        <section className="patient-portal-panel" aria-labelledby="patient-reports-title">
+          <header className="patient-portal-header">
+            <p className="cmc-nav-kicker">Patient portal</p>
+            <h1 id="patient-reports-title">Clinical reports</h1>
+            <p>Review the medication reports and answers saved to your account.</p>
+          </header>
+          {savedReviews.length === 0 ? (
+            <div className="patient-portal-empty">
+              <h2>No saved reports yet</h2>
+              <p>Complete a medication review and save it to see it here.</p>
+            </div>
+          ) : (
+            <div className="patient-report-list">
+              {savedReviews.map((entry) => (
+                <article key={entry.id} className="patient-report-row">
+                  <button
+                    type="button"
+                    className="patient-report-open"
+                    onClick={() => onOpenSavedReview?.(entry)}
+                    disabled={!isPatientCaseOpenable(entry)}
+                  >
+                    <strong>{entry.name}</strong>
+                    <span>
+                      {entry.sessionType === "qa"
+                        ? (entry.qaMeta?.medication || "Medication Q&A")
+                        : `${entry.medCount ?? "—"} medicines · ${entry.risk || "Risk not determined"}`}
+                      {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={(event) => handleDeleteSavedReview(entry, event)}
+                    aria-label={`Delete ${entry.name}`}
+                  >
+                    Delete
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       <header className="patient-print-header print-only" aria-hidden="true">
         <p className="patient-print-brand">OpenRx</p>
         <h1 className="patient-print-title">{printTitleForIntent(helpIntent)}</h1>
@@ -3195,6 +3312,11 @@ function PatientHome({
                   onCancelSaveReview={cancelSaveNaming}
                   savedReviewName={savedReviewName}
                   reviewSaved={reviewSaved}
+                  onSubmitToClinician={
+                    patientSession && isLatestAnalysisMessage(message)
+                      ? submitLatestReviewToClinician
+                      : undefined
+                  }
                   onAskQuestion={(question) => {
                     if (asking || busy) return;
                     setMessages((prev) => [

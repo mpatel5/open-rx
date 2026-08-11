@@ -1,3 +1,5 @@
+import PatientClinicianShare from "./PatientClinicianShare";
+
 function PatientReviewSaveActions({
   onRequestSaveReview,
   saveNaming = false,
@@ -11,8 +13,9 @@ function PatientReviewSaveActions({
   namingTitle = "Save this review",
   namingHint = "Add a short name so you can find it again in Saved reviews.",
   onPrint,
+  onSubmitToClinician,
 }) {
-  if (!onRequestSaveReview) return null;
+  if (!onRequestSaveReview && !onSubmitToClinician) return null;
 
   if (saveNaming) {
     return (
@@ -70,17 +73,20 @@ function PatientReviewSaveActions({
             Print for your provider
           </button>
         )}
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={onRequestSaveReview}
-          disabled={reviewSaved}
-        >
-          {reviewSaved
-            ? (savedReviewName ? `Saved · ${savedReviewName}` : "Saved")
-            : saveLabel}
-        </button>
+        {onRequestSaveReview && (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onRequestSaveReview}
+            disabled={reviewSaved}
+          >
+            {reviewSaved
+              ? (savedReviewName ? `Saved · ${savedReviewName}` : "Saved")
+              : saveLabel}
+          </button>
+        )}
       </div>
+      {onSubmitToClinician && <PatientClinicianShare onSubmit={onSubmitToClinician} />}
     </div>
   );
 }

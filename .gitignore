@@ -38,6 +38,7 @@ openrx_guideline_overrides.db
 data/clinician_accounts.db
 data/clinician_registry.db
 data/patient_accounts.db
+data/patient_clinician_handoff.db
 data/platform_accounts.db
 
 # Operator-downloaded reference PDFs (licensed; local only)

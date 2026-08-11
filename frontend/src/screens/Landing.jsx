@@ -1,8 +1,10 @@
+import OpenRxMark from "../components/OpenRxMark";
+
 function Landing({ onChooseRole }) {
   return (
     <section className="landing" aria-labelledby="landing-title">
       <div className="landing-hero">
-        <div className="landing-rx-mark" aria-hidden="true">Rx</div>
+        <OpenRxMark className="landing-rx-mark" />
         <p className="landing-eyebrow">Medication clarity, one step at a time</p>
         <h1 id="landing-title" className="landing-brand">OpenRx</h1>
         <p className="landing-tagline">

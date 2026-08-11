@@ -5,8 +5,12 @@ import "../styles/clinical-mission-control.css";
 
 export default function ClinicianInbox({
   workspace,
+  submissions = [],
+  loading = false,
+  error = null,
   onNavigate,
   onOpenCase,
+  onOpenSubmission,
   onMarkRead,
 }) {
   const items = sortInbox(workspace);
@@ -22,9 +26,44 @@ export default function ClinicianInbox({
           </div>
         </header>
 
-        {items.length === 0 ? (
-          <div className="cmc-panel-empty"><p>No inbox messages yet.</p></div>
-        ) : (
+        <section className="cmc-panel-section" aria-labelledby="patient-submissions-title">
+          <h2 id="patient-submissions-title" className="cmc-section-title">Patient submissions</h2>
+          {loading && <div className="cmc-panel-empty"><p>Loading submissions…</p></div>}
+          {error && <p className="error-banner" role="alert">{error}</p>}
+          {!loading && !error && submissions.length === 0 && (
+            <div className="cmc-panel-empty"><p>No patient submissions yet.</p></div>
+          )}
+          {!loading && submissions.length > 0 && (
+            <div className="cmc-panel-list">
+              {submissions.map((submission) => (
+                <button
+                  key={submission.id}
+                  type="button"
+                  className={`cmc-panel-row${submission.status === "viewed" ? "" : " cmc-panel-row--unread"}`}
+                  onClick={() => onOpenSubmission?.(submission)}
+                >
+                  <div className="cmc-panel-row-main">
+                    <p className="cmc-panel-row-title">New medication review</p>
+                    <p className="cmc-panel-row-meta">{submission.patientName || "Patient"}</p>
+                    <p className="cmc-panel-row-diagnoses">
+                      {submission.medicationCount ?? "—"} medicines · {submission.status === "viewed" ? "Viewed" : "Needs review"}
+                    </p>
+                  </div>
+                  <div className="cmc-panel-row-side">
+                    <span className={`cmc-priority-chip cmc-priority-chip--${submission.severity || "low"}`}>
+                      {submission.severity === "high" ? "🟠 High" : submission.severity === "medium" ? "🟡 Medium" : "🟢 Low"}
+                    </span>
+                    <p className="cmc-panel-row-time">{formatPanelTimestamp(submission.submittedAt)}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {items.length > 0 && (
+          <section className="cmc-panel-section" aria-labelledby="clinical-activity-title">
+            <h2 id="clinical-activity-title" className="cmc-section-title">Clinical activity</h2>
           <div className="cmc-panel-list">
             {items.map((item) => (
               <button
@@ -47,6 +86,7 @@ export default function ClinicianInbox({
               </button>
             ))}
           </div>
+          </section>
         )}
       </main>
     </div>

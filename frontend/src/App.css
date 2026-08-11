@@ -61,6 +61,9 @@ body {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -114,7 +117,6 @@ body {
 }
 
 .topbar-clinician-name {
-  margin-left: 8px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -2833,7 +2835,7 @@ pre {
 /* ── Patient shell ────────────────────────────────────────── */
 .patient-shell--with-sidebar {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 0;
   min-height: calc(100vh - 56px);
   margin: -16px -12px -48px;

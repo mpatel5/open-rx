@@ -108,6 +108,27 @@ def list_saved_reviews(token: str | None) -> list[dict]:
     return [_row_to_entry(row) for row in rows]
 
 
+def get_saved_review(token: str | None, review_id: str) -> dict:
+    """Return one review owned by the authenticated patient."""
+    patient_id = resolve_patient_id(token)
+    clean_id = str(review_id or "").strip()
+    if not clean_id:
+        raise AuthError("Review id is required.")
+    with _connect() as conn:
+        init_patient_saved_reviews_db(conn)
+        row = conn.execute(
+            """
+            SELECT *
+            FROM patient_saved_reviews
+            WHERE patient_id = ? AND review_id = ?
+            """,
+            (patient_id, clean_id),
+        ).fetchone()
+    if not row:
+        raise AuthError("Saved review not found.", status_code=404)
+    return _row_to_entry(row)
+
+
 def upsert_saved_review(token: str | None, entry: dict) -> list[dict]:
     patient_id = resolve_patient_id(token)
     normalized = _normalize_entry(entry)

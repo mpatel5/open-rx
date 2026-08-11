@@ -239,6 +239,62 @@ def _provider_payload(row: sqlite3.Row) -> dict:
     }
 
 
+def _directory_payload(row: sqlite3.Row) -> dict:
+    """Public clinician fields safe to show in the patient directory."""
+    return {
+        "id": int(row["id"]),
+        "name": row["provider_name"] or "OpenRx clinician",
+        "credential": row["provider_credential"],
+        "taxonomy": row["provider_taxonomy"],
+    }
+
+
+def list_verified_clinicians(*, query: str = "", limit: int = 25) -> list[dict]:
+    """Return verified clinicians without exposing email, NPI, or auth data."""
+    clean_query = str(query or "").strip().lower()
+    safe_limit = max(1, min(int(limit), 50))
+    with _connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, provider_name, provider_credential, provider_taxonomy
+            FROM clinician_accounts
+            WHERE email_verified_at IS NOT NULL
+              AND (
+                ? = ''
+                OR LOWER(COALESCE(provider_name, '')) LIKE ?
+                OR LOWER(COALESCE(provider_credential, '')) LIKE ?
+                OR LOWER(COALESCE(provider_taxonomy, '')) LIKE ?
+              )
+            ORDER BY LOWER(COALESCE(provider_name, '')), id
+            LIMIT ?
+            """,
+            (
+                clean_query,
+                f"%{clean_query}%",
+                f"%{clean_query}%",
+                f"%{clean_query}%",
+                safe_limit,
+            ),
+        ).fetchall()
+    return [_directory_payload(row) for row in rows]
+
+
+def get_verified_clinician(clinician_id: int) -> dict:
+    """Resolve a verified directory clinician or raise a safe not-found error."""
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT id, provider_name, provider_credential, provider_taxonomy
+            FROM clinician_accounts
+            WHERE id = ? AND email_verified_at IS NOT NULL
+            """,
+            (int(clinician_id),),
+        ).fetchone()
+    if not row:
+        raise AuthError("Clinician not found.", status_code=404)
+    return _directory_payload(row)
+
+
 def _require_verified_npi(npi: str) -> dict:
     clean = normalize_npi(npi)
     if not clean:
