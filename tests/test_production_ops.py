@@ -196,6 +196,7 @@ def test_guideline_rag_evidence_resolves_reference_url_from_source_registry():
     assert evidence[0].reference_url.startswith("http")
 
 
+@pytest.mark.live
 def test_polypharmacy_demo_passes_evidence_validation_with_production_defaults(monkeypatch):
     from backend.api import _run_analysis
     from backend.services.knowledge.production_ops import bootstrap_production_operations

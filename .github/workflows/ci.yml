@@ -30,4 +30,4 @@ jobs:
       - name: Run tests
         env:
           OPENRX_SKIP_DAILYMED_DOSE_ENRICH: "1"
-        run: PYTHONPATH=. pytest tests/ -q
+        run: PYTHONPATH=. pytest tests/ -q -m "not live"
