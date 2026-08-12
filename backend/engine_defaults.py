@@ -233,6 +233,10 @@ HEURISTICS: dict[str, dict | list] = {
             "theophylline_level",
         ],
     },
+    # Used when a label states a therapeutic range but no explicit toxic threshold.
+    "parser_fallbacks": {
+        "toxic_threshold_multiplier": 1.5,
+    },
     "diabetes_condition_keywords": [
         "diabetes",
         "diabetes mellitus",

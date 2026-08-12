@@ -394,7 +394,9 @@ def parse_tdm_rule(text: str, ingredient: str) -> dict | None:
     else:
         from backend.clinical_config import parser_fallback_config
 
-        toxic_threshold = high * float(parser_fallback_config()["toxic_threshold_multiplier"])
+        fallback = parser_fallback_config() or {}
+        multiplier = float(fallback.get("toxic_threshold_multiplier") or 1.5)
+        toxic_threshold = high * multiplier
 
     clause = _clause_after(text, range_match.start(), 200)
     return {
