@@ -57,9 +57,13 @@ def _med_names(meds: list[dict[str, Any]] | list[str]) -> list[str]:
     return names
 
 
-def _observation_from_mapping(raw: dict[str, Any] | OpioidObservation) -> OpioidObservation:
+def _observation_from_mapping(
+    raw: dict[str, Any] | OpioidObservation | Any,
+) -> OpioidObservation | None:
     if isinstance(raw, OpioidObservation):
         return raw
+    if not isinstance(raw, dict):
+        return None
     return OpioidObservation(
         observation_date=raw.get("observation_date") or raw.get("date"),
         medications=list(raw.get("medications") or []),
@@ -129,7 +133,11 @@ def build_opioid_trajectory_features(
     taps_status: str | None = None,
     taps_result: dict[str, Any] | None = None,
 ) -> OpioidTrajectoryFeatures:
-    obs_list = [_observation_from_mapping(item) for item in (observations or [])]
+    obs_list = [
+        obs
+        for obs in (_observation_from_mapping(item) for item in (observations or []))
+        if obs is not None
+    ]
     dated = [obs for obs in obs_list if _parse_date(obs.observation_date)]
     dated.sort(key=lambda o: _parse_date(o.observation_date) or date.min)
 

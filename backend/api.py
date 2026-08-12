@@ -3,6 +3,7 @@ import logging
 import os
 import shutil
 import tempfile
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -185,38 +186,57 @@ def root():
     return {"message": "OpenRx API is running", "llm_available": llm_available()}
 
 
+def _analysis_debug_enabled() -> bool:
+    """True when local/dev should surface exception class/message to the client."""
+    if os.environ.get("OPENRX_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}:
+        return True
+    env = os.environ.get("ENV", os.environ.get("ENVIRONMENT", "")).strip().lower()
+    return env in {"development", "dev", "local"}
+
+
 def _run_analysis(*, file_path: str | None = None, input_result: dict | None = None) -> dict:
     """Shared analyze wrapper: pipeline → summary → precomputed explanations."""
+    error_id = uuid.uuid4().hex[:12]
     try:
         result = execute_pipeline(file_path=file_path, input_result=input_result)
+
+        summary = build_frontend_summary(result)
+
+        # Precompute plain-language explanations alongside the deterministic run so
+        # both role views render instantly; fall back to engine reasons when the
+        # LLM is unavailable.
+        explanations = generate_action_explanations(summary.get("actions") or [])
+        for action in summary.get("actions") or []:
+            if isinstance(action, dict):
+                action["plain_language"] = explanations.get(action.get("id"))
+
+        return {
+            "ok": True,
+            "llm_available": llm_available(),
+            "summary": summary,
+            "result": result,
+        }
     except PipelineInputError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except NoMedicationsFound:
         raise HTTPException(status_code=422, detail="No medications found in the input.")
     except HTTPException:
         raise
-    except Exception:
-        logger.exception("Pipeline failed")
-        raise HTTPException(
-            status_code=500,
-            detail="Analysis failed unexpectedly. Please try again or contact support.",
-        )
-
-    summary = build_frontend_summary(result)
-
-    # Precompute plain-language explanations alongside the deterministic run so
-    # both role views render instantly; fall back to engine reasons when the
-    # LLM is unavailable.
-    explanations = generate_action_explanations(summary["actions"])
-    for action in summary["actions"]:
-        action["plain_language"] = explanations.get(action.get("id"))
-
-    return {
-        "ok": True,
-        "llm_available": llm_available(),
-        "summary": summary,
-        "result": result,
-    }
+    except Exception as exc:
+        # Always keep the full traceback + correlation id in server logs.
+        logger.exception("Pipeline failed error_id=%s", error_id)
+        if _analysis_debug_enabled():
+            detail = (
+                "Analysis failed unexpectedly. "
+                f"[error_id={error_id}] {type(exc).__name__}: {exc}"
+            )
+        else:
+            # Production stays user-safe; error_id lets support match server logs.
+            detail = (
+                "Analysis failed unexpectedly. Please try again or contact support. "
+                f"(error_id: {error_id})"
+            )
+        raise HTTPException(status_code=500, detail=detail) from exc
 
 
 # Plain `def` (not async) so FastAPI runs the multi-second pipeline in its

@@ -116,6 +116,16 @@ def _attach_reports(result: dict, clinical_report: dict, cost_report: dict) -> N
     result["deprescribing_finding_count"] = clinical_report.get("deprescribing_finding_count", 0)
     result["guideline_optimizer_finding_count"] = clinical_report.get("guideline_optimizer_finding_count", 0)
     result["deprescribing_report"] = clinical_report.get("deprescribing_report") or {}
+    result["geriatric_safety_report"] = clinical_report.get("geriatric_safety_report") or {}
+    result["geriatric_safety_finding_count"] = clinical_report.get(
+        "geriatric_safety_finding_count", 0
+    )
+    result["substance_related_risk_report"] = (
+        clinical_report.get("substance_related_risk_report") or {}
+    )
+    result["substance_related_risk_finding_count"] = clinical_report.get(
+        "substance_related_risk_finding_count", 0
+    )
     result["findings_catalog"] = clinical_report.get("findings_catalog") or {}
     result["guideline_report"] = clinical_report["guideline_report"]
     result["safety_issue_report"] = clinical_report["safety_issue_report"]

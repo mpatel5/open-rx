@@ -711,10 +711,18 @@ def build_trajectory_from_patient_context(
     """
     patient = patient or {}
     substance_report = substance_report or {}
-    observations = list(patient.get("opioid_trajectory_observations") or [])
-    medications = list(patient.get("medications") or [])
+    observations_raw = patient.get("opioid_trajectory_observations") or []
+    if not isinstance(observations_raw, list):
+        observations_raw = []
+    observations = [item for item in observations_raw if isinstance(item, dict)]
+    medications_raw = patient.get("medications") or []
+    medications = list(medications_raw) if isinstance(medications_raw, list) else []
 
-    findings = list(substance_report.get("findings") or [])
+    findings = [
+        item
+        for item in (substance_report.get("findings") or [])
+        if isinstance(item, dict)
+    ]
     naloxone = any(
         "naloxone" in str(f.get("headline") or "").lower()
         or "naloxone" in str((f.get("extra") or {}).get("criterion_id") or "").lower()
@@ -742,9 +750,15 @@ def build_trajectory_from_patient_context(
         if last.get("benzodiazepine_medications"):
             benzo_hint = True
 
-    screening = substance_report.get("screening") or {}
+    screening = substance_report.get("screening")
+    if not isinstance(screening, dict):
+        screening = {}
     taps_status = screening.get("status") or patient.get("taps_status")
-    screening_results = substance_report.get("screening_results") or []
+    screening_results = [
+        item
+        for item in (substance_report.get("screening_results") or [])
+        if isinstance(item, dict)
+    ]
     if screening_results and not taps_status:
         taps_status = str(screening_results[0].get("status") or "available")
 
