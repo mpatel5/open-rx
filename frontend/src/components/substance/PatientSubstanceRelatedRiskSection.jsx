@@ -1,5 +1,5 @@
 import { useState } from "react";
-import PreventiveCollapsibleSection from "./PreventiveCollapsibleSection.jsx";
+import PreventiveCollapsibleSection from "../preventive/PreventiveCollapsibleSection.jsx";
 import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
 import {
   buildPatientSubstanceRelatedRiskPresentation,
