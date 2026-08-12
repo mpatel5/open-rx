@@ -9,7 +9,8 @@
   --line-strong: #c8d8d2;
   --paper: #ffffff;
   --paper-soft: #f2f7f4;
-  --wash: #f7f3ea;
+  --wash: #ffffff;
+  --sidebar: #f9f9f9;
   --accent: #11796d;
   --accent-deep: #0b5c54;
   --accent-soft: #dcefe9;
@@ -21,49 +22,39 @@
   --shadow-sm: 0 1px 2px rgba(24, 51, 47, 0.05);
   --shadow-md: 0 12px 36px rgba(35, 74, 67, 0.09);
   --shadow-accent: 0 10px 28px rgba(17, 121, 109, 0.18);
-  background:
-    radial-gradient(circle at 50% -8%, rgba(17, 121, 109, 0.11), transparent 32rem),
-    var(--wash);
+  background: var(--wash);
 }
 
 .shell--entry .topbar,
 .shell--patient .topbar {
-  background: rgba(247, 243, 234, 0.9);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom-color: rgba(17, 121, 109, 0.12);
   backdrop-filter: blur(14px);
 }
 
-.shell--entry .brand,
-.shell--patient .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: -0.08em;
+  flex: 0 0 auto;
+  color: #0d0d0d;
 }
 
-.shell--clinician .brand-mark {
-  display: none;
+.shell--entry .brand,
+.shell--patient .brand,
+.shell--clinician .brand {
+  color: #0d0d0d;
 }
 
 .shell--patient .role-chip {
   background: var(--accent-soft);
   color: var(--accent-deep);
   border-color: rgba(17, 121, 109, 0.18);
+}
+
+.shell--clinician .role-chip--clinician {
+  background: #eef3ff;
+  color: #1d4ed8;
+  border-color: #dbe4ff;
 }
 
 /* Landing */
@@ -79,21 +70,10 @@
 }
 
 .landing-rx-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 104px;
   height: 104px;
   margin-bottom: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: var(--shadow-accent);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 56px;
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: -0.09em;
+  color: #0d0d0d;
 }
 
 .landing-eyebrow {
@@ -108,6 +88,7 @@
 .shell--entry .landing-brand,
 .shell--patient .landing-brand {
   display: block;
+  color: var(--accent-deep);
   font-size: clamp(42px, 7vw, 58px);
 }
 
@@ -119,12 +100,16 @@
   line-height: 1.55;
 }
 
+.shell--entry .content {
+  width: min(60rem, calc(100% - 32px));
+}
+
 .shell--entry .role-grid,
 .shell--patient .role-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  width: min(760px, 100%);
+  width: min(920px, 100%);
 }
 
 .shell--entry .role-card,
@@ -132,9 +117,9 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   border-radius: var(--radius-lg);
-  padding: 20px;
+  padding: 18px;
   text-align: left;
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -163,6 +148,7 @@
 .role-card-copy {
   display: flex;
   flex-direction: column;
+  align-self: start;
   min-width: 0;
 }
 
@@ -176,8 +162,9 @@
 }
 
 .role-card-copy strong {
-  font-size: 15px;
+  font-size: clamp(13px, 1.18vw, 15px);
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .role-card-copy > span:last-child {
@@ -207,9 +194,10 @@
 .intent-prompts--entry {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 10px;
   width: 100%;
-  max-width: 42rem;
+  max-width: var(--chat-max);
 }
 
 .intent-prompt--entry {
@@ -217,24 +205,10 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 12px;
-  min-height: 86px;
+  min-height: 96px;
   padding: 14px;
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-}
-
-.intent-prompt--entry:first-child {
-  grid-column: 1 / -1;
-  min-height: 96px;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: var(--shadow-accent);
-}
-
-.intent-prompt--entry:first-child:hover:not(:disabled) {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
 }
 
 .intent-prompt-icon {
@@ -250,11 +224,6 @@
   font-weight: 700;
 }
 
-.intent-prompt--entry:first-child .intent-prompt-icon {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-}
-
 .intent-prompt-copy {
   display: flex;
   flex-direction: column;
@@ -266,18 +235,244 @@
   line-height: 1.35;
 }
 
-.intent-prompt--entry:first-child .intent-prompt-title,
-.intent-prompt--entry:first-child .intent-prompt-desc {
-  color: #ffffff;
-}
-
 .intent-prompt-arrow {
   color: var(--accent);
   font-size: 18px;
 }
 
-.intent-prompt--entry:first-child .intent-prompt-arrow {
-  color: #ffffff;
+/* Signed-in patient portal and clinician handoff */
+.patient-sidebar.cmc-nav-rail {
+  background: var(--sidebar);
+  border-right-color: var(--line);
+}
+
+.patient-sidebar .cmc-nav-item--active {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.patient-nav-guest-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.patient-main--portal > :not(.patient-portal-panel) {
+  display: none !important;
+}
+
+.patient-portal-panel {
+  width: min(var(--chat-max), 100%);
+  margin: 0 auto;
+}
+
+.patient-portal-header {
+  margin-bottom: 24px;
+}
+
+.patient-portal-header h1 {
+  margin: 5px 0 6px;
+  color: var(--ink);
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.035em;
+}
+
+.patient-portal-header > p:last-child {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.patient-portal-empty,
+.patient-submission-row,
+.patient-report-row {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.patient-portal-empty {
+  padding: 26px;
+}
+
+.patient-portal-empty h2,
+.patient-portal-empty p,
+.patient-submission-row h2,
+.patient-submission-row p {
+  margin: 0;
+}
+
+.patient-portal-empty h2,
+.patient-submission-row h2 {
+  font-size: 15px;
+}
+
+.patient-portal-empty p,
+.patient-submission-row p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.patient-submission-list,
+.patient-report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.patient-submission-row,
+.patient-report-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+.patient-submission-status {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.patient-submission-status--viewed {
+  background: var(--ok-wash);
+  color: var(--ok-ink);
+}
+
+.patient-report-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.patient-report-open span {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.patient-share {
+  width: 100%;
+}
+
+.patient-share-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+}
+
+.patient-share-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.patient-share-heading h4,
+.patient-share-heading p {
+  margin: 0;
+}
+
+.patient-share-heading p {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.patient-share-search {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.patient-share-search input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.patient-clinician-list {
+  display: grid;
+  gap: 8px;
+}
+
+.patient-clinician-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.patient-clinician-option--selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(17, 121, 109, 0.1);
+}
+
+.patient-clinician-option span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.patient-clinician-option small {
+  color: var(--ink-soft);
+}
+
+.patient-share-consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.patient-share-success {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid rgba(17, 121, 109, 0.25);
+  border-radius: var(--radius);
+  background: var(--ok-wash);
+  color: var(--ok-ink);
+}
+
+.patient-share-success p {
+  margin: 3px 0 0;
+  font-size: 12px;
 }
 
 /* Analysis progress */
@@ -337,6 +532,13 @@
 }
 
 /* Intake form progress + summary */
+.shell--patient .intake-form-stack {
+  width: 100%;
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media screen {
   .intake-form-stack--ready > .intake-card--complete {
     display: none;
@@ -516,10 +718,6 @@
     grid-template-columns: 1fr;
   }
 
-  .intent-prompt--entry:first-child {
-    grid-column: auto;
-  }
-
   .review-ready-copy {
     grid-template-columns: 1fr;
     gap: 2px;
@@ -529,6 +727,33 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 2px;
+  }
+
+  .patient-sidebar.cmc-nav-rail {
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px;
+  }
+
+  .patient-sidebar .cmc-nav-brand {
+    margin-bottom: 12px;
+  }
+
+  .patient-sidebar .cmc-nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .patient-sidebar .cmc-nav-item {
+    flex: 1 0 auto;
+    text-align: center;
+  }
+
+  .patient-submission-row,
+  .patient-report-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

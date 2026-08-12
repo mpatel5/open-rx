@@ -41,8 +41,15 @@ export async function request(path, options = {}) {
   const clinicianToken = getClinicianAuthToken();
   const patientToken = getPatientAuthToken();
   if (!headers.Authorization) {
-    if (clinicianToken) headers.Authorization = `Bearer ${clinicianToken}`;
-    else if (patientToken) headers.Authorization = `Bearer ${patientToken}`;
+    if (path.startsWith("/api/patient/") && patientToken) {
+      headers.Authorization = `Bearer ${patientToken}`;
+    } else if (path.startsWith("/api/clinician/") && clinicianToken) {
+      headers.Authorization = `Bearer ${clinicianToken}`;
+    } else if (clinicianToken) {
+      headers.Authorization = `Bearer ${clinicianToken}`;
+    } else if (patientToken) {
+      headers.Authorization = `Bearer ${patientToken}`;
+    }
   }
 
   let response;
@@ -238,6 +245,34 @@ export function upsertPatientReview(reviewId, entry) {
 export function deletePatientReview(reviewId) {
   return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}`, {
     method: "DELETE",
+  });
+}
+
+export function listPatientClinicians(query = "") {
+  const params = new URLSearchParams();
+  if (String(query || "").trim()) params.set("q", String(query).trim());
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  return request(`/api/patient/clinicians${suffix}`);
+}
+
+export function submitPatientReviewToClinician(reviewId, clinicianId, consent) {
+  return postJson(`/api/patient/reviews/${encodeURIComponent(reviewId)}/submissions`, {
+    clinician_id: Number(clinicianId),
+    consent: Boolean(consent),
+  });
+}
+
+export function listPatientSubmissions() {
+  return request("/api/patient/submissions");
+}
+
+export function fetchClinicianSubmissionInbox() {
+  return request("/api/clinician/inbox");
+}
+
+export function markClinicianSubmissionViewed(submissionId) {
+  return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/view`, {
+    method: "POST",
   });
 }
 

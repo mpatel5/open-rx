@@ -61,6 +61,9 @@ body {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -114,7 +117,6 @@ body {
 }
 
 .topbar-clinician-name {
-  margin-left: 8px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -137,6 +139,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  width: 100%;
   max-width: 28rem;
   margin: 0 auto;
 }
@@ -2863,7 +2866,7 @@ pre {
 /* ── Patient shell ────────────────────────────────────────── */
 .patient-shell--with-sidebar {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 0;
   min-height: calc(100vh - 56px);
   margin: -16px -12px -48px;
@@ -2872,23 +2875,42 @@ pre {
 }
 
 .patient-main {
-  padding: 8px 0 0;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  background: var(--paper);
+}
+
+.patient-main > .link-button,
+.patient-main > .intake-progress,
+.patient-main > .patient-print-bar,
+.patient-main > .conversation-thread,
+.patient-main > .composer-wrap,
+.patient-main > .provider-save-notice {
+  width: min(var(--chat-max), 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.patient-main > .link-button {
+  text-align: left;
 }
 
 .patient-shell {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 8px 0 0;
   box-shadow: none;
+  min-height: calc(100vh - 100px);
+}
+
+.patient-shell:not(.patient-shell--with-sidebar) {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: calc(100vh - 100px);
+  padding: 8px 0 0;
 }
 
 .patient-shell h2 {
@@ -3653,6 +3675,9 @@ pre {
   .patient-shell--with-sidebar {
     grid-template-columns: 1fr;
     margin: 0;
+  }
+  .patient-main {
+    padding: 20px 12px 24px;
   }
   .provider-sidebar {
     border-right: none;

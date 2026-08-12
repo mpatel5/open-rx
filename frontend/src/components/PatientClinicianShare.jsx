@@ -1,0 +1,181 @@
+import { useEffect, useMemo, useState } from "react";
+import { listPatientClinicians } from "../api";
+
+function clinicianLabel(clinician) {
+  const name = clinician?.name || "OpenRx clinician";
+  return clinician?.credential ? `${name}, ${clinician.credential}` : name;
+}
+
+export default function PatientClinicianShare({ onSubmit }) {
+  const [open, setOpen] = useState(false);
+  const [clinicians, setClinicians] = useState([]);
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState(null);
+  const [consent, setConsent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
+  const [sent, setSent] = useState(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    const timer = window.setTimeout(() => {
+      listPatientClinicians(query)
+        .then((result) => {
+          if (cancelled) return;
+          const rows = Array.isArray(result?.clinicians) ? result.clinicians : [];
+          setClinicians(rows);
+          setSelectedId((current) => {
+            if (rows.some((clinician) => Number(clinician.id) === Number(current))) return current;
+            return rows.length === 1 ? rows[0].id : null;
+          });
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setClinicians([]);
+            setSelectedId(null);
+            setError(err?.message || "Could not load the clinician directory.");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }, 200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query]);
+
+  const filtered = useMemo(() => {
+    const token = query.trim().toLowerCase();
+    if (!token) return clinicians;
+    return clinicians.filter((clinician) => (
+      [clinician.name, clinician.credential, clinician.taxonomy]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(token)
+    ));
+  }, [clinicians, query]);
+
+  const selectedIsVisible = filtered.some(
+    (clinician) => Number(clinician.id) === Number(selectedId),
+  );
+
+  async function submit() {
+    if (!selectedIsVisible || !consent || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      const result = await onSubmit?.({ clinicianId: selectedId, consent });
+      if (!result?.submission) throw new Error("The review could not be sent.");
+      setSent(result.submission);
+    } catch (err) {
+      setError(err?.message || "The review could not be sent. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="patient-share-success" role="status">
+        <span aria-hidden="true">✓</span>
+        <div>
+          <strong>Sent to {sent.clinicianName}</strong>
+          <p>The clinician can now review this summary in their OpenRx Inbox.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="patient-share">
+      <button
+        type="button"
+        className="primary-button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+      >
+        Send to a clinician
+      </button>
+
+      {open && (
+        <section className="patient-share-panel" aria-label="Send review to a clinician">
+          <div className="patient-share-heading">
+            <div>
+              <h4>Choose a clinician</h4>
+              <p>Only verified OpenRx clinicians are listed.</p>
+            </div>
+            <button type="button" className="link-button" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </div>
+
+          <label className="patient-share-search">
+            <span>Search</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Name or specialty"
+            />
+          </label>
+
+          {loading && <p className="muted" role="status">Loading clinicians…</p>}
+          {!loading && !error && filtered.length === 0 && (
+            <p className="muted">No matching clinicians found.</p>
+          )}
+          <div className="patient-clinician-list" role="radiogroup" aria-label="Clinicians">
+            {filtered.map((clinician) => (
+              <label
+                key={clinician.id}
+                className={`patient-clinician-option${
+                  Number(selectedId) === Number(clinician.id) ? " patient-clinician-option--selected" : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="patient-clinician"
+                  value={clinician.id}
+                  checked={Number(selectedId) === Number(clinician.id)}
+                  onChange={() => setSelectedId(clinician.id)}
+                />
+                <span>
+                  <strong>{clinicianLabel(clinician)}</strong>
+                  <small>{clinician.taxonomy || "Verified clinician"}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+
+          <label className="patient-share-consent">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+            />
+            <span>
+              I consent to share this medication list, review summary, and findings with the
+              selected clinician.
+            </span>
+          </label>
+
+          {error && <p className="error-banner" role="alert">{error}</p>}
+          <button
+            type="button"
+            className="primary-button"
+            disabled={!selectedIsVisible || !consent || sending}
+            onClick={submit}
+          >
+            {sending ? "Sending…" : "Confirm and send"}
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

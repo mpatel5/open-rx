@@ -38,6 +38,14 @@ export default function SourceVerificationDrawer({
   const snapshotsSectionRef = useRef(null);
 
   useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -137,17 +145,20 @@ export default function SourceVerificationDrawer({
       <aside
         className="km-drawer"
         role="dialog"
+        aria-modal="true"
         aria-label="Source verification review"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="km-drawer-toolbar">
-          <button className="km-button" type="button" onClick={onClose}>
-            Close
+          <span className="km-drawer-toolbar-label">Source record</span>
+          <button className="km-icon-button" type="button" onClick={onClose} aria-label="Close source details">
+            ×
           </button>
-          <div className="km-drawer-toolbar-actions">
+        </div>
+        <div className="km-drawer-toolbar-actions">
             {openUrl && (
               <a className="km-button" href={openUrl} target="_blank" rel="noreferrer">
-                Open source
+                Open publication <span aria-hidden="true">↗</span>
               </a>
             )}
             {hasPdf && (
@@ -156,40 +167,45 @@ export default function SourceVerificationDrawer({
                 type="button"
                 onClick={() => onPreviewPdf?.(detail)}
               >
-                View PDF
+                Preview PDF
               </button>
             )}
-          </div>
         </div>
         {loading && <p className="km-muted">Loading source…</p>}
-        {error && <p className="km-muted">{error}</p>}
+        {error && <div className="km-feedback error compact" role="alert">{error}</div>}
         {detail && (
           <>
-            <h2>
-              {mode === "edit"
-                ? "Edit Source URL"
-                : mode === "replace_pdf"
-                  ? "Replace Source PDF"
-                : mode === "evidence"
-                  ? "Source Evidence"
-                  : mode === "snapshots"
-                    ? "Source Snapshots"
-                    : "Verify Source URL"}
-            </h2>
-            <StatusBadge status={detail.verificationStatus} />
+            <div className="km-drawer-heading">
+              <p className="km-eyebrow">Knowledge source</p>
+              <div className="km-drawer-title-row">
+                <h2>
+                  {mode === "edit"
+                    ? "Edit Source URL"
+                    : mode === "replace_pdf"
+                      ? "Replace Source PDF"
+                    : mode === "evidence"
+                      ? "Source Evidence"
+                      : mode === "snapshots"
+                        ? "Source Snapshots"
+                        : "Verify Source URL"}
+                </h2>
+                <StatusBadge status={detail.verificationStatus} />
+              </div>
+              <p>{detail.documentTitle || detail.sourceId}</p>
+            </div>
 
             <div className="km-field-grid">
               <Field label="Source ID" value={detail.sourceId} />
-              <Field label="Document title" value={detail.documentTitle} />
+              <Field label="Document title" value={detail.documentTitle} wide />
               <Field label="Organization" value={detail.organization || "—"} />
               <Field label="Version / year" value={detail.version || "—"} />
-              <Field label="Current originalSourceUrl" value={detail.originalSourceUrl || "—"} isUrl />
+              <Field label="Current originalSourceUrl" value={detail.originalSourceUrl || "—"} isUrl wide />
               <Field label="DOI" value={detail.doi || "—"} />
               <Field label="URL method" value={detail.urlMethodLabel} />
               <Field label="PDF extraction page" value={detail.pdfExtractionPage || "—"} />
-              <Field label="Extraction context" value={detail.extractionContext || "—"} />
-              <Field label="Local PDF" value={detail.localPdf || "—"} />
-              <Field label="Navigation URL" value={detail.navigationUrl || "—"} isUrl />
+              <Field label="Extraction context" value={detail.extractionContext || "—"} wide />
+              <Field label="Local PDF" value={detail.localPdf || "—"} wide />
+              <Field label="Navigation URL" value={detail.navigationUrl || "—"} isUrl wide />
               <Field label="Evidence items" value={String(detail.evidenceCount || 0)} />
             </div>
 
@@ -310,7 +326,7 @@ export default function SourceVerificationDrawer({
                     Mark Needs Review
                   </button>
                   <button
-                    className="km-button"
+                    className="km-button danger"
                     type="button"
                     disabled={submitting}
                     onClick={() => runAction("invalid")}
@@ -322,9 +338,9 @@ export default function SourceVerificationDrawer({
             )}
 
             {detail.urlHistory?.length > 0 && (
-              <div className="km-field">
-                <label>URL history</label>
-                <ul>
+              <section className="km-drawer-section">
+                <h3>URL history</h3>
+                <ul className="km-list">
                   {detail.urlHistory.map((entry) => (
                     <li key={`${entry.changedAt}-${entry.newOriginalSourceUrl}`}>
                       {entry.previousOriginalSourceUrl || "—"} → {entry.newOriginalSourceUrl}
@@ -335,7 +351,7 @@ export default function SourceVerificationDrawer({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
           </>
         )}
@@ -344,9 +360,9 @@ export default function SourceVerificationDrawer({
   );
 }
 
-function Field({ label, value, isUrl = false }) {
+function Field({ label, value, isUrl = false, wide = false }) {
   return (
-    <div className="km-field">
+    <div className={`km-field${wide ? " wide" : ""}`}>
       <label>{label}</label>
       <div className="value">
         {isUrl && value && value !== "—" ? (
