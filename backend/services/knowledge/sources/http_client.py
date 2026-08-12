@@ -39,9 +39,11 @@ _API_KEY_QUERY_RE = re.compile(r"([?&]api_key=)[^&]+", re.IGNORECASE)
 
 def redact_sensitive_url(url: str, api_key: str | None = None) -> str:
     """Remove authentication parameters from URLs for logging and exceptions."""
+    if not isinstance(url, str):
+        url = str(url) if url is not None else ""
     redacted = _API_KEY_QUERY_RE.sub(r"\1[REDACTED]", url)
     if api_key:
-        redacted = redacted.replace(api_key, "[REDACTED]")
+        redacted = redacted.replace(str(api_key), "[REDACTED]")
     return redacted
 
 
@@ -80,7 +82,9 @@ class GovernedHttpClient:
                 with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
                     body = response.read()
                     headers = {key.lower(): value for key, value in response.headers.items()}
-                    resolved_url = getattr(response, "url", request_url) or request_url
+                    resolved_url = getattr(response, "url", None)
+                    if not isinstance(resolved_url, str) or not resolved_url:
+                        resolved_url = request_url
                     return HttpResponse(
                         status_code=response.status,
                         headers=headers,
@@ -92,8 +96,9 @@ class GovernedHttpClient:
                 if exc.code in self.config.rate_limit_status_codes and attempt < self.config.max_retries:
                     time.sleep(self.config.base_backoff_seconds * (2 ** attempt))
                     continue
+                error_url = exc.url if isinstance(getattr(exc, "url", None), str) else request_url
                 raise urllib.error.HTTPError(
-                    redact_sensitive_url(exc.url, self.config.api_key),
+                    redact_sensitive_url(error_url, self.config.api_key),
                     exc.code,
                     exc.msg,
                     exc.hdrs,
