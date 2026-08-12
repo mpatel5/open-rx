@@ -14,6 +14,8 @@ import {
 import IntakeProgress from "../components/IntakeProgress";
 import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
+import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
+import SaveReviewPrompt from "../components/SaveReviewPrompt";
 import CostIntakeFlow from "../components/CostIntakeFlow";
 import { medicationNamesFromCostProfile } from "../lib/costIntakeForm";
 import MedicationQuestionFlow from "../components/MedicationQuestionFlow";
@@ -86,7 +88,6 @@ import {
   suggestionName,
 } from "../lib/medAutocomplete";
 import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
-import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
 import "../styles/clinical-mission-control.css";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
@@ -416,6 +417,7 @@ function PatientHome({
   onOpenSavedReview,
   onDeleteSavedReview,
   onSaveReview,
+  onRequestAccount,
   onNewReview,
   onBack,
   onAnalyzed,
@@ -453,6 +455,8 @@ function PatientHome({
   const [saveNameDraft, setSaveNameDraft] = useState("");
   const [saveNotice, setSaveNotice] = useState(null);
   const [patientView, setPatientView] = useState("dashboard");
+  const [expandedReportId, setExpandedReportId] = useState(null);
+  const [showGuestSavePrompt, setShowGuestSavePrompt] = useState(false);
   const [submissionUpdates, setSubmissionUpdates] = useState([]);
   const [submissionUpdatesLoading, setSubmissionUpdatesLoading] = useState(false);
   const [submissionUpdatesError, setSubmissionUpdatesError] = useState(null);
@@ -581,6 +585,7 @@ function PatientHome({
       setReviewSaved(true);
       setSaveNaming(false);
       setSaveNotice(`Saved “${entry.name || name}”.`);
+      if (!patientSession) setShowGuestSavePrompt(true);
       return;
     }
 
@@ -607,10 +612,11 @@ function PatientHome({
     setReviewSaved(true);
     setSaveNaming(false);
     setSaveNotice(`Saved “${entry.name || name}”.`);
+    if (!patientSession) setShowGuestSavePrompt(true);
   }
 
   async function submitLatestReviewToClinician({ clinicianId, consent }) {
-    if (!patientSession || !onSaveReview || !latestAnalysis) {
+    if (!patientSession?.sessionToken || !onSaveReview || !latestAnalysis) {
       throw new Error("Sign in and complete a medication review before sending it.");
     }
     const id = caseId || `review-${Date.now()}`;
@@ -2958,10 +2964,20 @@ function PatientHome({
           </>
         ) : (
           <p className="muted patient-nav-guest-note">
-            Sign in to save reports, send a review, and receive updates.
+            Save this review locally, then create an account to keep it across devices and send it to a provider.
           </p>
         )}
       </aside>
+
+      {showGuestSavePrompt && !patientSession && (
+        <SaveReviewPrompt
+          onCreateAccount={() => {
+            setShowGuestSavePrompt(false);
+            onRequestAccount?.();
+          }}
+          onDismiss={() => setShowGuestSavePrompt(false)}
+        />
+      )}
 
       <section className={`patient-main${patientView === "dashboard" ? "" : " patient-main--portal"}`}>
       {patientView === "inbox" && (
@@ -3011,32 +3027,78 @@ function PatientHome({
             </div>
           ) : (
             <div className="patient-report-list">
-              {savedReviews.map((entry) => (
-                <article key={entry.id} className="patient-report-row">
-                  <button
-                    type="button"
-                    className="patient-report-open"
-                    onClick={() => onOpenSavedReview?.(entry)}
-                    disabled={!isPatientCaseOpenable(entry)}
+              {savedReviews.map((entry) => {
+                const openable = isPatientCaseOpenable(entry);
+                const expanded = expandedReportId === entry.id;
+                return (
+                  <article
+                    key={entry.id}
+                    className={`patient-report-row${expanded ? " patient-report-row--expanded" : ""}`}
                   >
-                    <strong>{entry.name}</strong>
-                    <span>
-                      {entry.sessionType === "qa"
-                        ? (entry.qaMeta?.medication || "Medication Q&A")
-                        : `${entry.medCount ?? "—"} medicines · ${entry.risk || "Risk not determined"}`}
-                      {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={(event) => handleDeleteSavedReview(entry, event)}
-                    aria-label={`Delete ${entry.name}`}
-                  >
-                    Delete
-                  </button>
-                </article>
-              ))}
+                    <button
+                      type="button"
+                      className="patient-report-open"
+                      onClick={() => {
+                        if (!openable) return;
+                        setExpandedReportId((current) => (current === entry.id ? null : entry.id));
+                      }}
+                      disabled={!openable}
+                      aria-expanded={expanded}
+                    >
+                      <strong>{entry.name}</strong>
+                      <span>
+                        {entry.sessionType === "qa"
+                          ? (entry.qaMeta?.medication || "Medication Q&A")
+                          : `${entry.medCount ?? "—"} medicines · ${entry.risk || "Risk not determined"}`}
+                        {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={(event) => handleDeleteSavedReview(entry, event)}
+                      aria-label={`Delete ${entry.name}`}
+                    >
+                      Delete
+                    </button>
+                    {expanded && (
+                      <div className="patient-report-expanded">
+                        {entry.sessionType === "qa" ? (
+                          <div className="patient-report-expanded-body">
+                            {(entry.messages || [])
+                              .filter((message) => message.kind === "ask_answer" && message.text)
+                              .slice(-1)
+                              .map((message) => (
+                                <p key={message.id || "answer"}>{message.text}</p>
+                              ))}
+                            {(entry.messages || []).every(
+                              (message) => !(message.kind === "ask_answer" && message.text)
+                            ) && (
+                              <p className="muted">Saved answer details are not available for this report.</p>
+                            )}
+                          </div>
+                        ) : entry.report ? (
+                          <PatientFindingCards
+                            analysis={entry.report}
+                            variant={entry.findingsVariant || "full"}
+                          />
+                        ) : (
+                          <p className="muted">Report details are not available for this saved entry.</p>
+                        )}
+                        {typeof onOpenSavedReview === "function" && openable && (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => onOpenSavedReview(entry)}
+                          >
+                            Open in Dashboard
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
@@ -3313,7 +3375,7 @@ function PatientHome({
                   savedReviewName={savedReviewName}
                   reviewSaved={reviewSaved}
                   onSubmitToClinician={
-                    patientSession && isLatestAnalysisMessage(message)
+                    patientSession?.sessionToken && isLatestAnalysisMessage(message)
                       ? submitLatestReviewToClinician
                       : undefined
                   }

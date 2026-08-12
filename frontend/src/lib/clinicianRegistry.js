@@ -42,7 +42,7 @@ export const PATIENT_ENVIRONMENT = {
 export const REVIEW_STATUS_LABELS = {
   draft: "Draft",
   running_analysis: "Running analysis",
-  needs_review: "Needs review",
+  needs_review: "Awaiting Review",
   completed: "Completed",
   archived: "Archived",
   superseded: "Superseded",
@@ -61,7 +61,7 @@ export const PATIENT_STATUS_LABELS = {
 export const WORKFLOW_BUCKET_LABELS = {
   active_patients: "Active patients",
   in_progress_reviews: "In-progress reviews",
-  needs_clinician_review: "Needs clinician review",
+  needs_clinician_review: "Awaiting Review",
   recently_completed: "Recently completed",
   archived_patients: "Archived patients",
   demo_patients: "Demo patients",

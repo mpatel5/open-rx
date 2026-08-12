@@ -55,7 +55,7 @@ export default function ClinicianSettings({
           <SettingToggle
             label="Show SPARC demo patient"
             description="Include the John Smith demo case on your panel for presentations."
-            checked={settings.showDemoPatient !== false}
+            checked={Boolean(settings.showDemoPatient)}
             onChange={(value) => onChangeSettings?.({ showDemoPatient: value })}
           />
           <SettingToggle
