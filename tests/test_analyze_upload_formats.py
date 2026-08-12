@@ -18,8 +18,13 @@ _JPG_FIXTURE = _REPO / "examples" / "demo_inputs" / "mary_smith_medication_profi
 _PDF_MARY = _REPO / "examples" / "demo_inputs" / "mary_smith_medication_profile.pdf"
 
 
-@pytest.fixture(scope="module")
-def client():
+@pytest.fixture
+def client(monkeypatch):
+    # Isolate upload/extract assertions from flaky CostPlus network calls.
+    monkeypatch.setattr(
+        "backend.pipeline.orchestrator.ensure_costplus_products",
+        lambda: {"refreshed": False},
+    )
     return TestClient(app)
 
 
