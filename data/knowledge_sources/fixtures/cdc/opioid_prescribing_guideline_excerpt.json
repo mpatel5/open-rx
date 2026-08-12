@@ -14,5 +14,14 @@
       "qualifiers": ["consider"]
     }
   ],
-  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html"
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "manual_intake_required_for": [
+    "full_guideline_pdf",
+    "mme_conversion_tables",
+    "dose_threshold_passages"
+  ],
+  "blocked_automated_urls": [
+    "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "https://www.cdc.gov/opioids/providers/prescribing/guideline.html"
+  ]
 }

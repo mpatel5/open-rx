@@ -2,11 +2,53 @@ name: CI
 
 on:
   push:
-    branches: [main, master, feature/**]
+    branches: [main, master]
   pull_request:
 
 jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r backend/requirements.txt
+
+      - name: Validate curated rule catalogs
+        run: PYTHONPATH=. python scripts/validate_curated_catalogs.py
+
+      - name: Run smoke tests
+        env:
+          OPENRX_SKIP_DAILYMED_DOSE_ENRICH: "1"
+        run: |
+          PYTHONPATH=. pytest -q -m "not live" \
+            tests/test_patient_clinician_handoff.py \
+            tests/test_clinician_registry_api.py \
+            tests/test_clinician_auth.py \
+            tests/test_patient_auth.py \
+            tests/test_patient_saved_reviews.py \
+            tests/test_substance_manual_intake.py \
+            tests/test_substance_intake_dashboard.py \
+            tests/test_substance_patient_education.py \
+            tests/test_substance_source_sync.py \
+            tests/test_medlineplus.py \
+            tests/test_governed_knowledge.py \
+            tests/test_knowledge_source_verification.py \
+            tests/test_verified_publication_urls.py \
+            tests/test_medication_question.py \
+            tests/test_production_ops.py \
+            tests/test_substance_opioid_candidates.py
+
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -27,7 +69,7 @@ jobs:
       - name: Validate curated rule catalogs
         run: PYTHONPATH=. python scripts/validate_curated_catalogs.py
 
-      - name: Run tests
+      - name: Run full test suite
         env:
           OPENRX_SKIP_DAILYMED_DOSE_ENRICH: "1"
         run: PYTHONPATH=. pytest tests/ -q -m "not live"

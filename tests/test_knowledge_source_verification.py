@@ -15,7 +15,7 @@ from backend.services.knowledge.source_verification import (
     load_verification_store,
     resolve_source_pdf_path,
 )
-from backend.services.evidence.knowledge_source_registry import load_registry
+from backend.services.evidence import knowledge_source_registry as ksr
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VERIFICATION_PATH = REPO_ROOT / "data" / "knowledge_sources" / "verification.json"
@@ -38,7 +38,7 @@ def test_dashboard_lists_sources_with_summary():
 
 
 def test_verified_publisher_source_is_needs_review_until_verified():
-    registry = load_registry(refresh=True)
+    registry = ksr.load_registry(refresh=True)
     source = registry["ags_beers_2023"]
     assert compute_verification_status(source, {}) == "needs_review"
 
@@ -54,7 +54,7 @@ def test_verify_action_marks_source_verified():
     assert overlay["sourceUrlVerified"] is True
     assert overlay["sourceUrlVerifiedBy"] == "reviewer@example.com"
 
-    registry = load_registry(refresh=True)
+    registry = ksr.load_registry(refresh=True)
     status = compute_verification_status(registry["ags_beers_2023"], overlay)
     assert status == "verified"
 

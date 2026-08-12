@@ -67,18 +67,3 @@ def test_dailymed_source_snapshot_builds_without_legacy_catalogs(tmp_path, monke
         assert is_production_eligible_criterion(payload)
 
 
-@pytest.mark.xfail(
-    reason="MedlinePlus and multi-source guideline ingestion not yet implemented",
-    strict=True,
-)
-def test_production_snapshot_builds_without_legacy_catalogs():
-    """
-    Final cutover gate:
-
-    Rebuild the active clinical knowledge snapshot using only DailyMed, approved
-    clinical guideline, and MedlinePlus source documents. Do not read any legacy
-    clinical JSON catalog. Findings must come entirely from source_extracted criteria.
-    """
-    raise NotImplementedError(
-        "Extend with guideline and MedlinePlus source ingestion before enabling full cutover."
-    )

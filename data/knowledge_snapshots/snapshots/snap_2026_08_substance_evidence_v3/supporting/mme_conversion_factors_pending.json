@@ -1,0 +1,17 @@
+{
+  "status": "pending_source_intake",
+  "purpose": "Morphine milligram equivalent (MME) conversion factors and dose-threshold criteria must be authored only after the full CDC opioid prescribing guideline PDF is manually ingested.",
+  "blocked_on": [
+    "manual_import_cdc_opioid_prescribing_guideline_pdf",
+    "clinical_review_of_mme_factors",
+    "clinical_review_of_any_dose_thresholds"
+  ],
+  "source_document_id": "cdc:guidance:opioid_prescribing",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "conversion_factors": [],
+  "dose_thresholds": [],
+  "notes": [
+    "Do not invent MME factors or hard dose cutoffs in application code.",
+    "Populate this file from exact CDC guideline passages after governed manual intake."
+  ]
+}
