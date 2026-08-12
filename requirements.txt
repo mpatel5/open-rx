@@ -16,6 +16,9 @@ pdfplumber>=0.11.0
 groq>=0.13.0
 python-dotenv>=1.0.0
 
+# DailyMed bulk store (PostgreSQL, via DATABASE_URL)
+psycopg2-binary>=2.9
+
 # Web framework (for later when you wire up the FastAPI server)
 fastapi==0.111.0
 uvicorn==0.29.0
