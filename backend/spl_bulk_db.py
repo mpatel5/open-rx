@@ -78,7 +78,12 @@ def _load_autocomplete_names() -> list[dict]:
         if _cached_names is not None:
             return _cached_names
         if not spl_bulk_db_available():
-            _cached_names = []
+            # No local SQLite index — try the DailyMed Postgres bulk store
+            # (DATABASE_URL) before giving up and leaning on the live API.
+            from backend.dailymed_pg import load_raw_names_pg
+
+            raw_names = load_raw_names_pg()
+            _cached_names = _build_autocomplete_entries(raw_names)
             return _cached_names
 
         conn = _connect()
@@ -99,38 +104,48 @@ def _load_autocomplete_names() -> list[dict]:
         finally:
             conn.close()
 
-        by_key: dict[str, list[str]] = {}
-        for row in rows:
-            raw = (row["normalized_name"] or "").strip()
-            if not raw:
-                continue
-            # Prefer single-token or short ingredient/brand strings over long pack labels.
-            if raw.count(" ") > 3:
-                continue
-            key = canonical_medication_key(raw)
-            if not key:
-                continue
-            by_key.setdefault(key, []).append(raw)
-
-        names: list[dict] = []
-        for key in sorted(by_key.keys(), key=lambda k: (len(k), k)):
-            preferred = _prefer_source_name(by_key[key], key)
-            result = normalize_medication_name(preferred)
-            display = result["display_name"]
-            if not display:
-                continue
-            names.append(
-                {
-                    "match_key": key,
-                    "name": display,
-                    "source_name": result["source_name"],
-                    "display_name": display,
-                    "normalized": result["normalized"],
-                    "normalization_reason": result["normalization_reason"],
-                }
-            )
-        _cached_names = names
+        _cached_names = _build_autocomplete_entries(
+            [row["normalized_name"] for row in rows]
+        )
         return _cached_names
+
+
+def _build_autocomplete_entries(raw_names: list) -> list[dict]:
+    """Dedupe + normalize raw name strings into autocomplete entries.
+
+    Shared by the SQLite bulk index and the Postgres bulk store loaders.
+    """
+    by_key: dict[str, list[str]] = {}
+    for raw in raw_names:
+        raw = (raw or "").strip()
+        if not raw:
+            continue
+        # Prefer single-token or short ingredient/brand strings over long pack labels.
+        if raw.count(" ") > 3:
+            continue
+        key = canonical_medication_key(raw)
+        if not key:
+            continue
+        by_key.setdefault(key, []).append(raw)
+
+    names: list[dict] = []
+    for key in sorted(by_key.keys(), key=lambda k: (len(k), k)):
+        preferred = _prefer_source_name(by_key[key], key)
+        result = normalize_medication_name(preferred)
+        display = result["display_name"]
+        if not display:
+            continue
+        names.append(
+            {
+                "match_key": key,
+                "name": display,
+                "source_name": result["source_name"],
+                "display_name": display,
+                "normalized": result["normalized"],
+                "normalization_reason": result["normalization_reason"],
+            }
+        )
+    return names
 
 
 # Enough for any single-letter prefix from the SPL short-name index (~500 max).
@@ -183,6 +198,14 @@ def _autocomplete_from_dailymed_api(query: str, *, limit: int) -> list[dict]:
         return []
     if not suggestions:
         return []
+    # Write-back: persist anything the bulk store didn't know about so the
+    # Postgres index keeps growing (best-effort; never blocks the response).
+    try:
+        from backend.dailymed_pg import record_api_discoveries
+
+        record_api_discoveries(suggestions)
+    except Exception:
+        pass
     # Already paid for a DailyMed round-trip — use name heuristics only so
     # RxNorm outages/timeouts cannot empty the fallback path.
     try:
