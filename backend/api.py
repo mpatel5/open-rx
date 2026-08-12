@@ -24,8 +24,10 @@ from backend.services.documentation.note_context import build_note_context  # no
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
 from backend.services.identity.clinician_auth import (  # noqa: E402
     AuthError,
+    get_verified_clinician,
     get_dev_auth_info,
     init_clinician_auth_db,
+    list_verified_clinicians,
     login as clinician_login,
     logout as clinician_logout,
     register_clinician,
@@ -41,13 +43,25 @@ from backend.services.identity.patient_auth import (  # noqa: E402
     logout as patient_logout,
     oauth_config as patient_oauth_config,
     oauth_login as patient_oauth_login,
+    resolve_patient_account,
+    resolve_patient_id,
     validate_session as validate_patient_session,
 )
 from backend.services.patient.saved_reviews import (  # noqa: E402
     delete_saved_review as delete_patient_saved_review,
+    get_saved_review as get_patient_saved_review,
     init_patient_saved_reviews_db,
     list_saved_reviews as list_patient_saved_reviews,
     upsert_saved_review as upsert_patient_saved_review,
+)
+from backend.services.clinical.patient_handoff import (  # noqa: E402
+    HandoffError,
+    get_clinician_submission,
+    init_patient_handoff_db,
+    list_clinician_inbox,
+    list_patient_submissions,
+    mark_submission_viewed,
+    submit_review as submit_patient_review,
 )
 from backend.services.identity.platform_auth import (  # noqa: E402
     PlatformAuthError,
@@ -115,6 +129,7 @@ def _init_auth_databases():
     init_clinician_auth_db()
     init_patient_auth_db()
     init_patient_saved_reviews_db()
+    init_patient_handoff_db()
     init_platform_auth_db()
     init_screening_session_db()
     from backend.services.clinical.clinician_registry import init_clinician_registry_db
@@ -479,6 +494,11 @@ class PatientSavedReviewRequest(BaseModel):
     entry: dict
 
 
+class PatientReviewSubmissionRequest(BaseModel):
+    clinician_id: int
+    consent: bool
+
+
 @app.get("/api/patient/auth/oauth-config")
 def patient_auth_oauth_config():
     """Public OAuth client configuration for patient sign-in."""
@@ -557,6 +577,75 @@ def patient_delete_saved_review(
     except PatientAuthError as exc:
         raise _patient_auth_error(exc)
     return {"ok": True, "reviews": reviews}
+
+
+def _handle_handoff_error(exc: HandoffError) -> None:
+    raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.get("/api/patient/clinicians")
+def patient_clinician_directory(
+    q: str = Query(default="", max_length=120),
+    authorization: str | None = Header(default=None),
+):
+    """Verified clinician directory fields safe for patient selection."""
+    try:
+        resolve_patient_id(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "clinicians": list_verified_clinicians(query=q)}
+
+
+@app.post("/api/patient/reviews/{review_id}/submissions")
+def patient_submit_review_to_clinician(
+    review_id: str,
+    request: PatientReviewSubmissionRequest,
+    authorization: str | None = Header(default=None),
+):
+    token = _bearer_token(authorization)
+    try:
+        patient = resolve_patient_account(token)
+        review = get_patient_saved_review(token, review_id)
+        clinician = get_verified_clinician(request.clinician_id)
+        submission = submit_patient_review(
+            patient_id=patient["id"],
+            patient_name=patient["name"],
+            patient_email=patient.get("email"),
+            saved_review=review,
+            clinician=clinician,
+            consented=request.consent,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
+@app.get("/api/patient/submissions")
+def patient_submission_updates(authorization: str | None = Header(default=None)):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "submissions": list_patient_submissions(patient_id)}
+
+
+@app.get("/api/patient/reviews/{review_id}/submissions")
+def patient_review_submission_status(
+    review_id: str,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {
+        "ok": True,
+        "submissions": list_patient_submissions(patient_id, review_id),
+    }
 
 
 @app.get("/api/clinician/auth/dev-info")
@@ -1884,6 +1973,40 @@ def _require_clinician(authorization: str | None = Header(default=None)) -> dict
     if not provider:
         raise HTTPException(status_code=401, detail="Invalid or expired session.")
     return provider
+
+
+@app.get("/api/clinician/inbox")
+def clinician_submission_inbox(
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    return {"ok": True, "submissions": list_clinician_inbox(provider["id"])}
+
+
+@app.get("/api/clinician/inbox/{submission_id}")
+def clinician_submission_detail(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = get_clinician_submission(provider["id"], submission_id)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/view")
+def clinician_view_submission(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = mark_submission_viewed(provider["id"], submission_id)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
 
 
 def _knowledge_actor_identity(user: dict[str, Any]) -> str:

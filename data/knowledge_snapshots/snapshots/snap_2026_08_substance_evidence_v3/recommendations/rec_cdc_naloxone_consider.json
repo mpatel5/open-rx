@@ -1,0 +1,23 @@
+{
+  "recommendation_id": "rec_cdc_naloxone_consider",
+  "recommendation_identifier": "cdc_naloxone_consideration",
+  "clinician_text": "Consider offering naloxone when opioid overdose risk factors are present, per CDC opioid prescribing guidance.",
+  "patient_text": "Ask your clinician whether naloxone (an overdose-reversal medicine) should be available for you.",
+  "evidence_refs": [
+    "ev_guidance_cdc_naloxone_consider"
+  ],
+  "source_document_id": "cdc:guidance:opioid_prescribing",
+  "source_version": "2022-11-04",
+  "official_source_url": "https://www.cdc.gov/opioids/providers/prescribing/guideline.html",
+  "review_status": "needs_review",
+  "active": false,
+  "qualifiers": [
+    "consider",
+    "when factors that increase risk for opioid overdose are present"
+  ],
+  "presentation": {
+    "patient": {
+      "summary": "Ask your clinician whether naloxone should be available for you."
+    }
+  }
+}

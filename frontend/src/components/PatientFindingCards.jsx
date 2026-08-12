@@ -239,6 +239,7 @@ function PatientFindingCards({
   onCancelSaveReview,
   savedReviewName = "",
   reviewSaved = false,
+  onSubmitToClinician,
 }) {
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
@@ -500,6 +501,7 @@ function PatientFindingCards({
         savedReviewName={savedReviewName}
         reviewSaved={reviewSaved}
         onPrint={onPrint}
+        onSubmitToClinician={onSubmitToClinician}
       />
     </div>
   );

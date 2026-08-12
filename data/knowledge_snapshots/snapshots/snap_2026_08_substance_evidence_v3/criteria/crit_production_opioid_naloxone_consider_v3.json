@@ -1,0 +1,85 @@
+{
+  "criterion_id": "crit_production_opioid_naloxone_consider_v3",
+  "id": "crit_production_opioid_naloxone_consider_v3",
+  "family": "substance_related_risk",
+  "status": "candidate",
+  "lifecycleStatus": "candidate",
+  "review_status": "needs_review",
+  "active": false,
+  "version": "3.0.0",
+  "knowledgeSnapshotId": "snap_2026_08_substance_evidence_v3",
+  "criterionType": "opioid_overdose_risk_mitigation",
+  "finding_kind": "risk_mitigation",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "trigger_expression": {
+    "all": [
+      {
+        "entity_group_ref": "eg_rxclass_opioid_agonist_v1",
+        "minimum_matches": 1
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "concept": "naloxone_consideration",
+      "evidence_refs": [
+        "ev_guidance_cdc_naloxone_consider"
+      ]
+    }
+  ],
+  "priority": {
+    "value": "moderate",
+    "evidence_refs": [
+      "ev_guidance_cdc_naloxone_consider"
+    ],
+    "source_strength": "guideline"
+  },
+  "recommendation_refs": [
+    "rec_cdc_naloxone_consider"
+  ],
+  "evidence_refs": [
+    "ev_guidance_cdc_naloxone_consider"
+  ],
+  "corroborating_source_ids": [
+    "cdc:guidance:opioid_prescribing",
+    "fda:safety_communication:naloxone_coprescribing"
+  ],
+  "screening_instrument_refs": [
+    "inst_nida_taps_v1"
+  ],
+  "pathway_refs": [
+    "pathway_samhsa_sbirt_v1"
+  ],
+  "patient_education_concepts": [
+    "opioids",
+    "opioid_overdose",
+    "naloxone"
+  ],
+  "presentation": {
+    "clinician": {
+      "title": "Candidate naloxone consideration (CDC opioid guidance)",
+      "summary": "Inactive candidate criterion grounded in the CDC opioid prescribing guidance excerpt on offering naloxone when overdose risk factors are present.",
+      "recommendation": "Consider offering naloxone when opioid overdose risk factors are present."
+    },
+    "patient": {
+      "title": "Medicine and substance safety",
+      "summary": "If you take an opioid pain medicine, ask whether naloxone should be available.",
+      "next_step": "Discuss overdose-risk factors and naloxone with your healthcare professional."
+    }
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "cdc:guidance:opioid_prescribing",
+    "sourceVersion": "2022-11-04",
+    "sourceSection": "Naloxone consideration",
+    "sourceSpan": "Clinicians should consider offering naloxone when factors that increase risk for opioid overdose are present."
+  },
+  "criterion_version": "3.0.0",
+  "blocked_on": [
+    "clinical_review",
+    "full_cdc_guideline_pdf_manual_intake",
+    "overdose_risk_factor_binding"
+  ]
+}

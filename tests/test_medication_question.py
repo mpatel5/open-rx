@@ -1,5 +1,7 @@
 """Tests for question-driven medication Q&A context."""
 
+import pytest
+
 from backend.services.evidence.dailymed import dailymed_section_url
 from backend.services.medication_question import (
     _collect_evidence_links,
@@ -14,6 +16,7 @@ from backend.services.medication_question import (
 )
 
 
+@pytest.mark.live
 def test_medication_question_context_is_slim_and_labeled():
     context = build_medication_question_context(
         medication="isotretinoin",
@@ -99,6 +102,7 @@ def test_collect_evidence_links_lists_mothertobaby_from_catalog_when_fetch_fails
     assert mtb["reference_url"] == "https://mothertobaby.org/fact-sheets/methotrexate-pregnancy/"
 
 
+@pytest.mark.live
 def test_hydralazine_missed_dose_uses_honest_label_gap_answer():
     ctx = build_medication_question_context(
         medication="hydralazine",
@@ -113,6 +117,7 @@ def test_hydralazine_missed_dose_uses_honest_label_gap_answer():
     assert "do not take extra doses" in answer.lower() or "According to MedlinePlus" in answer
 
 
+@pytest.mark.live
 def test_lisinopril_forgot_to_take_without_dose_word():
     ctx = build_medication_question_context(
         medication="Lisinopril",
@@ -126,6 +131,7 @@ def test_lisinopril_forgot_to_take_without_dose_word():
     assert "missed dose" in answer.lower() or "as soon as you remember" in answer.lower()
 
 
+@pytest.mark.live
 def test_forgot_today_question_id_returns_missed_dose_guidance():
     ctx = build_medication_question_context(
         medication="Lisinopril",
@@ -138,6 +144,7 @@ def test_forgot_today_question_id_returns_missed_dose_guidance():
     assert "as soon as you remember" in answer.lower()
 
 
+@pytest.mark.live
 def test_lisinopril_missed_dose_prefers_medlineplus_over_generic_guidance():
     ctx = build_medication_question_context(
         medication="Lisinopril",
@@ -196,6 +203,7 @@ def test_label_gap_pattern_covers_storage_and_crush():
     assert "Generally," in crush_text
 
 
+@pytest.mark.live
 def test_hydralazine_dosing_excerpt_and_section_link():
     from backend.services.evidence.dailymed import fetch_medication_qa_sections
 
@@ -221,7 +229,8 @@ def test_hydralazine_dosing_excerpt_and_section_link():
     )
     assert dailymed is not None
     assert "#section-34068-7" in dailymed["reference_url"]
-    assert dailymed["setid"] == setid
+    # Live DailyMed resolution can rotate the preferred label setid.
+    assert isinstance(dailymed.get("setid"), str) and len(dailymed["setid"]) >= 32
 
 
 def test_reproductive_question_detection():
@@ -322,6 +331,7 @@ def test_format_food_administration_answer_uses_label_when_only_label_has_guidan
     assert "MedlinePlus patient information was also checked" not in answer
 
 
+@pytest.mark.live
 def test_methylprednisolone_food_context_includes_medlineplus_excerpt(monkeypatch):
     mp = {
         "title": "Methylprednisolone",
@@ -450,6 +460,7 @@ def test_extract_fda_adverse_reaction_items_parses_comma_lists():
     assert "vomiting" in [item.lower() for item in items]
 
 
+@pytest.mark.live
 def test_build_context_keeps_full_label_sections_for_deterministic_search():
     question = (
         "I'm experiencing nausea or upset stomach while taking Mavik. It started today. "
@@ -470,6 +481,7 @@ def test_build_context_keeps_full_label_sections_for_deterministic_search():
     assert "nausea" in answer.lower()
 
 
+@pytest.mark.live
 def test_unified_spl_parse_serves_allergy_and_qa_views():
     from backend.services.evidence.dailymed import (
         fetch_label_sections,
@@ -582,6 +594,7 @@ def test_storage_falls_back_to_gap_answer_when_sources_empty():
     assert "Neither source includes specific instructions for storage" in answer
 
 
+@pytest.mark.live
 def test_cozaar_missed_dose_uses_label_not_gap():
     ctx = build_medication_question_context(
         medication="Cozaar",
@@ -782,6 +795,7 @@ def test_side_effects_overview_lists_medlineplus_and_fda_items():
     assert "doctor or pharmacist" in answer.lower()
 
 
+@pytest.mark.live
 def test_amiodarone_side_effects_question_returns_sourced_overview():
     med = "Amiodarone Hydrochloride"
     question = f"What should I know about side effects while taking {med}?"

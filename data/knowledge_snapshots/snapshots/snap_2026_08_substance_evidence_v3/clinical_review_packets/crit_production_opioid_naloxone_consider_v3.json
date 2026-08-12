@@ -1,0 +1,18 @@
+{
+  "knowledge_review_id": "KR-opioid-naloxone-v3",
+  "criterion_id": "crit_production_opioid_naloxone_consider_v3",
+  "review_status": "needs_review",
+  "active": false,
+  "summary": "Candidate naloxone consideration criterion grounded in CDC opioid prescribing guidance excerpt.",
+  "recommendation": {
+    "recommendation_id": "rec_cdc_naloxone_consider"
+  },
+  "evidence": [
+    "ev_guidance_cdc_naloxone_consider"
+  ],
+  "required_before_activation": [
+    "Confirm excerpt against full CDC guideline PDF after manual intake",
+    "Define which overdose risk factors bind this criterion in production",
+    "Clinical sign-off"
+  ]
+}

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import "./styles/patient-polish.css";
 import Landing from "./screens/Landing";
+import OpenRxMark from "./components/OpenRxMark";
 import {
   ClinicianForgotPassword,
   ClinicianLogin,
@@ -18,6 +19,8 @@ import {
 import {
   clinicianLogout,
   clinicianMe,
+  fetchClinicianSubmissionInbox,
+  markClinicianSubmissionViewed,
   analyzeManual,
   patientLogout,
   setClinicianAuthToken,
@@ -216,6 +219,9 @@ function App() {
   const [clinicianWorkspace, setClinicianWorkspace] = useState(() => loadClinicianWorkspace(null));
   const [patientInitialCase, setPatientInitialCase] = useState(null);
   const [patientCases, setPatientCases] = useState(() => loadPatientCases());
+  const [clinicianSubmissions, setClinicianSubmissions] = useState([]);
+  const [clinicianSubmissionsLoading, setClinicianSubmissionsLoading] = useState(false);
+  const [clinicianSubmissionsError, setClinicianSubmissionsError] = useState(null);
 
   function clearGuestPatientWorkflow({ remountPatientHome = false } = {}) {
     setReport(null);
@@ -224,15 +230,6 @@ function App() {
     if (remountPatientHome) {
       setPatientHomeKey((key) => key + 1);
     }
-  }
-
-  function clearAllAuthState() {
-    setPatientAuthToken(null);
-    clearPatientSession();
-    setPatientSession(null);
-    clearProviderSession();
-    setProvider(null);
-    setAuthToken(null);
   }
 
   useEffect(() => {
@@ -245,11 +242,6 @@ function App() {
     }
     clearAuthDeepLink();
   }, [authDeepLink]);
-
-  useEffect(() => {
-    if (screen !== "landing") return;
-    clearAllAuthState();
-  }, [screen]);
 
   useEffect(() => {
     if (role !== "clinician" || !authToken || !provider?.verified) return;
@@ -300,6 +292,30 @@ function App() {
       cancelled = true;
     };
   }, [provider?.email, provider?.verified]);
+
+  useEffect(() => {
+    if (!provider?.verified || !authToken) return;
+    let cancelled = false;
+    setClinicianSubmissionsLoading(true);
+    setClinicianSubmissionsError(null);
+    fetchClinicianSubmissionInbox()
+      .then((result) => {
+        if (!cancelled) {
+          setClinicianSubmissions(Array.isArray(result?.submissions) ? result.submissions : []);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setClinicianSubmissionsError(err?.message || "Could not load the clinician Inbox.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setClinicianSubmissionsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [provider?.verified, authToken]);
 
   function listOpenCaseEntriesFromRegistry(registry, settings = {}) {
     return loadClinicianCasesFromRegistry(registry, settings);
@@ -484,7 +500,8 @@ function App() {
   }
 
   function openReviewById(reviewId) {
-    const entry = clinicianCases.find((item) => item.id === reviewId);
+    const entry = clinicianCases.find((item) => item.id === reviewId)
+      || buildCaseEntryFromReview(clinicianRegistry, reviewId);
     if (entry?.report) {
       openCompletedReviewFromPanel({ caseEntry: entry, id: entry.id });
     }
@@ -517,10 +534,16 @@ function App() {
   }
 
   function chooseRole(nextRole) {
-    clearAllAuthState();
     setRole(nextRole);
     if (nextRole === "clinician") {
-      setScreen("clinician-login");
+      if (authToken) setClinicianAuthToken(authToken);
+      setScreen(provider?.verified && authToken ? "clinician-home" : "clinician-login");
+      return;
+    }
+    if (patientSession?.sessionToken) {
+      setPatientAuthToken(patientSession.sessionToken);
+      setPatientHomeReturnScreen("landing");
+      setScreen("patient-home");
       return;
     }
     setAuthReturnScreen("landing");
@@ -575,7 +598,40 @@ function App() {
         refreshRegistryState(repairRegistryPatientLinks(clinicianRegistry));
       });
     }
+    if (item.screen === "clinician-inbox") {
+      setClinicianSubmissionsLoading(true);
+      setClinicianSubmissionsError(null);
+      fetchClinicianSubmissionInbox()
+        .then((result) => {
+          setClinicianSubmissions(Array.isArray(result?.submissions) ? result.submissions : []);
+        })
+        .catch((err) => {
+          setClinicianSubmissionsError(err?.message || "Could not load the clinician Inbox.");
+        })
+        .finally(() => setClinicianSubmissionsLoading(false));
+    }
     setScreen(item.screen);
+  }
+
+  async function openClinicianSubmission(submission) {
+    if (!submission?.id || !submission?.clinicianReviewId) return;
+    setClinicianSubmissionsError(null);
+    try {
+      const registry = await reloadRegistryFromServer();
+      const entry = buildCaseEntryFromReview(registry, submission.clinicianReviewId);
+      if (!entry?.report) {
+        throw new Error("The submitted review is not available in the clinician registry.");
+      }
+      openCompletedReviewFromPanel({ caseEntry: entry });
+      const viewed = await markClinicianSubmissionViewed(submission.id);
+      if (viewed?.submission) {
+        setClinicianSubmissions((current) => current.map((item) => (
+          item.id === submission.id ? viewed.submission : item
+        )));
+      }
+    } catch (err) {
+      setClinicianSubmissionsError(err?.message || "Could not open the submitted review.");
+    }
   }
 
   async function startNewClinicianIntake() {
@@ -690,7 +746,17 @@ function App() {
   function openCompletedReviewFromPanel(row) {
     const entry = row?.caseEntry || row;
     if (!entry?.report) return;
-    const registration = prepareClinicianReviewRegistration(entry.report, {
+    const reportPatient = entry.report?.summary?.patient || {};
+    const report = entry.name && (!reportPatient.name || reportPatient.name === "Unknown patient")
+      ? {
+          ...entry.report,
+          summary: {
+            ...entry.report.summary,
+            patient: { ...reportPatient, name: entry.name },
+          },
+        }
+      : entry.report;
+    const registration = prepareClinicianReviewRegistration(report, {
       caseId: entry.id,
       caseName: entry.name,
       intakeProfile: entry.intakeProfile || entry.report?.intakeProfile || null,
@@ -795,7 +861,6 @@ function App() {
   }
 
   function resetToLanding() {
-    clearAllAuthState();
     setRole(null);
     setReport(null);
     setScreen("landing");
@@ -857,7 +922,6 @@ function App() {
 
   async function handlePatientSignOut() {
     const token = patientSession?.sessionToken;
-    resetToLanding();
     if (token) {
       try {
         await patientLogout();
@@ -865,6 +929,10 @@ function App() {
         // ignore network errors on sign-out
       }
     }
+    setPatientAuthToken(null);
+    clearPatientSession();
+    setPatientSession(null);
+    resetToLanding();
   }
 
   function openClinicianSignIn() {
@@ -883,7 +951,6 @@ function App() {
 
   async function handleClinicianSignOut() {
     const token = authToken;
-    resetToLanding();
     if (token) {
       try {
         await clinicianLogout();
@@ -891,6 +958,10 @@ function App() {
         // ignore network errors on sign-out
       }
     }
+    clearProviderSession();
+    setProvider(null);
+    setAuthToken(null);
+    resetToLanding();
   }
 
   function handleAnalyzed(analysis, profile = null) {
@@ -1037,28 +1108,28 @@ function App() {
     <div className={`shell shell--${role || "entry"}`}>
       <header className="topbar">
         <button className="brand" type="button" onClick={goHome}>
-          <span className="brand-mark" aria-hidden="true">Rx</span>
+          <OpenRxMark className="brand-mark" />
           <span>OpenRx</span>
         </button>
         {isPatientFlow && (
           <span className="role-chip role-chip--patient">Patient</span>
         )}
         {role === "clinician" && provider?.verified && (
-          <>
-            <span className="role-chip role-chip--clinician">Clinician</span>
-            {clinicianDisplayName && (
-              <span className="topbar-clinician-name">
-                {clinicianDisplayName}
-              </span>
-            )}
-          </>
+          <span className="role-chip role-chip--clinician">Clinician</span>
         )}
         <div className="topbar-actions">
           {role === "clinician" && provider?.verified && authToken ? (
-            <button className="topbar-signin" type="button" onClick={handleClinicianSignOut}>
-              Sign out
-            </button>
-          ) : patientSession ? (
+            <>
+              {clinicianDisplayName && (
+                <span className="topbar-clinician-name">
+                  {clinicianDisplayName}
+                </span>
+              )}
+              <button className="topbar-signin" type="button" onClick={handleClinicianSignOut}>
+                Sign out
+              </button>
+            </>
+          ) : role === "patient" && patientSession ? (
             <>
               <span className="topbar-user">{patientSession.email}</span>
               <button className="topbar-signin" type="button" onClick={handlePatientSignOut}>
@@ -1204,8 +1275,12 @@ function App() {
         {screen === "clinician-inbox" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianInbox
             workspace={clinicianWorkspace}
+            submissions={clinicianSubmissions}
+            loading={clinicianSubmissionsLoading}
+            error={clinicianSubmissionsError}
             onNavigate={handleClinicianNav}
             onOpenCase={openClinicianCaseById}
+            onOpenSubmission={openClinicianSubmission}
             onMarkRead={handleInboxMarkRead}
           />
         )}

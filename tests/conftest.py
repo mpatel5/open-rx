@@ -1,3 +1,4 @@
+import copy
 import os
 import tempfile
 
@@ -17,6 +18,8 @@ os.environ.setdefault("OPENRX_SKIP_PIPELINE_WARM", "1")
 os.environ["OPENRX_DEV_PATIENT_EMAIL"] = "dev@openrx.local"
 os.environ["OPENRX_DEV_PATIENT_PASSWORD"] = "password123"
 
+_KSR_BUILD_CACHE = None
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _seed_reference_catalogs():
@@ -25,6 +28,33 @@ def _seed_reference_catalogs():
 
     seed_reference_db(force=True)
     init_guidelines_db()
+
+
+@pytest.fixture(autouse=True)
+def _cache_knowledge_registry_build(monkeypatch, tmp_path):
+    """Build the knowledge-source registry once per session; hand out deep copies.
+
+    Verification tests call ``load_registry(refresh=True)`` repeatedly. Rebuilding
+    parses every local guideline PDF and dominates suite runtime. Deep copies keep
+    mutating tests from poisoning the shared cache or writing the repo registry.
+    """
+    global _KSR_BUILD_CACHE
+    from backend.services.evidence import knowledge_source_registry as ksr
+
+    real_build = ksr.build_knowledge_source_registry
+    registry_path = tmp_path / "knowledge_sources_registry.json"
+
+    def cached_build():
+        global _KSR_BUILD_CACHE
+        if _KSR_BUILD_CACHE is None:
+            _KSR_BUILD_CACHE = real_build()
+        return copy.deepcopy(_KSR_BUILD_CACHE)
+
+    monkeypatch.setattr(ksr, "build_knowledge_source_registry", cached_build)
+    monkeypatch.setattr(ksr, "REGISTRY_PATH", registry_path)
+    ksr._registry_cache = None
+    yield
+    ksr._registry_cache = None
 
 
 @pytest.fixture(autouse=True)

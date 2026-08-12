@@ -9,9 +9,9 @@
   "families": [
     "substance_related_risk"
   ],
-  "clinical_criteria_count": 1,
-  "recommendation_count": 3,
-  "evidence_count": 4,
+  "clinical_criteria_count": 2,
+  "recommendation_count": 4,
+  "evidence_count": 5,
   "safety_signal_count": 1,
   "screening_instrument_count": 1,
   "intervention_pathway_count": 1,
