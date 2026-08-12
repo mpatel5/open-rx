@@ -138,11 +138,20 @@ def _init_auth_databases():
     bootstrap_production_operations()
 
 
+# Extra allowed origins for production (comma-separated), e.g. the Vercel URL:
+#   OPENRX_CORS_ORIGINS=https://openrx.vercel.app
+_extra_origins = [
+    o.strip()
+    for o in os.environ.get("OPENRX_CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        *_extra_origins,
     ],
     allow_credentials=True,
     allow_methods=["*"],
