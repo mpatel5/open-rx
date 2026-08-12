@@ -1,6 +1,6 @@
 {
   "case_id": "tc_similar_outside_entity_group",
-  "description": "Sedating medicine outside governed benzodiazepine group",
+  "description": "Opioid plus non-benzodiazepine sedating medicine: naloxone candidate matches opioid; concurrent CNS does not",
   "patient": {
     "age": 50
   },
@@ -21,6 +21,6 @@
       ]
     }
   ],
-  "expected_match": false,
-  "expected_parallel_candidate": false
+  "expected_match": true,
+  "expected_parallel_candidate": true
 }

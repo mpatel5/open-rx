@@ -14,6 +14,8 @@ from backend.api import app
 
 _REPO = Path(__file__).resolve().parents[1]
 _PDF_FIXTURE = _REPO / "examples" / "demo_inputs" / "test_meds.pdf"
+_JPG_FIXTURE = _REPO / "examples" / "demo_inputs" / "mary_smith_medication_profile.jpg"
+_PDF_MARY = _REPO / "examples" / "demo_inputs" / "mary_smith_medication_profile.pdf"
 
 
 @pytest.fixture(scope="module")
@@ -67,24 +69,35 @@ def test_analyze_accepts_png_and_jpeg(client, filename, mime, payload):
         "/api/analyze",
         files={"file": (filename, payload(), mime)},
     )
-    # OCR may or may not extract meds depending on tesseract; never "Analysis failed" 500.
-    assert response.status_code in {200, 422}
-    if response.status_code == 500:
-        pytest.fail(f"Unexpected Analysis failed for {filename}: {response.text}")
+    # Valid images must never 500. OCR may find meds (200), find none (422),
+    # but must not treat a readable image as a corrupt-file 400.
+    assert response.status_code in {200, 422}, response.text
     if response.status_code == 200:
         body = response.json()
         assert body.get("ok") is True
         assert "summary" in body
 
 
+def test_analyze_accepts_real_jpg_fixture(client):
+    if not _JPG_FIXTURE.exists():
+        pytest.skip("JPG fixture missing")
+    response = client.post(
+        "/api/analyze",
+        files={"file": ("mary.jpg", _JPG_FIXTURE.read_bytes(), "image/jpeg")},
+    )
+    assert response.status_code in {200, 422}, response.text
+    assert response.status_code != 500
+
+
 def test_analyze_accepts_pdf_fixture(client):
-    if not _PDF_FIXTURE.exists():
+    fixture = _PDF_FIXTURE if _PDF_FIXTURE.exists() else _PDF_MARY
+    if not fixture.exists():
         pytest.skip("PDF fixture missing")
     response = client.post(
         "/api/analyze",
-        files={"file": ("test_meds.pdf", _PDF_FIXTURE.read_bytes(), "application/pdf")},
+        files={"file": (fixture.name, fixture.read_bytes(), "application/pdf")},
     )
-    assert response.status_code in {200, 422}
+    assert response.status_code in {200, 422}, response.text
     assert response.status_code != 500
     if response.status_code == 200:
         assert response.json().get("ok") is True
