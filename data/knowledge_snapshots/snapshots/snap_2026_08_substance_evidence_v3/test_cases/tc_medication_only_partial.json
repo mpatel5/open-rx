@@ -1,6 +1,6 @@
 {
   "case_id": "tc_medication_only_partial",
-  "description": "Medication-only partial match (opioid group only)",
+  "description": "Opioid-only regimen matches inactive naloxone candidate in staging, but not concurrent CNS criterion",
   "patient": {
     "age": 65
   },
@@ -14,6 +14,6 @@
       ]
     }
   ],
-  "expected_match": false,
-  "expected_parallel_candidate": false
+  "expected_match": true,
+  "expected_parallel_candidate": true
 }

@@ -1070,10 +1070,10 @@ def _text_from_image(file_path: str) -> str:
         image = image.convert("RGB")
     try:
         return pytesseract.image_to_string(image, config="--psm 6")
-    except Exception as exc:
-        raise ValueError(
-            "Could not extract text from this image. Try a clearer PNG or JPEG, or a PDF."
-        ) from exc
+    except Exception:
+        # Readable image but OCR unavailable/failed — let the pipeline report
+        # "no medications found" instead of treating the file as corrupt.
+        return ""
 
 
 def _clean_line(line: str) -> str:

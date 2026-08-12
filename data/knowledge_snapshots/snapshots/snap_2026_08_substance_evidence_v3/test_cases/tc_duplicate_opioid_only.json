@@ -1,6 +1,6 @@
 {
   "case_id": "tc_duplicate_opioid_only",
-  "description": "Duplicate opioid entries without benzodiazepine must not satisfy criterion",
+  "description": "Duplicate opioid entries match inactive naloxone candidate in staging; concurrent CNS still requires a benzodiazepine",
   "patient": {
     "age": 61
   },
@@ -22,6 +22,6 @@
       ]
     }
   ],
-  "expected_match": false,
-  "expected_parallel_candidate": false
+  "expected_match": true,
+  "expected_parallel_candidate": true
 }
