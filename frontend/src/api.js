@@ -145,6 +145,12 @@ export function analyzeFile(file) {
   return request("/api/analyze", { method: "POST", body: formData });
 }
 
+export function extractMedicationsFile(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return request("/api/extract/medications-file", { method: "POST", body: formData });
+}
+
 export function analyzeManual(intake) {
   return postJson("/api/analyze/manual", intake);
 }
@@ -248,32 +254,87 @@ export function deletePatientReview(reviewId) {
   });
 }
 
-export function listPatientClinicians(query = "") {
+function bearerHeaders(token) {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export function listPatientClinicians(query = "", patientToken = null) {
   const params = new URLSearchParams();
   if (String(query || "").trim()) params.set("q", String(query).trim());
   const suffix = params.toString() ? `?${params.toString()}` : "";
-  return request(`/api/patient/clinicians${suffix}`);
-}
-
-export function submitPatientReviewToClinician(reviewId, clinicianId, consent) {
-  return postJson(`/api/patient/reviews/${encodeURIComponent(reviewId)}/submissions`, {
-    clinician_id: Number(clinicianId),
-    consent: Boolean(consent),
+  return request(`/api/patient/clinicians${suffix}`, {
+    headers: bearerHeaders(patientToken),
   });
 }
 
-export function listPatientSubmissions() {
-  return request("/api/patient/submissions");
+export function submitPatientReviewToClinician(reviewId, clinicianId, consent, patientToken = null) {
+  return request(`/api/patient/reviews/${encodeURIComponent(reviewId)}/submissions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...bearerHeaders(patientToken),
+    },
+    body: JSON.stringify({
+      clinician_id: Number(clinicianId),
+      consent: Boolean(consent),
+    }),
+  });
+}
+
+export function listPatientSubmissions(patientToken = null) {
+  return request("/api/patient/submissions", {
+    headers: bearerHeaders(patientToken),
+  });
+}
+
+export function fetchPatientSubmissionMessages(submissionId, patientToken = null) {
+  return request(`/api/patient/submissions/${encodeURIComponent(submissionId)}/messages`, {
+    headers: bearerHeaders(patientToken),
+  });
+}
+
+export function sendPatientSubmissionMessage(submissionId, body, patientToken = null) {
+  return request(`/api/patient/submissions/${encodeURIComponent(submissionId)}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...bearerHeaders(patientToken),
+    },
+    body: JSON.stringify({ body }),
+  });
 }
 
 export function fetchClinicianSubmissionInbox() {
   return request("/api/clinician/inbox");
 }
 
+export function fetchClinicianSubmission(submissionId) {
+  return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}`);
+}
+
 export function markClinicianSubmissionViewed(submissionId) {
   return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/view`, {
     method: "POST",
   });
+}
+
+export function decideClinicianSubmission(submissionId, action, note = null) {
+  return postJson(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/decision`, {
+    action,
+    note,
+  });
+}
+
+export function completeClinicianSubmission(submissionId, note) {
+  return postJson(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/complete`, { note });
+}
+
+export function fetchClinicianSubmissionMessages(submissionId) {
+  return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/messages`);
+}
+
+export function sendClinicianSubmissionMessage(submissionId, body) {
+  return postJson(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/messages`, { body });
 }
 
 export function clinicianRegister({ email, password, npi }) {

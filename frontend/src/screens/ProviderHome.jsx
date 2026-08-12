@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   analyzeDemo,
   analyzeManual,
@@ -116,7 +116,10 @@ function ProviderHome({
   onSaveCase,
 }) {
   const [archiveTarget, setArchiveTarget] = useState(null);
-  const hydrated = (workspace?.messages?.length
+  // A newly started draft can legitimately have an empty message list while
+  // already containing patient demographics or intake progress. Hydrate any
+  // supplied workspace; requiring messages made Resume draft reopen blank.
+  const hydrated = (workspace
     ? hydrateWorkspace(workspace)
     : null) || (initialCase ? hydrateProviderCase(initialCase) : null);
   const [messages, setMessages] = useState(hydrated?.messages || []);
@@ -137,6 +140,14 @@ function ProviderHome({
   const bottomRef = useRef(null);
   const fileRef = useRef(null);
   const reviewFlowRef = useRef(null);
+  const lastDraftSnapshotRef = useRef("");
+
+  const handleIntakeProfileChange = useCallback((profile) => {
+    setInitialProfile(profile);
+    setCaseSaved(false);
+    setSaveNotice(null);
+    setSaveNaming(false);
+  }, []);
 
   useEffect(() => {
     fetchDemoCases().catch(() => {});
@@ -157,15 +168,28 @@ function ProviderHome({
       hasAnalysis: Boolean(latestAnalysis),
     });
     if (!step) return;
-    onDraftUpdate(buildDraftIntakeRecord({
+    const draftRecord = buildDraftIntakeRecord({
       id: draftId,
       label: savedCaseName || clinicianCaseLabel(null, initialProfile),
       intakeStep: step.intakeStep,
       intakeStepLabel: step.intakeStepLabel,
       initialProfile,
       workspace: buildWorkspaceSnapshot(),
-      updatedAt: new Date().toISOString(),
-    }));
+    });
+    const fingerprint = JSON.stringify({
+      id: draftRecord.id,
+      label: draftRecord.label,
+      intakeStep: draftRecord.intakeStep,
+      initialProfile: draftRecord.initialProfile,
+      workspace: draftRecord.workspace,
+    });
+    if (fingerprint === lastDraftSnapshotRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      lastDraftSnapshotRef.current = fingerprint;
+      onDraftUpdate({ ...draftRecord, updatedAt: new Date().toISOString() });
+    }, 400);
+    return () => window.clearTimeout(timer);
   }, [
     draftId,
     onDraftUpdate,
@@ -476,8 +500,8 @@ function ProviderHome({
   const showComposer = !formIntakeActive;
 
   return (
-    <div className="provider-shell">
-      <aside className="provider-sidebar no-print">
+    <div className={`provider-shell${draftId ? " provider-shell--draft" : ""}`}>
+      {!draftId && <aside className="provider-sidebar no-print">
         <div className="provider-identity">
           <p className="provider-identity-label">Provider</p>
           <p className="provider-identity-name">
@@ -572,7 +596,7 @@ function ProviderHome({
             </div>
           ))}
         </div>
-      </aside>
+      </aside>}
 
       <section className="provider-main">
         <header className="provider-print-header print-only" aria-hidden="true">
@@ -636,6 +660,7 @@ function ProviderHome({
                     initialProfile={initialProfile}
                     missingLabs={latestAnalysis ? missingLabsFromReport(latestAnalysis) : []}
                     initialLabs={latestAnalysis?.intakeProfile?.labs}
+                    onProfileChange={draftId ? handleIntakeProfileChange : undefined}
                     onSubmit={(profile) => {
                       setLatestAnalysis(null);
                       setInitialProfile(profile);
@@ -665,7 +690,7 @@ function ProviderHome({
           <div ref={bottomRef} />
         </div>
 
-        {(messages.length > 0 || showIntake) && (
+        {!draftId && (messages.length > 0 || showIntake) && (
           <div className="quick-pills no-print">
             {QUICK_PROMPTS.map((pill) => (
               <button

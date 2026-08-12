@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
   askCardText,
@@ -231,10 +232,18 @@ function PatientFindingCards({
   onSaveNameDraftChange,
   onConfirmSaveReview,
   onCancelSaveReview,
+  accountPrompt = false,
+  onCreateAccount,
+  onSignIn,
+  onCancelAccountPrompt,
   savedReviewName = "",
   reviewSaved = false,
   onSubmitToClinician,
+  patientToken = null,
+  onRequireSignIn = null,
+  inlineAskAnswers = {},
 }) {
+  const [collapsedAskAnswers, setCollapsedAskAnswers] = useState({});
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
@@ -410,16 +419,45 @@ function PatientFindingCards({
             <div className="patient-ask-card-grid no-print" role="group" aria-label="Suggested follow-up questions">
               {askCards.map((card) => {
                 const question = askCardText(card);
+                const answer = inlineAskAnswers[question];
+                const expanded = Boolean(answer) && !collapsedAskAnswers[question];
                 return (
-                  <button
+                  <div
                     key={question}
-                    type="button"
-                    className="patient-ask-card"
-                    disabled={asking}
-                    onClick={() => onAskQuestion(question)}
+                    className={`patient-ask-item${answer ? " patient-ask-item--answered" : ""}`}
                   >
-                    {question}
-                  </button>
+                    <button
+                      type="button"
+                      className="patient-ask-card"
+                      disabled={asking}
+                      aria-expanded={expanded}
+                      onClick={() => {
+                        if (answer) {
+                          setCollapsedAskAnswers((current) => ({
+                            ...current,
+                            [question]: !current[question],
+                          }));
+                          return;
+                        }
+                        setCollapsedAskAnswers((current) => ({
+                          ...current,
+                          [question]: false,
+                        }));
+                        onAskQuestion(question);
+                      }}
+                    >
+                      <span>{question}</span>
+                      <span className="patient-ask-card-indicator" aria-hidden="true">
+                        {expanded ? "−" : "+"}
+                      </span>
+                    </button>
+                    {expanded && (
+                      <div className="patient-ask-answer" aria-live="polite">
+                        <p>{answer.text || "Looking through your review…"}{answer.streaming ? "…" : ""}</p>
+                        <EvidenceLinks links={answer.evidence || []} />
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -427,7 +465,13 @@ function PatientFindingCards({
           <ul className="patient-ask-cards-print print-only" aria-hidden={Boolean(onAskQuestion)}>
             {askCards.map((card) => {
               const question = askCardText(card);
-              return <li key={question}>{question}</li>;
+              const answer = inlineAskAnswers[question];
+              return (
+                <li key={question}>
+                  {question}
+                  {answer?.text && <p>{answer.text}</p>}
+                </li>
+              );
             })}
           </ul>
         </div>
@@ -448,10 +492,16 @@ function PatientFindingCards({
         onSaveNameDraftChange={onSaveNameDraftChange}
         onConfirmSaveReview={onConfirmSaveReview}
         onCancelSaveReview={onCancelSaveReview}
+        accountPrompt={accountPrompt}
+        onCreateAccount={onCreateAccount}
+        onSignIn={onSignIn}
+        onCancelAccountPrompt={onCancelAccountPrompt}
         savedReviewName={savedReviewName}
         reviewSaved={reviewSaved}
         onPrint={onPrint}
         onSubmitToClinician={onSubmitToClinician}
+        patientToken={patientToken}
+        onRequireSignIn={onRequireSignIn}
       />
     </div>
   );

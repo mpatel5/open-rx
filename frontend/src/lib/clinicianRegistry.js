@@ -60,9 +60,9 @@ export const PATIENT_STATUS_LABELS = {
 
 export const WORKFLOW_BUCKET_LABELS = {
   active_patients: "Active patients",
-  in_progress_reviews: "In-progress reviews",
-  needs_clinician_review: "Needs clinician review",
-  recently_completed: "Recently completed",
+  in_progress_reviews: "Draft reviews",
+  needs_clinician_review: "Review requested",
+  recently_completed: "Completed reviews",
   archived_patients: "Archived patients",
   demo_patients: "Demo patients",
 };

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
+import SubmissionConversation from "../components/SubmissionConversation";
 import { sortInbox } from "../lib/clinicianWorkspace";
 import { formatPanelTimestamp } from "../lib/clinicianPatientPanel";
 import "../styles/clinical-mission-control.css";
@@ -11,9 +13,24 @@ export default function ClinicianInbox({
   onNavigate,
   onOpenCase,
   onOpenSubmission,
+  onDecision,
+  onLoadMessages,
+  onSendMessage,
   onMarkRead,
 }) {
   const items = sortInbox(workspace);
+  const [decisionBusyId, setDecisionBusyId] = useState(null);
+  const [activeConversationId, setActiveConversationId] = useState(null);
+
+  async function decide(submission, action) {
+    setDecisionBusyId(submission.id);
+    try {
+      await onDecision?.(submission, action);
+      if (action === "decline") setActiveConversationId(null);
+    } finally {
+      setDecisionBusyId(null);
+    }
+  }
 
   return (
     <div className="cmc-shell cmc-shell--panel">
@@ -36,17 +53,21 @@ export default function ClinicianInbox({
           {!loading && submissions.length > 0 && (
             <div className="cmc-panel-list">
               {submissions.map((submission) => (
-                <button
+                <article
                   key={submission.id}
-                  type="button"
-                  className={`cmc-panel-row${submission.status === "viewed" ? "" : " cmc-panel-row--unread"}`}
-                  onClick={() => onOpenSubmission?.(submission)}
+                  className={`cmc-panel-row${submission.status === "submitted" ? " cmc-panel-row--unread" : ""}`}
                 >
                   <div className="cmc-panel-row-main">
                     <p className="cmc-panel-row-title">New medication review</p>
                     <p className="cmc-panel-row-meta">{submission.patientName || "Patient"}</p>
                     <p className="cmc-panel-row-diagnoses">
-                      {submission.medicationCount ?? "—"} medicines · {submission.status === "viewed" ? "Viewed" : "Needs review"}
+                      {submission.medicationCount ?? "—"} medicines · {{
+                        submitted: "Awaiting response",
+                        viewed: "Awaiting response",
+                        accepted: "Accepted",
+                        declined: "Declined",
+                        completed: "Completed",
+                      }[submission.status] || "Awaiting response"}
                     </p>
                   </div>
                   <div className="cmc-panel-row-side">
@@ -55,7 +76,60 @@ export default function ClinicianInbox({
                     </span>
                     <p className="cmc-panel-row-time">{formatPanelTimestamp(submission.submittedAt)}</p>
                   </div>
-                </button>
+                  <div className="cmc-submission-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => onOpenSubmission?.(submission)}
+                    >
+                      Open review
+                    </button>
+                    {(submission.status === "submitted" || submission.status === "viewed") && (
+                      <>
+                        <button
+                          type="button"
+                          className="primary-button"
+                          disabled={decisionBusyId === submission.id}
+                          onClick={() => decide(submission, "accept")}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          disabled={decisionBusyId === submission.id}
+                          onClick={() => decide(submission, "decline")}
+                        >
+                          Decline
+                        </button>
+                      </>
+                    )}
+                    {(submission.status === "accepted" || submission.status === "completed") && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        aria-expanded={activeConversationId === submission.id}
+                        onClick={() => setActiveConversationId((current) => (
+                          current === submission.id ? null : submission.id
+                        ))}
+                      >
+                        {activeConversationId === submission.id ? "Close messages" : "Message patient"}
+                      </button>
+                    )}
+                  </div>
+                  {submission.status === "declined" && submission.decisionNote && (
+                    <p className="muted cmc-submission-note">{submission.decisionNote}</p>
+                  )}
+                  {activeConversationId === submission.id
+                    && (submission.status === "accepted" || submission.status === "completed") && (
+                    <SubmissionConversation
+                      submission={submission}
+                      viewerRole="clinician"
+                      onLoad={onLoadMessages}
+                      onSend={onSendMessage}
+                    />
+                  )}
+                </article>
               ))}
             </div>
           )}

@@ -24,6 +24,7 @@ export default function ClinicianPatientDetail({
   onDeletePatient,
   onMergePatients,
   onStartFollowUpReview,
+  onResumeDraft,
   mergeCandidates = [],
 }) {
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
@@ -132,6 +133,21 @@ export default function ClinicianPatientDetail({
                         onClick={() => onStartFollowUpReview?.(review.id)}
                       >
                         Start follow-up review
+                      </button>
+                    )}
+                    {[REVIEW_STATUS.DRAFT, REVIEW_STATUS.RUNNING_ANALYSIS].includes(review.status) && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => onResumeDraft?.({
+                          id: review.id,
+                          label: patient.displayName,
+                          intakeStep: review.intakeStep || "describe_patient",
+                          initialProfile: review.intakeProfile || null,
+                          workspace: review.workspace || null,
+                        })}
+                      >
+                        Resume draft
                       </button>
                     )}
                     {review.report && (

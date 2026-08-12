@@ -1,6 +1,7 @@
 """Patient-to-clinician submission, directory, and Inbox integration."""
 
 import os
+import sqlite3
 import tempfile
 
 import pytest
@@ -310,3 +311,211 @@ def test_submission_rejects_unknown_clinician(client):
         json={"clinician_id": 999999, "consent": True},
     )
     assert response.status_code == 404
+
+
+def test_clinician_accepts_then_exchanges_private_messages_with_patient(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+
+    before_accept = client.post(
+        f"/api/patient/submissions/{submission['id']}/messages",
+        headers=patient_headers,
+        json={"body": "Can you review this?"},
+    )
+    assert before_accept.status_code == 409
+
+    accepted = client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "accept"},
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["submission"]["status"] == "accepted"
+
+    clinician_message = client.post(
+        f"/api/clinician/inbox/{submission['id']}/messages",
+        headers=clinician_headers,
+        json={"body": "Please confirm how often you take ibuprofen."},
+    )
+    assert clinician_message.status_code == 200
+    assert clinician_message.json()["message"]["senderRole"] == "clinician"
+
+    patient_message = client.post(
+        f"/api/patient/submissions/{submission['id']}/messages",
+        headers=patient_headers,
+        json={"body": "About twice a week."},
+    )
+    assert patient_message.status_code == 200
+    assert patient_message.json()["message"]["senderRole"] == "patient"
+
+    patient_thread = client.get(
+        f"/api/patient/submissions/{submission['id']}/messages",
+        headers=patient_headers,
+    )
+    clinician_thread = client.get(
+        f"/api/clinician/inbox/{submission['id']}/messages",
+        headers=clinician_headers,
+    )
+    assert patient_thread.status_code == 200
+    assert clinician_thread.status_code == 200
+    assert [item["body"] for item in patient_thread.json()["messages"]] == [
+        "Please confirm how often you take ibuprofen.",
+        "About twice a week.",
+    ]
+    assert clinician_thread.json()["messages"] == patient_thread.json()["messages"]
+
+
+def test_declined_review_can_be_sent_only_to_a_different_clinician(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+
+    declined = client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "decline", "note": "Please choose another clinician."},
+    )
+    assert declined.status_code == 200
+    assert declined.json()["submission"]["status"] == "declined"
+
+    duplicate = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    )
+    assert duplicate.status_code == 409
+    assert "Choose another clinician" in duplicate.json()["detail"]
+
+
+def test_clinician_completes_review_and_sends_note_to_patient(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+
+    not_accepted = client.post(
+        f"/api/clinician/inbox/{submission['id']}/complete",
+        headers=clinician_headers,
+        json={"note": "Review complete."},
+    )
+    assert not_accepted.status_code == 409
+
+    client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "accept"},
+    )
+    completed = client.post(
+        f"/api/clinician/inbox/{submission['id']}/complete",
+        headers=clinician_headers,
+        json={"note": "Please discuss ibuprofen alternatives with your prescriber."},
+    )
+    assert completed.status_code == 200
+    assert completed.json()["submission"]["status"] == "completed"
+
+    registry = client.get("/api/clinician/registry", headers=clinician_headers).json()
+    registry_review = next(
+        item for item in registry["reviews"]
+        if item["id"] == submission["clinicianReviewId"]
+    )
+    assert registry_review["status"] == "completed"
+    assert registry_review["workspace"]["clinicianNote"].startswith("Please discuss")
+
+    patient_inbox = client.get("/api/patient/submissions", headers=patient_headers).json()
+    assert patient_inbox["submissions"][0]["status"] == "completed"
+    patient_thread = client.get(
+        f"/api/patient/submissions/{submission['id']}/messages",
+        headers=patient_headers,
+    ).json()
+    assert patient_thread["messages"][-1]["body"].startswith("Please discuss")
+
+
+def test_clinician_can_complete_from_handoff_snapshot_after_registry_reset(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+    client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "accept"},
+    )
+
+    # Simulate a local/demo registry reset without deleting the durable handoff.
+    with sqlite3.connect(_REGISTRY_DB) as conn:
+        conn.execute(
+            "DELETE FROM clinician_reviews WHERE id = ?",
+            (submission["clinicianReviewId"],),
+        )
+        conn.commit()
+
+    completed = client.post(
+        f"/api/clinician/inbox/{submission['id']}/complete",
+        headers=clinician_headers,
+        json={"note": "Please review these findings with your care team."},
+    )
+    assert completed.status_code == 200
+    assert completed.json()["submission"]["status"] == "completed"
+
+    registry = client.get("/api/clinician/registry", headers=clinician_headers).json()
+    restored = next(
+        item for item in registry["reviews"]
+        if item["id"] == submission["clinicianReviewId"]
+    )
+    assert restored["status"] == "completed"
+    assert restored["workspace"]["clinicianNote"].startswith("Please review")

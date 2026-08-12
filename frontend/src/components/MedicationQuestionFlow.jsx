@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { analyzeFile, autocompleteMedications } from "../api";
+import { autocompleteMedications, extractMedicationsFile } from "../api";
 import {
   applyMqFreeTextQuestion,
   applyMqGateAnswer,
@@ -131,7 +131,7 @@ export default function MedicationQuestionFlow({
     setCardError(null);
     setFileBusy(true);
     try {
-      const analysis = await analyzeFile(file);
+      const analysis = await extractMedicationsFile(file);
       const names = medicationNamesFromAnalysis(analysis);
       if (!names.length) {
         setCardError(

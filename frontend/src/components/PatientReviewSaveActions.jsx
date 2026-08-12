@@ -12,8 +12,14 @@ function PatientReviewSaveActions({
   saveLabel = "Save review",
   namingTitle = "Save this review",
   namingHint = "Add a short name so you can find it again in Saved reviews.",
+  accountPrompt = false,
+  onCreateAccount,
+  onSignIn,
+  onCancelAccountPrompt,
   onPrint,
   onSubmitToClinician,
+  patientToken = null,
+  onRequireSignIn = null,
 }) {
   if (!onRequestSaveReview && !onSubmitToClinician) return null;
 
@@ -65,6 +71,32 @@ function PatientReviewSaveActions({
     );
   }
 
+  if (accountPrompt) {
+    return (
+      <div className="report-embedded-actions no-print">
+        <div className="report-account-prompt" role="region" aria-label="Save this review">
+          <div className="report-save-case-intro">
+            <h4 className="report-save-case-title">Create an account to save this review?</h4>
+            <p className="muted report-save-case-hint">
+              Your current review will stay here while you create an account or sign in.
+            </p>
+          </div>
+          <div className="report-account-prompt-actions">
+            <button type="button" className="primary-button" onClick={onCreateAccount}>
+              Create account
+            </button>
+            <button type="button" className="secondary-button" onClick={onSignIn}>
+              Sign in
+            </button>
+            <button type="button" className="link-button" onClick={onCancelAccountPrompt}>
+              Not now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="report-embedded-actions no-print">
       <div className="report-embedded-actions-row">
@@ -86,7 +118,13 @@ function PatientReviewSaveActions({
           </button>
         )}
       </div>
-      {onSubmitToClinician && <PatientClinicianShare onSubmit={onSubmitToClinician} />}
+      {onSubmitToClinician && (
+        <PatientClinicianShare
+          onSubmit={onSubmitToClinician}
+          patientToken={patientToken}
+          onSignIn={onRequireSignIn}
+        />
+      )}
     </div>
   );
 }

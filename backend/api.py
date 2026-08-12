@@ -19,7 +19,7 @@ from backend.pipeline.orchestrator import (  # noqa: E402
     PipelineInputError,
     execute_pipeline,
 )
-from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
+from backend.pipeline.workflow import _wrap_medication_entries, process_input  # noqa: E402
 from backend.services.documentation.note_context import build_note_context  # noqa: E402
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
 from backend.services.identity.clinician_auth import (  # noqa: E402
@@ -56,10 +56,14 @@ from backend.services.patient.saved_reviews import (  # noqa: E402
 )
 from backend.services.clinical.patient_handoff import (  # noqa: E402
     HandoffError,
+    complete_submission,
+    create_submission_message,
+    decide_submission,
     get_clinician_submission,
     init_patient_handoff_db,
     list_clinician_inbox,
     list_patient_submissions,
+    list_submission_messages,
     mark_submission_viewed,
     submit_review as submit_patient_review,
 )
@@ -210,6 +214,40 @@ def analyze_medication_file(file: UploadFile = File(...)):
             shutil.copyfileobj(file.file, tmp)
             tmp_path = tmp.name
         return _run_analysis(file_path=tmp_path)
+    finally:
+        if tmp_path:
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+@app.post("/api/extract/medications-file")
+def extract_medications_file(file: UploadFile = File(...)):
+    """Quickly extract intake data without running the full clinical pipeline."""
+    suffix = os.path.splitext(file.filename or "")[-1]
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            shutil.copyfileobj(file.file, tmp)
+            tmp_path = tmp.name
+        result = process_input(tmp_path)
+        if not result.get("medications"):
+            raise HTTPException(
+                status_code=422,
+                detail="No medication names could be read from the uploaded file.",
+            )
+        return {"ok": True, "result": result}
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Medication file extraction failed")
+        raise HTTPException(
+            status_code=500,
+            detail="The medication file could not be read. Please try a clearer image or PDF.",
+        )
     finally:
         if tmp_path:
             try:
@@ -492,6 +530,19 @@ class PatientReviewSubmissionRequest(BaseModel):
     consent: bool
 
 
+class ClinicianSubmissionDecisionRequest(BaseModel):
+    action: str = Field(min_length=6, max_length=7)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class SubmissionMessageRequest(BaseModel):
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class ClinicianSubmissionCompleteRequest(BaseModel):
+    note: str = Field(min_length=1, max_length=10000)
+
+
 @app.get("/api/patient/auth/oauth-config")
 def patient_auth_oauth_config():
     """Public OAuth client configuration for patient sign-in."""
@@ -639,6 +690,42 @@ def patient_review_submission_status(
         "ok": True,
         "submissions": list_patient_submissions(patient_id, review_id),
     }
+
+
+@app.get("/api/patient/submissions/{submission_id}/messages")
+def patient_submission_messages(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+        messages = list_submission_messages(submission_id, patient_id=patient_id)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "messages": messages}
+
+
+@app.post("/api/patient/submissions/{submission_id}/messages")
+def patient_send_submission_message(
+    submission_id: str,
+    request: SubmissionMessageRequest,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+        message = create_submission_message(
+            submission_id,
+            sender_role="patient",
+            sender_id=patient_id,
+            body=request.body,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "message": message}
 
 
 @app.get("/api/clinician/auth/dev-info")
@@ -2000,6 +2087,76 @@ def clinician_view_submission(
     except HandoffError as exc:
         _handle_handoff_error(exc)
     return {"ok": True, "submission": submission}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/decision")
+def clinician_decide_submission(
+    submission_id: str,
+    request: ClinicianSubmissionDecisionRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = decide_submission(
+            provider["id"],
+            submission_id,
+            action=request.action,
+            note=request.note,
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/complete")
+def clinician_complete_submission(
+    submission_id: str,
+    request: ClinicianSubmissionCompleteRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = complete_submission(
+            provider["id"],
+            submission_id,
+            note=request.note,
+            actor=_registry_actor(provider),
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
+@app.get("/api/clinician/inbox/{submission_id}/messages")
+def clinician_submission_messages(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        messages = list_submission_messages(submission_id, clinician_id=provider["id"])
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "messages": messages}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/messages")
+def clinician_send_submission_message(
+    submission_id: str,
+    request: SubmissionMessageRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        message = create_submission_message(
+            submission_id,
+            sender_role="clinician",
+            sender_id=provider["id"],
+            body=request.body,
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "message": message}
 
 
 def _knowledge_actor_identity(user: dict[str, Any]) -> str:

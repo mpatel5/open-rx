@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   analyzeFile,
   analyzeManual,
@@ -6,7 +6,9 @@ import {
   autocompleteMedications,
   evaluateAdaptiveIntake,
   fetchAllergyOptions,
+  fetchPatientSubmissionMessages,
   listPatientSubmissions,
+  sendPatientSubmissionMessage,
   streamAssistant,
   streamMedicationQuestion,
   submitPatientReviewToClinician,
@@ -87,10 +89,22 @@ import {
 } from "../lib/medAutocomplete";
 import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
 import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
+import PatientClinicianShare from "../components/PatientClinicianShare";
+import SubmissionConversation from "../components/SubmissionConversation";
 import "../styles/clinical-mission-control.css";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
 const SAVED_REVIEW_LEAD = "Here is your saved medication review.";
+
+function patientSubmissionStatus(status) {
+  return ({
+    submitted: "Sent",
+    viewed: "Viewed",
+    accepted: "Accepted",
+    declined: "Declined",
+    completed: "Completed",
+  })[status] || "Sent";
+}
 const HELP_INTENTS = [
   {
     id: "review_all",
@@ -377,16 +391,19 @@ function hydratePatientCase(savedCase) {
   const analysis = savedCase.report;
   const findingsVariant = savedCase.findingsVariant || "full";
   const profile = savedCase.intakeProfile || analysis?.intakeProfile || {};
+  const savedMessages = Array.isArray(savedCase.messages) && savedCase.messages.length > 0
+    ? savedCase.messages
+    : null;
   return {
     caseId: savedCase.id,
     latestAnalysis: analysis,
-    caseSaved: true,
+    caseSaved: !savedCase.pendingSave,
     savedReviewName: savedCase.name,
     helpIntent: savedCase.helpIntent || null,
     findingsVariant,
     profileDraft: profile,
     gatherStep: null,
-    messages: [
+    messages: savedMessages || [
       { id: "welcome", role: "system", text: "How can I help you today?" },
       {
         id: `${savedCase.id}-analysis`,
@@ -413,9 +430,11 @@ function PatientHome({
   patientSession = null,
   initialCase = null,
   savedReviews = [],
-  onOpenSavedReview,
   onDeleteSavedReview,
   onSaveReview,
+  onCreateAccountToSave,
+  onSignInToSave,
+  onRequireSignIn,
   onNewReview,
   onBack,
   onAnalyzed,
@@ -452,10 +471,13 @@ function PatientHome({
   const [saveNaming, setSaveNaming] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState("");
   const [saveNotice, setSaveNotice] = useState(null);
+  const [accountSavePrompt, setAccountSavePrompt] = useState(false);
   const [patientView, setPatientView] = useState("dashboard");
   const [submissionUpdates, setSubmissionUpdates] = useState([]);
   const [submissionUpdatesLoading, setSubmissionUpdatesLoading] = useState(false);
   const [submissionUpdatesError, setSubmissionUpdatesError] = useState(null);
+  const [activeSubmissionId, setActiveSubmissionId] = useState(null);
+  const [expandedReportId, setExpandedReportId] = useState(null);
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [selectedReactions, setSelectedReactions] = useState([]);
   const [allergyReactionOptions, setAllergyReactionOptions] = useState([]);
@@ -499,7 +521,7 @@ function PatientHome({
     let cancelled = false;
     setSubmissionUpdatesLoading(true);
     setSubmissionUpdatesError(null);
-    listPatientSubmissions()
+    listPatientSubmissions(patientSession?.sessionToken)
       .then((result) => {
         if (!cancelled) {
           setSubmissionUpdates(Array.isArray(result?.submissions) ? result.submissions : []);
@@ -518,10 +540,76 @@ function PatientHome({
     };
   }, [patientSession, patientView]);
 
+  const loadPatientMessages = useCallback(
+    (submissionId) => fetchPatientSubmissionMessages(
+      submissionId,
+      patientSession?.sessionToken,
+    ),
+    [patientSession?.sessionToken],
+  );
+
+  const sendPatientMessage = useCallback(
+    (submissionId, body) => sendPatientSubmissionMessage(
+      submissionId,
+      body,
+      patientSession?.sessionToken,
+    ),
+    [patientSession?.sessionToken],
+  );
+
   function markReviewDirty() {
     setReviewSaved(false);
     setSaveNotice(null);
     setSaveNaming(false);
+    setAccountSavePrompt(false);
+  }
+
+  function currentReviewSavePayload() {
+    const id = caseId || `review-${Date.now()}`;
+    const profile = latestAnalysis?.intakeProfile || profileDraft || null;
+    if (latestAnalysis) {
+      const activeMessage = [...messages].reverse().find((message) => message.analysis);
+      return {
+        id,
+        analysis: latestAnalysis,
+        intakeProfile: profile,
+        name: savedReviewName || patientCaseLabel(latestAnalysis, profile),
+        helpIntent,
+        findingsVariant: activeMessage?.findingsVariant || "full",
+        messages: messagesForPatientCaseSave(messages),
+      };
+    }
+
+    const answer = latestAskAnswerMessage(messages);
+    if (!answer) return null;
+    return {
+      id,
+      name: savedReviewName || patientCaseDefaultName({
+        helpIntent,
+        medication: mqMedication || seMedication,
+        profile,
+      }),
+      helpIntent,
+      sessionType: "qa",
+      messages: messagesForPatientCaseSave(messages),
+      intakeProfile: profile,
+      qaMeta: {
+        medication: mqMedication || seMedication || null,
+        questionId: mqQuestionId || (helpIntent === "side_effect" ? SIDE_EFFECT_QUESTION_ID : null),
+      },
+    };
+  }
+
+  function openGuestAccountPrompt() {
+    if (!currentReviewSavePayload()) return;
+    setAccountSavePrompt(true);
+  }
+
+  function continueGuestSave(callback) {
+    const payload = currentReviewSavePayload();
+    if (!payload || typeof callback !== "function") return;
+    if (!caseId) setCaseId(payload.id);
+    callback(payload);
   }
 
   function openSaveNaming() {
@@ -539,6 +627,7 @@ function PatientHome({
       }));
     }
     setSaveNaming(true);
+    setAccountSavePrompt(false);
   }
 
   function cancelSaveNaming() {
@@ -633,7 +722,31 @@ function PatientHome({
     setReviewSaved(true);
     setSaveNaming(false);
     setSaveNotice(`Saved “${entry.name || name}”.`);
-    const result = await submitPatientReviewToClinician(entry.id, clinicianId, consent);
+    const result = await submitPatientReviewToClinician(
+      entry.id,
+      clinicianId,
+      consent,
+      patientSession?.sessionToken,
+    );
+    if (result?.submission) {
+      setSubmissionUpdates((current) => [
+        result.submission,
+        ...current.filter((item) => item.id !== result.submission.id),
+      ]);
+    }
+    return result;
+  }
+
+  async function submitSavedReviewToClinician(entry, { clinicianId, consent }) {
+    if (!patientSession || !entry?.id || entry.sessionType === "qa" || !entry.report) {
+      throw new Error("Only saved medication reviews can be sent to a provider.");
+    }
+    const result = await submitPatientReviewToClinician(
+      entry.id,
+      clinicianId,
+      consent,
+      patientSession?.sessionToken,
+    );
     if (result?.submission) {
       setSubmissionUpdates((current) => [
         result.submission,
@@ -1087,26 +1200,40 @@ function PatientHome({
     return q;
   }
 
-  async function submitPostReviewFollowUp(question) {
+  async function submitPostReviewFollowUp(question, { inlineQuestion = null } = {}) {
     const trimmed = String(question || "").trim();
     if (!trimmed || !latestAnalysis?.summary) return;
     const medication = resolveFollowUpMedication(trimmed, latestAnalysis, profileDraft);
     if (medication && !isReviewMetaFollowUpQuestion(trimmed)) {
       const questionText = clarifiedMedicationQuestion(trimmed, medication);
       const questionId = resolveMedicationQuestionId(questionText);
-      await answerMedicationQuestion(medication, questionText, {}, questionId);
+      await answerMedicationQuestion(
+        medication,
+        questionText,
+        {},
+        questionId,
+        { inlineQuestion }
+      );
       return;
     }
-    await askAboutReview(trimmed);
+    await askAboutReview(trimmed, { inlineQuestion });
   }
 
-  async function askAboutReview(question) {
+  async function askAboutReview(question, { inlineQuestion = null } = {}) {
     if (!latestAnalysis?.summary) return;
     setAsking(true);
     const answerId = `${Date.now()}-answer`;
     setMessages((prev) => [
       ...prev,
-      { id: answerId, role: "system", text: "", streaming: true, evidence: [] },
+      {
+        id: answerId,
+        role: "system",
+        kind: "ask_answer",
+        text: "",
+        streaming: true,
+        evidence: [],
+        inlineQuestion,
+      },
     ]);
     let evidence = askAnswerEvidenceLinks(question, latestAnalysis);
     try {
@@ -1771,7 +1898,13 @@ function PatientHome({
     advanceMedicationQuestion(mqQuestion, mqQuestionId, nextFacts);
   }
 
-  async function answerMedicationQuestion(medication, questionText, facts, questionId = mqQuestionId) {
+  async function answerMedicationQuestion(
+    medication,
+    questionText,
+    facts,
+    questionId = mqQuestionId,
+    { inlineQuestion = null } = {}
+  ) {
     setGatherStep("mq_answering");
     setAsking(true);
     setAskSessionDone(false);
@@ -1785,6 +1918,7 @@ function PatientHome({
         text: "",
         streaming: true,
         evidence: [],
+        inlineQuestion,
       },
     ]);
     let evidence = [];
@@ -2927,6 +3061,12 @@ function PatientHome({
   const isLatestAnalysisMessage = (message) => message.id === latestAnalysisMessageId;
   const latestAskAnswerMessageId = latestAskAnswerMessage(messages)?.id;
   const isLatestAskAnswerMessage = (message) => message.id === latestAskAnswerMessageId;
+  const inlineAskAnswers = messages.reduce((answers, message) => {
+    if (message.kind === "ask_answer" && message.inlineQuestion) {
+      answers[message.inlineQuestion] = message;
+    }
+    return answers;
+  }, {});
 
   return (
     <div className="patient-shell patient-shell--with-sidebar">
@@ -2982,15 +3122,41 @@ function PatientHome({
           <div className="patient-submission-list">
             {submissionUpdates.map((submission) => (
               <article key={submission.id} className="patient-submission-row">
-                <div>
-                  <h2>{submission.clinicianName}</h2>
-                  <p>
-                    Medication review · {submission.medicationCount ?? "—"} medicines · {formatSavedReviewWhen(submission.submittedAt)}
-                  </p>
+                <div className="patient-submission-summary">
+                  <div>
+                    <h2>{submission.clinicianName}</h2>
+                    <p>
+                      Medication review · {submission.medicationCount ?? "—"} medicines · {formatSavedReviewWhen(submission.submittedAt)}
+                    </p>
+                    {submission.status === "declined" && (
+                      <p className="muted">Choose another clinician from Reports to resend this review.</p>
+                    )}
+                  </div>
+                  <span className={`patient-submission-status patient-submission-status--${submission.status}`}>
+                    {patientSubmissionStatus(submission.status)}
+                  </span>
                 </div>
-                <span className={`patient-submission-status patient-submission-status--${submission.status}`}>
-                  {submission.status === "viewed" ? "Viewed" : "Sent"}
-                </span>
+                {(submission.status === "accepted" || submission.status === "completed") && (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    aria-expanded={activeSubmissionId === submission.id}
+                    onClick={() => setActiveSubmissionId((current) => (
+                      current === submission.id ? null : submission.id
+                    ))}
+                  >
+                    {activeSubmissionId === submission.id ? "Close messages" : "Message clinician"}
+                  </button>
+                )}
+                {activeSubmissionId === submission.id
+                  && (submission.status === "accepted" || submission.status === "completed") && (
+                  <SubmissionConversation
+                    submission={submission}
+                    viewerRole="patient"
+                    onLoad={loadPatientMessages}
+                    onSend={sendPatientMessage}
+                  />
+                )}
               </article>
             ))}
           </div>
@@ -3016,7 +3182,10 @@ function PatientHome({
                   <button
                     type="button"
                     className="patient-report-open"
-                    onClick={() => onOpenSavedReview?.(entry)}
+                    aria-expanded={expandedReportId === entry.id}
+                    onClick={() => setExpandedReportId((current) => (
+                      current === entry.id ? null : entry.id
+                    ))}
                     disabled={!isPatientCaseOpenable(entry)}
                   >
                     <strong>{entry.name}</strong>
@@ -3027,6 +3196,16 @@ function PatientHome({
                       {entry.savedAt ? ` · ${formatSavedReviewWhen(entry.savedAt)}` : ""}
                     </span>
                   </button>
+                  {entry.sessionType !== "qa" && entry.report && (
+                    <PatientClinicianShare
+                      compact
+                      triggerLabel="Send to provider"
+                      triggerClassName="secondary-button"
+                      patientToken={patientSession?.sessionToken}
+                      onSignIn={onRequireSignIn}
+                      onSubmit={(options) => submitSavedReviewToClinician(entry, options)}
+                    />
+                  )}
                   <button
                     type="button"
                     className="link-button"
@@ -3035,6 +3214,26 @@ function PatientHome({
                   >
                     Delete
                   </button>
+                  {expandedReportId === entry.id && entry.report && (
+                    <div className="patient-report-expanded">
+                      <PatientFindingCards
+                        analysis={entry.report}
+                        variant={entry.findingsVariant || "full"}
+                      />
+                    </div>
+                  )}
+                  {expandedReportId === entry.id && entry.sessionType === "qa" && (
+                    <div className="patient-report-expanded patient-report-expanded--answer">
+                      {(entry.messages || [])
+                        .filter((message) => message?.text && !message?.streaming)
+                        .slice(-2)
+                        .map((message) => (
+                          <article key={message.id} className={`thread-message thread-message--${message.role}`}>
+                            <p className="thread-message-text">{message.text}</p>
+                          </article>
+                        ))}
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -3233,6 +3432,7 @@ function PatientHome({
               </div>
             );
           }
+          if (message.inlineQuestion) return null;
           const isAskAnswer = message.kind === "ask_answer";
           const messageBody = (
             <>
@@ -3275,14 +3475,18 @@ function PatientHome({
                   {printAnswerSectionTitle(helpIntent)}
                 </h2>
                 {messageBody}
-                {onSaveReview && isLatestAskAnswerMessage(message) && (
+                {(onSaveReview || onCreateAccountToSave) && isLatestAskAnswerMessage(message) && (
                   <PatientReviewSaveActions
-                    onRequestSaveReview={openSaveNaming}
+                    onRequestSaveReview={patientSession ? openSaveNaming : openGuestAccountPrompt}
                     saveNaming={saveNaming && isLatestAskAnswerMessage(message)}
                     saveNameDraft={saveNameDraft}
                     onSaveNameDraftChange={setSaveNameDraft}
                     onConfirmSaveReview={confirmSaveReview}
                     onCancelSaveReview={cancelSaveNaming}
+                    accountPrompt={accountSavePrompt && isLatestAskAnswerMessage(message)}
+                    onCreateAccount={() => continueGuestSave(onCreateAccountToSave)}
+                    onSignIn={() => continueGuestSave(onSignInToSave)}
+                    onCancelAccountPrompt={() => setAccountSavePrompt(false)}
                     savedReviewName={savedReviewName}
                     reviewSaved={reviewSaved}
                     onPrint={handlePrintForProvider}
@@ -3303,27 +3507,32 @@ function PatientHome({
                   asking={asking}
                   onPrint={handlePrintForProvider}
                   onRequestSaveReview={
-                    onSaveReview && isLatestAnalysisMessage(message) ? openSaveNaming : undefined
+                    isLatestAnalysisMessage(message)
+                      ? (patientSession ? openSaveNaming : openGuestAccountPrompt)
+                      : undefined
                   }
                   saveNaming={saveNaming && isLatestAnalysisMessage(message)}
                   saveNameDraft={saveNameDraft}
                   onSaveNameDraftChange={setSaveNameDraft}
                   onConfirmSaveReview={confirmSaveReview}
                   onCancelSaveReview={cancelSaveNaming}
+                  accountPrompt={accountSavePrompt && isLatestAnalysisMessage(message)}
+                  onCreateAccount={() => continueGuestSave(onCreateAccountToSave)}
+                  onSignIn={() => continueGuestSave(onSignInToSave)}
+                  onCancelAccountPrompt={() => setAccountSavePrompt(false)}
                   savedReviewName={savedReviewName}
                   reviewSaved={reviewSaved}
+                  inlineAskAnswers={inlineAskAnswers}
                   onSubmitToClinician={
                     patientSession && isLatestAnalysisMessage(message)
                       ? submitLatestReviewToClinician
                       : undefined
                   }
+                  patientToken={patientSession?.sessionToken}
+                  onRequireSignIn={onRequireSignIn}
                   onAskQuestion={(question) => {
                     if (asking || busy) return;
-                    setMessages((prev) => [
-                      ...prev,
-                      { id: `${Date.now()}-user`, role: "user", text: question },
-                    ]);
-                    submitPostReviewFollowUp(question);
+                    submitPostReviewFollowUp(question, { inlineQuestion: question });
                   }}
                 />
               </div>

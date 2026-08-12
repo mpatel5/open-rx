@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { analyzeFile, autocompleteMedications, fetchCostplusOptions } from "../api";
+import { autocompleteMedications, extractMedicationsFile, fetchCostplusOptions } from "../api";
 import {
   addCostMedication,
   applyCostForm,
@@ -293,7 +293,7 @@ export default function CostIntakeFlow({
     setCardError(null);
     setFileBusy(true);
     try {
-      const analysis = await analyzeFile(file);
+      const analysis = await extractMedicationsFile(file);
       const names = medicationNamesFromAnalysis(analysis);
       if (!names.length) {
         setCardError(

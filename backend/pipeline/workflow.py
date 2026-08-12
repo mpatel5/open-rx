@@ -20,7 +20,7 @@ import shutil
 
 import fitz  # PyMuPDF
 import pytesseract
-from PIL import Image
+from PIL import Image, ImageOps
 
 from backend.services.dosing.patient_labs import apply_reproductive_sex_guards
 from backend.services.normalization.sig_parser import parse_medication_sig
@@ -30,6 +30,8 @@ _groq_client = None
 MIN_CANDIDATE_LEN = 4
 MAX_CANDIDATES = 150
 SUPPORTED_IMAGE_EXTS = [".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"]
+MIN_PDF_TEXT_CHARS = 20
+MIN_OCR_WIDTH = 1400
 
 _tesseract = shutil.which("tesseract")
 if _tesseract:
@@ -53,6 +55,7 @@ MED_LINE_SKIP_KEYWORDS = [
 
 ALLERGY_SECTION_STOP_HEADERS = [
     "pharmacy", "insurance", "medications", "current medications", "last updated",
+    "indications on file",
     "labs", "lab ", "weight", "wt", "pregnant", "breastfeeding", "vitals",
     "egfr", "scr", "creatinine",
 ]
@@ -595,7 +598,10 @@ def extract_patient_context(text: str) -> dict:
     patient["conditions"] = _sanitize_section_items(
         _extract_section_items(
         lines,
-        section_headers=["medical history", "conditions", "diagnoses", "problem list"],
+        section_headers=[
+            "medical history", "conditions", "diagnoses", "problem list",
+            "indications on file",
+        ],
         stop_headers=[
             "current medications", "medications", "allerg", "pharmacy", "insurance",
             "labs", "lab results", "laboratory", "vitals", "clinical note",
@@ -819,7 +825,11 @@ def _extract_medication_blocks(raw_text: str) -> list[dict]:
     current = None
     in_section = False
 
-    stop_headers = ["allerg", "pharmacy", "insurance", "last updated", "prescriber"]
+    # ``Prescriber`` commonly appears beside every medication in pharmacy
+    # profile exports. It is row metadata, not the end of the medication list.
+    # Treating it as a stop header caused PDF profiles to return only the first
+    # medication and OCR text to abandon the structured parser before item 1.
+    stop_headers = ["allerg", "pharmacy", "insurance", "last updated"]
     section_headers = ["current medications", "medications", "medication list"]
 
     for line in lines:
@@ -1047,17 +1057,50 @@ def _extract_text(file_path: str) -> str:
 
 
 def _text_from_pdf(file_path: str) -> str:
-    doc = fitz.open(file_path)
-    text_parts = [page.get_text() for page in doc]
-    doc.close()
+    text_parts = []
+    with fitz.open(file_path) as doc:
+        for page in doc:
+            extracted = page.get_text()
+            if len(extracted.strip()) < MIN_PDF_TEXT_CHARS:
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+                ocr_text = _ocr_image(image)
+                extracted = "\n".join(part for part in (extracted, ocr_text) if part.strip())
+            text_parts.append(extracted)
     return "\n".join(text_parts)
 
 
 def _text_from_image(file_path: str) -> str:
-    image = Image.open(file_path)
-    if image.mode != "RGB":
-        image = image.convert("RGB")
-    return pytesseract.image_to_string(image, config="--psm 6")
+    with Image.open(file_path) as image:
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        return _ocr_image(image)
+
+
+def _ocr_image(image: Image.Image) -> str:
+    if not _tesseract:
+        raise ValueError(
+            "OCR is unavailable because Tesseract is not installed. "
+            "Install Tesseract and restart the OpenRx backend."
+        )
+    prepared = ImageOps.exif_transpose(image).convert("L")
+    if prepared.width < MIN_OCR_WIDTH:
+        scale = MIN_OCR_WIDTH / prepared.width
+        prepared = prepared.resize(
+            (MIN_OCR_WIDTH, max(1, round(prepared.height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+    prepared = ImageOps.autocontrast(prepared)
+    text = pytesseract.image_to_string(prepared, config="--psm 6")
+    # OCR commonly joins a salt/form suffix to the dose ("HCl500 mg"),
+    # which prevents the dosage-line parser from recognizing the medication.
+    text = re.sub(
+        r"(?<=[A-Za-z])(?=\d+(?:\.\d+)?\s*(?:mg|mcg|ml|g|units?)\b)",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return re.sub(r"\bHCI[Ll]?(?=\s+\d)", "HCl", text)
 
 
 def _clean_line(line: str) -> str:
