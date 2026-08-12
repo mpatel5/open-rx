@@ -7,6 +7,7 @@ import InteractionTable from "../components/InteractionTable";
 import MedicationTable from "../components/MedicationTable";
 import AssistantBox from "../components/AssistantBox";
 import ClinicianSubstanceScreeningPanel from "../components/substance/ClinicianSubstanceScreeningPanel.jsx";
+import ClinicianOpioidSafetyTrajectoryPanel from "../components/substance/ClinicianOpioidSafetyTrajectoryPanel.jsx";
 import NoteBuilder from "./NoteBuilder";
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -212,6 +213,7 @@ function ClinicianReport({
       </div>
 
       <ClinicianSubstanceScreeningPanel report={substanceRiskReport} />
+      <ClinicianOpioidSafetyTrajectoryPanel report={substanceRiskReport} />
 
       <InteractionTable result={result} />
       <MedicationTable medications={summary.medications} />

@@ -15,6 +15,9 @@ from backend.services.knowledge.snapshot import KnowledgeSnapshot, _load_snapsho
 from backend.services.knowledge.sources.pathways.evaluator import PathwayEvaluator
 from backend.services.knowledge.sources.pathways.registry import _pathway_from_dict
 from backend.services.knowledge.substance_related_risk.evaluator import evaluate_substance_related_risk_criteria
+from backend.services.knowledge.substance_related_risk.opioid_trajectory.engine import (
+    build_trajectory_from_patient_context,
+)
 from backend.services.knowledge.substance_related_risk.registry import (
     SubstanceRiskRegistry,
     staging_report_registry,
@@ -462,10 +465,26 @@ def build_governed_substance_related_risk_report(
         "intervention_pathway_count": len(intervention_pathways),
     }
 
+    # OST (OpenRx safety trajectory) extends this report; it does not create a new CI family.
+    patient_for_trajectory = dict((patient_facts or {}).get("patient") or {})
+    if (patient_facts or {}).get("medications") and "medications" not in patient_for_trajectory:
+        patient_for_trajectory["medications"] = (patient_facts or {}).get("medications")
+    opioid_safety_trajectory = build_trajectory_from_patient_context(
+        patient=patient_for_trajectory,
+        substance_report={
+            "findings": clinician_findings,
+            "screening_results": screening_results,
+            "snapshot_id": snapshot.snapshot_id if snapshot else None,
+            "metadata": dict(report.get("metadata") or {}),
+        },
+        prior_assessments=list(patient_for_trajectory.get("opioid_trajectory_history") or []),
+    )
+
     return {
         "status": status,
         "summary": summary,
         "display_config": display_config,
+        "opioid_safety_trajectory": opioid_safety_trajectory,
         "findings": clinician_findings,
         "matched_exposures": [
             exposure
@@ -567,6 +586,7 @@ def public_substance_related_risk_report(report: dict[str, Any] | None) -> dict[
         "finding_count": (report.get("summary") or {}).get("finding_count", len(findings)),
         "overall_severity": (report.get("summary") or {}).get("overall_severity", "none"),
         "findings": findings,
+        "opioid_safety_trajectory": report.get("opioid_safety_trajectory"),
         "screening_options": report.get("screening_options") or [],
         "screening_results": report.get("screening_results") or [],
         "intervention_pathways": report.get("intervention_pathways") or [],
@@ -605,7 +625,18 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
         or governed.get("patient_education_resources")
         or []
     )
-    if not items and not screening_options and not screening_results and not patient_education_resources:
+    opioid_safety_trajectory = governed.get("opioid_safety_trajectory")
+    patient_ost = ((opioid_safety_trajectory or {}).get("assessment") or {}).get(
+        "patient_presentation"
+    ) or (opioid_safety_trajectory or {}).get("patient_presentation")
+    show_ost = bool((patient_ost or {}).get("show"))
+    if (
+        not items
+        and not screening_options
+        and not screening_results
+        and not patient_education_resources
+        and not show_ost
+    ):
         return None
     display = governed.get("display_config") or {}
     offered_tools = [option for option in screening_options if option.get("offered")]
@@ -636,5 +667,6 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
         "screening_results": screening_results,
         "patient_education": patient_education,
         "patient_education_resources": patient_education_resources,
+        "opioid_safety_trajectory": opioid_safety_trajectory if show_ost else None,
         "collapsible_default_expanded": display.get("collapsible_default_expanded", False),
     }

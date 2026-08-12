@@ -1228,6 +1228,73 @@ tbody tr:hover {
   margin-top: 20px;
 }
 
+.clinician-opioid-safety-trajectory,
+.patient-opioid-safety-trajectory {
+  margin-top: 16px;
+}
+
+.clinician-ost-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+}
+
+.clinician-ost-timeline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+}
+
+.clinician-ost-timeline-list li {
+  display: flex;
+  flex-direction: column;
+  min-width: 7rem;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.clinician-ost-timeline-date {
+  font-size: 0.85rem;
+  color: var(--muted, #667);
+}
+
+.ost-tone-stable {
+  border-left: 3px solid #5a7d5a;
+}
+
+.ost-tone-emerging {
+  border-left: 3px solid #b08900;
+}
+
+.ost-tone-increasing,
+.ost-tone-high {
+  border-left: 3px solid #a35b5b;
+}
+
+.ost-tone-insufficient {
+  border-left: 3px solid #8a8a8a;
+}
+
+.patient-ost-actions {
+  margin: 12px 0;
+  padding-left: 1.2rem;
+}
+
+.clinician-ost-consideration {
+  margin-top: 10px;
+}
+
+.clinician-ost-consideration h5 {
+  margin: 0 0 6px;
+}
+
 .patient-education-resource-card {
   border: 1px solid var(--line);
   border-radius: 10px;
