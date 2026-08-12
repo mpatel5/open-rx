@@ -52,6 +52,10 @@ function isReviewImmutableError(err) {
 }
 
 function isVersionConflictError(err) {
+  if (Number(err?.status) === 409) {
+    const message = String(err?.message || err?.detail || "");
+    return /modified by another session/i.test(message);
+  }
   const message = String(err?.message || "");
   return /modified by another session/i.test(message);
 }
@@ -248,12 +252,19 @@ export async function persistDraftUpdate(reviewId, patch, { localRegistry, actor
     if (isReviewDraftingBlocked(reviewId)) {
       return localRegistry;
     }
+    // Resolve version inside the chain so queued autosaves do not reuse a
+    // stale recordVersion captured before earlier saves committed.
+    const currentRegistry = loadRegistry();
+    const currentReview = getReview(currentRegistry, reviewId);
+    if (isReviewCompleted(currentReview)) {
+      return currentRegistry;
+    }
     try {
       return await updateReviewDraftOnServer(reviewId, {
         intakeProfile: patch.intakeProfile,
         workspace: patch.workspace,
         intakeStep: patch.intakeStep,
-        recordVersion: patch.recordVersion,
+        recordVersion: currentReview?.recordVersion ?? null,
       });
     } catch (err) {
       if (isOfflineError(err)) {

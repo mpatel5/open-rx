@@ -274,7 +274,7 @@ function App() {
       registry = ensureDemoCasesInRegistry(registry, workspace.settings);
       registry = saveClinicianRegistry(registry);
       const loaded = await tryLoadRegistryHybrid(registry, {
-        includeDemo: workspace.settings?.showDemoPatient !== false,
+        includeDemo: workspace.settings?.showDemoPatient === true,
         includeArchived: true,
       });
       if (cancelled) return;
@@ -286,7 +286,7 @@ function App() {
       setClinicianRegistry(repaired);
       saveClinicianRegistry(repaired);
       setWorkflowCounts(loaded.workflowCounts || dashboardWorkflowCounts(repaired, { includeDemo: true }));
-      setClinicianCases(listSavedReviewEntries(repaired, { includeDemo: workspace.settings?.showDemoPatient !== false }));
+      setClinicianCases(listSavedReviewEntries(repaired, { includeDemo: workspace.settings?.showDemoPatient === true }));
     })();
     return () => {
       cancelled = true;
@@ -323,11 +323,11 @@ function App() {
 
   function loadClinicianCasesFromRegistry(registry, settings = {}) {
     return listSavedReviewEntries(repairRegistryPatientLinks(registry), {
-      includeDemo: settings?.showDemoPatient !== false,
+      includeDemo: settings?.showDemoPatient === true,
     });
   }
 
-  const showDemoPatients = clinicianWorkspace.settings?.showDemoPatient !== false;
+  const showDemoPatients = clinicianWorkspace.settings?.showDemoPatient === true;
 
   const patientPanelRows = useMemo(
     () => loadPatientPanelRows(clinicianRegistry, {
@@ -348,7 +348,7 @@ function App() {
     const repaired = repairRegistryPatientLinks(registry);
     saveClinicianRegistry(repaired);
     setClinicianRegistry(repaired);
-    setWorkflowCounts(dashboardWorkflowCounts(repaired, { includeDemo: settings?.showDemoPatient !== false }));
+    setWorkflowCounts(dashboardWorkflowCounts(repaired, { includeDemo: settings?.showDemoPatient === true }));
     setClinicianCases(loadClinicianCasesFromRegistry(repaired, settings));
   }
 
@@ -372,7 +372,7 @@ function App() {
   async function reloadRegistryFromServer(settings = clinicianWorkspace.settings) {
     const previous = clinicianRegistry;
     const loaded = await tryLoadRegistryHybrid(previous, {
-      includeDemo: settings?.showDemoPatient !== false,
+      includeDemo: settings?.showDemoPatient === true,
       includeArchived: true,
     });
     setRegistryOffline(Boolean(loaded.offline));
@@ -816,7 +816,8 @@ function App() {
     messages = null,
     qaMeta = null,
   }) {
-    if (!patientSession) return null;
+    // Guests persist locally; authenticated sessions upsert to the server.
+    // loadPatientReviewsForSession merges local → account on sign-in.
     const entry = buildPatientCase({
       id,
       analysis,
@@ -840,7 +841,7 @@ function App() {
   }
 
   async function handleDeletePatientCase(entry) {
-    if (!entry?.id || !patientSession) return;
+    if (!entry?.id) return;
     try {
       const cases = await deletePatientReviewForSession(patientSession, entry.id);
       setPatientCases(cases);
@@ -1353,10 +1354,11 @@ function App() {
             key={patientHomeKey}
             patientSession={patientSession}
             initialCase={patientInitialCase}
-            savedReviews={patientSession ? patientCases : []}
-            onOpenSavedReview={patientSession ? openPatientCase : undefined}
-            onDeleteSavedReview={patientSession ? handleDeletePatientCase : undefined}
-            onSaveReview={patientSession ? handleSavePatientReview : undefined}
+            savedReviews={patientCases}
+            onOpenSavedReview={openPatientCase}
+            onDeleteSavedReview={handleDeletePatientCase}
+            onSaveReview={handleSavePatientReview}
+            onRequestAccount={() => openPatientAuth("patient-home")}
             onNewReview={startNewPatientReview}
             showBack
             onBack={backFromPatientHome}

@@ -1,7 +1,7 @@
 const WORKSPACE_KEY_PREFIX = "openrx.clinician_workspace";
 
 export const DEFAULT_CLINICIAN_SETTINGS = {
-  showDemoPatient: true,
+  showDemoPatient: false,
   sortPatientsByUrgency: true,
   createTaskOnAccept: true,
   notifyInboxOnFinding: true,

@@ -327,7 +327,31 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+}
+
+.patient-report-row--expanded {
+  align-items: flex-start;
+}
+
+.patient-report-expanded {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.patient-report-expanded-body {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.patient-report-expanded-body p {
+  margin: 0;
 }
 
 .patient-submission-status {

@@ -101,7 +101,7 @@ export default function PatientClinicianShare({ onSubmit }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
       >
-        Send to a clinician
+        Send to Provider
       </button>
 
       {open && (

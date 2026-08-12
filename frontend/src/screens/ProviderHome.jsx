@@ -158,15 +158,18 @@ function ProviderHome({
       hasAnalysis: Boolean(latestAnalysis),
     });
     if (!step) return;
-    onDraftUpdate(buildDraftIntakeRecord({
-      id: draftId,
-      label: savedCaseName || clinicianCaseLabel(null, initialProfile),
-      intakeStep: step.intakeStep,
-      intakeStepLabel: step.intakeStepLabel,
-      initialProfile,
-      workspace: buildWorkspaceSnapshot(),
-      updatedAt: new Date().toISOString(),
-    }));
+    const timer = window.setTimeout(() => {
+      onDraftUpdate(buildDraftIntakeRecord({
+        id: draftId,
+        label: savedCaseName || clinicianCaseLabel(null, initialProfile),
+        intakeStep: step.intakeStep,
+        intakeStepLabel: step.intakeStepLabel,
+        initialProfile,
+        workspace: buildWorkspaceSnapshot(),
+        updatedAt: new Date().toISOString(),
+      }));
+    }, 400);
+    return () => window.clearTimeout(timer);
   }, [
     draftId,
     onDraftUpdate,

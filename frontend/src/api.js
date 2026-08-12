@@ -74,7 +74,11 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     const detail = json?.detail || `Request failed with status ${response.status}`;
-    throw new Error(detail);
+    const message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    const error = new Error(message);
+    error.status = response.status;
+    error.detail = detail;
+    throw error;
   }
 
   return json;

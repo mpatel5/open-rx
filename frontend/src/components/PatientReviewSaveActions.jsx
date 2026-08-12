@@ -74,16 +74,19 @@ function PatientReviewSaveActions({
           </button>
         )}
         {onRequestSaveReview && (
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={onRequestSaveReview}
-            disabled={reviewSaved}
-          >
-            {reviewSaved
-              ? (savedReviewName ? `Saved · ${savedReviewName}` : "Saved")
-              : saveLabel}
-          </button>
+          reviewSaved ? (
+            <span className="secondary-button report-saved-state" aria-live="polite">
+              {savedReviewName ? `Saved · ${savedReviewName}` : "Saved"}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={onRequestSaveReview}
+            >
+              {saveLabel}
+            </button>
+          )
         )}
       </div>
       {onSubmitToClinician && <PatientClinicianShare onSubmit={onSubmitToClinician} />}

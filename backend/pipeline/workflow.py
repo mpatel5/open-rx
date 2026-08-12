@@ -29,7 +29,7 @@ _groq_client = None
 
 MIN_CANDIDATE_LEN = 4
 MAX_CANDIDATES = 150
-SUPPORTED_IMAGE_EXTS = [".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"]
+SUPPORTED_IMAGE_EXTS = [".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif", ".webp"]
 
 _tesseract = shutil.which("tesseract")
 if _tesseract:
@@ -1043,21 +1043,37 @@ def _extract_text(file_path: str) -> str:
     if ext in SUPPORTED_IMAGE_EXTS:
         return _text_from_image(file_path)
 
-    raise ValueError(f"Unsupported file type: {ext}. Use PDF, TXT, JPG, PNG, or TIFF.")
+    raise ValueError(f"Unsupported file type: {ext}. Use PDF, TXT, JPG, JPEG, PNG, WEBP, or TIFF.")
 
 
 def _text_from_pdf(file_path: str) -> str:
-    doc = fitz.open(file_path)
-    text_parts = [page.get_text() for page in doc]
-    doc.close()
+    try:
+        doc = fitz.open(file_path)
+        text_parts = [page.get_text() for page in doc]
+        doc.close()
+    except Exception as exc:
+        raise ValueError(
+            "Could not read this PDF. Upload a valid PDF prescription or medication list."
+        ) from exc
     return "\n".join(text_parts)
 
 
 def _text_from_image(file_path: str) -> str:
-    image = Image.open(file_path)
+    try:
+        image = Image.open(file_path)
+        image.load()
+    except Exception as exc:
+        raise ValueError(
+            "Could not read this image. Upload a valid PNG or JPEG prescription photo."
+        ) from exc
     if image.mode != "RGB":
         image = image.convert("RGB")
-    return pytesseract.image_to_string(image, config="--psm 6")
+    try:
+        return pytesseract.image_to_string(image, config="--psm 6")
+    except Exception as exc:
+        raise ValueError(
+            "Could not extract text from this image. Try a clearer PNG or JPEG, or a PDF."
+        ) from exc
 
 
 def _clean_line(line: str) -> str:

@@ -46,7 +46,7 @@ export default function ClinicianInbox({
                     <p className="cmc-panel-row-title">New medication review</p>
                     <p className="cmc-panel-row-meta">{submission.patientName || "Patient"}</p>
                     <p className="cmc-panel-row-diagnoses">
-                      {submission.medicationCount ?? "—"} medicines · {submission.status === "viewed" ? "Viewed" : "Needs review"}
+                      {submission.medicationCount ?? "—"} medicines · {submission.status === "viewed" ? "Viewed" : "Awaiting Review"}
                     </p>
                   </div>
                   <div className="cmc-panel-row-side">
