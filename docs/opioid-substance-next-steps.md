@@ -48,6 +48,12 @@ Rules:
 2. After CDC PDF manual intake, extract exact passages into governed evidence objects.
 3. Only then populate conversion factors / any dose-threshold criteria and send for clinical review.
 
+## Opioid Safety Trajectory (deterministic v1)
+
+See [`docs/opioid-safety-trajectory.md`](./opioid-safety-trajectory.md).
+
+Implemented as an extension of `substance_related_risk` (not a new CI family). Trajectory classification uses transparent rules; observational factors without governed thresholds are detected but do not escalate state alone. Predictive models remain disabled. MME remains unavailable until the placeholder above is governed.
+
 ## Other activation blockers
 
 - `snap_2026_08_substance_evidence_v3` remains inactive (`production_eligible: false`)

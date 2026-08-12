@@ -125,6 +125,9 @@ app.include_router(screening_router)
 def _init_auth_databases():
     from backend.services.knowledge.production_ops import bootstrap_production_operations
     from backend.services.knowledge.sources.screening.session_store import init_screening_session_db
+    from backend.services.knowledge.substance_related_risk.opioid_trajectory.store import (
+        init_opioid_trajectory_db,
+    )
 
     init_clinician_auth_db()
     init_patient_auth_db()
@@ -132,6 +135,7 @@ def _init_auth_databases():
     init_patient_handoff_db()
     init_platform_auth_db()
     init_screening_session_db()
+    init_opioid_trajectory_db()
     from backend.services.clinical.clinician_registry import init_clinician_registry_db
 
     init_clinician_registry_db()

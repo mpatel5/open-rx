@@ -12,6 +12,7 @@ import MedicationCostCard from "./MedicationCostCard";
 import PatientPreventiveSection from "./preventive/PatientPreventiveSection.jsx";
 import PatientReviewSaveActions from "./PatientReviewSaveActions";
 import PatientSubstanceRelatedRiskSection from "./substance/PatientSubstanceRelatedRiskSection.jsx";
+import PatientOpioidSafetyTrajectorySection from "./substance/PatientOpioidSafetyTrajectorySection.jsx";
 import {
   actionsWithoutDedicatedSubstanceFindings,
   patientSubstanceSectionFromAnalysis,
@@ -424,6 +425,11 @@ function PatientFindingCards({
         <PatientSubstanceRelatedRiskSection
           section={substanceRiskSection}
           guestSessionId={guestSessionId}
+        />
+      )}
+      {!costOnly && (
+        <PatientOpioidSafetyTrajectorySection
+          trajectory={substanceRiskSection?.opioid_safety_trajectory}
         />
       )}
 

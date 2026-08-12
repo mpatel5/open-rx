@@ -1,6 +1,7 @@
 import AssistantBox from "../components/AssistantBox";
 import PatientPreventiveSection from "../components/preventive/PatientPreventiveSection.jsx";
 import PatientSubstanceRelatedRiskSection from "../components/substance/PatientSubstanceRelatedRiskSection.jsx";
+import PatientOpioidSafetyTrajectorySection from "../components/substance/PatientOpioidSafetyTrajectorySection.jsx";
 import { patientSubstanceSectionFromAnalysis } from "../lib/substanceScreening.js";
 import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
@@ -72,6 +73,9 @@ function PatientReport({ report, onNewReview }) {
       <PatientPreventiveSection model={preventiveCare} />
 
       <PatientSubstanceRelatedRiskSection section={substanceRiskSection} />
+      <PatientOpioidSafetyTrajectorySection
+        trajectory={substanceRiskSection?.opioid_safety_trajectory}
+      />
 
       {actions.length > 0 && (
         <section className="patient-section">
