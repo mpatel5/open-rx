@@ -213,6 +213,9 @@ Default today: `status = disabled`, `probability = null`.
 - Question: using information from the prior 12 months, estimate probability of newly documented OUD in the next 6 months
 - First model: **logistic regression**, then compare gradient-boosted trees; temporal models only if justified
 
+Full research specification: [`docs/research/opioid-incident-oud-180d.md`](./research/opioid-incident-oud-180d.md)  
+Code metadata: `INCIDENT_OUD_180D_STUDY`, `list_ml_feature_names_v2()` in `ml_features.py`.
+
 ### Planned evaluation metrics
 
 AUROC, AUPRC, calibration curve, Brier score, sensitivity, specificity, PPV, NPV, subgroup performance, false alerts per patient/clinician, missing-data robustness. Accuracy alone is not sufficient.

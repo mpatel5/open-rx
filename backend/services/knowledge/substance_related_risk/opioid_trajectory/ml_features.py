@@ -294,3 +294,40 @@ def build_ml_feature_snapshot_v2(
         }
     )
     return OpioidMLFeatureSnapshotV2(**base)
+
+
+def list_ml_feature_names_v2(*, include_metadata: bool = False) -> list[str]:
+    """Research helper: ordered V2 field names for documentation and export audits.
+
+    Does not change clinical behavior. Metadata fields (ids, windows, versions)
+    are excluded by default so callers can distinguish predictors from provenance.
+    """
+    metadata = {
+        "patient_id",
+        "prediction_date",
+        "observation_start",
+        "observation_end",
+        "observation_window_days",
+        "feature_version",
+        "clinical_feature_version",
+        "leakage_filter_applied",
+        "missing",
+        "taps_result",
+    }
+    names = [field.name for field in OpioidMLFeatureSnapshotV2.__dataclass_fields__.values()]
+    if include_metadata:
+        return names
+    return [name for name in names if name not in metadata]
+
+
+# Study constants for the first research proposal (not clinically validated).
+INCIDENT_OUD_180D_STUDY = {
+    "study_id": "incident_oud_180d",
+    "outcome": "incident_oud",
+    "horizon_days": 180,
+    "observation_window_days": 365,
+    "feature_version": OPIOID_ML_FEATURE_VERSION_V2,
+    "baseline_model": "logistic_regression",
+    "status": "research_proposal",
+    "predictor_status_required": "disabled",
+}
