@@ -121,10 +121,27 @@ export function CardSearchInput({
   );
 }
 
-export function CardFrame({ step, title, hint, status, summary, onEdit, disabled, children }) {
+export function CardFrame({
+  step,
+  title,
+  hint,
+  status,
+  summary,
+  onEdit,
+  disabled,
+  children,
+  expanded = null,
+  onToggleExpand = null,
+}) {
   const complete = status === "complete";
+  const pending = status === "pending";
+  const isExpanded = expanded == null
+    ? status === "active" || (complete && !summary)
+    : Boolean(expanded);
+  const canToggle = typeof onToggleExpand === "function" && (complete || pending);
+
   return (
-    <section className={`intake-card intake-card--${status}`} data-status={status}>
+    <section className={`intake-card intake-card--${status}${isExpanded ? " intake-card--open" : ""}`} data-status={status}>
       <header className="intake-card-head">
         <span
           className="intake-card-step"
@@ -134,8 +151,20 @@ export function CardFrame({ step, title, hint, status, summary, onEdit, disabled
           {complete ? "✓" : step}
         </span>
         <div className="intake-card-heading">
-          <h3 className="intake-card-title">{title}</h3>
-          {!complete && hint && <p className="intake-card-hint">{hint}</p>}
+          {canToggle ? (
+            <button
+              type="button"
+              className="intake-card-toggle"
+              aria-expanded={isExpanded}
+              onClick={onToggleExpand}
+            >
+              <h3 className="intake-card-title">{title}</h3>
+            </button>
+          ) : (
+            <h3 className="intake-card-title">{title}</h3>
+          )}
+          {!complete && !pending && hint && <p className="intake-card-hint">{hint}</p>}
+          {pending && !isExpanded && <p className="intake-card-hint">Up next</p>}
         </div>
         {complete && onEdit && (
           <button
@@ -149,10 +178,16 @@ export function CardFrame({ step, title, hint, status, summary, onEdit, disabled
           </button>
         )}
       </header>
-      {complete ? (
+      {complete && !isExpanded ? (
         summary ? <div className="intake-card-summary">{summary}</div> : null
+      ) : pending && !isExpanded ? (
+        null
       ) : (
-        <div className="intake-card-body">{children}</div>
+        <div className="intake-card-body">
+          {complete && summary ? <div className="intake-card-summary">{summary}</div> : null}
+          {!complete && children}
+          {complete && children}
+        </div>
       )}
     </section>
   );

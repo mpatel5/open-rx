@@ -60,8 +60,13 @@ from backend.services.clinical.patient_handoff import (  # noqa: E402
     init_patient_handoff_db,
     list_clinician_inbox,
     list_patient_submissions,
+    list_submission_messages,
+    mark_submission_messages_read,
     mark_submission_viewed,
+    post_submission_message,
     submit_review as submit_patient_review,
+    unread_message_counts_for_clinician,
+    unread_message_counts_for_patient,
 )
 from backend.services.identity.platform_auth import (  # noqa: E402
     PlatformAuthError,
@@ -508,6 +513,10 @@ class PatientReviewSubmissionRequest(BaseModel):
     consent: bool
 
 
+class SubmissionMessageRequest(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+
+
 @app.get("/api/patient/auth/oauth-config")
 def patient_auth_oauth_config():
     """Public OAuth client configuration for patient sign-in."""
@@ -655,6 +664,57 @@ def patient_review_submission_status(
         "ok": True,
         "submissions": list_patient_submissions(patient_id, review_id),
     }
+
+
+@app.get("/api/patient/submissions/{submission_id}/messages")
+def patient_list_submission_messages(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+        messages = list_submission_messages(submission_id, patient_id=patient_id)
+        mark_submission_messages_read(
+            submission_id,
+            reader_role="patient",
+            patient_id=patient_id,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "messages": messages}
+
+
+@app.post("/api/patient/submissions/{submission_id}/messages")
+def patient_post_submission_message(
+    submission_id: str,
+    request: SubmissionMessageRequest,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+        message = post_submission_message(
+            submission_id,
+            sender_role="patient",
+            sender_user_id=patient_id,
+            body=request.body,
+            patient_id=patient_id,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "message": message}
+
+
+@app.get("/api/patient/submissions/unread-counts")
+def patient_submission_unread_counts(authorization: str | None = Header(default=None)):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    return {"ok": True, "unread": unread_message_counts_for_patient(patient_id)}
 
 
 @app.get("/api/clinician/auth/dev-info")
@@ -1992,6 +2052,12 @@ def clinician_submission_inbox(
     return {"ok": True, "submissions": list_clinician_inbox(provider["id"])}
 
 
+@app.get("/api/clinician/inbox/unread-counts")
+def clinician_submission_unread_counts(authorization: str | None = Header(default=None)):
+    provider = _require_clinician(authorization)
+    return {"ok": True, "unread": unread_message_counts_for_clinician(provider["id"])}
+
+
 @app.get("/api/clinician/inbox/{submission_id}")
 def clinician_submission_detail(
     submission_id: str,
@@ -2016,6 +2082,44 @@ def clinician_view_submission(
     except HandoffError as exc:
         _handle_handoff_error(exc)
     return {"ok": True, "submission": submission}
+
+
+@app.get("/api/clinician/inbox/{submission_id}/messages")
+def clinician_list_submission_messages(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        messages = list_submission_messages(submission_id, clinician_id=provider["id"])
+        mark_submission_messages_read(
+            submission_id,
+            reader_role="clinician",
+            clinician_id=provider["id"],
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "messages": messages}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/messages")
+def clinician_post_submission_message(
+    submission_id: str,
+    request: SubmissionMessageRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        message = post_submission_message(
+            submission_id,
+            sender_role="clinician",
+            sender_user_id=provider["id"],
+            body=request.body,
+            clinician_id=provider["id"],
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "message": message}
 
 
 def _knowledge_actor_identity(user: dict[str, Any]) -> str:

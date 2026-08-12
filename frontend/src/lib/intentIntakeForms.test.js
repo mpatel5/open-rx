@@ -39,9 +39,12 @@ import {
 describe("medicationQuestionForm", () => {
   it("grows medication → question → ask", () => {
     let form = emptyMqForm();
-    assert.deepEqual(visibleMqCards(form).map((c) => c.id), ["medication"]);
+    const initial = visibleMqCards(form);
+    assert.deepEqual(initial.map((c) => c.id), ["medication", "question", "ask"]);
+    assert.equal(initial[0].status, "active");
+    assert.equal(initial[1].status, "pending");
     form = applyMqMedication(form, "atorvastatin");
-    assert.equal(visibleMqCards(form).at(-1).id, "question");
+    assert.equal(visibleMqCards(form).find((c) => c.status === "active")?.id, "question");
     form = applyMqTopicChoice(form, {
       id: "why_prescribed",
       label: "Why was I prescribed this?",
@@ -58,7 +61,7 @@ describe("medicationQuestionForm", () => {
     let form = applyMqMedication(emptyMqForm(), "warfarin");
     form = applyMqFreeTextQuestion(form, "Can I take this with another medicine?");
     const cards = visibleMqCards(form);
-    assert.equal(cards.at(-1).id, "gate:other_medication");
+    assert.ok(cards.some((c) => c.id === "gate:other_medication" && c.status === "active"));
     form = applyMqGateAnswer(form, "other_medication", "ibuprofen", "ibuprofen");
     assert.equal(mqFormReadyToAsk(form), true);
   });
