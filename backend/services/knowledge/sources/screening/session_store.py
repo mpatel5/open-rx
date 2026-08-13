@@ -79,19 +79,21 @@ def init_screening_session_db(conn: sqlite3.Connection | None = None) -> None:
                 ON screening_sessions(clinician_review_id);
             """
         )
-        # Additive columns for product sign-off (safe if already present).
+        # Additive columns for upgrades of older local DBs (safe if already present).
         existing = {
             str(row["name"])
             for row in conn.execute("PRAGMA table_info(screening_sessions)").fetchall()
         }
-        if "patient_facts_json" not in existing:
-            conn.execute(
-                "ALTER TABLE screening_sessions ADD COLUMN patient_facts_json TEXT NOT NULL DEFAULT '{}'"
-            )
-        if "offer_context_json" not in existing:
-            conn.execute(
-                "ALTER TABLE screening_sessions ADD COLUMN offer_context_json TEXT NOT NULL DEFAULT '{}'"
-            )
+        additive_columns = {
+            "instrument_snapshot_json": "TEXT",
+            "patient_facts_json": "TEXT NOT NULL DEFAULT '{}'",
+            "offer_context_json": "TEXT NOT NULL DEFAULT '{}'",
+        }
+        for column_name, column_ddl in additive_columns.items():
+            if column_name not in existing:
+                conn.execute(
+                    f"ALTER TABLE screening_sessions ADD COLUMN {column_name} {column_ddl}"
+                )
         conn.commit()
     finally:
         if owns:

@@ -40,6 +40,9 @@ def test_infer_cns_depressant_fall_risk_pattern():
     inferred = [finding for finding in findings if finding.finding_id == "infer_cns_depressant_fall_risk"]
     assert len(inferred) == 1
     assert graph.graph_id
+    assert inferred[0].evidence
+    assert "OpenRx Infer Graph" not in inferred[0].evidence[0].source
+    assert "openrx.local" not in (inferred[0].evidence[0].reference_url or "")
 
 
 def test_infer_aki_risk_triple_pattern():

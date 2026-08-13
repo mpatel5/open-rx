@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from backend.models.finding import DEFAULT_REFERENCE_URL, Evidence, Finding, normalize_confidence
@@ -774,8 +775,23 @@ def emit_interaction_finding(
     pair_matches = pair_matches or []
     reference_url = interaction.get("reference_url") or DEFAULT_REFERENCE_URL
     recommendation = interaction.get("recommendation") or interaction.get("summary") or "Review the interaction."
-    top_match = pair_matches[0] if pair_matches else {}
+    # Prefer clinically meaningful label sentences over bare Examples lists.
+    ranked_matches = sorted(
+        pair_matches,
+        key=lambda item: (
+            1 if str(item.get("full_evidence") or "").lower().startswith("examples") else 0,
+            -int(item.get("match_quality") or 0),
+        ),
+    )
+    top_match = ranked_matches[0] if ranked_matches else {}
     excerpt = top_match.get("full_evidence") or top_match.get("evidence_summary")
+    if isinstance(excerpt, str) and re.match(r"^examples?\b", excerpt.strip(), re.I):
+        for candidate in ranked_matches[1:]:
+            alt = candidate.get("full_evidence") or candidate.get("evidence_summary")
+            if isinstance(alt, str) and alt.strip() and not re.match(r"^examples?\b", alt.strip(), re.I):
+                excerpt = alt
+                top_match = candidate
+                break
     summary = interaction.get("evidence_summary") or top_match.get("evidence_summary")
     section = top_match.get("section")
     source = interaction.get("source") or "FDA DailyMed"

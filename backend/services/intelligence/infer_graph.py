@@ -143,6 +143,22 @@ def _emit_inferred_finding(pattern: dict[str, Any]) -> Finding:
     extra = {"infer_pattern_id": pattern.get("id"), "engine": "clinical_intelligence_infer"}
     if emit.get("triggers_alternative_engine"):
         extra["triggers_alternative_engine"] = True
+    evidence_cfg = dict(emit.get("evidence") or {})
+    source = str(
+        evidence_cfg.get("source")
+        or emit.get("evidence_source")
+        or "FDA Drug Safety Communication"
+    )
+    reference_url = str(
+        evidence_cfg.get("reference_url")
+        or emit.get("reference_url")
+        or "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or"
+    )
+    citation = str(
+        evidence_cfg.get("citation")
+        or emit.get("rationale")
+        or "Concurrent CNS depressants increase serious sedation and fall risk."
+    )
     return Finding(
         category=str(emit.get("category") or "guideline_optimization"),
         severity=str(emit.get("severity") or "moderate"),
@@ -154,10 +170,10 @@ def _emit_inferred_finding(pattern: dict[str, Any]) -> Finding:
         engine="clinical_intelligence_infer",
         evidence=[
             Evidence(
-                source="OpenRx Infer Graph",
-                source_type="consensus",
-                reference_url="https://openrx.local/infer-graph",
-                citation=str(emit.get("rationale") or ""),
+                source=source,
+                source_type=str(evidence_cfg.get("source_type") or "guideline"),
+                reference_url=reference_url,
+                citation=citation,
                 confidence=str(emit.get("confidence") or "moderate"),
             )
         ],

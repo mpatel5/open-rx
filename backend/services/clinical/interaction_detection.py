@@ -154,6 +154,101 @@ def _drug_class_label(ingredient: str, med_info: dict) -> str:
     return ingredient.replace("-", " ").title()
 
 
+_CLINICAL_EFFECT_CUES = (
+    "clinical impact",
+    "clinical implication",
+    "respiratory depression",
+    "cns depression",
+    "central nervous system",
+    "sedation",
+    "serotonin syndrome",
+    "hypotension",
+    "hyperkalemia",
+    "hypoglycemia",
+    "bleeding",
+    "hemorrhage",
+    "qt prolongation",
+    "toxicity",
+    "neuromuscular",
+    "muscle relaxant",
+    "concomitant use",
+    "combined",
+    "increases the risk",
+    "increase the risk",
+    "may enhance",
+    "may potentiate",
+    "may increase",
+    "avoid concomitant",
+    "limit dosage",
+    "monitor patients",
+)
+
+
+def _is_examples_list_sentence(text: str) -> bool:
+    """True when a label sentence is mainly an Examples: enumeration, not the warning."""
+    cleaned = " ".join((text or "").split()).strip()
+    if not cleaned:
+        return False
+    lower = cleaned.lower()
+    if re.match(r"^examples?\b", lower):
+        return True
+    # Structured labels often glue the prior intervention to the examples line.
+    if re.search(r"\bexamples?\s*[:\-]", lower) and not any(
+        cue in lower for cue in (
+            "clinical impact",
+            "clinical implication",
+            "respiratory depression",
+            "serotonin syndrome",
+            "increases the risk",
+            "increase the risk",
+        )
+    ):
+        return True
+    return False
+
+
+def _sentence_clinical_score(text: str) -> int:
+    lower = (text or "").lower()
+    if not lower.strip():
+        return -100
+    score = 0
+    if _is_examples_list_sentence(lower):
+        score -= 50
+    for cue in _CLINICAL_EFFECT_CUES:
+        if cue in lower:
+            score += 3
+    if "intervention" in lower:
+        score += 2
+    return score
+
+
+def _clinical_context_excerpt(sentences: list[str], index: int) -> str:
+    """Prefer nearby Clinical Impact / risk language over bare Examples lists."""
+    if index < 0 or index >= len(sentences):
+        return ""
+    matched = sentences[index].strip()
+    if not _is_examples_list_sentence(matched):
+        return matched
+
+    window = []
+    for lookback in range(1, 5):
+        prior_idx = index - lookback
+        if prior_idx < 0:
+            break
+        prior = sentences[prior_idx].strip()
+        if not prior:
+            continue
+        window.insert(0, prior)
+        if _sentence_clinical_score(prior) > 0:
+            # Keep the clinical sentence; drop pure examples from the patient-facing excerpt.
+            return prior
+    if window:
+        best = max(window, key=_sentence_clinical_score)
+        if _sentence_clinical_score(best) > _sentence_clinical_score(matched):
+            return best
+    return matched
+
+
 def _infer_clinical_effect(text: str, pair_label: str) -> str:
     lower = text.lower()
     pair_lower = pair_label.lower()
@@ -192,6 +287,28 @@ def _infer_clinical_effect(text: str, pair_label: str) -> str:
     if "angioedema" in lower:
         return "May increase angioedema risk."
 
+    if "respiratory depression" in lower:
+        if any(token in pair_lower for token in ("benzodiazepine", "alprazolam", "lorazepam", "clonazepam", "diazepam")):
+            return (
+                "May increase risk of serious respiratory depression, sedation, "
+                "coma, or death when combined with an opioid."
+            )
+        if "muscle" in pair_lower or "cyclobenzaprine" in pair_lower:
+            return (
+                "May enhance respiratory depression when an opioid is combined "
+                "with a skeletal muscle relaxant."
+            )
+        return "May increase risk of respiratory depression and sedation."
+
+    if any(word in lower for word in ("cns depression", "central nervous system", "sedation")):
+        return "May increase CNS depression and sedation risk."
+
+    if "neuromuscular" in lower or "muscle relaxant" in lower:
+        return (
+            "May enhance neuromuscular blockade / respiratory depression with "
+            "concurrent opioid and muscle-relaxant therapy."
+        )
+
     if "toxicity" in lower:
         return "May increase toxicity risk."
 
@@ -201,8 +318,11 @@ def _infer_clinical_effect(text: str, pair_label: str) -> str:
         text,
         flags=re.IGNORECASE,
     ).strip()
+    # Never surface bare Examples enumerations as the clinical reason.
+    if _is_examples_list_sentence(cleaned):
+        return f"Concurrent use of {pair_label} requires clinical review per FDA labeling."
     first_clause = re.split(r"[.;]", cleaned)[0].strip()
-    if first_clause and len(first_clause) > 30:
+    if first_clause and len(first_clause) > 30 and not _is_examples_list_sentence(first_clause):
         return truncate_excerpt(first_clause, max_length=220)
     return f"Concurrent use of {pair_label} requires clinical review per FDA labeling."
 
@@ -217,10 +337,15 @@ def _build_clinical_significance(
     label_a = _drug_class_label(ingredient_a, med_a)
     label_b = _drug_class_label(ingredient_b, med_b)
     pair_label = f"{label_a} + {label_b}"
-    text = " ".join(
-        item.get("raw_excerpt") or item.get("summary") or ""
-        for item in evidence
-    )
+    # Prefer the highest-ranked clinical excerpt, not a join that can let a
+    # secondary Examples-adjacent theme override the primary warning.
+    top = evidence[0] if evidence else {}
+    text = str(top.get("raw_excerpt") or top.get("summary") or "")
+    if not text:
+        text = " ".join(
+            item.get("raw_excerpt") or item.get("summary") or ""
+            for item in evidence
+        )
     significance = _infer_clinical_effect(text, pair_label)
     return {
         "pair_label": pair_label,
@@ -302,6 +427,7 @@ def _format_interaction_evidence(matches: list[dict], limit: int = 3) -> list[di
         matches,
         key=lambda item: (
             priority.get(item.get("severity", "needs_review"), 0),
+            int(item.get("match_quality") or _sentence_clinical_score(item.get("full_evidence") or "")),
             item.get("section", ""),
         ),
         reverse=True,
@@ -559,7 +685,7 @@ def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredi
         # an entire FDA label section.
         sentences = re.split(r"(?<=[.!?])\s+", text)
 
-        for sentence in sentences:
+        for index, sentence in enumerate(sentences):
             sentence = sentence.strip()
 
             if not sentence:
@@ -601,15 +727,24 @@ def _find_label_interactions(source_ingredient: str, sections: dict, all_ingredi
                     if not any(term in sentence.lower() for term in interaction_terms):
                         continue
 
+                evidence_sentence = _clinical_context_excerpt(sentences, index)
                 matches.append({
                     "source_ingredient": source_ingredient,
                     "target_ingredient": target,
                     "section": section_name,
                     "severity": section_severity.get(section_name, "needs_review"),
-                    "evidence_summary": _summarize_evidence(sentence),
-                    "full_evidence": sentence,
+                    "evidence_summary": _summarize_evidence(evidence_sentence),
+                    "full_evidence": evidence_sentence,
+                    "match_quality": _sentence_clinical_score(evidence_sentence),
                 })
 
+    matches.sort(
+        key=lambda item: (
+            SEVERITY_PRIORITY.get(item.get("severity", "needs_review"), 0),
+            int(item.get("match_quality") or 0),
+        ),
+        reverse=True,
+    )
     return matches
 
 

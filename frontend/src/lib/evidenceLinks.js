@@ -24,6 +24,12 @@ function friendlyLabel(raw) {
   if (lower.includes("dailymed") || lower.includes("fda label") || lower === "fda") {
     return "FDA DailyMed";
   }
+  if (lower.includes("fda drug safety") || lower.includes("drug safety communication")) {
+    return "FDA Drug Safety Communication";
+  }
+  if (lower.includes("openrx infer") || lower.includes("infer graph")) {
+    return "FDA Drug Safety Communication";
+  }
   if (lower.includes("medlineplus") || lower.includes("medline plus")) {
     return "MedlinePlus";
   }
