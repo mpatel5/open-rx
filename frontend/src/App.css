@@ -3246,17 +3246,70 @@ pre {
   background: var(--paper);
   color: var(--ink);
   border-radius: 12px;
-  padding: 0.75rem 0.9rem;
+  padding: 0;
   font: inherit;
   font-size: 14px;
   line-height: 1.35;
+  overflow: hidden;
+}
+
+.patient-ask-card-toggle {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.patient-ask-card-toggle:hover:not(:disabled) {
+  background: var(--paper-soft);
+}
+
+.patient-ask-card-toggle:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.patient-ask-card-question {
+  flex: 1;
+}
+
+.patient-ask-card-chevron {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.patient-ask-card--expanded {
+  border-color: var(--ink-soft);
+}
+
+.patient-ask-card-answer {
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0.9rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.patient-ask-card-answer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 .patient-ask-card:hover:not(:disabled) {
   border-color: var(--ink-soft);
-  background: var(--paper-soft);
 }
 
 .patient-ask-card:disabled {

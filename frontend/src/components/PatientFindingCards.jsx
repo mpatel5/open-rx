@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { evidenceLinksForAction, evidenceProvenanceLabel, medlineplusConsistencyNote } from "../lib/evidenceLinks";
 import {
   askCardText,
@@ -8,6 +9,7 @@ import {
   formatMonthlyCost,
   medicationPricesForDisplay,
 } from "../lib/patientAskCards";
+import { patientFacingError } from "../lib/patientFacingError";
 import MedicationCostCard from "./MedicationCostCard";
 import PatientPreventiveSection from "./preventive/PatientPreventiveSection.jsx";
 import PatientReviewSaveActions from "./PatientReviewSaveActions";
@@ -242,6 +244,8 @@ function PatientFindingCards({
   reviewSaved = false,
   onSubmitToClinician,
 }) {
+  const [expandedQuestion, setExpandedQuestion] = useState(null);
+  const [askAnswers, setAskAnswers] = useState({});
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
@@ -285,6 +289,60 @@ function PatientFindingCards({
   const preventiveCare = costOnly
     ? null
     : buildUspstfPreventiveCareModel(preventiveCareReportFromAnalysis(analysis));
+
+  async function toggleAskCard(question) {
+    if (!question || !onAskQuestion) return;
+    if (expandedQuestion === question) {
+      setExpandedQuestion(null);
+      return;
+    }
+    setExpandedQuestion(question);
+    const cached = askAnswers[question];
+    if (cached?.text && !cached.streaming && !cached.error) return;
+    if (asking || cached?.streaming) return;
+
+    setAskAnswers((prev) => ({
+      ...prev,
+      [question]: { text: "", streaming: true, evidence: [], error: false },
+    }));
+    try {
+      const result = await onAskQuestion(question, {
+        onDelta: (soFar) => {
+          setAskAnswers((prev) => ({
+            ...prev,
+            [question]: {
+              ...(prev[question] || {}),
+              text: soFar,
+              streaming: true,
+              error: false,
+            },
+          }));
+        },
+      });
+      setAskAnswers((prev) => ({
+        ...prev,
+        [question]: {
+          text:
+            (result && result.text)
+            || prev[question]?.text
+            || "I can only talk about what’s in this review. Ask your doctor or pharmacist for anything else.",
+          streaming: false,
+          evidence: Array.isArray(result?.evidence) ? result.evidence : [],
+          error: false,
+        },
+      }));
+    } catch (err) {
+      setAskAnswers((prev) => ({
+        ...prev,
+        [question]: {
+          text: patientFacingError(err),
+          streaming: false,
+          evidence: [],
+          error: true,
+        },
+      }));
+    }
+  }
 
   return (
     <div className={`inline-findings patient-findings${costOnly ? " patient-findings--cost" : ""}`}>
@@ -463,19 +521,40 @@ function PatientFindingCards({
         <div className="patient-ask-cards">
           <p className="patient-ask-cards-title">Questions to Ask</p>
           {onAskQuestion ? (
-            <div className="patient-ask-card-grid no-print" role="group" aria-label="Suggested follow-up questions">
+            <div className="patient-ask-card-grid no-print" role="list" aria-label="Suggested follow-up questions">
               {askCards.map((card) => {
                 const question = askCardText(card);
+                const expanded = expandedQuestion === question;
+                const answer = askAnswers[question];
                 return (
-                  <button
+                  <article
                     key={question}
-                    type="button"
-                    className="patient-ask-card"
-                    disabled={asking}
-                    onClick={() => onAskQuestion(question)}
+                    className={`patient-ask-card${expanded ? " patient-ask-card--expanded" : ""}`}
                   >
-                    {question}
-                  </button>
+                    <button
+                      type="button"
+                      className="patient-ask-card-toggle"
+                      aria-expanded={expanded}
+                      onClick={() => toggleAskCard(question)}
+                    >
+                      <span className="patient-ask-card-question">{question}</span>
+                      <span className="patient-ask-card-chevron" aria-hidden="true">
+                        {expanded ? "▾" : "▸"}
+                      </span>
+                    </button>
+                    {expanded && (
+                      <div className="patient-ask-card-answer" role="region" aria-live="polite">
+                        {answer?.streaming && !answer?.text ? (
+                          <p className="muted">Looking that up…</p>
+                        ) : (
+                          <p>{answer?.text || "Looking that up…"}</p>
+                        )}
+                        {answer?.evidence?.length > 0 && (
+                          <EvidenceLinks links={answer.evidence} />
+                        )}
+                      </div>
+                    )}
+                  </article>
                 );
               })}
             </div>
