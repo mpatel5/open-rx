@@ -41,8 +41,11 @@ def payne_calcium_config() -> dict:
     }
 
 
-def parser_fallback_config() -> dict | None:
-    return get_heuristic("parser_fallbacks")
+def parser_fallback_config() -> dict:
+    cfg = get_heuristic("parser_fallbacks")
+    if isinstance(cfg, dict) and cfg.get("toxic_threshold_multiplier") is not None:
+        return cfg
+    return {"toxic_threshold_multiplier": 1.5}
 
 
 def tdm_lab_keys() -> list[str]:
