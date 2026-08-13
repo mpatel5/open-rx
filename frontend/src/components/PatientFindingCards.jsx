@@ -244,7 +244,7 @@ function PatientFindingCards({
   reviewSaved = false,
   onSubmitToClinician,
 }) {
-  const [expandedQuestion, setExpandedQuestion] = useState(null);
+  const [expandedQuestions, setExpandedQuestions] = useState(() => new Set());
   const [askAnswers, setAskAnswers] = useState({});
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
@@ -290,13 +290,15 @@ function PatientFindingCards({
     ? null
     : buildUspstfPreventiveCareModel(preventiveCareReportFromAnalysis(analysis));
 
-  async function toggleAskCard(question) {
+  async function openAskCard(question) {
     if (!question || !onAskQuestion) return;
-    if (expandedQuestion === question) {
-      setExpandedQuestion(null);
-      return;
-    }
-    setExpandedQuestion(question);
+    // Once opened, stay expanded — do not collapse on re-click.
+    setExpandedQuestions((prev) => {
+      if (prev.has(question)) return prev;
+      const next = new Set(prev);
+      next.add(question);
+      return next;
+    });
     const cached = askAnswers[question];
     if (cached?.text && !cached.streaming && !cached.error) return;
     if (asking || cached?.streaming) return;
@@ -524,7 +526,7 @@ function PatientFindingCards({
             <div className="patient-ask-card-grid no-print" role="list" aria-label="Suggested follow-up questions">
               {askCards.map((card) => {
                 const question = askCardText(card);
-                const expanded = expandedQuestion === question;
+                const expanded = expandedQuestions.has(question);
                 const answer = askAnswers[question];
                 return (
                   <article
@@ -535,7 +537,7 @@ function PatientFindingCards({
                       type="button"
                       className="patient-ask-card-toggle"
                       aria-expanded={expanded}
-                      onClick={() => toggleAskCard(question)}
+                      onClick={() => openAskCard(question)}
                     >
                       <span className="patient-ask-card-question">{question}</span>
                       <span className="patient-ask-card-chevron" aria-hidden="true">
