@@ -864,3 +864,101 @@
     display: none;
   }
 }
+
+.med-answer-tag {
+  display: inline;
+  font-weight: 700;
+  color: var(--accent-deep, #0f4c5c);
+  background: var(--accent-soft, rgba(15, 76, 92, 0.08));
+  border-radius: 4px;
+  padding: 0 0.2em;
+}
+
+.submission-thread {
+  flex: 1 1 100%;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.submission-thread-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.submission-thread-header p {
+  margin: 4px 0 0;
+}
+
+.submission-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.submission-thread-message {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--paper);
+}
+
+.submission-thread-message--clinician {
+  background: var(--accent-soft, rgba(15, 76, 92, 0.06));
+}
+
+.submission-thread-message header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.submission-thread-message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.submission-thread-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.submission-thread-compose textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+}
+
+.intake-card-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.intake-card--pending {
+  opacity: 0.72;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

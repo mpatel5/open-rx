@@ -310,3 +310,62 @@ def test_submission_rejects_unknown_clinician(client):
         json={"clinician_id": 999999, "consent": True},
     )
     assert response.status_code == 404
+
+
+def test_submission_messaging_round_trip_and_authorization(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submitted = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    )
+    assert submitted.status_code == 200
+    submission_id = submitted.json()["submission"]["id"]
+
+    patient_post = client.post(
+        f"/api/patient/submissions/{submission_id}/messages",
+        headers=patient_headers,
+        json={"body": "Can you review the oxycodone finding with me?"},
+    )
+    assert patient_post.status_code == 200
+    assert patient_post.json()["message"]["senderRole"] == "patient"
+
+    clinician_list = client.get(
+        f"/api/clinician/inbox/{submission_id}/messages",
+        headers=clinician_headers,
+    )
+    assert clinician_list.status_code == 200
+    assert len(clinician_list.json()["messages"]) == 1
+
+    clinician_reply = client.post(
+        f"/api/clinician/inbox/{submission_id}/messages",
+        headers=clinician_headers,
+        json={"body": "Yes — let's review the safety concern together."},
+    )
+    assert clinician_reply.status_code == 200
+    assert clinician_reply.json()["message"]["senderRole"] == "clinician"
+
+    patient_list = client.get(
+        f"/api/patient/submissions/{submission_id}/messages",
+        headers=patient_headers,
+    )
+    assert patient_list.status_code == 200
+    assert len(patient_list.json()["messages"]) == 2
+
+    other_patient = _patient_headers(client, "google")
+    denied = client.get(
+        f"/api/patient/submissions/{submission_id}/messages",
+        headers=other_patient,
+    )
+    assert denied.status_code == 404

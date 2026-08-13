@@ -270,8 +270,28 @@ export function listPatientSubmissions() {
   return request("/api/patient/submissions");
 }
 
+export function listPatientSubmissionMessages(submissionId) {
+  return request(`/api/patient/submissions/${encodeURIComponent(submissionId)}/messages`);
+}
+
+export function postPatientSubmissionMessage(submissionId, body) {
+  return postJson(`/api/patient/submissions/${encodeURIComponent(submissionId)}/messages`, {
+    body,
+  });
+}
+
 export function fetchClinicianSubmissionInbox() {
   return request("/api/clinician/inbox");
+}
+
+export function listClinicianSubmissionMessages(submissionId) {
+  return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/messages`);
+}
+
+export function postClinicianSubmissionMessage(submissionId, body) {
+  return postJson(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/messages`, {
+    body,
+  });
 }
 
 export function markClinicianSubmissionViewed(submissionId) {
