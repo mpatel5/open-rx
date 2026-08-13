@@ -1,0 +1,20 @@
+{
+  "artifact_id": "taps_production_activation_executed_v1",
+  "executed_at": "2026-08-13T22:29:46Z",
+  "authority": "human_user_chat_explicit_override_walkthrough_after",
+  "status": "ACTIVE",
+  "active_json": {
+    "active_snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+    "active_policy_snapshot_id": "clinical_policy_v1"
+  },
+  "deferred_closeout": {
+    "accessibility_manual_checks_remaining": true,
+    "clinical_reviewer_not_assigned": true
+  },
+  "post_activation_tests": {
+    "backend": "121 passed",
+    "frontend_substance_screening": "13 passed",
+    "smoke_taps_available": true
+  },
+  "rollback_target": "snap_2026_08_guideline_combined_v1"
+}

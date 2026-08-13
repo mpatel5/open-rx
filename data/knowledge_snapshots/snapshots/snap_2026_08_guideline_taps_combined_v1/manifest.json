@@ -1,8 +1,8 @@
 {
   "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
   "snapshot_kind": "guideline_taps_combined_production_candidate",
-  "production_eligible": false,
-  "active": false,
+  "production_eligible": true,
+  "active": true,
   "review_status": "preactivation_combined_candidate",
   "policy_snapshot_id": "clinical_policy_v1",
   "description": "Inactive production candidate combining active guideline gaps with validated/approved TAPS screening content. Does not replace the live production pointer. Unapproved substance criteria/pathways excluded.",
@@ -557,12 +557,15 @@
     ]
   },
   "activation_status": {
-    "active": false,
-    "production_eligible": false,
-    "active_json_modified": false,
-    "note": "Candidate only. Keep active.json pointing at snap_2026_08_guideline_combined_v1 until explicit activation approval."
+    "active": true,
+    "production_eligible": true,
+    "active_json_modified": true,
+    "activated_at": "2026-08-13T22:28:31Z",
+    "activation_authority": "human_user_chat_explicit_ACTIVATE_override",
+    "note": "Re-applied after test harness pointer restore; user will walk through a11y."
   },
   "built_at": "2026-08-13T19:06:29Z",
   "builder": "guideline_taps_combined_builder",
-  "content_hash": "6296fdd762e0d4b1106c7ab8f5b475eb6dab851f8af472cd664e63f5f5162f9f"
+  "content_hash": "6296fdd762e0d4b1106c7ab8f5b475eb6dab851f8af472cd664e63f5f5162f9f",
+  "activated_at": "2026-08-13T22:28:31Z"
 }

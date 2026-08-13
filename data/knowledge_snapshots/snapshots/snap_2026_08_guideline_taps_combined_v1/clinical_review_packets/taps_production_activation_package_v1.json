@@ -68,7 +68,7 @@
     "active_snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
     "active_policy_snapshot_id": "clinical_policy_v1"
   },
-  "execution_status": "NOT_EXECUTED",
+  "execution_status": "EXECUTED",
   "post_activation_validation_plan": [
     "Confirm active.json points at combined snapshot",
     "Run tests/test_guideline_taps_combined_candidate.py",
@@ -89,5 +89,6 @@
       "instrument.active": false
     },
     "verify": "Re-run guideline parity; confirm TAPS unavailable/403 while inactive"
-  }
+  },
+  "executed_at": "2026-08-13T22:29:46Z"
 }

@@ -2,7 +2,7 @@
   "instrument_id": "inst_nida_taps_v1",
   "version": "2.0.0-admission",
   "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
-  "active": false,
+  "active": true,
   "license_status": "verified",
   "clinical_validation_status": "approved",
   "implementation_status": "full",

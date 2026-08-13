@@ -1,0 +1,8 @@
+{
+  "backed_up_at": "2026-08-13T22:26:34Z",
+  "active_json": {
+    "active_snapshot_id": "snap_2026_08_guideline_combined_v1",
+    "active_policy_snapshot_id": "clinical_policy_v1"
+  },
+  "note": "Pre-activation backup for rollback"
+}

@@ -478,7 +478,7 @@ def test_inactive_production_api_start_returns_403(monkeypatch, taps_payload):
     assert response.json()["detail"] in {"instrument_unavailable", "instrument_inactive"}
 
 
-def test_active_json_unchanged_pointer():
+def test_active_json_points_at_combined_production():
     active = json.loads((REPO / "data/knowledge_snapshots/active.json").read_text())
-    assert active["active_snapshot_id"] == "snap_2026_08_guideline_combined_v1"
+    assert active["active_snapshot_id"] == "snap_2026_08_guideline_taps_combined_v1"
     assert active["active_policy_snapshot_id"] == "clinical_policy_v1"
