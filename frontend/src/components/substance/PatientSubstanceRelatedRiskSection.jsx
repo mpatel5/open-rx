@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  declineScreeningOffer,
+} from "../../api";
 import PreventiveCollapsibleSection from "../preventive/PreventiveCollapsibleSection.jsx";
 import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
 import {
   buildPatientSubstanceRelatedRiskPresentation,
   completedScreeningPresentation,
+  declineContextKey,
+  ensureGuestScreeningContextId,
+  isScreeningDeclinedLocally,
+  markScreeningDeclinedLocally,
   patientEducationPresentation,
   screeningPresentationFromOption,
   shouldShowStartScreening,
@@ -18,8 +25,12 @@ export {
 
 export default function PatientSubstanceRelatedRiskSection({
   section,
-  guestSessionId,
+  guestSessionId: guestSessionIdProp,
+  clinicianReviewId = null,
 }) {
+  const [guestSessionId] = useState(
+    () => guestSessionIdProp || ensureGuestScreeningContextId(),
+  );
   const [expanded, setExpanded] = useState(
     () => Boolean(section?.collapsible_default_expanded),
   );
@@ -38,11 +49,48 @@ export default function PatientSubstanceRelatedRiskSection({
     patient_education_resources: presentation.patientEducationResources,
     patient_education: presentation.patientEducation,
   });
+
+  useEffect(() => {
+    const next = new Set();
+    for (const tool of presentation.additionalTools || []) {
+      const toolKey = tool.tool_id || tool.instrument_id;
+      const contextKey = declineContextKey({
+        instrumentId: toolKey,
+        clinicianReviewId,
+        guestSessionId,
+      });
+      if (tool.declined_current_context || isScreeningDeclinedLocally(contextKey)) {
+        next.add(toolKey);
+      }
+    }
+    if (next.size) setDeclinedToolIds(next);
+  }, [presentation.additionalTools, clinicianReviewId, guestSessionId]);
+
   if (!presentation.showSection) return null;
 
   const screeningTools = presentation.additionalTools.filter(
     (tool) => tool.tool_kind === "screening_instrument" || tool.instrument_id,
   );
+
+  async function handleDecline(tool, card) {
+    const toolKey = tool.tool_id || tool.instrument_id;
+    const contextKey = declineContextKey({
+      instrumentId: toolKey,
+      clinicianReviewId,
+      guestSessionId,
+    });
+    markScreeningDeclinedLocally(contextKey);
+    setDeclinedToolIds((current) => new Set(current).add(toolKey));
+    try {
+      await declineScreeningOffer({
+        instrumentId: card.instrumentId || toolKey,
+        guestSessionId,
+        clinicianReviewId,
+      });
+    } catch {
+      // Local persistence still hides the card for this browser context.
+    }
+  }
 
   return (
     <>
@@ -102,29 +150,60 @@ export default function PatientSubstanceRelatedRiskSection({
           <section className="patient-substance-risk-tools">
             <h4 className="patient-substance-risk-label">Additional tools</h4>
             <ul className="patient-list">
-              <li>Substance-use screening</li>
+              <li>Substance use screening</li>
               <li className="muted">Other future governed tools</li>
             </ul>
             {screeningTools.map((tool) => {
               const toolKey = tool.tool_id || tool.instrument_id;
-              if (declinedToolIds.has(toolKey)) return null;
+              if (declinedToolIds.has(toolKey)) {
+                return (
+                  <p key={toolKey} className="muted">
+                    Screening declined — no result.
+                  </p>
+                );
+              }
               const card = screeningPresentationFromOption(tool);
               if (!shouldShowStartScreening(tool)) {
                 return (
                   <p key={toolKey} className="muted">
-                    {tool.title || tool.patient_title || "Optional substance-use screening"}
+                    {tool.title || tool.patient_title || "Optional substance use screening"}
                   </p>
                 );
               }
               return (
-                <article key={toolKey} className="patient-screening-tool-card">
+                <article
+                  key={toolKey}
+                  className="patient-screening-tool-card"
+                  aria-label={card.title || "Optional screening"}
+                >
                   <h5>{card.title}</h5>
                   {card.description ? <p>{card.description}</p> : null}
                   {card.disclaimer ? <p className="muted">{card.disclaimer}</p> : null}
-                  <div className="patient-screening-tool-actions">
+                  {card.attributionLabel ? <p className="muted">{card.attributionLabel}</p> : null}
+                  {card.officialSourceUrl ? (
+                    <p>
+                      <a
+                        href={card.officialSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={
+                          card.officialSourceLabel
+                          || "View official NIDA TAPS source (opens in new tab)"
+                        }
+                      >
+                        {card.officialSourceLabel || "View official NIDA TAPS source (opens in new tab)"} ↗
+                      </a>
+                    </p>
+                  ) : null}
+                  <div
+                    className="patient-screening-tool-actions"
+                    role="group"
+                    aria-label="Screening actions"
+                  >
                     <button
                       type="button"
                       className="primary-button"
+                      aria-label={card.startLabel || "Start screening"}
                       onClick={() => setActiveScreening(card)}
                     >
                       {card.startLabel}
@@ -132,7 +211,8 @@ export default function PatientSubstanceRelatedRiskSection({
                     <button
                       type="button"
                       className="secondary-button"
-                      onClick={() => setDeclinedToolIds((current) => new Set(current).add(toolKey))}
+                      aria-label={card.declineLabel || "Not now"}
+                      onClick={() => handleDecline(tool, card)}
                     >
                       {card.declineLabel}
                     </button>
@@ -229,6 +309,7 @@ export default function PatientSubstanceRelatedRiskSection({
           <ScreeningSessionFlow
             instrumentId={activeScreening.instrumentId}
             guestSessionId={guestSessionId}
+            clinicianReviewId={clinicianReviewId}
             presentation={activeScreening}
             mode={usesFullScreenStepper() ? "fullscreen" : "modal"}
             onClose={() => setActiveScreening(null)}

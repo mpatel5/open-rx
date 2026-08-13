@@ -79,6 +79,7 @@ from backend.services.reports.preventive_care import build_preventive_care_repor
 from backend.services.reports.substance_related_risk_report import (
     build_governed_substance_related_risk_report,
     public_substance_related_risk_report,
+    screening_context_patient_facts,
     substance_related_risk_finding_count,
 )
 from backend.services.optimization.optimized_regimen import build_recommended_regimen
@@ -288,7 +289,11 @@ def build_clinical_report(
     substance_related_risk_report = public_substance_related_risk_report(
         build_governed_substance_related_risk_report(
             substance_related_risk_report,
-            patient_facts={"patient": patient, "medications": medications},
+            patient_facts={
+                "patient": patient,
+                "medications": medications,
+                **screening_context_patient_facts(patient),
+            },
         )
     )
     guideline_report = public_guideline_report(guideline_raw)

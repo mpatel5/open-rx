@@ -90,13 +90,24 @@ def _neutralize_production_runtime(monkeypatch):
         "backend.services.knowledge.snapshot._read_active_pointer",
         lambda: _ACTIVE_POINTER_STATE,
     )
-    from backend.services.knowledge.snapshot import active_knowledge_snapshot, deactivate_knowledge_snapshot
+    from backend.services.knowledge.snapshot import active_knowledge_snapshot
     import backend.services.knowledge.snapshot as snapshot_module
 
     snapshot_module._SNAPSHOT_ROOT = __import__("pathlib").Path(_SNAPSHOT_ROOT)
+
+    def _deactivate_without_writing_active_json() -> None:
+        """Isolate tests without mutating repo active.json on disk."""
+        _ACTIVE_POINTER_STATE["active_snapshot_id"] = None
+        _ACTIVE_POINTER_STATE["active_policy_snapshot_id"] = "clinical_policy_v1"
+        active_knowledge_snapshot.cache_clear()
+
+    monkeypatch.setattr(
+        snapshot_module,
+        "deactivate_knowledge_snapshot",
+        _deactivate_without_writing_active_json,
+    )
     active_knowledge_snapshot.cache_clear()
     yield
     _ACTIVE_POINTER_STATE["active_snapshot_id"] = None
     snapshot_module._SNAPSHOT_ROOT = __import__("pathlib").Path(_SNAPSHOT_ROOT)
-    deactivate_knowledge_snapshot()
     active_knowledge_snapshot.cache_clear()

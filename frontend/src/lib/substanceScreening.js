@@ -59,8 +59,10 @@ function buildAdditionalToolsFromScreeningOptions(screeningOptions) {
     description: option.tool_card?.description,
     offered: Boolean(option.offered),
     optional_screening_available: Boolean(option.optional_screening_available),
+    declined_current_context: Boolean(option.declined_current_context),
     tool_card: option.tool_card || {},
     patient_title: option.patient_title,
+    sex_pre_screen: option.sex_pre_screen || null,
   }));
 }
 
@@ -78,14 +80,17 @@ function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = nu
     || patientEducation?.resources
     || [];
 
-  const hasSafetyContent = items.length > 0 || screeningResults.length > 0;
-  const hasEducationContent = patientEducationResources.length > 0;
-  if (!hasSafetyContent && !hasEducationContent) return null;
-  if (!items.length && SUBSTANCE_EMPTY_STATUSES.has(status)) return null;
-
   const additionalTools = patient.additional_tools?.length
     ? patient.additional_tools
     : buildAdditionalToolsFromScreeningOptions(screeningOptions);
+  const hasOfferedScreening = additionalTools.some(
+    (tool) => tool.offered || tool.optional_screening_available,
+  );
+
+  const hasSafetyContent = items.length > 0 || screeningResults.length > 0;
+  const hasEducationContent = patientEducationResources.length > 0;
+  if (!hasSafetyContent && !hasEducationContent && !hasOfferedScreening) return null;
+  if (!items.length && !hasOfferedScreening && SUBSTANCE_EMPTY_STATUSES.has(status)) return null;
 
   return {
     section_title: patient.section_title
@@ -177,6 +182,7 @@ export function buildPatientSubstanceRelatedRiskPresentation(section) {
 }
 
 export function shouldShowStartScreening(tool) {
+  if (tool?.declined_current_context) return false;
   return isScreeningToolOffered(tool);
 }
 
@@ -185,6 +191,7 @@ export function screeningRoutePath(instrumentId, sessionId) {
 }
 
 const SCREENING_ACCESS_PREFIX = "openrx-screening:";
+const SCREENING_DECLINE_PREFIX = "openrx-screening-decline:";
 
 export function saveScreeningSessionAccess(sessionId, access) {
   if (typeof sessionStorage === "undefined" || !sessionId || !access?.ownerToken) return;
@@ -209,6 +216,34 @@ export function loadScreeningSessionAccess(sessionId) {
   }
 }
 
+export function declineContextKey({ instrumentId, clinicianReviewId, guestSessionId }) {
+  return [instrumentId || "", clinicianReviewId || "", guestSessionId || ""].join(":");
+}
+
+const GUEST_CONTEXT_KEY = "openrx-screening-guest-context-id";
+
+/** Durable guest context for decline/start when no clinician_review_id/patient_id exists. */
+export function ensureGuestScreeningContextId() {
+  if (typeof sessionStorage === "undefined") {
+    return `guest-${Date.now()}`;
+  }
+  const existing = sessionStorage.getItem(GUEST_CONTEXT_KEY);
+  if (existing) return existing;
+  const next = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  sessionStorage.setItem(GUEST_CONTEXT_KEY, next);
+  return next;
+}
+
+export function markScreeningDeclinedLocally(contextKey) {
+  if (typeof sessionStorage === "undefined" || !contextKey) return;
+  sessionStorage.setItem(`${SCREENING_DECLINE_PREFIX}${contextKey}`, "1");
+}
+
+export function isScreeningDeclinedLocally(contextKey) {
+  if (typeof sessionStorage === "undefined" || !contextKey) return false;
+  return sessionStorage.getItem(`${SCREENING_DECLINE_PREFIX}${contextKey}`) === "1";
+}
+
 export function usesFullScreenStepper(viewportWidth = 768) {
   if (typeof window !== "undefined" && window.matchMedia) {
     return window.matchMedia(`(max-width: ${viewportWidth}px)`).matches;
@@ -219,7 +254,7 @@ export function usesFullScreenStepper(viewportWidth = 768) {
 export function screeningPresentationFromOption(option) {
   const card = option?.tool_card || {};
   return {
-    instrumentId: option?.instrument_id,
+    instrumentId: option?.instrument_id || option?.tool_id,
     title: card.title || option?.patient_title || option?.title,
     description: card.description,
     disclaimer: card.disclaimer,
@@ -227,7 +262,10 @@ export function screeningPresentationFromOption(option) {
     declineLabel: card.decline_label || "Not now",
     officialSourceLabel: card.official_source_label || "View official source (opens in new tab)",
     officialSourceUrl: card.official_source_url,
+    attributionLabel: card.attribution_label || option?.attribution_label || null,
+    sexPreScreen: option?.sex_pre_screen || null,
     offered: shouldShowStartScreening(option),
+    declinedCurrentContext: Boolean(option?.declined_current_context),
   };
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   completeScreeningSession,
   declineScreeningSession,
@@ -11,9 +11,19 @@ import {
   usesFullScreenStepper,
 } from "../../lib/substanceScreening";
 
+const DEFAULT_SEX_PRE_SCREEN = {
+  title: "One detail before you begin",
+  explanation:
+    "This answer is needed only to select the appropriate alcohol screening question.",
+  male_label: "Male",
+  female_label: "Female",
+  prefer_not_label: "Prefer not to say",
+};
+
 export default function ScreeningSessionFlow({
   instrumentId,
   guestSessionId,
+  clinicianReviewId = null,
   presentation,
   mode = "modal",
   sessionId: resumeSessionId = null,
@@ -30,11 +40,60 @@ export default function ScreeningSessionFlow({
   const [error, setError] = useState("");
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [result, setResult] = useState(null);
+  const [sexGateResolved, setSexGateResolved] = useState(Boolean(resumeSessionId));
+  const [demographicSex, setDemographicSex] = useState(null);
   const fullScreen = mode === "fullscreen" || usesFullScreenStepper();
+  const sexPreScreen = presentation?.sexPreScreen || DEFAULT_SEX_PRE_SCREEN;
+  const titleId = useId();
+  const disclaimerId = useId();
+  const errorId = useId();
+  const dialogRef = useRef(null);
+  const previouslyFocused = useRef(null);
+
+  useEffect(() => {
+    previouslyFocused.current = document.activeElement;
+    const node = dialogRef.current;
+    if (node) {
+      const focusable = node.querySelector(
+        'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      (focusable || node).focus?.();
+    }
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleDecline();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusables = [
+        ...dialogRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ];
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previouslyFocused.current?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     async function boot() {
+      if (!sexGateResolved) return;
       setLoading(true);
       setError("");
       try {
@@ -55,7 +114,9 @@ export default function ScreeningSessionFlow({
         const payload = await startScreeningSession({
           instrumentId,
           guestSessionId,
+          clinicianReviewId,
           consentOrAcknowledgment: true,
+          demographicSex: demographicSex || undefined,
         });
         if (cancelled) return;
         const nextSessionId = payload.session?.session_id;
@@ -80,7 +141,16 @@ export default function ScreeningSessionFlow({
     return () => {
       cancelled = true;
     };
-  }, [instrumentId, guestSessionId, resumeSessionId, resumeOwnerToken, presentation]);
+  }, [
+    instrumentId,
+    guestSessionId,
+    clinicianReviewId,
+    resumeSessionId,
+    resumeOwnerToken,
+    presentation,
+    sexGateResolved,
+    demographicSex,
+  ]);
 
   const currentItem = items[currentIndex] || null;
 
@@ -151,25 +221,94 @@ export default function ScreeningSessionFlow({
     onClose?.();
   }
 
+  function chooseSex(value) {
+    setDemographicSex(value);
+    setSexGateResolved(true);
+  }
+
   const officialUrl = presentation?.officialSourceUrl;
 
   return (
-    <div className={containerClass} role="dialog" aria-modal="true">
+    <div
+      ref={dialogRef}
+      className={containerClass}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={presentation?.disclaimer ? disclaimerId : undefined}
+      tabIndex={-1}
+    >
       <header className="screening-flow-header">
-        <h3>{presentation?.title || "Optional screening"}</h3>
-        {presentation?.disclaimer ? <p className="muted">{presentation.disclaimer}</p> : null}
-        <button type="button" className="secondary-button" onClick={handleDecline}>
+        <h3 id={titleId}>{presentation?.title || "Optional screening"}</h3>
+        {presentation?.disclaimer ? (
+          <p id={disclaimerId} className="muted">
+            {presentation.disclaimer}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={handleDecline}
+          aria-label={presentation?.declineLabel || "Not now"}
+        >
           {presentation?.declineLabel || "Not now"}
         </button>
       </header>
 
-      {loading ? <p className="muted">Loading…</p> : null}
-      {error ? <p className="error-text">{error}</p> : null}
+      {loading ? <p className="muted" aria-live="polite">Loading…</p> : null}
+      {error ? (
+        <p id={errorId} className="error-text" role="alert" aria-live="assertive">
+          {error}
+        </p>
+      ) : null}
 
-      {!result && !confirmSubmit && currentItem ? (
-        <section className="screening-flow-question">
-          <p className="screening-flow-prompt">{currentItem.prompt}</p>
-          <div className="screening-flow-options">
+      {!sexGateResolved ? (
+        <section className="screening-flow-question" aria-labelledby={`${titleId}-sex`}>
+          <h4 id={`${titleId}-sex`}>{sexPreScreen.title || DEFAULT_SEX_PRE_SCREEN.title}</h4>
+          <p>{sexPreScreen.explanation || DEFAULT_SEX_PRE_SCREEN.explanation}</p>
+          <div
+            className="screening-flow-options"
+            role="group"
+            aria-label="Sex for alcohol screening question selection"
+          >
+            <button
+              type="button"
+              className="primary-button"
+              aria-label={sexPreScreen.male_label || "Male"}
+              onClick={() => chooseSex("male")}
+            >
+              {sexPreScreen.male_label || "Male"}
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              aria-label={sexPreScreen.female_label || "Female"}
+              onClick={() => chooseSex("female")}
+            >
+              {sexPreScreen.female_label || "Female"}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              aria-label={sexPreScreen.prefer_not_label || "Prefer not to say"}
+              onClick={() => chooseSex(null)}
+            >
+              {sexPreScreen.prefer_not_label || "Prefer not to say"}
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {sexGateResolved && !result && !confirmSubmit && currentItem ? (
+        <section className="screening-flow-question" aria-labelledby={`${titleId}-prompt`}>
+          <p id={`${titleId}-prompt`} className="screening-flow-prompt">
+            {currentItem.prompt}
+          </p>
+          <div
+            className="screening-flow-options"
+            role="group"
+            aria-label="Answer options"
+          >
             {(currentItem.answer_options || []).map((option) => (
               <button
                 key={option.value}
@@ -183,21 +322,32 @@ export default function ScreeningSessionFlow({
             ))}
           </div>
           {fullScreen ? (
-            <p className="muted screening-flow-step">
+            <p className="muted screening-flow-step" aria-live="polite">
               Question {currentIndex + 1} of {items.length}
             </p>
           ) : null}
         </section>
       ) : null}
 
-      {!result && confirmSubmit ? (
+      {sexGateResolved && !result && confirmSubmit ? (
         <section className="screening-flow-confirm">
           <p>Review your answers before submitting. You can still go back and close without submitting.</p>
           <div className="screening-flow-actions">
-            <button type="button" className="primary-button" disabled={loading} onClick={handleSubmitFinal}>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={loading}
+              onClick={handleSubmitFinal}
+              aria-label="Submit screening"
+            >
               Submit screening
             </button>
-            <button type="button" className="secondary-button" onClick={handleDecline}>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleDecline}
+              aria-label="Exit without submitting"
+            >
               Exit without submitting
             </button>
           </div>
@@ -205,12 +355,16 @@ export default function ScreeningSessionFlow({
       ) : null}
 
       {result ? (
-        <section className="screening-flow-result">
+        <section className="screening-flow-result" aria-live="polite">
           <h4>{result.patient_title || "Screening completed"}</h4>
           {result.source_defined_result ? <p>{result.source_defined_result}</p> : null}
           {result.recommended_next_step ? <p className="muted">{result.recommended_next_step}</p> : null}
           <p className="muted">{result.disclaimer || "This screening is not a diagnosis."}</p>
-          <button type="button" className="primary-button" onClick={() => onCompleted?.({ screening_result: result })}>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => onCompleted?.({ screening_result: result })}
+          >
             Return to safety section
           </button>
         </section>
@@ -218,7 +372,14 @@ export default function ScreeningSessionFlow({
 
       {officialUrl ? (
         <footer className="screening-flow-footer">
-          <a href={officialUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={
+              presentation?.officialSourceLabel || "View official source (opens in new tab)"
+            }
+          >
             {presentation?.officialSourceLabel || "View official source (opens in new tab)"} ↗
           </a>
         </footer>

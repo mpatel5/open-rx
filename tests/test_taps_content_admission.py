@@ -108,7 +108,8 @@ def test_exact_frequency_response_options(admission_instrument):
 def test_admission_state_fields(admission_record):
     assert admission_record["active"] is False
     assert admission_record["license_status"] == "verified"
-    assert admission_record["clinical_validation_status"] == "pending"
+    assert admission_record["clinical_validation_status"] == "approved"
+    assert admission_record["emits_diagnosis"] is False
     assert admission_record["implementation_status"] == "full"
     assert admission_record["content_status"] == "available"
     assert admission_record["version"] == "2.0.0-admission"
@@ -222,7 +223,9 @@ def test_knowledge_review_record_present(v3_snapshot):
     review = next(item for item in reviews if item["review_id"] == "KR-00015")
     assert review["approved_for_snapshot"] is False
     assert review["review_status"] == "pending"
-    assert "clinical_validation_status_pending" in review["approval_blockers"]
+    assert "clinical_validation_status_pending" not in review["approval_blockers"]
+    assert "instrument_inactive" in review["approval_blockers"]
+    assert "production_activation_not_approved" in review["approval_blockers"]
 
 
 def test_frontend_and_logic_contain_no_taps_thresholds():

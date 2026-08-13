@@ -4,10 +4,10 @@
   "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
   "active": false,
   "license_status": "verified",
-  "clinical_validation_status": "pending",
+  "clinical_validation_status": "approved",
   "implementation_status": "full",
   "content_status": "available",
-  "review_status": "needs_review",
+  "review_status": "clinical_product_approved_activation_blocked",
   "emits_diagnosis": false,
   "source_refs": [
     "nida:screening:taps_tool"
@@ -37,7 +37,7 @@
     "instrument_document_version": "2.0; 4.00; 09-19-17",
     "publication_date": "2016-03-01",
     "license_status": "verified",
-    "clinical_validation_status": "pending",
+    "clinical_validation_status": "approved",
     "implementation_status": "full",
     "content_status": "available",
     "public_domain_status": "us_government_work",
@@ -91,7 +91,14 @@
         "problem_use": "Problem Use",
         "higher_risk": "Higher Risk"
       },
-      "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool"
+      "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool",
+      "sex_pre_screen": {
+        "title": "One detail before you begin",
+        "explanation": "This answer is needed only to select the appropriate alcohol screening question.",
+        "male_label": "Male",
+        "female_label": "Female",
+        "prefer_not_label": "Prefer not to say"
+      }
     }
   },
   "questions": [
@@ -1341,15 +1348,6 @@
         "dimension_id": "stimulant_rx",
         "minimum_score": 0,
         "maximum_score": 0
-      },
-      "result_kind": "validated_screening_result"
-    },
-    {
-      "band_id": "other_recreational_higher_risk",
-      "label": "Higher Risk",
-      "when": {
-        "dimension_id": "other_recreational",
-        "minimum_score": 2
       },
       "result_kind": "validated_screening_result"
     },

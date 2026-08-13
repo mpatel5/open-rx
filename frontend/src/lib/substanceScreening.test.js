@@ -40,12 +40,27 @@ describe("substanceScreening presentation", () => {
         disclaimer: "This screening is optional and is not a diagnosis.",
         start_label: "Start screening",
         decline_label: "Not now",
-        official_source_label: "View official source (opens in new tab)",
+        official_source_label: "View official NIDA TAPS source (opens in new tab)",
+        official_source_url: "https://nida.nih.gov/taps2",
+        attribution_label: "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool",
       },
     };
     const card = screeningPresentationFromOption(option);
     assert.equal(card.startLabel, "Start screening");
     assert.equal(shouldShowStartScreening(option), true);
+    assert.equal(card.attributionLabel, "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool");
+    assert.equal(card.officialSourceUrl, "https://nida.nih.gov/taps2");
+  });
+
+  it("hides start when declined in current context", () => {
+    assert.equal(
+      shouldShowStartScreening({
+        offered: true,
+        optional_screening_available: true,
+        declined_current_context: true,
+      }),
+      false,
+    );
   });
 
   it("uses in-app route without query parameters", () => {
@@ -85,5 +100,20 @@ describe("screening UI files", () => {
     const flow = readFileSync(new URL("../components/substance/ScreeningSessionFlow.jsx", import.meta.url), "utf8");
     assert.match(flow, /target="_blank"/);
     assert.match(flow, /opens in new tab/i);
+  });
+
+  it("renders attribution and official source on the patient offer card", () => {
+    const section = readFileSync(new URL("../components/substance/PatientSubstanceRelatedRiskSection.jsx", import.meta.url), "utf8");
+    assert.match(section, /attributionLabel/);
+    assert.match(section, /officialSourceUrl/);
+    assert.match(section, /Substance use screening/);
+    assert.doesNotMatch(section, /Substance-use screening/);
+  });
+
+  it("collects sex before starting TAPS questions", () => {
+    const flow = readFileSync(new URL("../components/substance/ScreeningSessionFlow.jsx", import.meta.url), "utf8");
+    assert.match(flow, /appropriate alcohol screening question/);
+    assert.match(flow, /Prefer not to say/);
+    assert.match(flow, /demographicSex/);
   });
 });

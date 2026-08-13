@@ -373,7 +373,8 @@ def test_v3_taps_remains_inactive(v3_snapshot):
         if record.get("instrument_id") == "inst_nida_taps_v1"
     )
     assert instrument.get("active") is False
-    assert instrument.get("clinical_validation_status") == "pending"
+    assert instrument.get("clinical_validation_status") == "approved"
+    assert instrument.get("emits_diagnosis") is False
 
 
 def test_no_clinical_tokens_in_detector_or_frontend_conditionals():

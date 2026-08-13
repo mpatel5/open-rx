@@ -4,12 +4,14 @@
   "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
   "active": false,
   "license_status": "verified",
-  "clinical_validation_status": "pending",
+  "clinical_validation_status": "approved",
   "implementation_status": "metadata_only",
   "content_status": "withheld",
   "review_status": "needs_review",
   "emits_diagnosis": false,
-  "source_refs": ["nida:screening:taps_tool"],
+  "source_refs": [
+    "nida:screening:taps_tool"
+  ],
   "population_expression": {
     "kind": "all",
     "expressions": []
@@ -17,12 +19,14 @@
   "governance": {
     "canonical_instrument_id": "inst_nida_taps_v1",
     "instrument_identity": "TAPS",
-    "distinct_from": ["NIDA-modified ASSIST"],
+    "distinct_from": [
+      "NIDA-modified ASSIST"
+    ],
     "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
     "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/taps-tool",
     "publication_date": "2016-03-01",
     "license_status": "verified",
-    "clinical_validation_status": "pending",
+    "clinical_validation_status": "approved",
     "implementation_status": "metadata_only",
     "content_status": "withheld",
     "public_domain_status": "us_government_work",

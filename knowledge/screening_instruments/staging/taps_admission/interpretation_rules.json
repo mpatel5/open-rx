@@ -2,163 +2,253 @@
   {
     "band_id": "tobacco_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "tobacco", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "tobacco",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "tobacco_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "tobacco", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "tobacco",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "tobacco_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "tobacco", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "tobacco",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "alcohol_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "alcohol", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "alcohol",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "alcohol_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "alcohol", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "alcohol",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "alcohol_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "alcohol", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "alcohol",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "marijuana_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "marijuana", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "marijuana",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "marijuana_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "marijuana", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "marijuana",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "marijuana_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "marijuana", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "marijuana",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "cocaine_meth_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "cocaine_meth", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "cocaine_meth",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "cocaine_meth_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "cocaine_meth", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "cocaine_meth",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "cocaine_meth_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "cocaine_meth", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "cocaine_meth",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "heroin_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "heroin", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "heroin",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "heroin_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "heroin", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "heroin",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "heroin_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "heroin", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "heroin",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "opioid_rx_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "opioid_rx", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "opioid_rx",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "opioid_rx_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "opioid_rx", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "opioid_rx",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "opioid_rx_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "opioid_rx", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "opioid_rx",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "sedative_rx_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "sedative_rx", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "sedative_rx",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "sedative_rx_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "sedative_rx", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "sedative_rx",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "sedative_rx_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "sedative_rx", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "sedative_rx",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "stimulant_rx_higher_risk",
     "label": "Higher Risk",
-    "when": { "dimension_id": "stimulant_rx", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "stimulant_rx",
+      "minimum_score": 2
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "stimulant_rx_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "stimulant_rx", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "stimulant_rx",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "stimulant_rx_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "stimulant_rx", "minimum_score": 0, "maximum_score": 0 },
-    "result_kind": "validated_screening_result"
-  },
-  {
-    "band_id": "other_recreational_higher_risk",
-    "label": "Higher Risk",
-    "when": { "dimension_id": "other_recreational", "minimum_score": 2 },
+    "when": {
+      "dimension_id": "stimulant_rx",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "other_recreational_problem_use",
     "label": "Problem Use",
-    "when": { "dimension_id": "other_recreational", "minimum_score": 1, "maximum_score": 1 },
+    "when": {
+      "dimension_id": "other_recreational",
+      "minimum_score": 1,
+      "maximum_score": 1
+    },
     "result_kind": "validated_screening_result"
   },
   {
     "band_id": "other_recreational_no_use",
     "label": "No Use in Past 3 Months",
-    "when": { "dimension_id": "other_recreational", "minimum_score": 0, "maximum_score": 0 },
+    "when": {
+      "dimension_id": "other_recreational",
+      "minimum_score": 0,
+      "maximum_score": 0
+    },
     "result_kind": "validated_screening_result"
   }
 ]

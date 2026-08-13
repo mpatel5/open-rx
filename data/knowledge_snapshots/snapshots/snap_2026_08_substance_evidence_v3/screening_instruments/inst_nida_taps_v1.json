@@ -4,10 +4,10 @@
   "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
   "active": false,
   "license_status": "verified",
-  "clinical_validation_status": "pending",
+  "clinical_validation_status": "approved",
   "implementation_status": "full",
   "content_status": "available",
-  "review_status": "needs_review",
+  "review_status": "clinical_product_approved_activation_blocked",
   "emits_diagnosis": false,
   "source_refs": [
     "nida:screening:taps_tool"
@@ -37,7 +37,7 @@
     "instrument_document_version": "2.0; 4.00; 09-19-17",
     "publication_date": "2016-03-01",
     "license_status": "verified",
-    "clinical_validation_status": "pending",
+    "clinical_validation_status": "approved",
     "implementation_status": "full",
     "content_status": "available",
     "public_domain_status": "us_government_work",
@@ -91,7 +91,14 @@
         "problem_use": "Problem Use",
         "higher_risk": "Higher Risk"
       },
-      "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool"
+      "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool",
+      "sex_pre_screen": {
+        "title": "One detail before you begin",
+        "explanation": "This answer is needed only to select the appropriate alcohol screening question.",
+        "male_label": "Male",
+        "female_label": "Female",
+        "prefer_not_label": "Prefer not to say"
+      }
     }
   },
   "questions": [
@@ -768,8 +775,8 @@
         "question_id": "taps1_tobacco",
         "response_not": "never"
       },
-      "show_groups": [
-        "tobacco"
+      "show_questions": [
+        "taps2_tobacco_gate"
       ]
     },
     {
@@ -778,8 +785,8 @@
         "question_id": "taps1_alcohol_male",
         "response_not": "never"
       },
-      "show_groups": [
-        "alcohol"
+      "show_questions": [
+        "taps2_alcohol_gate"
       ]
     },
     {
@@ -788,8 +795,8 @@
         "question_id": "taps1_alcohol_female",
         "response_not": "never"
       },
-      "show_groups": [
-        "alcohol"
+      "show_questions": [
+        "taps2_alcohol_gate"
       ]
     },
     {
@@ -798,11 +805,11 @@
         "question_id": "taps1_illicit_drugs",
         "response_not": "never"
       },
-      "show_groups": [
-        "marijuana",
-        "cocaine_meth",
-        "heroin",
-        "other_recreational"
+      "show_questions": [
+        "taps2_marijuana_gate",
+        "taps2_cocaine_meth_gate",
+        "taps2_heroin_gate",
+        "taps2_other_recreational_gate"
       ]
     },
     {
@@ -811,10 +818,10 @@
         "question_id": "taps1_prescription_meds",
         "response_not": "never"
       },
-      "show_groups": [
-        "opioid_rx",
-        "sedative_rx",
-        "stimulant_rx"
+      "show_questions": [
+        "taps2_opioid_rx_gate",
+        "taps2_sedative_rx_gate",
+        "taps2_stimulant_rx_gate"
       ]
     },
     {
@@ -919,6 +926,73 @@
     }
   ],
   "scoring_rules": {
+    "method": "Within each substance class, sum 1 point for each TAPS-2 yes response on scored items that are visible for the respondent. Free-text responses are not scored.",
+    "source_citations": [
+      {
+        "label": "NIDA TAPS Tool scoring thresholds table",
+        "url": "https://nida.nih.gov/taps2",
+        "excerpt": "TAPS Score 0 = No Use in Past 3 Months; 1 = Problem Use; 2+ = Higher Risk"
+      },
+      {
+        "label": "McNeely et al., Ann Intern Med. 2016;165:690-699",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5291717/",
+        "excerpt": "Responses are summed within each substance class to generate a substance-specific risk score. Potential range 0\u20133 for tobacco and other drugs, and 0\u20134 for alcohol. When the answer is yes to any use, the participant receives 2\u20133 follow-up items specific to that substance class."
+      }
+    ],
+    "interpretation_cutoffs": {
+      "0": "No Use in Past 3 Months",
+      "1": "Problem Use",
+      "2+": "Higher Risk"
+    },
+    "reachable_score_ranges": {
+      "tobacco": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "alcohol": {
+        "min": 0,
+        "max": 4,
+        "scored_items": 4,
+        "notes": "Sex-specific binge item contributes at most one point"
+      },
+      "marijuana": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "cocaine_meth": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "heroin": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "opioid_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "sedative_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "stimulant_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "other_recreational": {
+        "min": 0,
+        "max": 1,
+        "scored_items": 1,
+        "notes": "NIDA instrument gate is scored; free-text 'what were the other drug(s)' is not scored. Higher Risk (2+) is not reachable for this dimension with the published item set."
+      }
+    },
     "dimensions": [
       {
         "dimension_id": "tobacco",
@@ -1341,15 +1415,6 @@
         "dimension_id": "stimulant_rx",
         "minimum_score": 0,
         "maximum_score": 0
-      },
-      "result_kind": "validated_screening_result"
-    },
-    {
-      "band_id": "other_recreational_higher_risk",
-      "label": "Higher Risk",
-      "when": {
-        "dimension_id": "other_recreational",
-        "minimum_score": 2
       },
       "result_kind": "validated_screening_result"
     },

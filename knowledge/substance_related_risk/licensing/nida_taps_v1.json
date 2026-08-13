@@ -6,7 +6,7 @@
   "official_source_url": "https://nida.nih.gov/research/research-resources/data-harmonization-projects/taps-tool",
   "publication_date": "2016-03-01",
   "license_status": "verified",
-  "clinical_validation_status": "pending",
+  "clinical_validation_status": "approved",
   "implementation_status": "metadata_only",
   "content_status": "withheld",
   "public_domain_status": "us_government_work",
@@ -30,5 +30,11 @@
     "interpretation_tests",
     "snapshot_approval"
   ],
-  "usage_notes": "Source and reuse metadata are verified at the identity level. Clinical content remains withheld (metadata_only) until clinical validation completes and content_status is released."
+  "usage_notes": "Instrument-level clinical/product review (A\u2013E) is approved. Clinical content remains withheld in the production registry (metadata_only) until separate production activation sets active:true / content release / snapshot production_eligible.",
+  "remaining_activation_gates": [
+    "active_false_until_explicit_activation",
+    "content_release_approval",
+    "snapshot_production_eligible",
+    "instrument_active_flag"
+  ]
 }

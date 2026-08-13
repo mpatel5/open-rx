@@ -457,12 +457,49 @@ export function startScreeningSession({
   guestSessionId,
   clinicianReviewId,
   consentOrAcknowledgment = false,
+  demographicSex = null,
+  patientFacts = null,
 }) {
   return postJson("/api/screening/sessions", {
     instrument_id: instrumentId,
     guest_session_id: guestSessionId || null,
     clinician_review_id: clinicianReviewId || null,
     consent_or_acknowledgment: consentOrAcknowledgment,
+    demographic_sex: demographicSex || null,
+    patient_facts: patientFacts || null,
+  });
+}
+
+export function declineScreeningOffer({
+  instrumentId,
+  guestSessionId,
+  clinicianReviewId,
+}) {
+  return postJson("/api/screening/offers/decline", {
+    instrument_id: instrumentId,
+    guest_session_id: guestSessionId || null,
+    clinician_review_id: clinicianReviewId || null,
+  });
+}
+
+export function clinicianOfferScreening({
+  instrumentId,
+  offerKind = "initial_offer",
+  guestSessionId,
+  clinicianReviewId,
+  patientId,
+  actorId,
+  actorDisplayName,
+}) {
+  return postJson("/api/screening/offers/clinician", {
+    instrument_id: instrumentId,
+    offer_kind: offerKind,
+    guest_session_id: guestSessionId || null,
+    clinician_review_id: clinicianReviewId || null,
+    patient_id: patientId || null,
+    actor_id: actorId || null,
+    actor_display_name: actorDisplayName || null,
+    actor_role: "clinician",
   });
 }
 

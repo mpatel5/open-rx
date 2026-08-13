@@ -17,6 +17,7 @@ import PatientSubstanceRelatedRiskSection from "./substance/PatientSubstanceRela
 import PatientOpioidSafetyTrajectorySection from "./substance/PatientOpioidSafetyTrajectorySection.jsx";
 import {
   actionsWithoutDedicatedSubstanceFindings,
+  ensureGuestScreeningContextId,
   patientSubstanceSectionFromAnalysis,
 } from "../lib/substanceScreening.js";
 import {
@@ -235,6 +236,7 @@ function PatientFindingCards({
   onPrint,
   variant = "full",
   guestSessionId,
+  clinicianReviewId = null,
   onRequestSaveReview,
   saveNaming = false,
   saveNameDraft = "",
@@ -247,6 +249,7 @@ function PatientFindingCards({
 }) {
   const [expandedQuestions, setExpandedQuestions] = useState(() => new Set());
   const [askAnswers, setAskAnswers] = useState({});
+  const resolvedGuestSessionId = guestSessionId || ensureGuestScreeningContextId();
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
@@ -487,7 +490,8 @@ function PatientFindingCards({
       {!costOnly && (
         <PatientSubstanceRelatedRiskSection
           section={substanceRiskSection}
-          guestSessionId={guestSessionId}
+          guestSessionId={resolvedGuestSessionId}
+          clinicianReviewId={clinicianReviewId}
         />
       )}
       {!costOnly && (
