@@ -2,18 +2,24 @@
 
 ## The short answer
 
-**Vercel hosts the frontend. It cannot host this backend.** You need two hosts:
+**One Render service can host API + UI** (recommended). Vercel is optional.
 
 ```
 Browser
    │
-   ├── openrx.vercel.app          Vercel      React + Vite static build
-   │        │
-   │        └── VITE_API_URL ──────┐
-   │                               ▼
-   └── api.openrx.onrender.com    Render      FastAPI container + persistent disk
-                                              (or Railway / Fly.io — any container host)
+   └── open-rx.onrender.com     Render     Docker: FastAPI + built Vite SPA
+                                          (persistent disk for SQLite / caches)
 ```
+
+Same origin → set:
+`OPENRX_APP_BASE_URL=https://YOUR-SERVICE.onrender.com` and
+`OPENRX_CORS_ORIGINS` to that same URL (or leave CORS extras empty; localhost
+dev origins remain allowed).
+
+### Optional: Vercel for the frontend only
+
+You can still split hosts (Vercel static + Render API). Vercel **cannot** run
+this backend (bundle size, tesseract, writable SQLite). See Part 2 below.
 
 ### Why the backend can't go on Vercel
 
@@ -81,9 +87,12 @@ git push origin main
 2. Connect your GitHub repo, pick the branch
 3. Settings:
    - **Runtime:** `Docker`
-   - **Dockerfile Path:** `./Dockerfile`
+   - **Dockerfile Path:** `./Dockerfile` (multi-stage: builds the Vite UI, then the API)
+   - **Health Check Path:** `/api/health` (JSON). `/` also works — it serves the SPA when present.
    - **Instance Type:** see the sizing note below — **512 MB will OOM if you keep RAG**
-   - **Health Check Path:** `/`
+   - **Disk mount:** `/app/data/db` (1 GB)
+   - Env: `OPENRX_APP_BASE_URL` / `OPENRX_CORS_ORIGINS` = `https://YOUR-SERVICE.onrender.com`
+     plus `OPENRX_SESSION_SECURE=1` and the auth DB paths under `/app/data/db/...`
 
 ### Step 3 — Instance sizing (pick one)
 
