@@ -3428,13 +3428,79 @@ function PatientHome({
                       ? submitLatestReviewToClinician
                       : undefined
                   }
-                  onAskQuestion={(question) => {
-                    if (asking || busy) return;
-                    setMessages((prev) => [
-                      ...prev,
-                      { id: `${Date.now()}-user`, role: "user", text: question },
-                    ]);
-                    submitPostReviewFollowUp(question);
+                  onAskQuestion={async (question, { onDelta } = {}) => {
+                    if (asking || busy) {
+                      throw new Error("Still answering the previous question.");
+                    }
+                    const trimmed = String(question || "").trim();
+                    if (!trimmed || !latestAnalysis?.summary) {
+                      throw new Error("Open a completed review before asking follow-up questions.");
+                    }
+                    setAsking(true);
+                    try {
+                      const medication = resolveFollowUpMedication(
+                        trimmed,
+                        latestAnalysis,
+                        profileDraft,
+                      );
+                      if (medication && !isReviewMetaFollowUpQuestion(trimmed)) {
+                        const questionText = clarifiedMedicationQuestion(trimmed, medication);
+                        const questionId = resolveMedicationQuestionId(questionText);
+                        let serverEvidence = [];
+                        const full = await streamMedicationQuestion(
+                          {
+                            medication,
+                            question: questionText,
+                            facts: {},
+                            questionId,
+                          },
+                          {
+                            onDelta: (_delta, soFar) => onDelta?.(soFar),
+                            onDone: (payload) => {
+                              serverEvidence = payload?.evidence || payload?.context?.evidence || [];
+                            },
+                          },
+                        );
+                        return {
+                          text:
+                            full
+                            || "I couldn’t find enough label information to answer that safely. "
+                              + "A pharmacist or doctor can help with this question.",
+                          evidence: askAnswerEvidenceLinks(
+                            questionText,
+                            latestAnalysis,
+                            serverEvidence,
+                          ),
+                        };
+                      }
+
+                      let evidence = askAnswerEvidenceLinks(trimmed, latestAnalysis);
+                      const full = await streamAssistant(
+                        {
+                          question: trimmed,
+                          context: latestAnalysis.summary,
+                          audience: "patient",
+                        },
+                        {
+                          onDelta: (_delta, soFar) => onDelta?.(soFar),
+                          onDone: (payload) => {
+                            evidence = askAnswerEvidenceLinks(
+                              trimmed,
+                              latestAnalysis,
+                              payload?.evidence,
+                            );
+                          },
+                        },
+                      );
+                      return {
+                        text:
+                          full
+                          || "I can only talk about what’s in this review. Ask your doctor or pharmacist for anything else.",
+                        evidence,
+                      };
+                    } finally {
+                      setAsking(false);
+                    }
                   }}
                 />
               </div>
