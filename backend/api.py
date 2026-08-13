@@ -148,7 +148,8 @@ def _init_auth_databases():
     bootstrap_production_operations()
 
 
-# Extra allowed origins for production (comma-separated), e.g. the Vercel URL:
+# Extra allowed origins for production (comma-separated).
+# Single-host Render (UI+API same origin) needs none; dual-host still lists the UI URL:
 #   OPENRX_CORS_ORIGINS=https://openrx.vercel.app
 _extra_origins = [
     o.strip()
@@ -186,8 +187,19 @@ DEMO_CASES = {
 }
 
 
+@app.get("/api/health")
+def api_health():
+    """JSON health for Render / load balancers (works even when ``/`` serves the SPA)."""
+    return {"message": "OpenRx API is running", "llm_available": llm_available()}
+
+
 @app.get("/")
 def root():
+    from backend.spa import frontend_index_path
+
+    index = frontend_index_path()
+    if index is not None:
+        return FileResponse(index)
     return {"message": "OpenRx API is running", "llm_available": llm_available()}
 
 
@@ -2945,3 +2957,9 @@ def clinician_registry_audit_events(
         )
     except RegistryError as exc:
         _handle_registry_error(exc)
+
+
+# SPA last so ``/{path}`` never shadows ``/api/...`` (Docker / single-host Render).
+from backend.spa import mount_frontend_spa  # noqa: E402
+
+mount_frontend_spa(app)
