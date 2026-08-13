@@ -78,6 +78,7 @@ from backend.services.reports.patient_report import build_patient_report
 from backend.services.reports.preventive_care import build_preventive_care_report
 from backend.services.reports.substance_related_risk_report import (
     build_governed_substance_related_risk_report,
+    medication_safety_offer_context_from_review,
     public_substance_related_risk_report,
     screening_context_patient_facts,
     substance_related_risk_finding_count,
@@ -285,6 +286,11 @@ def build_clinical_report(
     lactation_report = public_lactation_report(lactation_report)
     pregnancy_report = public_pregnancy_report(pregnancy_report)
     deprescribing_report = public_deprescribing_report(deprescribing_report)
+    medication_safety_offer_context = medication_safety_offer_context_from_review(
+        ranked_findings=ranked_findings,
+        interaction_report=interaction_report,
+        geriatric_safety_report=geriatric_safety_report,
+    )
     geriatric_safety_report = public_geriatric_safety_report(geriatric_safety_report)
     substance_related_risk_report = public_substance_related_risk_report(
         build_governed_substance_related_risk_report(
@@ -292,6 +298,7 @@ def build_clinical_report(
             patient_facts={
                 "patient": patient,
                 "medications": medications,
+                "medication_safety_offer_context": medication_safety_offer_context,
                 **screening_context_patient_facts(patient),
             },
         )

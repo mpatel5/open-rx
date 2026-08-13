@@ -10,6 +10,7 @@ import {
   saveScreeningSessionAccess,
   usesFullScreenStepper,
 } from "../../lib/substanceScreening";
+import { isTapsTextQuestion } from "../../lib/tapsIntake";
 
 const DEFAULT_SEX_PRE_SCREEN = {
   title: "One detail before you begin",
@@ -42,6 +43,7 @@ export default function ScreeningSessionFlow({
   const [result, setResult] = useState(null);
   const [sexGateResolved, setSexGateResolved] = useState(Boolean(resumeSessionId));
   const [demographicSex, setDemographicSex] = useState(null);
+  const [textDraft, setTextDraft] = useState("");
   const fullScreen = mode === "fullscreen" || usesFullScreenStepper();
   const sexPreScreen = presentation?.sexPreScreen || DEFAULT_SEX_PRE_SCREEN;
   const titleId = useId();
@@ -175,6 +177,7 @@ export default function ScreeningSessionFlow({
         [currentItem.question_id]: value,
       };
       setResponses(mergedResponses);
+      setTextDraft("");
       if (payload.next?.complete) {
         setItems([]);
         setConfirmSubmit(true);
@@ -304,23 +307,60 @@ export default function ScreeningSessionFlow({
           <p id={`${titleId}-prompt`} className="screening-flow-prompt">
             {currentItem.prompt}
           </p>
-          <div
-            className="screening-flow-options"
-            role="group"
-            aria-label="Answer options"
-          >
-            {(currentItem.answer_options || []).map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className="primary-button"
-                disabled={loading}
-                onClick={() => handleAnswer(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          {isTapsTextQuestion(currentItem) ? (
+            <form
+              className="screening-flow-text"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleAnswer(textDraft.trim());
+              }}
+            >
+              <label>
+                <span className="muted">
+                  {currentItem.presentation?.comments_label || "Comments:"}
+                </span>
+                <input
+                  type="text"
+                  value={textDraft}
+                  disabled={loading}
+                  aria-label={currentItem.prompt}
+                  placeholder="Type the drug name(s), or leave blank"
+                  onChange={(event) => setTextDraft(event.target.value)}
+                />
+              </label>
+              <div className="screening-flow-options" role="group" aria-label="Answer actions">
+                <button type="submit" className="primary-button" disabled={loading}>
+                  Continue
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={loading}
+                  onClick={() => void handleAnswer("")}
+                >
+                  Skip question
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div
+              className="screening-flow-options"
+              role="group"
+              aria-label="Answer options"
+            >
+              {(currentItem.answer_options || []).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className="primary-button"
+                  disabled={loading}
+                  onClick={() => handleAnswer(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
           {fullScreen ? (
             <p className="muted screening-flow-step" aria-live="polite">
               Question {currentIndex + 1} of {items.length}

@@ -80,6 +80,40 @@ describe("substanceScreening presentation", () => {
     assert.equal(card.viewDetailsLabel, "View screening details");
     assert.equal(card.discussWithClinicianLabel, "Discuss with clinician");
   });
+
+  it("renders per-dimension TAPS bands from completed intake result", () => {
+    const card = completedScreeningPresentation({
+      patient_title: "Screening completed",
+      instrument_id: "inst_nida_taps_v1",
+      interpretation: {
+        by_dimension: {
+          tobacco: { dimension_id: "tobacco", label: "Problem Use", score: 1 },
+          alcohol: { dimension_id: "alcohol", label: "Higher Risk", score: 3 },
+        },
+      },
+    });
+    assert.ok(card.dimensionLines.some((line) => /tobacco/i.test(line) && /Problem Use/.test(line)));
+    assert.ok(card.dimensionLines.some((line) => /alcohol/i.test(line) && /Higher Risk/.test(line)));
+  });
+
+  it("marks intake-handled sections so Start can be demoted", () => {
+    const section = buildAdditionalToolsPresentation({
+      section_title: "Medicine and substance safety",
+      items: [{ what_openrx_detected: "CNS stack" }],
+      additional_tools: [
+        {
+          instrument_id: "inst_nida_taps_v1",
+          offered: true,
+          optional_screening_available: true,
+        },
+      ],
+      screening_results: [{ instrument_id: "inst_nida_taps_v1", session_id: "sess-1" }],
+      intake_taps_handled: true,
+      optional_screening_available: false,
+    });
+    assert.equal(section.intakeTapsHandled, true);
+    assert.equal(section.screeningResults.length, 1);
+  });
 });
 
 describe("screening UI files", () => {
@@ -115,5 +149,32 @@ describe("screening UI files", () => {
     assert.match(flow, /appropriate alcohol screening question/);
     assert.match(flow, /Prefer not to say/);
     assert.match(flow, /demographicSex/);
+  });
+
+  it("demotes post-review Start when intake already handled TAPS", () => {
+    const section = readFileSync(
+      new URL("../components/substance/PatientSubstanceRelatedRiskSection.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(section, /intake_taps_handled/);
+    assert.match(section, /showStartTools/);
+    const intake = readFileSync(
+      new URL("../components/ReviewIntakeFlow.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(intake, /taps_intro/);
+    assert.match(intake, /startScreeningSession|completeScreeningSession/);
+    assert.match(intake, /handleTapsSkip/);
+    assert.match(intake, /Not now/);
+    assert.match(intake, /finishTapsSession|tapsStatus: "completed"/);
+  });
+
+  it("supports free-text TAPS follow-up questions in intake and modal flows", () => {
+    const intake = readFileSync(new URL("../components/ReviewIntakeFlow.jsx", import.meta.url), "utf8");
+    const flow = readFileSync(new URL("../components/substance/ScreeningSessionFlow.jsx", import.meta.url), "utf8");
+    assert.match(intake, /isTapsTextQuestion/);
+    assert.match(intake, /Skip question/);
+    assert.match(flow, /isTapsTextQuestion/);
+    assert.match(flow, /Skip question/);
   });
 });

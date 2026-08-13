@@ -93,6 +93,18 @@ def test_hybrid_offer_requires_governance_and_context(taps_payload):
     assert safety_context["offered"] is True
     assert "substance_medication_safety_context" in safety_context["offer_reasons"]
 
+    interaction_context = _serialize_screening_option(
+        ready,
+        findings=[],
+        patient_facts={
+            "medication_safety_offer_context": [
+                {"finding_id": "INTERACTION_ALPRAZOLAM", "category": "interaction"}
+            ]
+        },
+    )
+    assert interaction_context["offered"] is True
+    assert "substance_medication_safety_context" in interaction_context["offer_reasons"]
+
     clinician = _serialize_screening_option(
         ready,
         findings=[],
@@ -100,6 +112,28 @@ def test_hybrid_offer_requires_governance_and_context(taps_payload):
     )
     assert clinician["offered"] is True
     assert "clinician_offered" in clinician["offer_reasons"]
+
+
+def test_medication_safety_offer_context_from_review_collects_interactions():
+    from backend.services.reports.substance_related_risk_report import (
+        medication_safety_offer_context_from_review,
+    )
+
+    context = medication_safety_offer_context_from_review(
+        ranked_findings=[
+            {"finding_id": "infer_cns_depressant_fall_risk", "category": "geriatric_safety"},
+        ],
+        interaction_report={
+            "interactions": [
+                {"finding_id": "INTERACTION_ALPRAZOLAM", "pair_label": "Alprazolam + Oxycodone"},
+            ]
+        },
+        geriatric_safety_report={"findings": []},
+    )
+    ids = {row["finding_id"] for row in context}
+    assert "infer_cns_depressant_fall_risk" in ids
+    assert "INTERACTION_ALPRAZOLAM" in ids
+    assert all(row.get("offer_context_only") for row in context)
 
 
 def test_hybrid_offer_does_not_score_from_medications(engine, taps_instrument):

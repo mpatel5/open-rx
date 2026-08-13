@@ -146,14 +146,27 @@ export default function PatientSubstanceRelatedRiskSection({
           ))}
         </div>
 
-        {screeningTools.length || presentation.screeningResults.length ? (
+        {(() => {
+          const showStartTools = !(section?.intake_taps_handled)
+            && screeningTools.some((tool) => {
+              const toolKey = tool.tool_id || tool.instrument_id;
+              return !declinedToolIds.has(toolKey) && shouldShowStartScreening(tool);
+            });
+          if (!showStartTools && !presentation.screeningResults.length) return null;
+          return (
           <section className="patient-substance-risk-tools">
-            <h4 className="patient-substance-risk-label">Additional tools</h4>
+            <h4 className="patient-substance-risk-label">
+              {presentation.screeningResults.length && !showStartTools
+                ? "Screening results"
+                : "Additional tools"}
+            </h4>
+            {showStartTools ? (
             <ul className="patient-list">
               <li>Substance use screening</li>
               <li className="muted">Other future governed tools</li>
             </ul>
-            {screeningTools.map((tool) => {
+            ) : null}
+            {showStartTools ? screeningTools.map((tool) => {
               const toolKey = tool.tool_id || tool.instrument_id;
               if (declinedToolIds.has(toolKey)) {
                 return (
@@ -163,6 +176,9 @@ export default function PatientSubstanceRelatedRiskSection({
                 );
               }
               const card = screeningPresentationFromOption(tool);
+              if (section?.intake_taps_handled) {
+                return null;
+              }
               if (!shouldShowStartScreening(tool)) {
                 return (
                   <p key={toolKey} className="muted">
@@ -219,9 +235,7 @@ export default function PatientSubstanceRelatedRiskSection({
                   </div>
                 </article>
               );
-            })}
-          </section>
-        ) : null}
+            }) : null}
 
         {presentation.screeningResults.map((result, index) => {
           const card = completedScreeningPresentation(result);
@@ -233,7 +247,16 @@ export default function PatientSubstanceRelatedRiskSection({
               <h4>{card.title}</h4>
               <p className="muted">Instrument: {card.instrument}</p>
               {card.completedAt ? <p className="muted">Completed: {card.completedAt}</p> : null}
-              {card.sourceDefinedResult ? <p>{card.sourceDefinedResult}</p> : null}
+              {card.dimensionLines?.length ? (
+                <ul className="patient-list" aria-label="Screening results by substance">
+                  {card.dimensionLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {card.sourceDefinedResult && !card.dimensionLines?.length ? (
+                <p>{card.sourceDefinedResult}</p>
+              ) : null}
               {card.recommendedNextStep ? <p>{card.recommendedNextStep}</p> : null}
               <p className="muted">{card.disclaimer}</p>
               {detailsExpanded && card.interpretation?.description ? (
@@ -268,6 +291,9 @@ export default function PatientSubstanceRelatedRiskSection({
             </article>
           );
         })}
+          </section>
+          );
+        })()}
 
         {education.showSection ? (
           <section className="patient-substance-education">

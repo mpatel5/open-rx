@@ -231,6 +231,86 @@ def _has_substance_safety_context(findings: list[dict[str, Any]]) -> bool:
     return any(bool(finding) for finding in findings)
 
 
+_OFFER_CONTEXT_CATEGORIES = frozenset(
+    {
+        "interaction",
+        "geriatric_safety",
+        "substance_related_risk",
+        "substance_medication_safety",
+        "substance_combination_safety",
+    }
+)
+
+
+def medication_safety_offer_context_from_review(
+    *,
+    ranked_findings: list[Any] | None = None,
+    interaction_report: dict[str, Any] | None = None,
+    geriatric_safety_report: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Collect medication-safety findings that may unlock optional TAPS offer.
+
+    These entries are offer context only. They must never be treated as TAPS
+    responses, scores, diagnoses, or substance-use labels.
+    """
+    context: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _add(finding_id: str, category: str) -> None:
+        key = f"{category}:{finding_id}"
+        if not finding_id or key in seen:
+            return
+        seen.add(key)
+        context.append(
+            {
+                "finding_id": finding_id,
+                "category": category,
+                "offer_context_only": True,
+            }
+        )
+
+    for finding in ranked_findings or []:
+        if isinstance(finding, dict):
+            category = str(finding.get("category") or "")
+            finding_id = str(
+                finding.get("finding_id")
+                or finding.get("id")
+                or finding.get("headline")
+                or category
+            )
+        else:
+            category = str(getattr(finding, "category", "") or "")
+            finding_id = str(
+                getattr(finding, "finding_id", None)
+                or (
+                    finding.resolved_finding_id()
+                    if hasattr(finding, "resolved_finding_id")
+                    else None
+                )
+                or getattr(finding, "headline", None)
+                or category
+            )
+        if category in _OFFER_CONTEXT_CATEGORIES:
+            _add(finding_id, category)
+
+    for entry in (interaction_report or {}).get("interactions") or []:
+        _add(
+            str(entry.get("finding_id") or entry.get("pair_label") or "interaction"),
+            "interaction",
+        )
+
+    geriatric_findings = (geriatric_safety_report or {}).get("findings") or []
+    for entry in geriatric_findings:
+        if not isinstance(entry, dict):
+            continue
+        _add(
+            str(entry.get("finding_id") or entry.get("headline") or "geriatric_safety"),
+            str(entry.get("category") or "geriatric_safety"),
+        )
+
+    return context
+
+
 def _clinician_offered_instrument(
     instrument_id: str,
     patient_facts: dict[str, Any] | None,
@@ -336,7 +416,11 @@ def _serialize_screening_option(
     """
     instrument_id = str(instrument.get("instrument_id") or instrument.get("id") or "")
     governance_ready = _governance_ready_for_offer(instrument)
-    safety_context = _has_substance_safety_context(findings or [])
+    context_findings = list(findings or [])
+    context_findings.extend(
+        list((patient_facts or {}).get("medication_safety_offer_context") or [])
+    )
+    safety_context = _has_substance_safety_context(context_findings)
     clinician_offered = _clinician_offered_instrument(instrument_id, patient_facts)
     declined = _declined_in_current_context(instrument_id, patient_facts)
     hybrid_eligible = clinician_offered or safety_context

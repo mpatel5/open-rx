@@ -11,10 +11,16 @@ import {
   analyzeFile,
   autocompleteAllergyAllergens,
   autocompleteMedications,
+  completeScreeningSession,
+  declineScreeningOffer,
+  declineScreeningSession,
   evaluateAdaptiveIntake,
   extractCase,
   fetchAllergyOptions,
   fetchCostplusOptions,
+  getScreeningAvailability,
+  startScreeningSession,
+  submitScreeningResponse,
 } from "../api";
 import {
   labFieldsFromMissingLabs,
@@ -96,6 +102,24 @@ import {
 } from "../lib/reviewIntakeForm";
 import { patientFacingError } from "../lib/patientFacingError";
 import {
+  ensureGuestScreeningContextId,
+  markScreeningDeclinedLocally,
+  declineContextKey,
+  saveScreeningSessionAccess,
+} from "../lib/substanceScreening";
+import {
+  appendTapsAnswerRow,
+  medicationSafetyContextForTaps,
+  isTapsTextQuestion,
+  tapsIntakeProgressLabel,
+  tapsIntakeProgressPercent,
+  tapsIntroCardId,
+  tapsProgressMetaFromNext,
+  tapsQuestionIdFromCard,
+  tapsScreeningCardId,
+  TAPS_INSTRUMENT_ID,
+} from "../lib/tapsIntake";
+import {
   CardFrame,
   CardSearchInput,
   OptionButtons,
@@ -131,6 +155,14 @@ const PATIENT_CARD_COPY = {
     title: "Recent lab results",
     hint: "Your medications' labeling recommends monitoring these labs. Enter what you know — leave the rest blank.",
   },
+  taps_intro: {
+    title: "Optional substance use screening",
+    hint: "Based on your medicines, a short confidential screening (NIDA TAPS) may help your clinician. You can skip this.",
+  },
+  taps_confirm: {
+    title: "Submit screening answers",
+    hint: "Confirm to finish this optional screening. Results are not a diagnosis.",
+  },
   submit: {
     title: "Ready to review",
     hint: "Check the answers above — tap any section to edit. Then run your review.",
@@ -164,6 +196,14 @@ const CLINICIAN_CARD_COPY = {
     title: "Labs",
     hint: "Enter available renal, hepatic, and monitoring labs — leave unknown values blank.",
   },
+  taps_intro: {
+    title: "Optional TAPS screening",
+    hint: "Offer optional NIDA TAPS questions when medication-safety context is present. Patient may skip.",
+  },
+  taps_confirm: {
+    title: "Confirm TAPS answers",
+    hint: "Finish optional screening before running analysis.",
+  },
   submit: {
     title: "Ready to analyze",
     hint: "Confirm the intake below, then run the clinical engine.",
@@ -185,15 +225,31 @@ const REVIEW_PROGRESS_BY_CARD = {
   followups_loading: 72,
   labs_loading: 84,
   labs: 88,
-  submit: 94,
+  taps_loading: 90,
+  taps_intro: 90,
+  taps_screening: 94,
+  taps_confirm: 96,
+  submit: 98,
 };
 
-function reviewProgressForCards(cards, reviewed) {
+function reviewProgressForCards(cards, reviewed, form = null) {
   if (reviewed) return { label: "Review complete", percent: 100 };
   const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
   const id = active?.id || "medications";
   if (id.startsWith("followup:")) {
     return { label: "A few more questions", percent: 76 };
+  }
+  if (
+    id.startsWith("taps:")
+    || id === "taps_intro"
+    || id === "taps_confirm"
+    || id === "taps_loading"
+    || id === tapsScreeningCardId()
+  ) {
+    return {
+      label: tapsIntakeProgressLabel(form || {}),
+      percent: tapsIntakeProgressPercent(form || {}),
+    };
   }
   const labels = {
     new_medication: "New medication",
@@ -206,6 +262,10 @@ function reviewProgressForCards(cards, reviewed) {
     followups_loading: "Personalizing your review",
     labs_loading: "Checking recommended labs",
     labs: "Recent lab results",
+    taps_loading: "Checking optional screening",
+    taps_intro: "Optional screening",
+    taps_confirm: "Optional screening",
+    taps_screening: "Optional screening",
     submit: "Final check",
   };
   return {
@@ -239,6 +299,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 ) {
   const CARD_COPY = cardCopyForAudience(audience);
   const collectMedStrengths = audience === "clinician";
+  const includeTapsIntake = audience === "patient";
   const submitRunLabel = audience === "clinician"
     ? "Run clinical analysis"
     : "Confirm and run my review";
@@ -261,6 +322,13 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const [cardError, setCardError] = useState(null);
   const [fileBusy, setFileBusy] = useState(false);
   const [parsing, setParsing] = useState(false);
+  const [tapsBusy, setTapsBusy] = useState(false);
+  const [expandedTapsCard, setExpandedTapsCard] = useState(false);
+  const [tapsFreeText, setTapsFreeText] = useState("");
+  const guestScreeningIdRef = useRef(null);
+  if (!guestScreeningIdRef.current) {
+    guestScreeningIdRef.current = ensureGuestScreeningContextId();
+  }
 
   // Card-local drafts
   const [ageDraft, setAgeDraft] = useState("");
@@ -279,6 +347,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const medCatalogRef = useRef(new Map());
   const followUpFetchRef = useRef(null);
   const labFetchRef = useRef(null);
+  const tapsEligibilityRef = useRef(null);
   const strengthOptionsReqRef = useRef(0);
 
   useEffect(() => {
@@ -307,8 +376,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       labPanelsLoading: labPanels === null,
       mode,
       collectMedStrengths,
+      includeTapsIntake,
     }),
-    [form, followUpQueue, mergedLabPanels, labPanels, mode, collectMedStrengths]
+    [form, followUpQueue, mergedLabPanels, labPanels, mode, collectMedStrengths, includeTapsIntake]
   );
   const visibleIds = useMemo(() => cards.map((card) => card.id).join("|"), [cards]);
   const allergiesVisible = visibleIds.split("|").includes("allergies");
@@ -328,7 +398,67 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     setLabPanels(null);
     followUpFetchRef.current = null;
     labFetchRef.current = null;
+    tapsEligibilityRef.current = null;
+    setForm((prev) => ({
+      ...prev,
+      tapsEligibility: false,
+      tapsStatus: "idle",
+      tapsSessionId: null,
+      tapsOwnerToken: null,
+      tapsCurrentItems: [],
+      tapsAnsweredRows: [],
+      tapsPendingCount: 0,
+      tapsVisibleTotal: 0,
+      tapsReadyToComplete: false,
+      tapsResult: null,
+      tapsError: null,
+    }));
+    setExpandedTapsCard(false);
+    setTapsFreeText("");
   }, []);
+
+  // Optional TAPS eligibility after follow-ups (patient take only).
+  useEffect(() => {
+    if (!includeTapsIntake) return undefined;
+    if (followUpQueue === null) return undefined;
+    if (!form.sex || !form.medsConfirmed) return undefined;
+    if (form.tapsStatus && form.tapsStatus !== "idle" && form.tapsStatus !== "offered") {
+      return undefined;
+    }
+    const meds = reviewMedicationNames(form);
+    const safety = medicationSafetyContextForTaps(meds);
+    const snapshotKey = JSON.stringify({ meds, sex: form.sex, safety });
+    if (tapsEligibilityRef.current === snapshotKey) return undefined;
+    tapsEligibilityRef.current = snapshotKey;
+    let live = true;
+    setForm((prev) => ({ ...prev, tapsEligibility: null, tapsError: null }));
+    (async () => {
+      try {
+        if (!safety) {
+          if (live) setForm((prev) => ({ ...prev, tapsEligibility: false }));
+          return;
+        }
+        const availability = await getScreeningAvailability(TAPS_INSTRUMENT_ID);
+        const eligible = Boolean(
+          availability?.available
+          && availability?.optional_screening_available !== false
+          && (availability?.content_available !== false),
+        );
+        if (!live) return;
+        setForm((prev) => ({
+          ...prev,
+          tapsEligibility: eligible,
+          tapsStatus: eligible ? "offered" : "idle",
+        }));
+      } catch {
+        if (live) setForm((prev) => ({ ...prev, tapsEligibility: false }));
+      }
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeTapsIntake, followUpQueue, form.sex, form.medsConfirmed, form.medications, form.newMedication]);
 
   // Allergy chip options: DailyMed regimen questionnaire, fallback chips offline.
   useEffect(() => {
@@ -545,7 +675,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleIds]);
 
-  const busy = disabled || fileBusy || parsing;
+  const busy = disabled || fileBusy || parsing || tapsBusy;
 
   const ingestChartFile = useCallback(async (file) => {
     if (!file || busy) return;
@@ -1710,6 +1840,399 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     );
   }
 
+  async function finishTapsSession(sessionId, ownerToken, extra = {}) {
+    if ((formRef.current || {}).tapsStatus === "skipped") return;
+    const payload = await completeScreeningSession({
+      sessionId,
+      ownerToken,
+      finalConfirmation: true,
+    });
+    setForm((prev) => {
+      if (prev.tapsStatus === "skipped") return prev;
+      return {
+        ...prev,
+        ...extra,
+        tapsStatus: "completed",
+        tapsReadyToComplete: false,
+        tapsCurrentItems: [],
+        tapsPendingCount: 0,
+        tapsSessionId: sessionId,
+        tapsOwnerToken: ownerToken,
+        tapsResult: payload.screening_result || null,
+        tapsError: null,
+      };
+    });
+    setExpandedTapsCard(true);
+  }
+
+  async function handleTapsStart() {
+    if (tapsBusy || !form.sex) return;
+    setTapsBusy(true);
+    setCardError(null);
+    try {
+      const payload = await startScreeningSession({
+        instrumentId: TAPS_INSTRUMENT_ID,
+        guestSessionId: guestScreeningIdRef.current,
+        consentOrAcknowledgment: true,
+        demographicSex: form.sex,
+      });
+      const sessionId = payload.session?.session_id;
+      const ownerToken = payload.owner_token;
+      if (sessionId && ownerToken) {
+        saveScreeningSessionAccess(sessionId, {
+          ownerToken,
+          instrumentId: TAPS_INSTRUMENT_ID,
+        });
+      }
+      const nextItems = payload.next?.items || [];
+      const progressMeta = tapsProgressMetaFromNext(payload.next, 0);
+      const ready = Boolean(payload.next?.complete) || nextItems.length === 0;
+      if (ready && sessionId && ownerToken) {
+        await finishTapsSession(sessionId, ownerToken);
+        return;
+      }
+      setForm((prev) => ({
+        ...prev,
+        tapsStatus: "in_progress",
+        tapsSessionId: sessionId,
+        tapsOwnerToken: ownerToken,
+        tapsCurrentItems: nextItems,
+        tapsAnsweredRows: [],
+        tapsReadyToComplete: false,
+        tapsError: null,
+        ...progressMeta,
+      }));
+      setExpandedTapsCard(false);
+      setTapsFreeText("");
+    } catch (err) {
+      setCardError(patientFacingError(err));
+      setForm((prev) => ({ ...prev, tapsEligibility: false, tapsStatus: "skipped" }));
+    } finally {
+      setTapsBusy(false);
+    }
+  }
+
+  function handleTapsSkip() {
+    // Always allow exit — even while a request is in flight.
+    setTapsBusy(false);
+    setCardError(null);
+    setTapsFreeText("");
+    const latest = formRef.current || form;
+    const sessionId = latest.tapsSessionId;
+    const ownerToken = latest.tapsOwnerToken;
+    const contextKey = declineContextKey({
+      instrumentId: TAPS_INSTRUMENT_ID,
+      guestSessionId: guestScreeningIdRef.current,
+    });
+    markScreeningDeclinedLocally(contextKey);
+    setForm((prev) => ({
+      ...prev,
+      tapsStatus: "skipped",
+      tapsCurrentItems: [],
+      tapsReadyToComplete: false,
+      tapsPendingCount: 0,
+      tapsResult: null,
+      tapsError: null,
+    }));
+    setExpandedTapsCard(false);
+    if (sessionId && ownerToken) {
+      void declineScreeningSession({ sessionId, ownerToken }).catch(() => {});
+    } else {
+      void declineScreeningOffer({
+        instrumentId: TAPS_INSTRUMENT_ID,
+        guestSessionId: guestScreeningIdRef.current,
+      }).catch(() => {});
+    }
+  }
+
+  async function handleTapsAnswer(question, value) {
+    if (tapsBusy || !form.tapsSessionId || !form.tapsOwnerToken || !question) return;
+    const sessionId = form.tapsSessionId;
+    const ownerToken = form.tapsOwnerToken;
+    const responseValue = typeof value === "object" && value != null
+      ? (value.id ?? value.value ?? value)
+      : value;
+    setTapsBusy(true);
+    setCardError(null);
+    try {
+      const payload = await submitScreeningResponse({
+        sessionId,
+        ownerToken,
+        questionId: question.question_id || question.id,
+        response: responseValue,
+      });
+      const nextItems = payload.next?.items || [];
+      if ((formRef.current || {}).tapsStatus === "skipped") return;
+      const answeredRows = appendTapsAnswerRow(
+        (formRef.current || form).tapsAnsweredRows,
+        question,
+        responseValue,
+      );
+      const progressMeta = tapsProgressMetaFromNext(payload.next, answeredRows.length);
+      if (payload.next?.complete || !nextItems.length) {
+        setTapsFreeText("");
+        await finishTapsSession(sessionId, ownerToken, {
+          tapsAnsweredRows: answeredRows,
+          ...progressMeta,
+        });
+      } else {
+        setTapsFreeText("");
+        setForm((prev) => {
+          if (prev.tapsStatus === "skipped") return prev;
+          return {
+            ...prev,
+            tapsAnsweredRows: answeredRows,
+            tapsCurrentItems: nextItems,
+            tapsReadyToComplete: false,
+            ...progressMeta,
+          };
+        });
+      }
+    } catch (err) {
+      setCardError(patientFacingError(err));
+    } finally {
+      setTapsBusy(false);
+    }
+  }
+
+  async function handleTapsConfirm() {
+    if (tapsBusy || !form.tapsSessionId || !form.tapsOwnerToken) return;
+    setTapsBusy(true);
+    setCardError(null);
+    try {
+      await finishTapsSession(form.tapsSessionId, form.tapsOwnerToken);
+    } catch (err) {
+      setCardError(patientFacingError(err));
+    } finally {
+      setTapsBusy(false);
+    }
+  }
+
+  function tapsAnsweredList(rows) {
+    if (!rows?.length) return null;
+    return (
+      <ul className="intake-answered-list" aria-label="Screening answers so far">
+        {rows.map((row) => (
+          <li key={row.questionId}>
+            <span className="intake-answered-q">{row.prompt}</span>
+            <span className="intake-answered-a">{row.display}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  function tapsSummaryText(card) {
+    if (card.tapsSkipped) return "Skipped";
+    const rows = card.tapsAnsweredRows || form.tapsAnsweredRows || [];
+    if (!rows.length) {
+      return card.tapsCompleted || form.tapsStatus === "completed"
+        ? "Screening completed"
+        : "";
+    }
+    if (rows.length === 1) return rows[0].display;
+    return `${rows.length} answers`;
+  }
+
+  function renderTapsIntroCard(card, step) {
+    const active = card.status === "active" || editing === card.id;
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title={CARD_COPY.taps_intro.title}
+        hint={CARD_COPY.taps_intro.hint}
+        status={active ? "active" : card.status}
+        disabled={disabled || fileBusy || parsing}
+      >
+        {active ? (
+          <div className="intake-card-actions" role="group" aria-label="Optional screening actions">
+            <button
+              type="button"
+              className="primary-button intake-continue"
+              disabled={tapsBusy}
+              onClick={handleTapsStart}
+            >
+              {tapsBusy ? "Starting…" : "Start screening"}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleTapsSkip}
+            >
+              Not now
+            </button>
+          </div>
+        ) : (
+          <p className="muted">Optional screening offered</p>
+        )}
+      </CardFrame>
+    );
+  }
+
+  function renderTapsScreeningCard(card, step) {
+    const question = card.tapsQuestion || (form.tapsCurrentItems || [])[0] || null;
+    const rows = card.tapsAnsweredRows || form.tapsAnsweredRows || [];
+    const complete = card.status === "complete" || card.tapsCompleted || card.tapsSkipped;
+    const active = !complete && (card.status === "active" || editing === card.id);
+    const progress = card.tapsProgress;
+    const progressHint = progress?.total
+      ? `${progress.answered} of ${progress.total} answered`
+      : (progress?.pending ? `${progress.pending} left` : null);
+    const prompt = question?.prompt || question?.text || "Screening question";
+    const options = (question?.answer_options || question?.options || []).map((option) => ({
+      id: option.value || option.id,
+      label: option.label || option.value || option.id,
+    }));
+    const textQuestion = isTapsTextQuestion(question);
+    const commentsLabel = question?.presentation?.comments_label || "Your answer";
+    const summary = tapsSummaryText(card);
+
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title="Optional substance use screening"
+        hint={active ? prompt : null}
+        status={active ? "active" : card.status}
+        summary={complete ? summary : ""}
+        expanded={complete ? expandedTapsCard : null}
+        onToggleExpand={complete ? (() => setExpandedTapsCard((open) => !open)) : null}
+        disabled={disabled || fileBusy || parsing}
+      >
+        {progressHint && active ? (
+          <p className="muted" aria-live="polite">{progressHint}</p>
+        ) : null}
+        {tapsAnsweredList(rows)}
+        {active && question ? (
+          <>
+            {textQuestion ? (
+              <div className="intake-choice-block">
+                <label className="lab-enter-field">
+                  <span>{commentsLabel}</span>
+                  <input
+                    type="text"
+                    value={tapsFreeText}
+                    disabled={tapsBusy}
+                    placeholder="Type the drug name(s), or leave blank"
+                    aria-label={prompt}
+                    onChange={(event) => setTapsFreeText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void handleTapsAnswer(question, tapsFreeText.trim());
+                      }
+                    }}
+                  />
+                </label>
+                <div className="intake-card-actions" role="group" aria-label="Free-text screening actions">
+                  <button
+                    type="button"
+                    className="primary-button intake-continue"
+                    disabled={tapsBusy}
+                    onClick={() => void handleTapsAnswer(question, tapsFreeText.trim())}
+                  >
+                    {tapsBusy ? "Saving…" : "Continue"}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={tapsBusy}
+                    onClick={() => void handleTapsAnswer(question, "")}
+                  >
+                    Skip question
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <OptionButtons
+                options={options}
+                disabled={tapsBusy}
+                onPick={(option) => handleTapsAnswer(question, option.id || option)}
+              />
+            )}
+            <div className="intake-card-actions" role="group" aria-label="Leave optional screening">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleTapsSkip}
+              >
+                Not now
+              </button>
+            </div>
+          </>
+        ) : null}
+        {complete && !rows.length && card.tapsSkipped ? (
+          <p className="muted">You skipped this optional screening.</p>
+        ) : null}
+      </CardFrame>
+    );
+  }
+
+  function renderTapsConfirmCard(card, step) {
+    const active = card.status === "active" || editing === card.id;
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title={CARD_COPY.taps_confirm.title}
+        hint={CARD_COPY.taps_confirm.hint}
+        status={active ? "active" : card.status}
+        disabled={disabled || fileBusy || parsing}
+      >
+        {active ? (
+          <div className="intake-card-actions">
+            <button
+              type="button"
+              className="primary-button intake-continue"
+              disabled={tapsBusy}
+              onClick={handleTapsConfirm}
+            >
+              {tapsBusy ? "Finishing…" : "Finish screening"}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleTapsSkip}
+            >
+              Not now
+            </button>
+          </div>
+        ) : null}
+      </CardFrame>
+    );
+  }
+
+  function renderTapsLoadingCard(card, step) {
+    return (
+      <CardFrame
+        key={card.id}
+        step={step}
+        title="Optional screening"
+        status="active"
+        disabled={disabled || fileBusy || parsing}
+      >
+        <p className="intake-loading" role="status">
+          <span className="intake-loading-dot" aria-hidden="true" />
+          {form.tapsStatus === "in_progress"
+            ? "Saving your answers…"
+            : "Checking optional screening…"}
+        </p>
+        {form.tapsStatus === "in_progress" || form.tapsStatus === "offered" ? (
+          <div className="intake-card-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleTapsSkip}
+            >
+              Not now
+            </button>
+          </div>
+        ) : null}
+      </CardFrame>
+    );
+  }
+
   function editSummaryCard(cardId) {
     const target = cards.find((card) => card.id === cardId);
     if (target?.followUp) {
@@ -1797,6 +2320,20 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
           editId: followUpCardKey(item),
         });
       }
+
+      if (form.tapsStatus === "completed" || form.tapsStatus === "skipped") {
+        const tapsRows = form.tapsAnsweredRows || [];
+        summaryItems.push({
+          id: tapsScreeningCardId(),
+          label: "Optional screening",
+          value: form.tapsStatus === "skipped"
+            ? "Skipped"
+            : (tapsRows.length
+              ? tapsRows.map((row) => row.display).join(" · ")
+              : "Completed"),
+          editId: null,
+        });
+      }
     }
 
     return (
@@ -1864,7 +2401,26 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   const completedCount = cards.filter((card) => card.complete).length;
-  const reviewProgress = reviewProgressForCards(cards, reviewed);
+  const reviewProgress = reviewProgressForCards(cards, reviewed, form);
+  const activeCardId = cards.find((card) => !card.complete)?.id;
+  const onTapsStep = Boolean(
+    activeCardId === tapsScreeningCardId()
+    || activeCardId === "taps_intro"
+    || activeCardId === "taps_confirm"
+    || activeCardId === "taps_loading"
+    || (activeCardId && String(activeCardId).startsWith("taps:")),
+  );
+  const tapsRemaining = Math.max(
+    0,
+    Number(form.tapsPendingCount) || 0,
+  );
+  const tapsProgressDetail = onTapsStep
+    ? (tapsRemaining > 0
+      ? `${tapsRemaining} left in optional screening`
+      : (form.tapsStatus === "offered" || form.tapsStatus === "idle"
+        ? "Optional screening available"
+        : reviewProgress.label))
+    : null;
 
   return (
     <div
@@ -1891,9 +2447,10 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
           phaseLabel={reviewProgress.label}
           percent={reviewProgress.percent}
           detail={
-            completedCount
+            tapsProgressDetail
+            || (completedCount
               ? `${completedCount} section${completedCount === 1 ? "" : "s"} completed`
-              : "Let’s get started"
+              : "Let’s get started")
           }
         />
       ) : (
@@ -1919,6 +2476,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         if (card.id.startsWith("followup:")) return renderFollowUpCard(card, step);
         if (card.id === "labs_loading") return renderLoadingCard(card, step, "Checking labs");
         if (card.id === "labs") return renderLabsCard(card, step);
+        if (card.id === "taps_loading") {
+          return renderTapsLoadingCard(card, step);
+        }
+        if (card.id === tapsIntroCardId()) return renderTapsIntroCard(card, step);
+        if (card.id === "taps_confirm") return renderTapsConfirmCard(card, step);
+        if (card.id === tapsScreeningCardId() || tapsQuestionIdFromCard(card.id)) {
+          return renderTapsScreeningCard(card, step);
+        }
         if (card.id === "submit") return renderSubmitCard(card, step);
         return null;
       })}

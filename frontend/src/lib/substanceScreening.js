@@ -89,8 +89,21 @@ function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = nu
 
   const hasSafetyContent = items.length > 0 || screeningResults.length > 0;
   const hasEducationContent = patientEducationResources.length > 0;
-  if (!hasSafetyContent && !hasEducationContent && !hasOfferedScreening) return null;
-  if (!items.length && !hasOfferedScreening && SUBSTANCE_EMPTY_STATUSES.has(status)) return null;
+  const intakeHandled = Boolean(
+    patient.intake_taps_handled || governed.intake_taps_handled,
+  );
+  if (!hasSafetyContent && !hasEducationContent && !hasOfferedScreening && !intakeHandled) {
+    return null;
+  }
+  if (
+    !items.length
+    && !hasOfferedScreening
+    && !screeningResults.length
+    && !intakeHandled
+    && SUBSTANCE_EMPTY_STATUSES.has(status)
+  ) {
+    return null;
+  }
 
   return {
     section_title: patient.section_title
@@ -103,10 +116,12 @@ function buildPatientSubstanceSectionFromGoverned(governed, embeddedSection = nu
     additional_tools: additionalTools,
     optional_screening_available: patient.optional_screening_available
       ?? additionalTools.some((tool) => tool.optional_screening_available),
+    intake_taps_handled: intakeHandled,
     screening_results: screeningResults,
     patient_education: patientEducation,
     patient_education_resources: patientEducationResources,
-    collapsible_default_expanded: substanceSectionDefaultExpanded(governed, embeddedSection),
+    collapsible_default_expanded: substanceSectionDefaultExpanded(governed, embeddedSection)
+      || screeningResults.length > 0,
     summary: governed.summary || null,
     status: governed.status || null,
     evidence: governed.evidence || patient.evidence || [],
@@ -144,7 +159,13 @@ export function buildAdditionalToolsPresentation(section) {
     || section?.patient_education?.resources
     || [];
   return {
-    showSection: Boolean(items.length || tools.length || results.length || patientEducationResources.length),
+    showSection: Boolean(
+      items.length
+      || tools.length
+      || results.length
+      || patientEducationResources.length
+      || section?.intake_taps_handled,
+    ),
     header: section?.section_title || "Medicine and substance safety",
     items,
     additionalTools: tools,
@@ -152,6 +173,7 @@ export function buildAdditionalToolsPresentation(section) {
     patientEducation: section?.patient_education || null,
     patientEducationResources,
     optionalScreeningAvailable: Boolean(section?.optional_screening_available),
+    intakeTapsHandled: Boolean(section?.intake_taps_handled),
   };
 }
 
@@ -183,6 +205,7 @@ export function buildPatientSubstanceRelatedRiskPresentation(section) {
 
 export function shouldShowStartScreening(tool) {
   if (tool?.declined_current_context) return false;
+  if (tool?.intake_completed) return false;
   return isScreeningToolOffered(tool);
 }
 
@@ -271,17 +294,29 @@ export function screeningPresentationFromOption(option) {
 
 export function completedScreeningPresentation(result) {
   if (!result) return null;
+  const interpretation = result.interpretation || null;
+  const byDimension = interpretation?.by_dimension || {};
+  const dimensionLines = Object.values(byDimension)
+    .map((row) => {
+      const label = row?.label || row?.band_id;
+      const dim = row?.dimension_id || row?.dimension;
+      if (!label) return null;
+      return dim ? `${dim}: ${label}` : String(label);
+    })
+    .filter(Boolean);
   return {
     title: result.patient_title || result.title || "Screening completed",
     instrument: result.instrument_id,
     completedAt: result.completed_at,
-    sourceDefinedResult: result.source_defined_result,
+    sourceDefinedResult: result.source_defined_result
+      || (dimensionLines.length ? dimensionLines.join(" · ") : null),
+    dimensionLines,
     recommendedNextStep: result.recommended_next_step,
     disclaimer: result.disclaimer || "This screening is not a diagnosis.",
     showNumericScore: Boolean(result.show_numeric_score),
     score: result.show_numeric_score ? result.score : null,
     viewDetailsLabel: result.view_details_label,
     discussWithClinicianLabel: result.discuss_with_clinician_label,
-    interpretation: result.interpretation || null,
+    interpretation,
   };
 }
