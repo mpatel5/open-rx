@@ -20,6 +20,8 @@ function PatientReviewSaveActions({
   onSubmitToClinician,
   patientToken = null,
   onRequireSignIn = null,
+  existingSubmission = null,
+  onViewInbox = null,
 }) {
   if (!onRequestSaveReview && !onSubmitToClinician) return null;
 
@@ -118,12 +120,27 @@ function PatientReviewSaveActions({
           </button>
         )}
       </div>
-      {onSubmitToClinician && (
-        <PatientClinicianShare
-          onSubmit={onSubmitToClinician}
-          patientToken={patientToken}
-          onSignIn={onRequireSignIn}
-        />
+      {onSubmitToClinician && !reviewSaved && (
+        <p className="report-send-hint" role="note">
+          Save this report first. You can then send the saved report to one clinician.
+        </p>
+      )}
+      {onSubmitToClinician && reviewSaved && (
+        <div className="report-send-next-step">
+          {!existingSubmission && (
+            <div>
+              <strong>Next step</strong>
+              <p>Send this saved report to a clinician for review.</p>
+            </div>
+          )}
+          <PatientClinicianShare
+            onSubmit={onSubmitToClinician}
+            patientToken={patientToken}
+            onSignIn={onRequireSignIn}
+            existingSubmission={existingSubmission}
+            onViewInbox={onViewInbox}
+          />
+        </div>
       )}
     </div>
   );

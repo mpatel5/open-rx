@@ -20,7 +20,8 @@ from backend.services.identity.patient_auth import init_patient_auth_db  # noqa:
 
 
 @pytest.fixture(autouse=True)
-def _fresh_patient_auth_db():
+def _fresh_patient_auth_db(monkeypatch):
+    monkeypatch.setenv("OPENRX_PATIENT_AUTH_DB", _PATIENT_AUTH_DB)
     if os.path.exists(_PATIENT_AUTH_DB):
         os.remove(_PATIENT_AUTH_DB)
     init_patient_auth_db()
@@ -54,6 +55,55 @@ def test_dev_patient_oauth_creates_session(client):
     assert payload["method"] == "patient"
     assert payload["patient"]["email"] == "dev@openrx.local"
     assert payload["session_token"]
+
+
+def test_email_registration_creates_account_and_session(client):
+    response = client.post(
+        "/api/patient/auth/register",
+        json={
+            "name": "Pat Example",
+            "email": "pat@example.com",
+            "password": "secretpass",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["method"] == "email"
+    assert payload["patient"]["name"] == "Pat Example"
+    assert payload["patient"]["email"] == "pat@example.com"
+    assert payload["session_token"]
+
+    me = client.get(
+        "/api/patient/auth/me",
+        headers={"Authorization": f"Bearer {payload['session_token']}"},
+    )
+    assert me.status_code == 200
+    assert me.json()["patient"]["email"] == "pat@example.com"
+
+
+def test_email_login_and_duplicate_registration(client):
+    account = {
+        "name": "Pat Example",
+        "email": "pat@example.com",
+        "password": "secretpass",
+    }
+    assert client.post("/api/patient/auth/register", json=account).status_code == 200
+
+    duplicate = client.post("/api/patient/auth/register", json=account)
+    assert duplicate.status_code == 409
+
+    wrong_password = client.post(
+        "/api/patient/auth/login",
+        json={"email": account["email"], "password": "wrong-password"},
+    )
+    assert wrong_password.status_code == 401
+
+    login = client.post(
+        "/api/patient/auth/login",
+        json={"email": account["email"], "password": account["password"]},
+    )
+    assert login.status_code == 200
+    assert login.json()["session_token"]
 
 
 def test_dev_google_oauth_creates_session(client):

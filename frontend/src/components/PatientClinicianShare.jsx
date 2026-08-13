@@ -6,6 +6,16 @@ function clinicianLabel(clinician) {
   return clinician?.credential ? `${name}, ${clinician.credential}` : name;
 }
 
+function submissionStatusLabel(status) {
+  return ({
+    submitted: "Awaiting clinician review",
+    viewed: "Viewed by clinician",
+    accepted: "Clinician is reviewing",
+    declined: "Clinician declined",
+    completed: "Review completed",
+  })[status] || "Sent to clinician";
+}
+
 export default function PatientClinicianShare({
   onSubmit,
   triggerLabel = "Send to a clinician",
@@ -13,6 +23,8 @@ export default function PatientClinicianShare({
   compact = false,
   patientToken = null,
   onSignIn = null,
+  existingSubmission = null,
+  onViewInbox = null,
 }) {
   const [open, setOpen] = useState(false);
   const [clinicians, setClinicians] = useState([]);
@@ -91,13 +103,19 @@ export default function PatientClinicianShare({
     }
   }
 
-  if (sent) {
+  const activeSubmission = sent || existingSubmission;
+  if (activeSubmission && activeSubmission.status !== "declined") {
     return (
       <div className={`patient-share-success${compact ? " patient-share-success--compact" : ""}`} role="status">
         <span aria-hidden="true">✓</span>
         <div>
-          <strong>Sent to {sent.clinicianName}</strong>
-          <p>The clinician can now review this summary in their OpenRx Inbox.</p>
+          <strong>{submissionStatusLabel(activeSubmission.status)}</strong>
+          <p>Assigned to {activeSubmission.clinicianName || "your clinician"}.</p>
+          {typeof onViewInbox === "function" && (
+            <button type="button" className="link-button" onClick={onViewInbox}>
+              View status in Inbox
+            </button>
+          )}
         </div>
       </div>
     );
@@ -118,8 +136,8 @@ export default function PatientClinicianShare({
         <section className="patient-share-panel" aria-label="Send review to a clinician">
           <div className="patient-share-heading">
             <div>
-              <h4>Choose a clinician</h4>
-              <p>Only verified OpenRx clinicians are listed.</p>
+              <h4>{existingSubmission?.status === "declined" ? "Choose another clinician" : "Choose a clinician"}</h4>
+              <p>Your report will only appear in the selected clinician's Inbox.</p>
             </div>
             <button type="button" className="link-button" onClick={() => setOpen(false)}>
               Close

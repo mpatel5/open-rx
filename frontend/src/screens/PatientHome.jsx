@@ -100,7 +100,7 @@ function patientSubmissionStatus(status) {
   return ({
     submitted: "Sent",
     viewed: "Viewed",
-    accepted: "Accepted",
+    accepted: "Accepted · reviewing",
     declined: "Declined",
     completed: "Completed",
   })[status] || "Sent";
@@ -517,7 +517,7 @@ function PatientHome({
   }, [messages, error, running, asking, gatherStep, reviewTick]);
 
   useEffect(() => {
-    if (!patientSession || patientView !== "inbox") return;
+    if (!patientSession) return;
     let cancelled = false;
     setSubmissionUpdatesLoading(true);
     setSubmissionUpdatesError(null);
@@ -539,6 +539,10 @@ function PatientHome({
       cancelled = true;
     };
   }, [patientSession, patientView]);
+
+  function latestSubmissionForReview(reviewId) {
+    return submissionUpdates.find((submission) => submission.patientReviewId === reviewId) || null;
+  }
 
   const loadPatientMessages = useCallback(
     (submissionId) => fetchPatientSubmissionMessages(
@@ -820,9 +824,11 @@ function PatientHome({
     const started = Date.now();
     const tickTimer = setInterval(() => {
       const elapsed = Date.now() - started;
-      const nextTick = Math.min(REVIEW_STEPS.length, Math.floor(elapsed / 300) + 1);
+      // This is only a waiting animation, not server-reported progress. Keep
+      // the final step open until the analysis request actually completes.
+      const nextTick = Math.min(REVIEW_STEPS.length - 1, Math.floor(elapsed / 600) + 1);
       setReviewTick(nextTick);
-    }, 300);
+    }, 600);
     try {
       const analysis = await analyzeManual(
         intakeFromExtracted({
@@ -863,9 +869,11 @@ function PatientHome({
     const started = Date.now();
     const tickTimer = setInterval(() => {
       const elapsed = Date.now() - started;
-      const nextTick = Math.min(REVIEW_STEPS.length, Math.floor(elapsed / 300) + 1);
+      // This is only a waiting animation, not server-reported progress. Keep
+      // the final step open until the analysis request actually completes.
+      const nextTick = Math.min(REVIEW_STEPS.length - 1, Math.floor(elapsed / 600) + 1);
       setReviewTick(nextTick);
-    }, 300);
+    }, 600);
     try {
       const analysis = await analyzeManual(intakeFromExtracted(extracted));
       const enriched = enrichAnalysisWithIntake(analysis, profile);
@@ -3204,6 +3212,8 @@ function PatientHome({
                       patientToken={patientSession?.sessionToken}
                       onSignIn={onRequireSignIn}
                       onSubmit={(options) => submitSavedReviewToClinician(entry, options)}
+                      existingSubmission={latestSubmissionForReview(entry.id)}
+                      onViewInbox={() => setPatientView("inbox")}
                     />
                   )}
                   <button
@@ -3530,6 +3540,8 @@ function PatientHome({
                   }
                   patientToken={patientSession?.sessionToken}
                   onRequireSignIn={onRequireSignIn}
+                  existingSubmission={latestSubmissionForReview(caseId)}
+                  onViewInbox={() => setPatientView("inbox")}
                   onAskQuestion={(question) => {
                     if (asking || busy) return;
                     submitPostReviewFollowUp(question, { inlineQuestion: question });

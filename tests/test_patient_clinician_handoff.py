@@ -58,6 +58,19 @@ def _patient_headers(client, provider="apple"):
     return {"Authorization": f"Bearer {response.json()['session_token']}"}
 
 
+def _registered_patient_headers(client):
+    response = client.post(
+        "/api/patient/auth/register",
+        json={
+            "name": "Margaret Patient",
+            "email": "margaret@example.com",
+            "password": "secretpass",
+        },
+    )
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['session_token']}"}
+
+
 def _clinician_headers(client):
     response = client.post(
         "/api/clinician/auth/login",
@@ -168,6 +181,34 @@ def test_patient_submission_creates_clinician_case_and_inbox_item(client):
     assert patient_after.json()["submissions"][0]["status"] == "viewed"
 
 
+def test_registered_patient_can_send_review_to_selected_clinician(client):
+    patient_headers = _registered_patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinicians = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"]
+    review = _saved_review()
+    assert client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    ).status_code == 200
+
+    sent = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinicians[0]["id"], "consent": True},
+    )
+    assert sent.status_code == 200
+    submission_id = sent.json()["submission"]["id"]
+    clinician_inbox = client.get(
+        "/api/clinician/inbox",
+        headers=clinician_headers,
+    ).json()["submissions"]
+    assert clinician_inbox[0]["id"] == submission_id
+
+
 def test_submission_requires_consent_and_owned_saved_review(client):
     patient_headers = _patient_headers(client)
     directory = client.get("/api/patient/clinicians", headers=patient_headers).json()
@@ -232,6 +273,34 @@ def test_directory_searches_verified_clinicians_without_exposing_private_fields(
     )
     assert unmatched.status_code == 200
     assert unmatched.json()["clinicians"] == []
+
+
+def test_directory_deduplicates_dev_seed_when_same_npi_is_registered(client):
+    patient_headers = _patient_headers(client)
+    seeded = client.get(
+        "/api/patient/clinicians?q=alice",
+        headers=patient_headers,
+    ).json()["clinicians"]
+    assert len(seeded) == 1
+
+    registered = client.post(
+        "/api/clinician/auth/register",
+        json={
+            "email": "alice.registered@example.com",
+            "password": "secretpass",
+            "npi": "1000000001",
+        },
+    )
+    assert registered.status_code == 200
+
+    directory = client.get(
+        "/api/patient/clinicians?q=alice",
+        headers=patient_headers,
+    )
+    assert directory.status_code == 200
+    clinicians = directory.json()["clinicians"]
+    assert len(clinicians) == 1
+    assert clinicians[0]["id"] != seeded[0]["id"]
 
 
 def test_duplicate_submission_reuses_one_case_and_one_queue_item(client):

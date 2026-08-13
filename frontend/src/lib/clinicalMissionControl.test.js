@@ -72,6 +72,24 @@ describe("clinicalMissionControl", () => {
     assert.equal(model.patientInfo.allergies[0], "Penicillin");
   });
 
+  it("uses intake medications when a patient handoff report omits summary medications", () => {
+    const report = {
+      summary: {
+        patient: { name: "Margaret", age: 78, sex: "female" },
+        clinical_findings: [],
+      },
+      intakeProfile: {
+        medications: ["Warfarin", "Ibuprofen"],
+      },
+    };
+
+    const model = buildMissionControlModel(report, report.intakeProfile);
+    assert.deepEqual(model.patientInfo.medications, [
+      { name: "Warfarin", detail: null },
+      { name: "Ibuprofen", detail: null },
+    ]);
+  });
+
   it("derives traceable metrics from the priorities list", () => {
     const findings = buildFindingsFromReport(sampleReport);
     const metrics = buildMetricsFromFindings(findings, sampleReport);

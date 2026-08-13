@@ -56,25 +56,20 @@ import {
   listSavedReviewEntries,
   mergeRegistryPatientNames,
   repairRegistryPatientLinks,
-  REVIEW_STATUS,
   WORKFLOW_BUCKET,
 } from "./lib/clinicianRegistry";
 import {
   loadAuditEventsFromServer,
-  loadRegistryFromServer,
   persistCaseSave,
   persistCompletedReview,
   persistDraftUpdate,
-  persistFollowUpReview,
   persistPatientArchive,
   persistPatientDelete,
   persistPatientMerge,
   persistPatientRestore,
-  persistStartDraftReview,
   tryLoadRegistryHybrid,
 } from "./lib/clinicianRegistryStore";
 import {
-  listDraftIntakesFromRegistry,
   loadPatientPanelRows,
 } from "./lib/clinicianRegistryPanel";
 import { sortAttentionRows } from "./lib/clinicalCommandCenter";
@@ -399,13 +394,6 @@ function App() {
     return saved;
   }
 
-  const registryDraftIntakes = useMemo(
-    () => listDraftIntakesFromRegistry(clinicianRegistry),
-    [clinicianRegistry]
-  );
-
-  const draftIntakes = registryDraftIntakes;
-
   const activePatient = activePatientId
     ? getPatient(clinicianRegistry, activePatientId)
     : null;
@@ -519,24 +507,6 @@ function App() {
     refreshRegistryState(next);
     if (activePatientId === sourcePatientId) {
       setActivePatientId(targetPatientId);
-    }
-  }
-
-  async function handleStartFollowUpReview(reviewId) {
-    const result = await persistFollowUpReview(reviewId, {
-      localRegistry: clinicianRegistry,
-      actor: provider?.email || "clinician",
-    });
-    refreshRegistryState(result.registry);
-    if (result.review?.id) {
-      resumeClinicianDraft({
-        id: result.review.id,
-        label: activePatient?.displayName || "Follow-up review",
-        intakeStep: result.review.intakeStep || "describe_patient",
-        intakeStepLabel: "Continue intake",
-        initialProfile: result.review.intakeProfile || null,
-        workspace: result.review.workspace || null,
-      });
     }
   }
 
@@ -746,22 +716,6 @@ function App() {
     return result;
   }
 
-  async function startNewClinicianIntake() {
-    const result = await persistStartDraftReview({
-      displayName: "New patient",
-      actor: provider?.email || "clinician",
-      localRegistry: clinicianRegistry,
-    });
-    refreshRegistryState(result.registry);
-    setActiveDraftId(result.review.id);
-    setReport(null);
-    setIntakeProfile(null);
-    setProviderInitialCase(null);
-    setProviderWorkspace(null);
-    setProviderHomeKey((key) => key + 1);
-    setScreen("provider-home");
-  }
-
   function startNewClinicianReview() {
     setReport(null);
     setIntakeProfile(null);
@@ -770,78 +724,6 @@ function App() {
     setActiveDraftId(null);
     setProviderHomeKey((key) => key + 1);
     setScreen("clinician-home");
-  }
-
-  async function resumeClinicianDraft(draft) {
-    if (!draft?.id) return;
-    let currentDraft = draft;
-    try {
-      // Draft resume must be server-authoritative. The hybrid loader is useful
-      // for browsing offline, but it can preserve a locally cached row that was
-      // already completed or deleted on the server.
-      const loaded = await loadRegistryFromServer({
-        includeDemo: clinicianWorkspace.settings?.showDemoPatient !== false,
-        includeArchived: true,
-      });
-      setRegistryOffline(false);
-      const registry = mergeRegistryPatientNames(loaded.registry, clinicianRegistry);
-      refreshRegistryState(registry);
-      const serverReview = registry.reviews?.find((review) => review.id === draft.id);
-      if (!serverReview) {
-        // The dashboard row was stale. The refresh above removes it.
-        setActiveDraftId(null);
-        setScreen("clinician-home");
-        return;
-      }
-      if (serverReview.status !== REVIEW_STATUS.DRAFT) {
-        const entry = buildCaseEntryFromReview(registry, serverReview.id);
-        if (entry?.report) {
-          openCompletedReviewFromPanel({ caseEntry: entry, id: entry.id });
-        } else if (serverReview.patientId) {
-          setActivePatientId(serverReview.patientId);
-          setScreen("clinician-patient");
-        }
-        return;
-      }
-      currentDraft = {
-        ...draft,
-        patientId: serverReview.patientId || draft.patientId,
-        intakeStep: serverReview.intakeStep || draft.intakeStep,
-        initialProfile: serverReview.intakeProfile
-          || serverReview.workspace?.initialProfile
-          || draft.initialProfile
-          || null,
-        workspace: serverReview.workspace || draft.workspace || null,
-      };
-    } catch {
-      // Offline fallback: resume the registry snapshot already rendered.
-    }
-
-    const draftMessages = (currentDraft.workspace?.messages || []).filter((message) => !(
-      message?.role === "user"
-      && String(message?.text || "").startsWith("Run demo case:")
-    ));
-    const resumedWorkspace = {
-      ...(currentDraft.workspace || {}),
-      showIntake: true,
-      initialProfile: currentDraft.initialProfile
-        || currentDraft.workspace?.initialProfile
-        || null,
-      messages: draftMessages.some((message) => message?.kind === "review_form")
-        ? draftMessages
-        : [
-            ...draftMessages,
-            { id: `${currentDraft.id}-review-form`, role: "system", kind: "review_form" },
-          ],
-    };
-    setActiveDraftId(currentDraft.id);
-    if (currentDraft.patientId) setActivePatientId(currentDraft.patientId);
-    setProviderWorkspace(resumedWorkspace);
-    setProviderInitialCase(null);
-    setIntakeProfile(currentDraft.initialProfile || null);
-    setReport(null);
-    setProviderHomeKey((key) => key + 1);
-    setScreen("provider-home");
   }
 
   async function handleDraftUpdate(draft) {
@@ -1453,12 +1335,9 @@ function App() {
         {screen === "clinician-patients" && role === "clinician" && provider?.verified && authToken && (
           <ClinicianPatients
             patientRows={patientPanelRows}
-            draftIntakes={draftIntakes}
             onNavigate={handleClinicianNav}
             onOpenPatient={openPatientDetail}
             onOpenCompletedReview={openCompletedReviewFromPanel}
-            onResumeDraft={resumeClinicianDraft}
-            onStartNewReview={startNewClinicianIntake}
             onDeletePatient={handleDeletePatient}
           />
         )}
@@ -1475,8 +1354,6 @@ function App() {
             onRestorePatient={handleRestorePatient}
             onDeletePatient={handleDeletePatient}
             onMergePatients={handleMergePatients}
-            onStartFollowUpReview={handleStartFollowUpReview}
-            onResumeDraft={resumeClinicianDraft}
           />
         )}
 

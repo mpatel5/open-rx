@@ -1,8 +1,6 @@
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
 import {
   PATIENT_STATUS,
-  PATIENT_STATUS_LABELS,
-  REVIEW_STATUS_LABELS,
   WORKFLOW_BUCKET,
   WORKFLOW_BUCKET_LABELS,
 } from "../lib/clinicianRegistry";
@@ -54,7 +52,6 @@ function PatientListRow({ row, onOpenPatient, onOpenReview, onDeletePatient, sho
 const PATIENT_BUCKET_ORDER = [
   WORKFLOW_BUCKET.RECENTLY_COMPLETED,
   WORKFLOW_BUCKET.NEEDS_CLINICIAN_REVIEW,
-  WORKFLOW_BUCKET.IN_PROGRESS_REVIEWS,
   WORKFLOW_BUCKET.ACTIVE_PATIENTS,
   WORKFLOW_BUCKET.ARCHIVED_PATIENTS,
   WORKFLOW_BUCKET.DEMO_PATIENTS,
@@ -62,12 +59,9 @@ const PATIENT_BUCKET_ORDER = [
 
 export default function ClinicianPatients({
   patientRows = [],
-  draftIntakes = [],
   onNavigate,
   onOpenPatient,
   onOpenCompletedReview,
-  onResumeDraft,
-  onStartNewReview,
   onDeletePatient,
 }) {
   const grouped = Object.fromEntries(
@@ -86,11 +80,10 @@ export default function ClinicianPatients({
         <header className="cmc-panel-header">
           <div>
             <h1 className="cmc-patient-name">Patients</h1>
-            <p className="muted">Long-lived patient records with immutable, versioned medication reviews.</p>
+            <p className="muted">
+              Patient-submitted medication reviews. New requests arrive in Inbox.
+            </p>
           </div>
-          <button type="button" className="primary-button" onClick={onStartNewReview}>
-            Start a new patient review
-          </button>
         </header>
 
         {PATIENT_BUCKET_ORDER.map((bucket) => {
@@ -120,28 +113,6 @@ export default function ClinicianPatients({
           );
         })}
 
-        <section className="cmc-panel-section" aria-labelledby="cmc-in-progress-title">
-          <h2 id="cmc-in-progress-title" className="cmc-section-title">Draft intakes</h2>
-          {draftIntakes.length === 0 ? (
-            <div className="cmc-panel-empty"><p>No reviews in progress.</p></div>
-          ) : (
-            <div className="cmc-panel-list" role="list">
-              {draftIntakes.map((draft) => (
-                <button
-                  key={draft.id}
-                  type="button"
-                  className="cmc-panel-row cmc-panel-row--draft"
-                  onClick={() => onResumeDraft(draft)}
-                >
-                  <div className="cmc-panel-row-main">
-                    <p className="cmc-panel-row-title">{draft.label}</p>
-                    <p className="cmc-panel-row-meta">Step: {draft.intakeStepLabel}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
       </main>
     </div>
   );

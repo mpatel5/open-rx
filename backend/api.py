@@ -39,12 +39,14 @@ from backend.services.identity.clinician_auth import (  # noqa: E402
 from backend.services.identity.patient_auth import (  # noqa: E402
     AuthError as PatientAuthError,
     dev_oauth_login,
+    email_login as patient_email_login,
     init_patient_auth_db,
     logout as patient_logout,
     oauth_config as patient_oauth_config,
     oauth_login as patient_oauth_login,
     resolve_patient_account,
     resolve_patient_id,
+    register as register_patient,
     validate_session as validate_patient_session,
 )
 from backend.services.patient.saved_reviews import (  # noqa: E402
@@ -521,6 +523,17 @@ class PatientDevOAuthRequest(BaseModel):
     provider: str = Field(min_length=3, max_length=16)
 
 
+class PatientRegisterRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=256)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PatientLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
 class PatientSavedReviewRequest(BaseModel):
     entry: dict
 
@@ -567,6 +580,28 @@ def patient_auth_oauth_dev(request: PatientDevOAuthRequest):
     """Local dev sign-in when OAuth client IDs are not configured."""
     try:
         return dev_oauth_login(provider=request.provider)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/register")
+def patient_auth_register(request: PatientRegisterRequest):
+    """Create an email/password patient account and issue a session."""
+    try:
+        return register_patient(
+            email=request.email,
+            password=request.password,
+            name=request.name,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/login")
+def patient_auth_login(request: PatientLoginRequest):
+    """Sign in an email/password patient account."""
+    try:
+        return patient_email_login(email=request.email, password=request.password)
     except PatientAuthError as exc:
         raise _patient_auth_error(exc)
 

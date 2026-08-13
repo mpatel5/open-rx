@@ -241,6 +241,8 @@ function PatientFindingCards({
   onSubmitToClinician,
   patientToken = null,
   onRequireSignIn = null,
+  existingSubmission = null,
+  onViewInbox = null,
   inlineAskAnswers = {},
 }) {
   const [collapsedAskAnswers, setCollapsedAskAnswers] = useState({});
@@ -502,6 +504,8 @@ function PatientFindingCards({
         onSubmitToClinician={onSubmitToClinician}
         patientToken={patientToken}
         onRequireSignIn={onRequireSignIn}
+        existingSubmission={existingSubmission}
+        onViewInbox={onViewInbox}
       />
     </div>
   );

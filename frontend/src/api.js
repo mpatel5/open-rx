@@ -37,6 +37,7 @@ export function setPatientAuthToken(token) {
 }
 
 export async function request(path, options = {}) {
+  const { timeoutMs = 0, ...fetchOptions } = options;
   const headers = { ...(options.headers || {}) };
   const clinicianToken = getClinicianAuthToken();
   const patientToken = getPatientAuthToken();
@@ -52,17 +53,32 @@ export async function request(path, options = {}) {
     }
   }
 
+  const timeoutController = timeoutMs > 0 && !fetchOptions.signal
+    ? new AbortController()
+    : null;
+  const timeoutId = timeoutController
+    ? window.setTimeout(() => timeoutController.abort(), timeoutMs)
+    : null;
+
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
-      ...options,
+      ...fetchOptions,
       headers,
       credentials: path.startsWith("/api/knowledge/") ? "include" : options.credentials,
+      signal: fetchOptions.signal || timeoutController?.signal,
     });
   } catch {
+    if (timeoutController?.signal.aborted) {
+      throw new Error(
+        "The medication review is taking longer than expected. Your answers are still here — please try again."
+      );
+    }
     throw new Error(
       "Could not reach the OpenRx API. Is the backend running? (uvicorn backend.api:app)"
     );
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
   }
 
   let json = null;
@@ -152,7 +168,12 @@ export function extractMedicationsFile(file) {
 }
 
 export function analyzeManual(intake) {
-  return postJson("/api/analyze/manual", intake);
+  return request("/api/analyze/manual", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(intake),
+    timeoutMs: 600_000,
+  });
 }
 
 export function extractCase(text) {
@@ -226,6 +247,18 @@ export function patientOAuthLogin({ provider, idToken, name }) {
 
 export function patientDevOAuthLogin(provider) {
   return postJson("/api/patient/auth/oauth/dev", { provider });
+}
+
+export function patientEmailRegister({ email, password, name }) {
+  return postJson("/api/patient/auth/register", {
+    email,
+    password,
+    name: name || null,
+  });
+}
+
+export function patientEmailLogin({ email, password }) {
+  return postJson("/api/patient/auth/login", { email, password });
 }
 
 export function patientMe() {
