@@ -292,31 +292,147 @@ export function screeningPresentationFromOption(option) {
   };
 }
 
+/** Patient-facing substance class names for TAPS dimension ids. */
+export const TAPS_DIMENSION_LABELS = {
+  tobacco: "Tobacco",
+  alcohol: "Alcohol",
+  marijuana: "Marijuana",
+  cocaine_meth: "Cocaine, crack, or methamphetamine",
+  heroin: "Heroin",
+  opioid_rx: "Prescription opioid pain relievers",
+  sedative_rx: "Anxiety or sleep medications",
+  stimulant_rx: "ADHD medications",
+  other_recreational: "Other recreational drugs",
+};
+
+const BAND_EXPLANATIONS = [
+  {
+    id: "higher_risk",
+    label: "Higher Risk",
+    meaning: "Score of 2 or more for that substance in the past 3 months.",
+  },
+  {
+    id: "problem_use",
+    label: "Problem Use",
+    meaning: "Score of 1 for that substance in the past 3 months.",
+  },
+  {
+    id: "no_use",
+    label: "No Use in Past 3 Months",
+    meaning: "Score of 0 for that substance in the past 3 months.",
+  },
+];
+
+export function tapsDimensionDisplayName(dimensionId, row = null) {
+  if (row?.dimension_label || row?.display_name || row?.title) {
+    return String(row.dimension_label || row.display_name || row.title);
+  }
+  const key = String(dimensionId || "").trim();
+  if (TAPS_DIMENSION_LABELS[key]) return TAPS_DIMENSION_LABELS[key];
+  if (!key) return "Substance";
+  return key
+    .split("_")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function bandRank(label) {
+  const text = String(label || "").toLowerCase();
+  if (text.includes("higher")) return 0;
+  if (text.includes("problem")) return 1;
+  if (text.includes("no use") || text.includes("no_use")) return 3;
+  return 2;
+}
+
 export function completedScreeningPresentation(result) {
   if (!result) return null;
   const interpretation = result.interpretation || null;
   const byDimension = interpretation?.by_dimension || {};
-  const dimensionLines = Object.values(byDimension)
+  const dimensionRows = Object.values(byDimension)
     .map((row) => {
-      const label = row?.label || row?.band_id;
-      const dim = row?.dimension_id || row?.dimension;
-      if (!label) return null;
-      return dim ? `${dim}: ${label}` : String(label);
+      const bandLabel = row?.label || row?.band_id;
+      if (!bandLabel) return null;
+      const dimensionId = row?.dimension_id || row?.dimension || "";
+      const name = tapsDimensionDisplayName(dimensionId, row);
+      return {
+        dimensionId: String(dimensionId || ""),
+        name,
+        bandLabel: String(bandLabel),
+        line: `${name} — ${bandLabel}`,
+        rank: bandRank(bandLabel),
+        score: row?.score,
+      };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+
+  const elevated = dimensionRows.filter((row) => row.rank <= 1);
+  const displayRows = elevated.length ? elevated : dimensionRows;
+  const dimensionLines = displayRows.map((row) => row.line);
+
+  const higherCount = dimensionRows.filter((row) => row.rank === 0).length;
+  const problemCount = dimensionRows.filter((row) => row.rank === 1).length;
+  let summary = null;
+  if (higherCount && problemCount) {
+    summary = `Higher Risk in ${higherCount} ${higherCount === 1 ? "area" : "areas"}, Problem Use in ${problemCount}.`;
+  } else if (higherCount) {
+    summary = `Higher Risk was flagged in ${higherCount} ${higherCount === 1 ? "area" : "areas"}.`;
+  } else if (problemCount) {
+    summary = `Problem Use was flagged in ${problemCount} ${problemCount === 1 ? "area" : "areas"}.`;
+  } else if (dimensionRows.length) {
+    summary = "No past-3-month substance use was flagged by this screening.";
+  }
+
+  const officialSourceUrl = result.source_provenance?.official_source_url
+    || result.official_source_url
+    || null;
+  const instrumentLabel = result.instrument_title
+    || result.attribution_label
+    || (String(result.instrument_id || "").includes("taps")
+      ? "NIDA TAPS Tool"
+      : null);
+
   return {
     title: result.patient_title || result.title || "Screening completed",
     instrument: result.instrument_id,
+    instrumentLabel,
     completedAt: result.completed_at,
+    summary,
     sourceDefinedResult: result.source_defined_result
       || (dimensionLines.length ? dimensionLines.join(" · ") : null),
     dimensionLines,
+    dimensionRows: displayRows,
+    allDimensionRows: dimensionRows,
     recommendedNextStep: result.recommended_next_step,
     disclaimer: result.disclaimer || "This screening is not a diagnosis.",
     showNumericScore: Boolean(result.show_numeric_score),
     score: result.show_numeric_score ? result.score : null,
-    viewDetailsLabel: result.view_details_label,
-    discussWithClinicianLabel: result.discuss_with_clinician_label,
+    viewDetailsLabel: result.view_details_label || "View screening details",
+    hideDetailsLabel: "Hide screening details",
+    discussWithClinicianLabel: result.discuss_with_clinician_label || "Discuss with clinician",
+    bandExplanations: BAND_EXPLANATIONS,
+    officialSourceUrl,
+    officialSourceLabel: result.official_source_label
+      || "View official NIDA TAPS source (opens in new tab)",
     interpretation,
   };
+}
+
+export function scrollToClinicianDiscussionTarget() {
+  if (typeof document === "undefined") return false;
+  const target = document.getElementById("patient-questions-to-ask")
+    || document.getElementById("questions-for-your-doctor")
+    || document.querySelector(".patient-ask-cards")
+    || document.querySelector(".patient-cta");
+  if (!target) return false;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (typeof target.focus === "function") {
+    try {
+      target.focus({ preventScroll: true });
+    } catch {
+      // ignore focus failures on non-focusable nodes
+    }
+  }
+  return true;
 }

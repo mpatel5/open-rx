@@ -89,11 +89,19 @@ describe("substanceScreening presentation", () => {
         by_dimension: {
           tobacco: { dimension_id: "tobacco", label: "Problem Use", score: 1 },
           alcohol: { dimension_id: "alcohol", label: "Higher Risk", score: 3 },
+          cocaine_meth: { dimension_id: "cocaine_meth", label: "Higher Risk", score: 2 },
         },
       },
     });
-    assert.ok(card.dimensionLines.some((line) => /tobacco/i.test(line) && /Problem Use/.test(line)));
-    assert.ok(card.dimensionLines.some((line) => /alcohol/i.test(line) && /Higher Risk/.test(line)));
+    assert.equal(card.instrumentLabel, "NIDA TAPS Tool");
+    assert.match(card.summary, /Higher Risk/);
+    assert.ok(card.dimensionRows.some((row) => row.name === "Tobacco" && row.bandLabel === "Problem Use"));
+    assert.ok(card.dimensionRows.some((row) => row.name === "Alcohol" && row.bandLabel === "Higher Risk"));
+    assert.ok(card.dimensionRows.some((row) => (
+      row.name === "Cocaine, crack, or methamphetamine" && row.bandLabel === "Higher Risk"
+    )));
+    assert.ok(card.dimensionLines.every((line) => !line.includes("cocaine_meth")));
+    assert.ok(card.bandExplanations.length >= 3);
   });
 
   it("marks intake-handled sections so Start can be demoted", () => {
@@ -165,8 +173,11 @@ describe("screening UI files", () => {
     assert.match(intake, /taps_intro/);
     assert.match(intake, /startScreeningSession|completeScreeningSession/);
     assert.match(intake, /handleTapsSkip/);
+    assert.match(intake, /handleTapsEdit/);
     assert.match(intake, /Not now/);
     assert.match(intake, /finishTapsSession|tapsStatus: "completed"/);
+    assert.match(intake, /taps-qa-pair/);
+    assert.match(intake, /taps-qa-thread|Screening answers so far/);
   });
 
   it("supports free-text TAPS follow-up questions in intake and modal flows", () => {
@@ -176,5 +187,21 @@ describe("screening UI files", () => {
     assert.match(intake, /Skip question/);
     assert.match(flow, /isTapsTextQuestion/);
     assert.match(flow, /Skip question/);
+  });
+
+  it("renders understandable result details and discuss scroll targets", () => {
+    const section = readFileSync(
+      new URL("../components/substance/PatientSubstanceRelatedRiskSection.jsx", import.meta.url),
+      "utf8",
+    );
+    const findings = readFileSync(
+      new URL("../components/PatientFindingCards.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(section, /What these results mean/);
+    assert.match(section, /scrollToClinicianDiscussionTarget/);
+    assert.doesNotMatch(section, /Instrument:/);
+    assert.match(findings, /id="patient-questions-to-ask"/);
+    assert.match(findings, /id="questions-for-your-doctor"/);
   });
 });

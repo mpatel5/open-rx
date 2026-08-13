@@ -2718,6 +2718,54 @@ pre {
 .intake-answered-q { color: var(--ink-muted); }
 .intake-answered-a { font-weight: 500; }
 
+.taps-qa-thread {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.taps-qa-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taps-qa-pair .intake-answered-q,
+.taps-qa-pair .intake-answered-a,
+.taps-qa-pair .intake-current-q {
+  margin: 0;
+  display: block;
+}
+
+.taps-qa-pair .intake-answered-q {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.taps-qa-pair .intake-answered-a {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.taps-qa-pair--current {
+  padding-top: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.taps-qa-pair--current .intake-current-q {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.taps-qa-progress {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
 .intake-current-q {
   margin: 4px 0 0;
   font-size: 13px;

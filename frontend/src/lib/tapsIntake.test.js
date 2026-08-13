@@ -13,6 +13,7 @@ import {
   tapsIntakeProgressLabel,
   tapsIntakeProgressPercent,
   tapsIntroCardId,
+  tapsMonotonicProgressPercent,
   tapsProgressMetaFromNext,
   tapsQuestionCardKey,
   tapsScreeningCardId,
@@ -127,7 +128,7 @@ describe("TAPS cards in visibleReviewCards", () => {
 });
 
 describe("taps progress helpers", () => {
-  it("moves percent as answers accumulate", () => {
+  it("moves percent forward without dropping when totals grow", () => {
     const start = tapsIntakeProgressPercent({
       tapsStatus: "in_progress",
       tapsAnsweredRows: [],
@@ -137,21 +138,44 @@ describe("taps progress helpers", () => {
     const mid = tapsIntakeProgressPercent({
       tapsStatus: "in_progress",
       tapsAnsweredRows: [{ questionId: "a" }, { questionId: "b" }],
-      tapsPendingCount: 2,
-      tapsVisibleTotal: 4,
+      tapsPendingCount: 10,
+      tapsVisibleTotal: 12,
+    });
+    const later = tapsIntakeProgressPercent({
+      tapsStatus: "in_progress",
+      tapsAnsweredRows: [{ questionId: "a" }, { questionId: "b" }, { questionId: "c" }],
+      tapsPendingCount: 20,
+      tapsVisibleTotal: 23,
     });
     const done = tapsIntakeProgressPercent({
       tapsStatus: "completed",
       tapsAnsweredRows: [{}, {}, {}, {}],
     });
-    assert.ok(mid > start);
-    assert.ok(done >= mid);
+    assert.ok(mid >= start);
+    assert.ok(later >= mid);
+    assert.ok(done >= later);
     assert.match(tapsIntakeProgressLabel({
       tapsStatus: "in_progress",
       tapsAnsweredRows: [{ questionId: "a" }],
       tapsPendingCount: 3,
       tapsVisibleTotal: 4,
-    }), /1 of 4/);
+    }), /3 left/);
+  });
+
+  it("keeps a monotonic floor while branching expands the question set", () => {
+    const early = tapsMonotonicProgressPercent({
+      tapsStatus: "in_progress",
+      tapsAnsweredRows: [{ questionId: "a" }, { questionId: "b" }, { questionId: "c" }],
+      tapsPendingCount: 1,
+      tapsVisibleTotal: 4,
+    }, 0);
+    const afterBranch = tapsMonotonicProgressPercent({
+      tapsStatus: "in_progress",
+      tapsAnsweredRows: [{ questionId: "a" }, { questionId: "b" }, { questionId: "c" }],
+      tapsPendingCount: 15,
+      tapsVisibleTotal: 18,
+    }, early);
+    assert.ok(afterBranch >= early);
   });
 
   it("records answer labels for expand summary", () => {

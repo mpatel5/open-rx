@@ -165,14 +165,18 @@ export function tapsProgressFromForm(form = {}) {
   };
 }
 
-/** Progress bar percent while TAPS is the active step (90–97 before submit). */
+/** Progress bar percent while TAPS is the active step (88–96 before submit).
+ * Uses answered-count bumps only so branching (growing totals) never moves the bar backward.
+ */
 export function tapsIntakeProgressPercent(form = {}) {
-  const { answered, total, pending } = tapsProgressFromForm(form);
-  if ((form.tapsStatus || "") === "completed") return 97;
-  if ((form.tapsStatus || "") === "offered" || (form.tapsStatus || "") === "idle") return 90;
-  if (!total && pending === 0 && answered === 0) return 91;
-  const ratio = total > 0 ? answered / total : 0;
-  return Math.min(97, Math.round(90 + ratio * 7));
+  const status = form.tapsStatus || "";
+  if (status === "completed") return 96;
+  if (status === "skipped" || status === "declined") return 96;
+  if (status === "offered" || status === "idle" || status === "") return 88;
+  const answered = (form.tapsAnsweredRows || []).length;
+  // Soft curve: first answers move more, later ones less; never depends on pending total.
+  const bump = Math.min(7, Math.round(Math.sqrt(answered) * 2.2));
+  return Math.min(95, 88 + bump);
 }
 
 export function tapsIntakeProgressLabel(form = {}) {
@@ -180,14 +184,30 @@ export function tapsIntakeProgressLabel(form = {}) {
   if (status === "completed") return "Optional screening complete";
   if (status === "skipped" || status === "declined") return "Optional screening skipped";
   if (status === "offered" || status === "idle") return "Optional screening";
-  const { answered, total, pending } = tapsProgressFromForm(form);
-  if (total > 0) {
-    return `Optional screening · ${answered} of ${total}`;
+  const { answered, pending } = tapsProgressFromForm(form);
+  if (answered > 0 && pending > 0) {
+    return `Optional screening · ${pending} left`;
+  }
+  if (answered > 0) {
+    return `Optional screening · ${answered} answered`;
   }
   if (pending > 0) {
     return `Optional screening · ${pending} left`;
   }
   return "Optional screening";
+}
+
+/**
+ * High-water progress percent so the intake bar never jumps backward during TAPS branching.
+ */
+export function tapsMonotonicProgressPercent(form = {}, previousFloor = 0) {
+  const next = tapsIntakeProgressPercent(form);
+  const floor = Math.max(0, Number(previousFloor) || 0);
+  if ((form.tapsStatus || "") === "offered" && floor > 88) {
+    // Editing restarts screening — allow reset to the TAPS band floor.
+    return 88;
+  }
+  return Math.max(floor, next);
 }
 
 export function tapsProgressMetaFromNext(next = {}, answeredCount = 0) {

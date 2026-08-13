@@ -527,7 +527,11 @@ function PatientFindingCards({
       )}
 
       {askCards.length > 0 && (
-        <div className="patient-ask-cards">
+        <div
+          className="patient-ask-cards"
+          id="patient-questions-to-ask"
+          tabIndex={-1}
+        >
           <p className="patient-ask-cards-title">Questions to Ask</p>
           {onAskQuestion ? (
             <div className="patient-ask-card-grid no-print" role="list" aria-label="Suggested follow-up questions">
@@ -577,7 +581,7 @@ function PatientFindingCards({
         </div>
       )}
 
-      <div className="patient-cta">
+      <div className="patient-cta" id="questions-for-your-doctor" tabIndex={-1}>
         <p>
           These notes are for discussion with your doctor or pharmacist — not instructions to change
           doses on your own.

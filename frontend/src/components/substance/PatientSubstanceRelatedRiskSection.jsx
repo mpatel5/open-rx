@@ -13,6 +13,7 @@ import {
   markScreeningDeclinedLocally,
   patientEducationPresentation,
   screeningPresentationFromOption,
+  scrollToClinicianDiscussionTarget,
   shouldShowStartScreening,
   substanceRelatedRiskReportFromAnalysis,
   usesFullScreenStepper,
@@ -245,22 +246,64 @@ export default function PatientSubstanceRelatedRiskSection({
           return (
             <article key={resultKey} className="patient-screening-result-card">
               <h4>{card.title}</h4>
-              <p className="muted">Instrument: {card.instrument}</p>
-              {card.completedAt ? <p className="muted">Completed: {card.completedAt}</p> : null}
-              {card.dimensionLines?.length ? (
-                <ul className="patient-list" aria-label="Screening results by substance">
-                  {card.dimensionLines.map((line) => (
-                    <li key={line}>{line}</li>
+              {card.instrumentLabel ? (
+                <p className="muted">{card.instrumentLabel}</p>
+              ) : null}
+              {card.completedAt ? (
+                <p className="muted">
+                  Completed: {(() => {
+                    const stamp = new Date(card.completedAt);
+                    return Number.isNaN(stamp.getTime())
+                      ? String(card.completedAt)
+                      : stamp.toLocaleString();
+                  })()}
+                </p>
+              ) : null}
+              {card.summary ? <p className="patient-screening-result-summary">{card.summary}</p> : null}
+              {card.dimensionRows?.length ? (
+                <ul className="patient-list patient-screening-result-list" aria-label="Screening results by substance">
+                  {card.dimensionRows.map((row) => (
+                    <li key={`${row.dimensionId}-${row.bandLabel}`}>
+                      <span className="patient-screening-result-substance">{row.name}</span>
+                      <span className="patient-screening-result-band">{row.bandLabel}</span>
+                    </li>
                   ))}
                 </ul>
               ) : null}
-              {card.sourceDefinedResult && !card.dimensionLines?.length ? (
+              {card.sourceDefinedResult && !card.dimensionRows?.length ? (
                 <p>{card.sourceDefinedResult}</p>
               ) : null}
               {card.recommendedNextStep ? <p>{card.recommendedNextStep}</p> : null}
               <p className="muted">{card.disclaimer}</p>
-              {detailsExpanded && card.interpretation?.description ? (
-                <p className="patient-screening-result-details">{card.interpretation.description}</p>
+              {detailsExpanded ? (
+                <div className="patient-screening-result-details" aria-live="polite">
+                  <p className="patient-screening-result-details-title">What these results mean</p>
+                  <ul className="patient-list">
+                    {card.bandExplanations.map((band) => (
+                      <li key={band.id}>
+                        <strong>{band.label}</strong>
+                        {" — "}
+                        {band.meaning}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="muted">
+                    Scores are based on past-3-month answers for each substance class.
+                    This tool does not diagnose a substance use disorder.
+                  </p>
+                  {card.officialSourceUrl ? (
+                    <p>
+                      <a
+                        href={card.officialSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={card.officialSourceLabel}
+                      >
+                        {card.officialSourceLabel} ↗
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
               {card.showNumericScore && card.score != null ? (
                 <p className="muted">Score: {String(card.score)}</p>
@@ -270,6 +313,7 @@ export default function PatientSubstanceRelatedRiskSection({
                   <button
                     type="button"
                     className="secondary-button"
+                    aria-expanded={detailsExpanded}
                     onClick={() => {
                       setExpandedResultKeys((current) => {
                         const next = new Set(current);
@@ -279,13 +323,22 @@ export default function PatientSubstanceRelatedRiskSection({
                       });
                     }}
                   >
-                    {card.viewDetailsLabel}
+                    {detailsExpanded ? card.hideDetailsLabel : card.viewDetailsLabel}
                   </button>
                 ) : null}
                 {card.discussWithClinicianLabel ? (
-                  <a className="secondary-button" href="#questions-for-your-doctor">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => {
+                      const scrolled = scrollToClinicianDiscussionTarget();
+                      if (!scrolled) {
+                        window.location.hash = "patient-questions-to-ask";
+                      }
+                    }}
+                  >
                     {card.discussWithClinicianLabel}
-                  </a>
+                  </button>
                 ) : null}
               </div>
             </article>

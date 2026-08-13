@@ -114,6 +114,7 @@ import {
   tapsIntakeProgressLabel,
   tapsIntakeProgressPercent,
   tapsIntroCardId,
+  tapsMonotonicProgressPercent,
   tapsProgressMetaFromNext,
   tapsQuestionIdFromCard,
   tapsScreeningCardId,
@@ -217,27 +218,32 @@ function cardCopyForAudience(audience) {
 const REVIEW_PROGRESS_BY_CARD = {
   new_medication: 8,
   medications: 12,
-  age: 25,
-  sex: 38,
-  reproductive: 48,
-  ob_care: 52,
-  allergies: 64,
-  followups_loading: 72,
-  labs_loading: 84,
-  labs: 88,
-  taps_loading: 90,
-  taps_intro: 90,
-  taps_screening: 94,
-  taps_confirm: 96,
+  age: 28,
+  sex: 36,
+  reproductive: 44,
+  ob_care: 48,
+  allergies: 56,
+  followups_loading: 64,
+  labs_loading: 72,
+  labs: 78,
+  taps_loading: 84,
+  taps_intro: 86,
+  taps_screening: 90,
+  taps_confirm: 94,
   submit: 98,
 };
 
-function reviewProgressForCards(cards, reviewed, form = null) {
+function reviewProgressForCards(cards, reviewed, form = null, tapsFloor = 0) {
   if (reviewed) return { label: "Review complete", percent: 100 };
   const active = cards.find((card) => !card.complete) || cards[cards.length - 1];
   const id = active?.id || "medications";
   if (id.startsWith("followup:")) {
-    return { label: "A few more questions", percent: 76 };
+    // Keep follow-up band stable; avoid bouncing as more adaptive blocks appear.
+    const followUpCards = cards.filter((card) => String(card.id).startsWith("followup:"));
+    const doneCount = followUpCards.filter((card) => card.complete).length;
+    const total = Math.max(followUpCards.length, 1);
+    const percent = Math.min(78, 64 + Math.round((doneCount / total) * 12));
+    return { label: "A few more questions", percent };
   }
   if (
     id.startsWith("taps:")
@@ -248,7 +254,7 @@ function reviewProgressForCards(cards, reviewed, form = null) {
   ) {
     return {
       label: tapsIntakeProgressLabel(form || {}),
-      percent: tapsIntakeProgressPercent(form || {}),
+      percent: tapsMonotonicProgressPercent(form || {}, tapsFloor),
     };
   }
   const labels = {
@@ -325,6 +331,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const [tapsBusy, setTapsBusy] = useState(false);
   const [expandedTapsCard, setExpandedTapsCard] = useState(false);
   const [tapsFreeText, setTapsFreeText] = useState("");
+  const tapsProgressFloorRef = useRef(0);
   const guestScreeningIdRef = useRef(null);
   if (!guestScreeningIdRef.current) {
     guestScreeningIdRef.current = ensureGuestScreeningContextId();
@@ -415,6 +422,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     }));
     setExpandedTapsCard(false);
     setTapsFreeText("");
+    tapsProgressFloorRef.current = 0;
   }, []);
 
   // Optional TAPS eligibility after follow-ups (patient take only).
@@ -1912,6 +1920,35 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     }
   }
 
+  function handleTapsEdit() {
+    const latest = formRef.current || form;
+    const sessionId = latest.tapsSessionId;
+    const ownerToken = latest.tapsOwnerToken;
+    setTapsBusy(false);
+    setCardError(null);
+    setTapsFreeText("");
+    setExpandedTapsCard(false);
+    setEditing(null);
+    tapsProgressFloorRef.current = 0;
+    setForm((prev) => ({
+      ...prev,
+      tapsEligibility: true,
+      tapsStatus: "offered",
+      tapsSessionId: null,
+      tapsOwnerToken: null,
+      tapsCurrentItems: [],
+      tapsAnsweredRows: [],
+      tapsPendingCount: 0,
+      tapsVisibleTotal: 0,
+      tapsReadyToComplete: false,
+      tapsResult: null,
+      tapsError: null,
+    }));
+    if (sessionId && ownerToken) {
+      void declineScreeningSession({ sessionId, ownerToken }).catch(() => {});
+    }
+  }
+
   function handleTapsSkip() {
     // Always allow exit — even while a request is in flight.
     setTapsBusy(false);
@@ -2011,14 +2048,14 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   function tapsAnsweredList(rows) {
     if (!rows?.length) return null;
     return (
-      <ul className="intake-answered-list" aria-label="Screening answers so far">
-        {rows.map((row) => (
-          <li key={row.questionId}>
-            <span className="intake-answered-q">{row.prompt}</span>
-            <span className="intake-answered-a">{row.display}</span>
+      <ol className="intake-answered-list taps-qa-thread" aria-label="Screening answers so far">
+        {rows.map((row, index) => (
+          <li key={row.questionId || `taps-answer-${index}`} className="taps-qa-pair">
+            <p className="intake-answered-q">{row.prompt}</p>
+            <p className="intake-answered-a">{row.display}</p>
           </li>
         ))}
-      </ul>
+      </ol>
     );
   }
 
@@ -2076,9 +2113,9 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     const complete = card.status === "complete" || card.tapsCompleted || card.tapsSkipped;
     const active = !complete && (card.status === "active" || editing === card.id);
     const progress = card.tapsProgress;
-    const progressHint = progress?.total
-      ? `${progress.answered} of ${progress.total} answered`
-      : (progress?.pending ? `${progress.pending} left` : null);
+    const progressHint = progress?.pending
+      ? `${progress.pending} left`
+      : (progress?.answered ? `${progress.answered} answered` : null);
     const prompt = question?.prompt || question?.text || "Screening question";
     const options = (question?.answer_options || question?.options || []).map((option) => ({
       id: option.value || option.id,
@@ -2093,23 +2130,29 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
         key={card.id}
         step={step}
         title="Optional substance use screening"
-        hint={active ? prompt : null}
+        hint={null}
         status={active ? "active" : card.status}
         summary={complete ? summary : ""}
         expanded={complete ? expandedTapsCard : null}
         onToggleExpand={complete ? (() => setExpandedTapsCard((open) => !open)) : null}
+        onEdit={complete ? handleTapsEdit : null}
         disabled={disabled || fileBusy || parsing}
       >
         {progressHint && active ? (
-          <p className="muted" aria-live="polite">{progressHint}</p>
+          <p className="muted taps-qa-progress" aria-live="polite">{progressHint}</p>
         ) : null}
+
+        {/* Past turns: question, then answer, then next question… */}
         {tapsAnsweredList(rows)}
+
+        {/* Current turn: question, then answer controls */}
         {active && question ? (
-          <>
+          <div className="taps-qa-pair taps-qa-pair--current" aria-current="step">
+            <p className="intake-current-q">{prompt}</p>
             {textQuestion ? (
               <div className="intake-choice-block">
                 <label className="lab-enter-field">
-                  <span>{commentsLabel}</span>
+                  <span className="muted">{commentsLabel}</span>
                   <input
                     type="text"
                     value={tapsFreeText}
@@ -2160,7 +2203,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
                 Not now
               </button>
             </div>
-          </>
+          </div>
         ) : null}
         {complete && !rows.length && card.tapsSkipped ? (
           <p className="muted">You skipped this optional screening.</p>
@@ -2234,6 +2277,10 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   function editSummaryCard(cardId) {
+    if (cardId === tapsScreeningCardId()) {
+      handleTapsEdit();
+      return;
+    }
     const target = cards.find((card) => card.id === cardId);
     if (target?.followUp) {
       resetFollowUpDrafts();
@@ -2331,7 +2378,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             : (tapsRows.length
               ? tapsRows.map((row) => row.display).join(" · ")
               : "Completed"),
-          editId: null,
+          editId: tapsScreeningCardId(),
         });
       }
     }
@@ -2401,7 +2448,6 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   const completedCount = cards.filter((card) => card.complete).length;
-  const reviewProgress = reviewProgressForCards(cards, reviewed, form);
   const activeCardId = cards.find((card) => !card.complete)?.id;
   const onTapsStep = Boolean(
     activeCardId === tapsScreeningCardId()
@@ -2410,17 +2456,16 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     || activeCardId === "taps_loading"
     || (activeCardId && String(activeCardId).startsWith("taps:")),
   );
-  const tapsRemaining = Math.max(
-    0,
-    Number(form.tapsPendingCount) || 0,
+  const reviewProgress = reviewProgressForCards(
+    cards,
+    reviewed,
+    form,
+    onTapsStep ? tapsProgressFloorRef.current : 0,
   );
-  const tapsProgressDetail = onTapsStep
-    ? (tapsRemaining > 0
-      ? `${tapsRemaining} left in optional screening`
-      : (form.tapsStatus === "offered" || form.tapsStatus === "idle"
-        ? "Optional screening available"
-        : reviewProgress.label))
-    : null;
+  if (onTapsStep && reviewProgress.percent >= tapsProgressFloorRef.current) {
+    tapsProgressFloorRef.current = reviewProgress.percent;
+  }
+  const tapsProgressDetail = onTapsStep ? reviewProgress.label : null;
 
   return (
     <div
