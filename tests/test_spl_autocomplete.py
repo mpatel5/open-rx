@@ -152,6 +152,98 @@ def test_autocomplete_local_empty_falls_back_to_api(monkeypatch):
     assert hits[0]["source"] == "dailymed_api"
 
 
+def test_autocomplete_local_hits_skip_live_rxnorm(monkeypatch):
+    """Typeahead must not open live RxNorm calls (hangs single-worker deploys)."""
+    monkeypatch.setattr(
+        "backend.spl_bulk_db._load_autocomplete_names",
+        lambda: [
+            {
+                "match_key": "metformin",
+                "name": "Metformin",
+                "source_name": "metformin",
+                "display_name": "Metformin",
+                "normalized": False,
+                "normalization_reason": None,
+            },
+            {
+                "match_key": "metoprolol",
+                "name": "Metoprolol",
+                "source_name": "metoprolol",
+                "display_name": "Metoprolol",
+                "normalized": False,
+                "normalization_reason": None,
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        "backend.services.evidence.dailymed.autocomplete_dailymed_api",
+        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("no DailyMed API")),
+    )
+    seen = {"allow_network": None}
+
+    def fake_annotate(suggestions, *, allow_network=True, **_kwargs):
+        seen["allow_network"] = allow_network
+        return list(suggestions)
+
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.annotate_dose_form_labels",
+        fake_annotate,
+    )
+
+    hits = autocomplete_medication_names("met", limit=8)
+    assert [h["name"] for h in hits] == ["Metformin", "Metoprolol"]
+    assert seen["allow_network"] is False
+
+
+def test_autocomplete_skips_fuzzy_when_prefix_fills_limit(monkeypatch):
+    """Common stems must not SequenceMatcher-scan the full catalog."""
+    names = [
+        {
+            "match_key": f"metformin{i}" if i else "metformin",
+            "name": f"Metformin{i}" if i else "Metformin",
+            "source_name": f"metformin{i}" if i else "metformin",
+            "display_name": f"Metformin{i}" if i else "Metformin",
+            "normalized": False,
+            "normalization_reason": None,
+        }
+        for i in range(12)
+    ]
+    # Decoy that would only match via expensive fuzzy similarity.
+    names.append(
+        {
+            "match_key": "zzzzmetzzzz",
+            "name": "Zzzzmetzzzz",
+            "source_name": "zzzzmetzzzz",
+            "display_name": "Zzzzmetzzzz",
+            "normalized": False,
+            "normalization_reason": None,
+        }
+    )
+    monkeypatch.setattr("backend.spl_bulk_db._load_autocomplete_names", lambda: names)
+    monkeypatch.setattr(
+        "backend.services.normalization.dose_form_labels.annotate_dose_form_labels",
+        lambda suggestions, *, allow_network=True, **_k: list(suggestions),
+    )
+
+    import backend.spl_bulk_db as spl
+
+    calls = {"n": 0}
+    real_sm = spl.SequenceMatcher
+
+    class CountingMatcher:
+        def __init__(self, *args, **kwargs):
+            calls["n"] += 1
+            self._inner = real_sm(*args, **kwargs)
+
+        def ratio(self):
+            return self._inner.ratio()
+
+    monkeypatch.setattr(spl, "SequenceMatcher", CountingMatcher)
+    hits = autocomplete_medication_names("metformin", limit=8)
+    assert calls["n"] == 0
+    assert all(h["name"].lower().startswith("metformin") for h in hits)
+
+
 def test_short_names_from_dailymed_title():
     from backend.services.evidence.dailymed import short_names_from_dailymed_title
 
@@ -296,7 +388,7 @@ def test_autocomplete_query_with_potasium_typo_resolves(monkeypatch):
 def test_autocomplete_penicillin_labels_keep_name_order(monkeypatch):
     """Name-match order preserved; labels on display_name; clean name for pick."""
     monkeypatch.setattr("backend.spl_bulk_db._cached_names", None)
-    # Avoid live RxNorm / stale cache so labels come from name heuristics.
+    # Typeahead uses allow_network=False — labels come from name heuristics / cache.
     monkeypatch.setattr(
         "backend.services.normalization.dose_form_labels.get_cached",
         lambda *args, **kwargs: None,
@@ -304,18 +396,6 @@ def test_autocomplete_penicillin_labels_keep_name_order(monkeypatch):
     monkeypatch.setattr(
         "backend.services.normalization.dose_form_labels.set_cached",
         lambda *args, **kwargs: None,
-    )
-    monkeypatch.setattr(
-        "backend.services.normalization.dose_form_labels.resolve_name_dose_forms",
-        lambda name, *, allow_network=True: {
-            "forms": [],
-            "dose_form_label": {
-                "Penicillin G Sodium": "IV injection",
-                "Penicillin G Potassium": "oral tablet",
-                "Penicillin V Potassium": "oral tablet",
-            }.get(name),
-            "route_hint": None,
-        },
     )
     hits = autocomplete_medication_names("penicillin", limit=20)
     by_name = {h["name"]: h for h in hits}

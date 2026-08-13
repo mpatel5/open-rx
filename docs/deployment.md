@@ -115,6 +115,7 @@ Skip this and every account, saved review and handoff vanishes on each deploy.
 GROQ_API_KEY=<your key>
 OPENRX_CORS_ORIGINS=https://YOUR-PROJECT.vercel.app
 OPENRX_APP_BASE_URL=https://YOUR-PROJECT.vercel.app
+# Required for Vercel↔Render cookie auth (sets Secure + SameSite=None).
 OPENRX_SESSION_SECURE=1
 
 # Auth + registry SQLite onto the persistent disk

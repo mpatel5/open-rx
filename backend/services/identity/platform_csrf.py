@@ -14,10 +14,11 @@ def new_csrf_token() -> str:
 
 
 def csrf_cookie_flags(*, secure: bool) -> dict[str, str | bool | int]:
+    # Match session cookies: cross-origin SPA needs SameSite=None + Secure.
     return {
         "httponly": False,
         "secure": secure,
-        "samesite": "lax",
+        "samesite": "none" if secure else "lax",
         "max_age": 60 * 60 * 24,
         "path": "/",
     }

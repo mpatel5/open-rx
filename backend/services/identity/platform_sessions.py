@@ -18,10 +18,13 @@ def session_cookie_secure() -> bool:
 
 def session_cookie_flags(*, secure: bool | None = None) -> dict[str, str | bool | int]:
     use_secure = session_cookie_secure() if secure is None else secure
+    # Vercel (frontend) → Render (API) is cross-site. Browsers only send the
+    # session cookie on credentialed fetch when SameSite=None; Secure is required
+    # for None. Local http://localhost keeps Lax (None is rejected without Secure).
     return {
         "httponly": True,
         "secure": use_secure,
-        "samesite": "lax",
+        "samesite": "none" if use_secure else "lax",
         "max_age": SESSION_TTL_SECONDS,
         "path": "/",
     }
@@ -41,11 +44,12 @@ def set_session_cookie(response: Response, session_token: str) -> None:
 
 
 def clear_session_cookie(response: Response) -> None:
+    secure = session_cookie_secure()
     response.delete_cookie(
         SESSION_COOKIE_NAME,
         path="/",
-        secure=session_cookie_secure(),
-        samesite="lax",
+        secure=secure,
+        samesite="none" if secure else "lax",
     )
 
 
