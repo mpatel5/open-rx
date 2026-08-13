@@ -1,0 +1,32 @@
+PATIENT MEDICATION LIST
+
+Patient: Danny Alvarez
+Age: 34
+Sex: male
+
+Medical History
+- Acute low back pain (urgent care)
+- Muscle spasm
+- Short-term anxiety / sleep difficulty after injury
+
+Current Medications
+(from separate encounters — not prescribed together)
+
+1. Oxycodone 5 mg tablet
+   Take 1 tablet by mouth every 6 hours as needed for pain
+
+2. Alprazolam 0.5 mg tablet
+   Take 1 tablet by mouth twice daily as needed for anxiety
+
+3. Cyclobenzaprine 10 mg tablet
+   Take 1 tablet by mouth three times daily for muscle spasm
+
+Allergies
+- None known
+
+Notes
+Warehouse worker. Received overlapping CNS-active medicines from different
+urgent-care visits. Asking whether these can safely be taken together.
+
+Last Updated
+08/13/2026

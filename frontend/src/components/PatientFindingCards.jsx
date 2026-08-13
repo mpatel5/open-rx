@@ -22,6 +22,7 @@ import {
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
+  patientActionsFromAnalysis,
 } from "../lib/patientReviewPresentation";
 import {
   buildUspstfPreventiveCareModel,
@@ -252,7 +253,9 @@ function PatientFindingCards({
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
   const substanceRiskSection = costOnly ? null : patientSubstanceSectionFromAnalysis(analysis);
-  const rawActions = costOnly ? [] : sortActions(summary?.actions).slice(0, 8);
+  const rawActions = costOnly
+    ? []
+    : sortActions(patientActionsFromAnalysis(analysis)).slice(0, 8);
   const actions = actionsWithoutDedicatedSubstanceFindings(rawActions, substanceRiskSection);
   const sections = costOnly ? [] : buildPatientFindingSections(actions);
   const keyMessages = costOnly

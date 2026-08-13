@@ -248,6 +248,94 @@ const SECTION_META = [
   { id: "cost", title: "Cost" },
 ];
 
+function severityToPatientPriority(severity) {
+  const value = String(severity || "").toLowerCase();
+  if (value === "critical" || value === "high") return "High";
+  if (value === "medium") return "Medium";
+  return "Low";
+}
+
+function medicationFromClinicalFinding(finding) {
+  const medFact = (finding?.patientFacts || finding?.patient_facts || []).find(
+    (fact) => String(fact?.type || "").toLowerCase() === "medication"
+  );
+  return medFact?.displayName || medFact?.display_name || null;
+}
+
+function dailyMedSearchUrl(medication) {
+  const query = String(medication || "").trim();
+  if (!query) return "https://dailymed.nlm.nih.gov/";
+  return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(query)}`;
+}
+
+/**
+ * Map canonical clinical_findings into the legacy patient action shape used by
+ * PatientFindingCards (title, plain_language, evidence links).
+ */
+export function clinicalFindingsToPatientActions(findings) {
+  return (findings || []).map((finding, index) => {
+    const medication = medicationFromClinicalFinding(finding)
+      || finding?.medication
+      || finding?.title
+      || "A medicine";
+    const evidence = (finding?.evidence || []).map((item, evidenceIndex) => {
+      const source = item.sourceTitle
+        || item.source
+        || item.sourceType
+        || item.source_type
+        || "FDA DailyMed";
+      const url = item.url
+        || item.reference_url
+        || item.source_url
+        || item.canonicalUrl
+        || dailyMedSearchUrl(medication);
+      return {
+        ...item,
+        source,
+        url,
+        section: item.sectionTitle || item.section || item.section_name || null,
+        excerpt: item.excerpt || null,
+        id: item.id || `ev_${finding?.id || index}_${evidenceIndex}`,
+      };
+    });
+    if (!evidence.length) {
+      evidence.push({
+        source: "FDA DailyMed",
+        url: dailyMedSearchUrl(medication),
+        section: null,
+      });
+    }
+    return {
+      id: finding?.id || `clinical-finding-${index + 1}`,
+      priority: severityToPatientPriority(finding?.severity),
+      category: finding?.category || "interaction",
+      action: finding?.title || finding?.recommendation?.sourceAction || "Review finding",
+      medication,
+      plain_language: finding?.summary
+        || finding?.recommendation?.patientApplication
+        || finding?.reason
+        || "Something about this medicine may need a closer look.",
+      reason: finding?.reason || finding?.summary || "",
+      urgency: String(finding?.severity || "").toLowerCase() === "high" ? "Immediate" : null,
+      evidence,
+      evidence_source: evidence[0]?.source || "FDA DailyMed",
+      reference_url: evidence[0]?.url || null,
+      _fromClinicalFinding: true,
+    };
+  });
+}
+
+/**
+ * Patient-facing findings: prefer legacy summary.actions when present; otherwise
+ * surface clinical_findings (Danny-style interaction-only reviews).
+ */
+export function patientActionsFromAnalysis(analysis) {
+  const summary = analysis?.summary || analysis || {};
+  const actions = Array.isArray(summary.actions) ? summary.actions.filter(Boolean) : [];
+  if (actions.length > 0) return actions;
+  return clinicalFindingsToPatientActions(summary.clinical_findings || []);
+}
+
 /**
  * Group actions into pharmacist-style summary sections.
  * Cost is always last among finding sections (ask-cards follow separately).
