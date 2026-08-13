@@ -227,7 +227,9 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
 
     Returned ``name`` is the clean medication name for pick/storage.
     ``display_name`` may include a long route/form label in parentheses when
-    known from RxNorm SCD/SBD/DF (e.g. ``Penicillin G Sodium (IV injection)``).
+    known from cached/heuristic dose-form labels (e.g. ``Penicillin G Sodium
+    (IV injection)``). Typeahead never blocks on live RxNorm — that enrichment
+    was hanging single-worker hosts (Render) under keystroke load.
     Misspelled SPL variants are never suggested when a correct sibling exists.
     """
     from backend.services.normalization.dose_form_labels import annotate_dose_form_labels
@@ -257,6 +259,10 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
         )
         return local or _autocomplete_from_dailymed_api(query, limit=limit)
 
+    # Prefix / substring first. Fuzzy SequenceMatcher over the full SPL index is
+    # O(n) CPU and stalls a single uvicorn worker on Render when users type
+    # common stems ("met", "asa"). Prefer prefix hits; only fuzzy-fill for typos
+    # or a small near-neighbor sweep on longer tokens.
     scored: list[tuple[float, dict]] = []
     for entry in names:
         name = entry["match_key"]
@@ -265,20 +271,48 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
         elif token in name:
             score = 0.82
         else:
+            continue
+        score += _query_token_bonus(token, name)
+        scored.append((score, entry))
+
+    pool_limit = max(limit * 2, limit + 16)
+    prefix_hits = len(scored)
+    # Short, common stems with enough prefix hits → skip fuzzy entirely.
+    # Longer tokens keep a capped near-neighbor pass (penicillin → penicillamine).
+    # Typos with thin prefix hits get a larger (still capped) fuzzy budget.
+    if prefix_hits >= limit and len(token) < 5:
+        fuzzy_cap = 0
+        stem = ""
+    elif prefix_hits >= limit:
+        fuzzy_cap = 120
+        stem = token[: min(5, len(token))]
+    else:
+        fuzzy_cap = 2500
+        stem = ""
+
+    fuzzy_used = 0
+    if fuzzy_cap:
+        for entry in names:
+            if fuzzy_used >= fuzzy_cap:
+                break
+            name = entry["match_key"]
+            if name.startswith(token) or token in name:
+                continue
+            if stem and not name.startswith(stem):
+                continue
             # Skip expensive similarity when lengths are wildly different.
             if abs(len(name) - len(token)) > max(6, len(token)):
                 continue
+            fuzzy_used += 1
             ratio = SequenceMatcher(None, token, name).ratio()
             if ratio < 0.58:
                 continue
-            score = ratio
-        score += _query_token_bonus(token, name)
-        scored.append((score, entry))
+            score = ratio + _query_token_bonus(token, name)
+            scored.append((score, entry))
 
     scored.sort(key=lambda item: (-item[0], len(item[1]["match_key"]), item[1]["match_key"]))
 
     # Pull a slightly larger name pool, annotate labels, then truncate to limit.
-    pool_limit = min(len(scored), max(limit * 2, limit + 16))
     out: list[dict] = []
     seen: set[str] = set()
     for score, entry in scored:
@@ -291,5 +325,6 @@ def autocomplete_medication_names(query: str, *, limit: int = 8) -> list[dict]:
             break
     if not out:
         return _autocomplete_from_dailymed_api(query, limit=limit)
-    annotated = annotate_dose_form_labels(out, allow_network=True)
+    # Cache + name heuristics only — never open N RxNorm HTTP calls per keystroke.
+    annotated = annotate_dose_form_labels(out, allow_network=False)
     return annotated[:limit]
