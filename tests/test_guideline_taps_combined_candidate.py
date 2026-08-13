@@ -35,8 +35,10 @@ MALE = {"demographic": [{"code": "sex", "value": "male"}]}
 
 @pytest.fixture(scope="module")
 def combined_snapshot():
-    # Ensure candidate exists (idempotent rebuild for local runs).
-    build_guideline_taps_combined_snapshot(overwrite=True)
+    # Rebuild only if missing; preserve closeout packets on existing candidate.
+    snap_dir = SNAP_ROOT / COMBINED
+    if not (snap_dir / "manifest.json").exists():
+        build_guideline_taps_combined_snapshot(overwrite=False)
     snapshot = _load_snapshot(COMBINED)
     assert snapshot is not None
     return snapshot

@@ -1,0 +1,93 @@
+{
+  "artifact_id": "taps_production_activation_package_v1",
+  "status": "PREPARED_NOT_EXECUTED",
+  "prepared_at": "2026-08-13T19:07:33Z",
+  "candidate_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+  "current_production_snapshot": "snap_2026_08_guideline_combined_v1",
+  "current_active_json": {
+    "active_snapshot_id": "snap_2026_08_guideline_combined_v1",
+    "active_policy_snapshot_id": "clinical_policy_v1"
+  },
+  "current_active_json_md5": "6dd7df3cc8ccab72651cd18405a535e9",
+  "would_change": [
+    {
+      "file": "data/knowledge_snapshots/snapshots/snap_2026_08_guideline_taps_combined_v1/manifest.json",
+      "fields": {
+        "production_eligible": {
+          "from": false,
+          "to": true
+        },
+        "active": {
+          "from": false,
+          "to": true
+        }
+      },
+      "note": "Flip combined candidate after KR closeout only"
+    },
+    {
+      "file": "data/knowledge_snapshots/snapshots/snap_2026_08_guideline_taps_combined_v1/screening_instruments/inst_nida_taps_v1.json",
+      "fields": {
+        "active": {
+          "from": false,
+          "to": true
+        },
+        "emits_diagnosis": {
+          "from": false,
+          "to": false,
+          "unchanged": true
+        },
+        "clinical_validation_status": {
+          "from": "approved",
+          "to": "approved",
+          "unchanged": true
+        }
+      }
+    },
+    {
+      "file": "data/knowledge_snapshots/active.json",
+      "fields": {
+        "active_snapshot_id": {
+          "from": "snap_2026_08_guideline_combined_v1",
+          "to": "snap_2026_08_guideline_taps_combined_v1"
+        },
+        "active_policy_snapshot_id": {
+          "from": "clinical_policy_v1",
+          "to": "clinical_policy_v1",
+          "unchanged": true
+        }
+      }
+    }
+  ],
+  "would_not_change": [
+    "snap_2026_08_guideline_combined_v1 content (rollback target)",
+    "emits_diagnosis (remains false)",
+    "substance criteria (still excluded)",
+    "knowledge/screening_instruments/instruments/inst_nida_taps_v1.json withheld stub"
+  ],
+  "proposed_active_json": {
+    "active_snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+    "active_policy_snapshot_id": "clinical_policy_v1"
+  },
+  "execution_status": "NOT_EXECUTED",
+  "post_activation_validation_plan": [
+    "Confirm active.json points at combined snapshot",
+    "Run tests/test_guideline_taps_combined_candidate.py",
+    "Run TAPS core suites (test_taps_*)",
+    "Run guideline gaps governed runtime/parity suites",
+    "E2E: clinician Offer \u2192 patient Start \u2192 sex \u2192 TAPS-1/2 \u2192 score \u2192 clinician result; decline/reoffer path",
+    "Confirm emits_diagnosis false and no medication-derived TAPS score",
+    "Confirm production guideline findings still emit for prior cases"
+  ],
+  "rollback": {
+    "restore_active_json": {
+      "active_snapshot_id": "snap_2026_08_guideline_combined_v1",
+      "active_policy_snapshot_id": "clinical_policy_v1"
+    },
+    "optional_revert_candidate_flags": {
+      "manifest.production_eligible": false,
+      "manifest.active": false,
+      "instrument.active": false
+    },
+    "verify": "Re-run guideline parity; confirm TAPS unavailable/403 while inactive"
+  }
+}

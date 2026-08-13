@@ -92,9 +92,9 @@
       "detail": "PASS_WITH_DOCUMENTED_RETENTION_LIMITS per taps_privacy_review_evidence_v1.json; automated isolation/auth/decline/no-diagnosis evidence in test_taps_privacy_accessibility.py"
     },
     "accessibility_review": {
-      "status": "partial",
+      "status": "pending",
       "label": "Accessibility Review",
-      "detail": "AUTOMATED_PASS_MANUAL_CHECKS_REMAINING per taps_accessibility_review_evidence_v1.json; VoiceOver/NVDA, focus contrast, mobile keyboard parity still open"
+      "detail": "Manual closeout incomplete: 0 PASS / 0 FAIL / 9 NOT_EXECUTED. Automated markers PASS. See taps_accessibility_manual_closeout_v1.json."
     },
     "clinical_review": {
       "status": "complete",
@@ -130,6 +130,53 @@
       "action": "preactivation_staging_validation_recorded",
       "actor": "governed_preactivation_validation",
       "detail": "Parallel staging PASS; E2E staging workflow PASS; privacy PASS_WITH_DOCUMENTED_RETENTION_LIMITS; a11y automated pass with manual checks remaining; active:false / production_eligible:false / active.json unchanged (md5 6dd7df3cc8ccab72651cd18405a535e9)."
+    },
+    {
+      "timestamp": "2026-08-13T19:06:29Z",
+      "action": "reviewer_assignment_template_prepared",
+      "actor": "governed_preactivation_closeout",
+      "detail": "Assignment fields prepared; clinical_reviewer remains null; no invented identity."
+    },
+    {
+      "timestamp": "2026-08-13T19:07:33Z",
+      "action": "production_readiness_closeout_recorded",
+      "actor": "governed_preactivation_closeout",
+      "detail": "Accessibility manual checks NOT_EXECUTED (not marked complete). Reviewer assignment template prepared with null fields. Activation package prepared but NOT executed. active.json unchanged."
     }
-  ]
+  ],
+  "clinical_reviewer_assignment": {
+    "status": "pending_human_entry",
+    "governance_search": "No named clinical reviewer identity found in project KR records or admission HUMAN_CLINICAL_PRODUCT_SIGNOFF for KR-00015. Do not invent.",
+    "fields_requiring_human_entry": {
+      "clinical_reviewer": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer",
+        "description": "Reviewer full name"
+      },
+      "clinical_reviewer_role": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.clinical_reviewer_role",
+        "description": "Reviewer role"
+      },
+      "review_date": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.review_date",
+        "description": "ISO-8601 review/sign-off date"
+      },
+      "approval_signoff_reference": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.approval_signoff_reference",
+        "description": "Sign-off reference ID/URL/ticket"
+      }
+    },
+    "clinical_reviewer_role": null,
+    "review_date": null,
+    "approval_signoff_reference": null,
+    "clear_blocker_when": "All four fields populated by human; clinical_reviewer_not_assigned may then be cleared. Still separate from production_activation_not_approved."
+  },
+  "accessibility_manual_closeout_ref": "(see combined candidate packet)"
 }

@@ -39,6 +39,9 @@ _TAPS_INCLUDED: dict[str, tuple[str, ...]] = {
     # Optional post-build packet; copied when present (not required from substance v3).
     "clinical_review_packets_optional": (
         "taps_combined_parallel_vs_production_v1.json",
+        "taps_accessibility_manual_closeout_v1.json",
+        "taps_combined_activation_readiness_audit_v1.json",
+        "taps_production_activation_package_v1.json",
     ),
 }
 

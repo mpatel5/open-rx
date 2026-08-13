@@ -1,6 +1,6 @@
 {
   "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
-  "built_at": "2026-08-13T19:03:26Z",
+  "built_at": "2026-08-13T19:06:29Z",
   "included": [
     {
       "path": "criteria/crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055.json",
@@ -194,7 +194,7 @@
       "id": "inst_nida_taps_v1",
       "source_snapshot": "snap_2026_08_substance_evidence_v3",
       "reason": "taps_clinical_validation_approved_activation_blocked",
-      "sha256": "20f0f0ccabc268272c3d10d457be8b189ad2701ee7a229cac1d551b51a263a3a"
+      "sha256": "4b06813cd603aaf781e79ef511ba73b330f855bad3c7d22b85ea362ece1e102a"
     },
     {
       "path": "source_artifacts/art_nida_taps_v1_admission.json",

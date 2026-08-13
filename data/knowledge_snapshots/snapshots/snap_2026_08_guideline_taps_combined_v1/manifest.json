@@ -16,7 +16,7 @@
   "knowledge_review_count": 1,
   "source_artifact_count": 1,
   "patient_language_review_count": 1,
-  "clinical_review_packet_count": 6,
+  "clinical_review_packet_count": 9,
   "recommendation_count": 0,
   "intervention_pathway_count": 0,
   "safety_signal_count": 0,
@@ -280,7 +280,7 @@
         "id": "inst_nida_taps_v1",
         "source_snapshot": "snap_2026_08_substance_evidence_v3",
         "reason": "taps_clinical_validation_approved_activation_blocked",
-        "sha256": "20f0f0ccabc268272c3d10d457be8b189ad2701ee7a229cac1d551b51a263a3a"
+        "sha256": "4b06813cd603aaf781e79ef511ba73b330f855bad3c7d22b85ea362ece1e102a"
       },
       {
         "path": "source_artifacts/art_nida_taps_v1_admission.json",
@@ -562,7 +562,7 @@
     "active_json_modified": false,
     "note": "Candidate only. Keep active.json pointing at snap_2026_08_guideline_combined_v1 until explicit activation approval."
   },
-  "built_at": "2026-08-13T19:03:26Z",
+  "built_at": "2026-08-13T19:06:29Z",
   "builder": "guideline_taps_combined_builder",
   "content_hash": "6296fdd762e0d4b1106c7ab8f5b475eb6dab851f8af472cd664e63f5f5162f9f"
 }
