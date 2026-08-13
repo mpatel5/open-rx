@@ -72,10 +72,23 @@ def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
                 UNIQUE(patient_id, patient_review_id, clinician_id)
             );
 
+            CREATE TABLE IF NOT EXISTS submission_messages (
+                id TEXT PRIMARY KEY,
+                submission_id TEXT NOT NULL,
+                sender_role TEXT NOT NULL,
+                sender_user_id INTEGER NOT NULL,
+                body TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                read_at TEXT,
+                FOREIGN KEY (submission_id) REFERENCES patient_clinician_submissions(id)
+            );
+
             CREATE INDEX IF NOT EXISTS idx_handoff_clinician_submitted
                 ON patient_clinician_submissions(clinician_id, submitted_at DESC);
             CREATE INDEX IF NOT EXISTS idx_handoff_patient_review
                 ON patient_clinician_submissions(patient_id, patient_review_id);
+            CREATE INDEX IF NOT EXISTS idx_submission_messages_submission
+                ON submission_messages(submission_id, created_at ASC);
             """
         )
         conn.commit()
@@ -393,3 +406,168 @@ def mark_submission_viewed(clinician_id: int, submission_id: str) -> dict[str, A
             (submission_id,),
         ).fetchone()
     return _row_to_dict(updated)
+
+
+def _message_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "submissionId": row["submission_id"],
+        "senderRole": row["sender_role"],
+        "senderUserId": int(row["sender_user_id"]),
+        "body": row["body"],
+        "createdAt": row["created_at"],
+        "readAt": row["read_at"],
+    }
+
+
+def _get_submission_row(conn: sqlite3.Connection, submission_id: str) -> sqlite3.Row:
+    row = conn.execute(
+        "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+        (submission_id,),
+    ).fetchone()
+    if not row:
+        raise HandoffError("Submission not found.", status_code=404)
+    return row
+
+
+def _assert_submission_access(
+    row: sqlite3.Row,
+    *,
+    patient_id: int | None = None,
+    clinician_id: int | None = None,
+) -> None:
+    if patient_id is not None and int(row["patient_id"]) != int(patient_id):
+        raise HandoffError("Submission not found.", status_code=404)
+    if clinician_id is not None and int(row["clinician_id"]) != int(clinician_id):
+        raise HandoffError("Submission not found.", status_code=404)
+
+
+def list_submission_messages(
+    submission_id: str,
+    *,
+    patient_id: int | None = None,
+    clinician_id: int | None = None,
+) -> list[dict[str, Any]]:
+    with _connect() as conn:
+        row = _get_submission_row(conn, submission_id)
+        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
+        messages = conn.execute(
+            """
+            SELECT * FROM submission_messages
+            WHERE submission_id = ?
+            ORDER BY created_at ASC, id ASC
+            """,
+            (submission_id,),
+        ).fetchall()
+    return [_message_to_dict(item) for item in messages]
+
+
+def post_submission_message(
+    submission_id: str,
+    *,
+    sender_role: str,
+    sender_user_id: int,
+    body: str,
+    patient_id: int | None = None,
+    clinician_id: int | None = None,
+) -> dict[str, Any]:
+    text = " ".join(str(body or "").split()).strip()
+    if not text:
+        raise HandoffError("Message body is required.")
+    if len(text) > 4000:
+        raise HandoffError("Message is too long (4000 character max).")
+    if sender_role not in {"patient", "clinician"}:
+        raise HandoffError("Invalid sender role.")
+
+    now = _iso()
+    message_id = _new_id("msg")
+    with _connect() as conn:
+        row = _get_submission_row(conn, submission_id)
+        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
+        if sender_role == "patient" and int(row["patient_id"]) != int(sender_user_id):
+            raise HandoffError("Not allowed to message on this submission.", status_code=403)
+        if sender_role == "clinician" and int(row["clinician_id"]) != int(sender_user_id):
+            raise HandoffError("Not allowed to message on this submission.", status_code=403)
+        conn.execute(
+            """
+            INSERT INTO submission_messages (
+                id, submission_id, sender_role, sender_user_id, body, created_at, read_at
+            ) VALUES (?, ?, ?, ?, ?, ?, NULL)
+            """,
+            (message_id, submission_id, sender_role, int(sender_user_id), text, now),
+        )
+        conn.commit()
+        created = conn.execute(
+            "SELECT * FROM submission_messages WHERE id = ?",
+            (message_id,),
+        ).fetchone()
+    return _message_to_dict(created)
+
+
+def mark_submission_messages_read(
+    submission_id: str,
+    *,
+    reader_role: str,
+    patient_id: int | None = None,
+    clinician_id: int | None = None,
+) -> dict[str, Any]:
+    if reader_role not in {"patient", "clinician"}:
+        raise HandoffError("Invalid reader role.")
+    counterpart = "clinician" if reader_role == "patient" else "patient"
+    now = _iso()
+    with _connect() as conn:
+        row = _get_submission_row(conn, submission_id)
+        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
+        conn.execute(
+            """
+            UPDATE submission_messages
+            SET read_at = COALESCE(read_at, ?)
+            WHERE submission_id = ?
+              AND sender_role = ?
+              AND read_at IS NULL
+            """,
+            (now, submission_id, counterpart),
+        )
+        conn.commit()
+    return {
+        "ok": True,
+        "messages": list_submission_messages(
+            submission_id,
+            patient_id=patient_id,
+            clinician_id=clinician_id,
+        ),
+    }
+
+
+def unread_message_counts_for_patient(patient_id: int) -> dict[str, int]:
+    with _connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT m.submission_id AS submission_id, COUNT(*) AS unread
+            FROM submission_messages m
+            JOIN patient_clinician_submissions s ON s.id = m.submission_id
+            WHERE s.patient_id = ?
+              AND m.sender_role = 'clinician'
+              AND m.read_at IS NULL
+            GROUP BY m.submission_id
+            """,
+            (patient_id,),
+        ).fetchall()
+    return {str(row["submission_id"]): int(row["unread"]) for row in rows}
+
+
+def unread_message_counts_for_clinician(clinician_id: int) -> dict[str, int]:
+    with _connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT m.submission_id AS submission_id, COUNT(*) AS unread
+            FROM submission_messages m
+            JOIN patient_clinician_submissions s ON s.id = m.submission_id
+            WHERE s.clinician_id = ?
+              AND m.sender_role = 'patient'
+              AND m.read_at IS NULL
+            GROUP BY m.submission_id
+            """,
+            (clinician_id,),
+        ).fetchall()
+    return {str(row["submission_id"]): int(row["unread"]) for row in rows}

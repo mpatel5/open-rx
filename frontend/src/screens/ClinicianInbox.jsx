@@ -1,4 +1,10 @@
+import { useState } from "react";
 import ClinicianNavRail from "../components/clinical/ClinicianNavRail";
+import SubmissionMessageThread from "../components/SubmissionMessageThread";
+import {
+  listClinicianSubmissionMessages,
+  postClinicianSubmissionMessage,
+} from "../api";
 import { sortInbox } from "../lib/clinicianWorkspace";
 import { formatPanelTimestamp } from "../lib/clinicianPatientPanel";
 import "../styles/clinical-mission-control.css";
@@ -14,6 +20,8 @@ export default function ClinicianInbox({
   onMarkRead,
 }) {
   const items = sortInbox(workspace);
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
+  const selectedSubmission = submissions.find((item) => item.id === selectedSubmissionId) || null;
 
   return (
     <div className="cmc-shell cmc-shell--panel">
@@ -40,7 +48,10 @@ export default function ClinicianInbox({
                   key={submission.id}
                   type="button"
                   className={`cmc-panel-row${submission.status === "viewed" ? "" : " cmc-panel-row--unread"}`}
-                  onClick={() => onOpenSubmission?.(submission)}
+                  onClick={() => {
+                    setSelectedSubmissionId(submission.id);
+                    onOpenSubmission?.(submission);
+                  }}
                 >
                   <div className="cmc-panel-row-main">
                     <p className="cmc-panel-row-title">New medication review</p>
@@ -59,33 +70,41 @@ export default function ClinicianInbox({
               ))}
             </div>
           )}
+          {selectedSubmission && (
+            <SubmissionMessageThread
+              submission={selectedSubmission}
+              role="clinician"
+              loadMessages={listClinicianSubmissionMessages}
+              sendMessage={postClinicianSubmissionMessage}
+            />
+          )}
         </section>
 
         {items.length > 0 && (
           <section className="cmc-panel-section" aria-labelledby="clinical-activity-title">
             <h2 id="clinical-activity-title" className="cmc-section-title">Clinical activity</h2>
-          <div className="cmc-panel-list">
-            {items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`cmc-panel-row${item.read ? "" : " cmc-panel-row--unread"}`}
-                onClick={() => {
-                  onMarkRead?.(item.id);
-                  onOpenCase?.(item.caseId);
-                }}
-              >
-                <div className="cmc-panel-row-main">
-                  <p className="cmc-panel-row-title">{item.title}</p>
-                  <p className="cmc-panel-row-meta">{item.patientName || "Patient"}</p>
-                  {item.body && <p className="cmc-panel-row-diagnoses">{item.body}</p>}
-                </div>
-                <div className="cmc-panel-row-side">
-                  <p className="cmc-panel-row-time">{formatPanelTimestamp(item.createdAt)}</p>
-                </div>
-              </button>
-            ))}
-          </div>
+            <div className="cmc-panel-list">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`cmc-panel-row${item.read ? "" : " cmc-panel-row--unread"}`}
+                  onClick={() => {
+                    onMarkRead?.(item.id);
+                    onOpenCase?.(item.caseId);
+                  }}
+                >
+                  <div className="cmc-panel-row-main">
+                    <p className="cmc-panel-row-title">{item.title}</p>
+                    <p className="cmc-panel-row-meta">{item.patientName || "Patient"}</p>
+                    {item.body && <p className="cmc-panel-row-diagnoses">{item.body}</p>}
+                  </div>
+                  <div className="cmc-panel-row-side">
+                    <p className="cmc-panel-row-time">{formatPanelTimestamp(item.createdAt)}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </section>
         )}
       </main>

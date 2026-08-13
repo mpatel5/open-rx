@@ -7,6 +7,8 @@ import {
   evaluateAdaptiveIntake,
   fetchAllergyOptions,
   listPatientSubmissions,
+  listPatientSubmissionMessages,
+  postPatientSubmissionMessage,
   streamAssistant,
   streamMedicationQuestion,
   submitPatientReviewToClinician,
@@ -16,6 +18,7 @@ import PatientConfirmSummary from "../components/PatientConfirmSummary";
 import PatientFindingCards from "../components/PatientFindingCards";
 import PatientReviewSaveActions from "../components/PatientReviewSaveActions";
 import SaveReviewPrompt from "../components/SaveReviewPrompt";
+import SubmissionMessageThread from "../components/SubmissionMessageThread";
 import CostIntakeFlow from "../components/CostIntakeFlow";
 import { medicationNamesFromCostProfile } from "../lib/costIntakeForm";
 import MedicationQuestionFlow from "../components/MedicationQuestionFlow";
@@ -88,6 +91,7 @@ import {
   suggestionName,
 } from "../lib/medAutocomplete";
 import { patientCaseDefaultName, patientCaseLabel, isPatientCaseOpenable, compactMessagesForPatientCaseSave } from "../lib/patientCases";
+import { segmentMedicationMentions } from "../lib/medicationAnswerTags";
 import "../styles/clinical-mission-control.css";
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 180;
@@ -457,6 +461,7 @@ function PatientHome({
   const [patientView, setPatientView] = useState("dashboard");
   const [expandedReportId, setExpandedReportId] = useState(null);
   const [showGuestSavePrompt, setShowGuestSavePrompt] = useState(false);
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState(null);
   const [submissionUpdates, setSubmissionUpdates] = useState([]);
   const [submissionUpdatesLoading, setSubmissionUpdatesLoading] = useState(false);
   const [submissionUpdatesError, setSubmissionUpdatesError] = useState(null);
@@ -1791,6 +1796,7 @@ function PatientHome({
         text: "",
         streaming: true,
         evidence: [],
+        medication,
       },
     ]);
     let evidence = [];
@@ -2113,6 +2119,7 @@ function PatientHome({
         text: "",
         streaming: true,
         evidence: [],
+        medication,
       },
     ]);
     let evidence = [];
@@ -2996,19 +3003,37 @@ function PatientHome({
             </div>
           )}
           <div className="patient-submission-list">
-            {submissionUpdates.map((submission) => (
-              <article key={submission.id} className="patient-submission-row">
-                <div>
-                  <h2>{submission.clinicianName}</h2>
-                  <p>
-                    Medication review · {submission.medicationCount ?? "—"} medicines · {formatSavedReviewWhen(submission.submittedAt)}
-                  </p>
-                </div>
-                <span className={`patient-submission-status patient-submission-status--${submission.status}`}>
-                  {submission.status === "viewed" ? "Viewed" : "Sent"}
-                </span>
-              </article>
-            ))}
+            {submissionUpdates.map((submission) => {
+              const selected = selectedSubmissionId === submission.id;
+              return (
+                <article key={submission.id} className="patient-submission-row">
+                  <button
+                    type="button"
+                    className="patient-report-open"
+                    onClick={() => setSelectedSubmissionId((current) => (
+                      current === submission.id ? null : submission.id
+                    ))}
+                    aria-expanded={selected}
+                  >
+                    <strong>{submission.clinicianName}</strong>
+                    <span>
+                      Medication review · {submission.medicationCount ?? "—"} medicines · {formatSavedReviewWhen(submission.submittedAt)}
+                    </span>
+                  </button>
+                  <span className={`patient-submission-status patient-submission-status--${submission.status}`}>
+                    {submission.status === "viewed" ? "Viewed" : "Awaiting Review"}
+                  </span>
+                  {selected && (
+                    <SubmissionMessageThread
+                      submission={submission}
+                      role="patient"
+                      loadMessages={listPatientSubmissionMessages}
+                      sendMessage={postPatientSubmissionMessage}
+                    />
+                  )}
+                </article>
+              );
+            })}
           </div>
         </section>
       )}
@@ -3296,10 +3321,34 @@ function PatientHome({
             );
           }
           const isAskAnswer = message.kind === "ask_answer";
+          const medicationNames = [
+            message.medication,
+            mqMedication,
+            seMedication,
+            ...(message.medications || []),
+          ].filter(Boolean);
+          const answerSegments = isAskAnswer && message.text
+            ? segmentMedicationMentions(message.text, medicationNames)
+            : null;
           const messageBody = (
             <>
               {message.text && (
-                <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
+                answerSegments ? (
+                  <p className="thread-message-text">
+                    {answerSegments.map((segment, index) => (
+                      segment.type === "medication" ? (
+                        <span key={`${message.id}-med-${index}`} className="med-answer-tag">
+                          {segment.value}
+                        </span>
+                      ) : (
+                        <span key={`${message.id}-text-${index}`}>{segment.value}</span>
+                      )
+                    ))}
+                    {message.streaming ? "…" : ""}
+                  </p>
+                ) : (
+                  <p className="thread-message-text">{message.text}{message.streaming ? "…" : ""}</p>
+                )
               )}
               {Array.isArray(message.evidence) && message.evidence.length > 0 && (
                 <div className="finding-evidence mq-evidence" aria-label="Evidence sources">

@@ -27,51 +27,55 @@ export function emptyMqForm() {
 }
 
 function markCards(cards) {
-  return cards.map((card, index) => ({
-    ...card,
-    status: card.complete
-      ? "complete"
-      : (index === cards.length - 1 ? "active" : "pending"),
-  }));
+  let sawIncomplete = false;
+  return cards.map((card) => {
+    if (card.complete) {
+      return { ...card, status: "complete" };
+    }
+    if (!sawIncomplete) {
+      sawIncomplete = true;
+      return { ...card, status: "active" };
+    }
+    return { ...card, status: "pending" };
+  });
 }
 
 /**
- * Ordered visible cards. Gates appear one at a time after a question is set.
+ * Ordered visible cards. Completed cards stay visible, the current card is
+ * active, and known future steps appear collapsed as pending.
  */
 export function visibleMqCards(form) {
   const cards = [];
   const add = (id, complete, extra = {}) => {
     cards.push({ id, complete, ...extra });
-    return complete;
   };
 
-  if (!add("medication", form.medConfirmed && Boolean(form.medication))) {
-    return markCards(cards);
-  }
+  add("medication", form.medConfirmed && Boolean(form.medication));
+  add("question", Boolean(form.questionText));
 
-  if (!add("question", Boolean(form.questionText))) {
-    return markCards(cards);
-  }
-
-  const gates = requiredGatesForMedicationQuestion({
-    medication: form.medication,
-    questionText: form.questionText,
-    questionId: form.questionId,
-    facts: form.facts || {},
-  });
-  for (const gate of gates) {
-    if (!add(`gate:${gate.id}`, false, { gate })) {
-      return markCards(cards);
+  if (form.questionText) {
+    const gates = requiredGatesForMedicationQuestion({
+      medication: form.medication,
+      questionText: form.questionText,
+      questionId: form.questionId,
+      facts: form.facts || {},
+    });
+    for (const gate of gates) {
+      const answered = Boolean((form.facts || {})[gate.id]);
+      add(`gate:${gate.id}`, answered, { gate });
     }
   }
 
   add("ask", false);
+
+  // Mark statuses: keep completed; first incomplete is active; rest pending.
   return markCards(cards);
 }
 
 export function mqFormReadyToAsk(form) {
   const cards = visibleMqCards(form);
-  return cards[cards.length - 1]?.id === "ask";
+  const active = cards.find((card) => card.status === "active");
+  return active?.id === "ask";
 }
 
 export function mqAskPayload(form) {
