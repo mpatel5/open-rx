@@ -1,0 +1,380 @@
+{
+  "packet_id": "crp_inst_nida_taps_v1_admission",
+  "instrument_id": "inst_nida_taps_v1",
+  "instrument_version": "2.0.0-admission",
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "review_status": "clinical_product_approved_activation_blocked",
+  "activation_status": {
+    "active": false,
+    "clinical_validation_status": "approved",
+    "emits_diagnosis": false,
+    "snapshot_production_eligible": false,
+    "production_activation_approved": false,
+    "note": "HUMAN clinical/product sign-off for decisions A\u2013E is complete. clinical_validation_status=approved reflects instrument-level review only. active remains false; snapshot production_eligible remains false. Production activation is a separate governance gate."
+  },
+  "source_verification": {
+    "canonical_name": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+    "official_urls": [
+      "https://nida.nih.gov/taps2",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5291717/"
+    ],
+    "document_version": "2.0; 4.00; 09-19-17",
+    "publication": "McNeely et al., Ann Intern Med. 2016;165:690-699",
+    "source_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+    "retrieval_date": "2026-08-01"
+  },
+  "instrument_structure": {
+    "stages": [
+      "taps_1",
+      "taps_2"
+    ],
+    "taps_1_question_count": 5,
+    "taps_2_question_count": 28,
+    "dimensions": [
+      "tobacco",
+      "alcohol",
+      "marijuana",
+      "cocaine_meth",
+      "heroin",
+      "opioid_rx",
+      "sedative_rx",
+      "stimulant_rx",
+      "other_recreational"
+    ],
+    "sex_specific_questions": [
+      "taps1_alcohol_male",
+      "taps1_alcohol_female",
+      "taps2_alcohol_4plus_female",
+      "taps2_alcohol_5plus_male"
+    ]
+  },
+  "SOURCE_VERIFIED": {
+    "question_wording": {
+      "status": "source_verified",
+      "notes": "Prompts preserved from NIDA TAPS admission package; no silent rewrite in this audit."
+    },
+    "scoring": {
+      "status": "source_verified",
+      "method": "Sum 1 point per yes on scored visible TAPS-2 items within each substance class. Free-text is unscored.",
+      "cutoffs": {
+        "0": "No Use in Past 3 Months",
+        "1": "Problem Use",
+        "2+": "Higher Risk"
+      },
+      "by_dimension": [
+        {
+          "dimension_id": "tobacco",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016 (0\u20133 tobacco)"
+        },
+        {
+          "dimension_id": "alcohol",
+          "reachable_scores": "0-4",
+          "scored_items": 4,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016 (0\u20134 alcohol); sex-specific binge thresholds >5 male / >4 female"
+        },
+        {
+          "dimension_id": "marijuana",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "cocaine_meth",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "heroin",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "opioid_rx",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "sedative_rx",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "stimulant_rx",
+          "reachable_scores": "0-3",
+          "scored_items": 3,
+          "cutoffs": "0 / 1 / 2+",
+          "authority": "https://nida.nih.gov/taps2 scoring table; McNeely 2016"
+        },
+        {
+          "dimension_id": "other_recreational",
+          "reachable_scores": "0-1",
+          "scored_items": 1,
+          "cutoffs": "0 = No Use in Past 3 Months; 1 = Problem Use; Higher Risk not reachable",
+          "authority": "NIDA instrument item set (gate scored; free-text unscored). McNeely notes follow-ups for substance classes with yes-use; other class in published electronic tool has no second scored follow-up."
+        }
+      ],
+      "labels_authority": "Problem Use and Higher Risk labels are used on https://nida.nih.gov/taps2. They are screening risk categories, not diagnoses."
+    },
+    "branching": {
+      "status": "source_verified",
+      "taps1_to_taps2": "TAPS-1 response other than Never reveals the corresponding TAPS-2 gate question(s) only.",
+      "taps2_skip_logic": "TAPS-2 gate Yes reveals scored follow-ups (and unscored free-text for other). Gate No leaves follow-ups hidden.",
+      "sex_specific_alcohol": "Male: 5+ drinks/day items; Female: 4+ drinks/day items (TAPS-1 and TAPS-2), matching McNeely 2016 / NIDA tool notes."
+    },
+    "clinical_performance_note_not_a_cutoff_change": {
+      "status": "source_verified_context",
+      "note": "NIDA states DSM-5 SUD detection at cutoff 2+ has adequate sensitivity (>70%) only for tobacco, alcohol, and marijuana; further assessment should be conducted for patients with score 1+ for other substances. This is clinical follow-up guidance, not a change to the 0/1/2+ score labels."
+    },
+    "status": "PASS",
+    "evidence": [
+      "NIDA https://nida.nih.gov/taps2 scoring table labels retained exactly",
+      "McNeely 2016 score ranges and gate\u2192follow-up branching verified against implementation",
+      "Sex-specific alcohol thresholds (5+ male / 4+ female) match McNeely/NIDA",
+      "other_recreational max score 1 matches stored NIDA instrument item set (gate scored; free-text unscored)",
+      "Interpretation-label audit: keep NIDA labels; further-assessment is clinician action overlay for non-TAM classes"
+    ]
+  },
+  "ENGINEERING_VERIFIED": {
+    "branching_implementation": {
+      "status": "fixed_and_verified",
+      "issue_found": "Prior show_groups on TAPS-1 positive revealed entire substance groups including follow-ups before gate Yes.",
+      "fix": "TAPS-1 positive now show_questions gates only; TAPS-2 gate Yes reveals follow-ups."
+    },
+    "sex_visibility_on_reveal": {
+      "status": "fixed_and_verified",
+      "issue_found": "Branching reveal previously ignored visibility_expression, so both male and female alcohol binge items could become visible.",
+      "fix": "ScreeningEngine applies visibility_expression when revealing branched questions."
+    },
+    "scoring_implementation": {
+      "status": "verified",
+      "notes": "Per-dimension yes=1 point on visible scored items; free-text excluded from scoring_rules items."
+    },
+    "unreachable_states": {
+      "status": "fixed_and_verified",
+      "issue_found": "other_recreational_higher_risk required minimum_score 2 while only one scored item existed (max score 1).",
+      "fix": "Removed other_recreational_higher_risk interpretation band. No other dimension had unreachable Higher Risk."
+    },
+    "emits_diagnosis": {
+      "status": "verified",
+      "value": false
+    },
+    "inactive_instrument_not_production_offered": {
+      "status": "verified",
+      "notes": "active remains false; assess_instrument_availability blocks production offer when inactive / validation pending / snapshot inactive."
+    },
+    "status": "PASS",
+    "evidence": [
+      "TAPS-1 positive reveals gates only; TAPS-2 gate Yes reveals follow-ups (engine + instrument branching)",
+      "visibility_expression applied on branch reveal (sex-specific alcohol)",
+      "other_recreational_higher_risk band removed (unreachable)",
+      "emits_diagnosis remains false; decline_session returns screening_result:null",
+      "tests/test_taps_source_faithful_scoring.py + tests/test_taps_content_admission.py passing",
+      "offer gate requires active + clinical_validation_status approved + content available (currently not offered)"
+    ]
+  },
+  "HUMAN_CLINICAL_PRODUCT_SIGN_OFF_REQUIRED": [
+    {
+      "id": "patient_presentation_language",
+      "status": "approved",
+      "question": "Confirm patient introduction/disclaimer/result presentation language before activation (optional screening; not a diagnosis).",
+      "completed_at": "2026-08-13T18:30:06Z"
+    },
+    {
+      "id": "when_to_offer_taps",
+      "status": "approved",
+      "question": "Confirm when OpenRx should offer TAPS (e.g., after governed CNS/opioid-sedative med-safety findings vs always optional).",
+      "completed_at": "2026-08-13T18:30:06Z"
+    },
+    {
+      "id": "decline_skip_workflow",
+      "status": "approved",
+      "question": "Confirm decline/skip/not-now workflow and whether declined status should resurface later.",
+      "completed_at": "2026-08-13T18:30:06Z"
+    },
+    {
+      "id": "missing_sex_demographic",
+      "status": "approved",
+      "question": "Official TAPS defines male vs female alcohol items but does not define OpenRx product behavior when sex is missing/unknown. Confirm how to collect sex or which alcohol item(s) to show.",
+      "completed_at": "2026-08-13T18:30:06Z"
+    },
+    {
+      "id": "other_recreational_presentation",
+      "status": "approved",
+      "question": "Confirm clinician/patient presentation when other_recreational max score is 1 (Problem Use only; Higher Risk unreachable). No invented second scored item was added.",
+      "completed_at": "2026-08-13T18:30:06Z"
+    },
+    {
+      "id": "sud_followup_messaging",
+      "status": "approved",
+      "question": "Confirm whether/how to surface NIDA's further-assessment guidance for score 1+ on substances other than tobacco/alcohol/marijuana without implying a diagnosis.",
+      "completed_at": "2026-08-13T18:30:06Z"
+    }
+  ],
+  "ambiguity_notes": [
+    "TAPS-1 item 4 screens illicit drugs broadly; TAPS-2 reveals marijuana, cocaine/meth, heroin, and other recreational gates when positive.",
+    "TAPS-1 item 5 screens prescription misuse broadly; TAPS-2 reveals opioid, sedative, and stimulant prescription gates when positive.",
+    "Other recreational follow-up includes a free-text comments field not scored as yes/no."
+  ],
+  "positive_test_cases": [
+    {
+      "case_id": "all_never",
+      "description": "All TAPS-1 responses Never; no TAPS-2 groups revealed"
+    },
+    {
+      "case_id": "tobacco_positive",
+      "description": "TAPS-1 tobacco not Never; tobacco gate only until gate Yes"
+    },
+    {
+      "case_id": "gate_no_score_zero",
+      "description": "TAPS-1 positive + TAPS-2 gate No => dimension score 0 (No Use in Past 3 Months)"
+    },
+    {
+      "case_id": "male_alcohol_path",
+      "description": "Male alcohol TAPS-1/TAPS-2 binge items; female binge hidden"
+    },
+    {
+      "case_id": "female_alcohol_path",
+      "description": "Female alcohol TAPS-1/TAPS-2 binge items; male binge hidden"
+    },
+    {
+      "case_id": "other_recreational_max_one",
+      "description": "Other recreational gate Yes max score 1; no Higher Risk band"
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "case_id": "inactive_instrument",
+      "description": "Instrument active:false blocks availability"
+    },
+    {
+      "case_id": "no_diagnosis_emission",
+      "description": "emits_diagnosis:false; result_kind validated_screening_result only"
+    },
+    {
+      "case_id": "no_unreachable_higher_risk_other",
+      "description": "other_recreational_higher_risk band absent"
+    }
+  ],
+  "INTERPRETATION_LABEL_AUDIT": {
+    "status": "completed_pending_human_sign_off",
+    "date": "2026-08-13",
+    "authorities": [
+      "https://nida.nih.gov/taps2 \u2014 Screening Tool Cutoffs and Scoring Thresholds table",
+      "https://nida.nih.gov/taps2 \u2014 SUD sensitivity caveat + further assessment for score 1+ on other substances",
+      "McNeely et al., Ann Intern Med. 2016;165:690-699 \u2014 1+ problem use; 2+ evaluated for SUD; for other drugs further assess at 1+"
+    ],
+    "conclusion": "The exact NIDA risk-category labels (No Use in Past 3 Months / Problem Use / Higher Risk) are explicitly published as the score\u2192category mapping for TAPS scores and are not substance-class-specific in the NIDA table. Replacing them with invented phrases such as 'Positive screening result' or 'Further assessment recommended' is NOT supported as score labels. McNeely/NIDA further-assessment language is clinical ACTION guidance for non-tobacco/alcohol/marijuana classes at score 1+, not an alternate risk-category name. 2+ must never be presented as a diagnosis or SUD classification.",
+    "recommendation": {
+      "patient_score_labels": {
+        "0": "No Use in Past 3 Months",
+        "1": "Problem Use",
+        "2+": "Higher Risk"
+      },
+      "clinician_action_overlay_for_non_tam_classes": "For heroin, Rx opioids, sedatives, stimulants, cocaine/meth, and other recreational: keep NIDA score labels, and add clinician action text drawn from NIDA: 'Further assessment should be conducted for patients with a score of 1+ for other substances.' Do not relabel 1 as 'Further assessment recommended' in place of 'Problem Use'.",
+      "never": [
+        "Present 2+ as DSM-5 SUD diagnosis",
+        "Present Higher Risk as confirmed substance use disorder",
+        "Invent non-NIDA score category names"
+      ]
+    }
+  },
+  "HUMAN_CLINICAL_PRODUCT_SIGNOFF": {
+    "status": "APPROVED",
+    "human_approval_recorded": true,
+    "activation_approved": false,
+    "note": "Final human clinical/product sign-off accepted for A\u2013E. NOT production activation. active=false; production_eligible=false; emits_diagnosis=false.",
+    "decisions": {
+      "A_patient_presentation": {
+        "status": "approved",
+        "options": [
+          "1",
+          "2",
+          "4"
+        ],
+        "policy": "Keep existing patient intro/result language; render NIDA attribution and official source link on offer card; chrome 'Substance use screening'."
+      },
+      "B_offer_policy": {
+        "status": "approved",
+        "option": "4_hybrid",
+        "policy": "Offer by clinician independently OR in substance/medication-safety context. Medication findings are offer context only and never generate TAPS scores, positive screens, misuse/abuse/addiction/SUD/OUD."
+      },
+      "C_decline_policy": {
+        "status": "approved",
+        "options": [
+          "2",
+          "4"
+        ],
+        "policy": "Persist Not now for current patient/review context. Declined => no result/score/risk category/diagnosis/adverse flag; medication findings unchanged. Clinician wording: 'Screening declined \u2014 no result.' Re-offer on subsequent encounter/review or explicit clinician re-offer. No N-day interval.",
+        "clinician_wording": "Screening declined \u2014 no result."
+      },
+      "D_missing_sex": {
+        "status": "approved",
+        "option": "3",
+        "policy": "Collect sex immediately before TAPS begins, explained as needed only to select the appropriate alcohol question. No inference/default/both questions/silent omission. If not provided, alcohol dimension incomplete/not assessed.",
+        "pre_screen_copy": {
+          "title": "One detail before you begin",
+          "explanation": "This answer is needed only to select the appropriate alcohol screening question."
+        }
+      },
+      "E_clinician_one_plus_overlay": {
+        "status": "approved",
+        "option": "1",
+        "policy": "Keep NIDA categories. For non-TAM classes at score >= 1, separate clinician action: 'Further assessment recommended. This screening result is not a diagnosis.' with NIDA/McNeely provenance. Diagnosis wording: 'Not assessed by TAPS'. Surface clinician disclaimer and attribution; do not rely on raw JSON as primary presentation.",
+        "action_copy": "Further assessment recommended. This screening result is not a diagnosis.",
+        "diagnosis_copy": "Not assessed by TAPS"
+      }
+    },
+    "approved_at": "2026-08-13T18:30:06Z"
+  },
+  "NON_BLOCKING_PRODUCT_GAPS": {
+    "classification": "non_blocking_product_engineering_gaps",
+    "not_source_fidelity_failures": true,
+    "not_scoring_failures": true,
+    "items": [
+      {
+        "id": "clinician_independent_offer_ui",
+        "detail": "Clinician independent-offer UI not yet implemented end-to-end (report/API supports clinician_offered_screening_instruments / re-offer lists)."
+      },
+      {
+        "id": "guest_prestart_decline_session_persistence",
+        "detail": "Guest pre-start decline persistence is session-based when no clinician_review_id exists (plus local sessionStorage)."
+      },
+      {
+        "id": "technical_json_behind_details",
+        "detail": "Technical JSON remains available behind clinician technical details; polished panel is primary."
+      }
+    ]
+  },
+  "SAFETY_BEHAVIOR_LOCKED": {
+    "medication_data_cannot_create_or_modify_taps_score": true,
+    "medication_findings_cannot_imply_misuse_abuse_addiction_sud_oud_or_positive_taps": true,
+    "decline_equals_no_result": true,
+    "missing_or_refused_sex_alcohol_incomplete_never_no_use": true,
+    "nida_category_separate_from_clinician_action": true,
+    "taps_never_emits_diagnosis": true,
+    "other_recreational_cannot_emit_higher_risk": true
+  },
+  "PRODUCTION_ACTIVATION": {
+    "status": "BLOCKED",
+    "active": false,
+    "production_eligible": false,
+    "blockers": [
+      "instrument_active_false",
+      "snapshot_production_eligible_false",
+      "explicit_production_activation_not_approved"
+    ]
+  }
+}

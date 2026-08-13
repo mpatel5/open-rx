@@ -1,0 +1,48 @@
+{
+  "artifact_id": "taps_preactivation_e2e_validation_v1",
+  "validated_at": "2026-08-13T18:53:03Z",
+  "candidate_snapshot": "snap_2026_08_substance_evidence_v3",
+  "active_production_snapshot": "snap_2026_08_guideline_combined_v1",
+  "active_json_md5": "6dd7df3cc8ccab72651cd18405a535e9",
+  "production_state": {
+    "instrument_active": false,
+    "clinical_validation_status": "approved",
+    "emits_diagnosis": false,
+    "snapshot_production_eligible": false
+  },
+  "workflow_coverage": [
+    "clinician_offer",
+    "patient_optional_offer",
+    "patient_start_with_sex_prescreen",
+    "taps1_male_path",
+    "taps2_gates_and_heroin_followups",
+    "scoring_nida_problem_use",
+    "patient_and_clinician_result_projection",
+    "clinician_1plus_further_assessment_action",
+    "patient_decline_persisted",
+    "clinician_declined_label",
+    "clinician_reoffer",
+    "second_session_complete",
+    "decline_history_preserved"
+  ],
+  "explicit_verifications": {
+    "no_diagnosis_emitted": true,
+    "no_medication_derived_taps_score": true,
+    "no_medication_derived_positive_screening": true,
+    "unknown_sex_alcohol_incomplete_not_no_use": true,
+    "other_recreational_cannot_emit_higher_risk": true,
+    "patient_review_isolation": true,
+    "unauthorized_clinician_offer_rejected_401": true,
+    "inactive_production_start_403": true,
+    "active_json_unchanged": true
+  },
+  "evidence_tests": [
+    "tests/test_taps_preactivation_validation.py::test_e2e_offer_start_gate_score_decline_reoffer_complete",
+    "tests/test_taps_preactivation_validation.py::test_inactive_production_api_start_returns_403",
+    "tests/test_taps_privacy_accessibility.py",
+    "tests/test_taps_human_product_signoff.py",
+    "tests/test_taps_source_faithful_scoring.py"
+  ],
+  "parallel_staging_pass": true,
+  "status": "PASS"
+}

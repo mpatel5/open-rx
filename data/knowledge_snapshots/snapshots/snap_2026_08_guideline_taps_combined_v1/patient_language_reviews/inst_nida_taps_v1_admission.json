@@ -1,0 +1,38 @@
+{
+  "review_id": "plr_inst_nida_taps_v1_admission",
+  "instrument_id": "inst_nida_taps_v1",
+  "instrument_version": "2.0.0-admission",
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "reviewer_status": "needs_review",
+  "source_clinical_statement": "NIDA TAPS Tool screening and brief assessment for tobacco, alcohol, prescription medication, and other substance use.",
+  "governed_patient_facing_wording": {
+    "title": "Optional substance use screening",
+    "tool_card_title": "Optional confidential screening",
+    "tool_card_description": "Answer a short set of questions about tobacco, alcohol, prescription medication, and other substance use from the past 12 months and, if needed, the past 3 months.",
+    "disclaimer": "This screening is optional, is meant to be used with a healthcare professional, and is not a diagnosis.",
+    "completed_title": "Screening completed",
+    "result_next_step": "Discuss these results with your healthcare professional if you have questions.",
+    "result_labels": {
+      "no_use": "No Use in Past 3 Months",
+      "problem_use": "Problem Use",
+      "higher_risk": "Higher Risk"
+    }
+  },
+  "concepts_retained": [
+    "optional screening under healthcare professional supervision",
+    "past 12 months frequency screening and past 3 months brief assessment",
+    "NIDA-defined risk categories without diagnosis language",
+    "attribution to NIDA as source"
+  ],
+  "concepts_intentionally_simplified": [
+    "clinician action guidance from NIDA expert consensus not included in patient presentation",
+    "DSM-5 SUD diagnostic thresholds not presented to patients"
+  ],
+  "emergency_language": null,
+  "clinician_review_required": true,
+  "evidence_references": [
+    "nida:screening:taps_tool",
+    "art_nida_taps_v1_admission"
+  ],
+  "report_generator_modified": false
+}

@@ -1,0 +1,71 @@
+{
+  "artifact_id": "taps_privacy_review_evidence_v1",
+  "instrument_id": "inst_nida_taps_v1",
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "status": "NOT_PASS_RESIDUAL_AUTHORIZATION_GAPS",
+  "reviewed_at": "2026-08-13",
+  "scope": "screening workflow privacy for optional NIDA TAPS",
+  "controls": {
+    "who_can_start_taps": {
+      "patient_or_guest": "Optional Start after governance-ready offer; start_session blocked when instrument inactive/unavailable (403).",
+      "clinician": "May record Offer/Re-offer via authenticated clinician endpoint; does not start patient responses."
+    },
+    "who_can_view_responses": {
+      "owner_token": "Screening-Session-Token required for responses/complete/decline mid-session.",
+      "authenticated_patient": "May read own session when patient_id matches; cross-patient returns 403.",
+      "unauthenticated": "GET session without owner token or patient auth returns 401."
+    },
+    "who_can_view_results": {
+      "patient": "Own completed screening_result projection (no diagnosis).",
+      "clinician": "Via clinician review report when clinician_review_id joins sessions; polished panel, technical details optional."
+    },
+    "who_can_view_decline_status": {
+      "patient": "Local card state + server declined row for durable context.",
+      "clinician": "Clinician panel shows 'Screening declined \u2014 no result.'; no adverse flag."
+    },
+    "clinician_authorization": {
+      "offer_endpoint": "POST /api/screening/offers/clinician requires clinician bearer session (401 without).",
+      "registry_ownership": "Registry-backed clinician_review_id / patient_id must belong to authenticated clinician (403 otherwise).",
+      "context_required": "Requires clinician_review_id and/or patient_id and/or guest_session_id (400 if none)."
+    },
+    "session_ownership": {
+      "store": "ScreeningSessionStore SQLite; owner_token hashed; patient_id/guest_session_id/clinician_review_id keys.",
+      "isolation": "find_active_decline and list_for_clinician_review scoped by context keys; no cross-review join."
+    },
+    "guest_session_behavior": {
+      "fallback": "ensureGuestScreeningContextId() in sessionStorage when no durable ID provided.",
+      "limit": "Guest decline without durable ID is not cross-device durable; server persistence requires guest_session_id/patient_id/clinician_review_id."
+    },
+    "patient_review_isolation": {
+      "store_scoped": true,
+      "cross_patient_session_get": "blocked (403/None)",
+      "cross_review_decline_lookup": "blocked"
+    },
+    "retention": {
+      "guest": "sessionStorage for local decline + optional guest context id; server rows if guest_session_id sent.",
+      "authenticated": "Server rows keyed by patient_id and/or clinician_review_id; history preserved (offers/declines/completions append)."
+    },
+    "audit_trail": {
+      "offer_context": "offer_kind, offered_at, actor identity recorded on clinician offer rows.",
+      "decline": "completion_source patient_declined / patient_declined_offer; screening_result null."
+    },
+    "no_diagnosis_generation": {
+      "emits_diagnosis": false,
+      "engine_guard": "FORBIDDEN_RESULT_KINDS rejects diagnosis kinds.",
+      "clinician_copy": "Diagnosis: Not assessed by TAPS"
+    },
+    "no_medication_derived_inference": {
+      "medication_data_creates_taps_score": false,
+      "scores_from_responses_only": true
+    }
+  },
+  "automated_evidence": [
+    "tests/test_taps_privacy_accessibility.py",
+    "tests/test_taps_human_product_signoff.py"
+  ],
+  "remaining_blockers": [
+    "Authenticated clinician can still record offers against non-registry/demo clinician_review_id values without registry ownership proof.",
+    "Unauthenticated decline with clinician_review_id + attacker-chosen guest_session_id can still write a decline row for that review id.",
+    "Guest-only decline without durable IDs remains browser-session scoped."
+  ]
+}
