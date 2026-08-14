@@ -8,6 +8,7 @@ import {
   fetchAllergyOptions,
   fetchPatientSubmissionMessages,
   listPatientSubmissions,
+  downloadPatientCompletionPdf,
   sendPatientSubmissionMessage,
   streamAssistant,
   streamMedicationQuestion,
@@ -3151,16 +3152,31 @@ function PatientHome({
                   </span>
                 </div>
                 {(submission.status === "accepted" || submission.status === "completed") && (
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    aria-expanded={activeSubmissionId === submission.id}
-                    onClick={() => setActiveSubmissionId((current) => (
-                      current === submission.id ? null : submission.id
-                    ))}
-                  >
-                    {activeSubmissionId === submission.id ? "Close messages" : "Message clinician"}
-                  </button>
+                  <div className="patient-submission-actions">
+                    {submission.status === "completed" && submission.hasCompletionPdf && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => {
+                          void downloadPatientCompletionPdf(submission.id).catch((err) => {
+                            setSubmissionUpdatesError(err?.message || "Could not download the clinician note PDF.");
+                          });
+                        }}
+                      >
+                        Download note PDF
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      aria-expanded={activeSubmissionId === submission.id}
+                      onClick={() => setActiveSubmissionId((current) => (
+                        current === submission.id ? null : submission.id
+                      ))}
+                    >
+                      {activeSubmissionId === submission.id ? "Close messages" : "Message clinician"}
+                    </button>
+                  </div>
                 )}
                 {activeSubmissionId === submission.id
                   && (submission.status === "accepted" || submission.status === "completed") && (

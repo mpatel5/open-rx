@@ -16,11 +16,14 @@ export default function ClinicianInbox({
   onDecision,
   onLoadMessages,
   onSendMessage,
+  onDownloadCompletionPdf,
   onMarkRead,
 }) {
   const items = sortInbox(workspace);
   const [decisionBusyId, setDecisionBusyId] = useState(null);
   const [activeConversationId, setActiveConversationId] = useState(null);
+  const [pdfBusyId, setPdfBusyId] = useState(null);
+  const [pdfError, setPdfError] = useState(null);
 
   async function decide(submission, action) {
     setDecisionBusyId(submission.id);
@@ -116,7 +119,31 @@ export default function ClinicianInbox({
                         {activeConversationId === submission.id ? "Close messages" : "Message patient"}
                       </button>
                     )}
+                    {submission.status === "completed" && submission.hasCompletionPdf && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={pdfBusyId === submission.id}
+                        onClick={async () => {
+                          if (!onDownloadCompletionPdf) return;
+                          setPdfBusyId(submission.id);
+                          setPdfError(null);
+                          try {
+                            await onDownloadCompletionPdf(submission.id);
+                          } catch (err) {
+                            setPdfError(err?.message || "Could not download the note PDF.");
+                          } finally {
+                            setPdfBusyId(null);
+                          }
+                        }}
+                      >
+                        {pdfBusyId === submission.id ? "Preparing PDF…" : "Download note PDF"}
+                      </button>
+                    )}
                   </div>
+                  {pdfError && activeConversationId === submission.id && (
+                    <p className="error-banner" role="alert">{pdfError}</p>
+                  )}
                   {submission.status === "declined" && submission.decisionNote && (
                     <p className="muted cmc-submission-note">{submission.decisionNote}</p>
                   )}

@@ -381,6 +381,64 @@ export function completeClinicianSubmission(submissionId, note) {
   return postJson(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/complete`, { note });
 }
 
+async function downloadAuthorizedPdf(path, fallbackName) {
+  const headers = {};
+  const clinicianToken = getClinicianAuthToken();
+  const patientToken = getPatientAuthToken();
+  if (path.startsWith("/api/patient/") && patientToken) {
+    headers.Authorization = `Bearer ${patientToken}`;
+  } else if (path.startsWith("/api/clinician/") && clinicianToken) {
+    headers.Authorization = `Bearer ${clinicianToken}`;
+  } else if (clinicianToken) {
+    headers.Authorization = `Bearer ${clinicianToken}`;
+  } else if (patientToken) {
+    headers.Authorization = `Bearer ${patientToken}`;
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { headers });
+  if (!response.ok) {
+    let detail = `Request failed with status ${response.status}`;
+    try {
+      const json = await response.json();
+      if (json?.detail) detail = typeof json.detail === "string" ? json.detail : JSON.stringify(json.detail);
+    } catch {
+      // non-JSON error body
+    }
+    throw new Error(detail);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") || "";
+  const match = /filename="?([^"]+)"?/i.exec(disposition);
+  const filename = match?.[1] || fallbackName;
+  const url = URL.createObjectURL(blob);
+  try {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  return { ok: true, filename };
+}
+
+export function downloadPatientCompletionPdf(submissionId) {
+  return downloadAuthorizedPdf(
+    `/api/patient/submissions/${encodeURIComponent(submissionId)}/completion-pdf`,
+    `openrx-clinician-note-${submissionId}.pdf`,
+  );
+}
+
+export function downloadClinicianCompletionPdf(submissionId) {
+  return downloadAuthorizedPdf(
+    `/api/clinician/inbox/${encodeURIComponent(submissionId)}/completion-pdf`,
+    `openrx-clinician-note-${submissionId}.pdf`,
+  );
+}
+
 export function fetchClinicianSubmissionMessages(submissionId) {
   return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}/messages`);
 }

@@ -24,6 +24,7 @@ output.json
 
 # Runtime SQLite (data/db/)
 data/db/*.db
+data/db/handoff_notes/
 
 # Legacy root-level DB paths (pre data/db/ layout)
 openrx_cache.db

@@ -132,6 +132,7 @@ OPENRX_CLINICIAN_AUTH_DB=/app/data/db/clinician_accounts.db
 OPENRX_CLINICIAN_REGISTRY_DB=/app/data/db/clinician_registry.db
 OPENRX_PATIENT_AUTH_DB=/app/data/db/patient_accounts.db
 OPENRX_PATIENT_HANDOFF_DB=/app/data/db/patient_clinician_handoff.db
+OPENRX_HANDOFF_NOTES_DIR=/app/data/db/handoff_notes
 OPENRX_PLATFORM_AUTH_DB=/app/data/db/platform_accounts.db
 OPENRX_SCREENING_SESSION_DB=/app/data/db/screening_sessions.db
 ```

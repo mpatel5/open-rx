@@ -539,6 +539,14 @@ def test_clinician_completes_review_and_sends_note_to_patient(client):
         headers=patient_headers,
     ).json()
     assert patient_thread["messages"][-1]["body"].startswith("Please discuss")
+    assert completed.json()["submission"]["hasCompletionPdf"] is True
+    pdf = client.get(
+        f"/api/patient/submissions/{submission['id']}/completion-pdf",
+        headers=patient_headers,
+    )
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"].startswith("application/pdf")
+    assert pdf.content[:4] == b"%PDF"
 
 
 def test_complete_after_mission_control_save_still_delivers_patient_note(client):
