@@ -17,7 +17,10 @@ import {
   formatCurrency,
   scopedPromptForFinding,
 } from "../lib/clinicalMissionControl";
+import { printWithBodyClass } from "../lib/printDocument.js";
 import "../styles/clinical-mission-control.css";
+
+const PRINT_BODY_CLASS = "print-clinician-findings";
 
 const FINDING_BANDS = [
   { key: "immediate", label: "Immediate" },
@@ -443,6 +446,13 @@ export default function ClinicalMissionControl({
                 Draft note
               </button>
             )}
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+            >
+              Print
+            </button>
           </div>
         </div>
 
@@ -479,6 +489,7 @@ export default function ClinicalMissionControl({
         )}
         {submissionError && <p className="error-banner no-print" role="alert">{submissionError}</p>}
 
+        <div className="cmc-report-print-root">
         <PatientHeader patient={model.patient} />
         <MetricStrip metrics={model.metrics} findings={model.findings} />
         <ExecutiveSummarySection executive={model.executive} metrics={model.metrics} />
@@ -522,18 +533,23 @@ export default function ClinicalMissionControl({
           </section>
         )}
 
-        <IntentShortcuts onSelectIntent={handleIntent} />
+        <div className="no-print">
+          <IntentShortcuts onSelectIntent={handleIntent} />
+        </div>
 
         {assistantScope && (
+          <div className="no-print">
           <ScopedAssistantPanel
             scope={assistantScope}
             report={report}
             assistantContext={assistantContext}
             onClose={() => setAssistantScope(null)}
           />
+          </div>
         )}
 
         {supportingGuidelinesScope && (
+          <div className="no-print">
           <SupportingGuidelinesDrawer
             findingTitle={supportingGuidelinesScope.findingTitle}
             guidelines={supportingGuidelinesScope.guidelines}
@@ -542,7 +558,9 @@ export default function ClinicalMissionControl({
             onViewCriterion={handleGuidelineCriterion}
             onViewProvenance={handleGuidelineProvenance}
           />
+          </div>
         )}
+        </div>
       </main>
 
       <PatientInfoRail patientInfo={model.patientInfo} />

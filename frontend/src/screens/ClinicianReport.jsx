@@ -9,7 +9,9 @@ import AssistantBox from "../components/AssistantBox";
 import ClinicianSubstanceScreeningPanel from "../components/substance/ClinicianSubstanceScreeningPanel.jsx";
 import ClinicianOpioidSafetyTrajectoryPanel from "../components/substance/ClinicianOpioidSafetyTrajectoryPanel.jsx";
 import NoteBuilder from "./NoteBuilder";
+import { printWithBodyClass } from "../lib/printDocument.js";
 
+const PRINT_BODY_CLASS = "print-clinician-findings";
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 
 function sortActions(actions) {
@@ -59,6 +61,7 @@ function ClinicianReport({
 
   return (
     <div className={`report-screen${embedded ? " report-screen--embedded" : ""}`}>
+      <div className="clinician-findings-print-root">
       {!embedded && (
         <div className="report-header">
           <div>
@@ -84,7 +87,11 @@ function ClinicianReport({
                 onArchive={onArchiveCase}
               />
             )}
-            <button className="secondary-button" type="button" onClick={() => window.print()}>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+            >
               Print
             </button>
             <button className="secondary-button" onClick={onNewReview}>
@@ -258,7 +265,11 @@ function ClinicianReport({
                       Close
                     </button>
                   )}
-                  <button className="secondary-button" type="button" onClick={() => window.print()}>
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+                  >
                     Print
                   </button>
                 </div>
@@ -304,7 +315,11 @@ function ClinicianReport({
               <div className="report-embedded-actions-row">
                 {!noteOpen ? (
                   <>
-                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+                    >
                       Print
                     </button>
                     {onRequestSaveCase && (
@@ -346,7 +361,11 @@ function ClinicianReport({
                         Close
                       </button>
                     )}
-                    <button className="secondary-button" type="button" onClick={() => window.print()}>
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+                    >
                       Print
                     </button>
                   </>
@@ -372,11 +391,12 @@ function ClinicianReport({
       )}
 
       {!embedded && (
-        <details className="raw-json">
+        <details className="raw-json no-print">
           <summary>Raw JSON</summary>
           <pre>{JSON.stringify(report, null, 2)}</pre>
         </details>
       )}
+      </div>
     </div>
   );
 }

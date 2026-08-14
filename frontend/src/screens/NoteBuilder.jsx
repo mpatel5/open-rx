@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { draftNote, streamPolishNote } from "../api";
+import { printWithBodyClass } from "../lib/printDocument.js";
+
+const PRINT_BODY_CLASS = "print-clinician-note";
 
 const CLINICIAN_NOTE_TYPES = [
   { id: "clinical-note", label: "Clinical Note", featured: true },
@@ -250,11 +253,11 @@ function NoteBuilder({
         </div>
       </div>
 
-      <div className="clinical-note">
+      <div className="clinical-note clinician-note-print-root">
           <div className="clinical-note-header">
             <h3>{noteTypeLabel(noteType)}</h3>
             <span
-              className={`note-status-badge ${
+              className={`note-status-badge no-print ${
                 view === "polished" && hasPolished
                   ? "note-status-badge--polished"
                   : "note-status-badge--deterministic"
@@ -265,13 +268,14 @@ function NoteBuilder({
           </div>
 
           <textarea
-            className="note-editor"
+            className="note-editor no-print"
             value={displayNote}
             onChange={(e) => onEdit(e.target.value)}
             rows={24}
             spellCheck={false}
             placeholder="Write your review note here, or generate a draft above…"
           />
+          <pre className="note-editor-print print-only" aria-hidden="true">{displayNote}</pre>
 
           <div className="note-buttons no-print">
             {view === "deterministic" && (
@@ -311,6 +315,13 @@ function NoteBuilder({
             )}
             {hasNote && (
               <>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
+                >
+                  Print
+                </button>
                 <button type="button" className="secondary-button" onClick={download}>Download .txt</button>
                 <button type="button" className="secondary-button" onClick={copy}>
                   {copied ? "Copied ✓" : "Copy to clipboard"}

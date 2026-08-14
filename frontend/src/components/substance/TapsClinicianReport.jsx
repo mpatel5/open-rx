@@ -1,17 +1,7 @@
 import NidaResultCard from "./NidaResultCard.jsx";
+import { printWithBodyClass } from "../../lib/printDocument.js";
 
 const PRINT_BODY_CLASS = "print-taps-clinician-report";
-
-function printTapsClinicianReport() {
-  document.body.classList.add(PRINT_BODY_CLASS);
-  const cleanup = () => {
-    document.body.classList.remove(PRINT_BODY_CLASS);
-    window.removeEventListener("afterprint", cleanup);
-  };
-  window.addEventListener("afterprint", cleanup);
-  window.setTimeout(cleanup, 2000);
-  window.print();
-}
 
 /**
  * Printable clinician TAPS report (NIDA taps-summary cards + score table).
@@ -35,7 +25,7 @@ export default function TapsClinicianReport({ report }) {
           <button
             type="button"
             className="secondary-button no-print"
-            onClick={printTapsClinicianReport}
+            onClick={() => printWithBodyClass(PRINT_BODY_CLASS)}
           >
             Print TAPS report
           </button>
