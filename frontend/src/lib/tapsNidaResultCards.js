@@ -81,11 +81,11 @@ function nidaLevelRank(level) {
   return 4;
 }
 
-function patientBandLabel(bandKey, rawLabel) {
-  if (bandKey === "higher_risk") return "Higher Risk";
-  if (bandKey === "problem_use") return "Problem Use";
-  if (bandKey === "no_use") return "No Use in Past 3 Months";
-  return String(rawLabel || "Screening result");
+function patientBandTitle(bandKey, substance) {
+  if (bandKey === "higher_risk") return `${substance}: may need a closer look`;
+  if (bandKey === "problem_use") return `${substance}: worth discussing`;
+  if (bandKey === "no_use") return `${substance}: no recent use flagged`;
+  return `${substance}: screening result`;
 }
 
 function buildPatientResultCard(row) {
@@ -93,25 +93,25 @@ function buildPatientResultCard(row) {
   const bandLabel = row?.bandLabel || row?.label || "";
   const bandKey = openRxBandKey(bandLabel);
   const substance = tapsDimensionDisplayName(dimensionId, row);
-  const category = patientBandLabel(bandKey, bandLabel);
 
   let implications;
   if (bandKey === "higher_risk") {
     implications = (
-      `Your answers for ${substance.toLowerCase()} were in the Higher Risk range on this screening. `
-      + "That means your recent use pattern may need a closer look with a healthcare professional. "
-      + "This is a screening result, not a diagnosis."
+      `Your answers about ${substance.toLowerCase()} suggest this may be important for your overall care. `
+      + "Please consult your healthcare provider to discuss your responses. "
+      + "This screening is not a diagnosis."
     );
   } else if (bandKey === "problem_use") {
     implications = (
-      `Your answers for ${substance.toLowerCase()} were in the Problem Use range on this screening. `
-      + "That can have important health implications and is worth discussing with a healthcare professional. "
-      + "This is a screening result, not a diagnosis."
+      `Your answers about ${substance.toLowerCase()} show some recent use that can matter for your health. `
+      + "Please consult your healthcare provider to discuss your responses. "
+      + "This screening is not a diagnosis."
     );
   } else {
     implications = (
-      `Your answers did not flag past-3-month use for ${substance.toLowerCase()} on this screening. `
-      + "This is a screening result, not a diagnosis."
+      `Your answers did not flag recent ${substance.toLowerCase()} use on this screening. `
+      + "You can still talk with your healthcare provider if you have questions. "
+      + "This screening is not a diagnosis."
     );
   }
 
@@ -122,7 +122,7 @@ function buildPatientResultCard(row) {
     band: bandKey,
     rank: openRxBandRank(bandKey),
     score: row?.score,
-    riskLevelTitle: `${substance}: ${category}`,
+    riskLevelTitle: patientBandTitle(bandKey, substance),
     implications,
     suggestedActionIntro: PATIENT_NEXT_STEP,
     suggestedActions: [

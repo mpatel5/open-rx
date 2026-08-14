@@ -20,9 +20,10 @@ describe("tapsNidaResultCards", () => {
       score: 3,
     }, "patient");
     assert.equal(card.audience, "patient");
-    assert.equal(card.riskLevelTitle, "Marijuana: Higher Risk");
+    assert.equal(card.riskLevelTitle, "Marijuana: may need a closer look");
     assert.match(card.implications, /not a diagnosis/i);
-    assert.doesNotMatch(card.implications, /DSM-5/i);
+    assert.match(card.implications, /consult your healthcare provider/i);
+    assert.doesNotMatch(card.implications, /DSM-5|Higher Risk|Problem Use/i);
     assert.match(card.suggestedActionIntro, /healthcare professional/i);
     assert.doesNotMatch(card.suggestedActionIntro, /clinical interview/i);
     assert.equal(card.sectionLabels.implications, "What this means");

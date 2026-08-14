@@ -40,10 +40,9 @@ function MedicationAbuseResultView({ result, onClose, onRetake, audience = "pati
       <div className="screening-flow-progress">
         <FormProgressBar
           title={MEDICATION_ABUSE_ALERT_LABEL}
-          phaseLabel="Complete"
+          phaseLabel="100%"
           percent={100}
-          detail="Screening complete"
-          ariaLabel={`${MEDICATION_ABUSE_ALERT_LABEL} progress: Complete`}
+          ariaLabel={`${MEDICATION_ABUSE_ALERT_LABEL} progress 100 percent`}
         />
       </div>
 

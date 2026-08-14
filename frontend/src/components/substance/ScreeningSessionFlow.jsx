@@ -273,10 +273,10 @@ export default function ScreeningSessionFlow({
       <div className="screening-flow-progress">
         <FormProgressBar
           title={progressTitle}
-          phaseLabel={progress.phaseLabel}
+          phaseLabel={`${progress.percent}%`}
           percent={progress.percent}
           detail={progress.detail}
-          ariaLabel={`${progressTitle} progress: ${progress.phaseLabel}`}
+          ariaLabel={`${progressTitle} progress ${progress.percent} percent`}
         />
       </div>
 

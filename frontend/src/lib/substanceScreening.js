@@ -373,16 +373,49 @@ export function completedScreeningPresentation(result) {
 
   const higherCount = dimensionRows.filter((row) => row.rank === 0).length;
   const problemCount = dimensionRows.filter((row) => row.rank === 1).length;
+  // Patient-facing summary follows NIDA's patient framing: explain that answers
+  // help a healthcare provider guide care, without scoring jargon like
+  // "Higher Risk" / "Problem Use" (those labels are for clinicians).
   let summary = null;
   if (higherCount && problemCount) {
-    summary = `Higher Risk in ${higherCount} ${higherCount === 1 ? "area" : "areas"}, Problem Use in ${problemCount}.`;
+    summary = (
+      `Your answers suggest ${higherCount} ${higherCount === 1 ? "area" : "areas"} `
+      + "that may need a closer look with your healthcare provider, and "
+      + `${problemCount} ${problemCount === 1 ? "area" : "areas"} with some recent use `
+      + "to review together. Please consult your provider to discuss your responses. "
+      + "This screening is not a diagnosis."
+    );
   } else if (higherCount) {
-    summary = `Higher Risk was flagged in ${higherCount} ${higherCount === 1 ? "area" : "areas"}.`;
+    summary = (
+      `Your answers suggest ${higherCount} ${higherCount === 1 ? "area" : "areas"} `
+      + "that may need a closer look with your healthcare provider. "
+      + "Please consult your provider to discuss your responses. "
+      + "This screening is not a diagnosis."
+    );
   } else if (problemCount) {
-    summary = `Problem Use was flagged in ${problemCount} ${problemCount === 1 ? "area" : "areas"}.`;
+    summary = (
+      `Your answers suggest ${problemCount} ${problemCount === 1 ? "area" : "areas"} `
+      + "with some recent use that is worth discussing with your healthcare provider. "
+      + "Please consult your provider to discuss your responses. "
+      + "This screening is not a diagnosis."
+    );
   } else if (dimensionRows.length) {
-    summary = "No past-3-month substance use was flagged by this screening.";
+    summary = (
+      "Based on your answers, no recent substance-use concerns were flagged by this screening. "
+      + "You can still discuss your responses with your healthcare provider if you have questions. "
+      + "This screening is not a diagnosis."
+    );
   }
+
+  const clinicianSummary = higherCount && problemCount
+    ? `Higher Risk in ${higherCount} ${higherCount === 1 ? "area" : "areas"}, Problem Use in ${problemCount}.`
+    : higherCount
+      ? `Higher Risk was flagged in ${higherCount} ${higherCount === 1 ? "area" : "areas"}.`
+      : problemCount
+        ? `Problem Use was flagged in ${problemCount} ${problemCount === 1 ? "area" : "areas"}.`
+        : (dimensionRows.length
+          ? "No past-3-month substance use was flagged by this screening."
+          : null);
 
   const officialSourceUrl = result.source_provenance?.official_source_url
     || result.official_source_url
@@ -399,6 +432,7 @@ export function completedScreeningPresentation(result) {
     instrumentLabel,
     completedAt: result.completed_at,
     summary,
+    clinicianSummary,
     sourceDefinedResult: result.source_defined_result
       || (dimensionLines.length ? dimensionLines.join(" · ") : null),
     dimensionLines,

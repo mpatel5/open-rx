@@ -94,7 +94,10 @@ describe("substanceScreening presentation", () => {
       },
     });
     assert.equal(card.instrumentLabel, "NIDA TAPS Tool");
-    assert.match(card.summary, /Higher Risk/);
+    assert.match(card.summary, /healthcare provider/i);
+    assert.match(card.summary, /not a diagnosis/i);
+    assert.doesNotMatch(card.summary, /Higher Risk|Problem Use/);
+    assert.match(card.clinicianSummary, /Higher Risk/);
     assert.ok(card.dimensionRows.some((row) => row.name === "Tobacco" && row.bandLabel === "Problem Use"));
     assert.ok(card.dimensionRows.some((row) => row.name === "Alcohol" && row.bandLabel === "Higher Risk"));
     assert.ok(card.dimensionRows.some((row) => (
