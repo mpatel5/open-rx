@@ -30,6 +30,8 @@ from backend.services.knowledge.snapshot import (
 )
 
 PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID = "snap_2026_08_guideline_combined_v1"
+# Runtime default after TAPS cutover. Guideline-only combined remains the rebuild base.
+PRODUCTION_ACTIVE_SNAPSHOT_ID = "snap_2026_08_guideline_taps_combined_v1"
 
 PRODUCTION_GUIDELINE_INPUT_SNAPSHOTS: tuple[str, ...] = (
     "snap_2026_08_guideline_af_v1",
@@ -98,13 +100,25 @@ def build_production_guideline_snapshot(
     return path
 
 
+def _snapshot_manifest_exists(root: Path, snapshot_id: str) -> bool:
+    return (root / "snapshots" / snapshot_id / "manifest.json").exists()
+
+
+def resolve_production_active_snapshot_id(*, snapshot_root: Path | None = None) -> str:
+    """Prefer the TAPS-cutover bundle when present; otherwise guideline-only combined."""
+    root = snapshot_root or _SNAPSHOT_ROOT
+    if _snapshot_manifest_exists(root, PRODUCTION_ACTIVE_SNAPSHOT_ID):
+        return PRODUCTION_ACTIVE_SNAPSHOT_ID
+    return PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID
+
+
 def ensure_production_guideline_snapshot(
     *,
     snapshot_root: Path | None = None,
     activate: bool = True,
     force_rebuild: bool = False,
 ) -> dict[str, Any]:
-    """Build the combined guideline snapshot if missing and optionally activate it."""
+    """Build the combined guideline snapshot if missing and optionally activate production default."""
     root = snapshot_root or _SNAPSHOT_ROOT
     output_path = root / "snapshots" / PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID
     built = False
@@ -115,10 +129,11 @@ def ensure_production_guideline_snapshot(
     if not (output_path / "manifest.json").exists():
         build_production_guideline_snapshot(snapshot_root=root)
         built = True
+    active_snapshot_id = resolve_production_active_snapshot_id(snapshot_root=root)
     activated = False
     if activate:
         snapshot = activate_promoted_guideline_snapshot(
-            PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
+            active_snapshot_id,
             snapshot_root=root,
         )
         activated = snapshot is not None
@@ -126,17 +141,18 @@ def ensure_production_guideline_snapshot(
 
         _aks.cache_clear()
     manifest = {}
-    manifest_path = output_path / "manifest.json"
+    manifest_path = root / "snapshots" / active_snapshot_id / "manifest.json"
     if manifest_path.exists():
         import json
 
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     return {
-        "snapshot_id": PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
+        "snapshot_id": active_snapshot_id,
+        "guideline_combined_snapshot_id": PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
         "built": built,
         "activated": activated,
         "criterion_count": manifest.get("criterion_count"),
-        "path": str(output_path),
+        "path": str(root / "snapshots" / active_snapshot_id),
     }
 
 

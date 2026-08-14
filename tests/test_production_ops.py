@@ -132,9 +132,65 @@ def test_bootstrap_production_operations_healthy(monkeypatch, tmp_path):
     )
     result = bootstrap_production_operations(activate_snapshot=True)
     assert result["snapshot"]["criterion_count"] == 15
+    assert result["snapshot"]["snapshot_id"] == "snap_2026_08_guideline_combined_v1"
     assert result["health"]["loaded_snapshot_id"] is not None
     assert result["health"]["governed_catalog_suppressed"] is True
     assert result["health"]["missing_governed_criteria"] == []
+
+
+def test_bootstrap_prefers_taps_combined_when_present(monkeypatch, tmp_path):
+    import shutil
+    from pathlib import Path
+
+    from backend.services.knowledge.production_ops import (
+        PRODUCTION_ACTIVE_SNAPSHOT_ID,
+        PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
+    )
+
+    monkeypatch.delenv("OPENRX_DISABLE_PRODUCTION_DEFAULTS", raising=False)
+    snapshot_root = tmp_path / "knowledge_snapshots"
+    repo_root = Path(__file__).resolve().parents[1]
+    for snap_id in (
+        PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
+        PRODUCTION_ACTIVE_SNAPSHOT_ID,
+    ):
+        src = repo_root / "data/knowledge_snapshots/snapshots" / snap_id
+        shutil.copytree(src, snapshot_root / "snapshots" / snap_id)
+
+    monkeypatch.setattr(
+        "backend.services.knowledge.production_ops._SNAPSHOT_ROOT",
+        snapshot_root,
+    )
+    monkeypatch.setattr(
+        "backend.services.knowledge.snapshot._SNAPSHOT_ROOT",
+        snapshot_root,
+    )
+    monkeypatch.setattr(
+        "backend.services.knowledge.guideline_candidate_promotion._SNAPSHOT_ROOT",
+        snapshot_root,
+    )
+    active_pointer = snapshot_root / "active.json"
+    active_pointer.write_text(
+        json.dumps(
+            {
+                "active_snapshot_id": PRODUCTION_GUIDELINE_COMBINED_SNAPSHOT_ID,
+                "active_policy_snapshot_id": "clinical_policy_v1",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("backend.services.knowledge.snapshot._ACTIVE_POINTER", active_pointer)
+    monkeypatch.setattr(
+        "backend.services.knowledge.snapshot._read_active_pointer",
+        lambda: json.loads(active_pointer.read_text(encoding="utf-8")),
+    )
+
+    result = bootstrap_production_operations(activate_snapshot=True)
+    assert result["snapshot"]["snapshot_id"] == PRODUCTION_ACTIVE_SNAPSHOT_ID
+    assert result["snapshot"]["activated"] is True
+    assert json.loads(active_pointer.read_text(encoding="utf-8"))["active_snapshot_id"] == (
+        PRODUCTION_ACTIVE_SNAPSHOT_ID
+    )
 
 
 def test_guideline_gaps_production_skips_catalog_when_master_enabled(monkeypatch, tmp_path):
