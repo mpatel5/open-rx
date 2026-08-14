@@ -1263,6 +1263,88 @@
   }
 }
 
+/* Mission Control / full findings print */
+@media print {
+  body.print-clinician-findings * {
+    visibility: hidden !important;
+  }
+
+  body.print-clinician-findings .cmc-report-print-root,
+  body.print-clinician-findings .cmc-report-print-root *,
+  body.print-clinician-findings .clinician-findings-print-root,
+  body.print-clinician-findings .clinician-findings-print-root * {
+    visibility: visible !important;
+  }
+
+  body.print-clinician-findings .cmc-report-print-root,
+  body.print-clinician-findings .clinician-findings-print-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  body.print-clinician-findings .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.print-clinician-findings .uspstf-collapsible-panel[hidden],
+  body.print-clinician-findings .cmc-taps-screening-panel[hidden] {
+    display: block !important;
+  }
+
+  body.print-clinician-findings .findings-layout {
+    display: block !important;
+  }
+
+  body.print-clinician-findings .finding-detail {
+    position: static !important;
+  }
+}
+
+/* Clinical / SOAP / MTM note print */
+@media print {
+  body.print-clinician-note * {
+    visibility: hidden !important;
+  }
+
+  body.print-clinician-note .clinician-note-print-root,
+  body.print-clinician-note .clinician-note-print-root * {
+    visibility: visible !important;
+  }
+
+  body.print-clinician-note .clinician-note-print-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  body.print-clinician-note .clinician-note-print-root .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.print-clinician-note .note-editor-print {
+    display: block !important;
+    visibility: visible !important;
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
 .clinician-screening-offer-buttons {
   display: flex;
   flex-wrap: wrap;
