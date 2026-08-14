@@ -9,6 +9,7 @@ import SupportingGuidelinesDrawer from "../components/clinical/SupportingGuideli
 import IntentShortcuts from "../components/clinical/IntentShortcuts";
 import ClinicianSaveCaseControl from "../components/clinical/ClinicianSaveCaseControl";
 import PreventiveCareSection from "../components/preventive/PreventiveCareSection.jsx";
+import ClinicianSubstanceScreeningPanel from "../components/substance/ClinicianSubstanceScreeningPanel.jsx";
 import ScopedAssistantPanel from "../components/clinical/ScopedAssistantPanel";
 import {
   assistantContextFromReport,
@@ -486,6 +487,15 @@ export default function ClinicalMissionControl({
         <PreventiveCareSection
           model={model.preventiveCare}
           onAskOpenRx={openAssistantScope}
+        />
+        <ClinicianSubstanceScreeningPanel
+          report={report?.result?.substance_related_risk_report || null}
+          clinicianReviewId={caseId || report?.summary?.clinician_review_id || null}
+          patientId={
+            report?.summary?.patient?.id
+            || report?.summary?.patient?.patient_id
+            || null
+          }
         />
         <FindingsByBandSection
           bands={model.findingBands}
