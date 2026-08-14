@@ -115,7 +115,7 @@ export default function ClinicianSubstanceScreeningPanel({
       onToggle={() => setExpanded((current) => !current)}
       HeadingTag="h2"
     >
-      <div className="clinician-screening-offer-actions">
+      <div className="clinician-screening-offer-actions no-print">
         <p className="muted">
           Offer optional NIDA TAPS to the patient. When they complete it, a clinician TAPS
           report (official NIDA taps-summary guidance) appears here. This is not a diagnosis.
