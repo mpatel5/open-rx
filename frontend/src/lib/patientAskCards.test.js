@@ -28,18 +28,21 @@ import {
 } from "./patientReviewPresentation.js";
 
 describe("regimen allergy questionnaire", () => {
-  it("fallback chips stay list/Other/NKDA without curated class detection", () => {
+  it("fallback chips include common classes plus list/Other/NKDA", () => {
     const options = recommendAllergyOptions([
       "Penicillin G Potassium",
       "ciprofloxacin",
     ]);
     const labels = options.map((o) => o.label);
     assert.deepEqual(labels, [
+      "Penicillin or related antibiotics",
+      "Sulfa antibiotics",
+      "Aspirin or salicylates",
+      "NSAIDs",
       "Any medication in your current list",
       "Another medication",
       "No known drug allergies",
     ]);
-    assert.ok(!labels.includes("Penicillins"));
     assert.ok(!labels.includes("Fluoroquinolones"));
     assert.ok(!labels.includes("Statins"));
   });

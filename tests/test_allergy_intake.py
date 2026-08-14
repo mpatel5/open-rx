@@ -319,7 +319,10 @@ def test_resolve_allergy_options_medlineplus_gap_fills_empty_dailymed(monkeypatc
     assert "Penicillin G Sodium" in by_id["penicillin"]["medications"]
     # Metformin MP boilerplate mentioning penicillin must not invent a chip alone.
     assert by_id["penicillin"]["medications"] == ["Penicillin G Sodium"]
-    assert "Sulfa antibiotics" not in labels_out
+    # Common chips are always offered; regimen must not invent ACE for metformin.
+    assert "Sulfa antibiotics" in labels_out
+    assert by_id["sulfa"]["source"] == "common"
+    assert by_id["sulfa"]["medications"] == []
     assert "ACE inhibitors" not in labels_out
 
 
@@ -382,11 +385,15 @@ def test_resolve_allergy_options_never_uses_rxnorm_medrt_as_chip_source(monkeypa
     # not invent class chips (and must never surface Pregnancy as a chip).
     result = resolve_allergy_options(["Metformin"])
     labels_out = [o["label"] for o in result["options"]]
+    by_id = {o["id"]: o for o in result["options"]}
     assert not any("pregnancy" in label.lower() for label in labels_out)
     assert not any("hypersensitivity" in label.lower() for label in labels_out)
     assert "ACE inhibitors" not in labels_out
-    assert "Penicillin or related antibiotics" not in labels_out
-    assert "Sulfa antibiotics" not in labels_out
+    # Common self-report chips remain available without regimen inference.
+    assert "Penicillin or related antibiotics" in labels_out
+    assert "Sulfa antibiotics" in labels_out
+    assert by_id["penicillin"]["source"] == "common"
+    assert by_id["sulfa"]["medications"] == []
 
 def test_rank_allergy_autocomplete_prefers_ingredient_and_brand_over_dose_forms(monkeypatch):
     def fake_collapse(rxcui, tty, display):
@@ -504,7 +511,14 @@ def test_patient_reported_text_allergy_profile_keeps_raw(monkeypatch):
     assert "mystery herb blend" in profile["label_search_terms"]
 
 
-def test_resolve_allergy_options_empty_meds_still_offers_nkda_other():
+def test_resolve_allergy_options_empty_meds_still_offers_common_nkda_other():
     result = resolve_allergy_options([])
     labels = [o["label"] for o in result["options"]]
-    assert labels == ["Another medication", "No known drug allergies"]
+    assert labels == [
+        "Penicillin or related antibiotics",
+        "Sulfa antibiotics",
+        "Aspirin or salicylates",
+        "NSAIDs",
+        "Another medication",
+        "No known drug allergies",
+    ]
