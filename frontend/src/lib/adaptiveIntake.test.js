@@ -33,21 +33,17 @@ describe("adaptiveIntake", () => {
     assert.ok(!/before we review your medications/i.test(ALLERGY_PROMPT));
   });
 
-  it("fallback allergy chips include common classes plus list/Other/NKDA", () => {
+  it("fallback allergy chips are list/Other/NKDA — no curated class suggestions", () => {
     const options = recommendAllergyOptions(["ciprofloxacin", "salicylic acid", "atorvastatin"]);
     const labels = options.map((o) => o.label);
     assert.deepEqual(labels, [
-      "Penicillin or related antibiotics",
-      "Sulfa antibiotics",
-      "Aspirin or salicylates",
-      "NSAIDs",
       "Any medication in your current list",
       "Another medication",
       "No known drug allergies",
     ]);
-    // Still do not invent regimen-derived classes like fluoroquinolone/statin offline.
     assert.ok(!labels.includes("Fluoroquinolones"));
     assert.ok(!labels.includes("Statins"));
+    assert.ok(!labels.includes("Salicylates"));
   });
 
   it("normalizes API allergy options including class chips", () => {

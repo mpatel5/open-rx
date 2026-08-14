@@ -38,7 +38,6 @@ import {
   labWhyForKey,
   mergeAllergyRecords,
   normalizeAllergyOptions,
-  ensureCommonAllergyOptions,
   PICK_EXACT_DATE,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
@@ -493,7 +492,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     fetchAllergyOptions(allMedications)
       .then((result) => {
         if (!live) return;
-        const normalized = ensureCommonAllergyOptions(result?.options, allMedications);
+        const normalized = normalizeAllergyOptions(result?.options);
         if (normalized.length) setAllergyOptions(normalized);
       })
       .catch(() => {});

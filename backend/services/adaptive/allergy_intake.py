@@ -40,38 +40,6 @@ _PENICILLIN_LABEL = "Penicillin or related antibiotics"
 _SULFA_LABEL = "Sulfa antibiotics"
 _ACE_LABEL = "ACE inhibitors"
 
-# Always offered for patient self-report (not inferred from the regimen).
-_COMMON_ALLERGY_CHIPS: tuple[dict[str, Any], ...] = (
-    {
-        "id": "penicillin",
-        "label": _PENICILLIN_LABEL,
-        "kind": "class",
-        "source": "common",
-        "medications": [],
-    },
-    {
-        "id": "sulfa",
-        "label": _SULFA_LABEL,
-        "kind": "class",
-        "source": "common",
-        "medications": [],
-    },
-    {
-        "id": "salicylate",
-        "label": "Aspirin or salicylates",
-        "kind": "class",
-        "source": "common",
-        "medications": [],
-    },
-    {
-        "id": "nsaid",
-        "label": "NSAIDs",
-        "kind": "class",
-        "source": "common",
-        "medications": [],
-    },
-)
-
 # Label / patient-education language → friendly chip. Patterns must appear in
 # DailyMed (primary) or MedlinePlus hypersensitivity-context text (secondary);
 # this is not an OpenRx curated med→class catalog.
@@ -481,18 +449,7 @@ def resolve_allergy_options(medications: list[str]) -> dict[str, Any]:
             _register(concept, name)
 
     options: list[dict[str, Any]] = []
-    # Always offer common self-report chips first (PCN, sulfa, etc.).
-    common_ids = {chip["id"] for chip in _COMMON_ALLERGY_CHIPS}
-    for chip in _COMMON_ALLERGY_CHIPS:
-        base = dict(chip)
-        if chip["id"] in concepts:
-            # Prefer regimen-derived source/medications when the concept was detected.
-            detected = dict(concepts[chip["id"]])
-            base["source"] = detected.get("source") or base["source"]
-            base["medications"] = supporting_meds.get(chip["id"], [])
-        options.append(base)
-
-    # Stable-ish order for additional regimen-derived concepts.
+    # Stable-ish order: penicillin, sulfa, ACE first when present, then others.
     preferred_order = (
         "penicillin",
         "sulfa",
@@ -505,10 +462,8 @@ def resolve_allergy_options(medications: list[str]) -> dict[str, Any]:
         "opioid",
         "statin",
     )
-    ordered_ids = [cid for cid in preferred_order if cid in concepts and cid not in common_ids]
-    ordered_ids.extend(
-        sorted(cid for cid in concepts if cid not in ordered_ids and cid not in common_ids)
-    )
+    ordered_ids = [cid for cid in preferred_order if cid in concepts]
+    ordered_ids.extend(sorted(cid for cid in concepts if cid not in ordered_ids))
 
     for cid in ordered_ids:
         option = dict(concepts[cid])

@@ -50,7 +50,6 @@ import {
   enrichFollowUpAnswer,
   PICK_EXACT_DATE,
   recommendAllergyOptions,
-  ensureCommonAllergyOptions,
   recommendAllergyReactionOptions,
 } from "../lib/adaptiveIntake";
 import {
@@ -935,10 +934,10 @@ function PatientHome({
 
     try {
       const result = await fetchAllergyOptions(medications);
-      const normalized = ensureCommonAllergyOptions(result?.options, medications);
+      const normalized = normalizeAllergyOptions(result?.options);
       if (normalized.length) setAllergyChipOptions(normalized);
     } catch {
-      // Offline → keep fallback chips (common / list / other / NKDA).
+      // Offline → keep fallback chips (list / other / NKDA).
     }
   }
 

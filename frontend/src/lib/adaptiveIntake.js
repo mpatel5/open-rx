@@ -333,86 +333,19 @@ export function allergyRechallengePrompt() {
 }
 
 /**
- * Common self-report allergy chips always offered (not inferred from regimen).
- */
-export const COMMON_ALLERGY_OPTIONS = [
-  {
-    id: "penicillin",
-    label: "Penicillin or related antibiotics",
-    kind: "class",
-    source: "common",
-  },
-  {
-    id: "sulfa",
-    label: "Sulfa antibiotics",
-    kind: "class",
-    source: "common",
-  },
-  {
-    id: "salicylate",
-    label: "Aspirin or salicylates",
-    kind: "class",
-    source: "common",
-  },
-  {
-    id: "nsaid",
-    label: "NSAIDs",
-    kind: "class",
-    source: "common",
-  },
-];
-
-/**
  * Fallback allergy chips when the allergy-options API is unavailable.
- * Includes common self-report classes plus list / other / NKDA.
+ * Do not invent OpenRx-curated allergen classes from medication pattern tables.
  */
-export function recommendAllergyOptions(medications = [], _options = {}) {
-  const meds = (medications || []).map((name) => String(name || "").trim()).filter(Boolean);
-  const options = COMMON_ALLERGY_OPTIONS.map((option) => ({
-    ...option,
-    medications: [],
-  }));
-  if (meds.length) {
-    options.push({
+export function recommendAllergyOptions(_medications, _options = {}) {
+  return [
+    {
       id: "current_list",
       label: "Any medication in your current list",
       kind: "medication",
-      medications: meds,
-    });
-  }
-  options.push({ id: "other", label: "Another medication", kind: "other" });
-  options.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
-  return options;
-}
-
-/**
- * Ensure common self-report chips (PCN, sulfa, …) are present even if an older
- * API response omitted them. Preserves regimen-derived order otherwise.
- */
-export function ensureCommonAllergyOptions(options, medications = []) {
-  const fallback = recommendAllergyOptions(medications);
-  const existing = normalizeAllergyOptions(options);
-  if (!existing.length) return fallback;
-
-  const byId = new Map(existing.map((option) => [option.id, option]));
-  const merged = [];
-  for (const common of COMMON_ALLERGY_OPTIONS) {
-    merged.push(byId.get(common.id) || { ...common, medications: [] });
-    byId.delete(common.id);
-  }
-  for (const option of existing) {
-    if (!byId.has(option.id)) continue;
-    merged.push(option);
-    byId.delete(option.id);
-  }
-  // Guarantee Other / NKDA trailers.
-  if (![...merged].some((option) => option.id === "other")) {
-    merged.push({ id: "other", label: "Another medication", kind: "other" });
-  }
-  if (![...merged].some((option) => option.id === "nkda")) {
-    merged.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
-  }
-  return merged;
+    },
+    { id: "other", label: "Another medication", kind: "other" },
+    { id: "nkda", label: "No known drug allergies", kind: "nkda" },
+  ];
 }
 
 /**
