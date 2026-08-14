@@ -24,7 +24,12 @@ but the active snapshot is missing — affected rules produce zero findings.
 
 ## Default active snapshot
 
-Production guideline knowledge is bundled in:
+Production runtime activates:
+
+`snap_2026_08_guideline_taps_combined_v1`
+
+(guidelines + NIDA TAPS). API startup (`bootstrap_production_operations`) prefers this
+bundle when present. The guideline-only rebuild base remains:
 
 `snap_2026_08_guideline_combined_v1`
 
