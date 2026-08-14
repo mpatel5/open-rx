@@ -253,6 +253,7 @@ def test_no_runtime_retrieval_added_to_evaluation_or_reports():
     assert "import_substance_source_manual" not in report_source
 
 
-def test_active_snapshot_unchanged():
+def test_active_snapshot_is_guideline_taps_combined():
     active = json.loads((_REPO_ROOT / "data/knowledge_snapshots/active.json").read_text())
-    assert active.get("active_snapshot_id") is None
+    assert active.get("active_snapshot_id") == "snap_2026_08_guideline_taps_combined_v1"
+    assert active.get("active_policy_snapshot_id") == "clinical_policy_v1"
