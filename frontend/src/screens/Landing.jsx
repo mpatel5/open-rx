@@ -4,9 +4,10 @@ function Landing({ onChooseRole }) {
   return (
     <section className="landing" aria-labelledby="landing-title">
       <div className="landing-hero">
-        <OpenRxMark className="landing-rx-mark" />
-        <p className="landing-eyebrow">Medication clarity, one step at a time</p>
-        <h1 id="landing-title" className="landing-brand">OpenRx</h1>
+        <h1 id="landing-title" className="landing-brand-lockup">
+          <OpenRxMark className="landing-brand-mark" />
+          <span>OpenRx</span>
+        </h1>
         <p className="landing-tagline">
           A guided medication review that helps you understand what matters and what to do next.
         </p>

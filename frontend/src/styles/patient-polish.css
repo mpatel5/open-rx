@@ -69,33 +69,28 @@
   max-width: 39rem;
 }
 
-.landing-rx-mark {
-  width: 104px;
-  height: 104px;
-  margin-bottom: 20px;
+.landing-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0;
   color: #0d0d0d;
-}
-
-.landing-eyebrow {
-  margin: 0 0 8px;
-  color: var(--accent-deep);
-  font-size: 12px;
+  font-size: 50px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -0.03em;
 }
 
-.shell--entry .landing-brand,
-.shell--patient .landing-brand {
-  display: block;
-  color: var(--accent-deep);
-  font-size: clamp(42px, 7vw, 58px);
+.landing-brand-mark {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  color: #0d0d0d;
 }
 
 .shell--entry .landing-tagline,
 .shell--patient .landing-tagline {
   font-size: clamp(17px, 2.5vw, 20px);
-  margin: 14px 0 38px;
+  margin: 24px 0 38px;
   max-width: 36rem;
   line-height: 1.55;
 }
@@ -324,6 +319,7 @@
 .patient-submission-row,
 .patient-report-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -369,6 +365,29 @@
   color: var(--ok-ink);
 }
 
+.patient-submission-status--accepted {
+  background: var(--ok-wash);
+  color: var(--ok-ink);
+}
+
+.patient-submission-status--completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.patient-submission-status--declined {
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.patient-submission-summary {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .patient-report-open {
   display: flex;
   flex: 1;
@@ -386,6 +405,111 @@
 .patient-report-open span {
   color: var(--ink-soft);
   font-size: 12px;
+}
+
+.patient-report-row > .patient-share--compact {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.patient-report-row > .patient-share--compact.patient-share--open {
+  flex-basis: 100%;
+  order: 3;
+}
+
+.patient-report-row > .patient-share--compact.patient-share--open > .patient-share-panel {
+  width: 100%;
+}
+
+.patient-report-expanded {
+  flex: 0 0 100%;
+  order: 4;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.handoff-conversation {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+}
+
+.handoff-conversation-heading h3,
+.handoff-conversation-heading p {
+  margin: 0;
+}
+
+.handoff-conversation-heading p,
+.handoff-conversation-empty {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.handoff-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.handoff-message {
+  max-width: 78%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.handoff-message--own {
+  align-self: flex-end;
+  border-color: rgba(17, 121, 109, 0.25);
+  background: var(--accent-soft);
+}
+
+.handoff-message strong,
+.handoff-message p,
+.handoff-message small {
+  display: block;
+  margin: 0;
+}
+
+.handoff-message p {
+  margin-top: 3px;
+  color: var(--ink);
+}
+
+.handoff-message small {
+  margin-top: 5px;
+  color: var(--ink-soft);
+}
+
+.handoff-message-form,
+.handoff-message-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.handoff-message-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.handoff-message-form .primary-button {
+  align-self: flex-end;
+}
+
+.patient-share-success--compact {
+  flex: 0 1 auto;
 }
 
 .patient-share {
@@ -497,6 +621,44 @@
 .patient-share-success p {
   margin: 3px 0 0;
   font-size: 12px;
+}
+
+.patient-share-success .link-button {
+  margin-top: 6px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-send-hint {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.report-send-next-step {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+}
+
+.report-send-next-step > div > strong,
+.report-send-next-step > div > p {
+  margin: 0;
+}
+
+.report-send-next-step > div > p {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 /* Analysis progress */
@@ -810,7 +972,7 @@
 }
 
 .medication-abuse-alert-dialog {
-  width: min(760px, 100%);
+  width: min(820px, 100%);
 }
 
 .screening-flow-progress {
@@ -879,6 +1041,291 @@
 
 .taps-nida-result-resources a {
   color: inherit;
+}
+
+/* ASSIST-inspired patient feedback report (TAPS scoring) */
+.assist-feedback-report {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.assist-feedback-report-intro {
+  margin: 0;
+}
+
+.assist-feedback-report-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.assist-feedback-score-table-wrap h5,
+.assist-feedback-meanings h5,
+.assist-feedback-substance-card h5,
+.assist-feedback-concern h5,
+.assist-feedback-resources h5 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.assist-feedback-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.assist-feedback-score-table th,
+.assist-feedback-score-table td {
+  padding: 0.55rem 0.45rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+  text-align: left;
+  vertical-align: top;
+}
+
+.assist-feedback-score-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.assist-feedback-risk-pill {
+  display: inline-block;
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+
+.assist-feedback-risk-pill--low {
+  color: #166534;
+}
+
+.assist-feedback-risk-pill--moderate {
+  color: #9a3412;
+}
+
+.assist-feedback-risk-pill--high {
+  color: #991b1b;
+}
+
+.assist-feedback-meanings-list,
+.assist-feedback-harm-list,
+.assist-feedback-resources ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  line-height: 1.45;
+}
+
+.assist-feedback-substance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.assist-feedback-substance-card {
+  padding: 0.85rem 0 0.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.assist-feedback-substance-card:first-child {
+  border-top: none;
+  padding-top: 0.15rem;
+}
+
+.assist-feedback-risk-line {
+  margin: 0.35rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.assist-feedback-risk-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.assist-feedback-risk-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.assist-feedback-risk-tick--selected {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.assist-feedback-risk-tick-mark {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.assist-feedback-harm-intro {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}
+
+.assist-feedback-concern {
+  padding: 0.85rem 0 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.assist-feedback-concern p,
+.assist-feedback-disclaimer {
+  margin: 0.35rem 0 0;
+  line-height: 1.45;
+}
+
+.assist-feedback-resources a {
+  color: inherit;
+}
+
+.assist-feedback-actions {
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.assist-feedback-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.assist-feedback-send-hint {
+  margin: 0.55rem 0 0;
+  line-height: 1.45;
+}
+
+.clinician-screening-offer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.clinician-assist-feedback {
+  margin: 1rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.assist-interview-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.assist-interview-script {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+
+.assist-interview-lifetime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.45rem 0.75rem;
+}
+
+.assist-interview-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.assist-interview-response-card {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 0.65rem;
+  background: rgba(148, 163, 184, 0.08);
+  font-size: 0.9rem;
+}
+
+.assist-interview-response-card p {
+  margin: 0 0 0.35rem;
+}
+
+.assist-interview-response-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.assist-interview-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.assist-interview-option {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.assist-interview-injection-note {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-left: 3px solid #9a3412;
+  background: rgba(154, 52, 18, 0.06);
+  line-height: 1.45;
+}
+
+@media print {
+  body.print-assist-feedback .shell,
+  body.print-assist-feedback .content,
+  body.print-assist-feedback .topbar,
+  body.print-assist-feedback .patient-shell,
+  body.print-assist-feedback .patient-sidebar,
+  body.print-assist-feedback .composer-wrap,
+  body.print-assist-feedback .conversation-thread,
+  body.print-assist-feedback .patient-main > :not(.conversation-thread) {
+    display: none !important;
+  }
+
+  body.print-assist-feedback .screening-flow-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+
+  body.print-assist-feedback .medication-abuse-alert-dialog,
+  body.print-assist-feedback .screening-flow {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body.print-assist-feedback .assist-feedback-print-root {
+    display: block !important;
+  }
+
+  body.print-assist-feedback .no-print {
+    display: none !important;
+  }
 }
 
 .screening-flow {

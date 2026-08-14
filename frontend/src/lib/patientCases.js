@@ -49,6 +49,7 @@ export function compactPatientCaseMessage(message) {
     role: message.role,
   };
   if (message.kind) compact.kind = message.kind;
+  if (message.inlineQuestion) compact.inlineQuestion = trimText(message.inlineQuestion, 500);
   if (typeof message.text === "string" && message.text.trim()) {
     compact.text = trimText(message.text);
   }
@@ -89,7 +90,9 @@ export function compactMessagesForPatientCaseSave(messageList) {
   const analysisMessages = compacted.filter((message) => message.analysis);
 
   if (analysisMessages.length > 0) {
-    return [welcome, ...analysisMessages.filter((message) => message.id !== welcome.id)];
+    return compacted.filter(
+      (message) => message.id === welcome.id || message.analysis || message.inlineQuestion
+    );
   }
 
   return [welcome, intent, lastAnswer].filter(Boolean);
@@ -170,7 +173,7 @@ export function buildPatientCase({
     risk: isQa ? null : (analysis?.summary?.risk?.display || null),
     helpIntent,
     findingsVariant,
-    messages: isQa ? messages : null,
+    messages: messages || null,
     qaMeta: isQa ? qaMeta : null,
     report,
     intakeProfile: profile,

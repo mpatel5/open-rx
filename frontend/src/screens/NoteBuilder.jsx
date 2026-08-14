@@ -19,7 +19,14 @@ function noteTypeLabel(noteType) {
   return ALL_NOTE_TYPES.find((type) => type.id === noteType)?.label || "Note";
 }
 
-function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = false }) {
+function NoteBuilder({
+  report,
+  onBack,
+  onHasNoteChange,
+  onSendToPatient,
+  submission = null,
+  embedded = false,
+}) {
   const medsWithFindings = useMemo(() => {
     const seen = new Set();
     const meds = [];
@@ -35,18 +42,26 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
 
   const [noteType, setNoteType] = useState("clinical-note");
   const [selected, setSelected] = useState(() => new Set(medsWithFindings));
-  const [deterministicDraft, setDeterministicDraft] = useState("");
+  const [deterministicDraft, setDeterministicDraft] = useState(
+    () => submission?.completionNote || "",
+  );
   const [polishedDraft, setPolishedDraft] = useState("");
   const [view, setView] = useState("deterministic");
   const [loading, setLoading] = useState(false);
   const [polishing, setPolishing] = useState(false);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(submission?.status === "completed");
 
   const hasNote = Boolean(deterministicDraft);
   const hasPolished = Boolean(polishedDraft);
   const displayNote = view === "polished" && hasPolished ? polishedDraft : deterministicDraft;
-  const statusLabel = view === "polished" && hasPolished ? "AI-Polished" : "Deterministic Draft";
+  const statusLabel = sent
+    ? "Completed clinician note"
+    : view === "polished" && hasPolished
+      ? "AI-Polished"
+      : "Deterministic Draft";
   const generateLabel = hasNote ? "Regenerate" : "Generate";
 
   useEffect(() => {
@@ -137,6 +152,20 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
     }
   }
 
+  async function sendToPatient() {
+    if (!displayNote.trim() || !onSendToPatient) return;
+    setError(null);
+    setSending(true);
+    try {
+      await onSendToPatient(displayNote.trim());
+      setSent(true);
+    } catch (err) {
+      setError(err?.message || "Could not send this review to the patient.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   function renderNoteTypeGroup(title, types) {
     return (
       <div className="note-type-group">
@@ -164,11 +193,6 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
           <button className="link-button" type="button" onClick={onBack}>
             ← Back to findings
           </button>
-          {onNewReview && (
-            <button className="secondary-button" type="button" onClick={onNewReview}>
-              Review another patient
-            </button>
-          )}
         </div>
       )}
       {!embedded && (
@@ -226,8 +250,7 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
         </div>
       </div>
 
-      {hasNote && (
-        <div className="clinical-note">
+      <div className="clinical-note">
           <div className="clinical-note-header">
             <h3>{noteTypeLabel(noteType)}</h3>
             <span
@@ -247,6 +270,7 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
             onChange={(e) => onEdit(e.target.value)}
             rows={24}
             spellCheck={false}
+            placeholder="Write your review note here, or generate a draft above…"
           />
 
           <div className="note-buttons no-print">
@@ -285,13 +309,34 @@ function NoteBuilder({ report, onBack, onNewReview, onHasNoteChange, embedded = 
                 View AI-Polished Version
               </button>
             )}
-            <button type="button" className="primary-button" onClick={download}>Download .txt</button>
-            <button type="button" className="secondary-button" onClick={copy}>
-              {copied ? "Copied ✓" : "Copy to clipboard"}
-            </button>
+            {hasNote && (
+              <>
+                <button type="button" className="secondary-button" onClick={download}>Download .txt</button>
+                <button type="button" className="secondary-button" onClick={copy}>
+                  {copied ? "Copied ✓" : "Copy to clipboard"}
+                </button>
+              </>
+            )}
+            {onSendToPatient && !sent && (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={sendToPatient}
+                disabled={!displayNote.trim() || sending}
+              >
+                {sending ? "Sending…" : "Send to patient and complete review"}
+              </button>
+            )}
           </div>
+          {sent && (
+            <p className="success-banner" role="status">
+              Review completed and sent to the patient.
+            </p>
+          )}
+          {submission && !onSendToPatient && !sent && (
+            <p className="muted">Accept this review in Inbox before sending a completed note.</p>
+          )}
         </div>
-      )}
     </div>
   );
 }

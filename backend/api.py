@@ -20,7 +20,7 @@ from backend.pipeline.orchestrator import (  # noqa: E402
     PipelineInputError,
     execute_pipeline,
 )
-from backend.pipeline.workflow import _wrap_medication_entries  # noqa: E402
+from backend.pipeline.workflow import _wrap_medication_entries, process_input  # noqa: E402
 from backend.services.documentation.note_context import build_note_context  # noqa: E402
 from backend.services.documentation.renderers import NOTE_RENDERERS  # noqa: E402
 from backend.services.identity.clinician_auth import (  # noqa: E402
@@ -40,12 +40,14 @@ from backend.services.identity.clinician_auth import (  # noqa: E402
 from backend.services.identity.patient_auth import (  # noqa: E402
     AuthError as PatientAuthError,
     dev_oauth_login,
+    email_login as patient_email_login,
     init_patient_auth_db,
     logout as patient_logout,
     oauth_config as patient_oauth_config,
     oauth_login as patient_oauth_login,
     resolve_patient_account,
     resolve_patient_id,
+    register as register_patient,
     validate_session as validate_patient_session,
 )
 from backend.services.patient.saved_reviews import (  # noqa: E402
@@ -57,17 +59,16 @@ from backend.services.patient.saved_reviews import (  # noqa: E402
 )
 from backend.services.clinical.patient_handoff import (  # noqa: E402
     HandoffError,
+    complete_submission,
+    create_submission_message,
+    decide_submission,
     get_clinician_submission,
     init_patient_handoff_db,
     list_clinician_inbox,
     list_patient_submissions,
     list_submission_messages,
-    mark_submission_messages_read,
     mark_submission_viewed,
-    post_submission_message,
     submit_review as submit_patient_review,
-    unread_message_counts_for_clinician,
-    unread_message_counts_for_patient,
 )
 from backend.services.identity.platform_auth import (  # noqa: E402
     PlatformAuthError,
@@ -267,6 +268,40 @@ def analyze_medication_file(file: UploadFile = File(...)):
             shutil.copyfileobj(file.file, tmp)
             tmp_path = tmp.name
         return _run_analysis(file_path=tmp_path)
+    finally:
+        if tmp_path:
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+@app.post("/api/extract/medications-file")
+def extract_medications_file(file: UploadFile = File(...)):
+    """Quickly extract intake data without running the full clinical pipeline."""
+    suffix = os.path.splitext(file.filename or "")[-1]
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            shutil.copyfileobj(file.file, tmp)
+            tmp_path = tmp.name
+        result = process_input(tmp_path)
+        if not result.get("medications"):
+            raise HTTPException(
+                status_code=422,
+                detail="No medication names could be read from the uploaded file.",
+            )
+        return {"ok": True, "result": result}
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Medication file extraction failed")
+        raise HTTPException(
+            status_code=500,
+            detail="The medication file could not be read. Please try a clearer image or PDF.",
+        )
     finally:
         if tmp_path:
             try:
@@ -540,6 +575,17 @@ class PatientDevOAuthRequest(BaseModel):
     provider: str = Field(min_length=3, max_length=16)
 
 
+class PatientRegisterRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=256)
+    name: str | None = Field(default=None, max_length=120)
+
+
+class PatientLoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
 class PatientSavedReviewRequest(BaseModel):
     entry: dict
 
@@ -549,8 +595,17 @@ class PatientReviewSubmissionRequest(BaseModel):
     consent: bool
 
 
+class ClinicianSubmissionDecisionRequest(BaseModel):
+    action: str = Field(min_length=6, max_length=7)
+    note: str | None = Field(default=None, max_length=500)
+
+
 class SubmissionMessageRequest(BaseModel):
-    body: str = Field(min_length=1, max_length=4000)
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class ClinicianSubmissionCompleteRequest(BaseModel):
+    note: str = Field(min_length=1, max_length=10000)
 
 
 @app.get("/api/patient/auth/oauth-config")
@@ -577,6 +632,28 @@ def patient_auth_oauth_dev(request: PatientDevOAuthRequest):
     """Local dev sign-in when OAuth client IDs are not configured."""
     try:
         return dev_oauth_login(provider=request.provider)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/register")
+def patient_auth_register(request: PatientRegisterRequest):
+    """Create an email/password patient account and issue a session."""
+    try:
+        return register_patient(
+            email=request.email,
+            password=request.password,
+            name=request.name,
+        )
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+
+
+@app.post("/api/patient/auth/login")
+def patient_auth_login(request: PatientLoginRequest):
+    """Sign in an email/password patient account."""
+    try:
+        return patient_email_login(email=request.email, password=request.password)
     except PatientAuthError as exc:
         raise _patient_auth_error(exc)
 
@@ -703,18 +780,13 @@ def patient_review_submission_status(
 
 
 @app.get("/api/patient/submissions/{submission_id}/messages")
-def patient_list_submission_messages(
+def patient_submission_messages(
     submission_id: str,
     authorization: str | None = Header(default=None),
 ):
     try:
         patient_id = resolve_patient_id(_bearer_token(authorization))
         messages = list_submission_messages(submission_id, patient_id=patient_id)
-        mark_submission_messages_read(
-            submission_id,
-            reader_role="patient",
-            patient_id=patient_id,
-        )
     except PatientAuthError as exc:
         raise _patient_auth_error(exc)
     except HandoffError as exc:
@@ -723,34 +795,24 @@ def patient_list_submission_messages(
 
 
 @app.post("/api/patient/submissions/{submission_id}/messages")
-def patient_post_submission_message(
+def patient_send_submission_message(
     submission_id: str,
     request: SubmissionMessageRequest,
     authorization: str | None = Header(default=None),
 ):
     try:
         patient_id = resolve_patient_id(_bearer_token(authorization))
-        message = post_submission_message(
+        message = create_submission_message(
             submission_id,
             sender_role="patient",
-            sender_user_id=patient_id,
+            sender_id=patient_id,
             body=request.body,
-            patient_id=patient_id,
         )
     except PatientAuthError as exc:
         raise _patient_auth_error(exc)
     except HandoffError as exc:
         _handle_handoff_error(exc)
     return {"ok": True, "message": message}
-
-
-@app.get("/api/patient/submissions/unread-counts")
-def patient_submission_unread_counts(authorization: str | None = Header(default=None)):
-    try:
-        patient_id = resolve_patient_id(_bearer_token(authorization))
-    except PatientAuthError as exc:
-        raise _patient_auth_error(exc)
-    return {"ok": True, "unread": unread_message_counts_for_patient(patient_id)}
 
 
 @app.get("/api/clinician/auth/dev-info")
@@ -2088,12 +2150,6 @@ def clinician_submission_inbox(
     return {"ok": True, "submissions": list_clinician_inbox(provider["id"])}
 
 
-@app.get("/api/clinician/inbox/unread-counts")
-def clinician_submission_unread_counts(authorization: str | None = Header(default=None)):
-    provider = _require_clinician(authorization)
-    return {"ok": True, "unread": unread_message_counts_for_clinician(provider["id"])}
-
-
 @app.get("/api/clinician/inbox/{submission_id}")
 def clinician_submission_detail(
     submission_id: str,
@@ -2120,38 +2176,70 @@ def clinician_view_submission(
     return {"ok": True, "submission": submission}
 
 
+@app.post("/api/clinician/inbox/{submission_id}/decision")
+def clinician_decide_submission(
+    submission_id: str,
+    request: ClinicianSubmissionDecisionRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = decide_submission(
+            provider["id"],
+            submission_id,
+            action=request.action,
+            note=request.note,
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
+@app.post("/api/clinician/inbox/{submission_id}/complete")
+def clinician_complete_submission(
+    submission_id: str,
+    request: ClinicianSubmissionCompleteRequest,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = complete_submission(
+            provider["id"],
+            submission_id,
+            note=request.note,
+            actor=_registry_actor(provider),
+        )
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
 @app.get("/api/clinician/inbox/{submission_id}/messages")
-def clinician_list_submission_messages(
+def clinician_submission_messages(
     submission_id: str,
     authorization: str | None = Header(default=None),
 ):
     provider = _require_clinician(authorization)
     try:
         messages = list_submission_messages(submission_id, clinician_id=provider["id"])
-        mark_submission_messages_read(
-            submission_id,
-            reader_role="clinician",
-            clinician_id=provider["id"],
-        )
     except HandoffError as exc:
         _handle_handoff_error(exc)
     return {"ok": True, "messages": messages}
 
 
 @app.post("/api/clinician/inbox/{submission_id}/messages")
-def clinician_post_submission_message(
+def clinician_send_submission_message(
     submission_id: str,
     request: SubmissionMessageRequest,
     authorization: str | None = Header(default=None),
 ):
     provider = _require_clinician(authorization)
     try:
-        message = post_submission_message(
+        message = create_submission_message(
             submission_id,
             sender_role="clinician",
-            sender_user_id=provider["id"],
+            sender_id=provider["id"],
             body=request.body,
-            clinician_id=provider["id"],
         )
     except HandoffError as exc:
         _handle_handoff_error(exc)

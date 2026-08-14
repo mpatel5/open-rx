@@ -250,25 +250,46 @@ def _directory_payload(row: sqlite3.Row) -> dict:
 
 
 def list_verified_clinicians(*, query: str = "", limit: int = 25) -> list[dict]:
-    """Return verified clinicians without exposing email, NPI, or auth data."""
+    """Return one verified directory entry per NPI without exposing private data.
+
+    Local development seeds a clinician account so the app works out of the
+    box. When someone registers that same test NPI, prefer their real account
+    instead of showing two visually identical clinicians to patients.
+    """
     clean_query = str(query or "").strip().lower()
     safe_limit = max(1, min(int(limit), 50))
     with _connect() as conn:
         rows = conn.execute(
             """
+            WITH ranked AS (
+                SELECT
+                    id,
+                    provider_name,
+                    provider_credential,
+                    provider_taxonomy,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY npi
+                        ORDER BY
+                            CASE WHEN LOWER(email) = LOWER(?) THEN 1 ELSE 0 END,
+                            id DESC
+                    ) AS npi_rank
+                FROM clinician_accounts
+                WHERE email_verified_at IS NOT NULL
+                  AND (
+                    ? = ''
+                    OR LOWER(COALESCE(provider_name, '')) LIKE ?
+                    OR LOWER(COALESCE(provider_credential, '')) LIKE ?
+                    OR LOWER(COALESCE(provider_taxonomy, '')) LIKE ?
+                  )
+            )
             SELECT id, provider_name, provider_credential, provider_taxonomy
-            FROM clinician_accounts
-            WHERE email_verified_at IS NOT NULL
-              AND (
-                ? = ''
-                OR LOWER(COALESCE(provider_name, '')) LIKE ?
-                OR LOWER(COALESCE(provider_credential, '')) LIKE ?
-                OR LOWER(COALESCE(provider_taxonomy, '')) LIKE ?
-              )
+            FROM ranked
+            WHERE npi_rank = 1
             ORDER BY LOWER(COALESCE(provider_name, '')), id
             LIMIT ?
             """,
             (
+                DEV_CLINICIAN_EMAIL,
                 clean_query,
                 f"%{clean_query}%",
                 f"%{clean_query}%",

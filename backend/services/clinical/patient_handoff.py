@@ -11,8 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from backend.services.clinical.clinician_registry import (
+    RegistryError,
+    complete_review as registry_complete_review,
     create_patient as registry_create_patient,
     create_review as registry_create_review,
+    get_patient as registry_get_patient,
+    get_review as registry_get_review,
 )
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -68,15 +72,20 @@ def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
                 consented_at TEXT NOT NULL,
                 submitted_at TEXT NOT NULL,
                 viewed_at TEXT,
+                accepted_at TEXT,
+                declined_at TEXT,
+                decision_note TEXT,
+                completed_at TEXT,
+                completion_note TEXT,
                 snapshot_json TEXT NOT NULL,
                 UNIQUE(patient_id, patient_review_id, clinician_id)
             );
 
-            CREATE TABLE IF NOT EXISTS submission_messages (
+            CREATE TABLE IF NOT EXISTS patient_clinician_messages (
                 id TEXT PRIMARY KEY,
                 submission_id TEXT NOT NULL,
                 sender_role TEXT NOT NULL,
-                sender_user_id INTEGER NOT NULL,
+                sender_id INTEGER NOT NULL,
                 body TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 read_at TEXT,
@@ -87,10 +96,25 @@ def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
                 ON patient_clinician_submissions(clinician_id, submitted_at DESC);
             CREATE INDEX IF NOT EXISTS idx_handoff_patient_review
                 ON patient_clinician_submissions(patient_id, patient_review_id);
-            CREATE INDEX IF NOT EXISTS idx_submission_messages_submission
-                ON submission_messages(submission_id, created_at ASC);
+            CREATE INDEX IF NOT EXISTS idx_handoff_messages_submission
+                ON patient_clinician_messages(submission_id, created_at ASC);
             """
         )
+        existing_columns = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(patient_clinician_submissions)").fetchall()
+        }
+        for column, definition in (
+            ("accepted_at", "TEXT"),
+            ("declined_at", "TEXT"),
+            ("decision_note", "TEXT"),
+            ("completed_at", "TEXT"),
+            ("completion_note", "TEXT"),
+        ):
+            if column not in existing_columns:
+                conn.execute(
+                    f"ALTER TABLE patient_clinician_submissions ADD COLUMN {column} {definition}"
+                )
         conn.commit()
     finally:
         if owns:
@@ -176,6 +200,11 @@ def _row_to_dict(row: sqlite3.Row, *, include_snapshot: bool = False) -> dict[st
         "consentedAt": row["consented_at"],
         "submittedAt": row["submitted_at"],
         "viewedAt": row["viewed_at"],
+        "acceptedAt": row["accepted_at"],
+        "declinedAt": row["declined_at"],
+        "decisionNote": row["decision_note"],
+        "completedAt": row["completed_at"],
+        "completionNote": row["completion_note"],
     }
     if include_snapshot:
         try:
@@ -226,6 +255,11 @@ def submit_review(
             clinician_id=clinician_id,
         )
         if existing:
+            if existing["status"] == "declined":
+                raise HandoffError(
+                    "This clinician declined the review. Choose another clinician.",
+                    status_code=409,
+                )
             return _row_to_dict(existing)
         linked = conn.execute(
             """
@@ -395,10 +429,193 @@ def mark_submission_viewed(clinician_id: int, submission_id: str) -> dict[str, A
         conn.execute(
             """
             UPDATE patient_clinician_submissions
-            SET status = 'viewed', viewed_at = COALESCE(viewed_at, ?)
+            SET status = CASE WHEN status = 'submitted' THEN 'viewed' ELSE status END,
+                viewed_at = COALESCE(viewed_at, ?)
             WHERE id = ?
             """,
             (now, submission_id),
+        )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    return _row_to_dict(updated)
+
+
+def decide_submission(
+    clinician_id: int,
+    submission_id: str,
+    *,
+    action: str,
+    note: str | None = None,
+) -> dict[str, Any]:
+    clean_action = str(action or "").strip().lower()
+    if clean_action not in {"accept", "decline"}:
+        raise HandoffError("Decision must be accept or decline.")
+    clean_note = str(note or "").strip()[:500] or None
+    now = _iso()
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT * FROM patient_clinician_submissions
+            WHERE clinician_id = ? AND id = ?
+            """,
+            (clinician_id, submission_id),
+        ).fetchone()
+        if not row:
+            raise HandoffError("Submission not found.", status_code=404)
+        if row["status"] not in {"submitted", "viewed"}:
+            raise HandoffError(
+                f"This review is already {row['status']}.",
+                status_code=409,
+            )
+        if clean_action == "accept":
+            conn.execute(
+                """
+                UPDATE patient_clinician_submissions
+                SET status = 'accepted', accepted_at = ?, decision_note = ?,
+                    viewed_at = COALESCE(viewed_at, ?)
+                WHERE id = ?
+                """,
+                (now, clean_note, now, submission_id),
+            )
+        else:
+            conn.execute(
+                """
+                UPDATE patient_clinician_submissions
+                SET status = 'declined', declined_at = ?, decision_note = ?,
+                    viewed_at = COALESCE(viewed_at, ?)
+                WHERE id = ?
+                """,
+                (now, clean_note, now, submission_id),
+            )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    return _row_to_dict(updated)
+
+
+def complete_submission(
+    clinician_id: int,
+    submission_id: str,
+    *,
+    note: str,
+    actor: str,
+) -> dict[str, Any]:
+    clean_note = str(note or "").strip()
+    if not clean_note:
+        raise HandoffError("Write a review note before sending it to the patient.")
+    if len(clean_note) > 10000:
+        raise HandoffError("Review notes must be 10,000 characters or fewer.")
+
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE clinician_id = ? AND id = ?",
+            (clinician_id, submission_id),
+        ).fetchone()
+        if not row:
+            raise HandoffError("Submission not found.", status_code=404)
+        if row["status"] == "completed":
+            return _row_to_dict(row)
+        if row["status"] != "accepted":
+            raise HandoffError("Accept this review before completing it.", status_code=409)
+
+        try:
+            review = registry_get_review(clinician_id, row["clinician_review_id"])
+        except RegistryError as exc:
+            if exc.status_code != 404:
+                raise HandoffError(str(exc), status_code=exc.status_code) from exc
+
+            # A handoff owns an immutable report snapshot. Rebuild the linked
+            # registry records when a local/demo registry has been reset so a
+            # clinician can still finish the patient-authorized workflow.
+            try:
+                saved_review = json.loads(row["snapshot_json"])
+            except (TypeError, json.JSONDecodeError) as snapshot_exc:
+                raise HandoffError(
+                    "The submitted review snapshot could not be restored.",
+                    status_code=500,
+                ) from snapshot_exc
+            report = _report_from_review(saved_review)
+            profile = saved_review.get("intakeProfile") or report.get("intakeProfile") or {}
+            if not isinstance(profile, dict):
+                profile = {}
+
+            patient_id = row["clinician_patient_id"]
+            try:
+                registry_get_patient(clinician_id, patient_id)
+            except RegistryError as patient_exc:
+                if patient_exc.status_code != 404:
+                    raise HandoffError(
+                        str(patient_exc), status_code=patient_exc.status_code
+                    ) from patient_exc
+                patient = registry_create_patient(
+                    clinician_id,
+                    display_name=row["patient_name"],
+                    environment="production",
+                    assigned_clinician=row["clinician_name"],
+                    demographics={
+                        key: profile.get(key)
+                        for key in ("age", "sex")
+                        if profile.get(key) is not None
+                    },
+                    actor=actor,
+                )
+                patient_id = patient["id"]
+                conn.execute(
+                    "UPDATE patient_clinician_submissions SET clinician_patient_id = ? WHERE id = ?",
+                    (patient_id, submission_id),
+                )
+
+            review = registry_create_review(
+                clinician_id,
+                patient_id,
+                status="needs_review",
+                intake_profile=profile,
+                workspace={
+                    "source": "patient_submission",
+                    "patientReviewId": row["patient_review_id"],
+                },
+                intake_step="patient_submitted",
+                report=report,
+                actor=actor,
+                review_id=row["clinician_review_id"],
+            )
+
+        try:
+            workspace = dict(review.get("workspace") or {})
+            workspace["clinicianNote"] = clean_note
+            registry_complete_review(
+                clinician_id,
+                row["clinician_review_id"],
+                report=review.get("report") or {},
+                intake_profile=review.get("intakeProfile"),
+                workspace=workspace,
+                actor=actor,
+                expected_version=review.get("recordVersion"),
+            )
+        except RegistryError as exc:
+            raise HandoffError(str(exc), status_code=exc.status_code) from exc
+
+        now = _iso()
+        conn.execute(
+            """
+            UPDATE patient_clinician_submissions
+            SET status = 'completed', completed_at = ?, completion_note = ?
+            WHERE id = ?
+            """,
+            (now, clean_note, submission_id),
+        )
+        conn.execute(
+            """
+            INSERT INTO patient_clinician_messages (
+                id, submission_id, sender_role, sender_id, body, created_at
+            ) VALUES (?, ?, 'clinician', ?, ?, ?)
+            """,
+            (_new_id("message"), submission_id, clinician_id, clean_note, now),
         )
         conn.commit()
         updated = conn.execute(
@@ -413,33 +630,32 @@ def _message_to_dict(row: sqlite3.Row) -> dict[str, Any]:
         "id": row["id"],
         "submissionId": row["submission_id"],
         "senderRole": row["sender_role"],
-        "senderUserId": int(row["sender_user_id"]),
         "body": row["body"],
         "createdAt": row["created_at"],
         "readAt": row["read_at"],
     }
 
 
-def _get_submission_row(conn: sqlite3.Connection, submission_id: str) -> sqlite3.Row:
-    row = conn.execute(
-        "SELECT * FROM patient_clinician_submissions WHERE id = ?",
-        (submission_id,),
-    ).fetchone()
-    if not row:
-        raise HandoffError("Submission not found.", status_code=404)
-    return row
-
-
-def _assert_submission_access(
-    row: sqlite3.Row,
+def _owned_submission(
+    conn: sqlite3.Connection,
+    submission_id: str,
     *,
     patient_id: int | None = None,
     clinician_id: int | None = None,
-) -> None:
-    if patient_id is not None and int(row["patient_id"]) != int(patient_id):
+) -> sqlite3.Row:
+    if patient_id is not None:
+        row = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ? AND patient_id = ?",
+            (submission_id, patient_id),
+        ).fetchone()
+    else:
+        row = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ? AND clinician_id = ?",
+            (submission_id, clinician_id),
+        ).fetchone()
+    if not row:
         raise HandoffError("Submission not found.", status_code=404)
-    if clinician_id is not None and int(row["clinician_id"]) != int(clinician_id):
-        raise HandoffError("Submission not found.", status_code=404)
+    return row
 
 
 def list_submission_messages(
@@ -449,125 +665,63 @@ def list_submission_messages(
     clinician_id: int | None = None,
 ) -> list[dict[str, Any]]:
     with _connect() as conn:
-        row = _get_submission_row(conn, submission_id)
-        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
-        messages = conn.execute(
-            """
-            SELECT * FROM submission_messages
-            WHERE submission_id = ?
-            ORDER BY created_at ASC, id ASC
-            """,
-            (submission_id,),
-        ).fetchall()
-    return [_message_to_dict(item) for item in messages]
-
-
-def post_submission_message(
-    submission_id: str,
-    *,
-    sender_role: str,
-    sender_user_id: int,
-    body: str,
-    patient_id: int | None = None,
-    clinician_id: int | None = None,
-) -> dict[str, Any]:
-    text = " ".join(str(body or "").split()).strip()
-    if not text:
-        raise HandoffError("Message body is required.")
-    if len(text) > 4000:
-        raise HandoffError("Message is too long (4000 character max).")
-    if sender_role not in {"patient", "clinician"}:
-        raise HandoffError("Invalid sender role.")
-
-    now = _iso()
-    message_id = _new_id("msg")
-    with _connect() as conn:
-        row = _get_submission_row(conn, submission_id)
-        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
-        if sender_role == "patient" and int(row["patient_id"]) != int(sender_user_id):
-            raise HandoffError("Not allowed to message on this submission.", status_code=403)
-        if sender_role == "clinician" and int(row["clinician_id"]) != int(sender_user_id):
-            raise HandoffError("Not allowed to message on this submission.", status_code=403)
-        conn.execute(
-            """
-            INSERT INTO submission_messages (
-                id, submission_id, sender_role, sender_user_id, body, created_at, read_at
-            ) VALUES (?, ?, ?, ?, ?, ?, NULL)
-            """,
-            (message_id, submission_id, sender_role, int(sender_user_id), text, now),
-        )
-        conn.commit()
-        created = conn.execute(
-            "SELECT * FROM submission_messages WHERE id = ?",
-            (message_id,),
-        ).fetchone()
-    return _message_to_dict(created)
-
-
-def mark_submission_messages_read(
-    submission_id: str,
-    *,
-    reader_role: str,
-    patient_id: int | None = None,
-    clinician_id: int | None = None,
-) -> dict[str, Any]:
-    if reader_role not in {"patient", "clinician"}:
-        raise HandoffError("Invalid reader role.")
-    counterpart = "clinician" if reader_role == "patient" else "patient"
-    now = _iso()
-    with _connect() as conn:
-        row = _get_submission_row(conn, submission_id)
-        _assert_submission_access(row, patient_id=patient_id, clinician_id=clinician_id)
-        conn.execute(
-            """
-            UPDATE submission_messages
-            SET read_at = COALESCE(read_at, ?)
-            WHERE submission_id = ?
-              AND sender_role = ?
-              AND read_at IS NULL
-            """,
-            (now, submission_id, counterpart),
-        )
-        conn.commit()
-    return {
-        "ok": True,
-        "messages": list_submission_messages(
+        _owned_submission(
+            conn,
             submission_id,
             patient_id=patient_id,
             clinician_id=clinician_id,
-        ),
-    }
-
-
-def unread_message_counts_for_patient(patient_id: int) -> dict[str, int]:
-    with _connect() as conn:
+        )
         rows = conn.execute(
             """
-            SELECT m.submission_id AS submission_id, COUNT(*) AS unread
-            FROM submission_messages m
-            JOIN patient_clinician_submissions s ON s.id = m.submission_id
-            WHERE s.patient_id = ?
-              AND m.sender_role = 'clinician'
-              AND m.read_at IS NULL
-            GROUP BY m.submission_id
+            SELECT * FROM patient_clinician_messages
+            WHERE submission_id = ?
+            ORDER BY created_at ASC, rowid ASC
             """,
-            (patient_id,),
+            (submission_id,),
         ).fetchall()
-    return {str(row["submission_id"]): int(row["unread"]) for row in rows}
+    return [_message_to_dict(row) for row in rows]
 
 
-def unread_message_counts_for_clinician(clinician_id: int) -> dict[str, int]:
+def create_submission_message(
+    submission_id: str,
+    *,
+    sender_role: str,
+    sender_id: int,
+    body: str,
+) -> dict[str, Any]:
+    clean_role = str(sender_role or "").strip().lower()
+    if clean_role not in {"patient", "clinician"}:
+        raise HandoffError("Invalid message sender.")
+    clean_body = str(body or "").strip()
+    if not clean_body:
+        raise HandoffError("Enter a message before sending.")
+    if len(clean_body) > 2000:
+        raise HandoffError("Messages must be 2,000 characters or fewer.")
     with _connect() as conn:
-        rows = conn.execute(
+        submission = _owned_submission(
+            conn,
+            submission_id,
+            patient_id=sender_id if clean_role == "patient" else None,
+            clinician_id=sender_id if clean_role == "clinician" else None,
+        )
+        if submission["status"] not in {"accepted", "completed"}:
+            raise HandoffError(
+                "Messaging becomes available after the clinician accepts the review.",
+                status_code=409,
+            )
+        message_id = _new_id("message")
+        now = _iso()
+        conn.execute(
             """
-            SELECT m.submission_id AS submission_id, COUNT(*) AS unread
-            FROM submission_messages m
-            JOIN patient_clinician_submissions s ON s.id = m.submission_id
-            WHERE s.clinician_id = ?
-              AND m.sender_role = 'patient'
-              AND m.read_at IS NULL
-            GROUP BY m.submission_id
+            INSERT INTO patient_clinician_messages (
+                id, submission_id, sender_role, sender_id, body, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (clinician_id,),
-        ).fetchall()
-    return {str(row["submission_id"]): int(row["unread"]) for row in rows}
+            (message_id, submission_id, clean_role, sender_id, clean_body, now),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM patient_clinician_messages WHERE id = ?",
+            (message_id,),
+        ).fetchone()
+    return _message_to_dict(row)

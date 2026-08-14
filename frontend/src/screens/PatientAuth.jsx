@@ -1,7 +1,8 @@
 import { useState } from "react";
 import PatientOAuthButtons from "../components/PatientOAuthButtons";
 import { usePatientOAuth } from "../lib/usePatientOAuth";
-import { signInPatientLocal } from "../lib/patientSession";
+import { patientEmailLogin, patientEmailRegister } from "../api";
+import { buildPatientSessionFromAuth } from "../lib/patientSession";
 
 function AuthShell({ title, subtitle, onBack, children }) {
   return (
@@ -151,8 +152,8 @@ export function PatientLogin({ onSignedIn, onRegister, onForgotPassword, onBack 
       if (!password.trim()) {
         throw new Error("Enter your password.");
       }
-      const session = signInPatientLocal({ email, method: "email" });
-      onSignedIn(session);
+      const result = await patientEmailLogin({ email: email.trim(), password });
+      onSignedIn(buildPatientSessionFromAuth(result));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -225,6 +226,7 @@ export function PatientLogin({ onSignedIn, onRegister, onForgotPassword, onBack 
 }
 
 export function PatientRegister({ onSignedIn, onLogin, onBack }) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -240,8 +242,12 @@ export function PatientRegister({ onSignedIn, onLogin, onBack }) {
     }
     setLoading(true);
     try {
-      const session = signInPatientLocal({ email, method: "email" });
-      onSignedIn(session);
+      const result = await patientEmailRegister({
+        email: email.trim(),
+        password,
+        name: name.trim(),
+      });
+      onSignedIn(buildPatientSessionFromAuth(result));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -256,6 +262,17 @@ export function PatientRegister({ onSignedIn, onLogin, onBack }) {
       onBack={onBack}
     >
       <form className="auth-form" onSubmit={submit}>
+        <label className="field">
+          <span>Name</span>
+          <input
+            type="text"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={120}
+            required
+          />
+        </label>
         <label className="field">
           <span>Email address</span>
           <input

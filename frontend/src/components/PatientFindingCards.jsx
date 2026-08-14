@@ -241,6 +241,24 @@ function PatientFindingCards({
   guestSessionId,
   clinicianReviewId = null,
   onAnalysisUpdate = null,
+  onRequestSaveReview,
+  saveNaming = false,
+  saveNameDraft = "",
+  onSaveNameDraftChange,
+  onConfirmSaveReview,
+  onCancelSaveReview,
+  accountPrompt = false,
+  onCreateAccount,
+  onSignIn,
+  onCancelAccountPrompt,
+  savedReviewName = "",
+  reviewSaved = false,
+  onSubmitToClinician,
+  patientToken = null,
+  onRequireSignIn = null,
+  existingSubmission = null,
+  onViewInbox = null,
+  inlineAskAnswers = {},
 }) {
   const [expandedQuestions, setExpandedQuestions] = useState(() => new Set());
   const [askAnswers, setAskAnswers] = useState({});
@@ -513,7 +531,7 @@ function PatientFindingCards({
               {askCards.map((card) => {
                 const question = askCardText(card);
                 const expanded = expandedQuestions.has(question);
-                const answer = askAnswers[question];
+                const answer = askAnswers[question] || inlineAskAnswers[question];
                 return (
                   <article
                     key={question}
@@ -523,6 +541,7 @@ function PatientFindingCards({
                       type="button"
                       className="patient-ask-card-toggle"
                       aria-expanded={expanded}
+                      disabled={asking}
                       onClick={() => openAskCard(question)}
                     >
                       <span className="patient-ask-card-question">{question}</span>
@@ -550,7 +569,13 @@ function PatientFindingCards({
           <ul className="patient-ask-cards-print print-only" aria-hidden={Boolean(onAskQuestion)}>
             {askCards.map((card) => {
               const question = askCardText(card);
-              return <li key={question}>{question}</li>;
+              const answer = askAnswers[question] || inlineAskAnswers[question];
+              return (
+                <li key={question}>
+                  {question}
+                  {answer?.text && <p>{answer.text}</p>}
+                </li>
+              );
             })}
           </ul>
         </div>
@@ -565,7 +590,24 @@ function PatientFindingCards({
       </div>
 
       <PatientReviewSaveActions
+        onRequestSaveReview={onRequestSaveReview}
+        saveNaming={saveNaming}
+        saveNameDraft={saveNameDraft}
+        onSaveNameDraftChange={onSaveNameDraftChange}
+        onConfirmSaveReview={onConfirmSaveReview}
+        onCancelSaveReview={onCancelSaveReview}
+        accountPrompt={accountPrompt}
+        onCreateAccount={onCreateAccount}
+        onSignIn={onSignIn}
+        onCancelAccountPrompt={onCancelAccountPrompt}
+        savedReviewName={savedReviewName}
+        reviewSaved={reviewSaved}
         onPrint={onPrint}
+        onSubmitToClinician={onSubmitToClinician}
+        patientToken={patientToken}
+        onRequireSignIn={onRequireSignIn}
+        existingSubmission={existingSubmission}
+        onViewInbox={onViewInbox}
         onMedicationAbuseAlert={showAbuseAlert ? () => setAbuseAlertOpen(true) : null}
         medicationAbuseAlertCompleted={abuseAlertCompleted}
         medicationAbuseAlertDisabled={!analysis}
@@ -584,6 +626,15 @@ function PatientFindingCards({
             const next = attachMedicationAbuseAlertToAnalysis(analysis, screeningResult);
             onAnalysisUpdate?.(next);
           }}
+          onSubmitToClinician={onSubmitToClinician}
+          onRequestSaveReview={onRequestSaveReview}
+          reviewSaved={reviewSaved}
+          patientToken={patientToken}
+          onRequireSignIn={onRequireSignIn}
+          onCreateAccount={onCreateAccount}
+          onSignIn={onSignIn}
+          existingSubmission={existingSubmission}
+          onViewInbox={onViewInbox}
         />
       )}
     </div>
