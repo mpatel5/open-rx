@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const MESSAGE_POLL_MS = 4000;
+
 function formatWhen(value) {
   if (!value) return "";
   const date = new Date(value);
@@ -26,20 +28,34 @@ export default function SubmissionConversation({
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    onLoad?.(submission.id)
-      .then((result) => {
-        if (!cancelled) setMessages(Array.isArray(result?.messages) ? result.messages : []);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err?.message || "Could not load messages.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    let timerId = null;
+
+    async function loadMessages({ initial = false } = {}) {
+      if (initial) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const result = await onLoad?.(submission.id);
+        if (cancelled) return;
+        setMessages(Array.isArray(result?.messages) ? result.messages : []);
+      } catch (err) {
+        if (!cancelled && initial) {
+          setError(err?.message || "Could not load messages.");
+        }
+      } finally {
+        if (!cancelled && initial) setLoading(false);
+      }
+    }
+
+    void loadMessages({ initial: true });
+    timerId = window.setInterval(() => {
+      void loadMessages();
+    }, MESSAGE_POLL_MS);
+
     return () => {
       cancelled = true;
+      if (timerId !== null) window.clearInterval(timerId);
     };
   }, [onLoad, submission.id]);
 
