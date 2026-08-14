@@ -6,7 +6,26 @@ function clinicianLabel(clinician) {
   return clinician?.credential ? `${name}, ${clinician.credential}` : name;
 }
 
-export default function PatientClinicianShare({ onSubmit }) {
+function submissionStatusLabel(status) {
+  return ({
+    submitted: "Awaiting clinician review",
+    viewed: "Viewed by clinician",
+    accepted: "Clinician is reviewing",
+    declined: "Clinician declined",
+    completed: "Review completed",
+  })[status] || "Sent to clinician";
+}
+
+export default function PatientClinicianShare({
+  onSubmit,
+  triggerLabel = "Send to a clinician",
+  triggerClassName = "primary-button",
+  compact = false,
+  patientToken = null,
+  onSignIn = null,
+  existingSubmission = null,
+  onViewInbox = null,
+}) {
   const [open, setOpen] = useState(false);
   const [clinicians, setClinicians] = useState([]);
   const [query, setQuery] = useState("");
@@ -23,7 +42,7 @@ export default function PatientClinicianShare({ onSubmit }) {
     setLoading(true);
     setError(null);
     const timer = window.setTimeout(() => {
-      listPatientClinicians(query)
+      listPatientClinicians(query, patientToken)
         .then((result) => {
           if (cancelled) return;
           const rows = Array.isArray(result?.clinicians) ? result.clinicians : [];
@@ -37,7 +56,10 @@ export default function PatientClinicianShare({ onSubmit }) {
           if (!cancelled) {
             setClinicians([]);
             setSelectedId(null);
-            setError(err?.message || "Could not load the clinician directory.");
+            const message = err?.message || "Could not load the clinician directory.";
+            setError(/not signed in|session expired/i.test(message)
+              ? "Your sign-in expired. Sign in again to send this review."
+              : message);
           }
         })
         .finally(() => {
@@ -48,7 +70,7 @@ export default function PatientClinicianShare({ onSubmit }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open, query]);
+  }, [open, patientToken, query]);
 
   const filtered = useMemo(() => {
     const token = query.trim().toLowerCase();
@@ -81,35 +103,41 @@ export default function PatientClinicianShare({ onSubmit }) {
     }
   }
 
-  if (sent) {
+  const activeSubmission = sent || existingSubmission;
+  if (activeSubmission && activeSubmission.status !== "declined") {
     return (
-      <div className="patient-share-success" role="status">
+      <div className={`patient-share-success${compact ? " patient-share-success--compact" : ""}`} role="status">
         <span aria-hidden="true">✓</span>
         <div>
-          <strong>Sent to {sent.clinicianName}</strong>
-          <p>The clinician can now review this summary in their OpenRx Inbox.</p>
+          <strong>{submissionStatusLabel(activeSubmission.status)}</strong>
+          <p>Assigned to {activeSubmission.clinicianName || "your clinician"}.</p>
+          {typeof onViewInbox === "function" && (
+            <button type="button" className="link-button" onClick={onViewInbox}>
+              View status in Inbox
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="patient-share">
+    <div className={`patient-share${compact ? " patient-share--compact" : ""}${open ? " patient-share--open" : ""}`}>
       <button
         type="button"
-        className="primary-button"
+        className={triggerClassName}
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
       >
-        Send to Provider
+        {triggerLabel}
       </button>
 
       {open && (
         <section className="patient-share-panel" aria-label="Send review to a clinician">
           <div className="patient-share-heading">
             <div>
-              <h4>Choose a clinician</h4>
-              <p>Only verified OpenRx clinicians are listed.</p>
+              <h4>{existingSubmission?.status === "declined" ? "Choose another clinician" : "Choose a clinician"}</h4>
+              <p>Your report will only appear in the selected clinician's Inbox.</p>
             </div>
             <button type="button" className="link-button" onClick={() => setOpen(false)}>
               Close
@@ -166,6 +194,11 @@ export default function PatientClinicianShare({ onSubmit }) {
           </label>
 
           {error && <p className="error-banner" role="alert">{error}</p>}
+          {error && /sign in again/i.test(error) && typeof onSignIn === "function" && (
+            <button type="button" className="secondary-button" onClick={onSignIn}>
+              Sign in again
+            </button>
+          )}
           <button
             type="button"
             className="primary-button"

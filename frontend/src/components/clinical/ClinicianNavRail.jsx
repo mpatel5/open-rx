@@ -6,9 +6,10 @@ export default function ClinicianNavRail({
   title = "Clinical workspace",
   onNavigate,
   footerAction = null,
+  showCurrentReview = true,
 }) {
   const reviewNav = useClinicianReviewNav();
-  const showReviewNav = reviewNav.hasActiveReview && reviewNav.onNavigate;
+  const showReviewNav = showCurrentReview && reviewNav.hasActiveReview && reviewNav.onNavigate;
 
   return (
     <aside className="cmc-nav-rail no-print" aria-label="Clinical navigation">

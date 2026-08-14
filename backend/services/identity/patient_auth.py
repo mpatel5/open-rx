@@ -26,6 +26,8 @@ def _db_path() -> Path:
     return Path(os.environ.get("OPENRX_PATIENT_AUTH_DB", str(_DEFAULT_DB)))
 
 SESSION_TTL = timedelta(days=30)
+PASSWORD_MIN_LENGTH = 8
+_PBKDF2_ITERATIONS = 600_000
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _DEV_MODE = os.environ.get("OPENRX_AUTH_DEV_MODE", "1") == "1"
 _SUPPORTED_PROVIDERS = {"google", "apple"}
@@ -81,6 +83,8 @@ def init_patient_auth_db(conn: sqlite3.Connection | None = None) -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 display_name TEXT,
+                password_hash TEXT,
+                password_salt TEXT,
                 email_verified_at TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
@@ -111,6 +115,13 @@ def init_patient_auth_db(conn: sqlite3.Connection | None = None) -> None:
                 ON patient_sessions(patient_id);
             """
         )
+        columns = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(patient_accounts)").fetchall()
+        }
+        for column in ("password_hash", "password_salt"):
+            if column not in columns:
+                conn.execute(f"ALTER TABLE patient_accounts ADD COLUMN {column} TEXT")
         conn.commit()
     finally:
         if owns:
@@ -126,6 +137,28 @@ def _normalize_email(email: str) -> str:
 
 def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _validate_password(password: str) -> None:
+    if len(password or "") < PASSWORD_MIN_LENGTH:
+        raise AuthError(f"Password must be at least {PASSWORD_MIN_LENGTH} characters.")
+
+
+def _hash_password(password: str, salt: bytes | None = None) -> tuple[str, str]:
+    if salt is None:
+        salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        _PBKDF2_ITERATIONS,
+    )
+    return digest.hex(), salt.hex()
+
+
+def _verify_password(password: str, password_hash: str, password_salt: str) -> bool:
+    candidate, _ = _hash_password(password, bytes.fromhex(password_salt))
+    return secrets.compare_digest(candidate, password_hash)
 
 
 def _new_token() -> str:
@@ -170,6 +203,83 @@ def _issue_session(conn: sqlite3.Connection, *, patient_id: int) -> str:
         (patient_id, _hash_token(session_token), _iso(now + SESSION_TTL), _iso(now)),
     )
     return session_token
+
+
+def register(*, email: str, password: str, name: str | None = None) -> dict:
+    """Create an email/password patient account and sign it in."""
+    normalized_email = _normalize_email(email)
+    _validate_password(password)
+    display_name = str(name or "").strip()[:120] or None
+    password_hash, password_salt = _hash_password(password)
+    now = _iso(_utcnow())
+
+    with _connect() as conn:
+        existing = conn.execute(
+            "SELECT id FROM patient_accounts WHERE email = ?",
+            (normalized_email,),
+        ).fetchone()
+        if existing:
+            raise AuthError("An account with this email already exists.", status_code=409)
+        cursor = conn.execute(
+            """
+            INSERT INTO patient_accounts (
+                email, display_name, password_hash, password_salt,
+                email_verified_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                normalized_email,
+                display_name,
+                password_hash,
+                password_salt,
+                now,
+                now,
+                now,
+            ),
+        )
+        patient_id = int(cursor.lastrowid)
+        session_token = _issue_session(conn, patient_id=patient_id)
+        row = conn.execute(
+            "SELECT * FROM patient_accounts WHERE id = ?",
+            (patient_id,),
+        ).fetchone()
+        conn.commit()
+
+    return {
+        "ok": True,
+        "session_token": session_token,
+        "patient": _patient_payload(row),
+        "method": "email",
+    }
+
+
+def email_login(*, email: str, password: str) -> dict:
+    """Sign in an email/password patient account."""
+    normalized_email = _normalize_email(email)
+    if not password:
+        raise AuthError("Password is required.")
+
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM patient_accounts WHERE email = ?",
+            (normalized_email,),
+        ).fetchone()
+        if (
+            not row
+            or not row["password_hash"]
+            or not row["password_salt"]
+            or not _verify_password(password, row["password_hash"], row["password_salt"])
+        ):
+            raise AuthError("Invalid email or password.", status_code=401)
+        session_token = _issue_session(conn, patient_id=int(row["id"]))
+        conn.commit()
+
+    return {
+        "ok": True,
+        "session_token": session_token,
+        "patient": _patient_payload(row),
+        "method": "email",
+    }
 
 
 def _find_or_create_oauth_patient(

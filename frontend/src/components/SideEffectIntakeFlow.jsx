@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { analyzeFile, autocompleteMedications, fetchSideEffectSymptoms } from "../api";
+import { autocompleteMedications, extractMedicationsFile, fetchSideEffectSymptoms } from "../api";
 import {
   medicationSuggestionLimit,
   medicationSuggestionsFromApiResponse,
@@ -174,7 +174,7 @@ export default function SideEffectIntakeFlow({
     setCardError(null);
     setFileBusy(true);
     try {
-      const analysis = await analyzeFile(file);
+      const analysis = await extractMedicationsFile(file);
       const names = medicationNamesFromAnalysis(analysis);
       if (!names.length) {
         setCardError(

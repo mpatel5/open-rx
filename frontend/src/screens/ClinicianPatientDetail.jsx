@@ -23,7 +23,6 @@ export default function ClinicianPatientDetail({
   onRestorePatient,
   onDeletePatient,
   onMergePatients,
-  onStartFollowUpReview,
   mergeCandidates = [],
 }) {
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
@@ -40,7 +39,11 @@ export default function ClinicianPatientDetail({
     );
   }
 
-  const reviews = listReviewsForPatient(registry, patient.id, { includeArchived: true });
+  const reviews = listReviewsForPatient(registry, patient.id, { includeArchived: true })
+    .filter((review) => ![
+      REVIEW_STATUS.DRAFT,
+      REVIEW_STATUS.RUNNING_ANALYSIS,
+    ].includes(review.status));
   const isArchived = [PATIENT_STATUS.ARCHIVED, PATIENT_STATUS.MERGED, PATIENT_STATUS.DECEASED, PATIENT_STATUS.TRANSFERRED]
     .includes(patient.status);
   const canDelete = patient.status === PATIENT_STATUS.ARCHIVED;
@@ -125,15 +128,6 @@ export default function ClinicianPatientDetail({
                       </p>
                       <p className="cmc-panel-row-diagnoses">{line.note}</p>
                     </div>
-                    {review.report && review.status === REVIEW_STATUS.COMPLETED && (
-                      <button
-                        type="button"
-                        className="secondary-button"
-                        onClick={() => onStartFollowUpReview?.(review.id)}
-                      >
-                        Start follow-up review
-                      </button>
-                    )}
                     {review.report && (
                       <button
                         type="button"

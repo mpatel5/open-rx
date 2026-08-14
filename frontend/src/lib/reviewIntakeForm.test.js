@@ -444,6 +444,23 @@ describe("reviewProfileFromForm", () => {
       { name: "Warfarin", strength: "5 mg" },
     ]);
   });
+
+  it("preserves known strengths in a draft while a new medication is incomplete", () => {
+    const form = {
+      ...emptyReviewForm(["Warfarin", "Atorvastatin"]),
+      medsConfirmed: true,
+      medStrengths: { Warfarin: "5 mg", Atorvastatin: "" },
+      medStrengthConfirmed: { Warfarin: true },
+    };
+    const profile = reviewProfileFromForm(form, {
+      collectMedStrengths: true,
+      includeKnownStrengths: true,
+    });
+    assert.deepEqual(profile.medications, [
+      { name: "Warfarin", strength: "5 mg" },
+      "Atorvastatin",
+    ]);
+  });
 });
 
 describe("medicationNamesFromAnalysis", () => {

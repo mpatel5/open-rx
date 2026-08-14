@@ -153,19 +153,18 @@ describe("inline and full patient surfaces", () => {
     assert.match(source, /MEDICATION_ABUSE_VIEW_REPORT_LABEL/);
   });
 
-  it("shows only Medication Abuse Alert and Print at the bottom of findings", () => {
+  it("keeps Medication Abuse Alert, Print, and save/share handoff at findings footer", () => {
     const source = readFileSync(
       new URL("../components/PatientFindingCards.jsx", import.meta.url),
       "utf8",
     );
     assert.doesNotMatch(source, /patient-print-actions/);
     assert.match(source, /PatientReviewSaveActions/);
-    assert.doesNotMatch(source, /onRequestSaveReview=/);
-    assert.doesNotMatch(source, /onSubmitToClinician=/);
+    assert.match(source, /onRequestSaveReview=/);
+    assert.match(source, /onSubmitToClinician=/);
     assert.match(source, /onMedicationAbuseAlert=/);
     assert.match(source, /onPrint=\{onPrint\}/);
   });
-
   it("keeps official source links external and safe in screening flow", () => {
     const flow = readFileSync(
       new URL("../components/substance/ScreeningSessionFlow.jsx", import.meta.url),

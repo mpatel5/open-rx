@@ -230,7 +230,9 @@ export default function ClinicalMissionControl({
   onDispositionChange,
   onNavigate,
   onDraftNote,
-  onNewReview,
+  submission = null,
+  onSubmissionDecision,
+  onBack,
   onSaveCase,
   onArchiveCase,
   savedCaseName = "",
@@ -250,6 +252,8 @@ export default function ClinicalMissionControl({
   const [dispositions, setDispositions] = useState(savedDispositions);
   const [assistantScope, setAssistantScope] = useState(null);
   const [supportingGuidelinesScope, setSupportingGuidelinesScope] = useState(null);
+  const [submissionBusy, setSubmissionBusy] = useState(false);
+  const [submissionError, setSubmissionError] = useState(null);
 
   useEffect(() => {
     setDispositions(savedDispositions);
@@ -382,6 +386,19 @@ export default function ClinicalMissionControl({
     });
   }
 
+  async function acceptSubmission() {
+    if (!submission?.id || !onSubmissionDecision || submissionBusy) return;
+    setSubmissionBusy(true);
+    setSubmissionError(null);
+    try {
+      await onSubmissionDecision(submission, "accept");
+    } catch (err) {
+      setSubmissionError(err?.message || "Could not accept this review request.");
+    } finally {
+      setSubmissionBusy(false);
+    }
+  }
+
   return (
     <div className="cmc-shell">
       <ClinicianNavRail
@@ -405,6 +422,11 @@ export default function ClinicalMissionControl({
             <p className="cmc-dashboard-clinician cmc-workspace-clinician">{clinicianName}</p>
           )}
           <div className="cmc-workspace-actions">
+            {onBack && (
+              <button type="button" className="secondary-button" onClick={onBack}>
+                Back to patient record
+              </button>
+            )}
             <ClinicianSaveCaseControl
               report={report}
               intakeProfile={intakeProfile}
@@ -420,13 +442,41 @@ export default function ClinicalMissionControl({
                 Draft note
               </button>
             )}
-            {onNewReview && (
-              <button type="button" className="primary-button" onClick={onNewReview}>
-                Review another patient
-              </button>
-            )}
           </div>
         </div>
+
+        {submission && (
+          <section className="cmc-submission-review-banner no-print" aria-label="Patient review request">
+            <div>
+              <strong>{submission.status === "completed"
+                ? "Review completed"
+                : submission.status === "accepted"
+                  ? "Review accepted"
+                  : "Patient requested your review"}</strong>
+              <p>{submission.status === "completed"
+                ? "Your completed note was sent to the patient."
+                : submission.status === "accepted"
+                  ? "Review the findings, then draft a note and send it to the patient."
+                  : "Accept this request to message the patient and send back a completed note."}</p>
+            </div>
+            {(submission.status === "submitted" || submission.status === "viewed") && (
+              <button
+                type="button"
+                className="primary-button"
+                disabled={submissionBusy}
+                onClick={acceptSubmission}
+              >
+                {submissionBusy ? "Accepting…" : "Accept review"}
+              </button>
+            )}
+            {submission.status === "accepted" && onDraftNote && (
+              <button type="button" className="primary-button" onClick={onDraftNote}>
+                Draft note to patient
+              </button>
+            )}
+          </section>
+        )}
+        {submissionError && <p className="error-banner no-print" role="alert">{submissionError}</p>}
 
         <PatientHeader patient={model.patient} />
         <MetricStrip metrics={model.metrics} findings={model.findings} />

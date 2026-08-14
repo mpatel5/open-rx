@@ -605,9 +605,17 @@ export function answeredFollowUpQuestionIds(form) {
 }
 
 /** Profile shape consumed by profileToExtracted / enrichAnalysisWithIntake. */
-export function reviewProfileFromForm(form, { collectMedStrengths = false } = {}) {
+export function reviewProfileFromForm(
+  form,
+  { collectMedStrengths = false, includeKnownStrengths = false } = {},
+) {
   const medNames = reviewMedicationNames(form);
-  const medications = allMedStrengthsConfirmed(form, { collectMedStrengths })
+  const medications = (includeKnownStrengths && collectMedStrengths)
+    ? medNames.map((name) => {
+        const strength = String(form.medStrengths?.[name] || "").trim();
+        return strength ? { name, strength } : name;
+      })
+    : allMedStrengthsConfirmed(form, { collectMedStrengths })
     ? medNames.map((name) => {
         const strength = String(form.medStrengths?.[name] || "").trim();
         return strength ? { name, strength } : name;

@@ -800,10 +800,22 @@ export function buildPatientInfoFromReport(report, intakeProfile = null) {
     });
   }
 
-  const medications = (report?.summary?.medications || []).map((med) => ({
-    name: med.generic_name || med.raw_name || med.name || "Medication",
-    detail: med.selected_label?.title || med.status || null,
-  }));
+  const reportMedications = Array.isArray(report?.summary?.medications)
+    ? report.summary.medications
+    : [];
+  const profileMedications = Array.isArray(profile.medications)
+    ? profile.medications
+    : [];
+  const medicationSource = reportMedications.length ? reportMedications : profileMedications;
+  const medications = medicationSource.map((med) => {
+    if (typeof med === "string") {
+      return { name: med, detail: null };
+    }
+    return {
+      name: med?.generic_name || med?.raw_name || med?.name || "Medication",
+      detail: med?.selected_label?.title || med?.strength || med?.status || null,
+    };
+  });
 
   const allergies = (profile.allergies?.length
     ? profile.allergies

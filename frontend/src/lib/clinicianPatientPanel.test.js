@@ -129,7 +129,6 @@ describe("clinician navigation", () => {
     assert.deepEqual(ids, [
       "dashboard",
       "patients",
-      "tasks",
       "inbox",
       "reports",
       "analytics",

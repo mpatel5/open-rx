@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 import {
-  analyzeFile,
   autocompleteAllergyAllergens,
   autocompleteMedications,
   completeScreeningSession,
@@ -16,6 +15,7 @@ import {
   declineScreeningSession,
   evaluateAdaptiveIntake,
   extractCase,
+  extractMedicationsFile,
   fetchAllergyOptions,
   fetchCostplusOptions,
   getScreeningAvailability,
@@ -299,6 +299,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     disabled = false,
     hidden = false,
     reviewed = false,
+    onProfileChange,
     onSubmit,
   },
   ref
@@ -356,6 +357,21 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   const labFetchRef = useRef(null);
   const tapsEligibilityRef = useRef(null);
   const strengthOptionsReqRef = useRef(0);
+
+  // Keep clinician drafts recoverable while the progressive form is being
+  // completed. Previously the parent only received a profile on final submit,
+  // so a draft could have a patient name but reopen with an empty medication
+  // form. Debounce the snapshot to avoid writing on every keystroke.
+  useEffect(() => {
+    if (!onProfileChange) return undefined;
+    const timer = window.setTimeout(() => {
+      onProfileChange(reviewProfileFromForm(form, {
+        collectMedStrengths,
+        includeKnownStrengths: true,
+      }));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [form, collectMedStrengths, onProfileChange]);
 
   useEffect(() => {
     if (!initialLabs || typeof initialLabs !== "object") return;
@@ -690,7 +706,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     setCardError(null);
     setFileBusy(true);
     try {
-      const analysis = await analyzeFile(file);
+      const analysis = await extractMedicationsFile(file);
       const names = medicationNamesFromAnalysis(analysis);
       if (!names.length) {
         const message = audience === "clinician"
@@ -1020,7 +1036,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             setCardError(null);
             setFileBusy(true);
             try {
-              const analysis = await analyzeFile(file);
+              const analysis = await extractMedicationsFile(file);
               const names = medicationNamesFromAnalysis(analysis);
               if (!names.length) {
                 setCardError(

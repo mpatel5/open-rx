@@ -833,6 +833,38 @@ h1, h2, h3, h4 {
   flex-shrink: 0;
 }
 
+.report-account-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-soft);
+}
+
+.report-account-prompt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .report-account-prompt {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-account-prompt-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .report-embedded-note-action {
   display: flex;
   justify-content: flex-end;
@@ -1628,6 +1660,10 @@ pre {
   min-height: calc(100vh - 56px);
   margin: -16px -12px -48px;
   border-top: 1px solid var(--line);
+}
+
+.provider-shell--draft {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .provider-sidebar {
@@ -3287,11 +3323,29 @@ pre {
   gap: 0.45rem;
 }
 
+.patient-ask-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.patient-ask-item--answered {
+  border-color: var(--ink-soft);
+  background: var(--paper-soft);
+}
+
 .patient-ask-card {
   appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
   text-align: left;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  border: 0;
+  background: transparent;
   color: var(--ink);
   border-radius: 12px;
   padding: 0;
@@ -3358,11 +3412,36 @@ pre {
 
 .patient-ask-card:hover:not(:disabled) {
   border-color: var(--ink-soft);
+  background: var(--paper-soft);
 }
 
 .patient-ask-card:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+.patient-ask-card-indicator {
+  flex: 0 0 auto;
+  color: var(--accent-deep);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.patient-ask-answer {
+  padding: 0.85rem 0.9rem 0.95rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.patient-ask-answer > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.patient-ask-answer .finding-evidence {
+  margin-top: 0.75rem;
 }
 
 .patient-cta {
