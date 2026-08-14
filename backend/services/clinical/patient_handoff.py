@@ -110,6 +110,7 @@ def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
             ("decision_note", "TEXT"),
             ("completed_at", "TEXT"),
             ("completion_note", "TEXT"),
+            ("completion_pdf_path", "TEXT"),
         ):
             if column not in existing_columns:
                 conn.execute(
@@ -185,6 +186,13 @@ def _medication_count(review: dict[str, Any], report: dict[str, Any]) -> int | N
         return None
 
 
+def _row_value(row: sqlite3.Row, key: str, default: Any = None) -> Any:
+    try:
+        return row[key]
+    except (IndexError, KeyError):
+        return default
+
+
 def _row_to_dict(row: sqlite3.Row, *, include_snapshot: bool = False) -> dict[str, Any]:
     payload = {
         "id": row["id"],
@@ -205,6 +213,7 @@ def _row_to_dict(row: sqlite3.Row, *, include_snapshot: bool = False) -> dict[st
         "decisionNote": row["decision_note"],
         "completedAt": row["completed_at"],
         "completionNote": row["completion_note"],
+        "hasCompletionPdf": bool(_row_value(row, "completion_pdf_path")),
     }
     if include_snapshot:
         try:
@@ -607,21 +616,51 @@ def complete_submission(
             raise HandoffError(str(exc), status_code=exc.status_code) from exc
 
         now = _iso()
+        pdf_path = None
+        try:
+            from backend.services.clinical.handoff_pdf import write_completion_note_pdf
+
+            pdf_path = write_completion_note_pdf(
+                submission_id,
+                note=clean_note,
+                clinician_name=row["clinician_name"],
+                patient_name=row["patient_name"],
+                completed_at=now,
+            )
+        except Exception as exc:  # noqa: BLE001 — note delivery must still succeed
+            # Keep chat delivery even if PDF generation fails.
+            import logging
+
+            logging.getLogger("openrx.handoff").warning(
+                "completion PDF generation failed for %s: %s",
+                submission_id,
+                exc,
+            )
+
         conn.execute(
             """
             UPDATE patient_clinician_submissions
-            SET status = 'completed', completed_at = ?, completion_note = ?
+            SET status = 'completed',
+                completed_at = ?,
+                completion_note = ?,
+                completion_pdf_path = COALESCE(?, completion_pdf_path)
             WHERE id = ?
             """,
-            (now, clean_note, submission_id),
+            (now, clean_note, str(pdf_path) if pdf_path else None, submission_id),
         )
+        message_body = clean_note
+        if pdf_path:
+            message_body = (
+                f"{clean_note}\n\n"
+                "[A PDF copy of this clinician note is available to download from your inbox.]"
+            )
         conn.execute(
             """
             INSERT INTO patient_clinician_messages (
                 id, submission_id, sender_role, sender_id, body, created_at
             ) VALUES (?, ?, 'clinician', ?, ?, ?)
             """,
-            (_new_id("message"), submission_id, clinician_id, clean_note, now),
+            (_new_id("message"), submission_id, clinician_id, message_body, now),
         )
         conn.commit()
         updated = conn.execute(
@@ -629,6 +668,50 @@ def complete_submission(
             (submission_id,),
         ).fetchone()
     return _row_to_dict(updated)
+
+
+def get_completion_pdf(
+    submission_id: str,
+    *,
+    patient_id: int | None = None,
+    clinician_id: int | None = None,
+) -> tuple[Path, str]:
+    """Return (pdf_path, download_filename) for an authorized completion note PDF."""
+    with _connect() as conn:
+        row = _owned_submission(
+            conn,
+            submission_id,
+            patient_id=patient_id,
+            clinician_id=clinician_id,
+        )
+        if row["status"] != "completed":
+            raise HandoffError("A completion PDF is available after the clinician sends the note.", status_code=409)
+        stored = _row_value(row, "completion_pdf_path")
+        note = row["completion_note"] or ""
+        if not stored or not Path(str(stored)).is_file():
+            if not note:
+                raise HandoffError("No clinician note PDF is available.", status_code=404)
+            from backend.services.clinical.handoff_pdf import write_completion_note_pdf
+
+            regenerated = write_completion_note_pdf(
+                submission_id,
+                note=note,
+                clinician_name=row["clinician_name"],
+                patient_name=row["patient_name"],
+                completed_at=row["completed_at"],
+            )
+            conn.execute(
+                """
+                UPDATE patient_clinician_submissions
+                SET completion_pdf_path = ?
+                WHERE id = ?
+                """,
+                (str(regenerated), submission_id),
+            )
+            conn.commit()
+            stored = str(regenerated)
+    filename = f"openrx-clinician-note-{submission_id}.pdf"
+    return Path(str(stored)), filename
 
 
 def _message_to_dict(row: sqlite3.Row) -> dict[str, Any]:

@@ -341,7 +341,7 @@ function NoteBuilder({
           </div>
           {sent && (
             <p className="success-banner" role="status">
-              Review completed and sent to the patient.
+              Review completed. The patient received your note in chat and as a downloadable PDF.
             </p>
           )}
           {submission && !onSendToPatient && !sent && (

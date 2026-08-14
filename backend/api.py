@@ -63,6 +63,7 @@ from backend.services.clinical.patient_handoff import (  # noqa: E402
     create_submission_message,
     decide_submission,
     get_clinician_submission,
+    get_completion_pdf,
     init_patient_handoff_db,
     list_clinician_inbox,
     list_patient_submissions,
@@ -2212,6 +2213,44 @@ def clinician_complete_submission(
     except HandoffError as exc:
         _handle_handoff_error(exc)
     return {"ok": True, "submission": submission}
+
+
+@app.get("/api/patient/submissions/{submission_id}/completion-pdf")
+def patient_completion_pdf(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    try:
+        patient_id = resolve_patient_id(_bearer_token(authorization))
+        path, filename = get_completion_pdf(submission_id, patient_id=patient_id)
+    except PatientAuthError as exc:
+        raise _patient_auth_error(exc)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=filename,
+        content_disposition_type="attachment",
+    )
+
+
+@app.get("/api/clinician/inbox/{submission_id}/completion-pdf")
+def clinician_completion_pdf(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        path, filename = get_completion_pdf(submission_id, clinician_id=provider["id"])
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=filename,
+        content_disposition_type="attachment",
+    )
 
 
 @app.get("/api/clinician/inbox/{submission_id}/messages")

@@ -26,6 +26,7 @@ import {
   fetchClinicianSubmissionInbox,
   markClinicianSubmissionViewed,
   sendClinicianSubmissionMessage,
+  downloadClinicianCompletionPdf,
   analyzeManual,
   patientLogout,
   setClinicianAuthToken,
@@ -1411,6 +1412,7 @@ function App() {
             onDecision={handleClinicianSubmissionDecision}
             onLoadMessages={loadClinicianSubmissionMessages}
             onSendMessage={sendClinicianMessage}
+            onDownloadCompletionPdf={downloadClinicianCompletionPdf}
             onMarkRead={handleInboxMarkRead}
           />
         )}

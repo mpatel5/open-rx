@@ -388,6 +388,13 @@
   gap: 16px;
 }
 
+.patient-submission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
 .patient-report-open {
   display: flex;
   flex: 1;
