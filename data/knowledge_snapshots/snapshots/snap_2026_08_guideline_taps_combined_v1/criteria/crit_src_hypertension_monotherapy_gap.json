@@ -1,0 +1,71 @@
+{
+  "id": "crit_src_hypertension_monotherapy_gap",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_optimization",
+  "routeId": "hypertension",
+  "matchedCondition": "hypertension_monotherapy_gap",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "vital",
+    "code": "systolic_bp",
+    "operator": ">=",
+    "value": 140.0,
+    "unit": "mmHg"
+  },
+  "sourceAction": "Consider intensifying antihypertensive therapy or adding a complementary agent class per guideline targets.",
+  "sourceLanguage": "Blood pressure appears above goal on a single antihypertensive agent.",
+  "evidenceIds": [
+    "ev_src_hypertension_monotherapy_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "minor",
+  "requiresVitals": {
+    "systolic_bp_gte": 140
+  },
+  "maxAntihypertensiveAgents": 1,
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [],
+      "absentIngredients": []
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Consider intensifying antihypertensive therapy or adding a complementary agent class per guideline targets.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:acc_aha_hypertension_2017",
+    "sourceVersion": "2024",
+    "sourceSection": "hypertension_combination_therapy",
+    "sourceSpan": "Blood pressure appears above goal on a single antihypertensive agent.",
+    "sourceSpanOriginal": "Blood pressure appears above goal on a single antihypertensive agent.",
+    "sourceSpanNormalized": "Blood pressure appears above goal on a single antihypertensive agent.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_hypertension_monotherapy_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_hypertension_v1",
+    "labelSetId": "acc_aha_hypertension_2017",
+    "documentHash": "880d2f95d7c737e392e56248e17a3bca75dd07610907cb265c7522208690ae3f",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ACC/AHA 2017 Hypertension",
+    "sourceOrganization": "ACC/AHA",
+    "sectionHierarchy": [
+      "Bp Target Therapy"
+    ],
+    "sourceQuoteHash": "8232d966",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_hypertension_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

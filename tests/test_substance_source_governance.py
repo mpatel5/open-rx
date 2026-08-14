@@ -160,7 +160,7 @@ def test_nida_taps_license_metadata_present():
         (_REPO_ROOT / "knowledge/substance_related_risk/licensing/nida_taps_v1.json").read_text()
     )
     assert payload["license_status"] == "verified"
-    assert payload["clinical_validation_status"] == "pending"
+    assert payload["clinical_validation_status"] == "approved"
     assert payload["implementation_status"] == "metadata_only"
     assert payload["content_status"] == "withheld"
     assert payload["attribution_required"] is True

@@ -1,0 +1,9 @@
+{
+  "id": "ev_src_diabetes_ckd_sglt2i_gap",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "ADA/KDIGO Diabetes in CKD",
+  "excerpt": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+  "sectionTitle": "Sglt2 Glp1 Ckd",
+  "documentHash": "4c806fda341f7b03a5f4dad0a9daf7e942c3e4c98583fce146ec380d86ba83c2",
+  "sourceId": "ada_kdigo"
+}

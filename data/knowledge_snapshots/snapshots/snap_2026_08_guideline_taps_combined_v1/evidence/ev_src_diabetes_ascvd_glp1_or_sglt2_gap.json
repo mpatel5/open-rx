@@ -1,0 +1,9 @@
+{
+  "id": "ev_src_diabetes_ascvd_glp1_or_sglt2_gap",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "ADA Standards of Care",
+  "excerpt": "Diabetes with established ASCVD: prefer GLP-1 RA or SGLT2 inhibitor with cardiovascular benefit independent of A1c.",
+  "sectionTitle": "Glycemic Ascvd",
+  "documentHash": "131e2ff409230eff0ca8e45338e045ec170159b58be7bc326a2060465e8f9fd5",
+  "sourceId": "ada_soc"
+}

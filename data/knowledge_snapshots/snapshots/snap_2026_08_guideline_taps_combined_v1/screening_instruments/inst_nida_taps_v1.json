@@ -1,0 +1,1483 @@
+{
+  "instrument_id": "inst_nida_taps_v1",
+  "version": "2.0.0-admission",
+  "title": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+  "active": true,
+  "license_status": "verified",
+  "clinical_validation_status": "approved",
+  "implementation_status": "full",
+  "content_status": "available",
+  "review_status": "clinical_product_approved_activation_blocked",
+  "emits_diagnosis": false,
+  "source_refs": [
+    "nida:screening:taps_tool"
+  ],
+  "population_expression": {
+    "kind": "all",
+    "expressions": []
+  },
+  "stages": [
+    {
+      "stage_id": "taps_1",
+      "title": "TAPS-1 screening (past 12 months)"
+    },
+    {
+      "stage_id": "taps_2",
+      "title": "TAPS-2 brief assessment (past 3 months)"
+    }
+  ],
+  "governance": {
+    "canonical_instrument_id": "inst_nida_taps_v1",
+    "instrument_identity": "TAPS",
+    "distinct_from": [
+      "NIDA-modified ASSIST"
+    ],
+    "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+    "official_source_url": "https://nida.nih.gov/taps2",
+    "instrument_document_version": "2.0; 4.00; 09-19-17",
+    "publication_date": "2016-03-01",
+    "license_status": "verified",
+    "clinical_validation_status": "approved",
+    "implementation_status": "full",
+    "content_status": "available",
+    "public_domain_status": "us_government_work",
+    "attribution_required": true,
+    "attribution_requirements": [
+      "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
+      "Do not imply NIDA endorsement of OpenRx."
+    ],
+    "modification_policy": "preserve_source_wording_unless_reviewed_adaptation_approved",
+    "redistribution_policy": "allowed_with_attribution",
+    "commercial_use_policy": "allowed_with_attribution",
+    "source_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+    "review_status": "needs_review",
+    "content_admission_ref": "knowledge/screening_instruments/staging/taps_admission"
+  },
+  "presentation": {
+    "clinician": {
+      "title": "TAPS screening instrument",
+      "subtitle": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+      "disclaimer": "Screening results are not a diagnosis and require clinical interpretation.",
+      "attribution_label": "Source: National Institute on Drug Abuse (NIDA) TAPS Tool",
+      "result_labels": {
+        "no_use": "No Use in Past 3 Months",
+        "problem_use": "Problem Use",
+        "higher_risk": "Higher Risk"
+      },
+      "stage_labels": {
+        "taps_1": "TAPS-1 screening (past 12 months)",
+        "taps_2": "TAPS-2 brief assessment (past 3 months)"
+      }
+    },
+    "patient": {
+      "title": "Optional substance use screening",
+      "tool_card": {
+        "title": "Optional confidential screening",
+        "description": "Answer a short set of questions about tobacco, alcohol, prescription medication, and other substance use from the past 12 months and, if needed, the past 3 months.",
+        "disclaimer": "This screening is optional, is meant to be used with a healthcare professional, and is not a diagnosis.",
+        "start_label": "Start screening",
+        "decline_label": "Not now",
+        "official_source_label": "View official NIDA TAPS source (opens in new tab)",
+        "official_source_url": "https://nida.nih.gov/taps2"
+      },
+      "completed_title": "Screening completed",
+      "result_next_step": "Discuss these results with your healthcare professional if you have questions.",
+      "disclaimer": "This screening is not a diagnosis and does not replace advice from your healthcare professional.",
+      "show_numeric_score": false,
+      "result_view_details_label": "View screening details",
+      "result_discuss_label": "Discuss with clinician",
+      "result_labels": {
+        "no_use": "No Use in Past 3 Months",
+        "problem_use": "Problem Use",
+        "higher_risk": "Higher Risk"
+      },
+      "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool",
+      "sex_pre_screen": {
+        "title": "One detail before you begin",
+        "explanation": "This answer is needed only to select the appropriate alcohol screening question.",
+        "male_label": "Male",
+        "female_label": "Female",
+        "prefer_not_label": "Prefer not to say"
+      }
+    }
+  },
+  "questions": [
+    {
+      "question_id": "taps1_tobacco",
+      "stage_id": "taps_1",
+      "group_id": "tobacco",
+      "prompt": "In the PAST 12 MONTHS, how often have you used any tobacco product (for example, cigarettes, e-cigarettes, cigars, pipes, or smokeless tobacco)?",
+      "answer_options": [
+        {
+          "value": "daily_or_almost_daily",
+          "label": "Daily or Almost Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly"
+        },
+        {
+          "value": "monthly",
+          "label": "Monthly"
+        },
+        {
+          "value": "less_than_monthly",
+          "label": "Less Than Monthly"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "question_id": "taps1_alcohol_male",
+      "stage_id": "taps_1",
+      "group_id": "alcohol",
+      "prompt": "In the PAST 12 MONTHS, how often have you had 5 or more drinks containing alcohol in one day? One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor. (Note: This question should only be answered by males).",
+      "visibility_expression": {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "male"
+          }
+        ]
+      },
+      "answer_options": [
+        {
+          "value": "daily_or_almost_daily",
+          "label": "Daily or Almost Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly"
+        },
+        {
+          "value": "monthly",
+          "label": "Monthly"
+        },
+        {
+          "value": "less_than_monthly",
+          "label": "Less Than Monthly"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "question_id": "taps1_alcohol_female",
+      "stage_id": "taps_1",
+      "group_id": "alcohol",
+      "prompt": "In the PAST 12 MONTHS, how often have you had 4 or more drinks containing alcohol in one day? One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor. (Note: This question should only be answered by females).",
+      "visibility_expression": {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "female"
+          }
+        ]
+      },
+      "answer_options": [
+        {
+          "value": "daily_or_almost_daily",
+          "label": "Daily or Almost Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly"
+        },
+        {
+          "value": "monthly",
+          "label": "Monthly"
+        },
+        {
+          "value": "less_than_monthly",
+          "label": "Less Than Monthly"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "question_id": "taps1_illicit_drugs",
+      "stage_id": "taps_1",
+      "group_id": "illicit_drugs",
+      "prompt": "In the PAST 12 MONTHS, how often have you used any drugs including marijuana, cocaine or crack, heroin, methamphetamine (crystal meth), hallucinogens, ecstasy/MDMA?",
+      "answer_options": [
+        {
+          "value": "daily_or_almost_daily",
+          "label": "Daily or Almost Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly"
+        },
+        {
+          "value": "monthly",
+          "label": "Monthly"
+        },
+        {
+          "value": "less_than_monthly",
+          "label": "Less Than Monthly"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "question_id": "taps1_prescription_meds",
+      "stage_id": "taps_1",
+      "group_id": "prescription_meds",
+      "prompt": "In the PAST 12 MONTHS, how often have you used any prescription medications just for the feeling, more than prescribed or that were not prescribed for you? Prescription medications that may be used this way include: Opiate pain relievers (for example, OxyContin, Vicodin, Percocet, Methadone) Medications for anxiety or sleeping (for example, Xanax, Ativan, Klonopin) Medications for ADHD (for example, Adderall or Ritalin)",
+      "answer_options": [
+        {
+          "value": "daily_or_almost_daily",
+          "label": "Daily or Almost Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly"
+        },
+        {
+          "value": "monthly",
+          "label": "Monthly"
+        },
+        {
+          "value": "less_than_monthly",
+          "label": "Less Than Monthly"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_tobacco_gate",
+      "stage_id": "taps_2",
+      "group_id": "tobacco",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you smoke a cigarette containing tobacco?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_tobacco_more_than_10",
+      "stage_id": "taps_2",
+      "group_id": "tobacco",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you usually smoke more than 10 cigarettes each day?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_tobacco_within_30min",
+      "stage_id": "taps_2",
+      "group_id": "tobacco",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you usually smoke within 30 minutes after waking?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_alcohol_gate",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you have a drink containing alcohol?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_alcohol_4plus_female",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you have 4 or more drinks containing alcohol in a day? * (Note: This question should only be answered by females).",
+      "presentation": {
+        "footnote": "One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor."
+      },
+      "visibility_expression": {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "female"
+          }
+        ]
+      },
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_alcohol_5plus_male",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you have 5 or more drinks containing alcohol in a day?* (Note: This question should only be answered by males).",
+      "presentation": {
+        "footnote": "One standard drink is about 1 small glass of wine (5 oz), 1 beer (12 oz), or 1 single shot of liquor."
+      },
+      "visibility_expression": {
+        "kind": "all",
+        "expressions": [
+          {
+            "kind": "comparison",
+            "factType": "demographic",
+            "code": "sex",
+            "operator": "==",
+            "value": "male"
+          }
+        ]
+      },
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_alcohol_failed_control",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop drinking?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_alcohol_concern",
+      "stage_id": "taps_2",
+      "group_id": "alcohol",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your drinking?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_marijuana_gate",
+      "stage_id": "taps_2",
+      "group_id": "marijuana",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use marijuana (hash, weed)?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_marijuana_urge",
+      "stage_id": "taps_2",
+      "group_id": "marijuana",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, have you had a strong desire or urge to use marijuana at least once a week or more often?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_marijuana_concern",
+      "stage_id": "taps_2",
+      "group_id": "marijuana",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of marijuana?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_cocaine_meth_gate",
+      "stage_id": "taps_2",
+      "group_id": "cocaine_meth",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use cocaine, crack, or methamphetamine (crystal meth)?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_cocaine_meth_weekly",
+      "stage_id": "taps_2",
+      "group_id": "cocaine_meth",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use cocaine, crack, or methamphetamine (crystal meth) at least once a week or more often?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_cocaine_meth_concern",
+      "stage_id": "taps_2",
+      "group_id": "cocaine_meth",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of cocaine, crack, or methamphetamine (crystal meth)?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_heroin_gate",
+      "stage_id": "taps_2",
+      "group_id": "heroin",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use heroin?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_heroin_failed_control",
+      "stage_id": "taps_2",
+      "group_id": "heroin",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop using heroin?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_heroin_concern",
+      "stage_id": "taps_2",
+      "group_id": "heroin",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of heroin?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_opioid_rx_gate",
+      "stage_id": "taps_2",
+      "group_id": "opioid_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use a prescription opiate pain reliever (for example, Percocet, Vicodin) not as prescribed or that was not prescribed for you?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_opioid_rx_failed_control",
+      "stage_id": "taps_2",
+      "group_id": "opioid_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, have you tried and failed to control, cut down or stop using an opiate pain reliever?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_opioid_rx_concern",
+      "stage_id": "taps_2",
+      "group_id": "opioid_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of an opiate pain reliever?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_sedative_rx_gate",
+      "stage_id": "taps_2",
+      "group_id": "sedative_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use a medication for anxiety or sleep (for example, Xanax, Ativan, or Klonopin) not as prescribed or that was not prescribed for you?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_sedative_rx_urge",
+      "stage_id": "taps_2",
+      "group_id": "sedative_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, have you had a strong desire or urge to use medications for anxiety or sleep at least once a week or more often?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_sedative_rx_concern",
+      "stage_id": "taps_2",
+      "group_id": "sedative_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of medication for anxiety or sleep?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_stimulant_rx_gate",
+      "stage_id": "taps_2",
+      "group_id": "stimulant_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use a medication for ADHD (for example, Adderall, Ritalin) not as prescribed or that was not prescribed for you?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_stimulant_rx_weekly",
+      "stage_id": "taps_2",
+      "group_id": "stimulant_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use a medication for ADHD (for example, Adderall, Ritalin) at least once a week or more often?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_stimulant_rx_concern",
+      "stage_id": "taps_2",
+      "group_id": "stimulant_rx",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, has anyone expressed concern about your use of a medication for ADHD (for example, Adderall or Ritalin)?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_other_recreational_gate",
+      "stage_id": "taps_2",
+      "group_id": "other_recreational",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, did you use any other illegal or recreational drug (for example, ecstasy/molly, GHB, poppers, LSD, mushrooms, special K, bath salts, synthetic marijuana ('spice'), whip-its, etc.)?",
+      "answer_options": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "question_id": "taps2_other_recreational_drugs_used",
+      "stage_id": "taps_2",
+      "group_id": "other_recreational",
+      "initially_visible": false,
+      "prompt": "In the PAST 3 MONTHS, what were the other drug(s) you used?",
+      "presentation": {
+        "input_type": "text",
+        "comments_label": "Comments:"
+      },
+      "answer_options": []
+    }
+  ],
+  "branching_rules": [
+    {
+      "rule_id": "branch_taps1_tobacco",
+      "when": {
+        "question_id": "taps1_tobacco",
+        "response_not": "never"
+      },
+      "show_questions": [
+        "taps2_tobacco_gate"
+      ]
+    },
+    {
+      "rule_id": "branch_taps1_alcohol_male",
+      "when": {
+        "question_id": "taps1_alcohol_male",
+        "response_not": "never"
+      },
+      "show_questions": [
+        "taps2_alcohol_gate"
+      ]
+    },
+    {
+      "rule_id": "branch_taps1_alcohol_female",
+      "when": {
+        "question_id": "taps1_alcohol_female",
+        "response_not": "never"
+      },
+      "show_questions": [
+        "taps2_alcohol_gate"
+      ]
+    },
+    {
+      "rule_id": "branch_taps1_illicit_drugs",
+      "when": {
+        "question_id": "taps1_illicit_drugs",
+        "response_not": "never"
+      },
+      "show_questions": [
+        "taps2_marijuana_gate",
+        "taps2_cocaine_meth_gate",
+        "taps2_heroin_gate",
+        "taps2_other_recreational_gate"
+      ]
+    },
+    {
+      "rule_id": "branch_taps1_prescription_meds",
+      "when": {
+        "question_id": "taps1_prescription_meds",
+        "response_not": "never"
+      },
+      "show_questions": [
+        "taps2_opioid_rx_gate",
+        "taps2_sedative_rx_gate",
+        "taps2_stimulant_rx_gate"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_tobacco_followups",
+      "when": {
+        "question_id": "taps2_tobacco_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_tobacco_more_than_10",
+        "taps2_tobacco_within_30min"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_alcohol_followups",
+      "when": {
+        "question_id": "taps2_alcohol_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_alcohol_4plus_female",
+        "taps2_alcohol_5plus_male",
+        "taps2_alcohol_failed_control",
+        "taps2_alcohol_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_marijuana_followups",
+      "when": {
+        "question_id": "taps2_marijuana_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_marijuana_urge",
+        "taps2_marijuana_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_cocaine_meth_followups",
+      "when": {
+        "question_id": "taps2_cocaine_meth_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_cocaine_meth_weekly",
+        "taps2_cocaine_meth_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_heroin_followups",
+      "when": {
+        "question_id": "taps2_heroin_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_heroin_failed_control",
+        "taps2_heroin_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_opioid_rx_followups",
+      "when": {
+        "question_id": "taps2_opioid_rx_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_opioid_rx_failed_control",
+        "taps2_opioid_rx_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_sedative_rx_followups",
+      "when": {
+        "question_id": "taps2_sedative_rx_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_sedative_rx_urge",
+        "taps2_sedative_rx_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_stimulant_rx_followups",
+      "when": {
+        "question_id": "taps2_stimulant_rx_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_stimulant_rx_weekly",
+        "taps2_stimulant_rx_concern"
+      ]
+    },
+    {
+      "rule_id": "branch_taps2_other_recreational_followups",
+      "when": {
+        "question_id": "taps2_other_recreational_gate",
+        "response": "yes"
+      },
+      "show_questions": [
+        "taps2_other_recreational_drugs_used"
+      ]
+    }
+  ],
+  "scoring_rules": {
+    "method": "Within each substance class, sum 1 point for each TAPS-2 yes response on scored items that are visible for the respondent. Free-text responses are not scored.",
+    "source_citations": [
+      {
+        "label": "NIDA TAPS Tool scoring thresholds table",
+        "url": "https://nida.nih.gov/taps2",
+        "excerpt": "TAPS Score 0 = No Use in Past 3 Months; 1 = Problem Use; 2+ = Higher Risk"
+      },
+      {
+        "label": "McNeely et al., Ann Intern Med. 2016;165:690-699",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5291717/",
+        "excerpt": "Responses are summed within each substance class to generate a substance-specific risk score. Potential range 0\u20133 for tobacco and other drugs, and 0\u20134 for alcohol. When the answer is yes to any use, the participant receives 2\u20133 follow-up items specific to that substance class."
+      }
+    ],
+    "interpretation_cutoffs": {
+      "0": "No Use in Past 3 Months",
+      "1": "Problem Use",
+      "2+": "Higher Risk"
+    },
+    "reachable_score_ranges": {
+      "tobacco": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "alcohol": {
+        "min": 0,
+        "max": 4,
+        "scored_items": 4,
+        "notes": "Sex-specific binge item contributes at most one point"
+      },
+      "marijuana": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "cocaine_meth": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "heroin": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "opioid_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "sedative_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "stimulant_rx": {
+        "min": 0,
+        "max": 3,
+        "scored_items": 3
+      },
+      "other_recreational": {
+        "min": 0,
+        "max": 1,
+        "scored_items": 1,
+        "notes": "NIDA instrument gate is scored; free-text 'what were the other drug(s)' is not scored. Higher Risk (2+) is not reachable for this dimension with the published item set."
+      }
+    },
+    "dimensions": [
+      {
+        "dimension_id": "tobacco",
+        "label": "Tobacco",
+        "items": [
+          {
+            "question_id": "taps2_tobacco_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_tobacco_more_than_10",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_tobacco_within_30min",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "alcohol",
+        "label": "Alcohol",
+        "items": [
+          {
+            "question_id": "taps2_alcohol_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_alcohol_4plus_female",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_alcohol_5plus_male",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_alcohol_failed_control",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_alcohol_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "marijuana",
+        "label": "Marijuana",
+        "items": [
+          {
+            "question_id": "taps2_marijuana_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_marijuana_urge",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_marijuana_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "cocaine_meth",
+        "label": "Cocaine, crack, or methamphetamine",
+        "items": [
+          {
+            "question_id": "taps2_cocaine_meth_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_cocaine_meth_weekly",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_cocaine_meth_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "heroin",
+        "label": "Heroin",
+        "items": [
+          {
+            "question_id": "taps2_heroin_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_heroin_failed_control",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_heroin_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "opioid_rx",
+        "label": "Prescription opiate pain reliever",
+        "items": [
+          {
+            "question_id": "taps2_opioid_rx_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_opioid_rx_failed_control",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_opioid_rx_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "sedative_rx",
+        "label": "Prescription medication for anxiety or sleep",
+        "items": [
+          {
+            "question_id": "taps2_sedative_rx_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_sedative_rx_urge",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_sedative_rx_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "stimulant_rx",
+        "label": "Prescription medication for ADHD",
+        "items": [
+          {
+            "question_id": "taps2_stimulant_rx_gate",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_stimulant_rx_weekly",
+            "response": "yes",
+            "points": 1
+          },
+          {
+            "question_id": "taps2_stimulant_rx_concern",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      },
+      {
+        "dimension_id": "other_recreational",
+        "label": "Other illegal or recreational drug",
+        "items": [
+          {
+            "question_id": "taps2_other_recreational_gate",
+            "response": "yes",
+            "points": 1
+          }
+        ]
+      }
+    ]
+  },
+  "interpretation_rules": [
+    {
+      "band_id": "tobacco_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "tobacco",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "tobacco_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "tobacco",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "tobacco_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "tobacco",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "alcohol_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "alcohol",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "alcohol_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "alcohol",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "alcohol_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "alcohol",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "marijuana_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "marijuana",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "marijuana_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "marijuana",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "marijuana_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "marijuana",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "cocaine_meth_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "cocaine_meth",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "cocaine_meth_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "cocaine_meth",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "cocaine_meth_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "cocaine_meth",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "heroin_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "heroin",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "heroin_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "heroin",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "heroin_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "heroin",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "opioid_rx_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "opioid_rx",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "opioid_rx_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "opioid_rx",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "opioid_rx_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "opioid_rx",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "sedative_rx_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "sedative_rx",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "sedative_rx_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "sedative_rx",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "sedative_rx_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "sedative_rx",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "stimulant_rx_higher_risk",
+      "label": "Higher Risk",
+      "when": {
+        "dimension_id": "stimulant_rx",
+        "minimum_score": 2
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "stimulant_rx_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "stimulant_rx",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "stimulant_rx_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "stimulant_rx",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "other_recreational_problem_use",
+      "label": "Problem Use",
+      "when": {
+        "dimension_id": "other_recreational",
+        "minimum_score": 1,
+        "maximum_score": 1
+      },
+      "result_kind": "validated_screening_result"
+    },
+    {
+      "band_id": "other_recreational_no_use",
+      "label": "No Use in Past 3 Months",
+      "when": {
+        "dimension_id": "other_recreational",
+        "minimum_score": 0,
+        "maximum_score": 0
+      },
+      "result_kind": "validated_screening_result"
+    }
+  ],
+  "source_verification": {
+    "canonical_name": "Tobacco, Alcohol, Prescription medication, and other Substance use (TAPS) Tool",
+    "official_urls": [
+      "https://nida.nih.gov/taps2",
+      "https://scan-q-002.sitecorecontenthub.cloud/api/public/content/1cee0c59e3814b41b95ceb1c27dff525?v=b814199f"
+    ],
+    "instrument_document_version": {
+      "web_version": "2.0",
+      "form_version": "4.00",
+      "revision_date": "09-19-17"
+    },
+    "publication": {
+      "citation": "McNeely J, Wu L, Subramaniam G, Sharma G, Cathers LA, Svikis D, et al. Performance of the Tobacco, Alcohol, Prescription Medication, and Other Substance Use (TAPS) Tool for Substance Use Screening in Primary Care Patients. Ann Intern Med. 2016;165:690-699. doi: 10.7326/M16-0317",
+      "year": 2016
+    },
+    "publisher": "National Institute on Drug Abuse (NIDA), National Institutes of Health",
+    "public_domain_status": "us_government_work",
+    "attribution_required": true,
+    "attribution_requirements": [
+      "Cite the National Institute on Drug Abuse (NIDA) as the source of the TAPS Tool.",
+      "Do not imply NIDA endorsement of OpenRx."
+    ],
+    "retrieval_date": "2026-08-01",
+    "source_document_hash": "39ad10c696cfc2b5a5f02a5fa7611912271672fb838cf6953393bba3f48db20e",
+    "implementation_guidance_notes": [
+      "TAPS-1 is a 4-item screen for tobacco, alcohol, prescription medication misuse, and illicit substance use in the past year; question 2 is answered only by males and question 3 only by females.",
+      "If any TAPS-1 item is endorsed other than Never, TAPS-2 brief assessment questions apply for the corresponding substance categories.",
+      "TAPS-2 assesses past 3 months use only; each gate question uses Yes/No responses with substance-specific follow-ups when Yes is selected.",
+      "Sex-specific alcohol binge thresholds apply in both TAPS-1 and TAPS-2 (5+ drinks for males, 4+ drinks for females).",
+      "Screening tool cutoffs: 0 = No Use in Past 3 Months; 1 = Problem Use; 2+ = Higher Risk.",
+      "This tool is meant to be used under a medical provider's supervision and is not intended to guide self-assessment or replace clinical judgment."
+    ],
+    "modification_policy": "preserve_source_wording_unless_reviewed_adaptation_approved",
+    "restrictions": [
+      "Do not modify question wording, response labels, scoring thresholds, or interpretation labels without governed clinical review.",
+      "Do not activate for patient-facing use until clinical_validation_status is approved and snapshot review is complete.",
+      "Do not present screening results as a diagnosis.",
+      "Do not imply NIDA endorsement of OpenRx or derivative implementations."
+    ]
+  },
+  "content_hash": "8380d885d22a4b3ed763c6da0c301d34761537e6a4cd6a02dfd6929c5c26c222"
+}

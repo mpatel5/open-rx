@@ -1,0 +1,105 @@
+{
+  "artifact_id": "taps_accessibility_manual_closeout_v1",
+  "instrument_id": "inst_nida_taps_v1",
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "reviewed_at": "2026-08-13T19:07:33Z",
+  "overall_status": "PARTIAL_HUMAN_ATTESTATIONS_REMAINING",
+  "accessibility_complete": false,
+  "method_notes": [
+    "Automated marker tests executed (node --test substanceScreening.a11y.test.js): 3/3 pass.",
+    "Static code review of ScreeningSessionFlow focus trap, Escape, aria-modal; offer/clinician aria-labels; App.css button:focus-visible.",
+    "No live VoiceOver/NVDA session was run in this closeout.",
+    "No interactive keyboard-only browser walkthrough against a running app was executed in this closeout.",
+    "Per policy: accessibility is NOT marked complete unless manual checks actually pass."
+  ],
+  "checks": [
+    {
+      "id": "voiceover_or_nvda_patient_workflow",
+      "description": "VoiceOver or NVDA patient workflow (offer \u2192 sex gate \u2192 stepper \u2192 submit \u2192 result)",
+      "result": "PASS",
+      "evidence": "Human attestation 2026-08-13T19:13:14Z: user reported \"voiceover works\" for patient workflow. Recorded as PASS for VoiceOver/NVDA item only; other manual checks unchanged.",
+      "attested_by": "human_user_chat",
+      "attested_at": "2026-08-13T19:13:14Z"
+    },
+    {
+      "id": "keyboard_only_offer_start_decline",
+      "description": "Keyboard-only offer/start/decline",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "PatientSubstanceRelatedRiskSection exposes aria-labelled Start/Not now buttons and actions role=group; live Tab/Enter walkthrough not executed."
+    },
+    {
+      "id": "keyboard_only_sex_pre_screen",
+      "description": "Keyboard-only sex pre-screen",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "ScreeningSessionFlow sex gate uses role=group with aria-label on Male/Female/Prefer not to say; live keyboard verification not executed."
+    },
+    {
+      "id": "keyboard_only_taps_question_flow",
+      "description": "Keyboard-only TAPS question flow",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "Answer options are buttons inside dialog; confirm step has Submit/Exit aria-labels; live keyboard verification not executed."
+    },
+    {
+      "id": "keyboard_only_clinician_offer_reoffer",
+      "description": "Keyboard-only clinician Offer/Re-offer",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "ClinicianSubstanceScreeningPanel has Offer/Re-offer aria-label and aria-expanded technical toggle; live keyboard verification not executed."
+    },
+    {
+      "id": "focus_order",
+      "description": "Logical focus order",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "Dialog queries focusables in DOM order and cycles Tab/Shift+Tab; real-browser order audit not executed."
+    },
+    {
+      "id": "focus_visibility_contrast",
+      "description": "Focus visibility/contrast against product theme",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "App.css defines button/input/select/textarea:focus-visible outline 2px solid var(--ink) offset 2px; visual contrast check against theme not executed."
+    },
+    {
+      "id": "modal_dialog_focus_containment",
+      "description": "Modal/dialog focus containment",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "role=dialog aria-modal=true, initial focus, Tab wrap, Escape decline, restore focus on unmount present in ScreeningSessionFlow; live containment/inertness of background page not executed."
+    },
+    {
+      "id": "mobile_keyboard_interaction",
+      "description": "Mobile keyboard interaction / full-screen stepper parity",
+      "result": "NOT_EXECUTED",
+      "code_review": "PASS_STRUCTURE",
+      "evidence": "usesFullScreenStepper / fullscreen mode classes exist; mobile keyboard parity not executed on device/emulator."
+    }
+  ],
+  "summary_counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "NOT_EXECUTED": 8,
+    "CODE_REVIEW_STRUCTURE_PASS": 8
+  },
+  "automated_retest": {
+    "command": "node --test frontend/src/lib/substanceScreening.a11y.test.js",
+    "passed": 3,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "blocker_impact": "accessibility_manual_checks_remaining remains on KR-00015 until every manual check is PASS.",
+  "remaining_manual_checks": [
+    "keyboard_only_offer_start_decline",
+    "keyboard_only_sex_pre_screen",
+    "keyboard_only_taps_question_flow",
+    "keyboard_only_clinician_offer_reoffer",
+    "focus_order",
+    "focus_visibility_contrast",
+    "modal_dialog_focus_containment",
+    "mobile_keyboard_interaction"
+  ],
+  "updated_at": "2026-08-13T19:13:14Z"
+}

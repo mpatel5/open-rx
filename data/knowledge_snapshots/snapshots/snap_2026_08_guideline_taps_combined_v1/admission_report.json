@@ -1,0 +1,491 @@
+{
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "built_at": "2026-08-13T19:06:29Z",
+  "included": [
+    {
+      "path": "criteria/crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055.json",
+      "id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_af_anticoagulant_antiplatelet_nsaid_triple.json",
+      "id": "crit_src_af_anticoagulant_antiplatelet_nsaid_triple",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_af_anticoagulant_nsaid.json",
+      "id": "crit_src_af_anticoagulant_nsaid",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_af_triple_antithrombotic.json",
+      "id": "crit_src_af_triple_antithrombotic",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_asthma_ics_controller_gap.json",
+      "id": "crit_src_asthma_ics_controller_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_copd_bronchodilator_monotherapy_gap.json",
+      "id": "crit_src_copd_bronchodilator_monotherapy_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_copd_maintenance_inhaler_gap.json",
+      "id": "crit_src_copd_maintenance_inhaler_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_diabetes_ascvd_glp1_or_sglt2_gap.json",
+      "id": "crit_src_diabetes_ascvd_glp1_or_sglt2_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_diabetes_ckd_sglt2i_gap.json",
+      "id": "crit_src_diabetes_ckd_sglt2i_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_hf_missing_beta_blocker.json",
+      "id": "crit_src_hf_missing_beta_blocker",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_hf_missing_mra.json",
+      "id": "crit_src_hf_missing_mra",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_hf_missing_sglt2i.json",
+      "id": "crit_src_hf_missing_sglt2i",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_hyperkalemia_raas_triple.json",
+      "id": "crit_src_hyperkalemia_raas_triple",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_hypertension_monotherapy_gap.json",
+      "id": "crit_src_hypertension_monotherapy_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_lipid_ascvd_statin_gap.json",
+      "id": "crit_src_lipid_ascvd_statin_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055.json",
+      "id": "ev_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_af_anticoagulant_antiplatelet_nsaid_triple.json",
+      "id": "ev_src_af_anticoagulant_antiplatelet_nsaid_triple",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_af_anticoagulant_nsaid.json",
+      "id": "ev_src_af_anticoagulant_nsaid",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_af_triple_antithrombotic.json",
+      "id": "ev_src_af_triple_antithrombotic",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_asthma_ics_controller_gap.json",
+      "id": "ev_src_asthma_ics_controller_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_copd_bronchodilator_monotherapy_gap.json",
+      "id": "ev_src_copd_bronchodilator_monotherapy_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_copd_maintenance_inhaler_gap.json",
+      "id": "ev_src_copd_maintenance_inhaler_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_diabetes_ascvd_glp1_or_sglt2_gap.json",
+      "id": "ev_src_diabetes_ascvd_glp1_or_sglt2_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_diabetes_ckd_sglt2i_gap.json",
+      "id": "ev_src_diabetes_ckd_sglt2i_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_hf_missing_beta_blocker.json",
+      "id": "ev_src_hf_missing_beta_blocker",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_hf_missing_mra.json",
+      "id": "ev_src_hf_missing_mra",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_hf_missing_sglt2i.json",
+      "id": "ev_src_hf_missing_sglt2i",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_hyperkalemia_raas_triple.json",
+      "id": "ev_src_hyperkalemia_raas_triple",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_hypertension_monotherapy_gap.json",
+      "id": "ev_src_hypertension_monotherapy_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_lipid_ascvd_statin_gap.json",
+      "id": "ev_src_lipid_ascvd_statin_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "screening_instruments/inst_nida_taps_v1.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "7a690d7d827146bfacb7c882db4394ce2b8c763c310ff18b13d1fc5b1bc7e643"
+    },
+    {
+      "path": "knowledge_reviews/KR-00015.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "4b06813cd603aaf781e79ef511ba73b330f855bad3c7d22b85ea362ece1e102a"
+    },
+    {
+      "path": "source_artifacts/art_nida_taps_v1_admission.json",
+      "id": "nida:screening:taps_tool",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "a625df29ac5cf32028f76ce622d6683e26ec091342c8c5d49f803837a6540b79"
+    },
+    {
+      "path": "patient_language_reviews/inst_nida_taps_v1_admission.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "608f1f0fb86fa86bfd529d0dcacabf3f2ca521389e7a0d35f3e0f6613732747c"
+    },
+    {
+      "path": "clinical_review_packets/inst_nida_taps_v1_admission.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "76304aff1b9d0c354820f7a10866dc5c436e9f16dbe254a344fe182038e2f685"
+    },
+    {
+      "path": "clinical_review_packets/taps_privacy_review_evidence_v1.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "e67db0c08a4df55c593d1ea21d3cea574d4d5626ddac770bc1c8e057eaf39d63"
+    },
+    {
+      "path": "clinical_review_packets/taps_accessibility_review_evidence_v1.json",
+      "id": "inst_nida_taps_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "1f485297f99e2a50dcb4e313066bb8e756f8a2ba29a5119c6953fe71ebb58a87"
+    },
+    {
+      "path": "clinical_review_packets/taps_parallel_staging_validation_v1.json",
+      "id": "",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "155c50699625a70a36e5332149774f187a23bdee68f7694c2dae22455f657ecb"
+    },
+    {
+      "path": "clinical_review_packets/taps_preactivation_e2e_validation_v1.json",
+      "id": "taps_preactivation_e2e_validation_v1",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "taps_clinical_validation_approved_activation_blocked",
+      "sha256": "00c97bdf98456216346a78478a2b0c331a181075452a0a40d66887b1753d2e09"
+    },
+    {
+      "path": "clinical_review_packets/taps_combined_parallel_vs_production_v1.json",
+      "id": "taps_combined_parallel_vs_production_v1.json",
+      "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+      "reason": "preserved_post_build_parallel_comparison_packet"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "criteria/crit_production_concurrent_cns_depressant_v3.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criteria remain lifecycle=candidate / KR-00016 unapproved"
+    },
+    {
+      "path": "criteria/crit_production_opioid_naloxone_consider_v3.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criteria remain lifecycle=candidate / KR-00016 unapproved"
+    },
+    {
+      "path": "evidence/ev_cdc_concurrent_cns_depressant_counseling.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "evidence only referenced by unapproved substance criteria"
+    },
+    {
+      "path": "evidence/ev_cdc_naloxone_consideration.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "evidence only referenced by unapproved substance criteria"
+    },
+    {
+      "path": "evidence/ev_guidance_cdc_naloxone_consider.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "evidence only referenced by unapproved substance criteria"
+    },
+    {
+      "path": "evidence/ev_guidance_synthetic_consider.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "evidence only referenced by unapproved substance criteria"
+    },
+    {
+      "path": "evidence/ev_label_production_interaction.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "evidence only referenced by unapproved substance criteria"
+    },
+    {
+      "path": "recommendations/rec_cdc_individualize_concurrent_exposure.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "tied to unapproved substance criteria"
+    },
+    {
+      "path": "recommendations/rec_cdc_naloxone_consider.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "tied to unapproved substance criteria"
+    },
+    {
+      "path": "recommendations/rec_cdc_naloxone_consideration.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "tied to unapproved substance criteria"
+    },
+    {
+      "path": "recommendations/rec_synthetic_review_exposure.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "tied to unapproved substance criteria"
+    },
+    {
+      "path": "entity_groups/eg_rxclass_benzodiazepine_v1.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "terminology bindings only used by unapproved substance criteria"
+    },
+    {
+      "path": "entity_groups/eg_rxclass_opioid_agonist_v1.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "terminology bindings only used by unapproved substance criteria"
+    },
+    {
+      "path": "intervention_pathways/pathway_samhsa_sbirt_v1.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "license_status pending_license_review"
+    },
+    {
+      "path": "safety_signals/sig_openfda_event_research_001.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "research-only openFDA event signal; not production clinical content"
+    },
+    {
+      "path": "patient_education_resources/res_medlineplus_opioids_oud.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "MedlinePlus OUD resource tied to unapproved substance package"
+    },
+    {
+      "path": "knowledge_reviews/KR-00016.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion KR not approved_for_snapshot"
+    },
+    {
+      "path": "clinical_review_packets/crit_production_concurrent_cns_depressant_v3.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "clinical_review_packets/crit_production_opioid_naloxone_consider_v3.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "patient_language_reviews/crit_production_concurrent_cns_depressant_v3.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "source_artifacts/art_cdc_opioid_prescribing_guidance.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "source_artifacts/art_fda_cns_depressant_communication.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "source_artifacts/art_medlineplus_opioids_oud.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "source_artifacts/art_nida_modified_assist_metadata.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "ASSIST metadata; distinct from TAPS; not activated"
+    },
+    {
+      "path": "source_artifacts/art_openfda_label_production.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "source_artifacts/art_samhsa_sbirt_source_identity.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "not in TAPS promotion allowlist"
+    },
+    {
+      "path": "test_cases/tc_adverse_event_only.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_brand_name_representation.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_combination_product_representation.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_duplicate_medication_entry.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_duplicate_opioid_only.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_full_match.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_inactive_medication_excluded.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_inactive_pathway.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_inactive_screening.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_match_without_reported_symptoms.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_medication_only_partial.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_missing_evidence.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_missing_normalization.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_nonmatching.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_second_medication_only.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_similar_outside_entity_group.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    },
+    {
+      "path": "test_cases/tc_substance_only_partial.json",
+      "source_snapshot": "snap_2026_08_substance_evidence_v3",
+      "reason": "substance criterion parallel staging cases; not TAPS instrument cases"
+    }
+  ],
+  "exclusion_policy": {
+    "criteria/*": "substance criteria remain lifecycle=candidate / KR-00016 unapproved",
+    "recommendations/*": "tied to unapproved substance criteria",
+    "entity_groups/*": "terminology bindings only used by unapproved substance criteria",
+    "evidence/* (substance)": "evidence only referenced by unapproved substance criteria",
+    "intervention_pathways/pathway_samhsa_sbirt_v1.json": "license_status pending_license_review",
+    "safety_signals/*": "research-only openFDA event signal; not production clinical content",
+    "patient_education_resources/*": "MedlinePlus OUD resource tied to unapproved substance package",
+    "knowledge_reviews/KR-00016.json": "substance criterion KR not approved_for_snapshot",
+    "clinical_review_packets/crit_production_*.json": "unapproved substance criteria packets",
+    "patient_language_reviews/crit_production_*.json": "unapproved substance criterion language",
+    "source_artifacts/art_cdc_*.json": "supports unapproved substance recommendations only",
+    "source_artifacts/art_fda_*.json": "supports unapproved substance criteria only",
+    "source_artifacts/art_openfda_*.json": "supports unapproved substance criteria only",
+    "source_artifacts/art_medlineplus_*.json": "supports unapproved education resource only",
+    "source_artifacts/art_samhsa_*.json": "SAMHSA pathway license pending",
+    "source_artifacts/art_nida_modified_assist_metadata.json": "ASSIST metadata; distinct from TAPS; not activated",
+    "test_cases/*": "substance criterion parallel staging cases; not TAPS instrument cases"
+  }
+}

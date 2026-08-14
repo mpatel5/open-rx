@@ -1,0 +1,9 @@
+{
+  "id": "ev_src_hf_missing_sglt2i",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AHA/ACC/HFSA 2022 Heart Failure",
+  "excerpt": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+  "sectionTitle": "Hf Gdmt",
+  "documentHash": "1606b8f15734e08be4e194eb9dcd08e44f27c360cbabfdfefc090ab8f4a00816",
+  "sourceId": "acc_aha_af_2023"
+}

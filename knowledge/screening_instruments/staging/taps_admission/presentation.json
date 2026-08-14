@@ -36,6 +36,13 @@
       "problem_use": "Problem Use",
       "higher_risk": "Higher Risk"
     },
-    "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool"
+    "attribution_label": "Questions from the National Institute on Drug Abuse (NIDA) TAPS Tool",
+    "sex_pre_screen": {
+      "title": "One detail before you begin",
+      "explanation": "This answer is needed only to select the appropriate alcohol screening question.",
+      "male_label": "Male",
+      "female_label": "Female",
+      "prefer_not_label": "Prefer not to say"
+    }
   }
 }

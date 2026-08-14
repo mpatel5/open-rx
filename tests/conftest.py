@@ -90,13 +90,46 @@ def _neutralize_production_runtime(monkeypatch):
         "backend.services.knowledge.snapshot._read_active_pointer",
         lambda: _ACTIVE_POINTER_STATE,
     )
-    from backend.services.knowledge.snapshot import active_knowledge_snapshot, deactivate_knowledge_snapshot
+    from backend.services.knowledge.snapshot import active_knowledge_snapshot, _load_snapshot
     import backend.services.knowledge.snapshot as snapshot_module
+    from pathlib import Path as _Path
 
-    snapshot_module._SNAPSHOT_ROOT = __import__("pathlib").Path(_SNAPSHOT_ROOT)
+    snapshot_module._SNAPSHOT_ROOT = _Path(_SNAPSHOT_ROOT)
+    active_pointer_path = _Path(_SNAPSHOT_ROOT) / "active.json"
+    preserved_active_pointer = (
+        active_pointer_path.read_text() if active_pointer_path.exists() else None
+    )
+
+    def _deactivate_without_writing_active_json() -> None:
+        """Isolate tests without mutating repo active.json on disk."""
+        _ACTIVE_POINTER_STATE["active_snapshot_id"] = None
+        _ACTIVE_POINTER_STATE["active_policy_snapshot_id"] = "clinical_policy_v1"
+        active_knowledge_snapshot.cache_clear()
+
+    def _activate_without_writing_active_json(snapshot_id: str):
+        """Point in-memory test pointer only — never rewrite repo active.json."""
+        snapshot = _load_snapshot(snapshot_id)
+        if snapshot is None:
+            return None
+        _ACTIVE_POINTER_STATE["active_snapshot_id"] = snapshot_id
+        active_knowledge_snapshot.cache_clear()
+        return snapshot
+
+    monkeypatch.setattr(
+        snapshot_module,
+        "deactivate_knowledge_snapshot",
+        _deactivate_without_writing_active_json,
+    )
+    monkeypatch.setattr(
+        snapshot_module,
+        "activate_knowledge_snapshot",
+        _activate_without_writing_active_json,
+    )
     active_knowledge_snapshot.cache_clear()
     yield
     _ACTIVE_POINTER_STATE["active_snapshot_id"] = None
-    snapshot_module._SNAPSHOT_ROOT = __import__("pathlib").Path(_SNAPSHOT_ROOT)
-    deactivate_knowledge_snapshot()
+    snapshot_module._SNAPSHOT_ROOT = _Path(_SNAPSHOT_ROOT)
+    # Restore disk pointer if any test bypassed the in-memory patches.
+    if preserved_active_pointer is not None:
+        active_pointer_path.write_text(preserved_active_pointer)
     active_knowledge_snapshot.cache_clear()

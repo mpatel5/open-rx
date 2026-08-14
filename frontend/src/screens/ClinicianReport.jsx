@@ -212,7 +212,11 @@ function ClinicianReport({
         </div>
       </div>
 
-      <ClinicianSubstanceScreeningPanel report={substanceRiskReport} />
+      <ClinicianSubstanceScreeningPanel
+        report={substanceRiskReport}
+        clinicianReviewId={caseId || report?.summary?.clinician_review_id || null}
+        patientId={summary?.patient?.id || summary?.patient?.patient_id || null}
+      />
       <ClinicianOpioidSafetyTrajectoryPanel report={substanceRiskReport} />
 
       <InteractionTable result={result} />

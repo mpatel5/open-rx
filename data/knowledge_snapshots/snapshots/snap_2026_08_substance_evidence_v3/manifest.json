@@ -33,7 +33,7 @@
     "openfda_drug_event": "openfda_terms_of_use",
     "fda_safety_communication": "public_domain",
     "cdc_fda_guidance": "public_domain_verified",
-    "nida_screening_instrument": "verified_pending_clinical_validation",
+    "nida_screening_instrument": "verified_clinical_validation_approved_activation_blocked",
     "samhsa_intervention_pathway": "pending_license_review"
   },
   "review_approvals": [],

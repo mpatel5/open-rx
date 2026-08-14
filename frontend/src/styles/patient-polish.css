@@ -836,6 +836,39 @@
   border-top: 1px solid rgba(148, 163, 184, 0.35);
 }
 
+.patient-screening-result-summary {
+  margin: 0.35rem 0 0.65rem;
+  font-weight: 600;
+}
+
+.patient-screening-result-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.patient-screening-result-substance {
+  font-weight: 600;
+}
+
+.patient-screening-result-band {
+  color: #475569;
+}
+
+.patient-screening-result-details {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.patient-screening-result-details-title {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}
+
 .screening-flow-prompt {
   font-size: 1.05rem;
   margin-bottom: 1rem;

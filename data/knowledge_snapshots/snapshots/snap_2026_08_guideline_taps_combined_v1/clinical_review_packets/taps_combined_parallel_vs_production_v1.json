@@ -1,0 +1,49 @@
+{
+  "validation_kind": "production_vs_guideline_taps_combined_parallel",
+  "validated_at": "2026-08-13T19:03:16Z",
+  "active_production_snapshot": "snap_2026_08_guideline_combined_v1",
+  "combined_candidate_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+  "active_json": {
+    "active_snapshot_id": "snap_2026_08_guideline_combined_v1",
+    "active_policy_snapshot_id": "clinical_policy_v1"
+  },
+  "active_json_md5": "6dd7df3cc8ccab72651cd18405a535e9",
+  "pass": true,
+  "guideline_parity": {
+    "criterion_ids_equal": true,
+    "evidence_ids_equal": true,
+    "criterion_count_production": 15,
+    "criterion_count_candidate": 15,
+    "byte_identical_criteria_evidence": true,
+    "byte_mismatches": []
+  },
+  "intentional_deltas": [
+    {
+      "delta": "screening_instruments",
+      "production": 0,
+      "candidate": 1,
+      "note": "Full inactive TAPS instrument only"
+    },
+    {
+      "delta": "manifest.active",
+      "production": true,
+      "candidate": false
+    },
+    {
+      "delta": "manifest.production_eligible",
+      "production": true,
+      "candidate": false
+    }
+  ],
+  "taps_governance": {
+    "instrument_id": "inst_nida_taps_v1",
+    "active": false,
+    "clinical_validation_status": "approved",
+    "emits_diagnosis": false,
+    "implementation_status": "full",
+    "content_status": "available",
+    "license_status": "verified",
+    "question_count": 33
+  },
+  "failures": []
+}

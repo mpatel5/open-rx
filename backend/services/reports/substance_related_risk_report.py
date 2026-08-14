@@ -25,6 +25,11 @@ from backend.services.knowledge.substance_related_risk.registry import (
 from backend.services.knowledge.substance_related_risk.screening_evaluator import (
     evaluate_screening_instruments,
 )
+from backend.services.knowledge.sources.screening.clinician_actions import (
+    DECLINED_CLINICIAN_LABEL,
+    DIAGNOSIS_NOT_ASSESSED,
+    build_further_assessment_actions,
+)
 from backend.services.reports.clinical_text import truncate_excerpt
 
 FINDING_KIND_CLINICAL_SAFETY = "combination_safety"
@@ -36,6 +41,16 @@ DEFAULT_DISPLAY_CONFIG = {
     "clinician_section_title": "Substance-related medication risk",
     "patient_section_title": "Medicine and substance safety",
     "collapsible_default_expanded": False,
+}
+
+DEFAULT_SEX_PRE_SCREEN = {
+    "title": "One detail before you begin",
+    "explanation": (
+        "This answer is needed only to select the appropriate alcohol screening question."
+    ),
+    "male_label": "Male",
+    "female_label": "Female",
+    "prefer_not_label": "Prefer not to say",
 }
 
 
@@ -190,7 +205,7 @@ def _serialize_research_signal(signal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _serialize_screening_option(instrument: dict[str, Any]) -> dict[str, Any]:
+def _governance_ready_for_offer(instrument: dict[str, Any]) -> bool:
     active = bool(instrument.get("active"))
     license_status = str(instrument.get("license_status") or "pending_review")
     implementation_status = str(
@@ -202,28 +217,254 @@ def _serialize_screening_option(instrument: dict[str, Any]) -> dict[str, Any]:
         or ("withheld" if implementation_status == "metadata_only" else "available")
     )
     clinical_validation_status = instrument.get("clinical_validation_status")
-    presentation = dict(instrument.get("presentation") or {})
-    offered = (
+    return (
         active
         and license_status in {"approved", "verified"}
         and clinical_validation_status == "approved"
         and content_status == "available"
         and implementation_status == "full"
     )
-    patient_presentation = dict(presentation.get("patient") or {})
-    tool_card = dict(patient_presentation.get("tool_card") or {})
+
+
+def _has_substance_safety_context(findings: list[dict[str, Any]]) -> bool:
+    """Medication/substance safety findings are offer context only — never TAPS scores."""
+    return any(bool(finding) for finding in findings)
+
+
+_OFFER_CONTEXT_CATEGORIES = frozenset(
+    {
+        "interaction",
+        "geriatric_safety",
+        "substance_related_risk",
+        "substance_medication_safety",
+        "substance_combination_safety",
+    }
+)
+
+
+def medication_safety_offer_context_from_review(
+    *,
+    ranked_findings: list[Any] | None = None,
+    interaction_report: dict[str, Any] | None = None,
+    geriatric_safety_report: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Collect medication-safety findings that may unlock optional TAPS offer.
+
+    These entries are offer context only. They must never be treated as TAPS
+    responses, scores, diagnoses, or substance-use labels.
+    """
+    context: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _add(finding_id: str, category: str) -> None:
+        key = f"{category}:{finding_id}"
+        if not finding_id or key in seen:
+            return
+        seen.add(key)
+        context.append(
+            {
+                "finding_id": finding_id,
+                "category": category,
+                "offer_context_only": True,
+            }
+        )
+
+    for finding in ranked_findings or []:
+        if isinstance(finding, dict):
+            category = str(finding.get("category") or "")
+            finding_id = str(
+                finding.get("finding_id")
+                or finding.get("id")
+                or finding.get("headline")
+                or category
+            )
+        else:
+            category = str(getattr(finding, "category", "") or "")
+            finding_id = str(
+                getattr(finding, "finding_id", None)
+                or (
+                    finding.resolved_finding_id()
+                    if hasattr(finding, "resolved_finding_id")
+                    else None
+                )
+                or getattr(finding, "headline", None)
+                or category
+            )
+        if category in _OFFER_CONTEXT_CATEGORIES:
+            _add(finding_id, category)
+
+    for entry in (interaction_report or {}).get("interactions") or []:
+        _add(
+            str(entry.get("finding_id") or entry.get("pair_label") or "interaction"),
+            "interaction",
+        )
+
+    geriatric_findings = (geriatric_safety_report or {}).get("findings") or []
+    for entry in geriatric_findings:
+        if not isinstance(entry, dict):
+            continue
+        _add(
+            str(entry.get("finding_id") or entry.get("headline") or "geriatric_safety"),
+            str(entry.get("category") or "geriatric_safety"),
+        )
+
+    return context
+
+
+def _clinician_offered_instrument(
+    instrument_id: str,
+    patient_facts: dict[str, Any] | None,
+) -> bool:
+    facts = patient_facts or {}
+    offered = set(facts.get("clinician_offered_screening_instruments") or [])
+    reoffer = set(facts.get("clinician_reoffer_screening_instruments") or [])
+    if str(instrument_id) in offered or str(instrument_id) in reoffer:
+        return True
+    # Also honor persisted ScreeningSessionStore offers for this context.
+    from backend.services.knowledge.sources.screening.session_store import ScreeningSessionStore
+
+    latest = ScreeningSessionStore().latest_offer_for_context(
+        instrument_id=str(instrument_id),
+        clinician_review_id=str(facts.get("clinician_review_id") or "") or None,
+        guest_session_id=str(facts.get("guest_session_id") or "") or None,
+        patient_id=str(facts.get("patient_id") or "") or None,
+    )
+    return latest is not None
+
+
+def _declined_in_current_context(
+    instrument_id: str,
+    patient_facts: dict[str, Any] | None,
+) -> bool:
+    facts = patient_facts or {}
+    if str(instrument_id) in set(facts.get("clinician_reoffer_screening_instruments") or []):
+        return False
+    clinician_review_id = facts.get("clinician_review_id")
+    guest_session_id = facts.get("guest_session_id")
+    patient_id = facts.get("patient_id")
+    if not clinician_review_id and not guest_session_id and not patient_id:
+        return False
+    from backend.services.knowledge.sources.screening.session_store import ScreeningSessionStore
+
+    store = ScreeningSessionStore()
+    decline = store.find_active_decline(
+        instrument_id=str(instrument_id),
+        clinician_review_id=str(clinician_review_id) if clinician_review_id else None,
+        guest_session_id=str(guest_session_id) if guest_session_id else None,
+        patient_id=str(patient_id) if patient_id else None,
+    )
+    if decline is None:
+        return False
+    latest_offer = store.latest_offer_for_context(
+        instrument_id=str(instrument_id),
+        clinician_review_id=str(clinician_review_id) if clinician_review_id else None,
+        guest_session_id=str(guest_session_id) if guest_session_id else None,
+        patient_id=str(patient_id) if patient_id else None,
+    )
+    if latest_offer is not None:
+        offer_ctx = latest_offer.get("offer_context") or {}
+        if offer_ctx.get("offer_kind") == "reoffer":
+            # Explicit clinician re-offer supersedes decline for offer eligibility only.
+            # Decline history rows remain intact.
+            return False
+    return True
+
+
+def screening_context_patient_facts(patient: dict[str, Any] | None) -> dict[str, Any]:
+    """Extract durable screening context IDs from the patient/report payload."""
+    patient = dict(patient or {})
+    nested = dict(patient.get("screening_context") or {})
     return {
-        "instrument_id": instrument.get("instrument_id") or instrument.get("id"),
-        "title": presentation.get("clinician", {}).get("title") or instrument.get("title"),
+        "clinician_review_id": (
+            nested.get("clinician_review_id")
+            or patient.get("clinician_review_id")
+            or None
+        ),
+        "guest_session_id": (
+            nested.get("guest_session_id")
+            or patient.get("guest_session_id")
+            or None
+        ),
+        "patient_id": (
+            nested.get("patient_id")
+            or patient.get("patient_id")
+            or patient.get("id")
+            or None
+        ),
+        "clinician_offered_screening_instruments": list(
+            nested.get("clinician_offered_screening_instruments")
+            or patient.get("clinician_offered_screening_instruments")
+            or []
+        ),
+        "clinician_reoffer_screening_instruments": list(
+            nested.get("clinician_reoffer_screening_instruments")
+            or patient.get("clinician_reoffer_screening_instruments")
+            or []
+        ),
+    }
+
+
+def _serialize_screening_option(
+    instrument: dict[str, Any],
+    *,
+    findings: list[dict[str, Any]] | None = None,
+    patient_facts: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Hybrid offer: clinician independent OR substance/medication-safety context.
+
+    Medication findings never generate a TAPS score or positive screen.
+    """
+    instrument_id = str(instrument.get("instrument_id") or instrument.get("id") or "")
+    governance_ready = _governance_ready_for_offer(instrument)
+    context_findings = list(findings or [])
+    context_findings.extend(
+        list((patient_facts or {}).get("medication_safety_offer_context") or [])
+    )
+    safety_context = _has_substance_safety_context(context_findings)
+    clinician_offered = _clinician_offered_instrument(instrument_id, patient_facts)
+    declined = _declined_in_current_context(instrument_id, patient_facts)
+    hybrid_eligible = clinician_offered or safety_context
+    offered = governance_ready and hybrid_eligible and not declined
+
+    offer_reasons: list[str] = []
+    if clinician_offered:
+        offer_reasons.append("clinician_offered")
+    if safety_context:
+        offer_reasons.append("substance_medication_safety_context")
+    if declined:
+        offer_reasons.append("declined_current_context")
+
+    presentation = dict(instrument.get("presentation") or {})
+    patient_presentation = dict(presentation.get("patient") or {})
+    clinician_presentation = dict(presentation.get("clinician") or {})
+    tool_card = dict(patient_presentation.get("tool_card") or {})
+    sex_pre_screen = dict(patient_presentation.get("sex_pre_screen") or DEFAULT_SEX_PRE_SCREEN)
+    return {
+        "instrument_id": instrument_id,
+        "title": clinician_presentation.get("title") or instrument.get("title"),
         "patient_title": patient_presentation.get("title"),
-        "active": active,
-        "license_status": license_status,
-        "clinical_validation_status": clinical_validation_status,
-        "implementation_status": implementation_status,
-        "content_status": content_status,
+        "active": bool(instrument.get("active")),
+        "license_status": str(instrument.get("license_status") or "pending_review"),
+        "clinical_validation_status": instrument.get("clinical_validation_status"),
+        "implementation_status": str(
+            instrument.get("implementation_status")
+            or ("metadata_only" if not instrument.get("questions") else "full")
+        ),
+        "content_status": str(
+            instrument.get("content_status")
+            or (
+                "withheld"
+                if str(instrument.get("implementation_status") or "") == "metadata_only"
+                else "available"
+            )
+        ),
         "offered": offered,
         "optional_screening_available": offered,
         "availability": "available" if offered else "not_offered",
+        "offer_policy": "hybrid",
+        "offer_reasons": offer_reasons,
+        "declined_current_context": declined,
+        "medication_data_creates_taps_score": False,
         "tool_card": {
             "title": tool_card.get("title"),
             "description": tool_card.get("description"),
@@ -234,33 +475,107 @@ def _serialize_screening_option(instrument: dict[str, Any]) -> dict[str, Any]:
             "official_source_url": tool_card.get("official_source_url")
             or instrument.get("official_source_url")
             or (instrument.get("governance") or {}).get("official_source_url"),
+            "attribution_label": patient_presentation.get("attribution_label")
+            or tool_card.get("attribution_label"),
+        },
+        "sex_pre_screen": sex_pre_screen,
+        "clinician_presentation": {
+            "title": clinician_presentation.get("title"),
+            "subtitle": clinician_presentation.get("subtitle"),
+            "disclaimer": clinician_presentation.get("disclaimer"),
+            "attribution_label": clinician_presentation.get("attribution_label"),
+            "result_labels": clinician_presentation.get("result_labels") or {},
         },
         "source_provenance": instrument.get("source_provenance") or {},
     }
 
 
 def _serialize_screening_result_for_clinician(result: dict[str, Any]) -> dict[str, Any]:
+    status = str(result.get("status") or "completed")
+    if status == "declined":
+        return {
+            "session_id": result.get("session_id"),
+            "instrument_id": result.get("instrument_id"),
+            "instrument_version": result.get("instrument_version"),
+            "status": "declined",
+            "completed_at": result.get("completed_at"),
+            "clinician_status_label": DECLINED_CLINICIAN_LABEL,
+            "source_defined_results": [],
+            "dimension_results": [],
+            "further_assessment_actions": [],
+            "responses": {},
+            "branching_history": [],
+            "score_details": None,
+            "interpretation": None,
+            "score": None,
+            "source_provenance": result.get("source_provenance") or {},
+            "diagnosis": DIAGNOSIS_NOT_ASSESSED,
+            "clinical_diagnosis": DIAGNOSIS_NOT_ASSESSED,
+            "display_as_diagnosis": False,
+            "adverse_flag": False,
+            "result_type": "screening_declined",
+            "requires_clinical_interpretation": False,
+            "disclaimer": (
+                result.get("clinician_disclaimer")
+                or "Screening results are not a diagnosis and require clinical interpretation."
+            ),
+            "attribution_label": (
+                result.get("attribution_label")
+                or "Source: National Institute on Drug Abuse (NIDA) TAPS Tool"
+            ),
+        }
+
     score_result = result.get("score_result") or result.get("score_details") or {}
     interpretation = score_result.get("interpretation") or result.get("interpretation") or {}
+    by_dimension = interpretation.get("by_dimension") or {}
+    dimension_results = []
+    for dimension_id, detail in by_dimension.items():
+        dimension_results.append(
+            {
+                "dimension_id": dimension_id,
+                "nida_category": detail.get("label"),
+                "score": detail.get("score"),
+                "status": detail.get("status") or "assessed",
+                "band_id": detail.get("band_id"),
+            }
+        )
     source_defined = result.get("source_defined_results")
+    if not source_defined:
+        source_defined = [
+            f"{entry['dimension_id']}: {entry['nida_category']}"
+            for entry in dimension_results
+            if entry.get("nida_category")
+        ]
     if not source_defined and interpretation.get("label"):
         source_defined = [interpretation.get("label")]
+    further_actions = build_further_assessment_actions(interpretation)
+    clinician_presentation = result.get("clinician_presentation") or {}
     return {
         "session_id": result.get("session_id"),
         "instrument_id": result.get("instrument_id"),
         "instrument_version": result.get("instrument_version"),
-        "status": result.get("status") or "completed",
+        "status": status,
         "completed_at": result.get("completed_at"),
         "source_defined_results": source_defined or [],
+        "dimension_results": dimension_results,
+        "further_assessment_actions": further_actions,
         "responses": result.get("responses") or {},
         "branching_history": result.get("branching_history") or [],
         "score_details": score_result,
         "interpretation": interpretation,
         "source_provenance": result.get("source_provenance") or {},
-        "clinical_diagnosis": "Not determined",
+        "diagnosis": DIAGNOSIS_NOT_ASSESSED,
+        "clinical_diagnosis": DIAGNOSIS_NOT_ASSESSED,
         "display_as_diagnosis": False,
+        "adverse_flag": False,
         "result_type": "screening_result",
         "requires_clinical_interpretation": True,
+        "disclaimer": clinician_presentation.get("disclaimer")
+        or result.get("clinician_disclaimer")
+        or "Screening results are not a diagnosis and require clinical interpretation.",
+        "attribution_label": clinician_presentation.get("attribution_label")
+        or result.get("attribution_label")
+        or "Source: National Institute on Drug Abuse (NIDA) TAPS Tool",
     }
 
 
@@ -275,11 +590,16 @@ def _screening_results_for_clinician_review(clinician_review_id: str | None) -> 
     for session in sessions:
         score_result = session.get("score_result") or {}
         instrument_snapshot = session.get("instrument_snapshot") or {}
+        presentation = dict(instrument_snapshot.get("presentation") or {})
+        clinician_presentation = dict(presentation.get("clinician") or {})
         results.append(
             _serialize_screening_result_for_clinician(
                 {
                     **session,
                     "score_result": score_result,
+                    "clinician_presentation": clinician_presentation,
+                    "clinician_disclaimer": clinician_presentation.get("disclaimer"),
+                    "attribution_label": clinician_presentation.get("attribution_label"),
                     "source_provenance": {
                         "official_source_url": instrument_snapshot.get("official_source_url"),
                         "source_refs": instrument_snapshot.get("source_refs") or [],
@@ -391,7 +711,13 @@ def build_governed_substance_related_risk_report(
             for item in snapshot.screening_instruments
         }
         for instrument in snapshot.screening_instruments:
-            screening_options.append(_serialize_screening_option(instrument))
+            screening_options.append(
+                _serialize_screening_option(
+                    instrument,
+                    findings=clinician_findings,
+                    patient_facts=patient_facts,
+                )
+            )
 
         for pathway_record in getattr(snapshot, "intervention_pathways", ()) or ():
             intervention_pathways.append(_serialize_pathway(pathway_record))
@@ -643,12 +969,16 @@ def patient_substance_related_risk_section(report: dict[str, Any] | None) -> dic
     additional_tools = [
         {
             "tool_id": option.get("instrument_id"),
+            "instrument_id": option.get("instrument_id"),
             "tool_kind": "screening_instrument",
             "title": (option.get("tool_card") or {}).get("title") or option.get("patient_title"),
             "description": (option.get("tool_card") or {}).get("description"),
             "offered": bool(option.get("offered")),
             "optional_screening_available": bool(option.get("optional_screening_available")),
+            "declined_current_context": bool(option.get("declined_current_context")),
             "tool_card": option.get("tool_card") or {},
+            "sex_pre_screen": option.get("sex_pre_screen") or DEFAULT_SEX_PRE_SCREEN,
+            "patient_title": option.get("patient_title"),
         }
         for option in screening_options
     ]

@@ -1,0 +1,81 @@
+{
+  "id": "crit_src_diabetes_ckd_sglt2i_gap",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "diabetes_ckd",
+  "matchedCondition": "diabetes_ckd_sglt2i_gap",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider SGLT2 inhibitor for glycemic and kidney/cardiovascular benefit if not contraindicated.",
+  "sourceLanguage": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+  "evidenceIds": [
+    "ev_src_diabetes_ckd_sglt2i_gap"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "absentRxclassKeywords": [
+    "sglt2 inhibitor",
+    "sodium-glucose cotransporter 2"
+  ],
+  "absentIngredients": [
+    "empagliflozin",
+    "dapagliflozin",
+    "canagliflozin",
+    "sotagliflozin"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "sglt2 inhibitor",
+        "sodium-glucose cotransporter 2"
+      ],
+      "absentIngredients": [
+        "empagliflozin",
+        "dapagliflozin",
+        "canagliflozin",
+        "sotagliflozin"
+      ]
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Consider SGLT2 inhibitor for glycemic and kidney/cardiovascular benefit if not contraindicated.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:ada_kdigo_diabetes_ckd",
+    "sourceVersion": "2024",
+    "sourceSection": "ckd_diabetes_sglt2i_therapy",
+    "sourceSpan": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+    "sourceSpanOriginal": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+    "sourceSpanNormalized": "Type 2 diabetes with CKD: SGLT2 inhibitor with cardiorenal benefit is preferred when eGFR allows.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_diabetes_ckd_sglt2i_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_ckd_diabetes_v1",
+    "labelSetId": "ada_kdigo_diabetes_ckd",
+    "documentHash": "4c806fda341f7b03a5f4dad0a9daf7e942c3e4c98583fce146ec380d86ba83c2",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "ADA/KDIGO Diabetes in CKD",
+    "sourceOrganization": "ADA/KDIGO",
+    "sectionHierarchy": [
+      "Sglt2 Glp1 Ckd"
+    ],
+    "sourceQuoteHash": "605e6861",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_ckd_diabetes_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

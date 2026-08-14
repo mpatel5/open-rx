@@ -5,7 +5,8 @@
  * card at a time as the backend needs more data:
  *
  *   medications → [medication strengths (clinician)] → age → sex → reproductive (female) → OB care (pregnant /
- *   breastfeeding) → allergies → adaptive per-med follow-ups → labs → submit
+ *   breastfeeding) → allergies → adaptive per-med follow-ups → labs →
+ *   optional TAPS (when medication-safety context) → submit
  *
  * This module holds the pure state logic (card visibility, answer application,
  * free-text merge, profile building); `ReviewIntakeFlow.jsx` renders it.
@@ -28,6 +29,13 @@ import {
   parseMedicationEntry,
   strengthsForDetail,
 } from "./costIntakeForm.js";
+import {
+  emptyTapsIntakeState,
+  tapsIntroCardId,
+  tapsIntakeTerminal,
+  tapsProgressFromForm,
+  tapsScreeningCardId,
+} from "./tapsIntake.js";
 
 export const REVIEW_MIN_AGE = 1;
 export const REVIEW_MAX_AGE = 120;
@@ -97,6 +105,7 @@ export function emptyReviewForm(initialMedications = [], { newMedication = null 
     medFollowUps: {},
     labs: {},
     labsDone: false,
+    ...emptyTapsIntakeState(),
   };
 }
 
@@ -369,6 +378,7 @@ export function visibleReviewCards(
     labPanelsLoading = false,
     mode = "review_all",
     collectMedStrengths = false,
+    includeTapsIntake = true,
   } = {}
 ) {
   const cards = [];
@@ -450,6 +460,49 @@ export function visibleReviewCards(
     }
   }
 
+  if (includeTapsIntake) {
+    const tapsStatus = form.tapsStatus || "idle";
+    const tapsEligibility = form.tapsEligibility;
+    if (tapsEligibility === null) {
+      add("taps_loading", false);
+      return done(cards);
+    }
+    if (tapsEligibility === true && !tapsIntakeTerminal(tapsStatus)) {
+      if (tapsStatus === "idle" || tapsStatus === "offered") {
+        if (!add(tapsIntroCardId(), false)) return done(cards);
+        return done(cards);
+      }
+      if (tapsStatus === "in_progress") {
+        const items = form.tapsCurrentItems || [];
+        const progress = tapsProgressFromForm(form);
+        if (form.tapsReadyToComplete || !items.length) {
+          if (!add("taps_confirm", false, { tapsProgress: progress })) return done(cards);
+          return done(cards);
+        }
+        const question = items[0];
+        if (!add(tapsScreeningCardId(), false, {
+          tapsQuestion: question,
+          tapsAnsweredRows: form.tapsAnsweredRows || [],
+          tapsProgress: progress,
+        })) {
+          return done(cards);
+        }
+        return done(cards);
+      }
+    }
+    if (tapsStatus === "completed") {
+      add(tapsScreeningCardId(), true, {
+        tapsAnsweredRows: form.tapsAnsweredRows || [],
+        tapsCompleted: true,
+      });
+    } else if (tapsStatus === "skipped" || tapsStatus === "declined") {
+      add(tapsScreeningCardId(), true, {
+        tapsSkipped: true,
+        tapsAnsweredRows: form.tapsAnsweredRows || [],
+      });
+    }
+  }
+
   add("submit", false);
   return done(cards);
 }
@@ -462,6 +515,7 @@ export function reviewFormReadyToSubmit(
     labPanelsLoading = false,
     mode = "review_all",
     collectMedStrengths = false,
+    includeTapsIntake = true,
   } = {}
 ) {
   const cards = visibleReviewCards(form, {
@@ -470,6 +524,7 @@ export function reviewFormReadyToSubmit(
     labPanelsLoading,
     mode,
     collectMedStrengths,
+    includeTapsIntake,
   });
   return cards[cards.length - 1]?.id === "submit";
 }
@@ -569,6 +624,9 @@ export function reviewProfileFromForm(form, { collectMedStrengths = false } = {}
     allergies_reviewed: Boolean(form.allergiesReviewed || (form.allergies || []).length),
     labs: { ...(form.labs || {}) },
     medFollowUps: { ...(form.medFollowUps || {}) },
+    tapsStatus: form.tapsStatus || "idle",
+    tapsSessionId: form.tapsSessionId || null,
+    tapsResult: form.tapsResult || null,
   };
   const newMed = String(form.newMedication || "").trim() || null;
   if (newMed) profile.newMedication = newMed;

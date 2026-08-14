@@ -25,6 +25,23 @@ class ScreeningWorkflowError(Exception):
         self.status_code = status_code
 
 
+def _public_declined(payload: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "session_id": payload.get("session_id"),
+        "instrument_id": payload.get("instrument_id"),
+        "instrument_version": payload.get("instrument_version"),
+        "snapshot_id": payload.get("snapshot_id"),
+        "status": "declined",
+        "started_at": payload.get("started_at"),
+        "completed_at": payload.get("completed_at"),
+        "completion_source": payload.get("completion_source"),
+        "patient_id": payload.get("patient_id"),
+        "guest_session_id": payload.get("guest_session_id"),
+        "clinician_review_id": payload.get("clinician_review_id"),
+        "score_result": None,
+    }
+
+
 @dataclass
 class ScreeningWorkflow:
     store: ScreeningSessionStore | None = None
@@ -73,6 +90,8 @@ class ScreeningWorkflow:
         clinician_review_id: str | None = None,
         consent_or_acknowledgment: bool = False,
         snapshot: KnowledgeSnapshot | None = None,
+        patient_facts: dict[str, Any] | None = None,
+        offer_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         snapshot = snapshot or active_knowledge_snapshot()
         record = load_governed_instrument_record(
@@ -94,6 +113,7 @@ class ScreeningWorkflow:
         if instrument is None:
             raise ScreeningWorkflowError("instrument_not_found", status_code=404)
 
+        facts = dict(patient_facts or {})
         session, owner_token = self.store.create_session(
             instrument_id=instrument.instrument_id,
             instrument_version=instrument.version,
@@ -103,8 +123,14 @@ class ScreeningWorkflow:
             guest_session_id=guest_session_id,
             clinician_review_id=clinician_review_id,
             consent_or_acknowledgment=consent_or_acknowledgment,
+            patient_facts=facts,
+            offer_context=offer_context or {},
         )
-        next_payload = self.engine.next_items(instrument=instrument, responses={})
+        next_payload = self.engine.next_items(
+            instrument=instrument,
+            responses={},
+            patient_facts=facts,
+        )
         current_ref = next_payload["items"][0]["question_id"] if next_payload["items"] else None
         self.store.update_session(
             session["session_id"],
@@ -116,6 +142,98 @@ class ScreeningWorkflow:
             "owner_token": owner_token,
             "instrument": self._instrument_metadata(instrument),
             "next": next_payload,
+        }
+
+    def decline_offer(
+        self,
+        *,
+        instrument_id: str,
+        patient_id: str | None = None,
+        guest_session_id: str | None = None,
+        clinician_review_id: str | None = None,
+        snapshot: KnowledgeSnapshot | None = None,
+    ) -> dict[str, Any]:
+        """Persist offer-card decline for the current review/guest context."""
+        snapshot = snapshot or active_knowledge_snapshot()
+        instrument = load_governed_instrument(
+            instrument_id,
+            snapshot=snapshot,
+            registry_root=self.registry_root,
+        )
+        if instrument is None:
+            raise ScreeningWorkflowError("instrument_not_found", status_code=404)
+
+        existing = self.store.find_active_decline(
+            instrument_id=instrument.instrument_id,
+            clinician_review_id=clinician_review_id,
+            guest_session_id=guest_session_id,
+            patient_id=patient_id,
+        )
+        if existing is not None:
+            return {
+                "session": _public_declined(existing),
+                "screening_result": None,
+                "clinician_status_label": "Screening declined — no result.",
+                "adverse_flag": False,
+            }
+
+        session, _owner = self.store.create_declined_offer(
+            instrument_id=instrument.instrument_id,
+            instrument_version=instrument.version,
+            snapshot_id=snapshot.snapshot_id if snapshot else None,
+            instrument_snapshot=instrument.to_dict(),
+            patient_id=patient_id,
+            guest_session_id=guest_session_id,
+            clinician_review_id=clinician_review_id,
+            offer_context={"offer_policy": "hybrid"},
+        )
+        return {
+            "session": session,
+            "screening_result": None,
+            "clinician_status_label": "Screening declined — no result.",
+            "adverse_flag": False,
+        }
+
+    def clinician_offer(
+        self,
+        *,
+        instrument_id: str,
+        offer_kind: str = "initial_offer",
+        patient_id: str | None = None,
+        guest_session_id: str | None = None,
+        clinician_review_id: str | None = None,
+        actor: dict[str, Any] | None = None,
+        snapshot: KnowledgeSnapshot | None = None,
+    ) -> dict[str, Any]:
+        """Record clinician initial offer or re-offer without scoring or diagnosis."""
+        if offer_kind not in {"initial_offer", "reoffer"}:
+            raise ScreeningWorkflowError("invalid_offer_kind")
+        snapshot = snapshot or active_knowledge_snapshot()
+        instrument = load_governed_instrument(
+            instrument_id,
+            snapshot=snapshot,
+            registry_root=self.registry_root,
+        )
+        if instrument is None:
+            raise ScreeningWorkflowError("instrument_not_found", status_code=404)
+        session, owner_token = self.store.record_clinician_offer(
+            instrument_id=instrument.instrument_id,
+            instrument_version=instrument.version,
+            snapshot_id=snapshot.snapshot_id if snapshot else None,
+            instrument_snapshot=instrument.to_dict(),
+            patient_id=patient_id,
+            guest_session_id=guest_session_id,
+            clinician_review_id=clinician_review_id,
+            offer_kind=offer_kind,
+            actor=actor or {},
+        )
+        return {
+            "session": session,
+            "owner_token": owner_token,
+            "offer_kind": offer_kind,
+            "screening_result": None,
+            "medication_data_creates_taps_score": False,
+            "offer_context": session.get("offer_context") or {},
         }
 
     def submit_response(
@@ -133,9 +251,14 @@ class ScreeningWorkflow:
             raise ScreeningWorkflowError("session_not_in_progress", status_code=409)
 
         instrument = self._load_pinned_instrument(session)
+        patient_facts = dict(session.get("patient_facts") or {})
         responses = dict(session.get("responses") or {})
         responses[str(question_id)] = response
-        next_payload = self.engine.next_items(instrument=instrument, responses=responses)
+        next_payload = self.engine.next_items(
+            instrument=instrument,
+            responses=responses,
+            patient_facts=patient_facts,
+        )
         branching_history = self.engine._branching_history(instrument, responses)
         current_ref = next_payload["items"][0]["question_id"] if next_payload["items"] else None
         updated = self.store.update_session(
@@ -168,12 +291,21 @@ class ScreeningWorkflow:
             raise ScreeningWorkflowError("session_not_in_progress", status_code=409)
 
         instrument = self._load_pinned_instrument(session)
+        patient_facts = dict(session.get("patient_facts") or {})
         responses = dict(session.get("responses") or {})
-        next_payload = self.engine.next_items(instrument=instrument, responses=responses)
+        next_payload = self.engine.next_items(
+            instrument=instrument,
+            responses=responses,
+            patient_facts=patient_facts,
+        )
         if not next_payload["complete"]:
             raise ScreeningWorkflowError("session_incomplete")
 
-        evaluation = self.engine.evaluate(instrument=instrument, responses=responses)
+        evaluation = self.engine.evaluate(
+            instrument=instrument,
+            responses=responses,
+            patient_facts=patient_facts,
+        )
         interpretation = evaluation.get("interpretation") or {}
         interpretation_refs = [str(interpretation.get("band_id"))] if interpretation.get("band_id") else []
         screening_result = self._serialize_screening_result(
@@ -207,10 +339,16 @@ class ScreeningWorkflow:
             status="declined",
             completed_at=_utcnow(),
             completion_source="patient_declined",
+            score_result=None,
         )
         if updated is None:
             raise ScreeningWorkflowError("session_unauthorized", status_code=403)
-        return {"session": updated, "screening_result": None}
+        return {
+            "session": updated,
+            "screening_result": None,
+            "clinician_status_label": "Screening declined — no result.",
+            "adverse_flag": False,
+        }
 
     def _load_pinned_instrument(self, session: dict[str, Any]):
         snapshot_payload = session.get("instrument_snapshot") or {}

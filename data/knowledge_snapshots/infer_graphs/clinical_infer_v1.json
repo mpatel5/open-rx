@@ -19,7 +19,9 @@
         "hydrocodone",
         "morphine",
         "gabapentin",
-        "pregabalin"
+        "pregabalin",
+        "cyclobenzaprine",
+        "muscle relaxant"
       ],
       "min_count": 3,
       "emit": {
@@ -29,7 +31,13 @@
         "headline": "Elevated fall risk",
         "recommendation": "Review cumulative CNS depressant burden and consider deprescribing or dose reduction.",
         "rationale": "Three or more central nervous system depressants increase fall and sedation risk.",
-        "confidence": "moderate"
+        "confidence": "moderate",
+        "evidence": {
+          "source": "FDA Drug Safety Communication",
+          "source_type": "guideline",
+          "reference_url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or",
+          "citation": "FDA warns about serious risks and death when combining opioid pain or cough medicines with benzodiazepines or other CNS depressants; cumulative CNS depression also increases sedation and fall risk."
+        }
       }
     },
     {

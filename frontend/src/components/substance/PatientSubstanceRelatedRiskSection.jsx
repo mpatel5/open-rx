@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  declineScreeningOffer,
+} from "../../api";
 import PreventiveCollapsibleSection from "../preventive/PreventiveCollapsibleSection.jsx";
 import ScreeningSessionFlow from "./ScreeningSessionFlow.jsx";
 import {
   buildPatientSubstanceRelatedRiskPresentation,
   completedScreeningPresentation,
+  declineContextKey,
+  ensureGuestScreeningContextId,
+  isScreeningDeclinedLocally,
+  markScreeningDeclinedLocally,
   patientEducationPresentation,
   screeningPresentationFromOption,
+  scrollToClinicianDiscussionTarget,
   shouldShowStartScreening,
   substanceRelatedRiskReportFromAnalysis,
   usesFullScreenStepper,
@@ -18,8 +26,12 @@ export {
 
 export default function PatientSubstanceRelatedRiskSection({
   section,
-  guestSessionId,
+  guestSessionId: guestSessionIdProp,
+  clinicianReviewId = null,
 }) {
+  const [guestSessionId] = useState(
+    () => guestSessionIdProp || ensureGuestScreeningContextId(),
+  );
   const [expanded, setExpanded] = useState(
     () => Boolean(section?.collapsible_default_expanded),
   );
@@ -38,11 +50,48 @@ export default function PatientSubstanceRelatedRiskSection({
     patient_education_resources: presentation.patientEducationResources,
     patient_education: presentation.patientEducation,
   });
+
+  useEffect(() => {
+    const next = new Set();
+    for (const tool of presentation.additionalTools || []) {
+      const toolKey = tool.tool_id || tool.instrument_id;
+      const contextKey = declineContextKey({
+        instrumentId: toolKey,
+        clinicianReviewId,
+        guestSessionId,
+      });
+      if (tool.declined_current_context || isScreeningDeclinedLocally(contextKey)) {
+        next.add(toolKey);
+      }
+    }
+    if (next.size) setDeclinedToolIds(next);
+  }, [presentation.additionalTools, clinicianReviewId, guestSessionId]);
+
   if (!presentation.showSection) return null;
 
   const screeningTools = presentation.additionalTools.filter(
     (tool) => tool.tool_kind === "screening_instrument" || tool.instrument_id,
   );
+
+  async function handleDecline(tool, card) {
+    const toolKey = tool.tool_id || tool.instrument_id;
+    const contextKey = declineContextKey({
+      instrumentId: toolKey,
+      clinicianReviewId,
+      guestSessionId,
+    });
+    markScreeningDeclinedLocally(contextKey);
+    setDeclinedToolIds((current) => new Set(current).add(toolKey));
+    try {
+      await declineScreeningOffer({
+        instrumentId: card.instrumentId || toolKey,
+        guestSessionId,
+        clinicianReviewId,
+      });
+    } catch {
+      // Local persistence still hides the card for this browser context.
+    }
+  }
 
   return (
     <>
@@ -98,33 +147,80 @@ export default function PatientSubstanceRelatedRiskSection({
           ))}
         </div>
 
-        {screeningTools.length || presentation.screeningResults.length ? (
+        {(() => {
+          const showStartTools = !(section?.intake_taps_handled)
+            && screeningTools.some((tool) => {
+              const toolKey = tool.tool_id || tool.instrument_id;
+              return !declinedToolIds.has(toolKey) && shouldShowStartScreening(tool);
+            });
+          if (!showStartTools && !presentation.screeningResults.length) return null;
+          return (
           <section className="patient-substance-risk-tools">
-            <h4 className="patient-substance-risk-label">Additional tools</h4>
+            <h4 className="patient-substance-risk-label">
+              {presentation.screeningResults.length && !showStartTools
+                ? "Screening results"
+                : "Additional tools"}
+            </h4>
+            {showStartTools ? (
             <ul className="patient-list">
-              <li>Substance-use screening</li>
+              <li>Substance use screening</li>
               <li className="muted">Other future governed tools</li>
             </ul>
-            {screeningTools.map((tool) => {
+            ) : null}
+            {showStartTools ? screeningTools.map((tool) => {
               const toolKey = tool.tool_id || tool.instrument_id;
-              if (declinedToolIds.has(toolKey)) return null;
+              if (declinedToolIds.has(toolKey)) {
+                return (
+                  <p key={toolKey} className="muted">
+                    Screening declined — no result.
+                  </p>
+                );
+              }
               const card = screeningPresentationFromOption(tool);
+              if (section?.intake_taps_handled) {
+                return null;
+              }
               if (!shouldShowStartScreening(tool)) {
                 return (
                   <p key={toolKey} className="muted">
-                    {tool.title || tool.patient_title || "Optional substance-use screening"}
+                    {tool.title || tool.patient_title || "Optional substance use screening"}
                   </p>
                 );
               }
               return (
-                <article key={toolKey} className="patient-screening-tool-card">
+                <article
+                  key={toolKey}
+                  className="patient-screening-tool-card"
+                  aria-label={card.title || "Optional screening"}
+                >
                   <h5>{card.title}</h5>
                   {card.description ? <p>{card.description}</p> : null}
                   {card.disclaimer ? <p className="muted">{card.disclaimer}</p> : null}
-                  <div className="patient-screening-tool-actions">
+                  {card.attributionLabel ? <p className="muted">{card.attributionLabel}</p> : null}
+                  {card.officialSourceUrl ? (
+                    <p>
+                      <a
+                        href={card.officialSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={
+                          card.officialSourceLabel
+                          || "View official NIDA TAPS source (opens in new tab)"
+                        }
+                      >
+                        {card.officialSourceLabel || "View official NIDA TAPS source (opens in new tab)"} ↗
+                      </a>
+                    </p>
+                  ) : null}
+                  <div
+                    className="patient-screening-tool-actions"
+                    role="group"
+                    aria-label="Screening actions"
+                  >
                     <button
                       type="button"
                       className="primary-button"
+                      aria-label={card.startLabel || "Start screening"}
                       onClick={() => setActiveScreening(card)}
                     >
                       {card.startLabel}
@@ -132,16 +228,15 @@ export default function PatientSubstanceRelatedRiskSection({
                     <button
                       type="button"
                       className="secondary-button"
-                      onClick={() => setDeclinedToolIds((current) => new Set(current).add(toolKey))}
+                      aria-label={card.declineLabel || "Not now"}
+                      onClick={() => handleDecline(tool, card)}
                     >
                       {card.declineLabel}
                     </button>
                   </div>
                 </article>
               );
-            })}
-          </section>
-        ) : null}
+            }) : null}
 
         {presentation.screeningResults.map((result, index) => {
           const card = completedScreeningPresentation(result);
@@ -151,13 +246,64 @@ export default function PatientSubstanceRelatedRiskSection({
           return (
             <article key={resultKey} className="patient-screening-result-card">
               <h4>{card.title}</h4>
-              <p className="muted">Instrument: {card.instrument}</p>
-              {card.completedAt ? <p className="muted">Completed: {card.completedAt}</p> : null}
-              {card.sourceDefinedResult ? <p>{card.sourceDefinedResult}</p> : null}
+              {card.instrumentLabel ? (
+                <p className="muted">{card.instrumentLabel}</p>
+              ) : null}
+              {card.completedAt ? (
+                <p className="muted">
+                  Completed: {(() => {
+                    const stamp = new Date(card.completedAt);
+                    return Number.isNaN(stamp.getTime())
+                      ? String(card.completedAt)
+                      : stamp.toLocaleString();
+                  })()}
+                </p>
+              ) : null}
+              {card.summary ? <p className="patient-screening-result-summary">{card.summary}</p> : null}
+              {card.dimensionRows?.length ? (
+                <ul className="patient-list patient-screening-result-list" aria-label="Screening results by substance">
+                  {card.dimensionRows.map((row) => (
+                    <li key={`${row.dimensionId}-${row.bandLabel}`}>
+                      <span className="patient-screening-result-substance">{row.name}</span>
+                      <span className="patient-screening-result-band">{row.bandLabel}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {card.sourceDefinedResult && !card.dimensionRows?.length ? (
+                <p>{card.sourceDefinedResult}</p>
+              ) : null}
               {card.recommendedNextStep ? <p>{card.recommendedNextStep}</p> : null}
               <p className="muted">{card.disclaimer}</p>
-              {detailsExpanded && card.interpretation?.description ? (
-                <p className="patient-screening-result-details">{card.interpretation.description}</p>
+              {detailsExpanded ? (
+                <div className="patient-screening-result-details" aria-live="polite">
+                  <p className="patient-screening-result-details-title">What these results mean</p>
+                  <ul className="patient-list">
+                    {card.bandExplanations.map((band) => (
+                      <li key={band.id}>
+                        <strong>{band.label}</strong>
+                        {" — "}
+                        {band.meaning}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="muted">
+                    Scores are based on past-3-month answers for each substance class.
+                    This tool does not diagnose a substance use disorder.
+                  </p>
+                  {card.officialSourceUrl ? (
+                    <p>
+                      <a
+                        href={card.officialSourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={card.officialSourceLabel}
+                      >
+                        {card.officialSourceLabel} ↗
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
               {card.showNumericScore && card.score != null ? (
                 <p className="muted">Score: {String(card.score)}</p>
@@ -167,6 +313,7 @@ export default function PatientSubstanceRelatedRiskSection({
                   <button
                     type="button"
                     className="secondary-button"
+                    aria-expanded={detailsExpanded}
                     onClick={() => {
                       setExpandedResultKeys((current) => {
                         const next = new Set(current);
@@ -176,18 +323,30 @@ export default function PatientSubstanceRelatedRiskSection({
                       });
                     }}
                   >
-                    {card.viewDetailsLabel}
+                    {detailsExpanded ? card.hideDetailsLabel : card.viewDetailsLabel}
                   </button>
                 ) : null}
                 {card.discussWithClinicianLabel ? (
-                  <a className="secondary-button" href="#questions-for-your-doctor">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => {
+                      const scrolled = scrollToClinicianDiscussionTarget();
+                      if (!scrolled) {
+                        window.location.hash = "patient-questions-to-ask";
+                      }
+                    }}
+                  >
                     {card.discussWithClinicianLabel}
-                  </a>
+                  </button>
                 ) : null}
               </div>
             </article>
           );
         })}
+          </section>
+          );
+        })()}
 
         {education.showSection ? (
           <section className="patient-substance-education">
@@ -229,6 +388,7 @@ export default function PatientSubstanceRelatedRiskSection({
           <ScreeningSessionFlow
             instrumentId={activeScreening.instrumentId}
             guestSessionId={guestSessionId}
+            clinicianReviewId={clinicianReviewId}
             presentation={activeScreening}
             mode={usesFullScreenStepper() ? "fullscreen" : "modal"}
             onClose={() => setActiveScreening(null)}

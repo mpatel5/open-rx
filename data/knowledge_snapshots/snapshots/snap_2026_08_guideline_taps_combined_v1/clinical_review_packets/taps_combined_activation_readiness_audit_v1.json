@@ -1,0 +1,70 @@
+{
+  "artifact_id": "taps_combined_activation_readiness_audit_v1",
+  "audited_at": "2026-08-13T19:07:33Z",
+  "candidate_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+  "active_production_snapshot": "snap_2026_08_guideline_combined_v1",
+  "activation_readiness": "FAIL",
+  "activation_readiness_reason": "KR-00015 blockers remain (accessibility manual checks not executed; clinical reviewer not assigned; instrument inactive; production activation not approved). Technical candidate integrity checks PASS.",
+  "integrity_checks": [
+    {
+      "check": "combined_contains_all_production_guideline_content",
+      "result": "PASS",
+      "detail": "15 criteria equal=True; byte_identical=True"
+    },
+    {
+      "check": "taps_full_33_question_instrument_present",
+      "result": "PASS"
+    },
+    {
+      "check": "taps_clinical_validation_status_approved",
+      "result": "PASS"
+    },
+    {
+      "check": "taps_emits_diagnosis_false",
+      "result": "PASS"
+    },
+    {
+      "check": "taps_active_false",
+      "result": "PASS"
+    },
+    {
+      "check": "combined_production_eligible_false",
+      "result": "PASS"
+    },
+    {
+      "check": "other_recreational_higher_risk_absent",
+      "result": "PASS",
+      "detail": [
+        "other_recreational_problem_use",
+        "other_recreational_no_use"
+      ]
+    },
+    {
+      "check": "no_candidate_substance_criteria_included",
+      "result": "PASS"
+    },
+    {
+      "check": "stale_staging_cannot_overwrite_combined_without_builder",
+      "result": "PASS",
+      "detail": "Rebuild requires explicit guideline_taps_combined_builder overwrite=True"
+    },
+    {
+      "check": "rollback_pointer_remains_guideline_combined",
+      "result": "PASS",
+      "detail": {
+        "active_snapshot_id": "snap_2026_08_guideline_combined_v1",
+        "active_policy_snapshot_id": "clinical_policy_v1"
+      }
+    },
+    {
+      "check": "active_json_unchanged_this_closeout",
+      "result": "PASS"
+    }
+  ],
+  "kr_00015_blockers_remaining": [
+    "instrument_inactive",
+    "clinical_reviewer_not_assigned",
+    "accessibility_manual_checks_remaining",
+    "production_activation_not_approved"
+  ]
+}

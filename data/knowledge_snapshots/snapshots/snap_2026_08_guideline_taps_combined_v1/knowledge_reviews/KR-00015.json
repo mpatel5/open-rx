@@ -1,0 +1,200 @@
+{
+  "review_id": "KR-00015",
+  "instrument_id": "inst_nida_taps_v1",
+  "instrument_version": "2.0.0-admission",
+  "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
+  "clinical_reviewer": null,
+  "review_status": "pending",
+  "clinical_accuracy": null,
+  "evidence_complete": true,
+  "terminology_verified": true,
+  "source_provenance_verified": true,
+  "tests_passing": true,
+  "test_summary": {
+    "passed": 80,
+    "total": 80,
+    "suite": "test_taps_content_admission+test_taps_source_faithful_scoring+test_taps_human_product_signoff+test_taps_privacy_accessibility+test_taps_preactivation_validation",
+    "related_backend_suite": {
+      "passed": 157,
+      "skipped": 2,
+      "failed": 0,
+      "note": "TAPS + substance report/screening/v3 candidate suites; 2 skips are inactive-runtime-only report tests"
+    },
+    "frontend_suite": {
+      "passed": 24,
+      "failed": 0,
+      "files": [
+        "frontend/src/lib/substanceScreening.test.js",
+        "frontend/src/lib/substanceScreening.a11y.test.js",
+        "frontend/src/lib/substancePatientReport.test.js"
+      ]
+    }
+  },
+  "parallel_validation_status": "passed",
+  "parallel_validation_ref": "clinical_review_packets/taps_parallel_staging_validation_v1.json",
+  "e2e_validation_ref": "clinical_review_packets/taps_preactivation_e2e_validation_v1.json",
+  "privacy_review_ref": "clinical_review_packets/taps_privacy_review_evidence_v1.json",
+  "accessibility_review_ref": "clinical_review_packets/taps_accessibility_review_evidence_v1.json",
+  "approved_for_snapshot": false,
+  "workflow_stage": "production_activated_with_open_closeout_debt",
+  "knowledge_review_packet_ref": "clinical_review_packets/inst_nida_taps_v1_admission.json",
+  "patient_language_review_ref": "patient_language_reviews/inst_nida_taps_v1_admission.json",
+  "approval_blockers": [
+    "clinical_reviewer_not_assigned",
+    "accessibility_manual_checks_remaining"
+  ],
+  "checklist": {
+    "source_verification": {
+      "status": "complete",
+      "label": "Source Verification",
+      "detail": "NIDA TAPS Tool Web Version 2.0; 4.00; 09-19-17 verified against official PDF"
+    },
+    "license_verification": {
+      "status": "complete",
+      "label": "License Verification",
+      "detail": "us_government_work with attribution requirements documented"
+    },
+    "content_completeness": {
+      "status": "complete",
+      "label": "Content Completeness",
+      "detail": "TAPS-1 (5 questions) and TAPS-2 (28 questions) fragments assembled"
+    },
+    "branching_validation": {
+      "status": "complete",
+      "label": "Branching Validation",
+      "detail": "TAPS-1 to TAPS-2 and nested gate follow-ups validated in test_taps_content_admission and preactivation E2E"
+    },
+    "scoring_validation": {
+      "status": "complete",
+      "label": "Scoring Validation",
+      "detail": "Per-dimension yes=1 scoring validated; other_recreational max score 1; refused sex alcohol incomplete"
+    },
+    "interpretation_validation": {
+      "status": "complete",
+      "label": "Interpretation Validation",
+      "detail": "0/1/2+ NIDA risk category labels validated per dimension; other_recreational cannot emit Higher Risk"
+    },
+    "patient_language_review": {
+      "status": "complete",
+      "label": "Patient Language Review",
+      "detail": "Patient presentation language approved in human clinical/product sign-off A."
+    },
+    "clinician_language_review": {
+      "status": "complete",
+      "label": "Clinician Language Review",
+      "detail": "Clinician presentation/action overlay approved in human clinical/product sign-off E."
+    },
+    "privacy_review": {
+      "status": "complete",
+      "label": "Privacy Review",
+      "detail": "PASS_WITH_DOCUMENTED_RETENTION_LIMITS per taps_privacy_review_evidence_v1.json; automated isolation/auth/decline/no-diagnosis evidence in test_taps_privacy_accessibility.py"
+    },
+    "accessibility_review": {
+      "status": "partial",
+      "label": "Accessibility Review",
+      "detail": "VoiceOver/NVDA patient workflow PASS by human attestation (2026-08-13T19:13:14Z). Still remaining: keyboard_only_offer_start_decline, keyboard_only_sex_pre_screen, keyboard_only_taps_question_flow, keyboard_only_clinician_offer_reoffer, focus_order, focus_visibility_contrast, modal_dialog_focus_containment, mobile_keyboard_interaction. accessibility_manual_checks_remaining blocker retained."
+    },
+    "clinical_review": {
+      "status": "complete",
+      "label": "Clinical Review",
+      "detail": "Instrument-level clinical/product decisions A\u2013E approved; production activation remains a separate gate."
+    },
+    "tests": {
+      "status": "complete",
+      "label": "Tests",
+      "detail": "80/80 TAPS core suites passed; 157 passed / 2 skipped related backend; 24/24 frontend substance/TAPS suites passed"
+    },
+    "parallel_validation": {
+      "status": "complete",
+      "label": "Parallel Validation",
+      "detail": "OPENRX_SUBSTANCE_PARALLEL_STAGING pass=true for snap_2026_08_substance_evidence_v3; 17 scenarios; 0 failures; 3 warning-only cases without expected fields; runtime_emitted=false; active.json unchanged"
+    }
+  },
+  "audit_history": [
+    {
+      "timestamp": "2026-08-01T04:55:00Z",
+      "action": "content_admission_package_created",
+      "actor": "governed_content_pipeline",
+      "detail": "TAPS admission fragments assembled into inactive staging revision 2.0.0-admission"
+    },
+    {
+      "timestamp": "2026-08-13T18:30:06Z",
+      "action": "human_clinical_product_signoff_approved",
+      "actor": "human_clinical_product_review",
+      "detail": "A\u2013E accepted; clinical_validation_status set approved; active and production_eligible remain false."
+    },
+    {
+      "timestamp": "2026-08-13T18:55:00Z",
+      "action": "preactivation_staging_validation_recorded",
+      "actor": "governed_preactivation_validation",
+      "detail": "Parallel staging PASS; E2E staging workflow PASS; privacy PASS_WITH_DOCUMENTED_RETENTION_LIMITS; a11y automated pass with manual checks remaining; active:false / production_eligible:false / active.json unchanged (md5 6dd7df3cc8ccab72651cd18405a535e9)."
+    },
+    {
+      "timestamp": "2026-08-13T19:06:29Z",
+      "action": "reviewer_assignment_template_prepared",
+      "actor": "governed_preactivation_closeout",
+      "detail": "Assignment fields prepared; clinical_reviewer remains null; no invented identity."
+    },
+    {
+      "timestamp": "2026-08-13T19:06:29Z",
+      "action": "copied_into_guideline_taps_combined_candidate",
+      "actor": "guideline_taps_combined_builder",
+      "detail": "Copied from snap_2026_08_substance_evidence_v3 into inactive snap_2026_08_guideline_taps_combined_v1; active.json unchanged; production_eligible remains false."
+    },
+    {
+      "timestamp": "2026-08-13T19:07:33Z",
+      "action": "production_readiness_closeout_recorded",
+      "actor": "governed_preactivation_closeout",
+      "detail": "Accessibility manual checks NOT_EXECUTED (not marked complete). Reviewer assignment template prepared with null fields. Activation package prepared but NOT executed. active.json unchanged."
+    },
+    {
+      "timestamp": "2026-08-13T19:13:14Z",
+      "action": "accessibility_voiceover_attested_pass",
+      "actor": "human_user_chat",
+      "detail": "User attested VoiceOver works. Other manual a11y checks and reviewer assignment still open. Not activated."
+    },
+    {
+      "timestamp": "2026-08-13T22:26:34Z",
+      "action": "production_activated_explicit_human_override",
+      "actor": "human_user_chat",
+      "detail": "User directed activation and will walk through a11y afterward. Pointer set to snap_2026_08_guideline_taps_combined_v1. emits_diagnosis remains false. clinical_reviewer still null; 8 manual a11y checks still not PASS."
+    }
+  ],
+  "clinical_reviewer_assignment": {
+    "status": "pending_human_entry",
+    "governance_search": "No named clinical reviewer identity found in project KR records or admission HUMAN_CLINICAL_PRODUCT_SIGNOFF for KR-00015. Do not invent.",
+    "fields_requiring_human_entry": {
+      "clinical_reviewer": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer",
+        "description": "Reviewer full name"
+      },
+      "clinical_reviewer_role": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.clinical_reviewer_role",
+        "description": "Reviewer role"
+      },
+      "review_date": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.review_date",
+        "description": "ISO-8601 review/sign-off date"
+      },
+      "approval_signoff_reference": {
+        "current": null,
+        "required": true,
+        "path": "KR-00015.clinical_reviewer_assignment.approval_signoff_reference",
+        "description": "Sign-off reference ID/URL/ticket"
+      }
+    },
+    "clinical_reviewer_role": null,
+    "review_date": null,
+    "approval_signoff_reference": null,
+    "clear_blocker_when": "All four fields populated by human; clinical_reviewer_not_assigned may then be cleared. Still separate from production_activation_not_approved."
+  },
+  "accessibility_manual_closeout_ref": "clinical_review_packets/taps_accessibility_manual_closeout_v1.json",
+  "activation_package_ref": "clinical_review_packets/taps_production_activation_package_v1.json",
+  "activation_readiness_audit_ref": "clinical_review_packets/taps_combined_activation_readiness_audit_v1.json"
+}

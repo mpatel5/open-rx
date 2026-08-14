@@ -1,0 +1,235 @@
+{
+  "validation_kind": "OPENRX_SUBSTANCE_PARALLEL_STAGING",
+  "candidate_snapshot": "snap_2026_08_substance_evidence_v3",
+  "active_production_snapshot": "snap_2026_08_guideline_combined_v1",
+  "active_policy_snapshot": "clinical_policy_v1",
+  "candidate_production_eligible": false,
+  "candidate_active": false,
+  "active_snapshot_substance_criteria_count": 0,
+  "candidate_criteria_count": 2,
+  "scenarios_executed": [
+    "tc_adverse_event_only",
+    "tc_brand_name_representation",
+    "tc_combination_product_representation",
+    "tc_duplicate_medication_entry",
+    "tc_duplicate_opioid_only",
+    "tc_full_match",
+    "tc_inactive_medication_excluded",
+    "tc_inactive_pathway",
+    "tc_inactive_screening",
+    "tc_match_without_reported_symptoms",
+    "tc_medication_only_partial",
+    "tc_missing_evidence",
+    "tc_missing_normalization",
+    "tc_nonmatching",
+    "tc_second_medication_only",
+    "tc_similar_outside_entity_group",
+    "tc_substance_only_partial"
+  ],
+  "scenario_count": 17,
+  "differences_summary": {
+    "candidate_vs_active": [
+      "active=snap_2026_08_guideline_combined_v1 (no TAPS / substance criteria runtime)",
+      "candidate=snap_2026_08_substance_evidence_v3 production_eligible=False active=False",
+      "candidate criteria=2; active substance criteria=0",
+      "parallel staging runtime_emitted=false for all scenarios"
+    ],
+    "failed_case_diffs": []
+  },
+  "warnings": [
+    "tc_inactive_pathway: no expected_match/expected_parallel_candidate; recorded only",
+    "tc_inactive_screening: no expected_match/expected_parallel_candidate; recorded only",
+    "tc_missing_evidence: no expected_match/expected_parallel_candidate; recorded only"
+  ],
+  "failures": [],
+  "pass": true,
+  "results": [
+    {
+      "case_id": "tc_adverse_event_only",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_brand_name_representation",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_combination_product_representation",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_duplicate_medication_entry",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_duplicate_opioid_only",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 1,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_full_match",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_inactive_medication_excluded",
+      "pass": true,
+      "expected_match": false,
+      "actual_match": false,
+      "expected_parallel": false,
+      "actual_parallel": false,
+      "candidate_finding_count": 0,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_inactive_pathway",
+      "pass": true,
+      "expected_match": null,
+      "actual_match": true,
+      "expected_parallel": null,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_inactive_screening",
+      "pass": true,
+      "expected_match": null,
+      "actual_match": true,
+      "expected_parallel": null,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_match_without_reported_symptoms",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_medication_only_partial",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 1,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_missing_evidence",
+      "pass": true,
+      "expected_match": null,
+      "actual_match": true,
+      "expected_parallel": null,
+      "actual_parallel": true,
+      "candidate_finding_count": 2,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_missing_normalization",
+      "pass": true,
+      "expected_match": false,
+      "actual_match": false,
+      "expected_parallel": false,
+      "actual_parallel": false,
+      "candidate_finding_count": 0,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_nonmatching",
+      "pass": true,
+      "expected_match": false,
+      "actual_match": false,
+      "expected_parallel": false,
+      "actual_parallel": false,
+      "candidate_finding_count": 0,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_second_medication_only",
+      "pass": true,
+      "expected_match": false,
+      "actual_match": false,
+      "expected_parallel": false,
+      "actual_parallel": false,
+      "candidate_finding_count": 0,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_similar_outside_entity_group",
+      "pass": true,
+      "expected_match": true,
+      "actual_match": true,
+      "expected_parallel": true,
+      "actual_parallel": true,
+      "candidate_finding_count": 1,
+      "runtime_emitted": false,
+      "differences": []
+    },
+    {
+      "case_id": "tc_substance_only_partial",
+      "pass": true,
+      "expected_match": false,
+      "actual_match": false,
+      "expected_parallel": false,
+      "actual_parallel": false,
+      "candidate_finding_count": 0,
+      "runtime_emitted": false,
+      "differences": []
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "crit_src_hf_missing_sglt2i",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "guideline_gap",
+  "routeId": "heart_failure",
+  "matchedCondition": "hf_missing_sglt2i",
+  "applicability": {
+    "kind": "all",
+    "expressions": []
+  },
+  "sourceAction": "Consider adding an SGLT2 inhibitor with proven heart failure benefit if renal function and volume status allow.",
+  "sourceLanguage": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+  "evidenceIds": [
+    "ev_src_hf_missing_sglt2i"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "evaluatorPolicy": {
+    "severityCap": "moderate"
+  },
+  "absentRxclassKeywords": [
+    "sglt2 inhibitor",
+    "sodium-glucose cotransporter 2"
+  ],
+  "absentIngredients": [
+    "empagliflozin",
+    "dapagliflozin",
+    "canagliflozin",
+    "sotagliflozin"
+  ],
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "recommended_therapy_absent",
+    "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+    "gapCondition": {
+      "absentRxclassKeywords": [
+        "sglt2 inhibitor",
+        "sodium-glucose cotransporter 2"
+      ],
+      "absentIngredients": [
+        "empagliflozin",
+        "dapagliflozin",
+        "canagliflozin",
+        "sotagliflozin"
+      ]
+    }
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Consider adding an SGLT2 inhibitor with proven heart failure benefit if renal function and volume status allow.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:aha_acc_hfsa_hf_2022",
+    "sourceVersion": "2024",
+    "sourceSection": "heart_failure_guideline_directed_therapy",
+    "sourceSpan": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+    "sourceSpanOriginal": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+    "sourceSpanNormalized": "SGLT2 inhibitor is guideline-directed therapy for HFrEF when tolerated and not contraindicated.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_hf_bridge_promotion_2026_07",
+    "knowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+    "labelSetId": "aha_acc_hfsa_hf_2022",
+    "documentHash": "1606b8f15734e08be4e194eb9dcd08e44f27c360cbabfdfefc090ab8f4a00816",
+    "retrievedAt": "2026-06-27",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "AHA/ACC/HFSA 2022 Heart Failure",
+    "sourceOrganization": "AHA/ACC/HFSA",
+    "sectionHierarchy": [
+      "Hf Gdmt"
+    ],
+    "sourceQuoteHash": "d2bb7267",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

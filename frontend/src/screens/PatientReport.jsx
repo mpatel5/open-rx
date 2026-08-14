@@ -2,7 +2,7 @@ import AssistantBox from "../components/AssistantBox";
 import PatientPreventiveSection from "../components/preventive/PatientPreventiveSection.jsx";
 import PatientSubstanceRelatedRiskSection from "../components/substance/PatientSubstanceRelatedRiskSection.jsx";
 import PatientOpioidSafetyTrajectorySection from "../components/substance/PatientOpioidSafetyTrajectorySection.jsx";
-import { patientSubstanceSectionFromAnalysis } from "../lib/substanceScreening.js";
+import { patientSubstanceSectionFromAnalysis, ensureGuestScreeningContextId } from "../lib/substanceScreening.js";
 import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
 import {
@@ -10,11 +10,12 @@ import {
   preventiveCareReportFromAnalysis,
 } from "../lib/uspstfPreventiveCare.js";
 
-function PatientReport({ report, onNewReview }) {
+function PatientReport({ report, onNewReview, clinicianReviewId = null, guestSessionId = null }) {
   const summary = report.summary;
   const patientReport = report.result?.patient_report || {};
   const actions = summary.actions || [];
   const dq = summary.data_quality || {};
+  const resolvedGuestSessionId = guestSessionId || ensureGuestScreeningContextId();
 
   const priorities = patientReport.top_priorities_today || [];
   const keyMessages = patientReport.key_messages || [];
@@ -72,7 +73,11 @@ function PatientReport({ report, onNewReview }) {
 
       <PatientPreventiveSection model={preventiveCare} />
 
-      <PatientSubstanceRelatedRiskSection section={substanceRiskSection} />
+      <PatientSubstanceRelatedRiskSection
+        section={substanceRiskSection}
+        guestSessionId={resolvedGuestSessionId}
+        clinicianReviewId={clinicianReviewId}
+      />
       <PatientOpioidSafetyTrajectorySection
         trajectory={substanceRiskSection?.opioid_safety_trajectory}
       />

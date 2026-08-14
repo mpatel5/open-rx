@@ -4,6 +4,7 @@
  */
 
 import { pregnancyIntakeApplicable } from "./pregnancyIntake.js";
+import { attachTapsIntakeToAnalysis } from "./tapsIntake.js";
 
 const SEVERE_REACTION_RE = /anaphylaxis|trouble breathing|wheezing|swelling of the face|tongue|throat/i;
 const CLINICIAN_UNAWARE_RE = /^(no|n)$/i;
@@ -180,35 +181,39 @@ export function buildImmediateAllergyAction(profile, analysis = null) {
 
 export function enrichAnalysisWithIntake(analysis, profile) {
   if (!analysis?.summary) return analysis;
-  const immediate = buildImmediateAllergyAction(profile, analysis);
+  const withTaps = attachTapsIntakeToAnalysis(analysis, {
+    tapsStatus: profile?.tapsStatus,
+    tapsResult: profile?.tapsResult,
+  });
+  const immediate = buildImmediateAllergyAction(profile, withTaps);
   if (!immediate) {
     return {
-      ...analysis,
+      ...withTaps,
       summary: {
-        ...analysis.summary,
+        ...withTaps.summary,
         intake_profile: profile || null,
       },
     };
   }
 
-  const actions = [...(analysis.summary.actions || [])];
+  const actions = [...(withTaps.summary.actions || [])];
   if (!actions.some((a) => a.id === immediate.id)) {
     actions.unshift(immediate);
   }
 
   const keyMessages = [
     immediate.plain_language,
-    ...((analysis.summary.patient_messages?.key_messages) || []),
+    ...((withTaps.summary.patient_messages?.key_messages) || []),
   ].filter((msg, index, arr) => msg && arr.indexOf(msg) === index);
 
   return {
-    ...analysis,
+    ...withTaps,
     summary: {
-      ...analysis.summary,
+      ...withTaps.summary,
       actions,
       intake_profile: profile || null,
       patient_messages: {
-        ...(analysis.summary.patient_messages || {}),
+        ...(withTaps.summary.patient_messages || {}),
         key_messages: keyMessages,
       },
     },

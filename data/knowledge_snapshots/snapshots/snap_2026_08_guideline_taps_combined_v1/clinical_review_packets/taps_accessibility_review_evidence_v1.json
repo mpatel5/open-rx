@@ -1,0 +1,65 @@
+{
+  "artifact_id": "taps_accessibility_review_evidence_v1",
+  "instrument_id": "inst_nida_taps_v1",
+  "status": "AUTOMATED_PASS_MANUAL_CHECKS_NOT_EXECUTED",
+  "reviewed_at": "2026-08-13",
+  "surfaces_audited": [
+    "offer_card",
+    "start_button",
+    "not_now",
+    "source_link",
+    "sex_pre_screen",
+    "male_female_prefer_not",
+    "question_stepper",
+    "submit_exit",
+    "result_screen",
+    "clinician_result_panel",
+    "offer_reoffer_controls"
+  ],
+  "notes": {
+    "previous_next": "N/A \u2014 answer selection advances the stepper; confirm step exposes Submit and Exit without submitting."
+  },
+  "automated_coverage": {
+    "offer_card": [
+      "aria-label on Start/Not now",
+      "source link aria-label",
+      "actions role=group"
+    ],
+    "sex_pre_screen": [
+      "role=group",
+      "aria-label on Male/Female/Prefer not to say"
+    ],
+    "session_dialog": [
+      "role=dialog",
+      "aria-modal",
+      "aria-labelledby",
+      "focus trap Tab cycle",
+      "Escape closes",
+      "focus restore"
+    ],
+    "errors": [
+      "role=alert aria-live=assertive"
+    ],
+    "clinician_panel": [
+      "aria-expanded toggle",
+      "Offer/Re-offer aria-label",
+      "neutral wording"
+    ],
+    "patient_section": [
+      "PreventiveCollapsibleSection aria-expanded"
+    ]
+  },
+  "manual_checks_remaining": [
+    "Screen-reader walkthrough (VoiceOver/NVDA) of offer -> sex gate -> stepper -> submit -> result",
+    "Visible focus contrast against product theme CSS (button:focus-visible exists in App.css)",
+    "Mobile full-screen stepper keyboard parity",
+    "Clinician panel keyboard-only offer/re-offer + technical details expand",
+    "Logical tab order verification in real browser for dialog + underlying page inertness"
+  ],
+  "automated_evidence": [
+    "frontend/src/lib/substanceScreening.a11y.test.js",
+    "tests/test_taps_privacy_accessibility.py::test_frontend_accessibility_markers_present"
+  ],
+  "manual_closeout_ref": "taps_accessibility_manual_closeout_v1.json",
+  "accessibility_complete": false
+}

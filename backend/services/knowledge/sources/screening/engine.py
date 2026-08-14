@@ -14,6 +14,21 @@ FORBIDDEN_RESULT_KINDS = frozenset({
     "addiction",
 })
 
+SEX_SPECIFIC_ALCOHOL_DIMENSION = "alcohol"
+
+
+def demographic_sex_value(patient_facts: dict[str, Any] | None) -> str | None:
+    for fact in (patient_facts or {}).get("demographic") or []:
+        if str(fact.get("code") or "") != "sex":
+            continue
+        value = str(fact.get("value") or "").strip().lower()
+        return value or None
+    return None
+
+
+def sex_resolves_alcohol_items(patient_facts: dict[str, Any] | None) -> bool:
+    return demographic_sex_value(patient_facts) in {"male", "female"}
+
 
 class ScreeningEngine:
     def evaluate(
@@ -38,6 +53,12 @@ class ScreeningEngine:
         visible_questions = self._visible_questions(instrument, responses, patient_facts)
         score = self._score(instrument, responses, visible_questions)
         interpretation = self._interpret(instrument, score)
+        interpretation = self._apply_incomplete_alcohol_if_needed(
+            instrument=instrument,
+            score=score if isinstance(score, dict) else None,
+            interpretation=interpretation,
+            patient_facts=patient_facts,
+        )
         if interpretation and interpretation.get("result_kind") in FORBIDDEN_RESULT_KINDS:
             raise ValueError("screening_interpretation_cannot_be_diagnosis")
 
@@ -60,6 +81,55 @@ class ScreeningEngine:
             "license_status": instrument.license_status,
             "emits_diagnosis": False,
         }
+
+    def _instrument_has_sex_specific_alcohol(self, instrument: ScreeningInstrument) -> bool:
+        for question in instrument.questions:
+            expression = question.get("visibility_expression") or {}
+            blob = str(expression)
+            if "sex" in blob and str(question.get("group_id") or "") == SEX_SPECIFIC_ALCOHOL_DIMENSION:
+                return True
+            if str(question.get("question_id") or "").startswith("taps1_alcohol_") or str(
+                question.get("question_id") or ""
+            ).startswith("taps2_alcohol_"):
+                return True
+        return False
+
+    def _apply_incomplete_alcohol_if_needed(
+        self,
+        *,
+        instrument: ScreeningInstrument,
+        score: dict[str, int] | None,
+        interpretation: dict[str, Any] | None,
+        patient_facts: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        """Do not silently treat missing sex as alcohol score 0 / No Use."""
+        if not score or SEX_SPECIFIC_ALCOHOL_DIMENSION not in score:
+            return interpretation
+        if not self._instrument_has_sex_specific_alcohol(instrument):
+            return interpretation
+        if sex_resolves_alcohol_items(patient_facts):
+            return interpretation
+
+        interpretation = dict(interpretation or {})
+        by_dimension = dict(interpretation.get("by_dimension") or {})
+        by_dimension[SEX_SPECIFIC_ALCOHOL_DIMENSION] = {
+            "dimension_id": SEX_SPECIFIC_ALCOHOL_DIMENSION,
+            "status": "incomplete",
+            "label": "Not assessed",
+            "result_kind": "incomplete_not_assessed",
+            "reason": "sex_required_for_alcohol_item_selection",
+            "score": None,
+        }
+        labels = [
+            f"{dimension_id}: {detail.get('label')}"
+            for dimension_id, detail in by_dimension.items()
+            if detail.get("label")
+        ]
+        interpretation["by_dimension"] = by_dimension
+        interpretation["label"] = "; ".join(labels)
+        interpretation["source_defined_results"] = labels
+        interpretation["result_kind"] = interpretation.get("result_kind") or "validated_screening_result"
+        return interpretation
 
     def next_items(
         self,
@@ -138,6 +208,17 @@ class ScreeningEngine:
                 )
         return history
 
+    def _question_passes_visibility(
+        self,
+        question: dict[str, Any],
+        patient_facts: dict[str, Any] | None,
+    ) -> bool:
+        expression_payload = question.get("visibility_expression")
+        if not expression_payload:
+            return True
+        expression = CriterionExpression.from_dict(expression_payload)
+        return evaluate_expression(expression, patient_facts or {})
+
     def _question_visible_at_start(
         self,
         question: dict[str, Any],
@@ -145,11 +226,7 @@ class ScreeningEngine:
     ) -> bool:
         if question.get("initially_visible") is False:
             return False
-        expression_payload = question.get("visibility_expression")
-        if expression_payload:
-            expression = CriterionExpression.from_dict(expression_payload)
-            return evaluate_expression(expression, patient_facts or {})
-        return True
+        return self._question_passes_visibility(question, patient_facts)
 
     def _visible_questions(
         self,
@@ -157,12 +234,29 @@ class ScreeningEngine:
         responses: dict[str, Any],
         patient_facts: dict[str, Any] | None = None,
     ) -> list[str]:
+        question_by_id = {
+            str(question.get("question_id") or ""): question
+            for question in instrument.questions
+            if str(question.get("question_id") or "")
+        }
         visible = [
             str(question.get("question_id") or "")
             for question in instrument.questions
             if str(question.get("question_id") or "")
             and self._question_visible_at_start(question, patient_facts)
         ]
+
+        def _reveal(question_id: str) -> None:
+            qid = str(question_id or "")
+            if not qid or qid in visible:
+                return
+            question = question_by_id.get(qid)
+            if question is None:
+                return
+            if not self._question_passes_visibility(question, patient_facts):
+                return
+            visible.append(qid)
+
         for rule in instrument.branching_rules:
             when = rule.get("when") or {}
             if not isinstance(when, dict):
@@ -177,15 +271,11 @@ class ScreeningEngine:
                 matched = response_value == expected
             if question_id and matched:
                 for follow_up in rule.get("show_questions") or []:
-                    follow_up_id = str(follow_up)
-                    if follow_up_id and follow_up_id not in visible:
-                        visible.append(follow_up_id)
+                    _reveal(str(follow_up))
                 for group_id in rule.get("show_groups") or []:
                     for question in instrument.questions:
                         if str(question.get("group_id") or "") == str(group_id):
-                            follow_up_id = str(question.get("question_id") or "")
-                            if follow_up_id and follow_up_id not in visible:
-                                visible.append(follow_up_id)
+                            _reveal(str(question.get("question_id") or ""))
         return visible
 
     def _score(
