@@ -470,7 +470,8 @@ def test_frontend_components_exist():
     assert "ClinicianOpioidSafetyTrajectoryPanel" in (
         root / "screens/ClinicianReport.jsx"
     ).read_text()
-    assert "PatientOpioidSafetyTrajectorySection" in (
+    # Patient report intentionally omits the trajectory section (see substancePatientReport.test.js).
+    assert "PatientOpioidSafetyTrajectorySection" not in (
         root / "screens/PatientReport.jsx"
     ).read_text()
 
