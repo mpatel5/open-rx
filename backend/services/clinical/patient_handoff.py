@@ -588,15 +588,21 @@ def complete_submission(
         try:
             workspace = dict(review.get("workspace") or {})
             workspace["clinicianNote"] = clean_note
-            registry_complete_review(
-                clinician_id,
-                row["clinician_review_id"],
-                report=review.get("report") or {},
-                intake_profile=review.get("intakeProfile"),
-                workspace=workspace,
-                actor=actor,
-                expected_version=review.get("recordVersion"),
+            # Mission Control "Save case" may already finalize the registry review.
+            # Still deliver the patient-facing note through the handoff thread.
+            already_finalized = (
+                review.get("status") == "completed" and bool(review.get("readOnly"))
             )
+            if not already_finalized:
+                registry_complete_review(
+                    clinician_id,
+                    row["clinician_review_id"],
+                    report=review.get("report") or {},
+                    intake_profile=review.get("intakeProfile"),
+                    workspace=workspace,
+                    actor=actor,
+                    expected_version=review.get("recordVersion"),
+                )
         except RegistryError as exc:
             raise HandoffError(str(exc), status_code=exc.status_code) from exc
 

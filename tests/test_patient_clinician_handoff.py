@@ -541,6 +541,60 @@ def test_clinician_completes_review_and_sends_note_to_patient(client):
     assert patient_thread["messages"][-1]["body"].startswith("Please discuss")
 
 
+def test_complete_after_mission_control_save_still_delivers_patient_note(client):
+    """Save case finalizes the registry review; handoff complete must still insert the note."""
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+    client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "accept"},
+    )
+
+    # Mission Control "Save case" completes the linked registry review first.
+    precomplete = client.post(
+        f"/api/clinician/reviews/{submission['clinicianReviewId']}/complete",
+        headers=clinician_headers,
+        json={
+            "report": review.get("report") or {},
+            "intake_profile": review.get("intakeProfile") or {},
+            "workspace": {"source": "mission_control_save"},
+        },
+    )
+    assert precomplete.status_code == 200
+    assert precomplete.json()["review"]["status"] == "completed"
+
+    completed = client.post(
+        f"/api/clinician/inbox/{submission['id']}/complete",
+        headers=clinician_headers,
+        json={"note": "Follow up on the ibuprofen finding with your prescriber."},
+    )
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["submission"]["status"] == "completed"
+
+    patient_thread = client.get(
+        f"/api/patient/submissions/{submission['id']}/messages",
+        headers=patient_headers,
+    ).json()
+    assert patient_thread["messages"][-1]["senderRole"] == "clinician"
+    assert patient_thread["messages"][-1]["body"].startswith("Follow up on the ibuprofen")
+
+
 def test_clinician_can_complete_from_handoff_snapshot_after_registry_reset(client):
     patient_headers = _patient_headers(client)
     clinician_headers = _clinician_headers(client)
