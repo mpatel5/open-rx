@@ -1669,3 +1669,28 @@
 .uspstf-html-content :is(p, ul, ol):last-child {
   margin-bottom: 0;
 }
+
+.cmc-shell .clinician-substance-screening {
+  margin: 0 0 1.25rem;
+}
+
+.cmc-taps-screening-heading {
+  margin: 0;
+}
+
+.cmc-taps-screening-toggle {
+  width: 100%;
+}
+
+.cmc-taps-screening-toggle .uspstf-collapsible-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.cmc-taps-screening-panel {
+  margin-top: 0.75rem;
+}
+
+.cmc-taps-screening-panel[hidden] {
+  display: none;
+}

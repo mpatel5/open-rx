@@ -1,25 +1,11 @@
 import { useState } from "react";
 import { clinicianOfferScreening } from "../../api";
-import { buildTapsNidaResultCards } from "../../lib/tapsNidaResultCards.js";
-import NidaResultCard from "./NidaResultCard.jsx";
-import AssistStyleFeedbackReport from "./AssistStyleFeedbackReport.jsx";
-import AssistStyleClinicianInterviewModal from "./AssistStyleClinicianInterviewModal.jsx";
+import { buildTapsClinicianReport } from "../../lib/tapsClinicianReport.js";
+import PreventiveCollapsibleSection from "../preventive/PreventiveCollapsibleSection.jsx";
+import TapsClinicianReport from "./TapsClinicianReport.jsx";
 
-function DimensionResultList({ results }) {
-  if (!results?.length) return null;
-  return (
-    <ul className="clinician-screening-dimensions">
-      {results.map((entry) => (
-        <li key={entry.dimension_id}>
-          <strong>{entry.dimension_id}</strong>
-          {": "}
-          {entry.nida_category || entry.status || "—"}
-          {entry.score != null ? ` (score ${entry.score})` : ""}
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** Section title — parallel to USPSTF “Preventive care”. */
+export const TAPS_CLINICIAN_SECTION_TITLE = "Medicine & substance safety";
 
 function FurtherAssessmentList({ actions }) {
   if (!actions?.length) return null;
@@ -49,6 +35,17 @@ function FurtherAssessmentList({ actions }) {
   );
 }
 
+function collapsedSummary({ screeningResults, canOffer }) {
+  const completed = screeningResults.filter((entry) => entry.status && entry.status !== "declined");
+  const declined = screeningResults.some((entry) => entry.status === "declined");
+  if (completed.length) {
+    return `NIDA TAPS · ${completed.length} report${completed.length === 1 ? "" : "s"} ready`;
+  }
+  if (declined) return "NIDA TAPS · Declined — can re-offer";
+  if (canOffer) return "NIDA TAPS · Offer optional screening";
+  return "NIDA TAPS · Optional patient screening";
+}
+
 export default function ClinicianSubstanceScreeningPanel({
   report,
   clinicianReviewId = null,
@@ -61,8 +58,6 @@ export default function ClinicianSubstanceScreeningPanel({
   const [offerBusy, setOfferBusy] = useState(false);
   const [offerMessage, setOfferMessage] = useState("");
   const [offerError, setOfferError] = useState("");
-  const [assistInterviewOpen, setAssistInterviewOpen] = useState(false);
-  const [assistFeedback, setAssistFeedback] = useState(null);
   const screeningResults = report?.screening_results || [];
   const screeningOptions = report?.screening_options || [];
   const tapsOption =
@@ -70,10 +65,6 @@ export default function ClinicianSubstanceScreeningPanel({
     || screeningOptions[0]
     || null;
 
-  const panelTitle =
-    tapsOption?.clinician_presentation?.title
-    || tapsOption?.title
-    || "Substance use screening";
   const optionPresentation = tapsOption?.clinician_presentation || {};
   const hasDecline = screeningResults.some((entry) => entry.status === "declined");
   const offerKind = hasDecline ? "reoffer" : "initial_offer";
@@ -82,6 +73,9 @@ export default function ClinicianSubstanceScreeningPanel({
     tapsOption?.instrument_id
     && (clinicianReviewId || patientId || guestSessionId),
   );
+  const summary = !expanded
+    ? collapsedSummary({ screeningResults, canOffer })
+    : null;
 
   async function handleOffer() {
     if (!canOffer || offerBusy) return;
@@ -110,157 +104,94 @@ export default function ClinicianSubstanceScreeningPanel({
   }
 
   return (
-    <section className="clinician-substance-screening" aria-label="Substance use screening">
-      <button
-        type="button"
-        className="uspstf-collapsible-toggle clinician-substance-screening-toggle"
-        aria-expanded={expanded}
-        aria-controls="clinician-substance-screening-panel"
-        onClick={() => setExpanded((current) => !current)}
-      >
-        {panelTitle} {expanded ? "▾" : "▸"}
-      </button>
-      {expanded ? (
-        <div
-          id="clinician-substance-screening-panel"
-          className="clinician-substance-screening-panel"
-        >
-          <div className="clinician-screening-offer-actions">
-            <p className="muted">
-              Patient path: optional NIDA TAPS. Clinician path: ASSIST-style interviewer aid
-              with Low / Moderate / High feedback. Neither is a diagnosis.
-            </p>
-            <div className="clinician-screening-offer-buttons">
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={!canOffer || offerBusy}
-                aria-label={offerLabel}
-                onClick={handleOffer}
-              >
-                {offerBusy ? "Recording…" : offerLabel}
-              </button>
-              <button
-                type="button"
-                className="primary-button"
-                aria-label="Conduct ASSIST-style interview"
-                onClick={() => setAssistInterviewOpen(true)}
-              >
-                Conduct ASSIST-style interview
-              </button>
-            </div>
-            {offerMessage ? <p className="muted" role="status" aria-live="polite">{offerMessage}</p> : null}
-            {offerError ? <p className="error-text" role="alert">{offerError}</p> : null}
-          </div>
-
-          {assistFeedback ? (
-            <div className="clinician-assist-feedback" aria-label="ASSIST-style interview results">
-              <p>
-                <strong>Latest ASSIST-style interview</strong>
-                {" "}
-                <span className="muted">(this visit · interviewer aid)</span>
-              </p>
-              <AssistStyleFeedbackReport report={assistFeedback} />
-            </div>
-          ) : null}
-
-          {screeningResults.map((entry) => {
-            const disclaimer =
-              entry.disclaimer
-              || optionPresentation.disclaimer
-              || "Screening results are not a diagnosis and require clinical interpretation.";
-            const attribution =
-              entry.attribution_label
-              || optionPresentation.attribution_label
-              || "Source: National Institute on Drug Abuse (NIDA) TAPS Tool";
-            const diagnosis = entry.diagnosis || entry.clinical_diagnosis || "Not assessed by TAPS";
-            if (entry.status === "declined") {
-              return (
-                <article key={entry.session_id || entry.instrument_id} className="clinician-screening-result">
-                  <p><strong>Status:</strong> declined</p>
-                  <p>{entry.clinician_status_label || "Screening declined — no result."}</p>
-                  <p><strong>Diagnosis:</strong> {diagnosis}</p>
-                  <p className="muted">{disclaimer}</p>
-                  <p className="muted">{attribution}</p>
-                  <p className="muted">No adverse clinical flag. Medication safety findings unchanged.</p>
-                </article>
-              );
-            }
-            return (
-              <article key={entry.session_id || entry.instrument_id} className="clinician-screening-result">
-                <p><strong>Status:</strong> {entry.status || "completed"}</p>
-                <p><strong>Completion date:</strong> {entry.completed_at || "—"}</p>
-                <p><strong>Instrument version:</strong> {entry.instrument_version || "—"}</p>
-                <p><strong>Source-defined substance-specific results:</strong></p>
-                <DimensionResultList results={entry.dimension_results} />
-                {!entry.dimension_results?.length ? (
-                  <p>{entry.source_defined_results?.join?.(", ") || entry.interpretation?.label || "—"}</p>
-                ) : null}
-                <FurtherAssessmentList actions={entry.further_assessment_actions} />
-                {(() => {
-                  const nidaCards = buildTapsNidaResultCards(entry, "clinician");
-                  if (!nidaCards.length) return null;
-                  return (
-                    <div
-                      className="taps-nida-result-list clinician-taps-nida-results"
-                      aria-label="NIDA TAPS clinician risk guidance"
-                    >
-                      <p>
-                        <strong>NIDA TAPS clinician guidance</strong>
-                        {" "}
-                        <span className="muted">(from official TAPS Tool summary)</span>
-                      </p>
-                      {nidaCards.map((card) => (
-                        <NidaResultCard key={card.id} card={card} />
-                      ))}
-                    </div>
-                  );
-                })()}
-                <p><strong>Diagnosis:</strong> {diagnosis}</p>
-                <p className="muted">{disclaimer}</p>
-                <p className="muted">{attribution}</p>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  aria-expanded={showTechnical}
-                  onClick={() => setShowTechnical((current) => !current)}
-                >
-                  {showTechnical ? "Hide technical details" : "Show technical details"}
-                </button>
-                {showTechnical ? (
-                  <>
-                    <details open>
-                      <summary>Responses</summary>
-                      <pre>{JSON.stringify(entry.responses || {}, null, 2)}</pre>
-                    </details>
-                    <details>
-                      <summary>Branching history</summary>
-                      <pre>{JSON.stringify(entry.branching_history || [], null, 2)}</pre>
-                    </details>
-                    <details>
-                      <summary>Score details</summary>
-                      <pre>{JSON.stringify(entry.score_details || {}, null, 2)}</pre>
-                    </details>
-                    <details>
-                      <summary>Interpretation</summary>
-                      <pre>{JSON.stringify(entry.interpretation || {}, null, 2)}</pre>
-                    </details>
-                  </>
-                ) : null}
-              </article>
-            );
-          })}
-          {!screeningResults.length ? (
-            <p className="muted">No completed patient TAPS sessions for this review yet.</p>
-          ) : null}
+    <PreventiveCollapsibleSection
+      className="cmc-taps-screening clinician-substance-screening"
+      headingClassName="cmc-taps-screening-heading"
+      toggleClassName="cmc-taps-screening-toggle uspstf-collapsible-toggle"
+      panelClassName="cmc-taps-screening-panel uspstf-collapsible-panel"
+      title={TAPS_CLINICIAN_SECTION_TITLE}
+      summary={summary}
+      expanded={expanded}
+      onToggle={() => setExpanded((current) => !current)}
+      HeadingTag="h2"
+    >
+      <div className="clinician-screening-offer-actions">
+        <p className="muted">
+          Offer optional NIDA TAPS to the patient. When they complete it, a clinician TAPS
+          report (official NIDA taps-summary guidance) appears here. This is not a diagnosis.
+        </p>
+        <div className="clinician-screening-offer-buttons">
+          <button
+            type="button"
+            className="primary-button"
+            disabled={!canOffer || offerBusy}
+            aria-label={offerLabel}
+            onClick={handleOffer}
+          >
+            {offerBusy ? "Recording…" : offerLabel}
+          </button>
         </div>
-      ) : null}
+        {offerMessage ? <p className="muted" role="status" aria-live="polite">{offerMessage}</p> : null}
+        {offerError ? <p className="error-text" role="alert">{offerError}</p> : null}
+      </div>
 
-      <AssistStyleClinicianInterviewModal
-        open={assistInterviewOpen}
-        onClose={() => setAssistInterviewOpen(false)}
-        onCompleted={(report) => setAssistFeedback(report)}
-      />
-    </section>
+      {screeningResults.map((entry) => {
+        if (entry.status === "declined") {
+          return (
+            <article key={entry.session_id || entry.instrument_id} className="clinician-screening-result">
+              <p><strong>Status:</strong> declined</p>
+              <p>{entry.clinician_status_label || "Screening declined — no result."}</p>
+              <p className="muted">
+                {entry.disclaimer
+                  || optionPresentation.disclaimer
+                  || "Screening results are not a diagnosis and require clinical interpretation."}
+              </p>
+            </article>
+          );
+        }
+
+        const tapsReport = buildTapsClinicianReport(entry);
+        return (
+          <article
+            key={entry.session_id || entry.instrument_id}
+            className="clinician-screening-result clinician-taps-report-wrap"
+          >
+            <TapsClinicianReport report={tapsReport} />
+            <FurtherAssessmentList actions={entry.further_assessment_actions} />
+            <button
+              type="button"
+              className="secondary-button no-print"
+              aria-expanded={showTechnical}
+              onClick={() => setShowTechnical((current) => !current)}
+            >
+              {showTechnical ? "Hide technical details" : "Show technical details"}
+            </button>
+            {showTechnical ? (
+              <>
+                <details open>
+                  <summary>Responses</summary>
+                  <pre>{JSON.stringify(entry.responses || {}, null, 2)}</pre>
+                </details>
+                <details>
+                  <summary>Branching history</summary>
+                  <pre>{JSON.stringify(entry.branching_history || [], null, 2)}</pre>
+                </details>
+                <details>
+                  <summary>Score details</summary>
+                  <pre>{JSON.stringify(entry.score_details || {}, null, 2)}</pre>
+                </details>
+                <details>
+                  <summary>Interpretation</summary>
+                  <pre>{JSON.stringify(entry.interpretation || {}, null, 2)}</pre>
+                </details>
+              </>
+            ) : null}
+          </article>
+        );
+      })}
+      {!screeningResults.length ? (
+        <p className="muted">No completed patient TAPS sessions for this review yet.</p>
+      ) : null}
+    </PreventiveCollapsibleSection>
   );
 }
