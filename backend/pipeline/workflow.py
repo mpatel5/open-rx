@@ -44,6 +44,38 @@ DOSAGE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Numbered med lists use "1." / "1)" / "1 -". Do NOT treat "5 mg tablet" as item 5.
+NUMBERED_MEDICATION_LINE = re.compile(r"^\d+[.)]\s+(.+)$")
+STRENGTH_LINE = re.compile(
+    r"^\d+\.?\d*\s*(mg|mcg|µg|ug|g|ml|units?)\b",
+    re.IGNORECASE,
+)
+
+MEDICATION_TABLE_HEADER_LINES = frozenset({
+    "medication",
+    "medications",
+    "strength",
+    "strength / form",
+    "form",
+    "directions",
+    "dose",
+    "sig",
+})
+
+COLUMNAR_META_LINES = frozenset({
+    "patient",
+    "age",
+    "sex",
+    "female",
+    "male",
+    "review",
+    "dob",
+    "name",
+    "openrx demonstration patient",
+    "comprehensive medication review",
+    "medication list summary",
+})
+
 MED_LINE_SKIP_KEYWORDS = [
     "patient", "name", "date", "doctor", "address", "phone",
     "dob", "age", "refill", "prescriber", "pharmacy", "npi",
@@ -801,6 +833,18 @@ MEDICATION_LOOKUP_ALIASES = {
 }
 
 
+def _is_medication_section_header(line: str) -> bool:
+    """True for medication section titles — not document titles like 'Medication List Summary'."""
+    lower = " ".join(line.strip().lower().split())
+    if lower in {"current medications", "medications", "medication list"}:
+        return True
+    if lower.startswith("current medications"):
+        return True
+    if lower.startswith("medications ") or lower.startswith("medications·"):
+        return True
+    return False
+
+
 def _clean_drug_lookup_name(line: str) -> str:
     line = re.sub(r"\bx\d+\s*(days?|d)\b", "", line, flags=re.IGNORECASE).strip()
     name = re.split(r"\s+\d", line)[0].strip()
@@ -829,21 +873,20 @@ def _extract_medication_blocks(raw_text: str) -> list[dict]:
     # profile exports. It is row metadata, not the end of the medication list.
     # Treating it as a stop header caused PDF profiles to return only the first
     # medication and OCR text to abandon the structured parser before item 1.
-    stop_headers = ["allerg", "pharmacy", "insurance", "last updated"]
-    section_headers = ["current medications", "medications", "medication list"]
+    stop_headers = ["allerg", "pharmacy", "insurance", "last updated", "additional patient"]
 
     for line in lines:
         stripped = line.strip()
         lower = stripped.lower()
 
-        if any(header in lower for header in section_headers):
+        if _is_medication_section_header(stripped):
             in_section = True
             continue
 
         if in_section and any(header in lower for header in stop_headers):
             break
 
-        numbered = re.match(r"^\d+[\).\-\s]+(.+)", stripped)
+        numbered = NUMBERED_MEDICATION_LINE.match(stripped)
         if in_section and numbered:
             if current:
                 blocks.append(current)
@@ -865,6 +908,113 @@ def _extract_medication_blocks(raw_text: str) -> list[dict]:
     for block in blocks:
         block["sig"] = parse_medication_sig(block["raw_line"], block.get("sig_lines"))
     return [block for block in blocks if block.get("name")]
+
+
+def _looks_like_drug_name_line(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped or len(stripped) < 3:
+        return False
+    lower = stripped.lower()
+    if lower in MEDICATION_TABLE_HEADER_LINES or lower in TABLE_HEADER_BLOCKLIST:
+        return False
+    if lower in COLUMNAR_META_LINES:
+        return False
+    if STRENGTH_LINE.match(stripped) or DOSAGE_PATTERN.search(stripped):
+        return False
+    if lower.startswith("take "):
+        return False
+    if LAB_VALUE_LINE.search(stripped):
+        return False
+    if any(stop in lower for stop in MEDICATION_SECTION_STOP_HEADERS):
+        return False
+    # Prefer alpha drug labels over numeric/meta rows.
+    letters = sum(ch.isalpha() for ch in stripped)
+    return letters >= 3
+
+
+def _extract_columnar_medication_blocks(raw_text: str) -> list[dict]:
+    """
+    Parse PDF/table exports where each med is:
+
+        Warfarin
+        5 mg tablet
+        Take 1 tablet by mouth once daily
+    """
+    lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
+    blocks: list[dict] = []
+    in_section = False
+    i = 0
+
+    while i < len(lines):
+        lower = lines[i].lower()
+        if _is_medication_section_header(lines[i]):
+            in_section = True
+            i += 1
+            continue
+        if not in_section:
+            i += 1
+            continue
+        if any(stop in lower for stop in (
+            "allerg",
+            "pharmacy",
+            "insurance",
+            "last updated",
+            "additional patient",
+            "medical conditions",
+            "renal function",
+        )):
+            break
+        if lower in MEDICATION_TABLE_HEADER_LINES:
+            i += 1
+            continue
+
+        if not _looks_like_drug_name_line(lines[i]):
+            i += 1
+            continue
+
+        drug_name = lines[i]
+        i += 1
+        strength_parts: list[str] = []
+        sig_lines: list[str] = []
+
+        while i < len(lines):
+            candidate = lines[i]
+            candidate_lower = candidate.lower()
+            if any(stop in candidate_lower for stop in (
+                "allerg",
+                "additional patient",
+                "medical conditions",
+                "renal function",
+            )):
+                break
+            if _looks_like_drug_name_line(candidate) and not STRENGTH_LINE.match(candidate):
+                break
+            if STRENGTH_LINE.match(candidate) or (
+                DOSAGE_PATTERN.search(candidate) and not candidate_lower.startswith("take ")
+            ):
+                strength_parts.append(candidate)
+                i += 1
+                continue
+            if candidate_lower.startswith("take ") or candidate_lower.startswith("sig"):
+                sig_lines.append(candidate)
+                i += 1
+                continue
+            break
+
+        # Columnar rows should include a strength/form line; skip orphan labels.
+        if not strength_parts:
+            continue
+
+        raw_line = " ".join([drug_name, *strength_parts]).strip()
+        blocks.append({
+            "raw_line": raw_line,
+            "name": _clean_drug_lookup_name(drug_name),
+            "sig_lines": sig_lines + strength_parts,
+        })
+
+    for block in blocks:
+        block["sig"] = parse_medication_sig(block["raw_line"], block.get("sig_lines"))
+    return [block for block in blocks if block.get("name") and block["name"].lower() not in {"mg", "tablet", "capsule"}]
 
 
 def _wrap_medication_entries(items: list[str]) -> list[dict]:
@@ -899,7 +1049,7 @@ def _extract_medications_from_named_section(raw_text: str) -> list[str]:
 
     for line in lines:
         lower = line.lower()
-        if lower in {"medications", "medication list", "current medications"}:
+        if lower in {"medications", "medication list", "current medications"} or _is_medication_section_header(line):
             in_section = True
             continue
         if not in_section:
@@ -919,6 +1069,10 @@ def _extract_medications(raw_text: str) -> tuple[list[dict], str]:
     structured = _extract_medication_blocks(raw_text)
     if structured:
         return structured, "structured_blocks"
+
+    columnar = _extract_columnar_medication_blocks(raw_text)
+    if columnar:
+        return columnar, "columnar_table"
 
     section_meds = _extract_medications_from_named_section(raw_text)
     if section_meds:

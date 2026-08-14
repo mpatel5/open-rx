@@ -126,6 +126,56 @@ def test_pharmacy_profile_prescriber_rows_do_not_end_medication_list():
     ]
 
 
+def test_columnar_pdf_medication_table_keeps_drug_names():
+    """OpenRx demo PDFs emit Drug / Strength / Directions on separate lines."""
+    pdf_text = """
+    Medication List Summary
+    Patient
+    Mary Smith
+    Current Medications
+    Medication
+    Strength / Form
+    Directions
+    Warfarin
+    5 mg tablet
+    Take 1 tablet by mouth once daily
+    Aspirin
+    81 mg tablet
+    Take 1 tablet by mouth once daily
+    Metformin
+    500 mg tablet
+    Take 1 tablet by mouth twice daily
+    Additional Patient Information
+    Medical Conditions
+    Atrial fibrillation
+    Allergies
+    Penicillin - rash
+    Renal Function
+    eGFR: 38 mL/min/1.73 m²
+    """
+
+    medications, method = workflow._extract_medications(pdf_text)
+
+    assert method == "columnar_table"
+    names = [item["name"] for item in medications]
+    assert names == ["Warfarin", "Aspirin", "Metformin"]
+    assert all("mg tablet" not in name.lower() for name in names)
+    assert medications[0]["raw_line"].lower().startswith("warfarin 5 mg")
+
+
+def test_strength_lines_are_not_numbered_medication_entries():
+    """Regression: '5 mg tablet' must not parse as numbered item 5 → 'mg tablet'."""
+    text = """
+    Current Medications
+    Warfarin
+    5 mg tablet
+    Take 1 tablet by mouth once daily
+    """
+    medications, method = workflow._extract_medications(text)
+    assert method == "columnar_table"
+    assert [item["name"] for item in medications] == ["Warfarin"]
+
+
 def test_pharmacy_profile_separates_allergies_from_indications():
     profile_text = """
     ALLERGIES
