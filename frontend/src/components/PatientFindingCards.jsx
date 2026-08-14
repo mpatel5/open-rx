@@ -626,6 +626,15 @@ function PatientFindingCards({
             const next = attachMedicationAbuseAlertToAnalysis(analysis, screeningResult);
             onAnalysisUpdate?.(next);
           }}
+          onSubmitToClinician={onSubmitToClinician}
+          onRequestSaveReview={onRequestSaveReview}
+          reviewSaved={reviewSaved}
+          patientToken={patientToken}
+          onRequireSignIn={onRequireSignIn}
+          onCreateAccount={onCreateAccount}
+          onSignIn={onSignIn}
+          existingSubmission={existingSubmission}
+          onViewInbox={onViewInbox}
         />
       )}
     </div>

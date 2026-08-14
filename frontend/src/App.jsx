@@ -94,6 +94,7 @@ import {
 import { buildSparcDemoCase, SPARC_DEMO_CASE_ID } from "./lib/sparcDemoCase";
 import {
   buildPatientCase,
+  isPatientCaseOpenable,
   loadPatientCases,
 } from "./lib/patientCases";
 import {
@@ -925,6 +926,14 @@ function App() {
     }
   }
 
+  function openPatientCase(entry) {
+    if (!isPatientCaseOpenable(entry)) return;
+    setPatientInitialCase(entry);
+    setReport(entry.report || null);
+    setPatientHomeKey((key) => key + 1);
+    setScreen("patient-home");
+  }
+
   function resetToLanding() {
     setRole(null);
     setReport(null);
@@ -951,13 +960,19 @@ function App() {
   }, []);
 
   function beginPatientAccountSave(payload, destination) {
-    if (!payload) return;
-    const draft = { ...buildPatientCase(payload), pendingSave: true };
-    setPendingPatientSave(payload);
-    setPatientInitialCase(draft);
-    setReport(draft.report || null);
+    // Always navigate to auth — never leave the guest on a dead prompt.
+    if (payload) {
+      try {
+        const draft = { ...buildPatientCase(payload), pendingSave: true };
+        setPendingPatientSave(payload);
+        setPatientInitialCase(draft);
+        setReport(draft.report || null);
+      } catch {
+        setPendingPatientSave(payload);
+      }
+    }
     setAuthReturnScreen("patient-home");
-    setScreen(destination);
+    setScreen(destination || "patient-auth");
   }
 
   async function handlePatientSignedIn(session) {
@@ -1471,7 +1486,7 @@ function App() {
             savedReviews={patientSession ? patientCases : []}
             onOpenSavedReview={openPatientCase}
             onDeleteSavedReview={patientSession ? handleDeletePatientCase : undefined}
-            onSaveReview={patientSession ? handleSavePatientReview : undefined}
+            onSaveReview={handleSavePatientReview}
             onCreateAccountToSave={(payload) => beginPatientAccountSave(payload, "patient-register")}
             onSignInToSave={(payload) => beginPatientAccountSave(payload, "patient-login")}
             onRequireSignIn={requirePatientSignIn}

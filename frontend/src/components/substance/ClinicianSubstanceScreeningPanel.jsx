@@ -2,6 +2,8 @@ import { useState } from "react";
 import { clinicianOfferScreening } from "../../api";
 import { buildTapsNidaResultCards } from "../../lib/tapsNidaResultCards.js";
 import NidaResultCard from "./NidaResultCard.jsx";
+import AssistStyleFeedbackReport from "./AssistStyleFeedbackReport.jsx";
+import AssistStyleClinicianInterviewModal from "./AssistStyleClinicianInterviewModal.jsx";
 
 function DimensionResultList({ results }) {
   if (!results?.length) return null;
@@ -59,18 +61,19 @@ export default function ClinicianSubstanceScreeningPanel({
   const [offerBusy, setOfferBusy] = useState(false);
   const [offerMessage, setOfferMessage] = useState("");
   const [offerError, setOfferError] = useState("");
+  const [assistInterviewOpen, setAssistInterviewOpen] = useState(false);
+  const [assistFeedback, setAssistFeedback] = useState(null);
   const screeningResults = report?.screening_results || [];
   const screeningOptions = report?.screening_options || [];
-  if (!screeningResults.length && !screeningOptions.length) return null;
-
   const tapsOption =
     screeningOptions.find((option) => option.instrument_id === "inst_nida_taps_v1")
     || screeningOptions[0]
     || null;
+
   const panelTitle =
     tapsOption?.clinician_presentation?.title
     || tapsOption?.title
-    || "Screening";
+    || "Substance use screening";
   const optionPresentation = tapsOption?.clinician_presentation || {};
   const hasDecline = screeningResults.some((entry) => entry.status === "declined");
   const offerKind = hasDecline ? "reoffer" : "initial_offer";
@@ -124,20 +127,43 @@ export default function ClinicianSubstanceScreeningPanel({
         >
           <div className="clinician-screening-offer-actions">
             <p className="muted">
-              Optional NIDA TAPS substance use screening. This is not an abuse, addiction, OUD, or SUD diagnosis.
+              Patient path: optional NIDA TAPS. Clinician path: ASSIST-style interviewer aid
+              with Low / Moderate / High feedback. Neither is a diagnosis.
             </p>
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={!canOffer || offerBusy}
-              aria-label={offerLabel}
-              onClick={handleOffer}
-            >
-              {offerBusy ? "Recording…" : offerLabel}
-            </button>
+            <div className="clinician-screening-offer-buttons">
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={!canOffer || offerBusy}
+                aria-label={offerLabel}
+                onClick={handleOffer}
+              >
+                {offerBusy ? "Recording…" : offerLabel}
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                aria-label="Conduct ASSIST-style interview"
+                onClick={() => setAssistInterviewOpen(true)}
+              >
+                Conduct ASSIST-style interview
+              </button>
+            </div>
             {offerMessage ? <p className="muted" role="status" aria-live="polite">{offerMessage}</p> : null}
             {offerError ? <p className="error-text" role="alert">{offerError}</p> : null}
           </div>
+
+          {assistFeedback ? (
+            <div className="clinician-assist-feedback" aria-label="ASSIST-style interview results">
+              <p>
+                <strong>Latest ASSIST-style interview</strong>
+                {" "}
+                <span className="muted">(this visit · interviewer aid)</span>
+              </p>
+              <AssistStyleFeedbackReport report={assistFeedback} />
+            </div>
+          ) : null}
+
           {screeningResults.map((entry) => {
             const disclaimer =
               entry.disclaimer
@@ -219,20 +245,22 @@ export default function ClinicianSubstanceScreeningPanel({
                       <summary>Interpretation</summary>
                       <pre>{JSON.stringify(entry.interpretation || {}, null, 2)}</pre>
                     </details>
-                    <details>
-                      <summary>Source provenance</summary>
-                      <pre>{JSON.stringify(entry.source_provenance || {}, null, 2)}</pre>
-                    </details>
                   </>
                 ) : null}
               </article>
             );
           })}
           {!screeningResults.length ? (
-            <p className="muted">No completed screening sessions for this review.</p>
+            <p className="muted">No completed patient TAPS sessions for this review yet.</p>
           ) : null}
         </div>
       ) : null}
+
+      <AssistStyleClinicianInterviewModal
+        open={assistInterviewOpen}
+        onClose={() => setAssistInterviewOpen(false)}
+        onCompleted={(report) => setAssistFeedback(report)}
+      />
     </section>
   );
 }

@@ -614,14 +614,23 @@ function PatientHome({
   }
 
   function continueGuestSave(callback) {
+    setAccountSavePrompt(false);
     const payload = currentReviewSavePayload();
-    if (!payload || typeof callback !== "function") return;
-    if (!caseId) setCaseId(payload.id);
-    callback(payload);
+    if (payload && !caseId) setCaseId(payload.id);
+    if (typeof callback === "function") {
+      callback(payload || null);
+      return;
+    }
+    onRequireSignIn?.();
   }
 
   function openSaveNaming() {
-    if (!onSaveReview) return;
+    // Guests can name + save locally; account is only required to sync / send to a clinician.
+    if (!onSaveReview && !onCreateAccountToSave) return;
+    if (!onSaveReview) {
+      openGuestAccountPrompt();
+      return;
+    }
     const profile = latestAnalysis?.intakeProfile || profileDraft || null;
     if (latestAnalysis) {
       setSaveNameDraft(savedReviewName || patientCaseLabel(latestAnalysis, profile));
@@ -3102,8 +3111,7 @@ function PatientHome({
         <SaveReviewPrompt
           onCreateAccount={() => {
             setShowGuestSavePrompt(false);
-            const payload = currentReviewSavePayload();
-            if (payload) onCreateAccountToSave?.(payload);
+            continueGuestSave(onCreateAccountToSave);
           }}
           onDismiss={() => setShowGuestSavePrompt(false)}
         />
@@ -3532,7 +3540,7 @@ function PatientHome({
                 {messageBody}
                 {(onSaveReview || onCreateAccountToSave) && isLatestAskAnswerMessage(message) && (
                   <PatientReviewSaveActions
-                    onRequestSaveReview={patientSession ? openSaveNaming : openGuestAccountPrompt}
+                    onRequestSaveReview={openSaveNaming}
                     saveNaming={saveNaming && isLatestAskAnswerMessage(message)}
                     saveNameDraft={saveNameDraft}
                     onSaveNameDraftChange={setSaveNameDraft}
@@ -3572,9 +3580,7 @@ function PatientHome({
                     setReviewSaved(false);
                   }}
                   onRequestSaveReview={
-                    isLatestAnalysisMessage(message)
-                      ? (patientSession ? openSaveNaming : openGuestAccountPrompt)
-                      : undefined
+                    isLatestAnalysisMessage(message) ? openSaveNaming : undefined
                   }
                   saveNaming={saveNaming && isLatestAnalysisMessage(message)}
                   saveNameDraft={saveNameDraft}

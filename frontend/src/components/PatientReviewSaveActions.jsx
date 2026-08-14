@@ -98,13 +98,25 @@ function PatientReviewSaveActions({
             </p>
           </div>
           <div className="report-account-prompt-actions">
-            <button type="button" className="primary-button" onClick={onCreateAccount}>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => onCreateAccount?.()}
+            >
               Create account
             </button>
-            <button type="button" className="secondary-button" onClick={onSignIn}>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => onSignIn?.()}
+            >
               Sign in
             </button>
-            <button type="button" className="link-button" onClick={onCancelAccountPrompt}>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => onCancelAccountPrompt?.()}
+            >
               Not now
             </button>
           </div>
