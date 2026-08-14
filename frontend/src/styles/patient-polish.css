@@ -792,6 +792,95 @@
   background: rgba(15, 23, 42, 0.45);
 }
 
+.medication-abuse-alert-result-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.medication-abuse-alert-result-header h3 {
+  margin: 0;
+}
+
+.medication-abuse-alert-result-header .muted {
+  margin: 0.25rem 0 0;
+}
+
+.medication-abuse-alert-dialog {
+  width: min(760px, 100%);
+}
+
+.screening-flow-progress {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: -0.25rem 0 0.85rem;
+  padding: 0.35rem 0 0.65rem;
+  background: var(--surface, #fff);
+}
+
+.screening-flow-progress .review-form-progress {
+  margin: 0;
+}
+
+.taps-nida-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.taps-nida-result-card {
+  padding: 0.85rem 0 0.35rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.taps-nida-result-card:first-child {
+  border-top: none;
+  padding-top: 0.15rem;
+}
+
+.taps-nida-result-card-title {
+  margin: 0 0 0.65rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--danger-ink, #991b1b);
+}
+
+.taps-nida-result-block {
+  margin: 0 0 0.75rem;
+}
+
+.taps-nida-result-block h5 {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.taps-nida-result-block p {
+  margin: 0 0 0.45rem;
+  line-height: 1.45;
+}
+
+.taps-nida-result-actions,
+.taps-nida-result-resources {
+  margin: 0.25rem 0 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  line-height: 1.45;
+}
+
+.taps-nida-result-resources a {
+  color: inherit;
+}
+
 .screening-flow {
   width: min(720px, 100%);
   max-height: min(90vh, 900px);

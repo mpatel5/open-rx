@@ -273,6 +273,71 @@ function dailyMedSearchUrl(medication) {
   return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(query)}`;
 }
 
+/** MedlinePlus Connect application URL — redirects to the best patient drug page. */
+function medlinePlusConnectUrl(medication) {
+  const query = String(medication || "").trim();
+  if (!query) return "https://medlineplus.gov/druginformation.html";
+  const params = new URLSearchParams({
+    "mainSearchCriteria.v.cs": "2.16.840.1.113883.6.69",
+    "mainSearchCriteria.v.dn": query,
+    "informationRecipient.languageCode.c": "en",
+  });
+  return `https://connect.medlineplus.gov/application?${params.toString()}`;
+}
+
+function evidenceItemBlob(item) {
+  return [
+    item?.source,
+    item?.sourceTitle,
+    item?.sourceType,
+    item?.source_type,
+    item?.type,
+    item?.url,
+    item?.reference_url,
+    item?.source_url,
+  ]
+    .map((value) => String(value || "").toLowerCase())
+    .join(" ");
+}
+
+function hasMedlinePlusEvidence(action) {
+  const items = [
+    ...(action?.evidence || []),
+    ...(action?.supporting_references || []),
+  ];
+  if (items.some((item) => /medlineplus|medline plus/.test(evidenceItemBlob(item)))) {
+    return true;
+  }
+  const meta = `${action?.evidence_source || ""} ${action?.reference_url || ""} ${action?.evidence_url || ""}`;
+  return /medlineplus|medline plus/.test(meta.toLowerCase());
+}
+
+/**
+ * Patient Medication Findings should always expose MedlinePlus patient education
+ * alongside DailyMed (or other primary clinical sources) when a medication is known.
+ */
+export function ensureMedlinePlusPatientEvidence(action) {
+  if (!action || typeof action !== "object") return action;
+  const medication = String(action.medication || action.display_name || "").trim();
+  if (!medication || /^a medicine$/i.test(medication)) return action;
+  if (hasMedlinePlusEvidence(action)) return action;
+
+  const supporting = Array.isArray(action.supporting_references)
+    ? [...action.supporting_references]
+    : [];
+  supporting.push({
+    source: "MedlinePlus",
+    section: "Patient drug information",
+    document_title: medication,
+    reference_url: medlinePlusConnectUrl(medication),
+    role: "patient_education",
+  });
+  return {
+    ...action,
+    supporting_references: supporting,
+  };
+}
+
 /**
  * Map canonical clinical_findings into the legacy patient action shape used by
  * PatientFindingCards (title, plain_language, evidence links).
@@ -310,7 +375,10 @@ export function clinicalFindingsToPatientActions(findings) {
         section: null,
       });
     }
-    return {
+    const supporting = Array.isArray(finding?.supporting_references)
+      ? finding.supporting_references
+      : [];
+    return ensureMedlinePlusPatientEvidence({
       id: finding?.id || `clinical-finding-${index + 1}`,
       priority: severityToPatientPriority(finding?.severity),
       category: finding?.category || "interaction",
@@ -323,22 +391,27 @@ export function clinicalFindingsToPatientActions(findings) {
       reason: finding?.reason || finding?.summary || "",
       urgency: String(finding?.severity || "").toLowerCase() === "high" ? "Immediate" : null,
       evidence,
+      supporting_references: supporting,
+      medlineplus_status: finding?.medlineplus_status,
       evidence_source: evidence[0]?.source || "FDA DailyMed",
       reference_url: evidence[0]?.url || null,
       _fromClinicalFinding: true,
-    };
+    });
   });
 }
 
 /**
  * Patient-facing findings: prefer legacy summary.actions when present; otherwise
  * surface clinical_findings (Danny-style interaction-only reviews).
+ * Always keep MedlinePlus patient education on medication cards when possible.
  */
 export function patientActionsFromAnalysis(analysis) {
   const summary = analysis?.summary || analysis || {};
   const actions = Array.isArray(summary.actions) ? summary.actions.filter(Boolean) : [];
-  if (actions.length > 0) return actions;
-  return clinicalFindingsToPatientActions(summary.clinical_findings || []);
+  const base = actions.length > 0
+    ? actions
+    : clinicalFindingsToPatientActions(summary.clinical_findings || []);
+  return base.map((action) => ensureMedlinePlusPatientEvidence(action));
 }
 
 /**

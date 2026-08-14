@@ -1,6 +1,7 @@
 /**
- * Local medication autocomplete for patient intake.
- * Typing filters by prefix; the patient must pick a listed name.
+ * Medication autocomplete helpers for patient intake.
+ * Suggestions come from `/api/medications/autocomplete` (DailyMed SPL index).
+ * There is no hardcoded offline drug catalog — the API is the source of truth.
  */
 
 /** Exact names that must never appear as medication picks (food allergens, etc.). */
@@ -45,117 +46,16 @@ const NON_MEDICATION_NAMES = new Set([
   "whole wheat",
 ]);
 
-const COMMON_MEDICATIONS = [
-  "acetaminophen",
-  "albuterol",
-  "allopurinol",
-  "alprazolam",
-  "amiodarone",
-  "amlodipine",
-  "amoxicillin",
-  "amoxicillin-clavulanate",
-  "apixaban",
-  "aspirin",
-  "atenolol",
-  "atorvastatin",
-  "azithromycin",
-  "baclofen",
-  "budesonide",
-  "bumetanide",
-  "buspirone",
-  "canagliflozin",
-  "captopril",
-  "carbamazepine",
-  "carvedilol",
-  "celecoxib",
-  "cetirizine",
-  "chlorthalidone",
-  "citalopram",
-  "clopidogrel",
-  "cyclobenzaprine",
-  "dapagliflozin",
-  "diazepam",
-  "digoxin",
-  "diltiazem",
-  "doxycycline",
-  "duloxetine",
-  "empagliflozin",
-  "enalapril",
-  "escitalopram",
-  "esomeprazole",
-  "estradiol",
-  "ezetimibe",
-  "famotidine",
-  "fentanyl",
-  "fexofenadine",
-  "finasteride",
-  "flagyl",
-  "fluoxetine",
-  "fluticasone",
-  "furosemide",
-  "gabapentin",
-  "glipizide",
-  "hydrochlorothiazide",
-  "hydrocodone",
-  "hydroxyzine",
-  "ibuprofen",
-  "insulin",
-  "isosorbide",
-  "ketorolac",
-  "labetalol",
-  "lansoprazole",
-  "levothyroxine",
-  "lisinopril",
-  "lithium",
-  "loratadine",
-  "lorazepam",
-  "losartan",
-  "meloxicam",
-  "metformin",
-  "methotrexate",
-  "metoprolol",
-  "metronidazole",
-  "montelukast",
-  "morphine",
-  "naproxen",
-  "nifedipine",
-  "nitrofurantoin",
-  "nitroglycerin",
-  "omeprazole",
-  "ondansetron",
-  "oxycodone",
-  "pantoprazole",
-  "paroxetine",
-  "phentermine",
-  "phenytoin",
-  "pioglitazone",
-  "potassium",
-  "pravastatin",
-  "prednisone",
-  "pregabalin",
-  "propranolol",
-  "quetiapine",
-  "ramipril",
-  "risperidone",
-  "rivaroxaban",
-  "rosuvastatin",
-  "sertraline",
-  "sildenafil",
-  "simvastatin",
-  "sitagliptin",
-  "spironolactone",
-  "sulfamethoxazole",
-  "sumatriptan",
-  "tamsulosin",
-  "tramadol",
-  "trazodone",
-  "trimethoprim",
-  "valsartan",
-  "venlafaxine",
-  "verapamil",
-  "warfarin",
-  "zolpidem",
-];
+/**
+ * How many autocomplete rows to request. Short prefixes need a large pool so
+ * names like Methadone are not cut off behind shorter M/Me drugs.
+ */
+export function medicationSuggestionLimit(token) {
+  const length = String(token || "").trim().length;
+  if (length <= 2) return 600;
+  if (length <= 4) return 80;
+  return 40;
+}
 
 /** Current medication token being typed (text after the last newline). */
 export function currentMedToken(text) {
@@ -175,8 +75,8 @@ export function applyMedSuggestion(text, suggestion) {
 }
 
 /**
- * Prefix-only medication matches (local common names + any extra DailyMed names).
- * Used so patients can only type toward real list entries, then pick one.
+ * Prefix filter over names already returned by the API this session (or other
+ * extras). Does not include any hardcoded drug catalog.
  */
 export function filterMedicationsByPrefix(token, { limit = 600, extraNames = [] } = {}) {
   const t = String(token || "").trim().toLowerCase();
@@ -184,7 +84,7 @@ export function filterMedicationsByPrefix(token, { limit = 600, extraNames = [] 
 
   const seen = new Set();
   const out = [];
-  for (const name of [...extraNames, ...COMMON_MEDICATIONS]) {
+  for (const name of extraNames || []) {
     const trimmed = String(name || "").trim();
     if (!trimmed) continue;
     const key = trimmed.toLowerCase();
@@ -241,15 +141,39 @@ export function filterMedicationsPreservingOrder(token, suggestions, { limit = 6
   return out;
 }
 
-/** True when token is empty or a prefix of at least one known medication name. */
+/** True when token is empty or a prefix of at least one provided name. */
 export function isMedicationPrefix(token, extraNames = []) {
   if (!String(token || "").trim()) return true;
   return filterMedicationsByPrefix(token, { limit: 1, extraNames }).length > 0;
 }
 
 /**
+ * Map raw `/api/medications/autocomplete` rows into pick/display objects,
+ * then keep prefix matches in server order.
+ */
+export function medicationSuggestionsFromApiResponse(response, token, { limit } = {}) {
+  const capped = Math.max(1, Number(limit) || medicationSuggestionLimit(token));
+  const rows = (response?.suggestions || [])
+    .map((item) => {
+      if (!item || typeof item === "string") {
+        const name = String(item || "").trim();
+        return name ? { name, display_name: name } : null;
+      }
+      const name = String(item.name || "").trim();
+      if (!name) return null;
+      return {
+        name,
+        display_name: String(item.display_name || item.label || name).trim() || name,
+        ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
+      };
+    })
+    .filter(Boolean);
+  return filterMedicationsPreservingOrder(token, rows, { limit: capped });
+}
+
+/**
  * Ranked autocomplete suggestions for the token currently being typed.
- * Prefer strict prefix matches so the list stays aligned with pick-only entry.
+ * Only searches names already returned by the API (extraNames) — not a local catalog.
  */
 export function suggestMedications(text, { limit = 6, extraNames = [] } = {}) {
   const token = currentMedToken(text);
@@ -257,7 +181,7 @@ export function suggestMedications(text, { limit = 6, extraNames = [] } = {}) {
   return filterMedicationsByPrefix(token, { limit, extraNames });
 }
 
-/** Add suggestion names to a lowercase → canonical map. */
+/** Add suggestion names to a lowercase → canonical map (session memory of API hits). */
 export function rememberMedicationNames(catalog, names) {
   const map = catalog instanceof Map ? catalog : new Map();
   for (const entry of names || []) {

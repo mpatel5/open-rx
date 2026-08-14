@@ -14,8 +14,8 @@ import {
   visibleMqCards,
 } from "../lib/medicationQuestionForm";
 import {
-  filterMedicationsByPrefix,
-  filterMedicationsPreservingOrder,
+  medicationSuggestionLimit,
+  medicationSuggestionsFromApiResponse,
   rememberMedicationNames,
   suggestionDisplay,
   suggestionName,
@@ -93,35 +93,18 @@ export default function MedicationQuestionFlow({
   const onTopicScreen = form.questionMenu !== "topics";
 
   async function fetchMedSuggestions(token) {
-    const local = filterMedicationsByPrefix(token, {
-      limit: 12,
-      extraNames: [...medCatalogRef.current.values()],
-    });
+    const limit = medicationSuggestionLimit(token);
     try {
-      const response = await autocompleteMedications(token, 12);
-      const rows = (response?.suggestions || [])
-        .map((item) => {
-          if (!item || typeof item === "string") {
-            const name = String(item || "").trim();
-            return name ? { name, display_name: name } : null;
-          }
-          const name = String(item.name || "").trim();
-          if (!name) return null;
-          return {
-            name,
-            display_name: String(item.display_name || item.label || name).trim() || name,
-            ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
-          };
-        })
-        .filter(Boolean);
+      const response = await autocompleteMedications(token, limit);
+      const rows = medicationSuggestionsFromApiResponse(response, token, { limit });
       if (rows.length) {
         rememberMedicationNames(medCatalogRef.current, rows);
-        return filterMedicationsPreservingOrder(token, rows, { limit: 12 });
+        return rows;
       }
     } catch {
-      // Offline fallback.
+      // API unavailable — no local drug catalog fallback.
     }
-    return local;
+    return [];
   }
 
   async function handleFileUpload(event) {

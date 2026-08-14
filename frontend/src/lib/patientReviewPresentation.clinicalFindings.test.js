@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   clinicalFindingsToPatientActions,
+  ensureMedlinePlusPatientEvidence,
   patientActionsFromAnalysis,
 } from "./patientReviewPresentation.js";
 
@@ -52,6 +53,50 @@ describe("patientActionsFromAnalysis", () => {
     assert.equal(actions[0].priority, "Medium");
     assert.ok(actions[0].evidence?.[0]?.url?.includes("dailymed.nlm.nih.gov"));
   });
+
+  it("adds MedlinePlus patient education to Medication Findings without one", () => {
+    const analysis = {
+      summary: {
+        actions: [
+          {
+            id: "med-1",
+            medication: "Lisinopril",
+            plain_language: "ACE inhibitors need review in pregnancy.",
+            evidence: [
+              {
+                source: "FDA DailyMed",
+                url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc",
+              },
+            ],
+          },
+        ],
+      },
+    };
+    const [action] = patientActionsFromAnalysis(analysis);
+    assert.ok(action.evidence.some((item) => /dailymed/i.test(item.url || "")));
+    const mp = (action.supporting_references || []).find((item) => (
+      /medlineplus/i.test(String(item.source || ""))
+    ));
+    assert.ok(mp);
+    assert.match(mp.reference_url, /connect\.medlineplus\.gov\/application/);
+    assert.match(mp.reference_url, /Lisinopril/);
+    assert.equal(mp.role, "patient_education");
+  });
+
+  it("does not duplicate MedlinePlus when supporting_references already include it", () => {
+    const action = ensureMedlinePlusPatientEvidence({
+      medication: "Ibuprofen",
+      supporting_references: [
+        {
+          source: "MedlinePlus",
+          reference_url: "https://medlineplus.gov/druginfo/meds/a682159.html",
+          role: "patient_education",
+        },
+      ],
+    });
+    assert.equal(action.supporting_references.length, 1);
+    assert.match(action.supporting_references[0].reference_url, /a682159/);
+  });
 });
 
 describe("clinicalFindingsToPatientActions", () => {
@@ -66,5 +111,28 @@ describe("clinicalFindingsToPatientActions", () => {
       },
     ]);
     assert.match(action.reference_url, /query=Cyclobenzaprine/);
+  });
+
+  it("includes MedlinePlus alongside DailyMed for patient medication findings", () => {
+    const [action] = clinicalFindingsToPatientActions([
+      {
+        id: "f2",
+        title: "Cyclobenzaprine + Oxycodone",
+        severity: "medium",
+        patientFacts: [{ type: "medication", displayName: "Cyclobenzaprine" }],
+        evidence: [
+          {
+            sourceTitle: "FDA DailyMed",
+            url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=xyz",
+          },
+        ],
+      },
+    ]);
+    assert.ok(action.evidence.some((item) => /dailymed/i.test(item.url || "")));
+    const mp = (action.supporting_references || []).find((item) => (
+      /medlineplus/i.test(String(item.source || ""))
+    ));
+    assert.ok(mp);
+    assert.match(mp.reference_url, /connect\.medlineplus\.gov\/application/);
   });
 });

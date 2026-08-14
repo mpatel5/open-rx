@@ -1,21 +1,21 @@
 import AssistantBox from "../components/AssistantBox";
 import PatientPreventiveSection from "../components/preventive/PatientPreventiveSection.jsx";
-import PatientSubstanceRelatedRiskSection from "../components/substance/PatientSubstanceRelatedRiskSection.jsx";
-import PatientOpioidSafetyTrajectorySection from "../components/substance/PatientOpioidSafetyTrajectorySection.jsx";
-import { patientSubstanceSectionFromAnalysis, ensureGuestScreeningContextId } from "../lib/substanceScreening.js";
 import { evidenceLinksForAction, evidenceProvenanceLabel } from "../lib/evidenceLinks";
 import { COST_PLUS_DRUGS_URL, cheaperAlternativesForDisplay, costPriceSource, formatMonthlyCost } from "../lib/patientAskCards";
 import {
   buildUspstfPreventiveCareModel,
   preventiveCareReportFromAnalysis,
 } from "../lib/uspstfPreventiveCare.js";
+import { isSubstanceRelatedRiskAction } from "../lib/substanceScreening.js";
+import { patientActionsFromAnalysis } from "../lib/patientReviewPresentation.js";
 
-function PatientReport({ report, onNewReview, clinicianReviewId = null, guestSessionId = null }) {
+function PatientReport({ report, onNewReview }) {
   const summary = report.summary;
   const patientReport = report.result?.patient_report || {};
-  const actions = summary.actions || [];
+  const actions = patientActionsFromAnalysis(report).filter(
+    (action) => !isSubstanceRelatedRiskAction(action),
+  );
   const dq = summary.data_quality || {};
-  const resolvedGuestSessionId = guestSessionId || ensureGuestScreeningContextId();
 
   const priorities = patientReport.top_priorities_today || [];
   const keyMessages = patientReport.key_messages || [];
@@ -24,7 +24,6 @@ function PatientReport({ report, onNewReview, clinicianReviewId = null, guestSes
   const preventiveCare = buildUspstfPreventiveCareModel(
     preventiveCareReportFromAnalysis(report),
   );
-  const substanceRiskSection = patientSubstanceSectionFromAnalysis(report);
 
   return (
     <div className="patient-report">
@@ -72,15 +71,6 @@ function PatientReport({ report, onNewReview, clinicianReviewId = null, guestSes
       )}
 
       <PatientPreventiveSection model={preventiveCare} />
-
-      <PatientSubstanceRelatedRiskSection
-        section={substanceRiskSection}
-        guestSessionId={resolvedGuestSessionId}
-        clinicianReviewId={clinicianReviewId}
-      />
-      <PatientOpioidSafetyTrajectorySection
-        trajectory={substanceRiskSection?.opioid_safety_trajectory}
-      />
 
       {actions.length > 0 && (
         <section className="patient-section">

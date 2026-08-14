@@ -55,8 +55,8 @@ import {
   strengthsForDetail,
 } from "../lib/costIntakeForm";
 import {
-  filterMedicationsByPrefix,
-  filterMedicationsPreservingOrder,
+  medicationSuggestionLimit,
+  medicationSuggestionsFromApiResponse,
   rememberMedicationNames,
   suggestionDisplay,
   suggestionName,
@@ -305,7 +305,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
 ) {
   const CARD_COPY = cardCopyForAudience(audience);
   const collectMedStrengths = audience === "clinician";
-  const includeTapsIntake = audience === "patient";
+  const includeTapsIntake = false;
   const submitRunLabel = audience === "clinician"
     ? "Run clinical analysis"
     : "Confirm and run my review";
@@ -774,35 +774,18 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
   }
 
   async function fetchMedSuggestions(token) {
-    const local = filterMedicationsByPrefix(token, {
-      limit: 12,
-      extraNames: [...medCatalogRef.current.values()],
-    });
+    const limit = medicationSuggestionLimit(token);
     try {
-      const response = await autocompleteMedications(token, 12);
-      const rows = (response?.suggestions || [])
-        .map((item) => {
-          if (!item || typeof item === "string") {
-            const name = String(item || "").trim();
-            return name ? { name, display_name: name } : null;
-          }
-          const name = String(item.name || "").trim();
-          if (!name) return null;
-          return {
-            name,
-            display_name: String(item.display_name || item.label || name).trim() || name,
-            ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
-          };
-        })
-        .filter(Boolean);
+      const response = await autocompleteMedications(token, limit);
+      const rows = medicationSuggestionsFromApiResponse(response, token, { limit });
       if (rows.length) {
         rememberMedicationNames(medCatalogRef.current, rows);
-        return filterMedicationsPreservingOrder(token, rows, { limit: 12 });
+        return rows;
       }
     } catch {
-      // Offline — fall back to the local prefix catalog.
+      // API unavailable — no local drug catalog fallback.
     }
-    return local;
+    return [];
   }
 
   async function fetchAllergySuggestions(token) {
@@ -814,7 +797,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
       // Fall back to medication search when RxNorm is unavailable.
     }
     try {
-      const response = await autocompleteMedications(token, 12);
+      const response = await autocompleteMedications(token, medicationSuggestionLimit(token));
       return (response?.suggestions || [])
         .map((item) => {
           if (!item) return null;

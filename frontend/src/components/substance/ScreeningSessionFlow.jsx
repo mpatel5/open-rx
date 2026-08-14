@@ -10,7 +10,9 @@ import {
   saveScreeningSessionAccess,
   usesFullScreenStepper,
 } from "../../lib/substanceScreening";
-import { isTapsTextQuestion } from "../../lib/tapsIntake";
+import { isTapsTextQuestion, tapsProgressMetaFromNext } from "../../lib/tapsIntake";
+import { screeningSessionProgress } from "../../lib/screeningSessionProgress.js";
+import FormProgressBar from "../FormProgressBar.jsx";
 
 const DEFAULT_SEX_PRE_SCREEN = {
   title: "One detail before you begin",
@@ -44,6 +46,9 @@ export default function ScreeningSessionFlow({
   const [sexGateResolved, setSexGateResolved] = useState(Boolean(resumeSessionId));
   const [demographicSex, setDemographicSex] = useState(null);
   const [textDraft, setTextDraft] = useState("");
+  const [pendingCount, setPendingCount] = useState(0);
+  const [visibleTotal, setVisibleTotal] = useState(0);
+  const [progressFloor, setProgressFloor] = useState(0);
   const fullScreen = mode === "fullscreen" || usesFullScreenStepper();
   const sexPreScreen = presentation?.sexPreScreen || DEFAULT_SEX_PRE_SCREEN;
   const titleId = useId();
@@ -51,6 +56,12 @@ export default function ScreeningSessionFlow({
   const errorId = useId();
   const dialogRef = useRef(null);
   const previouslyFocused = useRef(null);
+
+  function applyNextMeta(next, answeredCount) {
+    const meta = tapsProgressMetaFromNext(next, answeredCount);
+    setPendingCount(meta.tapsPendingCount);
+    setVisibleTotal((prev) => Math.max(prev, meta.tapsVisibleTotal));
+  }
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement;
@@ -87,7 +98,6 @@ export default function ScreeningSessionFlow({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      previouslyFocused.current?.focus?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -105,11 +115,13 @@ export default function ScreeningSessionFlow({
             ownerToken: resumeOwnerToken,
           });
           if (cancelled) return;
+          const resumedResponses = payload.session?.responses || {};
           setSessionId(payload.session?.session_id || resumeSessionId);
           setOwnerToken(resumeOwnerToken);
-          setResponses(payload.session?.responses || {});
+          setResponses(resumedResponses);
           setItems(payload.next?.items || []);
           setConfirmSubmit(Boolean(payload.next?.complete));
+          applyNextMeta(payload.next, Object.keys(resumedResponses).length);
           return;
         }
 
@@ -126,6 +138,7 @@ export default function ScreeningSessionFlow({
         setSessionId(nextSessionId);
         setOwnerToken(nextOwnerToken);
         setItems(payload.next?.items || []);
+        applyNextMeta(payload.next, 0);
         if (nextSessionId && nextOwnerToken) {
           saveScreeningSessionAccess(nextSessionId, {
             ownerToken: nextOwnerToken,
@@ -155,6 +168,20 @@ export default function ScreeningSessionFlow({
   ]);
 
   const currentItem = items[currentIndex] || null;
+  const answeredCount = Object.keys(responses || {}).length;
+  const progress = screeningSessionProgress({
+    sexGateResolved,
+    confirmSubmit,
+    completed: Boolean(result),
+    answeredCount,
+    pendingCount,
+    visibleTotal,
+    progressFloor,
+  });
+
+  useEffect(() => {
+    setProgressFloor((floor) => Math.max(floor, progress.percent));
+  }, [progress.percent]);
 
   const containerClass = fullScreen
     ? "screening-flow screening-flow--fullscreen"
@@ -178,6 +205,7 @@ export default function ScreeningSessionFlow({
       };
       setResponses(mergedResponses);
       setTextDraft("");
+      applyNextMeta(payload.next, Object.keys(mergedResponses).length);
       if (payload.next?.complete) {
         setItems([]);
         setConfirmSubmit(true);
@@ -230,6 +258,7 @@ export default function ScreeningSessionFlow({
   }
 
   const officialUrl = presentation?.officialSourceUrl;
+  const progressTitle = presentation?.title || "Optional screening";
 
   return (
     <div
@@ -241,6 +270,16 @@ export default function ScreeningSessionFlow({
       aria-describedby={presentation?.disclaimer ? disclaimerId : undefined}
       tabIndex={-1}
     >
+      <div className="screening-flow-progress">
+        <FormProgressBar
+          title={progressTitle}
+          phaseLabel={progress.phaseLabel}
+          percent={progress.percent}
+          detail={progress.detail}
+          ariaLabel={`${progressTitle} progress: ${progress.phaseLabel}`}
+        />
+      </div>
+
       <header className="screening-flow-header">
         <h3 id={titleId}>{presentation?.title || "Optional screening"}</h3>
         {presentation?.disclaimer ? (

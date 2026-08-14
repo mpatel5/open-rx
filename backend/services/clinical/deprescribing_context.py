@@ -82,7 +82,9 @@ def resolve_finding_family(finding: Finding) -> str | None:
 
 def findings_from_duplicate_therapy_report(report: dict[str, Any] | None) -> list[Finding]:
     findings: list[Finding] = []
-    for entry in (report or {}).get("duplicates") or []:
+    for index, entry in enumerate((report or {}).get("duplicates") or []):
+        if not isinstance(entry, dict):
+            continue
         medications = [
             str(name)
             for name in (entry.get("matched_medications") or entry.get("medications") or [])
@@ -90,6 +92,9 @@ def findings_from_duplicate_therapy_report(report: dict[str, Any] | None) -> lis
         ]
         if not medications and entry.get("medication"):
             medications = [str(entry["medication"])]
+        # Empty duplicate rows are noise — never crash finding_id generation on them.
+        if not medications:
+            continue
         findings.append(
             Finding(
                 category="duplicate_therapy",
@@ -97,8 +102,12 @@ def findings_from_duplicate_therapy_report(report: dict[str, Any] | None) -> lis
                 recommendation=str(entry.get("recommendation") or "Review duplicate therapy"),
                 rationale=str(entry.get("rationale") or "Duplicate therapy detected"),
                 confidence=str(entry.get("confidence") or "moderate"),
-                finding_id=str(entry.get("finding_id") or entry.get("rule_id") or f"duplicate_{medications[0]}"),
-                medications=medications or None,
+                finding_id=str(
+                    entry.get("finding_id")
+                    or entry.get("rule_id")
+                    or f"duplicate_{medications[0]}_{index}"
+                ),
+                medications=medications,
                 evidence=[
                     Evidence(
                         source="Clinical Intelligence",

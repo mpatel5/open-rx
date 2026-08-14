@@ -13,13 +13,16 @@ import { patientFacingError } from "../lib/patientFacingError";
 import MedicationCostCard from "./MedicationCostCard";
 import PatientPreventiveSection from "./preventive/PatientPreventiveSection.jsx";
 import PatientReviewSaveActions from "./PatientReviewSaveActions";
-import PatientSubstanceRelatedRiskSection from "./substance/PatientSubstanceRelatedRiskSection.jsx";
-import PatientOpioidSafetyTrajectorySection from "./substance/PatientOpioidSafetyTrajectorySection.jsx";
+import MedicationAbuseAlertModal from "./substance/MedicationAbuseAlertModal.jsx";
 import {
-  actionsWithoutDedicatedSubstanceFindings,
   ensureGuestScreeningContextId,
-  patientSubstanceSectionFromAnalysis,
+  isSubstanceRelatedRiskAction,
 } from "../lib/substanceScreening.js";
+import {
+  attachMedicationAbuseAlertToAnalysis,
+  isMedicationAbuseAlertCompleted,
+  medicationAbuseAlertScreeningResult,
+} from "../lib/medicationAbuseAlert.js";
 import {
   buildPatientFindingSections,
   computeReviewCompleteness,
@@ -237,29 +240,25 @@ function PatientFindingCards({
   variant = "full",
   guestSessionId,
   clinicianReviewId = null,
-  onRequestSaveReview,
-  saveNaming = false,
-  saveNameDraft = "",
-  onSaveNameDraftChange,
-  onConfirmSaveReview,
-  onCancelSaveReview,
-  savedReviewName = "",
-  reviewSaved = false,
-  onSubmitToClinician,
+  onAnalysisUpdate = null,
 }) {
   const [expandedQuestions, setExpandedQuestions] = useState(() => new Set());
   const [askAnswers, setAskAnswers] = useState({});
+  const [abuseAlertOpen, setAbuseAlertOpen] = useState(false);
   const resolvedGuestSessionId = guestSessionId || ensureGuestScreeningContextId();
   const costOnly = variant === "cost";
   const newMedFocus = variant === "new_med";
   const summary = analysis?.summary;
   const patientReport = analysis?.result?.patient_report || {};
   const patientMessages = summary?.patient_messages || {};
-  const substanceRiskSection = costOnly ? null : patientSubstanceSectionFromAnalysis(analysis);
   const rawActions = costOnly
     ? []
     : sortActions(patientActionsFromAnalysis(analysis)).slice(0, 8);
-  const actions = actionsWithoutDedicatedSubstanceFindings(rawActions, substanceRiskSection);
+  // Filter substance-dedicated findings so they do not reappear as generic cards
+  // (patient surfaces no longer mount Medicine and substance safety).
+  const actions = (rawActions || []).filter((action) => !isSubstanceRelatedRiskAction(action));
+  const abuseAlertCompleted = isMedicationAbuseAlertCompleted(analysis);
+  const showAbuseAlert = !costOnly && Boolean(analysis);
   const sections = costOnly ? [] : buildPatientFindingSections(actions);
   const keyMessages = costOnly
     ? []
@@ -414,17 +413,6 @@ function PatientFindingCards({
             </div>
           )}
         </div>
-        {typeof onPrint === "function" && (
-          <div className="patient-print-actions no-print">
-            <button
-              type="button"
-              className="secondary-button patient-print-button"
-              onClick={onPrint}
-            >
-              Print for your provider
-            </button>
-          </div>
-        )}
       </div>
 
       {!costOnly && immediateSections.map((section) => (
@@ -486,19 +474,6 @@ function PatientFindingCards({
           </section>
         );
       })()}
-
-      {!costOnly && (
-        <PatientSubstanceRelatedRiskSection
-          section={substanceRiskSection}
-          guestSessionId={resolvedGuestSessionId}
-          clinicianReviewId={clinicianReviewId}
-        />
-      )}
-      {!costOnly && (
-        <PatientOpioidSafetyTrajectorySection
-          trajectory={substanceRiskSection?.opioid_safety_trajectory}
-        />
-      )}
 
       {!costOnly && <PatientPreventiveSection model={preventiveCare} />}
 
@@ -590,17 +565,27 @@ function PatientFindingCards({
       </div>
 
       <PatientReviewSaveActions
-        onRequestSaveReview={onRequestSaveReview}
-        saveNaming={saveNaming}
-        saveNameDraft={saveNameDraft}
-        onSaveNameDraftChange={onSaveNameDraftChange}
-        onConfirmSaveReview={onConfirmSaveReview}
-        onCancelSaveReview={onCancelSaveReview}
-        savedReviewName={savedReviewName}
-        reviewSaved={reviewSaved}
         onPrint={onPrint}
-        onSubmitToClinician={onSubmitToClinician}
+        onMedicationAbuseAlert={showAbuseAlert ? () => setAbuseAlertOpen(true) : null}
+        medicationAbuseAlertCompleted={abuseAlertCompleted}
+        medicationAbuseAlertDisabled={!analysis}
       />
+
+      {showAbuseAlert && (
+        <MedicationAbuseAlertModal
+          open={abuseAlertOpen}
+          onClose={() => setAbuseAlertOpen(false)}
+          guestSessionId={resolvedGuestSessionId}
+          clinicianReviewId={clinicianReviewId}
+          audience="patient"
+          completedResult={medicationAbuseAlertScreeningResult(analysis)}
+          onCompleted={(screeningResult) => {
+            if (!screeningResult || !analysis) return;
+            const next = attachMedicationAbuseAlertToAnalysis(analysis, screeningResult);
+            onAnalysisUpdate?.(next);
+          }}
+        />
+      )}
     </div>
   );
 }

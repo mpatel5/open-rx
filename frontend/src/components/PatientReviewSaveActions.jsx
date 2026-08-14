@@ -1,4 +1,8 @@
 import PatientClinicianShare from "./PatientClinicianShare";
+import {
+  MEDICATION_ABUSE_ALERT_LABEL,
+  MEDICATION_ABUSE_VIEW_REPORT_LABEL,
+} from "../lib/medicationAbuseAlert.js";
 
 function PatientReviewSaveActions({
   onRequestSaveReview,
@@ -14,8 +18,13 @@ function PatientReviewSaveActions({
   namingHint = "Add a short name so you can find it again in Saved reviews.",
   onPrint,
   onSubmitToClinician,
+  onMedicationAbuseAlert = null,
+  medicationAbuseAlertCompleted = false,
+  medicationAbuseAlertDisabled = false,
 }) {
-  if (!onRequestSaveReview && !onSubmitToClinician) return null;
+  if (!onRequestSaveReview && !onSubmitToClinician && !onPrint && !onMedicationAbuseAlert) {
+    return null;
+  }
 
   if (saveNaming) {
     return (
@@ -65,9 +74,28 @@ function PatientReviewSaveActions({
     );
   }
 
+  const abuseLabel = medicationAbuseAlertCompleted
+    ? MEDICATION_ABUSE_VIEW_REPORT_LABEL
+    : MEDICATION_ABUSE_ALERT_LABEL;
+
   return (
     <div className="report-embedded-actions no-print">
       <div className="report-embedded-actions-row">
+        {typeof onMedicationAbuseAlert === "function" && (
+          <button
+            type="button"
+            className={
+              medicationAbuseAlertCompleted
+                ? "secondary-button"
+                : "secondary-button medication-abuse-alert-button--alert"
+            }
+            disabled={medicationAbuseAlertDisabled}
+            onClick={onMedicationAbuseAlert}
+            aria-label={abuseLabel}
+          >
+            {abuseLabel}
+          </button>
+        )}
         {typeof onPrint === "function" && (
           <button type="button" className="secondary-button" onClick={onPrint}>
             Print for your provider

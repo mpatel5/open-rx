@@ -74,7 +74,12 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     const detail = json?.detail || `Request failed with status ${response.status}`;
-    const message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    let message = typeof detail === "string" ? detail : JSON.stringify(detail);
+    if (response.status === 502 || response.status === 503 || response.status === 504) {
+      message = "Could not reach the OpenRx API. Is the backend running on port 8000?";
+    } else if (detail === "instrument_unavailable") {
+      message = "This screening is unavailable in the active knowledge snapshot.";
+    }
     const error = new Error(message);
     error.status = response.status;
     error.detail = detail;

@@ -6,6 +6,8 @@ import {
   filterMedicationsByPrefix,
   filterMedicationsPreservingOrder,
   isMedicationPrefix,
+  medicationSuggestionLimit,
+  medicationSuggestionsFromApiResponse,
   rememberMedicationNames,
   suggestMedications,
   suggestionDisplay,
@@ -13,27 +15,44 @@ import {
 } from "./medAutocomplete.js";
 
 describe("medAutocomplete", () => {
-  it("filters methotrexate by prefix", () => {
-    const suggestions = suggestMedications("met", { limit: 24 });
-    assert.ok(suggestions.includes("methotrexate"));
-    assert.ok(suggestions.every((name) => name.startsWith("met")));
+  it("does not ship a hardcoded local drug catalog", () => {
+    assert.deepEqual(filterMedicationsByPrefix("methadone"), []);
+    assert.deepEqual(suggestMedications("met", { limit: 24 }), []);
+    assert.equal(isMedicationPrefix("met"), false);
+    assert.ok(
+      suggestMedications("metha", {
+        limit: 24,
+        extraNames: ["Methadone", "Methotrexate"],
+      }).includes("Methadone"),
+    );
   });
 
-  it("rejects typed prefixes that are not on the list", () => {
-    assert.equal(isMedicationPrefix("mehotrate"), false);
-    assert.equal(isMedicationPrefix("met"), true);
-    assert.deepEqual(filterMedicationsByPrefix("mehotrate"), []);
+  it("requests a larger pool for short prefixes so long names are not truncated", () => {
+    assert.equal(medicationSuggestionLimit("m"), 600);
+    assert.equal(medicationSuggestionLimit("me"), 600);
+    assert.equal(medicationSuggestionLimit("meth"), 80);
+    assert.equal(medicationSuggestionLimit("methadone"), 40);
+  });
+
+  it("maps API autocomplete rows and keeps methadone from the server list", () => {
+    const rows = medicationSuggestionsFromApiResponse({
+      suggestions: [
+        { name: "Methadone", display_name: "Methadone (oral tablet)", dose_form_label: "oral tablet" },
+        { name: "Methadone HCL", display_name: "Methadone HCL (oral tablet)" },
+        { name: "Methotrexate", display_name: "Methotrexate (oral tablet)" },
+        { name: "Indomethacin", display_name: "Indomethacin (oral capsule)" },
+      ],
+    }, "metha", { limit: 40 });
+    assert.deepEqual(
+      rows.map((row) => row.name),
+      ["Methadone", "Methadone HCL"],
+    );
+    assert.equal(rows[0].display_name, "Methadone (oral tablet)");
   });
 
   it("uses the current line for multi-line lists", () => {
     assert.equal(currentMedToken("metformin\nliso"), "liso");
     assert.equal(applyMedSuggestion("metformin\nliso", "lisinopril"), "metformin\nlisinopril");
-  });
-
-  it("suggests for a single letter", () => {
-    const suggestions = suggestMedications("m", { limit: 600 });
-    assert.ok(suggestions.length > 0);
-    assert.ok(suggestions.every((name) => name.startsWith("m")));
   });
 
   it("filters out food allergen names from extraNames", () => {
@@ -46,22 +65,22 @@ describe("medAutocomplete", () => {
     assert.ok(!suggestions.includes("peanut"));
     assert.deepEqual(
       filterMedicationsByPrefix("fish", { extraNames: foods }),
-      []
+      [],
     );
     assert.deepEqual(
       filterMedicationsByPrefix("egg", { extraNames: foods }),
-      []
+      [],
     );
   });
 
-  it("still suggests vitamins and minerals when provided as extras", () => {
+  it("still suggests vitamins and minerals when provided from the API session", () => {
     const suggestions = filterMedicationsByPrefix("vit", {
       extraNames: ["vitamin d", "vitamin b12", "calcium"],
     });
     assert.ok(suggestions.includes("vitamin d"));
     assert.ok(suggestions.includes("vitamin b12"));
     assert.ok(
-      filterMedicationsByPrefix("cal", { extraNames: ["calcium"] }).includes("calcium")
+      filterMedicationsByPrefix("cal", { extraNames: ["calcium"] }).includes("calcium"),
     );
   });
 
@@ -78,9 +97,8 @@ describe("medAutocomplete", () => {
         "Penicillin G Potassium",
         "Penicillin V Potassium",
         "Penicillin G Sodium",
-      ]
+      ],
     );
-    // Alphabetical local filter would put Penicillamine first — must not when preserving.
     const alpha = filterMedicationsByPrefix("peni", {
       limit: 10,
       extraNames: ranked,

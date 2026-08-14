@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { clinicianOfferScreening } from "../../api";
+import { buildTapsNidaResultCards } from "../../lib/tapsNidaResultCards.js";
+import NidaResultCard from "./NidaResultCard.jsx";
 
 function DimensionResultList({ results }) {
   if (!results?.length) return null;
@@ -169,6 +171,25 @@ export default function ClinicianSubstanceScreeningPanel({
                   <p>{entry.source_defined_results?.join?.(", ") || entry.interpretation?.label || "—"}</p>
                 ) : null}
                 <FurtherAssessmentList actions={entry.further_assessment_actions} />
+                {(() => {
+                  const nidaCards = buildTapsNidaResultCards(entry, "clinician");
+                  if (!nidaCards.length) return null;
+                  return (
+                    <div
+                      className="taps-nida-result-list clinician-taps-nida-results"
+                      aria-label="NIDA TAPS clinician risk guidance"
+                    >
+                      <p>
+                        <strong>NIDA TAPS clinician guidance</strong>
+                        {" "}
+                        <span className="muted">(from official TAPS Tool summary)</span>
+                      </p>
+                      {nidaCards.map((card) => (
+                        <NidaResultCard key={card.id} card={card} />
+                      ))}
+                    </div>
+                  );
+                })()}
                 <p><strong>Diagnosis:</strong> {diagnosis}</p>
                 <p className="muted">{disclaimer}</p>
                 <p className="muted">{attribution}</p>

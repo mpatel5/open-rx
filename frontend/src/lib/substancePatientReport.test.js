@@ -103,18 +103,20 @@ describe("patient substance report presentation", () => {
 });
 
 describe("inline and full patient surfaces", () => {
-  it("renders PatientSubstanceRelatedRiskSection in inline PatientFindingCards", () => {
+  it("does not render PatientSubstanceRelatedRiskSection in PatientFindingCards", () => {
     const source = readFileSync(
       new URL("../components/PatientFindingCards.jsx", import.meta.url),
       "utf8",
     );
-    assert.match(source, /PatientSubstanceRelatedRiskSection/);
-    assert.match(source, /patientSubstanceSectionFromAnalysis/);
-    assert.match(source, /actionsWithoutDedicatedSubstanceFindings/);
+    assert.doesNotMatch(source, /PatientSubstanceRelatedRiskSection/);
+    assert.doesNotMatch(source, /PatientOpioidSafetyTrajectorySection/);
+    assert.match(source, /isSubstanceRelatedRiskAction/);
+    assert.match(source, /MedicationAbuseAlertModal/);
+    assert.match(source, /attachMedicationAbuseAlertToAnalysis/);
     assert.doesNotMatch(source, /oxycodone|xanax|lorazepam|benzodiazepine/i);
   });
 
-  it("places inline substance section after medication review and before preventive care", () => {
+  it("places preventive care after medication review without substance section", () => {
     const source = readFileSync(
       new URL("../components/PatientFindingCards.jsx", import.meta.url),
       "utf8",
@@ -124,18 +126,44 @@ describe("inline and full patient surfaces", () => {
     const preventiveIdx = source.indexOf("<PatientPreventiveSection");
     const costIdx = source.indexOf("<MedicationCostSection");
     assert.ok(medicationIdx >= 0);
-    assert.ok(substanceIdx > medicationIdx);
-    assert.ok(preventiveIdx > substanceIdx);
+    assert.equal(substanceIdx, -1);
+    assert.ok(preventiveIdx > medicationIdx);
     assert.ok(costIdx > preventiveIdx);
   });
 
-  it("still renders PatientSubstanceRelatedRiskSection on full PatientReport", () => {
+  it("does not render PatientSubstanceRelatedRiskSection on full PatientReport", () => {
     const source = readFileSync(
       new URL("../screens/PatientReport.jsx", import.meta.url),
       "utf8",
     );
-    assert.match(source, /<PatientSubstanceRelatedRiskSection/);
-    assert.match(source, /patientSubstanceSectionFromAnalysis/);
+    assert.doesNotMatch(source, /PatientSubstanceRelatedRiskSection/);
+    assert.doesNotMatch(source, /PatientOpioidSafetyTrajectorySection/);
+    assert.match(source, /isSubstanceRelatedRiskAction/);
+  });
+
+  it("keeps Medication Abuse Alert left of Print in save actions", () => {
+    const source = readFileSync(
+      new URL("../components/PatientReviewSaveActions.jsx", import.meta.url),
+      "utf8",
+    );
+    const abuseIdx = source.indexOf("onMedicationAbuseAlert");
+    const printIdx = source.indexOf("Print for your provider");
+    assert.ok(abuseIdx >= 0);
+    assert.ok(printIdx > abuseIdx);
+    assert.match(source, /MEDICATION_ABUSE_VIEW_REPORT_LABEL/);
+  });
+
+  it("shows only Medication Abuse Alert and Print at the bottom of findings", () => {
+    const source = readFileSync(
+      new URL("../components/PatientFindingCards.jsx", import.meta.url),
+      "utf8",
+    );
+    assert.doesNotMatch(source, /patient-print-actions/);
+    assert.match(source, /PatientReviewSaveActions/);
+    assert.doesNotMatch(source, /onRequestSaveReview=/);
+    assert.doesNotMatch(source, /onSubmitToClinician=/);
+    assert.match(source, /onMedicationAbuseAlert=/);
+    assert.match(source, /onPrint=\{onPrint\}/);
   });
 
   it("keeps official source links external and safe in screening flow", () => {

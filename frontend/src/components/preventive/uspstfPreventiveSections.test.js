@@ -112,7 +112,7 @@ describe("USPSTF preventive section presentation", () => {
     assert.ok(immediateIdx >= 0 && preventiveIdx > immediateIdx && medicationIdx > preventiveIdx);
   });
 
-  it("places patient preventive section after substance safety in inline review", () => {
+  it("places patient preventive section after medication review in inline review", () => {
     const inlineSource = readFileSync(
       new URL("../PatientFindingCards.jsx", import.meta.url),
       "utf8",
@@ -121,15 +121,15 @@ describe("USPSTF preventive section presentation", () => {
     const inlineSubstanceIdx = inlineSource.indexOf("<PatientSubstanceRelatedRiskSection");
     const inlinePreventiveIdx = inlineSource.indexOf("<PatientPreventiveSection");
     const inlineFindingsIdx = inlineSource.indexOf("secondaryFindingSections.map");
+    assert.equal(inlineSubstanceIdx, -1);
     assert.ok(
       headerIdx >= 0
-      && inlineSubstanceIdx > headerIdx
-      && inlinePreventiveIdx > inlineSubstanceIdx
+      && inlinePreventiveIdx > headerIdx
       && inlineFindingsIdx > inlinePreventiveIdx,
     );
   });
 
-  it("places patient substance section after key messages and before findings on full report", () => {
+  it("places patient preventive section after key messages and before findings on full report", () => {
     const reportSource = readFileSync(
       new URL("../../screens/PatientReport.jsx", import.meta.url),
       "utf8",
@@ -138,11 +138,11 @@ describe("USPSTF preventive section presentation", () => {
     const preventiveIdx = reportSource.indexOf("<PatientPreventiveSection");
     const substanceIdx = reportSource.indexOf("<PatientSubstanceRelatedRiskSection");
     const findingsIdx = reportSource.indexOf("What we found");
+    assert.equal(substanceIdx, -1);
     assert.ok(
       keyMessagesIdx >= 0
       && preventiveIdx > keyMessagesIdx
-      && substanceIdx > preventiveIdx
-      && findingsIdx > substanceIdx,
+      && findingsIdx > preventiveIdx,
     );
   });
 

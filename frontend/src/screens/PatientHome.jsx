@@ -83,9 +83,9 @@ import {
 } from "../lib/sideEffectFlow";
 import {
   currentMedToken,
-  filterMedicationsByPrefix,
   filterMedicationsPreservingOrder,
-  isMedicationPrefix,
+  medicationSuggestionLimit,
+  medicationSuggestionsFromApiResponse,
   rememberMedicationNames,
   suggestionDisplay,
   suggestionName,
@@ -1565,7 +1565,6 @@ function PatientHome({
     );
   const ageAutocomplete = gatherStep === "age";
   const allergyAutocomplete = gatherStep === "allergy_other";
-  const catalogNames = () => [...medCatalogRef.current.values()];
 
   function setMedSuggestionList(suggestions) {
     rememberMedicationNames(medCatalogRef.current, suggestions);
@@ -1977,20 +1976,12 @@ function PatientHome({
     }
 
     const token = currentMedToken(next);
-    const extraNames = catalogNames();
-    const suggestionLimit = token.length <= 2 ? 600 : 24;
-    // Prefer previously shown API suggestions (name-match order) when still matching.
-    const fromShown = filterMedicationsPreservingOrder(token, medSuggestions, {
+    const suggestionLimit = medicationSuggestionLimit(token);
+    // While the API request is in flight, only keep previously shown API hits
+    // that still match — never invent names from a local drug catalog.
+    const nextSuggestions = filterMedicationsPreservingOrder(token, medSuggestions, {
       limit: suggestionLimit,
     });
-    const matches = filterMedicationsByPrefix(token, {
-      limit: suggestionLimit,
-      extraNames,
-    });
-    const nextSuggestions = fromShown.length ? fromShown : matches;
-    if (token && nextSuggestions.length === 0 && !isMedicationPrefix(token, extraNames)) {
-      return;
-    }
 
     setInput(next);
     setMedSuggestionList(nextSuggestions);
@@ -2007,33 +1998,21 @@ function PatientHome({
       try {
         const response = await autocompleteMedications(token, suggestionLimit);
         if (requestId !== autocompleteRequestRef.current) return;
-        const rows = (response?.suggestions || [])
-          .map((item) => {
-            if (!item || typeof item === "string") {
-              const name = String(item || "").trim();
-              return name ? { name, display_name: name } : null;
-            }
-            const name = String(item.name || "").trim();
-            if (!name) return null;
-            return {
-              name,
-              display_name: String(item.display_name || item.label || name).trim() || name,
-              ...(item.dose_form_label ? { dose_form_label: item.dose_form_label } : {}),
-            };
-          })
-          .filter(Boolean);
+        const rows = medicationSuggestionsFromApiResponse(response, token, {
+          limit: suggestionLimit,
+        });
         if (rows.length) {
           rememberMedicationNames(medCatalogRef.current, rows);
-          // Preserve server name-match order — do not re-sort alphabetically.
-          setMedSuggestionList(
-            filterMedicationsPreservingOrder(token, rows, {
-              limit: suggestionLimit,
-            })
-          );
+          setMedSuggestionList(rows);
           setActiveSuggestion(0);
+        } else {
+          setMedSuggestionList([]);
         }
       } catch {
-        // Keep local suggestions already shown.
+        // API unavailable — clear stale local suggestions rather than faking a catalog.
+        if (requestId === autocompleteRequestRef.current) {
+          setMedSuggestionList([]);
+        }
       }
     }, AUTOCOMPLETE_DEBOUNCE_MS);
   }
@@ -3159,7 +3138,7 @@ function PatientHome({
         onChange={handleUpload}
       />
 
-      {canPrintForProvider && (
+      {canPrintForProvider && !latestAnalysis && (
         <div className="patient-print-bar no-print">
           <button
             type="button"
@@ -3413,21 +3392,16 @@ function PatientHome({
                   variant={message.findingsVariant || "full"}
                   asking={asking}
                   onPrint={handlePrintForProvider}
-                  onRequestSaveReview={
-                    onSaveReview && isLatestAnalysisMessage(message) ? openSaveNaming : undefined
-                  }
-                  saveNaming={saveNaming && isLatestAnalysisMessage(message)}
-                  saveNameDraft={saveNameDraft}
-                  onSaveNameDraftChange={setSaveNameDraft}
-                  onConfirmSaveReview={confirmSaveReview}
-                  onCancelSaveReview={cancelSaveNaming}
-                  savedReviewName={savedReviewName}
-                  reviewSaved={reviewSaved}
-                  onSubmitToClinician={
-                    patientSession?.sessionToken && isLatestAnalysisMessage(message)
-                      ? submitLatestReviewToClinician
-                      : undefined
-                  }
+                  onAnalysisUpdate={(nextAnalysis) => {
+                    if (!nextAnalysis) return;
+                    setLatestAnalysis(nextAnalysis);
+                    setMessages((prev) => prev.map((entry) => (
+                      entry.id === message.id
+                        ? { ...entry, analysis: nextAnalysis }
+                        : entry
+                    )));
+                    setReviewSaved(false);
+                  }}
                   onAskQuestion={async (question, { onDelta } = {}) => {
                     if (asking || busy) {
                       throw new Error("Still answering the previous question.");

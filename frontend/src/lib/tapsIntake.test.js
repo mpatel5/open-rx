@@ -36,16 +36,31 @@ describe("tapsIntake eligibility", () => {
 });
 
 describe("TAPS cards in visibleReviewCards", () => {
+  it("omits TAPS from the default take (Medication Abuse Alert path)", () => {
+    const form = { ...BASE, tapsEligibility: true, tapsStatus: "offered" };
+    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    assert.equal(cards.at(-1).id, "submit");
+    assert.ok(!cards.some((card) => String(card.id).startsWith("taps")));
+  });
+
   it("skips TAPS when eligibility is false", () => {
     const form = { ...BASE, tapsEligibility: false };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, "submit");
     assert.ok(!cards.some((card) => String(card.id).startsWith("taps")));
   });
 
   it("shows intro when eligible and offered", () => {
     const form = { ...BASE, tapsEligibility: true, tapsStatus: "offered" };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, tapsIntroCardId());
   });
 
@@ -67,7 +82,11 @@ describe("TAPS cards in visibleReviewCards", () => {
         },
       ],
     };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, tapsScreeningCardId());
     assert.equal(cards.at(-1).tapsAnsweredRows.length, 1);
     assert.equal(cards.at(-1).tapsQuestion.question_id, "taps1_alcohol");
@@ -79,7 +98,11 @@ describe("TAPS cards in visibleReviewCards", () => {
       tapsEligibility: true,
       tapsStatus: "skipped",
     };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, "submit");
     assert.equal(cards.at(-2).id, tapsScreeningCardId());
     assert.equal(cards.at(-2).tapsSkipped, true);
@@ -95,7 +118,11 @@ describe("TAPS cards in visibleReviewCards", () => {
       ],
       tapsResult: { instrument_id: "inst_nida_taps_v1", session_id: "sess-1" },
     };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, "submit");
     assert.equal(cards.at(-2).id, tapsScreeningCardId());
     assert.equal(cards.at(-2).complete, true);
@@ -110,7 +137,11 @@ describe("TAPS cards in visibleReviewCards", () => {
       tapsCurrentItems: [],
       tapsReadyToComplete: false,
     };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, "taps_confirm");
   });
 
@@ -122,7 +153,11 @@ describe("TAPS cards in visibleReviewCards", () => {
       tapsReadyToComplete: true,
       tapsCurrentItems: [],
     };
-    const cards = visibleReviewCards(form, { followUpQueue: [], labPanels: [] });
+    const cards = visibleReviewCards(form, {
+      followUpQueue: [],
+      labPanels: [],
+      includeTapsIntake: true,
+    });
     assert.equal(cards.at(-1).id, "taps_confirm");
   });
 });

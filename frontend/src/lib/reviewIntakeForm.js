@@ -378,7 +378,7 @@ export function visibleReviewCards(
     labPanelsLoading = false,
     mode = "review_all",
     collectMedStrengths = false,
-    includeTapsIntake = true,
+    includeTapsIntake = false,
   } = {}
 ) {
   const cards = [];
@@ -515,7 +515,7 @@ export function reviewFormReadyToSubmit(
     labPanelsLoading = false,
     mode = "review_all",
     collectMedStrengths = false,
-    includeTapsIntake = true,
+    includeTapsIntake = false,
   } = {}
 ) {
   const cards = visibleReviewCards(form, {
