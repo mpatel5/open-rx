@@ -1232,16 +1232,33 @@
 }
 
 @media print {
-  body.print-taps-clinician-report .shell,
-  body.print-taps-clinician-report .content,
-  body.print-taps-clinician-report .topbar,
-  body.print-taps-clinician-report .cmc-nav-rail,
-  body.print-taps-clinician-report .cmc-workspace-toolbar,
-  body.print-taps-clinician-report .no-print {
-    display: none !important;
+  /* Report lives inside CMC .shell — cannot display:none ancestors or print is blank. */
+  body.print-taps-clinician-report * {
+    visibility: hidden !important;
+  }
+
+  body.print-taps-clinician-report .taps-clinician-report-print-root,
+  body.print-taps-clinician-report .taps-clinician-report-print-root * {
+    visibility: visible !important;
   }
 
   body.print-taps-clinician-report .taps-clinician-report-print-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  body.print-taps-clinician-report .taps-clinician-report-print-root .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.print-taps-clinician-report .cmc-taps-screening-panel[hidden],
+  body.print-taps-clinician-report .uspstf-collapsible-panel[hidden] {
     display: block !important;
   }
 }
