@@ -14,7 +14,7 @@ export {
 } from "./guidelineRegistry.js";
 
 export const AGS_BEERS_CRITERIA_URL =
-  "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001";
+  "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372";
 
 export function lookupGuidelineUrl({ label = "", organization = "" } = {}) {
   return guidelineNavigationUrl({ title: label, organization });

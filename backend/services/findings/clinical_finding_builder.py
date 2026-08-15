@@ -43,14 +43,29 @@ def _normalize_severity(entry: dict) -> str | None:
 
 
 def _infer_source_type(item: dict) -> ClinicalSourceType:
+    explicit = str(item.get("source_type") or item.get("sourceType") or "").lower()
+    if explicit in {"guideline_rag", "guideline", "clinical_guideline"}:
+        return "guideline_rag"
+    if explicit in {"fda_label", "dailymed_label", "label"}:
+        return "dailymed_label"
+    if explicit == "medlineplus":
+        return "medlineplus"
+
     classified = classify_evidence_item(item)
     kind = classified.get("kind") or ""
-    source = (item.get("source") or "").lower()
+    source = (item.get("source") or item.get("sourceTitle") or "").lower()
     url = (item.get("reference_url") or item.get("url") or "").lower()
 
     if "medline" in source:
         return "medlineplus"
-    if kind == "society_guideline" or "guideline" in source:
+    if (
+        kind == "society_guideline"
+        or "guideline" in source
+        or "beers" in source
+        or "stopp" in source
+        or "agsjournals" in url
+        or "geriatricscareonline" in url
+    ):
         return "guideline_rag"
     if kind == "fda_dailymed" or "dailymed" in url or "openfda" in url or "fda" in source:
         return "dailymed_label"
@@ -103,6 +118,11 @@ def _partition_catalog_evidence(entry: dict) -> tuple[list[dict], list[dict]]:
             guideline_raw.append(item)
         else:
             primary_raw.append(item)
+    # Guideline-only findings (e.g. Beers deprescribing) use the guideline as
+    # primary evidence — otherwise the finding ships with an empty evidence list
+    # and the UI only exposes the navigation portal link.
+    if not primary_raw and guideline_raw:
+        return guideline_raw, []
     return primary_raw, guideline_raw
 
 
@@ -327,12 +347,24 @@ def _catalog_entry_to_clinical_finding(
             "sourceTitle": _evidence_display_title(item),
             "sourceId": _resolve_source_id(item, entry),
             "sectionTitle": item.get("section") or item.get("sectionTitle"),
+            "reference_url": (
+                item.get("reference_url")
+                or item.get("canonicalUrl")
+                or item.get("canonical_url")
+                or item.get("url")
+            ),
+            "excerpt": (
+                item.get("evidence_excerpt")
+                or item.get("citation")
+                or item.get("excerpt")
+                or item.get("summary")
+            ),
         }
         if index < len(evidence_items):
             payload["sourceTitle"] = _evidence_display_title(item) or evidence_items[index].sourceTitle
             payload["sourceId"] = payload["sourceId"] or evidence_items[index].sourceId
             payload["sectionTitle"] = payload["sectionTitle"] or evidence_items[index].sectionTitle
-        primary_evidence.append(payload)
+        primary_evidence.append({key: value for key, value in payload.items() if value is not None})
 
     source_action = _source_action_from_entry(entry)
     patient_application = _patient_application_from_entry(entry, patient_facts)

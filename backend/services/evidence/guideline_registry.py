@@ -10,7 +10,7 @@ GUIDELINE_REGISTRY: dict[str, dict[str, str]] = {
         "title": "AGS Beers Criteria",
         "version": "2023",
         "navigationUrl": (
-            "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001"
+            "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372"
         ),
     },
     "stopp_start": {

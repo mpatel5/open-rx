@@ -310,8 +310,9 @@ export default function ClinicalMissionControl({
   }
 
   function handleGuidelineSource(guideline) {
-    if (guideline.navigationUrl) {
-      window.open(guideline.navigationUrl, "_blank", "noopener,noreferrer");
+    const url = guideline.originalSourceUrl || guideline.navigationUrl;
+    if (url) {
+      window.open(url, "_blank", "noopener,noreferrer");
       return;
     }
     openAssistantScope({

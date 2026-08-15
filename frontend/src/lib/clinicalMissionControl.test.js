@@ -453,7 +453,7 @@ describe("clinicalMissionControl", () => {
     assert.equal(findings[0].evidence[1].relationship, "supporting");
     assert.match(findings[0].evidence[1].excerpt, /falls/i);
     assert.match(findings[0].evidence[0].url, /drugInfo\.cfm\?setid=2abdcf77/);
-    assert.match(findings[0].evidence[1].url, /geriatricscareonline\.org\/toc\/american-geriatrics-society-updated-beers-criteria\/CL001/);
-    assert.match(findings[0].supportingGuidelines[0].originalSourceUrl, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/10\.1111\/jgs\.18372/);
+    assert.match(findings[0].evidence[1].url, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/abs\/10\.1111\/jgs\.18372/);
+    assert.match(findings[0].supportingGuidelines[0].originalSourceUrl, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/abs\/10\.1111\/jgs\.18372/);
   });
 });

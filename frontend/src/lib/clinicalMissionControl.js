@@ -219,14 +219,14 @@ function mapEvidenceItem(item, relationship = "primary") {
   const source = resolveKnowledgeSource(provenance);
   const isSupporting = relationship === "supporting";
   const beersUrl = source.sourceId === "ags_beers_2023"
-    ? (source.originalSourceUrl || item.url || item.reference_url || item.referenceUrl)
+    ? (source.originalSourceUrl || item.url || item.reference_url || item.referenceUrl || item.canonicalUrl)
     : null;
   return {
     label: humanizeSourceLabel(item),
     url: beersUrl
       || (isSupporting
         ? source.navigationUrl
-        : (source.originalSourceUrl || item.url || item.reference_url)),
+        : (source.originalSourceUrl || item.url || item.reference_url || item.canonicalUrl || item.canonical_url)),
     navigationUrl: source.navigationUrl,
     originalSourceUrl: source.originalSourceUrl,
     sourceId: source.sourceId || null,

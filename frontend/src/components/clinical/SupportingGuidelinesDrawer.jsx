@@ -16,8 +16,9 @@ import { resolveKnowledgeSource } from "../../lib/knowledgeSourceRegistry.js";
 
 function GuidelineDetail({ guideline, onViewSource, onViewCriterion, onViewProvenance }) {
   const source = resolveKnowledgeSource(guideline);
-  const navigationUrl = isHttpUrl(source.navigationUrl) ? source.navigationUrl : null;
   const originalSourceUrl = isHttpUrl(source.originalSourceUrl) ? source.originalSourceUrl : null;
+  const navigationUrl = isHttpUrl(source.navigationUrl) ? source.navigationUrl : null;
+  const visitUrl = originalSourceUrl || navigationUrl;
 
   return (
     <article className="cmc-guideline-detail">
@@ -101,8 +102,8 @@ function GuidelineDetail({ guideline, onViewSource, onViewCriterion, onViewProve
       </div>
 
       <div className="cmc-guideline-detail-actions">
-        {navigationUrl ? (
-          <a className="secondary-button" href={navigationUrl} target="_blank" rel="noreferrer">
+        {visitUrl ? (
+          <a className="secondary-button" href={visitUrl} target="_blank" rel="noreferrer">
             Visit guideline
           </a>
         ) : (

@@ -8,7 +8,7 @@ export const GUIDELINE_REGISTRY = {
     title: "AGS Beers Criteria",
     version: "2023",
     navigationUrl:
-      "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001",
+      "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
   },
   stopp_start: {
     organization: "HRB National Clinical Programme for Older People",
