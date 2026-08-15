@@ -42,7 +42,7 @@
   },
   "taps_governance": {
     "instrument_id": "inst_nida_taps_v1",
-    "active": false,
+    "active": true,
     "clinical_validation_status": "approved",
     "emits_diagnosis": false,
     "implementation_status": "full",
@@ -617,14 +617,16 @@
     ]
   },
   "activation_status": {
-    "active": false,
-    "production_eligible": false,
-    "active_json_modified": false,
-    "note": "Candidate only. Keep active.json pointing at snap_2026_08_guideline_combined_v1 until explicit activation approval."
+    "active": true,
+    "production_eligible": true,
+    "active_json_modified": true,
+    "activated_at": "2026-08-13T22:28:31Z",
+    "activation_authority": "human_user_chat_explicit_ACTIVATE_override",
+    "note": "Restored TAPS instrument active=true after Beers snapshot rebuild accidentally deactivated it."
   },
   "built_at": "2026-08-15T00:42:37Z",
   "builder": "guideline_taps_combined_builder",
   "content_hash": "ad816c84b7049a5945e703b519a9396cefcf11ff9e6b2ef775ea0727250368d6",
-  "production_activation_note": "Activated with AGS Beers deprescribing criteria promoted into guideline combined.",
-  "activated_at": "2026-08-15T00:59:50.856883+00:00"
+  "production_activation_note": "Activated with AGS Beers deprescribing criteria; TAPS instrument re-activated 2026-08-15.",
+  "activated_at": "2026-08-15T01:06:00+00:00"
 }
