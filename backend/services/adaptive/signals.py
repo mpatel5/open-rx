@@ -159,10 +159,11 @@ _MONITORING_CONTEXT_RE = re.compile(
     re.I,
 )
 
-# Explicit lab / panel phrases → canonical intake keys (never ask for eGFR).
+# Explicit lab / panel phrases → canonical intake keys.
+# Kidney panels offer creatinine and optional eGFR (patient may have either).
 _LAB_MENTION_SPECS: tuple[dict[str, Any], ...] = (
     {
-        "keys": ("creatinine",),
+        "keys": ("creatinine", "egfr"),
         "pattern": re.compile(
             r"\b(?:serum\s+)?creatinine(?!\s+clearance)\b|\bscr\b",
             re.I,
@@ -174,7 +175,7 @@ _LAB_MENTION_SPECS: tuple[dict[str, Any], ...] = (
         "required": True,
     },
     {
-        "keys": ("creatinine",),
+        "keys": ("creatinine", "egfr"),
         "pattern": re.compile(
             r"\b(?:creatinine\s+clearance|crcl|cr\s*cl|egfr|estimated\s+gfr)\b",
             re.I,
@@ -186,7 +187,7 @@ _LAB_MENTION_SPECS: tuple[dict[str, Any], ...] = (
         "required": True,
     },
     {
-        "keys": ("creatinine",),
+        "keys": ("creatinine", "egfr"),
         "pattern": re.compile(r"\b(?:renal|kidney)\s+function\b", re.I),
         "why": "Label recommends monitoring renal function / dose adjustment.",
         "panel": "kidney",
@@ -306,7 +307,7 @@ _LAB_MENTION_SPECS: tuple[dict[str, Any], ...] = (
 _DOMAIN_LAB_FALLBACKS: tuple[tuple[tuple[str, ...], tuple[str, ...], str], ...] = (
     (
         ("renal_dosing",),
-        ("creatinine",),
+        ("creatinine", "egfr"),
         "Label includes renal dosing / impairment considerations.",
     ),
     (
@@ -329,6 +330,14 @@ _LAB_META: dict[str, dict[str, Any]] = {
         "panel_title": "Kidney Function",
         "required": True,
         "why": "Label recommends monitoring renal function / dose adjustment.",
+    },
+    "egfr": {
+        "label": "eGFR",
+        "unit": "mL/min/1.73 m²",
+        "panel": "kidney",
+        "panel_title": "Kidney Function",
+        "required": False,
+        "why": "Enter eGFR from your lab report if you have it (or creatinine).",
     },
     "potassium": {
         "label": "Potassium",

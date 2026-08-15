@@ -118,6 +118,7 @@ export const LAB_PROMPT =
 /** Fallback why-copy when the engine omits per-lab monitoring reasons. */
 export const LAB_WHY = {
   creatinine: "Label recommends monitoring renal function / dose adjustment.",
+  egfr: "Enter eGFR from your lab report if you have it (or creatinine).",
   potassium: "Label recommends monitoring electrolytes with this medicine.",
   hba1c: "Helps review how well diabetes medicines are working.",
   ast: "Label recommends monitoring liver function.",
@@ -333,19 +334,83 @@ export function allergyRechallengePrompt() {
 }
 
 /**
- * Fallback allergy chips when the allergy-options API is unavailable.
- * Do not invent OpenRx-curated allergen classes from medication pattern tables.
+ * Common self-report allergy chips always offered (not inferred from regimen labels).
  */
-export function recommendAllergyOptions(_medications, _options = {}) {
-  return [
-    {
+export const COMMON_ALLERGY_OPTIONS = [
+  {
+    id: "penicillin",
+    label: "Penicillin or related antibiotics",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "sulfa",
+    label: "Sulfa antibiotics",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "salicylate",
+    label: "Aspirin or salicylates",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "nsaid",
+    label: "NSAIDs",
+    kind: "class",
+    source: "common",
+  },
+];
+
+/**
+ * Fallback allergy chips when the allergy-options API is unavailable.
+ */
+export function recommendAllergyOptions(medications = [], _options = {}) {
+  const meds = (medications || []).map((name) => String(name || "").trim()).filter(Boolean);
+  const options = COMMON_ALLERGY_OPTIONS.map((option) => ({
+    ...option,
+    medications: [],
+  }));
+  if (meds.length) {
+    options.push({
       id: "current_list",
       label: "Any medication in your current list",
       kind: "medication",
-    },
-    { id: "other", label: "Another medication", kind: "other" },
-    { id: "nkda", label: "No known drug allergies", kind: "nkda" },
-  ];
+      medications: meds,
+    });
+  }
+  options.push({ id: "other", label: "Another medication", kind: "other" });
+  options.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
+  return options;
+}
+
+/**
+ * Ensure common self-report chips are present even if an API response omitted them.
+ */
+export function ensureCommonAllergyOptions(options, medications = []) {
+  const fallback = recommendAllergyOptions(medications);
+  const existing = normalizeAllergyOptions(options);
+  if (!existing.length) return fallback;
+
+  const byId = new Map(existing.map((option) => [option.id, option]));
+  const merged = [];
+  for (const common of COMMON_ALLERGY_OPTIONS) {
+    merged.push(byId.get(common.id) || { ...common, medications: [] });
+    byId.delete(common.id);
+  }
+  for (const option of existing) {
+    if (!byId.has(option.id)) continue;
+    merged.push(option);
+    byId.delete(option.id);
+  }
+  if (![...merged].some((option) => option.id === "other")) {
+    merged.push({ id: "other", label: "Another medication", kind: "other" });
+  }
+  if (![...merged].some((option) => option.id === "nkda")) {
+    merged.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
+  }
+  return merged;
 }
 
 /**
@@ -387,7 +452,7 @@ export function flattenLabFields(panels) {
   const fields = [];
   for (const panel of panels || []) {
     for (const lab of panel.labs || []) {
-      if (!lab?.key || lab.key === "egfr" || seen.has(lab.key)) continue;
+      if (!lab?.key || lab.key === "crcl" || seen.has(lab.key)) continue;
       seen.add(lab.key);
       fields.push({
         ...lab,

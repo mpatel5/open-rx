@@ -188,7 +188,7 @@ def test_no_followups_without_risk_context():
     assert any(panel["id"] == "liver" for panel in result["lab_panels"])
 
 
-def test_kidney_panel_asks_creatinine_not_egfr():
+def test_kidney_panel_asks_creatinine_and_egfr():
     result = evaluate_adaptive_intake(
         medications=["metformin"],
         age=60,
@@ -208,7 +208,8 @@ def test_kidney_panel_asks_creatinine_not_egfr():
     kidney = next(panel for panel in result["lab_panels"] if panel["id"] == "kidney")
     keys = [lab["key"] for lab in kidney["labs"]]
     assert "creatinine" in keys
-    assert "egfr" not in keys
+    assert "egfr" in keys
+    assert "crcl" not in keys
 
 
 def test_egfr_is_calculated_from_creatinine_for_triggers():

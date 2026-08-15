@@ -319,7 +319,9 @@ def test_resolve_allergy_options_medlineplus_gap_fills_empty_dailymed(monkeypatc
     assert "Penicillin G Sodium" in by_id["penicillin"]["medications"]
     # Metformin MP boilerplate mentioning penicillin must not invent a chip alone.
     assert by_id["penicillin"]["medications"] == ["Penicillin G Sodium"]
-    assert "Sulfa antibiotics" not in labels_out
+    # Common chips always appear; only penicillin is regimen-supported here.
+    assert by_id["sulfa"]["source"] == "common"
+    assert not by_id["sulfa"].get("medications")
     assert "ACE inhibitors" not in labels_out
 
 
@@ -382,11 +384,16 @@ def test_resolve_allergy_options_never_uses_rxnorm_medrt_as_chip_source(monkeypa
     # not invent class chips (and must never surface Pregnancy as a chip).
     result = resolve_allergy_options(["Metformin"])
     labels_out = [o["label"] for o in result["options"]]
+    by_id = {o["id"]: o for o in result["options"]}
     assert not any("pregnancy" in label.lower() for label in labels_out)
     assert not any("hypersensitivity" in label.lower() for label in labels_out)
     assert "ACE inhibitors" not in labels_out
-    assert "Penicillin or related antibiotics" not in labels_out
-    assert "Sulfa antibiotics" not in labels_out
+    # Common self-report chips remain; they are not regimen-derived from metformin.
+    assert by_id["penicillin"]["source"] == "common"
+    assert by_id["sulfa"]["source"] == "common"
+    assert "penicillin" not in (
+        {c["id"] for c in extract_allergen_concepts_from_med_identity("Metformin")}
+    )
 
 def test_rank_allergy_autocomplete_prefers_ingredient_and_brand_over_dose_forms(monkeypatch):
     def fake_collapse(rxcui, tty, display):
@@ -507,4 +514,57 @@ def test_patient_reported_text_allergy_profile_keeps_raw(monkeypatch):
 def test_resolve_allergy_options_empty_meds_still_offers_nkda_other():
     result = resolve_allergy_options([])
     labels = [o["label"] for o in result["options"]]
-    assert labels == ["Another medication", "No known drug allergies"]
+    assert labels == [
+        "Penicillin or related antibiotics",
+        "Sulfa antibiotics",
+        "Aspirin or salicylates",
+        "NSAIDs",
+        "Another medication",
+        "No known drug allergies",
+    ]
+
+
+def test_resolve_allergy_options_ignores_label_cross_talk(monkeypatch):
+    """Zolpidem labels mentioning opioids must not invent an opioid chip."""
+    labels = {
+        "zolpidem": {
+            "contraindications": [
+                "Avoid use with opioids and other CNS depressants."
+            ],
+            "warnings": ["Opioid coadministration increases overdose risk."],
+            "boxed_warning": [],
+            "hypersensitivity": [],
+        },
+        "ibuprofen": {
+            "contraindications": [
+                "Hypersensitivity to ibuprofen or other NSAIDs. "
+                "Patients with aspirin-sensitive asthma."
+            ],
+            "warnings": [],
+            "boxed_warning": [],
+            "hypersensitivity": [],
+        },
+    }
+
+    monkeypatch.setattr(
+        "backend.services.adaptive.allergy_intake._get_label_sections_for_med",
+        lambda med, **_kwargs: labels.get(
+            (med.get("generic_name") or med.get("raw_name") or "").lower(), {}
+        ),
+    )
+    monkeypatch.setattr(
+        "backend.services.adaptive.allergy_intake._fetch_medlineplus_for_med",
+        lambda *_args, **_kwargs: None,
+    )
+
+    result = resolve_allergy_options(["Zolpidem", "Ibuprofen", "Atorvastatin", "Lisinopril"])
+    by_id = {o["id"]: o for o in result["options"]}
+    assert "opioid" not in by_id
+    assert "arb" not in by_id
+    assert "cephalosporin" not in by_id
+    assert by_id["nsaid"]["medications"] == ["Ibuprofen"]
+    assert by_id["ace_inhibitors"]["medications"] == ["Lisinopril"]
+    assert by_id["statin"]["medications"] == ["Atorvastatin"]
+    # Common chips always present.
+    assert by_id["penicillin"]["source"] in {"common", "DailyMed", "identity"}
+    assert by_id["sulfa"]["source"] in {"common", "DailyMed", "identity"}

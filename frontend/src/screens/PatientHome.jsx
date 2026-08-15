@@ -50,6 +50,7 @@ import {
   enrichFollowUpAnswer,
   PICK_EXACT_DATE,
   recommendAllergyOptions,
+  ensureCommonAllergyOptions,
   recommendAllergyReactionOptions,
 } from "../lib/adaptiveIntake";
 import {
@@ -934,10 +935,10 @@ function PatientHome({
 
     try {
       const result = await fetchAllergyOptions(medications);
-      const normalized = normalizeAllergyOptions(result?.options);
+      const normalized = ensureCommonAllergyOptions(result?.options, medications);
       if (normalized.length) setAllergyChipOptions(normalized);
     } catch {
-      // Offline → keep fallback chips (list / other / NKDA).
+      // Offline → keep fallback chips (common / list / other / NKDA).
     }
   }
 
@@ -1002,7 +1003,7 @@ function PatientHome({
           id: panel.id,
           title: panel.title,
           labs: (panel.labs || [])
-            .filter((lab) => lab?.key !== "egfr")
+            .filter((lab) => lab?.key !== "crcl")
             .map((lab) => ({
               ...lab,
               why: lab.why || labWhyForKey(lab.key),
@@ -1073,12 +1074,12 @@ function PatientHome({
         })
       );
       queue = Array.isArray(result?.follow_ups) ? result.follow_ups : [];
-      // Persist other numeric derived labs, but never surface eGFR as patient-entered input
-      // (it is calculated from creatinine + age + sex at review time).
+      // Persist derived numeric labs except CrCl (always calculated). Documented
+      // eGFR stays patient-entered; calculated eGFR is filled at analysis time.
       if (result?.labs && typeof result.labs === "object") {
         const derived = {};
         for (const [key, value] of Object.entries(result.labs)) {
-          if (key === "egfr" || key === "crcl") continue;
+          if (key === "crcl" || key === "egfr") continue;
           if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
         }
         if (Object.keys(derived).length) {

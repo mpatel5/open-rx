@@ -594,8 +594,9 @@ def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
         monitoring_labs = signals.get("monitoring_labs") or []
         for lab in monitoring_labs:
             key = lab.get("key")
-            if not key or key == "egfr":
-                # eGFR is derived from creatinine + age + sex — never asked.
+            if not key or key == "crcl":
+                # CrCl is derived (needs weight) — never a patient intake field.
+                # eGFR may be entered from a lab report or calculated from creatinine.
                 continue
             panel_id = lab.get("panel") or "other"
             title = lab.get("panel_title") or panel_id.replace("_", " ").title()
@@ -672,7 +673,7 @@ def evaluate_adaptive_intake(
         "med_follow_ups": med_follow_ups or {},
     }
 
-    # eGFR is derived from creatinine + age + sex — never collected as patient input.
+    # Fill eGFR from creatinine + age + sex when not already documented.
     from backend.services.dosing.calculators import enrich_patient_renal_labs
 
     patient = enrich_patient_renal_labs(patient)

@@ -111,9 +111,8 @@ _LABEL_CONCEPT_PATTERNS: tuple[tuple[re.Pattern[str], str, str], ...] = (
 )
 
 # When the entered med *is* a classic allergen (or contains that ingredient),
-# offer the class chip as a tertiary fallback if DailyMed and MedlinePlus are
-# both thin, and gate MedlinePlus-only concepts so unrelated meds cannot invent
-# chips from patient-education text alone.
+# offer the class chip (and gate DailyMed/MedlinePlus label language so
+# cross-reactivity mentions on unrelated labels cannot invent chips).
 # Matched against normalized medication display names — not RxNorm MED-RT.
 _IDENTITY_CONCEPT_PATTERNS: tuple[tuple[re.Pattern[str], str, str], ...] = (
     (
@@ -153,6 +152,119 @@ _IDENTITY_CONCEPT_PATTERNS: tuple[tuple[re.Pattern[str], str, str], ...] = (
         "ace_inhibitors",
         _ACE_LABEL,
     ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"losartan|valsartan|irbesartan|olmesartan|candesartan|"
+            r"telmisartan|azilsartan|eprosartan"
+            r")\b",
+            re.I,
+        ),
+        "arb",
+        "Angiotensin receptor blockers",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"cephalexin|cefuroxime|ceftriaxone|cefdinir|cefepime|"
+            r"cefazolin|cefpodoxime|cefixime|keflex"
+            r")\b",
+            re.I,
+        ),
+        "cephalosporin",
+        "Cephalosporin antibiotics",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"ciprofloxacin|levofloxacin|moxifloxacin|ofloxacin|"
+            r"delafloxacin|gemifloxacin|norfloxacin|ciloxan|cipro"
+            r")\b",
+            re.I,
+        ),
+        "fluoroquinolone",
+        "Fluoroquinolone antibiotics",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"ibuprofen|naproxen|diclofenac|meloxicam|indomethacin|"
+            r"ketorolac|piroxicam|celecoxib|nabumetone|etodolac|"
+            r"advil|motrin|aleve"
+            r")\b",
+            re.I,
+        ),
+        "nsaid",
+        "NSAIDs",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"aspirin|acetylsalicylic|salicylate|salicylic|"
+            r"bayer|ecotrin"
+            r")\b",
+            re.I,
+        ),
+        "salicylate",
+        "Aspirin or salicylates",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"morphine|oxycodone|hydrocodone|hydromorphone|oxymorphone|"
+            r"fentanyl|codeine|tramadol|methadone|buprenorphine|"
+            r"tapentadol|meperidine|percocet|vicodin|norco|oxycontin|"
+            r"dilaudid|ms[\s\-]?contin"
+            r")\b",
+            re.I,
+        ),
+        "opioid",
+        "Opioid medications",
+    ),
+    (
+        re.compile(
+            r"\b(?:"
+            r"atorvastatin|simvastatin|rosuvastatin|pravastatin|"
+            r"lovastatin|fluvastatin|pitavastatin|"
+            r"lipitor|crestor|zocor"
+            r")\b",
+            re.I,
+        ),
+        "statin",
+        "Statins",
+    ),
+)
+
+# Always offered for self-report (not inferred from regimen labels).
+_COMMON_ALLERGY_CHIPS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "penicillin",
+        "label": _PENICILLIN_LABEL,
+        "kind": "class",
+        "source": "common",
+        "medications": [],
+    },
+    {
+        "id": "sulfa",
+        "label": _SULFA_LABEL,
+        "kind": "class",
+        "source": "common",
+        "medications": [],
+    },
+    {
+        "id": "salicylate",
+        "label": "Aspirin or salicylates",
+        "kind": "class",
+        "source": "common",
+        "medications": [],
+    },
+    {
+        "id": "nsaid",
+        "label": "NSAIDs",
+        "kind": "class",
+        "source": "common",
+        "medications": [],
+    },
 )
 
 # Prefer ingredient / brand for Other allergy autocomplete; dose forms are noise.
@@ -304,12 +416,11 @@ def _merge_concepts_for_med(
     identity: list[dict[str, str]],
 ) -> list[dict[str, str]]:
     """
-    DailyMed primary → MedlinePlus secondary (identity-gated) → identity tertiary.
+    Identity gates both DailyMed and MedlinePlus class language.
 
-    - DailyMed concepts always win inclusion; MedlinePlus upgrades source when present.
-    - MedlinePlus-only concepts are accepted only when identity also matches that
-      class for the med (gap-fill without inventing unrelated allergies).
-    - Identity alone is kept only when neither DailyMed nor MedlinePlus contributed.
+    Label text often mentions unrelated classes (cross-reactivity). Only accept
+    a class chip when the medication itself matches that class identity.
+    DailyMed/MedlinePlus then upgrade the evidence source.
     """
     dm_by_id = {c["id"]: c for c in daily_med}
     mp_by_id = {c["id"]: c for c in medlineplus}
@@ -317,38 +428,19 @@ def _merge_concepts_for_med(
 
     merged: dict[str, dict[str, Any]] = {}
 
-    for cid, concept in dm_by_id.items():
-        sources = {"DailyMed"}
-        if cid in mp_by_id:
-            sources.add("MedlinePlus")
+    for cid, concept in id_by_id.items():
+        sources: set[str] = {"identity"}
+        if cid in dm_by_id:
+            sources = {"DailyMed"}
+            if cid in mp_by_id:
+                sources.add("MedlinePlus")
+        elif cid in mp_by_id:
+            sources = {"MedlinePlus"}
         merged[cid] = {
             "id": cid,
             "label": concept["label"],
             "kind": "class",
             "source": _format_chip_source(sources),
-        }
-
-    for cid, concept in mp_by_id.items():
-        if cid in merged:
-            continue
-        # Identity gates MedlinePlus-only acceptance.
-        if cid not in id_by_id:
-            continue
-        merged[cid] = {
-            "id": cid,
-            "label": concept["label"],
-            "kind": "class",
-            "source": "MedlinePlus",
-        }
-
-    for cid, concept in id_by_id.items():
-        if cid in merged:
-            continue
-        merged[cid] = {
-            "id": cid,
-            "label": concept["label"],
-            "kind": "class",
-            "source": "identity",
         }
 
     return list(merged.values())
@@ -449,7 +541,17 @@ def resolve_allergy_options(medications: list[str]) -> dict[str, Any]:
             _register(concept, name)
 
     options: list[dict[str, Any]] = []
-    # Stable-ish order: penicillin, sulfa, ACE first when present, then others.
+    # Always offer common self-report classes first.
+    common_ids = {chip["id"] for chip in _COMMON_ALLERGY_CHIPS}
+    for chip in _COMMON_ALLERGY_CHIPS:
+        option = dict(chip)
+        # If regimen evidence also supports this common chip, attach meds/source.
+        if chip["id"] in concepts:
+            option["medications"] = supporting_meds.get(chip["id"], [])
+            option["source"] = concepts[chip["id"]].get("source") or "common"
+        options.append(option)
+
+    # Stable-ish order for additional regimen-matched classes.
     preferred_order = (
         "penicillin",
         "sulfa",
@@ -462,8 +564,10 @@ def resolve_allergy_options(medications: list[str]) -> dict[str, Any]:
         "opioid",
         "statin",
     )
-    ordered_ids = [cid for cid in preferred_order if cid in concepts]
-    ordered_ids.extend(sorted(cid for cid in concepts if cid not in ordered_ids))
+    ordered_ids = [cid for cid in preferred_order if cid in concepts and cid not in common_ids]
+    ordered_ids.extend(
+        sorted(cid for cid in concepts if cid not in ordered_ids and cid not in common_ids)
+    )
 
     for cid in ordered_ids:
         option = dict(concepts[cid])

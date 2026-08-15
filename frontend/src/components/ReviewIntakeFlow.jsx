@@ -38,6 +38,7 @@ import {
   labWhyForKey,
   mergeAllergyRecords,
   normalizeAllergyOptions,
+  ensureCommonAllergyOptions,
   PICK_EXACT_DATE,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
@@ -492,7 +493,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     fetchAllergyOptions(allMedications)
       .then((result) => {
         if (!live) return;
-        const normalized = normalizeAllergyOptions(result?.options);
+        const normalized = ensureCommonAllergyOptions(result?.options, allMedications);
         if (normalized.length) setAllergyOptions(normalized);
       })
       .catch(() => {});
@@ -514,11 +515,12 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     evaluateAdaptiveIntake(JSON.parse(snapshotKey))
       .then((result) => {
         if (!live) return;
-        // Persist derived numeric labs, but never surface eGFR / CrCl as inputs.
+        // Persist derived numeric labs except CrCl. Do not overwrite patient eGFR
+        // with a calculated value during intake.
         if (result?.labs && typeof result.labs === "object") {
           const derived = {};
           for (const [key, value] of Object.entries(result.labs)) {
-            if (key === "egfr" || key === "crcl") continue;
+            if (key === "crcl" || key === "egfr") continue;
             if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
           }
           if (Object.keys(derived).length) {
@@ -555,7 +557,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             id: panel.id,
             title: panel.title,
             labs: (panel.labs || [])
-              .filter((lab) => lab?.key !== "egfr")
+              .filter((lab) => lab?.key !== "crcl")
               .map((lab) => ({ ...lab, why: lab.why || labWhyForKey(lab.key) })),
           }))
           .filter((panel) => panel.labs.length > 0);
