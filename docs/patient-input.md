@@ -4,6 +4,17 @@ OpenRx reads patient context from upload text (`backend/pipeline/workflow.py` â†
 
 After extraction, `enrich_patient_labs()` computes derived values (eGFR, CrCl, corrected calcium, BSA) when enough inputs exist.
 
+### Medication-list PDF / text extraction
+
+Upload parsing lives in `backend/pipeline/workflow.py` (`_extract_medications`). Methods include:
+
+| Method | When |
+|--------|------|
+| `columnar_table` | Drug / Strength / Directions on separate lines (OpenRx demo / Mary-style PDFs) |
+| `medication_section` / numbered blocks | Pharmacy-style `1. WARFARINâ€¦` lists and named sections |
+
+Strength lines such as `5 mg tablet` are **not** treated as numbered list item `5`. Prefer a text PDF or clear table over a photo when OCR would garble names.
+
 ---
 
 ## Reproductive safety (flags required)

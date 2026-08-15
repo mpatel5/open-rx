@@ -28,13 +28,30 @@ Production runtime activates:
 
 `snap_2026_08_guideline_taps_combined_v1`
 
-(guidelines + NIDA TAPS). API startup (`bootstrap_production_operations`) prefers this
-bundle when present. The guideline-only rebuild base remains:
+(guidelines + AGS Beers deprescribing + NIDA TAPS). That bundle currently has **18**
+source-extracted criteria (15 guideline-optimizer rules + 3 Beers). API startup
+(`bootstrap_production_operations`) prefers this bundle when present.
+
+The guideline-only rebuild base remains:
 
 `snap_2026_08_guideline_combined_v1`
 
-Built from all domain source-extracted snapshots (AF, bleeding risk, HF, diabetes, COPD,
-asthma, hypertension, lipids, hyperkalemia).
+Built from domain source-extracted snapshots (AF, bleeding risk, HF, diabetes, COPD,
+asthma, hypertension, lipids, hyperkalemia, **Beers deprescribing**).
+
+Beers domain snapshot: `snap_2026_08_deprescribing_beers_v1`  
+Criteria: `crit_src_beers_zolpidem_elderly`, `crit_src_beers_nsaids_elderly_chronic`,
+`crit_src_beers_ppi_long_term`. Evidence URL:
+`https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372`.
+
+### Rebuild / CI notes
+
+- Rebuilding the TAPS combined candidate can leave TAPS `active: false`. Production
+  activation must re-enable `inst_nida_taps_v1` (and `taps_governance`) or reviews
+  hit `instrument_inactive`.
+- Domain Beers packages used in bootstrap must include a valid `manifest.json`.
+- PDF med-list extraction may report method `columnar_table` (Mary-style Drug /
+  Strength / Directions PDFs); tests still expecting `medication_section` are stale.
 
 Bootstrap (build + activate):
 

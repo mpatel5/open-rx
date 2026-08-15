@@ -188,7 +188,11 @@ Cost sources (Cost Plus, CMS) may live outside clinical RAG partitions; they sti
 
 ### JSON is not clinical evidence
 
-Curated JSON (Beers rules, DDI catalogs, portal registries, connector registries) is **control-plane** data: route, score, test, configure connectors. Authoritative clinical text comes from acquired labeled documents and society publications.
+Curated JSON (DDI catalogs, portal registries, connector registries, retired guideline-optimizer
+bridges) is **control-plane** data: route, score, test, configure connectors. Authoritative clinical
+text comes from acquired labeled documents and society publications. AGS Beers deprescribing is now
+also carried as source-extracted criteria in the production snapshot (not only curated JSON) — see
+[content-expansion-bridge-to-source.md](./content-expansion-bridge-to-source.md).
 
 ---
 

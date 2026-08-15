@@ -118,6 +118,11 @@ Tests: `tests/test_guideline_migration_registry.py`
 **All 15 catalog rules:** `catalog_retired` with passing parity metadata.  
 **Registry:** `data/reference/guideline_migration/coverage_registry.json` (`last_updated: 2026-07-31`).
 
+**Additional production content (not in the 15-rule optimizer catalog):** three AGS Beers
+deprescribing criteria (`crit_src_beers_*`) live in
+`snap_2026_08_guideline_taps_combined_v1` / `snap_2026_08_guideline_combined_v1`
+(18 source-extracted criteria total). See [content-expansion-bridge-to-source.md](./content-expansion-bridge-to-source.md).
+
 ---
 
 ## Recommended domain order

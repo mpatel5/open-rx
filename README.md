@@ -108,10 +108,14 @@ against the core engines with behavioral assertions.
 Clinical findings are driven by **governed knowledge snapshots** under
 `data/knowledge_snapshots/`, not hardcoded JSON catalogs. The zero-legacy
 cutover is complete for guideline optimizer rules (all 15 catalog entries
-`catalog_retired`).
+`catalog_retired`). Production also runs **AGS Beers deprescribing** criteria
+and **NIDA TAPS** from the active combined snapshot
+`snap_2026_08_guideline_taps_combined_v1` (18 source-extracted criteria + TAPS).
 
 | Topic | Doc |
 |-------|-----|
+| Production snapshot / ops | [`docs/production-operations.md`](docs/production-operations.md) |
+| Bridge → source promotion (incl. Beers) | [`docs/content-expansion-bridge-to-source.md`](docs/content-expansion-bridge-to-source.md) |
 | Migration coverage & parity tests | [`docs/governed-guideline-migration-coverage.md`](docs/governed-guideline-migration-coverage.md) |
 | CI family migration status | [`docs/clinical-intelligence-migration.md`](docs/clinical-intelligence-migration.md) |
 | Legacy catalog audit | [`docs/phase-1-hardcoded-clinical-removal-audit.md`](docs/phase-1-hardcoded-clinical-removal-audit.md) |

@@ -57,5 +57,7 @@ Implemented as an extension of `substance_related_risk` (not a new CI family). T
 ## Other activation blockers
 
 - `snap_2026_08_substance_evidence_v3` remains inactive (`production_eligible: false`)
-- NIDA TAPS remains inactive pending clinical validation
+- NIDA TAPS (`inst_nida_taps_v1`) is **active** in production via
+  `snap_2026_08_guideline_taps_combined_v1` (re-enable after combined rebuilds —
+  candidate builds may leave TAPS inactive)
 - SAMHSA SBIRT pathway remains `pending_license_review`

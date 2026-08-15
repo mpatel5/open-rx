@@ -249,10 +249,12 @@ Details: [evidence_acquisition.md](./evidence_acquisition.md).
 Condition-routed retrieval is a custom stack (SQLite + sentence-transformers), not Haystack.
 **Guideline gaps** are governed via `evaluate_governed_criteria()` and source-extracted criteria in
 immutable snapshots — `guideline_optimizer_rules.json` is retired (all 15 rules `catalog_retired`).
+The active production snapshot (`snap_2026_08_guideline_taps_combined_v1`) also includes three
+**AGS Beers deprescribing** source-extracted criteria (`crit_src_beers_*`) merged into CI Family #11.
 RAG enriches findings with retrieved chunks when the index and route match. Long-term retrieval
 scopes align with `data/evidence/` partitions (domain → org → version → section → vector).
 
-**Authoritative sources** for Guideline Optimization are society publications acquired via authorized connectors (Tier 4 PDF / Tier 5 licensed API / Tier 3 PMC when available), not curated JSON. The portal registry (`data/reference/guideline_routes/guideline_society_portals.json`) is **seed/routing metadata** for connector discovery — it must not be treated as clinical evidence text. Prefer authorized downloads from those hubs over HTML scraping. CPIC/DPWG portals are listed for PGx RAG seeds even though the CPIC clinical engine is a separate domain path; AGS Beers / STOPP/START portals map to Medication Safety (deprescribing).
+**Authoritative sources** for Guideline Optimization are society publications acquired via authorized connectors (Tier 4 PDF / Tier 5 licensed API / Tier 3 PMC when available), not curated JSON. The portal registry (`data/reference/guideline_routes/guideline_society_portals.json`) is **seed/routing metadata** for connector discovery — it must not be treated as clinical evidence text. Prefer authorized downloads from those hubs over HTML scraping. CPIC/DPWG portals are listed for PGx RAG seeds even though the CPIC clinical engine is a separate domain path; AGS Beers / STOPP/START portals map to Medication Safety (deprescribing). Beers evidence links use the Wiley abstract URL (`ags_beers_2023`); local `Guidelines/.../source.pdf` remains gitignored raw intake.
 
 ```
 Patient conditions + labs

@@ -61,6 +61,11 @@ Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf
 
 Use `beers_criteria_2023`, not `beer_criteria_2023`.
 
+Production evidence links for Beers findings use the Wiley abstract URL
+(`https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372`,
+`sourceId: ags_beers_2023`). The local `source.pdf` under `Guidelines/` is gitignored
+raw intake and is **not** shipped in the Render Docker image.
+
 ### ACC/AHA cardiology guideline
 
 ```text

@@ -27,14 +27,18 @@ GET /api/knowledge/ops/substance/{snapshot_id}
 
 Screening instruments use explicit, non-contradictory states instead of mixing license and content flags:
 
-| Field | Example (TAPS metadata-only) |
+| Field | Example (production TAPS) |
 |-------|------------------------------|
 | `license_status` | `verified` |
-| `clinical_validation_status` | `pending` |
-| `implementation_status` | `metadata_only` |
-| `content_status` | `withheld` |
+| `clinical_validation_status` | `validated` (or domain equivalent) |
+| `implementation_status` | `active` / instrument `active: true` |
+| `content_status` | instrument content shipped in snapshot |
 
 `public_domain_status` remains a separate attribution/provenance field when applicable.
+
+**Production:** NIDA TAPS (`inst_nida_taps_v1`) is active in
+`snap_2026_08_guideline_taps_combined_v1`. See
+[docs/production-operations.md](../../docs/production-operations.md).
 
 ## Future: KnowledgeStatement
 
@@ -75,9 +79,11 @@ Runtime evaluation loads **only** promoted snapshot artifacts under `data/knowle
 | `validated_screening_result` | Instrument score band only — never a diagnosis |
 | `clinical_diagnosis` | **Not produced by this family** |
 
-## Staging snapshot
+## Snapshots
 
-`snap_2026_08_substance_related_risk_v1` is intentionally **inactive**. Enable parallel evaluation with:
+- **Production (with TAPS):** `snap_2026_08_guideline_taps_combined_v1`
+- **Domain staging (substance-only):** `snap_2026_08_substance_related_risk_v1` may remain
+  inactive for isolated parallel eval:
 
 ```bash
 export OPENRX_GOVERNED_PARALLEL=1

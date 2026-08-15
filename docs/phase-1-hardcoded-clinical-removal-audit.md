@@ -8,6 +8,13 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 
 **Governed mode:** Set `OPENRX_REQUIRE_GOVERNED_KNOWLEDGE=1` to disable legacy clinical emitters. With no active snapshot (`data/knowledge_snapshots/active.json`), invariant 8 applies: zero findings/recommendations/metrics.
 
+> **Status update (2026-08-15):** Guideline optimizer catalog rows are `catalog_retired` in production.
+> Three AGS Beers deprescribing criteria are source-extracted and live in
+> `snap_2026_08_guideline_taps_combined_v1` (see [content-expansion-bridge-to-source.md](./content-expansion-bridge-to-source.md)).
+> The curated `deprescribing_rules.json` / `geriatric_safety_rules.json` catalogs may still exist as
+> bridge/legacy artifacts — treat “Not started” rows in §5 as historical unless a row is explicitly
+> updated below. Default active snapshot is no longer `snap_2026_07_clinical_v1`.
+
 ---
 
 ## 1. Drug interactions
@@ -78,10 +85,10 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 
 | File | Symbol / line | Hardcoded clinical content | Domain | Production path | Authoritative source | StructuredCriterion type | Migration status | Tests | Safe to remove? |
 |------|---------------|---------------------------|--------|-----------------|---------------------|--------------------------|------------------|-------|-----------------|
-| `data/reference/guideline_routes/guideline_optimizer_rules.json` | `rules[]` (20+ rules) | AF anticoag gap, HF SGLT2i, statin gaps, recommendation prose | Guideline optimization | `guideline_optimizer_rules.py` | Society guideline RAG | `guideline_gap` | Not started | `test_frontend_guideline_actions.py` | No |
+| `data/reference/guideline_routes/guideline_optimizer_rules.json` | `rules[]` (20+ rules) | AF anticoag gap, HF SGLT2i, statin gaps, recommendation prose | Guideline optimization | `guideline_optimizer_rules.py` | Society guideline RAG | `guideline_gap` | **catalog_retired** (governed `crit_src_*`) | `test_frontend_guideline_actions.py` | No (frozen reference) |
 | `data/reference/guideline_routes/guideline_routes.json` | `routes[]` | Condition → guideline routing | Guideline routing | `condition_router.py` | Guideline index metadata | routing only (*infra*) | Not started | — | No |
 | `data/reference/guideline_routes/guideline_recommendation_topics.json` | `topics[]` | Curated recommendation text per topic | Guideline | `guideline_recommendations.py` | Guideline RAG | `guideline_gap` | Not started | — | No |
-| `data/reference/deprescribing/deprescribing_rules.json` | `rules[]` | Beers/STOPP-style deprescribing | Deprescribing | `deprescribing.py` | AGS Beers / guidelines | `deprescribing` | Not started | — | No |
+| `data/reference/deprescribing/deprescribing_rules.json` | `rules[]` | Beers/STOPP-style deprescribing | Deprescribing | CI Family #11 + governed Beers | AGS Beers (Wiley abstract / governed snapshot) | `deprescribing` | **Partial** — 3 Beers `crit_src_beers_*` live; full catalog retirement TBD | `test_beers_bridge_promotion.py` | No |
 | `data/reference/geriatric/geriatric_safety_rules.json` | `rules[]` | Geriatric burden, sedative rules | Geriatric | `geriatric_safety.py` | Beers + DailyMed | `geriatric_safety` | Not started | — | No |
 | `backend/services/optimization/guideline_optimizer.py` | Rule evaluation loops | Executes curated JSON rules | Guideline optimization | `build_optimization_report` | Guideline RAG | `guideline_gap` | Not started | — | No |
 | `backend/services/optimization/guidelines.py` | Condition keyword adherence | Legacy guideline checks | Guideline | `check_guideline_adherence` | Guideline RAG | `guideline_gap` | Not started | — | No |
@@ -158,8 +165,8 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 | 2 | Drug interaction | `crit_warfarin_nsaid_bleeding` — proof slice; **19 more DDI** in `snap_2026_07_clinical_v1` |
 | 3 | Contraindication | ACE/pregnancy + thiazide/anuria — proof slices; **ARB/pregnancy** in merged snapshot |
 | — | **Merged snapshot** | `snap_2026_07_clinical_v1` — 24 criteria (proof + bulk import) |
-| 4 | Guideline optimizer | `guideline_optimizer_rules.json` — not started |
-| 5 | Deprescribing / geriatric | Beers catalog — not started |
+| 4 | Guideline optimizer | `guideline_optimizer_rules.json` — **catalog_retired**; governed in taps/guideline combined snapshots |
+| 5 | Deprescribing / geriatric | Beers — **partial** (`crit_src_beers_*` in production); full geriatric catalog TBD |
 | 6 | Monitoring / registry | `_MONITORING_FOLLOWUPS`, `MED_MONITORING` — not started |
 
 ---
@@ -168,11 +175,11 @@ Companion to [`phase-1a-clinical-audit.md`](./phase-1a-clinical-audit.md). Inven
 
 ```bash
 export OPENRX_REQUIRE_GOVERNED_KNOWLEDGE=1
-# With active.json → null: zero clinical findings (invariant 8)
-# Activate a validated snapshot (merged clinical knowledge):
-#   data/knowledge_snapshots/active.json → {"active_snapshot_id": "snap_2026_07_clinical_v1"}
+# With no active snapshot: zero clinical findings (invariant 8)
+# Activate the production combined snapshot (guidelines + Beers + TAPS):
+#   data/knowledge_snapshots/active.json → {"active_snapshot_id": "snap_2026_08_guideline_taps_combined_v1"}
 # Or staging override (no file edit):
-#   export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_07_clinical_v1
+#   export OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT=snap_2026_08_guideline_taps_combined_v1
 ```
 
 Parallel comparison during migration:

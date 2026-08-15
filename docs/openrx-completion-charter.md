@@ -217,11 +217,14 @@ domain by domain. This is a content-governance exercise on the stable platform.
 
 See [production-operations.md](./production-operations.md).
 
-- Default active snapshot: `snap_2026_08_guideline_combined_v1`
+- Default active snapshot: `snap_2026_08_guideline_taps_combined_v1`
+  (15 guideline-optimizer criteria + 3 AGS Beers deprescribing + NIDA TAPS)
+- Guideline-only base: `snap_2026_08_guideline_combined_v1`
 - Production feature flags default ON at API startup
 - Governed-only guideline gaps (frozen catalog suppressed)
 - Health monitoring via `GET /api/knowledge/health`
 - Rollback via KM API snapshot deactivate
+- See [production-operations.md](./production-operations.md) for Beers/TAPS rebuild caveats
 
 ---
 

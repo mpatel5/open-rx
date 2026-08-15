@@ -5,6 +5,13 @@ Inventory-only deliverable for merge gate **1A**. No clinical behavior changes. 
 **Date:** 2026-07-24  
 **Branch baseline:** `feature/guest-first-patient` (clinician Mission Control / Clinician Home work in progress)
 
+> **Status update (2026-08-15):** This document is a point-in-time inventory. Guideline optimizer
+> rules are now `catalog_retired` with source-extracted criteria in production. AGS Beers
+> deprescribing criteria (`crit_src_beers_*`) are promoted into
+> `snap_2026_08_guideline_taps_combined_v1`. See [production-operations.md](./production-operations.md)
+> and [content-expansion-bridge-to-source.md](./content-expansion-bridge-to-source.md) for current state.
+> Rows below that still say “Not started” for guideline/deprescribing reflect the 2026-07 audit, not today.
+
 **Detailed removal inventory:** see [`phase-1-hardcoded-clinical-removal-audit.md`](./phase-1-hardcoded-clinical-removal-audit.md) (file/symbol-level table with migration status and "safe to remove" flags).
 
 **Source-first migration plan (authoritative architecture):** see [`phase-1-source-first-migration-plan.md`](./phase-1-source-first-migration-plan.md). The transitional `catalog_importer` + `legacyRuleGates` path is a compatibility bridge only — not the final governed knowledge architecture.

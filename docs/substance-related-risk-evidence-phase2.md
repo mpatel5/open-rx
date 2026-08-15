@@ -71,12 +71,12 @@ export OPENRX_SUBSTANCE_STAGING_SNAPSHOT=snap_2026_08_substance_evidence_v1
 | openFDA | `openfda_terms_of_use` | Offline sync only |
 | FDA safety communications | `public_domain` | U.S. government work |
 | CDC guidance | `public_domain_verified` | Attribution required |
-| NIDA TAPS (`inst_nida_taps_v1`) | `public_domain_verified` | Attribution required; **inactive** pending clinical review |
+| NIDA TAPS (`inst_nida_taps_v1`) | `public_domain_verified` | Attribution required; **active** in `snap_2026_08_guideline_taps_combined_v1` |
 | SAMHSA SBIRT (`pathway_samhsa_sbirt_v1`) | `pending_license_review` | Third-party content review required |
 
 ## Remaining blockers
 
-- NIDA TAPS: clinical review, branching/scoring/interpretation tests, snapshot approval before `active: true`
+- NIDA TAPS: keep `active: true` after TAPS-combined snapshot rebuilds (builder candidate path forces inactive)
 - SAMHSA SBIRT: per-document license review, third-party content resolution
 - CDC/FDA candidate recommendations: clinical review before activation
-- Promote reviewed candidates from staging to active snapshot
+- Promote reviewed substance-evidence candidates from staging (`snap_2026_08_substance_evidence_v3`) to production when approved
