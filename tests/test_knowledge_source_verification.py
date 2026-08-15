@@ -64,7 +64,7 @@ def test_replace_and_verify_retains_history():
         "ags_beers_2023",
         action="replace_and_verify",
         reviewer_identity="reviewer@example.com",
-        new_original_source_url="https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372",
+        new_original_source_url="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
         reason="Confirmed against publisher site",
     )
     store = load_verification_store()

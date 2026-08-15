@@ -30,6 +30,26 @@ def beers_production_snapshot_active(monkeypatch):
         active_knowledge_snapshot.cache_clear()
 
 
+def test_beers_evidence_links_to_geriatrics_care_online(beers_production_snapshot_active):
+    from backend.services.knowledge.criterion_evidence import evidence_from_records
+
+    snapshot = active_knowledge_snapshot()
+    assert snapshot is not None
+    by_id = {record["id"]: record for record in snapshot.evidence}
+    for evidence_id in (
+        "ev_src_deprescribing_beers_zolpidem_elderly",
+        "ev_src_deprescribing_beers_nsaids_elderly_chronic",
+        "ev_src_deprescribing_beers_ppi_long_term",
+    ):
+        record = by_id[evidence_id]
+        assert record.get("sourceId") == "ags_beers_2023"
+        evidence = evidence_from_records([record])
+        assert len(evidence) == 1
+        assert evidence[0].reference_url == (
+            "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372"
+        )
+
+
 def test_source_criterion_id_strips_deprescribing_prefix():
     assert (
         _source_criterion_id("crit_deprescribing_beers_zolpidem_elderly")

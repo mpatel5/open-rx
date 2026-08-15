@@ -28,7 +28,7 @@ META_FILENAMES = ("meta.json", "metadata.json")
 # These take precedence over PDF text-layer extraction when PDFs contain footers,
 # mirrors, or unrelated links.
 VERIFIED_PUBLICATION_URLS: dict[str, str] = {
-    "ags_beers_2023": "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372",
+    "ags_beers_2023": "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
     "fever_critically_ill_patients_2023": "https://www.idsociety.org/practice-guideline/new-fever-in-critically-ill-patients/",
     "migraine_prevention_pediatric_2019": "https://www.neurology.org/doi/10.1212/WNL.0000000000008105",
     "nephrology_kdigo_blood_pressure_in_ckd_2021": "https://www.sciencedirect.com/science/article/pii/S0085253820312709",

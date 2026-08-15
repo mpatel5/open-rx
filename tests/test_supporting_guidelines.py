@@ -25,7 +25,7 @@ class SupportingGuidelinesTests(unittest.TestCase):
         self.assertIn("FDA label", guidelines[0]["howItSupports"])
         self.assertIn("did not independently generate", guidelines[0]["recommendationNote"])
         self.assertIn("geriatricscareonline.org", guidelines[0]["navigationUrl"] or "")
-        self.assertIn("agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372", guidelines[0]["originalSourceUrl"] or "")
+        self.assertIn("agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372", guidelines[0]["originalSourceUrl"] or "")
         self.assertNotIn("canonicalUrl", guidelines[0])
 
     def test_returns_empty_when_no_supporting_guidelines(self) -> None:

@@ -10,7 +10,7 @@ export function knowledgeSource(sourceId) {
 
 export function resolveKnowledgeSource(record = {}) {
   const sourceId = record.sourceId || record.source_id || inferSourceId({
-    title: record.sourceTitle || record.source_title || record.guideline || record.title,
+    title: record.sourceTitle || record.source_title || record.guideline || record.title || record.source,
     organization: record.organization,
   });
   const source = knowledgeSource(sourceId);
@@ -45,7 +45,7 @@ export function normalizeEvidenceRecord(record = {}) {
   delete out.navigationUrl;
   delete out.navigation_url;
   const sourceId = out.sourceId || out.source_id || inferSourceId({
-    title: out.sourceTitle || out.source_title || out.guideline || out.title,
+    title: out.sourceTitle || out.source_title || out.guideline || out.title || out.source,
     organization: out.organization,
   });
   if (sourceId) {

@@ -3,9 +3,10 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "AGS Beers Criteria",
   "excerpt": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
-  "organization": null,
+  "organization": "American Geriatrics Society",
   "sectionTitle": "Deprescribe",
-  "canonicalUrl": "",
+  "canonicalUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
   "retrievedAt": null,
-  "documentHash": "faff2686c60b58f7f03abaeafa932b2b46b564afe7c0211f5203e10e677ada0a"
+  "documentHash": "faff2686c60b58f7f03abaeafa932b2b46b564afe7c0211f5203e10e677ada0a",
+  "sourceId": "ags_beers_2023"
 }

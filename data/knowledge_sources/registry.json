@@ -717,7 +717,7 @@
       "version": "2023",
       "publisher": "ags",
       "doi": "doi:10.1111/jgs.18372",
-      "originalSourceUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372",
+      "originalSourceUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
       "navigationUrl": "https://geriatricscareonline.org/toc/american-geriatrics-society-updated-beers-criteria/CL001",
       "localPdf": "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf",
       "snapshotIds": [
@@ -1773,7 +1773,7 @@
       "sourceId": "medication_safety_ags_beers_criteria_2023",
       "guideline": "beers_criteria_2023",
       "doi": "doi:10.1111/jgs.18372",
-      "originalSourceUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/10.1111/jgs.18372",
+      "originalSourceUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
       "localPdf": "Guidelines/medication_safety/ags/beers_criteria_2023/source.pdf",
       "ingestionMetaFile": "data/mappings/guidelines_raw_migration_manifest.json",
       "retrievedAt": "2026-07-25T02:55:58Z",

@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from backend.services.evidence.guideline_registry import guideline_navigation_url
 from backend.services.knowledge.provenance_policy import stamp_source_extracted_criterion
 from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
 
@@ -17,6 +18,15 @@ _SNAPSHOT_ROOT = _REPO_ROOT / "data" / "knowledge_snapshots"
 
 def _normalize_span(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").strip())
+
+
+def _source_id_from_document_id(source_document_id: str) -> str | None:
+    token = str(source_document_id or "").strip()
+    if not token:
+        return None
+    if ":" in token:
+        token = token.split(":", 1)[1].strip()
+    return token or None
 
 
 def _source_criterion_id(bridge_id: str) -> str:
@@ -140,6 +150,26 @@ def promote_bridge_criterion_to_source_extracted(
         }
     stamp_source_extracted_criterion(criterion, source_provenance=source_provenance)
 
+    source_id = (
+        evidence.get("sourceId")
+        or evidence.get("source_id")
+        or _source_id_from_document_id(source_document_id)
+    )
+    canonical_url = str(
+        evidence.get("canonicalUrl") or evidence.get("canonical_url") or ""
+    ).strip()
+    if not canonical_url and source_id:
+        from backend.services.evidence.knowledge_source_registry import (
+            VERIFIED_PUBLICATION_URLS,
+        )
+
+        # Prefer the verified publisher abstract/article URL when available.
+        canonical_url = (
+            VERIFIED_PUBLICATION_URLS.get(str(source_id))
+            or guideline_navigation_url(str(source_id))
+            or ""
+        )
+
     evidence_record = {
         "id": evidence_id,
         "sourceType": evidence.get("sourceType") or "clinical_guideline",
@@ -147,10 +177,12 @@ def promote_bridge_criterion_to_source_extracted(
         "excerpt": evidence.get("excerpt") or source_span,
         "organization": evidence.get("organization"),
         "sectionTitle": evidence.get("sectionTitle") or source_section,
-        "canonicalUrl": evidence.get("canonicalUrl") or evidence.get("canonical_url") or "",
+        "canonicalUrl": canonical_url,
         "retrievedAt": evidence.get("retrievedAt") or evidence.get("retrieved_at"),
         "documentHash": document_hash,
     }
+    if source_id:
+        evidence_record["sourceId"] = source_id
     criterion["evidenceIds"] = [evidence_id]
 
     return criterion, evidence_record

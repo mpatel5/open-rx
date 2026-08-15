@@ -73,6 +73,11 @@ function isPlaceholderDailyMedUrl(url) {
 }
 
 function resolveEvidenceUrl(item, finding) {
+  if (item.sourceId === "ags_beers_2023") {
+    return item.originalSourceUrl
+      || item.url
+      || "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372";
+  }
   if (item.relationship === "supporting") {
     return item.navigationUrl
       || guidelineNavigationUrl({
@@ -213,11 +218,15 @@ function mapEvidenceItem(item, relationship = "primary") {
   const provenance = normalizeEvidenceRecord(item);
   const source = resolveKnowledgeSource(provenance);
   const isSupporting = relationship === "supporting";
+  const beersUrl = source.sourceId === "ags_beers_2023"
+    ? (source.originalSourceUrl || item.url || item.reference_url || item.referenceUrl)
+    : null;
   return {
     label: humanizeSourceLabel(item),
-    url: isSupporting
-      ? source.navigationUrl
-      : (source.originalSourceUrl || item.url || item.reference_url),
+    url: beersUrl
+      || (isSupporting
+        ? source.navigationUrl
+        : (source.originalSourceUrl || item.url || item.reference_url)),
     navigationUrl: source.navigationUrl,
     originalSourceUrl: source.originalSourceUrl,
     sourceId: source.sourceId || null,

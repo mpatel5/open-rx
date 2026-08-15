@@ -3,9 +3,10 @@
   "sourceType": "guideline_rag",
   "sourceTitle": "AGS Beers Criteria",
   "excerpt": "Long-term PPI use increases fracture, C. difficile, and hypomagnesemia risk without clear ongoing indication.",
-  "organization": null,
+  "organization": "American Geriatrics Society",
   "sectionTitle": "Review Continuation",
-  "canonicalUrl": "",
+  "canonicalUrl": "https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.18372",
   "retrievedAt": null,
-  "documentHash": "9508c376838d800818718261987ffe80e7f5728c8fb240330e57cec57ed13626"
+  "documentHash": "9508c376838d800818718261987ffe80e7f5728c8fb240330e57cec57ed13626",
+  "sourceId": "ags_beers_2023"
 }
