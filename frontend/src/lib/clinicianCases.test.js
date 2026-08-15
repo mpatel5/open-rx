@@ -50,13 +50,21 @@ describe("clinicianCases", () => {
     assert.equal(entry.report.intakeProfile.age, 78);
   });
 
-  it("labels cases from medications when patient name is unknown", () => {
+  it("labels cases as New patient when analysis has no patient name", () => {
     const label = clinicianCaseLabel(
       { summary: { patient: { name: "Unknown patient" } } },
       { medications: ["warfarin", "metformin", "aspirin"] },
     );
-    assert.match(label, /warfarin/);
-    assert.match(label, /\+1/);
+    assert.equal(label, "New patient");
+  });
+
+  it("uses a preferred fallback name when provided", () => {
+    const label = clinicianCaseLabel(
+      { summary: { patient: { name: "Unknown patient" } } },
+      { medications: ["Librax"] },
+      { fallbackName: "New patient" },
+    );
+    assert.equal(label, "New patient");
   });
 
   it("uses a custom name when provided", () => {

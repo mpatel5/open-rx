@@ -129,14 +129,7 @@ function patientDisplayName(patient, profile = null, report = null) {
   const fromReport = report?.summary?.patient?.name;
   if (fromReport && fromReport !== "Unknown patient") return fromReport;
   if (patient?.displayName) return patient.displayName;
-  const meds = (profile?.medications || [])
-    .map((item) => (typeof item === "string" ? item : item?.name))
-    .filter(Boolean);
-  if (meds.length) {
-    const preview = meds.slice(0, 2).join(", ");
-    return meds.length > 2 ? `${preview} +${meds.length - 2}` : preview;
-  }
-  return "Patient";
+  return "New patient";
 }
 
 function environmentForLegacyCase(caseId) {
@@ -815,12 +808,37 @@ export function upsertCompletedReview(registry, caseLikeEntry, { actor = "clinic
       actor,
     });
     if (caseLikeEntry.name && existingReview.patientId) {
-      next = renameCompletedCase(next, {
-        reviewId,
-        name: caseLikeEntry.name,
-        patientId: existingReview.patientId,
-        actor,
-      });
+      const nextName = String(caseLikeEntry.name || "").trim();
+      const reportPatientName = String(
+        caseLikeEntry.report?.summary?.patient?.name || ""
+      ).trim();
+      const meds = (caseLikeEntry.intakeProfile?.medications
+        || caseLikeEntry.report?.intakeProfile?.medications
+        || [])
+        .map((item) => (typeof item === "string" ? item : item?.name))
+        .filter(Boolean);
+      const medPreview = meds.length
+        ? (meds.length > 2
+          ? `${meds.slice(0, 2).join(", ")} +${meds.length - 2}`
+          : meds.slice(0, 2).join(", "))
+        : "";
+      const isMedicationAutoLabel = Boolean(
+        nextName
+        && medPreview
+        && nextName === medPreview
+        && (!reportPatientName || reportPatientName === "Unknown patient")
+      );
+      // Completing analysis must not rename "New patient" / custom names to a med label.
+      if (nextName && !isMedicationAutoLabel) {
+        next = renameCompletedCase(next, {
+          reviewId,
+          name: nextName,
+          patientId: existingReview.patientId,
+          actor,
+        });
+      } else {
+        next = syncRegistryPatientStatuses(next);
+      }
     } else {
       next = syncRegistryPatientStatuses(next);
     }

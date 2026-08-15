@@ -141,6 +141,36 @@ describe("clinicianRegistry", () => {
     }
   });
 
+  it("does not rename New patient to a medication auto-label on complete", () => {
+    let registry = {
+      version: 3,
+      patients: [{
+        id: "patient-1",
+        displayName: "New patient",
+        status: PATIENT_STATUS.ACTIVE,
+      }],
+      reviews: [{
+        id: "review-1",
+        patientId: "patient-1",
+        status: REVIEW_STATUS.DRAFT,
+        intakeProfile: { medications: ["Librax"] },
+      }],
+      auditLog: [],
+    };
+    registry = upsertCompletedReview(registry, {
+      id: "review-1",
+      name: "Librax",
+      report: {
+        summary: {
+          patient: { name: "Unknown patient", age: 55, sex: "male" },
+          clinical_findings: [{ id: "f1", title: "Finding" }],
+        },
+      },
+      intakeProfile: { medications: ["Librax"] },
+    });
+    assert.equal(getPatient(registry, "patient-1").displayName, "New patient");
+  });
+
   it("renameCompletedCase updates display name when patient record is missing", () => {
     const review = {
       id: "review-1",

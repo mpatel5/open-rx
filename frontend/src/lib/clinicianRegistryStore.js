@@ -310,7 +310,19 @@ export async function persistCompletedReview(caseEntry, { localRegistry, actor }
         intakeProfile: enriched.intakeProfile,
         recordVersion: enriched.recordVersion,
       });
-      if (String(caseEntry.name || "").trim()) {
+      const proposedName = String(caseEntry.name || "").trim();
+      const patient = enriched.patientId ? getPatient(registry, enriched.patientId) : null;
+      const currentName = String(patient?.displayName || "").trim();
+      // Completing a review must keep "New patient" (or any existing name).
+      // Only rename when the clinician explicitly chose a different patient name.
+      const shouldRename = Boolean(
+        proposedName
+        && proposedName !== "New patient"
+        && proposedName !== "Saved case"
+        && proposedName !== currentName
+        && proposedName !== "Unknown patient"
+      );
+      if (shouldRename) {
         return persistCaseRename(caseEntry, { localRegistry: registry, actor });
       }
       return {

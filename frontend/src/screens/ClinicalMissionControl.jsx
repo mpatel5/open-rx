@@ -229,6 +229,7 @@ export default function ClinicalMissionControl({
   report,
   intakeProfile,
   clinicianName = null,
+  patientDisplayName = null,
   caseId = null,
   savedDispositions = {},
   onDispositionChange,
@@ -244,8 +245,10 @@ export default function ClinicalMissionControl({
   savingCase = false,
 }) {
   const model = useMemo(
-    () => buildMissionControlModel(report, intakeProfile),
-    [report, intakeProfile]
+    () => buildMissionControlModel(report, intakeProfile, {
+      displayName: patientDisplayName || savedCaseName || null,
+    }),
+    [report, intakeProfile, patientDisplayName, savedCaseName]
   );
   const assistantContext = useMemo(
     () => assistantContextFromReport(report, intakeProfile, model.patientInfo),

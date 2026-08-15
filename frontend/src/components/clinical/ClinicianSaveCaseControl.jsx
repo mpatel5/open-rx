@@ -61,12 +61,12 @@ export default function ClinicianSaveCaseControl({
       {saveNaming ? (
         <form className="cmc-save-case-form" onSubmit={confirmSave}>
           <label className="cmc-save-case-field">
-            <span className="muted">Review name</span>
+            <span className="muted">Patient name</span>
             <input
               type="text"
               value={saveNameDraft}
               onChange={(event) => setSaveNameDraft(event.target.value)}
-              placeholder="e.g. 78F warfarin polypharmacy"
+              placeholder="e.g. Smith, A"
               maxLength={80}
               autoFocus
               disabled={saving}

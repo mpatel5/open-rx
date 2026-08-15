@@ -1221,7 +1221,21 @@ function App() {
   }
 
   async function completeClinicianReview(analysis, options = {}) {
-    const registration = prepareClinicianReviewRegistration(analysis, options);
+    const reviewIdHint = options.caseId || options.draftId || activeDraftId || null;
+    const existingReview = reviewIdHint ? getReview(clinicianRegistry, reviewIdHint) : null;
+    const existingPatient = existingReview?.patientId
+      ? getPatient(clinicianRegistry, existingReview.patientId)
+      : null;
+    const preservedName = String(
+      options.caseName
+      || existingPatient?.displayName
+      || ""
+    ).trim() || "New patient";
+
+    const registration = prepareClinicianReviewRegistration(analysis, {
+      ...options,
+      caseName: preservedName,
+    });
     const reviewId = registration.caseEntry.id;
     if (reviewId) blockReviewDrafting(reviewId);
     try {
@@ -1235,6 +1249,7 @@ function App() {
       }
       const caseEntry = {
         ...registration.caseEntry,
+        name: preservedName,
         patientId: registration.caseEntry.patientId || review?.patientId || null,
         recordVersion: review?.recordVersion ?? null,
       };
@@ -1329,6 +1344,23 @@ function App() {
     return clinicianCases.find((item) => item.id === activeCaseId) || providerInitialCase;
   }, [activeCaseId, clinicianCases, providerInitialCase]);
   const activeCaseSaved = Boolean(activeSavedCase?.report);
+  const activeReviewPatientDisplayName = useMemo(() => {
+    const patientId = activeSavedCase?.patientId
+      || providerInitialCase?.patientId
+      || (activeCaseId ? getReview(clinicianRegistry, activeCaseId)?.patientId : null)
+      || activePatientId
+      || null;
+    if (!patientId) return activeSavedCase?.name || null;
+    const patient = getPatient(clinicianRegistry, patientId);
+    const name = String(patient?.displayName || activeSavedCase?.name || "").trim();
+    return name || null;
+  }, [
+    activeSavedCase,
+    providerInitialCase,
+    activeCaseId,
+    clinicianRegistry,
+    activePatientId,
+  ]);
   const activeCaseDispositions = activeCaseId
     ? (clinicianWorkspace.dispositions?.[activeCaseId] || {})
     : {};
@@ -1650,6 +1682,7 @@ function App() {
             report={report}
             intakeProfile={intakeProfile || report.intakeProfile}
             clinicianName={clinicianDisplayName}
+            patientDisplayName={activeReviewPatientDisplayName}
             caseId={activeCaseId}
             savedDispositions={activeCaseDispositions}
             onDispositionChange={handleFindingDisposition}

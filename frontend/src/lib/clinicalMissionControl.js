@@ -772,15 +772,22 @@ function deriveNextReviewDate(report) {
   return fallback.toISOString().slice(0, 10);
 }
 
-export function buildPatientFromReport(report, intakeProfile = null) {
+export function buildPatientFromReport(report, intakeProfile = null, options = {}) {
   const summary = report?.summary || {};
   const patient = summary.patient || {};
   const profile = intakeProfile || report?.intakeProfile || {};
   const status = deriveClinicalStatus(report);
+  const reportName = String(patient.name || "").trim();
+  const overrideName = String(options.displayName || options.patientDisplayName || "").trim();
+  const resolvedName = (
+    (reportName && reportName !== "Unknown patient" && reportName)
+    || overrideName
+    || "Unknown patient"
+  );
 
   return {
     id: report?.caseId || patient.name || "patient",
-    name: patient.name || "Unknown patient",
+    name: resolvedName,
     age: patient.age ?? profile.age ?? null,
     sex: patient.sex ?? profile.sex ?? null,
     diagnoses: profile.conditions?.length
@@ -838,14 +845,14 @@ export function buildPatientInfoFromReport(report, intakeProfile = null) {
   return { labs, medications, allergies };
 }
 
-export function buildMissionControlModel(report, intakeProfile = null) {
+export function buildMissionControlModel(report, intakeProfile = null, options = {}) {
   const { findings, integrityWarnings } = buildFindingsResultFromReport(report);
   const patientInfo = buildPatientInfoFromReport(report, intakeProfile);
   const preventiveCare = buildUspstfPreventiveCareModel(
     preventiveCareReportFromAnalysis(report),
   );
   return {
-    patient: buildPatientFromReport(report, intakeProfile),
+    patient: buildPatientFromReport(report, intakeProfile, options),
     findings,
     integrityWarnings,
     metrics: buildMetricsFromFindings(findings, report),

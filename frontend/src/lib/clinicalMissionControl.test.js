@@ -72,6 +72,20 @@ describe("clinicalMissionControl", () => {
     assert.equal(model.patientInfo.allergies[0], "Penicillin");
   });
 
+  it("uses registry display name when analysis patient name is unknown", () => {
+    const report = {
+      summary: {
+        patient: { name: "Unknown patient", age: 55, sex: "male" },
+        clinical_findings: [],
+        arbitration: { hard_stop_count: 0, warning_count: 0 },
+      },
+    };
+    const model = buildMissionControlModel(report, null, { displayName: "Smith, A" });
+    assert.equal(model.patient.name, "Smith, A");
+    assert.equal(model.patient.age, 55);
+    assert.equal(model.patient.sex, "male");
+  });
+
   it("uses intake medications when a patient handoff report omits summary medications", () => {
     const report = {
       summary: {

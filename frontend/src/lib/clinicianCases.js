@@ -19,7 +19,10 @@ import { buildSparcDemoCase } from "./sparcDemoCase.js";
 const CLINICIAN_CASES_KEY = "openrx.clinician_cases";
 export const MAX_CLINICIAN_CASES = 25;
 
-export function clinicianCaseLabel(analysis, profile) {
+export function clinicianCaseLabel(analysis, profile, options = {}) {
+  const preferred = String(options.fallbackName || "").trim();
+  if (preferred) return preferred;
+
   const patient = analysis?.summary?.patient || {};
   if (patient.name && patient.name !== "Unknown patient") {
     const bits = [patient.name];
@@ -28,15 +31,9 @@ export function clinicianCaseLabel(analysis, profile) {
     return bits.join(" · ");
   }
 
-  const meds = (profile?.medications || [])
-    .map((item) => (typeof item === "string" ? item : item?.name))
-    .filter(Boolean);
-  if (meds.length) {
-    const preview = meds.slice(0, 2).join(", ");
-    return meds.length > 2 ? `${preview} +${meds.length - 2}` : preview;
-  }
-
-  return "Saved case";
+  // Never use medication names as the patient identity. Meds can change;
+  // the clinician renames explicitly when they want a real name.
+  return "New patient";
 }
 
 export function normalizeCaseName(name) {
