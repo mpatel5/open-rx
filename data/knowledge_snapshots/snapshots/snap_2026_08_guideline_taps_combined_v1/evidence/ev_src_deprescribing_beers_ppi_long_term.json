@@ -1,0 +1,11 @@
+{
+  "id": "ev_src_deprescribing_beers_ppi_long_term",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Long-term PPI use increases fracture, C. difficile, and hypomagnesemia risk without clear ongoing indication.",
+  "organization": null,
+  "sectionTitle": "Review Continuation",
+  "canonicalUrl": "",
+  "retrievedAt": null,
+  "documentHash": "9508c376838d800818718261987ffe80e7f5728c8fb240330e57cec57ed13626"
+}

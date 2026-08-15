@@ -1,0 +1,78 @@
+{
+  "id": "crit_src_beers_zolpidem_elderly",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
+  "subjectCodes": [
+    {
+      "system": "rxnorm",
+      "code": "39993",
+      "display": "zolpidem"
+    },
+    {
+      "system": "rxnorm",
+      "code": "74667",
+      "display": "zaleplon"
+    },
+    {
+      "system": "rxnorm",
+      "code": "461016",
+      "display": "eszopiclone"
+    }
+  ],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_zolpidem_elderly",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+  "sourceLanguage": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+  "evidenceIds": [
+    "ev_src_deprescribing_beers_zolpidem_elderly"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "clinicalAction": "deprescribe",
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "evaluatorDerivation": {
+    "derivationKind": "potentially_inappropriate_medication",
+    "description": "Medication or class listed as potentially inappropriate for the patient context."
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Taper and discontinue when possible; address sleep hygiene and treat contributing conditions.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:ags_beers_2023",
+    "sourceVersion": "2023",
+    "sourceSection": "potentially_inappropriate_medications_older_adults",
+    "sourceSpan": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+    "sourceSpanOriginal": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+    "sourceSpanNormalized": "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_beers_deprescribing_promotion_2026_08",
+    "knowledgeSnapshotId": "snap_2026_08_deprescribing_beers_v1",
+    "labelSetId": "ags_beers_2023",
+    "documentHash": "faff2686c60b58f7f03abaeafa932b2b46b564afe7c0211f5203e10e677ada0a",
+    "retrievedAt": "2026-07-25",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "AGS Beers Criteria",
+    "sourceOrganization": null,
+    "sectionHierarchy": [
+      "Deprescribe"
+    ],
+    "sourceQuoteHash": "d831a0da",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_deprescribing_beers_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

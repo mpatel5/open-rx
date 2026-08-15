@@ -1,6 +1,6 @@
 {
   "id": "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_gap",
   "routeId": "atrial_fibrillation",
@@ -350,7 +350,7 @@
     "criterionContentHash": "508f581c7625c2026caa00c7e9ed356e23b6d2a1d86bc74b5f01043c8cede91d",
     "snapshotContentHashAtReview": "688a093b5534e476a1797c2ca74a505992b3b26e675ef0e742435b98adcb9db2",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_af_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "sourceFidelityValidated": true,
   "clinicalReviewRecordId": "review_af_oral_anticoagulation_2026_07_24",

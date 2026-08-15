@@ -2,78 +2,84 @@
   "snapshot_id": "snap_2026_08_guideline_combined_v1",
   "snapshot_kind": "source_extracted_production_combined",
   "production_eligible": true,
-  "active": true,
+  "active": false,
   "policy_snapshot_id": "clinical_policy_v1",
   "description": "Combined governed guideline gaps \u2014 production default (Phase 3.6)",
   "validation_status": "source_span_revalidated",
   "source": "DailyMed SPL merged ingestion pipeline",
-  "criterion_count": 15,
-  "evidence_count": 15,
+  "criterion_count": 18,
+  "evidence_count": 18,
   "input_snapshots": [
     {
       "snapshot_id": "snap_2026_08_guideline_af_v1",
-      "content_hash": "bab93f9b738e887bd72445f1e993d96f12fb531d4b32d15e8f21f6e1e4c9fc64",
+      "content_hash": "33f7d0ea87adce2c1ef2bd54a43361824a715427aa8e0d35bce2877dd6c4c313",
       "criterion_count": 2,
       "evidence_count": 2
     },
     {
       "snapshot_id": "snap_2026_08_guideline_af_bleeding_v1",
-      "content_hash": "92e181e92b49e7943fd5f268bc5e8fc705ddd20ce9731b1de8ca80f1daf73d9b",
+      "content_hash": "c98fe8f28c5518b61bbf0405ba7b31a991ead25ee11b7e877ead55b8eb6071f9",
       "criterion_count": 3,
       "evidence_count": 3
     },
     {
       "snapshot_id": "snap_2026_08_guideline_hyperkalemia_v1",
-      "content_hash": "9351694a515045229167139bb856e9a571e4a6304a0c33b7fc2d489c2c115d43",
+      "content_hash": "c57572647e6bd44e037e8e613a0c584f58dd224330b9c1a97a4492afef87a66f",
       "criterion_count": 1,
       "evidence_count": 1
     },
     {
       "snapshot_id": "snap_2026_08_guideline_heart_failure_v1",
-      "content_hash": "9f2748da4f287feebbf24485d928b1530a0a15280f49039fb74885faf7a24102",
+      "content_hash": "3df0b47f90844e08ff82b4408b1efd4dd84ce89f1712daafba64579283f92bab",
       "criterion_count": 3,
       "evidence_count": 3
     },
     {
       "snapshot_id": "snap_2026_08_guideline_ckd_diabetes_v1",
-      "content_hash": "4b93a5e5bad5e38fd2405d8947079a7ab22c3ed9ee5710f1f44bd6158a9e2e59",
+      "content_hash": "439739b910d479acfd6d9699efedb396063774bda0e43b307a22fe452e442897",
       "criterion_count": 1,
       "evidence_count": 1
     },
     {
       "snapshot_id": "snap_2026_08_guideline_diabetes_v1",
-      "content_hash": "c94148477612680f33ca3cb8c1622594a6d50163e735539f6887f4edf2976ddc",
+      "content_hash": "fd4258ed1af9784ca172e6b60615e4b2eaf0f020c810a7bd9ad523c53c700c79",
       "criterion_count": 1,
       "evidence_count": 1
     },
     {
       "snapshot_id": "snap_2026_08_guideline_copd_v1",
-      "content_hash": "37e60828194239052e46338abf174b3dac7fa8a5dc4381a89ed9c4688297d80d",
+      "content_hash": "6a0d2ad4938d912dfdd72836cf2839a40ca3f6071396be6549c6a48a557e96f0",
       "criterion_count": 2,
       "evidence_count": 2
     },
     {
       "snapshot_id": "snap_2026_08_guideline_asthma_v1",
-      "content_hash": "bd7470fd59fba4e054668973222911414957f7090fd7acfc155b1264064386bb",
+      "content_hash": "41eaaa7eedf52c2a609bac21e20412d438973ac4e63b3a54f69bd18d0b65cd01",
       "criterion_count": 1,
       "evidence_count": 1
     },
     {
       "snapshot_id": "snap_2026_08_guideline_hypertension_v1",
-      "content_hash": "dffbbf617ed45fb1451706279558fc208ed83dde71cc392e64b4e98e78ccb681",
+      "content_hash": "fd6d28b67b5022f2faf5df981a07a1e8efe2e876725b346f66e92c5b3444481c",
       "criterion_count": 1,
       "evidence_count": 1
     },
     {
       "snapshot_id": "snap_2026_08_guideline_lipids_v1",
-      "content_hash": "5414b3bf611e115bcaf8f18f18d3bc8812a6e0fea20f7f48d112ae1f65e129ae",
+      "content_hash": "7b05c9e415222f4f22b840db7bb798a699a16a3feea67699a3fe5ac47c05531a",
       "criterion_count": 1,
       "evidence_count": 1
+    },
+    {
+      "snapshot_id": "snap_2026_08_deprescribing_beers_v1",
+      "content_hash": "77bda98f9c77d57bcdf01379b38e8776028210062b39af0a5ce63d6aed99cc93",
+      "criterion_count": 3,
+      "evidence_count": 3
     }
   ],
   "admission_report": {
     "admitted_by_domain": {
-      "other": 15
+      "other": 18
     },
     "rejected": [
       {
@@ -85,6 +91,5 @@
     "duplicates": [],
     "conflicts": []
   },
-  "content_hash": "74559c62879e877146951ccfdd72c188f6afec3581c44746bb31be89689b98a1",
-  "activated_at": "2026-08-11T23:46:16.183288+00:00"
+  "content_hash": "6ed452fd84121c10b7730c7c3b5cce15b1123cadf78017f8ddc7301908d6d0af"
 }

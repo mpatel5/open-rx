@@ -40,9 +40,12 @@ function PatientRow({ row, onOpenSubmission }) {
 export default function ClinicianHome({
   patientRows = [],
   workflowCounts = {},
+  draftIntakes = [],
   clinicianName = null,
   onNavigate,
   onOpenSubmission,
+  onStartNewReview,
+  onResumeDraft,
 }) {
   const filteredRows = patientRows.filter(
     (row) => (row.workflowBucket || row.patient?.workflowBucket)
@@ -63,10 +66,17 @@ export default function ClinicianHome({
           <div>
             <p className="cmc-nav-kicker">OpenRx Clinical Mission Control</p>
             <h1 className="cmc-patient-name">Patient review requests</h1>
-            <p className="muted">Open a patient-submitted report, respond, and complete the handoff.</p>
+            <p className="muted">
+              Open a patient-submitted report, or start a structured clinician review.
+            </p>
           </div>
           <div className="cmc-dashboard-header-side">
             {clinicianName && <p className="cmc-dashboard-clinician">{clinicianName}</p>}
+            {onStartNewReview && (
+              <button type="button" className="primary-button" onClick={onStartNewReview}>
+                Start structured review
+              </button>
+            )}
           </div>
         </header>
 
@@ -75,6 +85,11 @@ export default function ClinicianHome({
             label="Inbox requests"
             description="Patient reports assigned to you"
             value={workflowCounts[WORKFLOW_BUCKET.NEEDS_CLINICIAN_REVIEW] ?? 0}
+          />
+          <DashboardMetricCard
+            label="Draft intakes"
+            description="Structured reviews in progress"
+            value={draftIntakes.length}
           />
         </section>
 
@@ -98,6 +113,31 @@ export default function ClinicianHome({
             </div>
           )}
         </section>
+
+        {onResumeDraft && (
+          <section className="cmc-panel-section" aria-labelledby="cmc-draft-intakes-title">
+            <h2 id="cmc-draft-intakes-title" className="cmc-section-title">Draft intakes</h2>
+            {draftIntakes.length === 0 ? (
+              <div className="cmc-panel-empty"><p>No structured reviews in progress.</p></div>
+            ) : (
+              <div className="cmc-panel-list" role="list">
+                {draftIntakes.map((draft) => (
+                  <button
+                    key={draft.id}
+                    type="button"
+                    className="cmc-panel-row cmc-panel-row--draft"
+                    onClick={() => onResumeDraft(draft)}
+                  >
+                    <div className="cmc-panel-row-main">
+                      <p className="cmc-panel-row-title">{draft.label}</p>
+                      <p className="cmc-panel-row-meta">Step: {draft.intakeStepLabel}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
     </div>
   );

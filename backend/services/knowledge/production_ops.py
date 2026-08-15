@@ -44,6 +44,7 @@ PRODUCTION_GUIDELINE_INPUT_SNAPSHOTS: tuple[str, ...] = (
     "snap_2026_08_guideline_asthma_v1",
     "snap_2026_08_guideline_hypertension_v1",
     "snap_2026_08_guideline_lipids_v1",
+    "snap_2026_08_deprescribing_beers_v1",
 )
 
 PRODUCTION_FEATURE_FLAG_DEFAULTS: dict[str, str] = {

@@ -1,6 +1,6 @@
 {
   "id": "crit_src_copd_bronchodilator_monotherapy_gap",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_optimization",
   "routeId": "copd",
@@ -84,7 +84,7 @@
     ],
     "sourceQuoteHash": "517446c6",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_copd_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

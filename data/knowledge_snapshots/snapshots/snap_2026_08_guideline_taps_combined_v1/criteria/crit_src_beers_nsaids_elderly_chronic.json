@@ -1,0 +1,67 @@
+{
+  "id": "crit_src_beers_nsaids_elderly_chronic",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
+  "subjectCodes": [],
+  "criterionType": "deprescribing",
+  "matchedCondition": "beers_nsaids_elderly_chronic",
+  "applicability": {
+    "kind": "comparison",
+    "factType": "demographic",
+    "code": "age",
+    "operator": ">=",
+    "value": 65
+  },
+  "sourceAction": "Reassess indication; prefer acetaminophen, topical agents, or lowest-dose shortest-course NSAID.",
+  "sourceLanguage": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+  "evidenceIds": [
+    "ev_src_deprescribing_beers_nsaids_elderly_chronic"
+  ],
+  "lifecycleStatus": "active",
+  "validationMethod": "human_pharmacist_review",
+  "sourceStrength": "moderate",
+  "clinicalAction": "review_continuation",
+  "provenanceClassification": "source_extracted",
+  "sourceAuthoritative": true,
+  "compatibilityBridge": false,
+  "automaticGapEvaluationEligible": true,
+  "sourceFidelityValidated": true,
+  "requiresAllRxclassGroups": [
+    [
+      "nonsteroidal anti-inflammatory"
+    ]
+  ],
+  "evaluatorDerivation": {
+    "derivationKind": "potentially_inappropriate_medication",
+    "description": "Medication or class listed as potentially inappropriate for the patient context."
+  },
+  "sourceDerivedRecommendation": {
+    "recommendationAction": "Reassess indication; prefer acetaminophen, topical agents, or lowest-dose shortest-course NSAID.",
+    "automaticGapEvaluationEligible": true
+  },
+  "sourceProvenance": {
+    "sourceDocumentId": "guideline:ags_beers_2023",
+    "sourceVersion": "2023",
+    "sourceSection": "potentially_inappropriate_medications_older_adults",
+    "sourceSpan": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+    "sourceSpanOriginal": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+    "sourceSpanNormalized": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+    "extractionMethod": "bridge_to_source_promotion_v1",
+    "validationRecordId": "val_beers_deprescribing_promotion_2026_08",
+    "knowledgeSnapshotId": "snap_2026_08_deprescribing_beers_v1",
+    "labelSetId": "ags_beers_2023",
+    "documentHash": "03b1df65f589aefe7ef667b1575f1dcfbf2a687f8fcc32e14b956885ea45306e",
+    "retrievedAt": "2026-07-25",
+    "parserVersion": "bridge_promotion_v1",
+    "extractorVersion": "bridge_promotion_v1",
+    "sourceTitle": "AGS Beers Criteria",
+    "sourceOrganization": null,
+    "sectionHierarchy": [
+      "Review Continuation"
+    ],
+    "sourceQuoteHash": "1e8e7d1d",
+    "sourceKnowledgeSnapshotId": "snap_2026_08_deprescribing_beers_v1",
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
+  },
+  "supersedes": [],
+  "supersededBy": null
+}

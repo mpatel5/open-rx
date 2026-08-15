@@ -1,6 +1,6 @@
 {
   "id": "crit_src_hyperkalemia_raas_triple",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [
     {
       "system": "rxnorm",
@@ -142,7 +142,7 @@
     ],
     "sourceQuoteHash": "5aa22288",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_hyperkalemia_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

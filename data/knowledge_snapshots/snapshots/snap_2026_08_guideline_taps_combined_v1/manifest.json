@@ -10,8 +10,8 @@
     "guideline_gaps",
     "screening_instruments"
   ],
-  "criterion_count": 15,
-  "evidence_count": 15,
+  "criterion_count": 18,
+  "evidence_count": 18,
   "screening_instrument_count": 1,
   "knowledge_review_count": 1,
   "source_artifact_count": 1,
@@ -26,9 +26,9 @@
     {
       "snapshot_id": "snap_2026_08_guideline_combined_v1",
       "role": "preserve_all_production_guideline_content",
-      "content_hash": "74559c62879e877146951ccfdd72c188f6afec3581c44746bb31be89689b98a1",
-      "criterion_count": 15,
-      "evidence_count": 15
+      "content_hash": "6ed452fd84121c10b7730c7c3b5cce15b1123cadf78017f8ddc7301908d6d0af",
+      "criterion_count": 18,
+      "evidence_count": 18
     },
     {
       "snapshot_id": "snap_2026_08_substance_evidence_v3",
@@ -51,7 +51,7 @@
     "question_count": 33
   },
   "admission_report": {
-    "included_count": 40,
+    "included_count": 49,
     "excluded_count": 43,
     "guideline_criteria_ids": [
       "crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055",
@@ -59,6 +59,9 @@
       "crit_src_af_anticoagulant_nsaid",
       "crit_src_af_triple_antithrombotic",
       "crit_src_asthma_ics_controller_gap",
+      "crit_src_beers_nsaids_elderly_chronic",
+      "crit_src_beers_ppi_long_term",
+      "crit_src_beers_zolpidem_elderly",
       "crit_src_copd_bronchodilator_monotherapy_gap",
       "crit_src_copd_maintenance_inhaler_gap",
       "crit_src_diabetes_ascvd_glp1_or_sglt2_gap",
@@ -78,6 +81,9 @@
       "ev_src_asthma_ics_controller_gap",
       "ev_src_copd_bronchodilator_monotherapy_gap",
       "ev_src_copd_maintenance_inhaler_gap",
+      "ev_src_deprescribing_beers_nsaids_elderly_chronic",
+      "ev_src_deprescribing_beers_ppi_long_term",
+      "ev_src_deprescribing_beers_zolpidem_elderly",
       "ev_src_diabetes_ascvd_glp1_or_sglt2_gap",
       "ev_src_diabetes_ckd_sglt2i_gap",
       "ev_src_hf_missing_beta_blocker",
@@ -115,6 +121,24 @@
       {
         "path": "criteria/crit_src_asthma_ics_controller_gap.json",
         "id": "crit_src_asthma_ics_controller_gap",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
+        "path": "criteria/crit_src_beers_nsaids_elderly_chronic.json",
+        "id": "crit_src_beers_nsaids_elderly_chronic",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
+        "path": "criteria/crit_src_beers_ppi_long_term.json",
+        "id": "crit_src_beers_ppi_long_term",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
+        "path": "criteria/crit_src_beers_zolpidem_elderly.json",
+        "id": "crit_src_beers_zolpidem_elderly",
         "source_snapshot": "snap_2026_08_guideline_combined_v1",
         "reason": "preserve_active_production_guideline_content"
       },
@@ -221,6 +245,24 @@
         "reason": "preserve_active_production_guideline_content"
       },
       {
+        "path": "evidence/ev_src_deprescribing_beers_nsaids_elderly_chronic.json",
+        "id": "ev_src_deprescribing_beers_nsaids_elderly_chronic",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
+        "path": "evidence/ev_src_deprescribing_beers_ppi_long_term.json",
+        "id": "ev_src_deprescribing_beers_ppi_long_term",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
+        "path": "evidence/ev_src_deprescribing_beers_zolpidem_elderly.json",
+        "id": "ev_src_deprescribing_beers_zolpidem_elderly",
+        "source_snapshot": "snap_2026_08_guideline_combined_v1",
+        "reason": "preserve_active_production_guideline_content"
+      },
+      {
         "path": "evidence/ev_src_diabetes_ascvd_glp1_or_sglt2_gap.json",
         "id": "ev_src_diabetes_ascvd_glp1_or_sglt2_gap",
         "source_snapshot": "snap_2026_08_guideline_combined_v1",
@@ -280,7 +322,7 @@
         "id": "inst_nida_taps_v1",
         "source_snapshot": "snap_2026_08_substance_evidence_v3",
         "reason": "taps_clinical_validation_approved_activation_blocked",
-        "sha256": "4b06813cd603aaf781e79ef511ba73b330f855bad3c7d22b85ea362ece1e102a"
+        "sha256": "68f2d9b024588a718f9b3a59cb898909750cc1c6e18de52bec9ba0d70759acca"
       },
       {
         "path": "source_artifacts/art_nida_taps_v1_admission.json",
@@ -334,6 +376,24 @@
       {
         "path": "clinical_review_packets/taps_combined_parallel_vs_production_v1.json",
         "id": "taps_combined_parallel_vs_production_v1.json",
+        "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+        "reason": "preserved_post_build_parallel_comparison_packet"
+      },
+      {
+        "path": "clinical_review_packets/taps_accessibility_manual_closeout_v1.json",
+        "id": "taps_accessibility_manual_closeout_v1.json",
+        "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+        "reason": "preserved_post_build_parallel_comparison_packet"
+      },
+      {
+        "path": "clinical_review_packets/taps_combined_activation_readiness_audit_v1.json",
+        "id": "taps_combined_activation_readiness_audit_v1.json",
+        "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+        "reason": "preserved_post_build_parallel_comparison_packet"
+      },
+      {
+        "path": "clinical_review_packets/taps_production_activation_package_v1.json",
+        "id": "taps_production_activation_package_v1.json",
         "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
         "reason": "preserved_post_build_parallel_comparison_packet"
       }
@@ -557,15 +617,14 @@
     ]
   },
   "activation_status": {
-    "active": true,
-    "production_eligible": true,
-    "active_json_modified": true,
-    "activated_at": "2026-08-13T22:28:31Z",
-    "activation_authority": "human_user_chat_explicit_ACTIVATE_override",
-    "note": "Re-applied after test harness pointer restore; user will walk through a11y."
+    "active": false,
+    "production_eligible": false,
+    "active_json_modified": false,
+    "note": "Candidate only. Keep active.json pointing at snap_2026_08_guideline_combined_v1 until explicit activation approval."
   },
-  "built_at": "2026-08-13T19:06:29Z",
+  "built_at": "2026-08-15T00:42:37Z",
   "builder": "guideline_taps_combined_builder",
-  "content_hash": "6296fdd762e0d4b1106c7ab8f5b475eb6dab851f8af472cd664e63f5f5162f9f",
-  "activated_at": "2026-08-13T22:28:31Z"
+  "content_hash": "ad816c84b7049a5945e703b519a9396cefcf11ff9e6b2ef775ea0727250368d6",
+  "production_activation_note": "Activated with AGS Beers deprescribing criteria promoted into guideline combined.",
+  "activated_at": "2026-08-15T00:59:50.856883+00:00"
 }

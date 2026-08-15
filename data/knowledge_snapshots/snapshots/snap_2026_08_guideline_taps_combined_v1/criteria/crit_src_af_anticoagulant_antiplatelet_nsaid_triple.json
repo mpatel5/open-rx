@@ -1,6 +1,6 @@
 {
   "id": "crit_src_af_anticoagulant_antiplatelet_nsaid_triple",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_optimization",
   "routeId": "atrial_fibrillation",
@@ -71,7 +71,7 @@
     ],
     "sourceQuoteHash": "fe4935ea",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_af_bleeding_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

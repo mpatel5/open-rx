@@ -111,34 +111,38 @@ function pickUrl(...candidates) {
   return null;
 }
 
+const BEERS_ZOLPIDEM_SUPPORTING = [
+  {
+    id: "crit_src_beers_zolpidem_elderly",
+    sourceType: "guideline",
+    relationship: "supporting",
+    sourceId: "ags_beers_2023",
+    organization: "American Geriatrics Society",
+    title: "AGS Beers Criteria",
+    guideline: "AGS Beers Criteria",
+    guidelineDisplay: "AGS Beers Criteria",
+    guidelineConcern:
+      "Nonbenzodiazepine benzodiazepine-receptor agonist hypnotics may increase the risk of delirium, falls, fractures, emergency department visits, and hospitalizations in older adults.",
+    howItSupports:
+      "The FDA label establishes the recommended geriatric dose. The AGS Beers Criteria provides additional geriatric safety context supporting review of continued use and dose burden.",
+    recommendationRelationship: "Supporting evidence only",
+    recommendationNote:
+      "This guideline did not independently generate the FDA dose-exceedance finding.",
+    document: "AGS Beers Criteria",
+    version: "2023",
+    sectionLocator: "Deprescribe",
+    snapshotId: "snap_2026_08_guideline_taps_combined_v1",
+    knowledgeSnapshotId: "snap_2026_08_guideline_taps_combined_v1",
+    criterionId: "crit_src_beers_zolpidem_elderly",
+    excerpt:
+      "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
+  },
+];
+
 const KNOWN_SUPPORTING_BY_CRITERION = {
-  crit_dose_override_zolpidem_geriatric_max: [
-    {
-      id: "crit_deprescribing_beers_zolpidem_elderly",
-      sourceType: "guideline",
-      relationship: "supporting",
-      sourceId: "ags_beers_2023",
-      organization: "American Geriatrics Society",
-      title: "AGS Beers Criteria",
-      guideline: "AGS Beers Criteria",
-      guidelineDisplay: "AGS Beers Criteria",
-      guidelineConcern:
-        "Nonbenzodiazepine benzodiazepine-receptor agonist hypnotics may increase the risk of delirium, falls, fractures, emergency department visits, and hospitalizations in older adults.",
-      howItSupports:
-        "The FDA label establishes the recommended geriatric dose. The AGS Beers Criteria provides additional geriatric safety context supporting review of continued use and dose burden.",
-      recommendationRelationship: "Supporting evidence only",
-      recommendationNote:
-        "This guideline did not independently generate the FDA dose-exceedance finding.",
-      document: "AGS Beers Criteria",
-      version: "2023",
-      sectionLocator: "Deprescribe",
-      snapshotId: "snap_2026_07_clinical_v1",
-      knowledgeSnapshotId: "snap_2026_07_clinical_v1",
-      criterionId: "crit_deprescribing_beers_zolpidem_elderly",
-      excerpt:
-        "Nonbenzodiazepine hypnotics increase falls, fractures, and delirium in older adults.",
-    },
-  ],
+  crit_dose_override_zolpidem_geriatric_max: BEERS_ZOLPIDEM_SUPPORTING,
+  crit_src_beers_zolpidem_elderly: BEERS_ZOLPIDEM_SUPPORTING,
+  crit_deprescribing_beers_zolpidem_elderly: BEERS_ZOLPIDEM_SUPPORTING,
 };
 
 function findingCriterionId(finding) {

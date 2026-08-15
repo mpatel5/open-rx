@@ -1,6 +1,6 @@
 {
   "id": "crit_src_hypertension_monotherapy_gap",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_optimization",
   "routeId": "hypertension",
@@ -64,7 +64,7 @@
     ],
     "sourceQuoteHash": "8232d966",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_hypertension_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

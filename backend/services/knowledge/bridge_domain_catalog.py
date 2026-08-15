@@ -101,4 +101,26 @@ BRIDGE_DOMAIN_PROMOTIONS: list[dict[str, Any]] = [
             {"rule_id": "lipid_ascvd_statin_gap", "criterion_id": "crit_guideline_lipid_ascvd_statin_gap"},
         ],
     },
+    {
+        "snapshot_id": "snap_2026_08_deprescribing_beers_v1",
+        "description": "AGS Beers Criteria deprescribing — bridge to source promotion",
+        "source_document_id": "guideline:ags_beers_2023",
+        "source_section": "potentially_inappropriate_medications_older_adults",
+        "validation_record_id": "val_beers_deprescribing_promotion_2026_08",
+        "source_version": "2023",
+        "rules": [
+            {
+                "rule_id": "beers_zolpidem_elderly",
+                "criterion_id": "crit_deprescribing_beers_zolpidem_elderly",
+            },
+            {
+                "rule_id": "beers_nsaids_elderly_chronic",
+                "criterion_id": "crit_deprescribing_beers_nsaids_elderly_chronic",
+            },
+            {
+                "rule_id": "beers_ppi_long_term",
+                "criterion_id": "crit_deprescribing_beers_ppi_long_term",
+            },
+        ],
+    },
 ]

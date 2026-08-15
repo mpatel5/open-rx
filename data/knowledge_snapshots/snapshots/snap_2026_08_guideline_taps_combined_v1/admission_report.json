@@ -1,6 +1,6 @@
 {
   "snapshot_id": "snap_2026_08_guideline_taps_combined_v1",
-  "built_at": "2026-08-13T19:06:29Z",
+  "built_at": "2026-08-15T00:42:37Z",
   "included": [
     {
       "path": "criteria/crit_src_4_2_1_oral_anticoagulation_for_stroke_prevention_acc_aha_af_2023_acca9055.json",
@@ -29,6 +29,24 @@
     {
       "path": "criteria/crit_src_asthma_ics_controller_gap.json",
       "id": "crit_src_asthma_ics_controller_gap",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_beers_nsaids_elderly_chronic.json",
+      "id": "crit_src_beers_nsaids_elderly_chronic",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_beers_ppi_long_term.json",
+      "id": "crit_src_beers_ppi_long_term",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "criteria/crit_src_beers_zolpidem_elderly.json",
+      "id": "crit_src_beers_zolpidem_elderly",
       "source_snapshot": "snap_2026_08_guideline_combined_v1",
       "reason": "preserve_active_production_guideline_content"
     },
@@ -135,6 +153,24 @@
       "reason": "preserve_active_production_guideline_content"
     },
     {
+      "path": "evidence/ev_src_deprescribing_beers_nsaids_elderly_chronic.json",
+      "id": "ev_src_deprescribing_beers_nsaids_elderly_chronic",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_deprescribing_beers_ppi_long_term.json",
+      "id": "ev_src_deprescribing_beers_ppi_long_term",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
+      "path": "evidence/ev_src_deprescribing_beers_zolpidem_elderly.json",
+      "id": "ev_src_deprescribing_beers_zolpidem_elderly",
+      "source_snapshot": "snap_2026_08_guideline_combined_v1",
+      "reason": "preserve_active_production_guideline_content"
+    },
+    {
       "path": "evidence/ev_src_diabetes_ascvd_glp1_or_sglt2_gap.json",
       "id": "ev_src_diabetes_ascvd_glp1_or_sglt2_gap",
       "source_snapshot": "snap_2026_08_guideline_combined_v1",
@@ -194,7 +230,7 @@
       "id": "inst_nida_taps_v1",
       "source_snapshot": "snap_2026_08_substance_evidence_v3",
       "reason": "taps_clinical_validation_approved_activation_blocked",
-      "sha256": "4b06813cd603aaf781e79ef511ba73b330f855bad3c7d22b85ea362ece1e102a"
+      "sha256": "68f2d9b024588a718f9b3a59cb898909750cc1c6e18de52bec9ba0d70759acca"
     },
     {
       "path": "source_artifacts/art_nida_taps_v1_admission.json",
@@ -248,6 +284,24 @@
     {
       "path": "clinical_review_packets/taps_combined_parallel_vs_production_v1.json",
       "id": "taps_combined_parallel_vs_production_v1.json",
+      "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+      "reason": "preserved_post_build_parallel_comparison_packet"
+    },
+    {
+      "path": "clinical_review_packets/taps_accessibility_manual_closeout_v1.json",
+      "id": "taps_accessibility_manual_closeout_v1.json",
+      "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+      "reason": "preserved_post_build_parallel_comparison_packet"
+    },
+    {
+      "path": "clinical_review_packets/taps_combined_activation_readiness_audit_v1.json",
+      "id": "taps_combined_activation_readiness_audit_v1.json",
+      "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
+      "reason": "preserved_post_build_parallel_comparison_packet"
+    },
+    {
+      "path": "clinical_review_packets/taps_production_activation_package_v1.json",
+      "id": "taps_production_activation_package_v1.json",
       "source_snapshot": "snap_2026_08_guideline_taps_combined_v1",
       "reason": "preserved_post_build_parallel_comparison_packet"
     }

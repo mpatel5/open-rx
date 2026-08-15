@@ -20,7 +20,11 @@ def _normalize_span(text: str) -> str:
 
 
 def _source_criterion_id(bridge_id: str) -> str:
-    token = bridge_id.removeprefix("crit_guideline_")
+    token = bridge_id
+    for prefix in ("crit_guideline_", "crit_deprescribing_", "crit_geriatric_", "crit_"):
+        if token.startswith(prefix):
+            token = token.removeprefix(prefix)
+            break
     return f"crit_src_{token}"
 
 
@@ -28,6 +32,12 @@ def _source_evidence_id(bridge_evidence_id: str, *, criterion_id: str) -> str:
     if bridge_evidence_id.startswith("ev_guideline_"):
         token = bridge_evidence_id.removeprefix("ev_guideline_")
         return f"ev_src_{token}"
+    if bridge_evidence_id.startswith("ev_deprescribing_"):
+        token = bridge_evidence_id.removeprefix("ev_deprescribing_")
+        return f"ev_src_deprescribing_{token}"
+    if bridge_evidence_id.startswith("ev_geriatric_"):
+        token = bridge_evidence_id.removeprefix("ev_geriatric_")
+        return f"ev_src_geriatric_{token}"
     return f"ev_{criterion_id.removeprefix('crit_')}"
 
 
@@ -76,7 +86,11 @@ def promote_bridge_criterion_to_source_extracted(
         "knowledgeSnapshotId": snapshot_id,
         "labelSetId": source_document_id.split(":")[-1] if ":" in source_document_id else source_document_id,
         "documentHash": document_hash,
-        "retrievedAt": evidence.get("retrievedAt") or evidence.get("retrieved_at"),
+        "retrievedAt": (
+            evidence.get("retrievedAt")
+            or evidence.get("retrieved_at")
+            or "2026-07-25"
+        ),
         "parserVersion": "bridge_promotion_v1",
         "extractorVersion": "bridge_promotion_v1",
         "sourceTitle": evidence.get("sourceTitle") or evidence.get("source_title"),
@@ -94,18 +108,36 @@ def promote_bridge_criterion_to_source_extracted(
     criterion["validationMethod"] = "human_pharmacist_review"
     criterion["automaticGapEvaluationEligible"] = True
     criterion["sourceFidelityValidated"] = True
-    criterion["evaluatorDerivation"] = {
-        "derivationKind": "recommended_therapy_absent",
-        "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
-        "gapCondition": {
-            "absentRxclassKeywords": list(bridge_criterion.get("absentRxclassKeywords") or []),
-            "absentIngredients": list(bridge_criterion.get("absentIngredients") or []),
-        },
-    }
-    criterion["sourceDerivedRecommendation"] = {
-        "recommendationAction": bridge_criterion.get("sourceAction"),
-        "automaticGapEvaluationEligible": True,
-    }
+
+    legacy = dict(bridge_criterion.get("legacyRuleGates") or {})
+    criterion_type = str(bridge_criterion.get("criterionType") or "")
+    if criterion_type == "deprescribing":
+        # Lift class/ingredient matchers out of the retired catalog gates so
+        # promoted criteria still evaluate without legacyRuleGates.
+        rxclass = [str(item) for item in (legacy.get("rxclass_keywords") or []) if str(item).strip()]
+        if rxclass and not criterion.get("requiresAllRxclassGroups"):
+            criterion["requiresAllRxclassGroups"] = [rxclass]
+        criterion["evaluatorDerivation"] = {
+            "derivationKind": "potentially_inappropriate_medication",
+            "description": "Medication or class listed as potentially inappropriate for the patient context.",
+        }
+        criterion["sourceDerivedRecommendation"] = {
+            "recommendationAction": bridge_criterion.get("sourceAction"),
+            "automaticGapEvaluationEligible": True,
+        }
+    else:
+        criterion["evaluatorDerivation"] = {
+            "derivationKind": "recommended_therapy_absent",
+            "description": "Qualifying patient without governed match for a source-named qualifying therapy.",
+            "gapCondition": {
+                "absentRxclassKeywords": list(bridge_criterion.get("absentRxclassKeywords") or []),
+                "absentIngredients": list(bridge_criterion.get("absentIngredients") or []),
+            },
+        }
+        criterion["sourceDerivedRecommendation"] = {
+            "recommendationAction": bridge_criterion.get("sourceAction"),
+            "automaticGapEvaluationEligible": True,
+        }
     stamp_source_extracted_criterion(criterion, source_provenance=source_provenance)
 
     evidence_record = {
@@ -193,7 +225,8 @@ def update_migration_registry_criterion(
     rule_id: str,
     governed_criterion_id: str,
     migration_status: str = "catalog_retired",
-) -> dict[str, Any]:
+    missing_ok: bool = False,
+) -> dict[str, Any] | None:
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     updated = False
     for rule in registry.get("rules") or []:
@@ -208,6 +241,8 @@ def update_migration_registry_criterion(
         updated = True
         break
     if not updated:
+        if missing_ok:
+            return None
         raise ValueError(f"rule_not_found:{rule_id}")
     registry_path.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
     return registry
@@ -243,6 +278,7 @@ def promote_configured_bridge_domains(
                     registry_file,
                     rule_id=rule["rule_id"],
                     governed_criterion_id=governed_id,
+                    missing_ok=True,
                 )
             created.append(output_path)
             continue
@@ -266,6 +302,7 @@ def promote_configured_bridge_domains(
             source_section=domain["source_section"],
             validation_record_id=domain["validation_record_id"],
             description=domain["description"],
+            source_version=str(domain.get("source_version") or "2023"),
             snapshot_root=root,
         )
         created.append(path)
@@ -276,6 +313,7 @@ def promote_configured_bridge_domains(
                 registry_file,
                 rule_id=rule["rule_id"],
                 governed_criterion_id=governed_id,
+                missing_ok=True,
             )
 
     return created

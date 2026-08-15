@@ -142,7 +142,20 @@ def build_guideline_taps_combined_snapshot(
     for folder in ("criteria", "evidence"):
         copied = _copy_json_tree(guideline / folder, output / folder)
         for name in copied:
-            payload = json.loads((output / folder / name).read_text())
+            path = output / folder / name
+            payload = json.loads(path.read_text())
+            # Criteria must claim the combined snapshot id or the governed
+            # evaluator skips them (knowledgeSnapshotId must match active id).
+            if folder == "criteria" and isinstance(payload, dict):
+                payload["knowledgeSnapshotId"] = output_snapshot_id
+                provenance = dict(payload.get("sourceProvenance") or {})
+                provenance.setdefault(
+                    "sourceKnowledgeSnapshotId",
+                    provenance.get("mergedIntoSnapshotId") or guideline_snapshot_id,
+                )
+                provenance["mergedIntoSnapshotId"] = output_snapshot_id
+                payload["sourceProvenance"] = provenance
+                path.write_text(json.dumps(payload, indent=2) + "\n")
             rid = _record_id(payload, "criterion_id", "id", "evidence_id")
             report.included.append(
                 {

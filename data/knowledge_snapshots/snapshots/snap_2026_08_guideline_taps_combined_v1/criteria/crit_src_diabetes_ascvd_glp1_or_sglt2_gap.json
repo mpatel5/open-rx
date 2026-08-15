@@ -1,6 +1,6 @@
 {
   "id": "crit_src_diabetes_ascvd_glp1_or_sglt2_gap",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_gap",
   "routeId": "diabetes",
@@ -74,7 +74,7 @@
     ],
     "sourceQuoteHash": "0c10ef8c",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_diabetes_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

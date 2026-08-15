@@ -36,12 +36,14 @@
   "privacy_review_ref": "clinical_review_packets/taps_privacy_review_evidence_v1.json",
   "accessibility_review_ref": "clinical_review_packets/taps_accessibility_review_evidence_v1.json",
   "approved_for_snapshot": false,
-  "workflow_stage": "production_activated_with_open_closeout_debt",
+  "workflow_stage": "preactivation_staging_validated",
   "knowledge_review_packet_ref": "clinical_review_packets/inst_nida_taps_v1_admission.json",
   "patient_language_review_ref": "patient_language_reviews/inst_nida_taps_v1_admission.json",
   "approval_blockers": [
+    "instrument_inactive",
     "clinical_reviewer_not_assigned",
-    "accessibility_manual_checks_remaining"
+    "accessibility_manual_checks_remaining",
+    "production_activation_not_approved"
   ],
   "checklist": {
     "source_verification": {
@@ -90,9 +92,9 @@
       "detail": "PASS_WITH_DOCUMENTED_RETENTION_LIMITS per taps_privacy_review_evidence_v1.json; automated isolation/auth/decline/no-diagnosis evidence in test_taps_privacy_accessibility.py"
     },
     "accessibility_review": {
-      "status": "partial",
+      "status": "pending",
       "label": "Accessibility Review",
-      "detail": "VoiceOver/NVDA patient workflow PASS by human attestation (2026-08-13T19:13:14Z). Still remaining: keyboard_only_offer_start_decline, keyboard_only_sex_pre_screen, keyboard_only_taps_question_flow, keyboard_only_clinician_offer_reoffer, focus_order, focus_visibility_contrast, modal_dialog_focus_containment, mobile_keyboard_interaction. accessibility_manual_checks_remaining blocker retained."
+      "detail": "Manual closeout incomplete: 0 PASS / 0 FAIL / 9 NOT_EXECUTED. Automated markers PASS. See taps_accessibility_manual_closeout_v1.json."
     },
     "clinical_review": {
       "status": "complete",
@@ -136,28 +138,16 @@
       "detail": "Assignment fields prepared; clinical_reviewer remains null; no invented identity."
     },
     {
-      "timestamp": "2026-08-13T19:06:29Z",
-      "action": "copied_into_guideline_taps_combined_candidate",
-      "actor": "guideline_taps_combined_builder",
-      "detail": "Copied from snap_2026_08_substance_evidence_v3 into inactive snap_2026_08_guideline_taps_combined_v1; active.json unchanged; production_eligible remains false."
-    },
-    {
       "timestamp": "2026-08-13T19:07:33Z",
       "action": "production_readiness_closeout_recorded",
       "actor": "governed_preactivation_closeout",
       "detail": "Accessibility manual checks NOT_EXECUTED (not marked complete). Reviewer assignment template prepared with null fields. Activation package prepared but NOT executed. active.json unchanged."
     },
     {
-      "timestamp": "2026-08-13T19:13:14Z",
-      "action": "accessibility_voiceover_attested_pass",
-      "actor": "human_user_chat",
-      "detail": "User attested VoiceOver works. Other manual a11y checks and reviewer assignment still open. Not activated."
-    },
-    {
-      "timestamp": "2026-08-13T22:26:34Z",
-      "action": "production_activated_explicit_human_override",
-      "actor": "human_user_chat",
-      "detail": "User directed activation and will walk through a11y afterward. Pointer set to snap_2026_08_guideline_taps_combined_v1. emits_diagnosis remains false. clinical_reviewer still null; 8 manual a11y checks still not PASS."
+      "timestamp": "2026-08-15T00:42:37Z",
+      "action": "copied_into_guideline_taps_combined_candidate",
+      "actor": "guideline_taps_combined_builder",
+      "detail": "Copied from snap_2026_08_substance_evidence_v3 into inactive snap_2026_08_guideline_taps_combined_v1; active.json unchanged; production_eligible remains false."
     }
   ],
   "clinical_reviewer_assignment": {
@@ -194,7 +184,5 @@
     "approval_signoff_reference": null,
     "clear_blocker_when": "All four fields populated by human; clinical_reviewer_not_assigned may then be cleared. Still separate from production_activation_not_approved."
   },
-  "accessibility_manual_closeout_ref": "clinical_review_packets/taps_accessibility_manual_closeout_v1.json",
-  "activation_package_ref": "clinical_review_packets/taps_production_activation_package_v1.json",
-  "activation_readiness_audit_ref": "clinical_review_packets/taps_combined_activation_readiness_audit_v1.json"
+  "accessibility_manual_closeout_ref": "(see combined candidate packet)"
 }

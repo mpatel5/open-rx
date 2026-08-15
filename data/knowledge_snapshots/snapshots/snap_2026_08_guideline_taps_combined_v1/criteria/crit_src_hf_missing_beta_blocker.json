@@ -1,6 +1,6 @@
 {
   "id": "crit_src_hf_missing_beta_blocker",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_gap",
   "routeId": "heart_failure",
@@ -74,7 +74,7 @@
     ],
     "sourceQuoteHash": "99cbab76",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_heart_failure_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

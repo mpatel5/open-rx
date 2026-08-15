@@ -1,0 +1,11 @@
+{
+  "id": "ev_src_deprescribing_beers_nsaids_elderly_chronic",
+  "sourceType": "guideline_rag",
+  "sourceTitle": "AGS Beers Criteria",
+  "excerpt": "Chronic NSAID use in older adults increases GI bleeding, renal injury, and heart failure exacerbation risk.",
+  "organization": null,
+  "sectionTitle": "Review Continuation",
+  "canonicalUrl": "",
+  "retrievedAt": null,
+  "documentHash": "03b1df65f589aefe7ef667b1575f1dcfbf2a687f8fcc32e14b956885ea45306e"
+}

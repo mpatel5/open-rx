@@ -1,6 +1,6 @@
 {
   "id": "crit_src_asthma_ics_controller_gap",
-  "knowledgeSnapshotId": "snap_2026_08_guideline_combined_v1",
+  "knowledgeSnapshotId": "snap_2026_08_guideline_taps_combined_v1",
   "subjectCodes": [],
   "criterionType": "guideline_gap",
   "routeId": "asthma",
@@ -76,7 +76,7 @@
     ],
     "sourceQuoteHash": "d4ad22ac",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_asthma_v1",
-    "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
+    "mergedIntoSnapshotId": "snap_2026_08_guideline_taps_combined_v1"
   },
   "supersedes": [],
   "supersededBy": null

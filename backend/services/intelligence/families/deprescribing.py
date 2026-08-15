@@ -22,6 +22,7 @@ from backend.services.knowledge.deprescribing_catalog import (
     deprescribing_coverage_note,
     load_deprescribing_catalog,
 )
+from backend.services.knowledge.governed_evaluator import evaluate_governed_criteria
 
 EMPTY_DEPRESCRIBING_REPORT: dict[str, Any] = {
     "deprescribing_finding_count": 0,
@@ -153,6 +154,112 @@ def _enrich_findings(
     return enriched
 
 
+def _report_entry_from_governed_finding(finding: Finding) -> dict[str, Any]:
+    criterion_id = str(
+        (finding.extra or {}).get("structured_criterion_id")
+        or finding.finding_id
+        or finding.rule_id
+        or "deprescribing"
+    )
+    medications = list(finding.medications or [])
+    if not medications and finding.medication:
+        medications = [finding.medication]
+    return {
+        "rule_id": criterion_id,
+        "severity": finding.severity,
+        "action": (finding.extra or {}).get("action") or "deprescribe",
+        "reason": finding.rationale or (finding.extra or {}).get("source_language") or "",
+        "recommendation": finding.recommendation or (finding.extra or {}).get("source_action") or "",
+        "matched_medications": medications,
+        "match_type": finding.match_type or "structured_criterion",
+        "source": (finding.evidence[0].source if finding.evidence else "Governed knowledge snapshot"),
+        "reference_url": finding.reference_url,
+        "evidence": finding.evidence_dicts(),
+        "rule_type": "deprescribing",
+        "structured_criterion_id": criterion_id,
+        "headline": finding.headline or finding.medication or criterion_id,
+        "finding_family": "deprescribing",
+        "producer": "clinical_intelligence",
+    }
+
+
+def _merge_governed_deprescribing_findings(
+    *,
+    patient: dict[str, Any] | None,
+    medications: list[dict[str, Any]] | None,
+    risk_calculators: dict[str, Any] | None,
+    enriched: list[Finding],
+    report: dict[str, Any],
+) -> tuple[list[Finding], dict[str, Any]]:
+    """Attach active-snapshot deprescribing criteria (e.g. Beers) to the CI family output.
+
+    The merge stage replaces all deprescribing-category findings with this family's
+    output. Without this bridge, governed Beers criteria fire in the evaluator and
+    are then dropped because the retired catalog path returns an empty list.
+    """
+    governed = [
+        finding
+        for finding in evaluate_governed_criteria(
+            patient=patient,
+            medications=medications or [],
+            risk_calculators=risk_calculators,
+        )
+        if is_deprescribing_family_finding(finding)
+        or finding.category == "deprescribing"
+    ]
+    if not governed:
+        return enriched, report
+
+    existing_ids = {
+        str(finding.finding_id or (finding.extra or {}).get("structured_criterion_id") or "")
+        for finding in enriched
+        if finding.finding_id or (finding.extra or {}).get("structured_criterion_id")
+    }
+    report_findings = list(report.get("findings") or [])
+    for finding in governed:
+        criterion_id = str(
+            finding.finding_id
+            or (finding.extra or {}).get("structured_criterion_id")
+            or ""
+        )
+        if criterion_id and criterion_id in existing_ids:
+            continue
+        extra = dict(finding.extra or {})
+        extra["finding_family"] = "deprescribing"
+        extra["producer"] = "clinical_intelligence"
+        extra.setdefault("action", "deprescribe")
+        finding.extra = extra
+        finding.engine = "clinical_intelligence"
+        finding.legacy_finding_type = finding.legacy_finding_type or "deprescribing"
+        if not finding.headline:
+            med_label = finding.medication or (
+                finding.medications[0] if finding.medications else None
+            )
+            finding.headline = (
+                f"{med_label} — Beers deprescribing review"
+                if med_label
+                else "Beers deprescribing review"
+            )
+        enriched.append(finding)
+        if criterion_id:
+            existing_ids.add(criterion_id)
+        report_findings.append(_report_entry_from_governed_finding(finding))
+
+    report = {
+        **report,
+        "findings": report_findings,
+        "deprescribing_finding_count": len(report_findings),
+        "overall_severity": _overall_severity(report_findings),
+        "metadata": {
+            **(report.get("metadata") or {}),
+            "status": "active",
+            "producer": "clinical_intelligence",
+            "governed_deprescribing": True,
+        },
+    }
+    return enriched, report
+
+
 def evaluate_deprescribing_findings(
     *,
     patient: dict[str, Any] | None = None,
@@ -179,7 +286,13 @@ def evaluate_deprescribing_findings(
     report = build_deprescribing_report_from_production(production)
     findings = adapt_deprescribing_report(report)
     enriched = _enrich_findings(findings, report.get("findings") or [], production)
-    return enriched, report
+    return _merge_governed_deprescribing_findings(
+        patient=patient,
+        medications=medications,
+        risk_calculators=risk_calculators,
+        enriched=enriched,
+        report=report,
+    )
 
 
 def build_deprescribing_report(
@@ -198,3 +311,4 @@ def build_deprescribing_report(
         risk_calculators=risk_calculators,
     )
     return report
+
