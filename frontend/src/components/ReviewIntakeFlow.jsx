@@ -30,15 +30,19 @@ import {
   adaptiveIntakePayload,
   allergyDisplayLabel,
   allergyRecordKey,
+  applyLabDraftToProfile,
   buildLabelDerivedAllergyRecord,
   buildPatientReportedAllergyRecord,
   buildRxNormAllergyRecord,
   flattenLabFields,
   followUpBlockLabel,
+  labPanelsNeedWeight,
   labWhyForKey,
   mergeAllergyRecords,
   normalizeAllergyOptions,
+  ensureCommonAllergyOptions,
   PICK_EXACT_DATE,
+  profileWeightKg,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
   reproductiveLabel,
@@ -492,7 +496,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     fetchAllergyOptions(allMedications)
       .then((result) => {
         if (!live) return;
-        const normalized = normalizeAllergyOptions(result?.options);
+        const normalized = ensureCommonAllergyOptions(result?.options, allMedications);
         if (normalized.length) setAllergyOptions(normalized);
       })
       .catch(() => {});
@@ -514,11 +518,12 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     evaluateAdaptiveIntake(JSON.parse(snapshotKey))
       .then((result) => {
         if (!live) return;
-        // Persist derived numeric labs, but never surface eGFR / CrCl as inputs.
+        // Persist derived numeric labs except CrCl. Do not overwrite patient eGFR
+        // with a calculated value during intake.
         if (result?.labs && typeof result.labs === "object") {
           const derived = {};
           for (const [key, value] of Object.entries(result.labs)) {
-            if (key === "egfr" || key === "crcl") continue;
+            if (key === "crcl" || key === "egfr") continue;
             if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
           }
           if (Object.keys(derived).length) {
@@ -555,7 +560,7 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             id: panel.id,
             title: panel.title,
             labs: (panel.labs || [])
-              .filter((lab) => lab?.key !== "egfr")
+              .filter((lab) => lab?.key !== "crcl")
               .map((lab) => ({ ...lab, why: lab.why || labWhyForKey(lab.key) })),
           }))
           .filter((panel) => panel.labs.length > 0);
@@ -1753,23 +1758,17 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
     const entered = Object.entries(form.labs || {})
       .filter(([key, value]) => value != null && value !== ""
         && fields.some((field) => field.key === key));
+    const weightKg = profileWeightKg(form);
+    const summaryBits = [
+      ...entered.map(([key, value]) => {
+        const field = fields.find((item) => item.key === key);
+        const unit = field?.unit ? ` ${field.unit}` : "";
+        return `${field?.label || key} ${value}${unit}`;
+      }),
+      ...(weightKg != null ? [`Weight ${weightKg} kg`] : []),
+    ];
     const summary = form.labsDone
-      ? (entered.length
-        ? (
-          <ul className="intake-med-list">
-            {entered.map(([key, value]) => {
-              const field = fields.find((item) => item.key === key);
-              const unit = field?.unit ? ` ${field.unit}` : "";
-              return (
-                <li key={key}>
-                  <span className="intake-med-name">{field?.label || key}</span>
-                  <span className="intake-med-strength">{`${value}${unit}`}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )
-        : "Skipped")
+      ? (summaryBits.length ? summaryBits.join(" · ") : "Skipped")
       : "";
     return (
       <CardFrame
@@ -1818,16 +1817,45 @@ const ReviewIntakeFlow = forwardRef(function ReviewIntakeFlow(
             type="button"
             className="primary-button intake-continue"
             disabled={busy}
-            onClick={() => completeCard((prev) => {
-              const labs = { ...(prev.labs || {}) };
-              for (const field of flattenLabFields(mergedLabPanels || [])) {
-                const raw = labDraft[field.key];
-                const value = parseFloat(raw);
-                if (raw != null && raw !== "" && !Number.isNaN(value)) labs[field.key] = value;
-                else delete labs[field.key];
+            onClick={async () => {
+              const nextForm = applyLabDraftToProfile(form, labDraft);
+              // After creatinine, re-check for weight needed for CrCl.
+              if (
+                nextForm.labs?.creatinine != null
+                && profileWeightKg(nextForm) == null
+              ) {
+                try {
+                  const result = await evaluateAdaptiveIntake(
+                    adaptiveIntakePayload(reviewProfileFromForm(nextForm, { collectMedStrengths }), {
+                      answeredQuestionIds: answeredFollowUpQuestionIds(nextForm),
+                    })
+                  );
+                  const panels = (Array.isArray(result?.lab_panels) ? result.lab_panels : [])
+                    .map((panel) => ({
+                      id: panel.id,
+                      title: panel.title,
+                      labs: (panel.labs || [])
+                        .filter((lab) => lab?.key !== "crcl")
+                        .map((lab) => ({ ...lab, why: lab.why || labWhyForKey(lab.key) })),
+                    }))
+                    .filter((panel) => panel.labs.length > 0);
+                  if (labPanelsNeedWeight(panels, nextForm)) {
+                    setLabPanels(panels);
+                    setLabDraft({});
+                    setForm({ ...nextForm, labsDone: false });
+                    setCardError(
+                      "Enter weight (kg) to estimate creatinine clearance, or continue without labs."
+                    );
+                    return;
+                  }
+                } catch {
+                  // Fall through to save if re-check fails.
+                }
               }
-              return { ...prev, labs, labsDone: true };
-            })}
+              setLabDraft({});
+              setCardError("");
+              completeCard(() => ({ ...nextForm, labsDone: true }));
+            }}
           >
             Save lab results
           </button>

@@ -431,6 +431,7 @@ class AdaptiveIntakeRequest(BaseModel):
     menopausal: bool | None = None
     allergies: list[str | dict] = []
     labs: dict[str, float] = {}
+    weight_kg: float | None = None
     conditions: list[str] = []
     answered_question_ids: list[str] = []
     med_follow_ups: dict[str, dict] = {}
@@ -464,6 +465,7 @@ def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
         menopausal=request.menopausal,
         allergies=allergy_items,
         labs={k: v for k, v in request.labs.items() if v is not None},
+        weight_kg=request.weight_kg,
         conditions=[c.strip() for c in request.conditions if c.strip()],
         answered_question_ids=list(request.answered_question_ids or []),
         med_follow_ups=request.med_follow_ups or {},

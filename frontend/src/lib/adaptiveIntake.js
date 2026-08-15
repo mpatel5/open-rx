@@ -118,6 +118,8 @@ export const LAB_PROMPT =
 /** Fallback why-copy when the engine omits per-lab monitoring reasons. */
 export const LAB_WHY = {
   creatinine: "Label recommends monitoring renal function / dose adjustment.",
+  egfr: "Enter eGFR from your lab report if you have it (or creatinine).",
+  weight_kg: "Needed to estimate creatinine clearance (CrCl) from your creatinine.",
   potassium: "Label recommends monitoring electrolytes with this medicine.",
   hba1c: "Helps review how well diabetes medicines are working.",
   ast: "Label recommends monitoring liver function.",
@@ -333,19 +335,83 @@ export function allergyRechallengePrompt() {
 }
 
 /**
- * Fallback allergy chips when the allergy-options API is unavailable.
- * Do not invent OpenRx-curated allergen classes from medication pattern tables.
+ * Common self-report allergy chips always offered (not inferred from regimen labels).
  */
-export function recommendAllergyOptions(_medications, _options = {}) {
-  return [
-    {
+export const COMMON_ALLERGY_OPTIONS = [
+  {
+    id: "penicillin",
+    label: "Penicillin or related antibiotics",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "sulfa",
+    label: "Sulfa antibiotics",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "salicylate",
+    label: "Aspirin or salicylates",
+    kind: "class",
+    source: "common",
+  },
+  {
+    id: "nsaid",
+    label: "NSAIDs",
+    kind: "class",
+    source: "common",
+  },
+];
+
+/**
+ * Fallback allergy chips when the allergy-options API is unavailable.
+ */
+export function recommendAllergyOptions(medications = [], _options = {}) {
+  const meds = (medications || []).map((name) => String(name || "").trim()).filter(Boolean);
+  const options = COMMON_ALLERGY_OPTIONS.map((option) => ({
+    ...option,
+    medications: [],
+  }));
+  if (meds.length) {
+    options.push({
       id: "current_list",
       label: "Any medication in your current list",
       kind: "medication",
-    },
-    { id: "other", label: "Another medication", kind: "other" },
-    { id: "nkda", label: "No known drug allergies", kind: "nkda" },
-  ];
+      medications: meds,
+    });
+  }
+  options.push({ id: "other", label: "Another medication", kind: "other" });
+  options.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
+  return options;
+}
+
+/**
+ * Ensure common self-report chips are present even if an API response omitted them.
+ */
+export function ensureCommonAllergyOptions(options, medications = []) {
+  const fallback = recommendAllergyOptions(medications);
+  const existing = normalizeAllergyOptions(options);
+  if (!existing.length) return fallback;
+
+  const byId = new Map(existing.map((option) => [option.id, option]));
+  const merged = [];
+  for (const common of COMMON_ALLERGY_OPTIONS) {
+    merged.push(byId.get(common.id) || { ...common, medications: [] });
+    byId.delete(common.id);
+  }
+  for (const option of existing) {
+    if (!byId.has(option.id)) continue;
+    merged.push(option);
+    byId.delete(option.id);
+  }
+  if (![...merged].some((option) => option.id === "other")) {
+    merged.push({ id: "other", label: "Another medication", kind: "other" });
+  }
+  if (![...merged].some((option) => option.id === "nkda")) {
+    merged.push({ id: "nkda", label: "No known drug allergies", kind: "nkda" });
+  }
+  return merged;
 }
 
 /**
@@ -387,7 +453,7 @@ export function flattenLabFields(panels) {
   const fields = [];
   for (const panel of panels || []) {
     for (const lab of panel.labs || []) {
-      if (!lab?.key || lab.key === "egfr" || seen.has(lab.key)) continue;
+      if (!lab?.key || lab.key === "crcl" || seen.has(lab.key)) continue;
       seen.add(lab.key);
       fields.push({
         ...lab,
@@ -516,6 +582,7 @@ export function annotateAllergiesForAnalysis(allergies, allergyDetails, options 
 
 /** Build API payload for the adaptive trigger engine. */
 export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {
+  const weightKg = profileWeightKg(profile);
   return {
     medications: profile?.medications || [],
     age: profile?.age ?? null,
@@ -524,11 +591,69 @@ export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}
     breastfeeding: profile?.breastfeeding ?? null,
     menopausal: profile?.menopausal ?? null,
     allergies: profile?.allergies || [],
-    labs: profile?.labs || {},
+    labs: labsWithoutWeight(profile?.labs || {}),
+    weight_kg: weightKg,
     conditions: profile?.conditions || [],
     answered_question_ids: answeredQuestionIds,
     med_follow_ups: profile?.medFollowUps || {},
   };
+}
+
+/** Weight may live on vitals, top-level weight_kg, or a lab draft key. */
+export function profileWeightKg(profile) {
+  const vitals = profile?.vitals || {};
+  for (const value of [vitals.weight_kg, profile?.weight_kg, profile?.labs?.weight_kg]) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
+export function labsWithoutWeight(labs = {}) {
+  const next = { ...(labs || {}) };
+  delete next.weight_kg;
+  return next;
+}
+
+/**
+ * Split lab draft / saved labs into true labs vs weight vital.
+ * Weight is collected on the kidney panel after creatinine but stored as vitals.
+ */
+export function applyLabDraftToProfile(profile, labDraft = {}) {
+  const labs = { ...(profile?.labs || {}) };
+  let weightKg = profileWeightKg(profile);
+  for (const [key, raw] of Object.entries(labDraft || {})) {
+    const trimmed = String(raw ?? "").trim();
+    if (!trimmed) {
+      if (key === "weight_kg") continue;
+      delete labs[key];
+      continue;
+    }
+    const value = Number(trimmed);
+    if (!Number.isFinite(value)) continue;
+    if (key === "weight_kg") {
+      weightKg = value;
+      continue;
+    }
+    labs[key] = value;
+  }
+  delete labs.weight_kg;
+  const next = {
+    ...profile,
+    labs,
+  };
+  if (weightKg != null) {
+    next.weight_kg = weightKg;
+    next.vitals = { ...(profile?.vitals || {}), weight_kg: weightKg };
+  }
+  return next;
+}
+
+/** True when kidney panels still need weight after creatinine was entered. */
+export function labPanelsNeedWeight(panels, profile) {
+  if (profileWeightKg(profile) != null) return false;
+  const creatinine = profile?.labs?.creatinine;
+  if (creatinine == null || creatinine === "") return false;
+  return flattenLabFields(panels).some((field) => field.key === "weight_kg");
 }
 
 export function reproductiveLabel(profile) {

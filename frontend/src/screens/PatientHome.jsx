@@ -50,7 +50,12 @@ import {
   enrichFollowUpAnswer,
   PICK_EXACT_DATE,
   recommendAllergyOptions,
+  ensureCommonAllergyOptions,
   recommendAllergyReactionOptions,
+  applyLabDraftToProfile,
+  labPanelsNeedWeight,
+  labsWithoutWeight,
+  profileWeightKg,
 } from "../lib/adaptiveIntake";
 import {
   createFormNotice,
@@ -934,10 +939,10 @@ function PatientHome({
 
     try {
       const result = await fetchAllergyOptions(medications);
-      const normalized = normalizeAllergyOptions(result?.options);
+      const normalized = ensureCommonAllergyOptions(result?.options, medications);
       if (normalized.length) setAllergyChipOptions(normalized);
     } catch {
-      // Offline → keep fallback chips (list / other / NKDA).
+      // Offline → keep fallback chips (common / list / other / NKDA).
     }
   }
 
@@ -1002,7 +1007,7 @@ function PatientHome({
           id: panel.id,
           title: panel.title,
           labs: (panel.labs || [])
-            .filter((lab) => lab?.key !== "egfr")
+            .filter((lab) => lab?.key !== "crcl")
             .map((lab) => ({
               ...lab,
               why: lab.why || labWhyForKey(lab.key),
@@ -1073,12 +1078,12 @@ function PatientHome({
         })
       );
       queue = Array.isArray(result?.follow_ups) ? result.follow_ups : [];
-      // Persist other numeric derived labs, but never surface eGFR as patient-entered input
-      // (it is calculated from creatinine + age + sex at review time).
+      // Persist derived numeric labs except CrCl (always calculated). Documented
+      // eGFR stays patient-entered; calculated eGFR is filled at analysis time.
       if (result?.labs && typeof result.labs === "object") {
         const derived = {};
         for (const [key, value] of Object.entries(result.labs)) {
-          if (key === "egfr" || key === "crcl") continue;
+          if (key === "crcl" || key === "egfr") continue;
           if (typeof value === "number" && Number.isFinite(value)) derived[key] = value;
         }
         if (Object.keys(derived).length) {
@@ -1172,7 +1177,8 @@ function PatientHome({
       menopausal: profile.menopausal,
       allergies,
       allergies_reviewed: Boolean(profile.allergies_reviewed || allergies.length),
-      labs: profile.labs || {},
+      labs: labsWithoutWeight(profile.labs || {}),
+      weight_kg: profileWeightKg(profile),
       conditions,
       allergyDetails,
       medFollowUps: profile.medFollowUps || {},
@@ -2739,30 +2745,60 @@ function PatientHome({
       ...prev,
       { id: `${Date.now()}-user`, role: "user", text: "Continue Without Labs" },
     ]);
-    const nextProfile = { ...profileDraft, labs: {} };
+    // Keep creatinine/eGFR already saved when skipping a follow-up (e.g. weight).
+    const hasLabs = Object.keys(labsWithoutWeight(profileDraft.labs || {})).length > 0;
+    const nextProfile = hasLabs
+      ? { ...profileDraft }
+      : { ...profileDraft, labs: {} };
     if (resumeAfterSectionEdit(nextProfile)) return;
     beginConfirmStep(nextProfile);
   }
 
-  function saveLabResults() {
+  async function saveLabResults() {
     if (busy || gatherStep !== "lab_enter") return;
-    const labs = {};
-    for (const [key, raw] of Object.entries(labDraft)) {
-      const value = parseFloat(raw);
-      if (!Number.isNaN(value)) labs[key] = value;
-    }
-    const nextProfile = { ...profileDraft, labs };
+    const nextProfile = applyLabDraftToProfile(profileDraft, labDraft);
+    const displayLabs = {
+      ...labsWithoutWeight(nextProfile.labs || {}),
+      ...(profileWeightKg(nextProfile) != null
+        ? { weight_kg: profileWeightKg(nextProfile) }
+        : {}),
+    };
     setMessages((prev) => [
       ...prev,
       {
         id: `${Date.now()}-user`,
         role: "user",
-        text: Object.keys(labs).length
-          ? Object.entries(labs).map(([k, v]) => `${k}: ${v}`).join(", ")
+        text: Object.keys(displayLabs).length
+          ? Object.entries(displayLabs).map(([k, v]) => `${k}: ${v}`).join(", ")
           : "No lab values entered",
       },
     ]);
     setProfileDraft(nextProfile);
+    setLabDraft({});
+
+    // After creatinine, ask for still-missing CrCl inputs (weight) when needed.
+    if (
+      nextProfile.labs?.creatinine != null
+      && profileWeightKg(nextProfile) == null
+    ) {
+      const panels = await resolveLabPanels(nextProfile);
+      if (labPanelsNeedWeight(panels, nextProfile)) {
+        setLabPanels(panels);
+        setGatherStep("lab_enter");
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `${Date.now()}-weight-ask`,
+            role: "system",
+            text:
+              "Thanks. To estimate creatinine clearance (CrCl), what’s your weight in kilograms?\n\n"
+              + "You can enter it below, or continue without it.",
+          },
+        ]);
+        return;
+      }
+    }
+
     if (resumeAfterSectionEdit(nextProfile)) return;
     beginConfirmStep(nextProfile);
   }

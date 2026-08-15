@@ -115,7 +115,7 @@ def test_adaptive_engine_lisinopril_asks_creatinine_and_potassium():
     }
     assert "creatinine" in labs
     assert "potassium" in labs
-    assert "egfr" not in labs
+    assert "egfr" in labs
     kidney = next(panel for panel in result["lab_panels"] if panel["id"] == "kidney")
     creat = next(lab for lab in kidney["labs"] if lab["key"] == "creatinine")
     assert "renal" in creat["why"].lower()

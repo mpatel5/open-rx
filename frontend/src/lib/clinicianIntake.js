@@ -28,6 +28,7 @@ export function profileToExtracted(profile) {
     allergies,
     allergies_reviewed: Boolean(profile.allergies_reviewed || allergies.length),
     labs: profile.labs || {},
+    weight_kg: profile.weight_kg ?? profile.vitals?.weight_kg ?? null,
     conditions,
     allergyDetails,
     medFollowUps: profile.medFollowUps || {},
