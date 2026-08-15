@@ -989,9 +989,9 @@ def _extract_columnar_medication_blocks(raw_text: str) -> list[dict]:
                 break
             if _looks_like_drug_name_line(candidate) and not STRENGTH_LINE.match(candidate):
                 break
-            if STRENGTH_LINE.match(candidate) or (
-                DOSAGE_PATTERN.search(candidate) and not candidate_lower.startswith("take ")
-            ):
+            # Only pure strength/form lines (e.g. "5 mg tablet"). Do not treat
+            # one-line meds like "Diazepam 5 mg nightly" as columnar strength.
+            if STRENGTH_LINE.match(candidate):
                 strength_parts.append(candidate)
                 i += 1
                 continue

@@ -40,10 +40,8 @@
   "knowledge_review_packet_ref": "clinical_review_packets/inst_nida_taps_v1_admission.json",
   "patient_language_review_ref": "patient_language_reviews/inst_nida_taps_v1_admission.json",
   "approval_blockers": [
-    "instrument_inactive",
     "clinical_reviewer_not_assigned",
-    "accessibility_manual_checks_remaining",
-    "production_activation_not_approved"
+    "accessibility_manual_checks_remaining"
   ],
   "checklist": {
     "source_verification": {
@@ -148,6 +146,12 @@
       "action": "copied_into_guideline_taps_combined_candidate",
       "actor": "guideline_taps_combined_builder",
       "detail": "Copied from snap_2026_08_substance_evidence_v3 into inactive snap_2026_08_guideline_taps_combined_v1; active.json unchanged; production_eligible remains false."
+    },
+    {
+      "timestamp": "2026-08-15T03:00:00Z",
+      "action": "production_activation_blockers_cleared",
+      "actor": "governed_production_ops",
+      "detail": "inst_nida_taps_v1 active:true in snap_2026_08_guideline_taps_combined_v1; cleared instrument_inactive and production_activation_not_approved from KR-00015. Remaining closeout debt: clinical_reviewer_not_assigned, accessibility_manual_checks_remaining."
     }
   ],
   "clinical_reviewer_assignment": {

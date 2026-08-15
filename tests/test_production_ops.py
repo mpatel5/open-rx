@@ -106,6 +106,7 @@ def test_bootstrap_production_operations_healthy(monkeypatch, tmp_path):
         "snap_2026_08_guideline_asthma_v1",
         "snap_2026_08_guideline_hypertension_v1",
         "snap_2026_08_guideline_lipids_v1",
+        "snap_2026_08_deprescribing_beers_v1",
     ):
         src = repo_root / "data/knowledge_snapshots/snapshots" / snap_id
         shutil.copytree(src, snapshot_root / "snapshots" / snap_id)
@@ -131,7 +132,7 @@ def test_bootstrap_production_operations_healthy(monkeypatch, tmp_path):
         else {"active_snapshot_id": None, "active_policy_snapshot_id": "clinical_policy_v1"},
     )
     result = bootstrap_production_operations(activate_snapshot=True)
-    assert result["snapshot"]["criterion_count"] == 15
+    assert result["snapshot"]["criterion_count"] == 18
     assert result["snapshot"]["snapshot_id"] == "snap_2026_08_guideline_combined_v1"
     assert result["health"]["loaded_snapshot_id"] is not None
     assert result["health"]["governed_catalog_suppressed"] is True
@@ -204,7 +205,14 @@ def test_guideline_gaps_production_skips_catalog_when_master_enabled(monkeypatch
     snapshot_root = tmp_path / "knowledge_snapshots"
     repo_root = Path(__file__).resolve().parents[1]
     combined = repo_root / "data/knowledge_snapshots/snapshots/snap_2026_08_guideline_combined_v1"
-    shutil.copytree(combined, snapshot_root / "snapshots/snap_2026_08_guideline_combined_v1")
+    dest = snapshot_root / "snapshots/snap_2026_08_guideline_combined_v1"
+    shutil.copytree(combined, dest)
+    # Production pointer now prefers taps-combined; guideline-only bundle stays
+    # inactive on disk. Mark the isolated copy active so the loader accepts it.
+    manifest_path = dest / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["active"] = True
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     monkeypatch.setattr("backend.services.knowledge.snapshot._SNAPSHOT_ROOT", snapshot_root)
     monkeypatch.setattr(
         "backend.services.knowledge.snapshot._read_active_pointer",

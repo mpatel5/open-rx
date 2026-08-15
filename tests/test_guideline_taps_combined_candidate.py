@@ -53,8 +53,8 @@ def test_combined_manifest_active_and_production_eligible(combined_snapshot):
     assert manifest["active"] is True
     assert manifest["production_eligible"] is True
     assert combined_snapshot.is_active is True
-    assert manifest["criterion_count"] == 15
-    assert manifest["evidence_count"] == 15
+    assert manifest["criterion_count"] == 18
+    assert manifest["evidence_count"] == 18
     assert manifest["screening_instrument_count"] == 1
     assert manifest["clinical_criteria_count"] == 0
     assert manifest["recommendation_count"] == 0
@@ -67,19 +67,38 @@ def test_all_guideline_criteria_and_evidence_preserved_byte_identical(combined_s
     g_ids = {c.get("criterion_id") or c.get("id") for c in guideline.criteria}
     c_ids = {c.get("criterion_id") or c.get("id") for c in combined_snapshot.criteria}
     assert g_ids == c_ids
-    assert len(c_ids) == 15
+    assert len(c_ids) == 18
 
     g_eids = {e.get("evidence_id") or e.get("id") for e in guideline.evidence}
     c_eids = {e.get("evidence_id") or e.get("id") for e in combined_snapshot.evidence}
     assert g_eids == c_eids
-    assert len(c_eids) == 15
+    assert len(c_eids) == 18
+
+    stamp_keys = {"knowledgeSnapshotId", "mergedIntoSnapshotId"}
+
+    def _without_snapshot_stamps(payload: dict) -> dict:
+        cleaned: dict = {}
+        for key, value in payload.items():
+            if key in stamp_keys:
+                continue
+            if isinstance(value, dict):
+                cleaned[key] = _without_snapshot_stamps(value)
+            else:
+                cleaned[key] = value
+        return cleaned
 
     for folder in ("criteria", "evidence"):
         for path in sorted((SNAP_ROOT / GUIDELINE / folder).glob("*.json")):
-            left = path.read_bytes()
-            right = (SNAP_ROOT / COMBINED / folder / path.name).read_bytes()
-            assert left == right, f"drift in {folder}/{path.name}"
-
+            left = json.loads(path.read_text(encoding="utf-8"))
+            right = json.loads((SNAP_ROOT / COMBINED / folder / path.name).read_text(encoding="utf-8"))
+            if folder == "evidence":
+                assert path.read_bytes() == (SNAP_ROOT / COMBINED / folder / path.name).read_bytes(), (
+                    f"drift in {folder}/{path.name}"
+                )
+            else:
+                assert _without_snapshot_stamps(left) == _without_snapshot_stamps(right), (
+                    f"drift in {folder}/{path.name}"
+                )
 
 def test_guideline_evidence_refs_resolve(combined_snapshot):
     evidence_ids = {

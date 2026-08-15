@@ -176,6 +176,24 @@ def test_strength_lines_are_not_numbered_medication_entries():
     assert [item["name"] for item in medications] == ["Warfarin"]
 
 
+def test_one_line_medication_section_not_swallowed_by_columnar():
+    """Single-line meds (drug + dose) must use medication_section, not columnar glue."""
+    text = """
+    Medications
+    Warfarin 5 mg daily
+    TMP-SMX DS BID x7 days
+    Diazepam 5 mg nightly
+    Lisinopril 20 mg daily
+    """
+    medications, method = workflow._extract_medications(text)
+    assert method == "medication_section"
+    raw = [item.get("raw_line") or item.get("name") for item in medications]
+    assert any("Warfarin" in line for line in raw)
+    assert any("TMP-SMX" in line for line in raw)
+    assert any("Diazepam" in line for line in raw)
+    assert len(medications) >= 4
+
+
 def test_pharmacy_profile_separates_allergies_from_indications():
     profile_text = """
     ALLERGIES
