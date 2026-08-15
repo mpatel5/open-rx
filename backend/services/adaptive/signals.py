@@ -339,6 +339,14 @@ _LAB_META: dict[str, dict[str, Any]] = {
         "required": False,
         "why": "Enter eGFR from your lab report if you have it (or creatinine).",
     },
+    "weight_kg": {
+        "label": "Weight",
+        "unit": "kg",
+        "panel": "kidney",
+        "panel_title": "Kidney Function",
+        "required": False,
+        "why": "Needed to estimate creatinine clearance (CrCl) from your creatinine.",
+    },
     "potassium": {
         "label": "Potassium",
         "unit": "mEq/L",

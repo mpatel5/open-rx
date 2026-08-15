@@ -636,6 +636,14 @@ export function reviewProfileFromForm(
     tapsSessionId: form.tapsSessionId || null,
     tapsResult: form.tapsResult || null,
   };
+  const weightKg = form.weight_kg ?? form.vitals?.weight_kg;
+  if (weightKg != null && weightKg !== "") {
+    const numeric = Number(weightKg);
+    if (Number.isFinite(numeric)) {
+      profile.weight_kg = numeric;
+      profile.vitals = { ...(form.vitals || {}), weight_kg: numeric };
+    }
+  }
   const newMed = String(form.newMedication || "").trim() || null;
   if (newMed) profile.newMedication = newMed;
   if (form.allergyDetails) profile.allergyDetails = form.allergyDetails;
@@ -676,6 +684,15 @@ export function reviewFormFromProfile(profile, { collectMedStrengths = false } =
       ? { ...profile.allergyDetailsByMed }
       : {},
   };
+
+  const weightKg = profile.weight_kg ?? profile.vitals?.weight_kg;
+  if (weightKg != null && weightKg !== "") {
+    const numeric = Number(weightKg);
+    if (Number.isFinite(numeric)) {
+      form.weight_kg = numeric;
+      form.vitals = { ...(profile.vitals || {}), weight_kg: numeric };
+    }
+  }
 
   if (collectMedStrengths) {
     for (const med of profile.medications || []) {

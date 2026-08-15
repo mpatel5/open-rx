@@ -212,6 +212,41 @@ def test_kidney_panel_asks_creatinine_and_egfr():
     assert "crcl" not in keys
 
 
+def test_kidney_panel_asks_weight_after_creatinine():
+    """Weight is only requested once creatinine is known (for CrCl)."""
+    base = dict(
+        medications=["metformin"],
+        age=60,
+        sex="female",
+        label_sections_cache={
+            "metformin": {
+                "warnings": [
+                    "Do not use in severe renal impairment. Adjust dose based on eGFR "
+                    "and creatinine clearance."
+                ],
+            }
+        },
+        dose_documents={},
+        fetch_remote=False,
+    )
+    before = evaluate_adaptive_intake(**base, labs={})
+    kidney_before = next(panel for panel in before["lab_panels"] if panel["id"] == "kidney")
+    assert "weight_kg" not in [lab["key"] for lab in kidney_before["labs"]]
+
+    after = evaluate_adaptive_intake(**base, labs={"creatinine": 1.4})
+    kidney_after = next(panel for panel in after["lab_panels"] if panel["id"] == "kidney")
+    keys = [lab["key"] for lab in kidney_after["labs"]]
+    assert "weight_kg" in keys
+
+    with_weight = evaluate_adaptive_intake(
+        **base, labs={"creatinine": 1.4}, weight_kg=70
+    )
+    kidney_done = next(
+        panel for panel in with_weight["lab_panels"] if panel["id"] == "kidney"
+    )
+    assert "weight_kg" not in [lab["key"] for lab in kidney_done["labs"]]
+
+
 def test_egfr_is_calculated_from_creatinine_for_triggers():
     result = evaluate_adaptive_intake(
         medications=["metformin"],

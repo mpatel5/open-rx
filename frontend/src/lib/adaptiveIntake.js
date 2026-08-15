@@ -119,6 +119,7 @@ export const LAB_PROMPT =
 export const LAB_WHY = {
   creatinine: "Label recommends monitoring renal function / dose adjustment.",
   egfr: "Enter eGFR from your lab report if you have it (or creatinine).",
+  weight_kg: "Needed to estimate creatinine clearance (CrCl) from your creatinine.",
   potassium: "Label recommends monitoring electrolytes with this medicine.",
   hba1c: "Helps review how well diabetes medicines are working.",
   ast: "Label recommends monitoring liver function.",
@@ -581,6 +582,7 @@ export function annotateAllergiesForAnalysis(allergies, allergyDetails, options 
 
 /** Build API payload for the adaptive trigger engine. */
 export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {
+  const weightKg = profileWeightKg(profile);
   return {
     medications: profile?.medications || [],
     age: profile?.age ?? null,
@@ -589,11 +591,69 @@ export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}
     breastfeeding: profile?.breastfeeding ?? null,
     menopausal: profile?.menopausal ?? null,
     allergies: profile?.allergies || [],
-    labs: profile?.labs || {},
+    labs: labsWithoutWeight(profile?.labs || {}),
+    weight_kg: weightKg,
     conditions: profile?.conditions || [],
     answered_question_ids: answeredQuestionIds,
     med_follow_ups: profile?.medFollowUps || {},
   };
+}
+
+/** Weight may live on vitals, top-level weight_kg, or a lab draft key. */
+export function profileWeightKg(profile) {
+  const vitals = profile?.vitals || {};
+  for (const value of [vitals.weight_kg, profile?.weight_kg, profile?.labs?.weight_kg]) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
+export function labsWithoutWeight(labs = {}) {
+  const next = { ...(labs || {}) };
+  delete next.weight_kg;
+  return next;
+}
+
+/**
+ * Split lab draft / saved labs into true labs vs weight vital.
+ * Weight is collected on the kidney panel after creatinine but stored as vitals.
+ */
+export function applyLabDraftToProfile(profile, labDraft = {}) {
+  const labs = { ...(profile?.labs || {}) };
+  let weightKg = profileWeightKg(profile);
+  for (const [key, raw] of Object.entries(labDraft || {})) {
+    const trimmed = String(raw ?? "").trim();
+    if (!trimmed) {
+      if (key === "weight_kg") continue;
+      delete labs[key];
+      continue;
+    }
+    const value = Number(trimmed);
+    if (!Number.isFinite(value)) continue;
+    if (key === "weight_kg") {
+      weightKg = value;
+      continue;
+    }
+    labs[key] = value;
+  }
+  delete labs.weight_kg;
+  const next = {
+    ...profile,
+    labs,
+  };
+  if (weightKg != null) {
+    next.weight_kg = weightKg;
+    next.vitals = { ...(profile?.vitals || {}), weight_kg: weightKg };
+  }
+  return next;
+}
+
+/** True when kidney panels still need weight after creatinine was entered. */
+export function labPanelsNeedWeight(panels, profile) {
+  if (profileWeightKg(profile) != null) return false;
+  const creatinine = profile?.labs?.creatinine;
+  if (creatinine == null || creatinine === "") return false;
+  return flattenLabFields(panels).some((field) => field.key === "weight_kg");
 }
 
 export function reproductiveLabel(profile) {

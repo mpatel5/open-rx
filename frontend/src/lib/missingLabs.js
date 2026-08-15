@@ -1,6 +1,7 @@
 export const LAB_FIELD_META = {
   egfr: { label: "eGFR", unit: "mL/min/1.73m²" },
   creatinine: { label: "Creatinine", unit: "mg/dL" },
+  weight_kg: { label: "Weight", unit: "kg" },
   inr: { label: "INR", unit: "" },
   potassium: { label: "Potassium", unit: "mEq/L" },
   hba1c: { label: "HbA1c", unit: "%" },

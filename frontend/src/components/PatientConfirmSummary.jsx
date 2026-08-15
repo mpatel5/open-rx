@@ -6,6 +6,7 @@ function formatLabValue(key, value) {
   const units = {
     creatinine: "mg/dL",
     egfr: "mL/min/1.73 m²",
+    weight_kg: "kg",
     potassium: "mEq/L",
     hba1c: "%",
     ast: "U/L",
@@ -18,6 +19,7 @@ function formatLabValue(key, value) {
   const labels = {
     creatinine: "Creatinine",
     egfr: "eGFR",
+    weight_kg: "Weight",
     potassium: "Potassium",
     hba1c: "Hemoglobin A1c",
     ast: "AST",
@@ -80,6 +82,11 @@ function PatientConfirmSummary({ profile, onEditSection, onConfirm, confirming, 
     .filter(([key, value]) => key !== "crcl" && value != null && value !== "")
     .map(([key, value]) => formatLabValue(key, value))
     .filter(Boolean);
+  const weightKg = profile?.weight_kg ?? profile?.vitals?.weight_kg;
+  if (weightKg != null && weightKg !== "") {
+    const weightLine = formatLabValue("weight_kg", weightKg);
+    if (weightLine) labs.push(weightLine);
+  }
   const pregnancy = reproductiveLabel(profile);
   const followUps = profile?.medFollowUps || {};
   const allergyDetailBlocks = allergyDetailBlocksFromFollowUps(followUps);

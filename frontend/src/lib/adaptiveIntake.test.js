@@ -6,6 +6,7 @@ import {
   allergyDisplayLabel,
   allergyRecordKey,
   annotateAllergiesForAnalysis,
+  applyLabDraftToProfile,
   buildLabelDerivedAllergyRecord,
   buildPatientReportedAllergyRecord,
   buildRxNormAllergyRecord,
@@ -14,9 +15,11 @@ import {
   followUpBlockLabel,
   followUpQuestionMessage,
   isNotStartedAnswer,
+  labPanelsNeedWeight,
   mergeAllergyRecords,
   nextAskableFollowUpIndex,
   normalizeAllergyOptions,
+  profileWeightKg,
   recommendAllergyOptions,
   recommendAllergyReactionOptions,
   recommendLabPanels,
@@ -194,7 +197,32 @@ describe("adaptiveIntake", () => {
     assert.deepEqual(payload.medications, ["methotrexate"]);
     assert.equal(payload.pregnant, true);
     assert.equal(payload.labs.alt, 4000);
+    assert.equal(payload.weight_kg, null);
     assert.deepEqual(payload.answered_question_ids, ["currently_taking"]);
+  });
+
+  it("peels weight from lab draft onto vitals", () => {
+    const next = applyLabDraftToProfile(
+      { labs: { creatinine: 1.2 } },
+      { weight_kg: "72" }
+    );
+    assert.equal(next.labs.creatinine, 1.2);
+    assert.equal(next.labs.weight_kg, undefined);
+    assert.equal(profileWeightKg(next), 72);
+    assert.equal(
+      labPanelsNeedWeight(
+        [{ id: "kidney", labs: [{ key: "weight_kg", label: "Weight" }] }],
+        next
+      ),
+      false
+    );
+    assert.equal(
+      labPanelsNeedWeight(
+        [{ id: "kidney", labs: [{ key: "weight_kg", label: "Weight" }] }],
+        { labs: { creatinine: 1.2 } }
+      ),
+      true
+    );
   });
 
   it("renders allergy section headers without a standalone med-name line", () => {

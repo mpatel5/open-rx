@@ -594,8 +594,9 @@ def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
         monitoring_labs = signals.get("monitoring_labs") or []
         for lab in monitoring_labs:
             key = lab.get("key")
-            if not key or key == "crcl":
-                # CrCl is derived (needs weight) — never a patient intake field.
+            if not key or key in {"crcl", "weight_kg"}:
+                # CrCl is derived. Weight is asked only after creatinine is present
+                # (see _augment_panels_for_missing_renal_inputs).
                 # eGFR may be entered from a lab report or calculated from creatinine.
                 continue
             panel_id = lab.get("panel") or "other"
@@ -636,6 +637,66 @@ def _lab_panels_from_packets(packets: list[dict]) -> list[dict[str, Any]]:
     return list(panels.values())
 
 
+def _patient_weight_kg(patient: dict | None) -> float | None:
+    patient = patient or {}
+    vitals = patient.get("vitals") or {}
+    for source in (vitals.get("weight_kg"), patient.get("weight_kg")):
+        if isinstance(source, bool):
+            continue
+        if isinstance(source, (int, float)):
+            return float(source)
+    # Allow weight collected via lab-panel draft key.
+    return _lab_float(patient.get("labs") or {}, "weight_kg")
+
+
+def _augment_panels_for_missing_renal_inputs(
+    panels: list[dict[str, Any]],
+    patient: dict | None,
+) -> list[dict[str, Any]]:
+    """
+    After creatinine is known, ask for still-missing CrCl inputs (weight).
+
+    Does not ask for weight before creatinine — patients who only know eGFR
+    should not be prompted for CrCl inputs.
+    """
+    labs = (patient or {}).get("labs") or {}
+    creatinine = _lab_float(labs, "creatinine")
+    if creatinine is None:
+        return panels
+
+    if _patient_weight_kg(patient) is not None:
+        return panels
+
+    weight_row = {
+        "key": "weight_kg",
+        "label": "Weight",
+        "unit": "kg",
+        "required": False,
+        "why": "Needed to estimate creatinine clearance (CrCl) from your creatinine.",
+    }
+
+    next_panels = [dict(panel) for panel in panels]
+    kidney = next((panel for panel in next_panels if panel.get("id") == "kidney"), None)
+    if kidney is None:
+        kidney = {
+            "id": "kidney",
+            "title": "Kidney Function",
+            "labs": [],
+            "reasons": ["Creatinine clearance needs body weight."],
+        }
+        next_panels.insert(0, kidney)
+    else:
+        kidney["labs"] = list(kidney.get("labs") or [])
+        kidney["reasons"] = list(kidney.get("reasons") or [])
+
+    if not any(lab.get("key") == "weight_kg" for lab in kidney["labs"]):
+        kidney["labs"].append(weight_row)
+    reason = "Weight is needed to estimate creatinine clearance (CrCl)."
+    if reason not in kidney["reasons"]:
+        kidney["reasons"].append(reason)
+    return next_panels
+
+
 def evaluate_adaptive_intake(
     *,
     medications: list[str],
@@ -646,6 +707,7 @@ def evaluate_adaptive_intake(
     menopausal: bool | None = None,
     allergies: list[str | dict] | None = None,
     labs: dict | None = None,
+    weight_kg: float | None = None,
     conditions: list[str] | None = None,
     answered_question_ids: list[str] | None = None,
     med_follow_ups: dict | None = None,
@@ -660,6 +722,13 @@ def evaluate_adaptive_intake(
     knowledge (plus MotherToBaby / MedlinePlus pregnancy OR-check) and return
     adaptive lab prompts + follow-up questions.
     """
+    labs_in = dict(labs or {})
+    # Weight may arrive as a lab-panel key; keep it on vitals for CrCl.
+    weight_from_labs = labs_in.pop("weight_kg", None)
+    resolved_weight = weight_kg
+    if resolved_weight is None and isinstance(weight_from_labs, (int, float)):
+        resolved_weight = float(weight_from_labs)
+
     patient = {
         "age": age,
         "sex": sex,
@@ -667,11 +736,14 @@ def evaluate_adaptive_intake(
         "breastfeeding": breastfeeding,
         "menopausal": menopausal,
         "allergies": allergies or [],
-        "labs": dict(labs or {}),
+        "labs": labs_in,
         "conditions": conditions or [],
         "answered_question_ids": answered_question_ids or [],
         "med_follow_ups": med_follow_ups or {},
     }
+    if resolved_weight is not None:
+        patient["weight_kg"] = resolved_weight
+        patient["vitals"] = {"weight_kg": resolved_weight}
 
     # Fill eGFR from creatinine + age + sex when not already documented.
     from backend.services.dosing.calculators import enrich_patient_renal_labs
@@ -816,12 +888,16 @@ def evaluate_adaptive_intake(
     return {
         "triggers": all_triggers,
         "follow_ups": follow_ups,
-        "lab_panels": _lab_panels_from_packets(packets),
+        "lab_panels": _augment_panels_for_missing_renal_inputs(
+            _lab_panels_from_packets(packets),
+            patient,
+        ),
         "labs": {
             key: value
             for key, value in (patient.get("labs") or {}).items()
             if isinstance(value, (int, float)) and not isinstance(value, bool)
         },
+        "weight_kg": _patient_weight_kg(patient),
         "knowledge": [
             {
                 "medication": p["medication"],
