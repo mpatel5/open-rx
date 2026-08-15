@@ -1253,22 +1253,29 @@ function App() {
         patientId: registration.caseEntry.patientId || review?.patientId || null,
         recordVersion: review?.recordVersion ?? null,
       };
+      // Navigate to Mission Control immediately so clinicians are not left on
+      // the intake form while the completed review is persisted.
       setIntakeProfile(registration.normalized.intakeProfile || null);
       setReport(registration.normalized);
       setProviderInitialCase(caseEntry);
-      const result = await persistCompletedReview(caseEntry, {
-        localRegistry: clinicianRegistry,
-        actor: provider?.email || "clinician",
-      });
-      refreshRegistryState(repairRegistryPatientLinks(result.registry));
       if (options.workspace) {
-        setProviderWorkspace(options.workspace);
+        setProviderWorkspace({ ...options.workspace, showIntake: false });
       }
       const draftToRemove = options.draftId || activeDraftId;
       if (draftToRemove) {
         setActiveDraftId(null);
       }
       setScreen(registration.screen);
+
+      try {
+        const result = await persistCompletedReview(caseEntry, {
+          localRegistry: clinicianRegistry,
+          actor: provider?.email || "clinician",
+        });
+        refreshRegistryState(repairRegistryPatientLinks(result.registry));
+      } catch (err) {
+        console.error("Could not persist completed clinician review:", err);
+      }
       return registration.normalized;
     } finally {
       if (reviewId) unblockReviewDrafting(reviewId);

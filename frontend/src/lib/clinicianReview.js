@@ -6,8 +6,7 @@ import { enrichAnalysisWithIntake } from "./patientReviewPresentation.js";
 export const CLINICIAN_POST_ANALYSIS_SCREEN = "clinical-mission-control";
 
 export const ANALYSIS_COMPLETE_LEAD = (
-  "Clinical engine complete. Prioritized findings are in Mission Control. "
-  + "You can continue the conversation here or ask follow-up questions below."
+  "Clinical engine complete. Opening Mission Control with prioritized findings."
 );
 
 /**

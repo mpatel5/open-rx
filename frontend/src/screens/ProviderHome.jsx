@@ -6,6 +6,7 @@ import {
   streamAssistant,
 } from "../api";
 import ReviewIntakeFlow from "../components/ReviewIntakeFlow";
+import ReviewProgress, { REVIEW_STEPS } from "../components/ReviewProgress";
 import { insertMessageAfterIntake, looksLikeCaseUpdate } from "../lib/conversation";
 import { intakePayloadFromProfile, profileToExtracted } from "../lib/clinicianIntake";
 import { enrichAnalysisWithIntake } from "../lib/patientReviewPresentation";
@@ -126,6 +127,7 @@ function ProviderHome({
   const [messages, setMessages] = useState(hydrated?.messages || []);
   const [input, setInput] = useState("");
   const [running, setRunning] = useState(false);
+  const [reviewTick, setReviewTick] = useState(0);
   const [asking, setAsking] = useState(false);
   const [showIntake, setShowIntake] = useState(Boolean(hydrated?.showIntake));
   const [latestAnalysis, setLatestAnalysis] = useState(hydrated?.latestAnalysis || null);
@@ -206,7 +208,7 @@ function ProviderHome({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, showIntake, error, running, asking]);
+  }, [messages, showIntake, error, running, asking, reviewTick]);
 
   useEffect(() => {
     if (!showIntake || !pendingIngest || !reviewFlowRef.current) return;
@@ -305,12 +307,16 @@ function ProviderHome({
     setMessages(nextMessages);
     setLatestAnalysis(analysis);
     if (profile) setInitialProfile(profile);
+    // Hide intake immediately so the clinician is not bounced back to the form
+    // while Mission Control registration finishes.
+    setShowIntake(false);
 
     if (draftId) blockReviewDrafting(draftId);
     onAnalysisComplete?.(analysis, profile, buildWorkspaceSnapshot({
       messages: nextMessages,
       caseId: nextCaseId,
       initialProfile: profile || initialProfile,
+      showIntake: false,
     }), draftId);
   }
 
@@ -336,17 +342,27 @@ function ProviderHome({
     if (!extracted.medications?.length || running) return;
     setError(null);
     setRunning(true);
+    setReviewTick(0);
+    const started = Date.now();
+    const tickTimer = window.setInterval(() => {
+      const elapsed = Date.now() - started;
+      const nextTick = Math.min(REVIEW_STEPS.length - 1, Math.floor(elapsed / 600) + 1);
+      setReviewTick(nextTick);
+    }, 600);
     try {
       const analysis = await analyzeManual(intakePayloadFromProfile(profile));
       const enriched = {
         ...enrichAnalysisWithIntake(analysis, profile),
         intakeProfile: profile,
       };
+      setReviewTick(REVIEW_STEPS.length);
       pushAnalysis(enriched, ANALYSIS_LEAD);
       setInitialProfile(profile);
     } catch (err) {
       setError(err.message);
+      setShowIntake(true);
     } finally {
+      window.clearInterval(tickTimer);
       setRunning(false);
     }
   }
@@ -355,19 +371,29 @@ function ProviderHome({
     if (running) return;
     setError(null);
     setRunning(true);
+    setReviewTick(0);
+    const started = Date.now();
+    const tickTimer = window.setInterval(() => {
+      const elapsed = Date.now() - started;
+      const nextTick = Math.min(REVIEW_STEPS.length - 1, Math.floor(elapsed / 600) + 1);
+      setReviewTick(nextTick);
+    }, 600);
     try {
       const analysis = await analyzeManual(intakePayloadFromProfile(profile));
       const enriched = {
         ...enrichAnalysisWithIntake(analysis, profile),
         intakeProfile: profile,
       };
+      setReviewTick(REVIEW_STEPS.length);
       pushAnalysis(
         enriched,
-        "Analysis updated with new lab results. Reopening Mission Control."
+        "Analysis updated with new lab results. Opening Mission Control."
       );
     } catch (err) {
       setError(err.message);
+      setShowIntake(true);
     } finally {
+      window.clearInterval(tickTimer);
       setRunning(false);
     }
   }
@@ -664,7 +690,6 @@ function ProviderHome({
                     initialLabs={latestAnalysis?.intakeProfile?.labs}
                     onProfileChange={draftId ? handleIntakeProfileChange : undefined}
                     onSubmit={(profile) => {
-                      setLatestAnalysis(null);
                       setInitialProfile(profile);
                       markCaseDirty();
                       void runAnalysisFromProfile(profile);
@@ -687,6 +712,7 @@ function ProviderHome({
             );
           })}
 
+          {running && <ReviewProgress completedCount={reviewTick} />}
           {error && <div className="error-banner">{error}</div>}
           {saveNotice && <p className="provider-save-notice muted" role="status">{saveNotice}</p>}
           <div ref={bottomRef} />
