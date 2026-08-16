@@ -5,6 +5,7 @@ import { CLINICIAN_NAV_ITEMS } from "./clinicianNav.js";
 import {
   buildCompletedReviewRow,
   buildPatientReviewSummary,
+  clinicianReportRowsFromCases,
   compareCompletedReviewRows,
   isCompletedReviewRecord,
   loadCompletedReviewRows,
@@ -136,5 +137,17 @@ describe("clinician navigation", () => {
     ]);
     assert.ok(!ids.includes("guidelines"));
     assert.equal(CLINICIAN_NAV_ITEMS.find((item) => item.id === "inbox")?.screen, "clinician-inbox");
+  });
+});
+
+describe("clinician report rows", () => {
+  it("includes the in-memory Mission Control report when saved cases are empty", () => {
+    const rows = clinicianReportRowsFromCases([], {
+      report: highUrgencyCase.report,
+      caseEntry: highUrgencyCase,
+    });
+    assert.ok(rows.length >= 1);
+    assert.equal(rows[0].caseEntry.id, "case-high");
+    assert.equal(rows[0].display.name, "Mary Johnson");
   });
 });

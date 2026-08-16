@@ -180,6 +180,7 @@ export function sortInbox(workspace) {
 }
 
 export function buildPanelAnalytics(completedRows = [], workspace = emptyClinicianWorkspace()) {
+  const safeWorkspace = workspace || emptyClinicianWorkspace();
   const immediate = completedRows.filter((row) => row.priorityTier === "immediate").length;
   const high = completedRows.filter((row) => row.priorityTier === "high").length;
   const annualSavings = completedRows.reduce((sum, row) => {
@@ -191,7 +192,7 @@ export function buildPanelAnalytics(completedRows = [], workspace = emptyClinici
   for (const row of completedRows) {
     const findings = row.caseEntry?.report?.summary?.clinical_findings || [];
     for (const finding of findings) {
-      const key = finding.category || "other";
+      const key = String(finding?.category || "other");
       findingsByCategory[key] = (findingsByCategory[key] || 0) + 1;
     }
   }
@@ -200,9 +201,9 @@ export function buildPanelAnalytics(completedRows = [], workspace = emptyClinici
     totalPatients: completedRows.length,
     immediateRisks: immediate,
     highPriorityPatients: high,
-    openTasks: openTasks(workspace).length,
-    unreadInbox: unreadInboxCount(workspace),
-    acceptedFindings: Object.values(workspace.dispositions || {})
+    openTasks: openTasks(safeWorkspace).length,
+    unreadInbox: unreadInboxCount(safeWorkspace),
+    acceptedFindings: Object.values(safeWorkspace.dispositions || {})
       .flatMap((caseMap) => Object.values(caseMap || {}))
       .filter((status) => status === "accepted").length,
     estimatedAnnualSavings: annualSavings > 0 ? Math.round(annualSavings) : null,

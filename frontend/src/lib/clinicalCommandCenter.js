@@ -93,7 +93,7 @@ export function primaryAttentionReason(report) {
 export function buildAttentionRow(completedRow) {
   const report = completedRow.caseEntry?.report;
   const tier = priorityTierForSummary(completedRow.summary, report);
-  const meta = PRIORITY_TIERS[tier];
+  const meta = PRIORITY_TIERS[tier] || PRIORITY_TIERS.low;
   return {
     ...completedRow,
     priorityTier: tier,
@@ -113,7 +113,7 @@ function reviewedToday(iso) {
 
 export function buildPanelDashboardMetrics(completedRows = [], draftIntakes = []) {
   const attentionRows = completedRows.map(buildAttentionRow);
-  const patientsToday = completedRows.filter((row) => reviewedToday(row.summary.lastReviewedAt)).length;
+  const patientsToday = completedRows.filter((row) => reviewedToday(row.summary?.lastReviewedAt)).length;
 
   return {
     patientsToday: patientsToday || completedRows.length,

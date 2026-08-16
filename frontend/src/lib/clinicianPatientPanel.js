@@ -1,5 +1,6 @@
 import { buildFindingsSummaryFromReport, hasReportFindingsData } from "./clinicalMissionControl.js";
 import { clinicianCaseLabel } from "./clinicianCases.js";
+import { sortAttentionRows } from "./clinicalCommandCenter.js";
 
 const SEVERITY_RANK = { high: 0, medium: 1, low: 2, none: 3, unknown: 4 };
 
@@ -88,6 +89,40 @@ export function loadCompletedReviewRows(clinicianCases = []) {
   return clinicianCases
     .filter(isCompletedReviewRecord)
     .map(buildCompletedReviewRow);
+}
+
+/**
+ * Reports / Analytics source of truth: saved completed reviews, plus the
+ * in-memory Mission Control report when persist has not caught up yet.
+ */
+export function clinicianReportRowsFromCases(clinicianCases = [], current = null) {
+  const cases = Array.isArray(clinicianCases) ? [...clinicianCases] : [];
+  const currentReport = current?.report;
+  const currentEntry = current?.caseEntry?.report
+    ? current.caseEntry
+    : (hasReportFindingsData(currentReport)
+      ? {
+        id: currentReport.caseId || current?.caseId || "current-review",
+        name: current?.displayName
+          || currentReport.summary?.patient?.name
+          || "Current review",
+        report: current.intakeProfile
+          ? { ...currentReport, intakeProfile: current.intakeProfile }
+          : currentReport,
+        intakeProfile: current.intakeProfile || currentReport.intakeProfile || null,
+        savedAt: currentReport.reviewedAt || new Date().toISOString(),
+      }
+      : null);
+
+  if (currentEntry?.id && !cases.some((entry) => entry?.id === currentEntry.id)) {
+    cases.unshift(currentEntry);
+  }
+
+  try {
+    return sortAttentionRows(loadCompletedReviewRows(cases));
+  } catch {
+    return loadCompletedReviewRows(cases);
+  }
 }
 
 export function compareCompletedReviewRows(a, b) {

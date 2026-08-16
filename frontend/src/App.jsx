@@ -83,7 +83,9 @@ import {
   listDraftIntakesFromRegistry,
   loadPatientPanelRows,
 } from "./lib/clinicianRegistryPanel";
-import { sortAttentionRows } from "./lib/clinicalCommandCenter";
+import {
+  clinicianReportRowsFromCases,
+} from "./lib/clinicianPatientPanel";
 import {
   CLINICIAN_REVIEW_NAV_ITEMS,
   isClinicianReviewScreen,
@@ -351,8 +353,12 @@ function App() {
   );
 
   const clinicianAttentionRows = useMemo(
-    () => sortAttentionRows(patientPanelRows.filter((row) => row.caseEntry)),
-    [patientPanelRows]
+    () => clinicianReportRowsFromCases(clinicianCases, {
+      report,
+      caseEntry: providerInitialCase,
+      intakeProfile,
+    }),
+    [clinicianCases, report, providerInitialCase, intakeProfile]
   );
 
   const pendingClinicianSubmissions = useMemo(

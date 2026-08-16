@@ -20,7 +20,10 @@ export default function ClinicianReports({
         </header>
 
         {completedReviews.length === 0 ? (
-          <div className="cmc-panel-empty"><p>No reports available.</p></div>
+          <div className="cmc-panel-empty">
+            <p>No completed reviews yet.</p>
+            <p className="muted">Finish a medication review in Mission Control and it will appear here.</p>
+          </div>
         ) : (
           <div className="cmc-attention-table-wrap">
             <table className="cmc-attention-table">
@@ -46,7 +49,7 @@ export default function ClinicianReports({
                       <th scope="row">{row.display?.name || "Patient"}</th>
                       <td>{typeof executive.overallRisk === "string" ? executive.overallRisk : "Unknown"}</td>
                       <td>{executive.findingCount ?? "—"}</td>
-                      <td>{formatPanelTimestamp(row.summary.lastReviewedAt)}</td>
+                      <td>{formatPanelTimestamp(row.summary?.lastReviewedAt)}</td>
                       <td>
                         <button
                           type="button"

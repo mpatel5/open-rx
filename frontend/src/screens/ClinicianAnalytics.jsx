@@ -17,7 +17,21 @@ export default function ClinicianAnalytics({
   workspace,
   onNavigate,
 }) {
-  const analytics = buildPanelAnalytics(attentionRows, workspace);
+  let analytics = {
+    totalPatients: 0,
+    immediateRisks: 0,
+    highPriorityPatients: 0,
+    openTasks: 0,
+    unreadInbox: 0,
+    acceptedFindings: 0,
+    estimatedAnnualSavings: null,
+    findingsByCategory: {},
+  };
+  try {
+    analytics = buildPanelAnalytics(attentionRows, workspace);
+  } catch {
+    // Keep the dashboard visible even if one row cannot be summarized.
+  }
   const categoryRows = Object.entries(analytics.findingsByCategory || {});
 
   return (
@@ -43,6 +57,13 @@ export default function ClinicianAnalytics({
             value={formatCurrency(analytics.estimatedAnnualSavings)}
           />
         </section>
+
+        {attentionRows.length === 0 && (
+          <div className="cmc-panel-empty">
+            <p>No completed reviews to chart yet.</p>
+            <p className="muted">Finish a medication review in Mission Control and panel metrics will populate here.</p>
+          </div>
+        )}
 
         {categoryRows.length > 0 && (
           <section className="cmc-panel-section" aria-labelledby="cmc-findings-by-category">
