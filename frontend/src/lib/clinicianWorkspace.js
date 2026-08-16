@@ -110,6 +110,22 @@ export function markInboxRead(workspace, inboxId) {
   };
 }
 
+export function removeInboxItem(workspace, inboxId) {
+  return {
+    ...workspace,
+    inbox: (workspace.inbox || []).filter((item) => item.id !== inboxId),
+  };
+}
+
+export function removeInboxItemsForCases(workspace, caseIds) {
+  const ids = new Set((caseIds || []).filter(Boolean));
+  if (ids.size === 0) return workspace;
+  return {
+    ...workspace,
+    inbox: (workspace.inbox || []).filter((item) => !ids.has(item.caseId)),
+  };
+}
+
 export function recordFindingDisposition({
   workspace,
   caseId,

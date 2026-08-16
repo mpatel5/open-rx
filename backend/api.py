@@ -69,6 +69,8 @@ from backend.services.clinical.patient_handoff import (  # noqa: E402
     list_patient_submissions,
     list_submission_messages,
     mark_submission_viewed,
+    dismiss_clinician_submission,
+    dismiss_submissions_for_clinician_patient,
     submit_review as submit_patient_review,
 )
 from backend.services.identity.platform_auth import (  # noqa: E402
@@ -420,10 +422,27 @@ def costplus_options(
     return list_costplus_options(query, strength=strength, form=form)
 
 
+def _medication_names(raw: list) -> list[str]:
+    names: list[str] = []
+    for item in raw or []:
+        if isinstance(item, dict):
+            name = str(
+                item.get("name")
+                or item.get("medication")
+                or item.get("generic_name")
+                or ""
+            ).strip()
+        else:
+            name = str(item or "").strip()
+        if name:
+            names.append(name)
+    return names
+
+
 class AdaptiveIntakeRequest(BaseModel):
     """Patient interview snapshot for the adaptive trigger engine."""
 
-    medications: list[str] = Field(min_length=1)
+    medications: list[str | dict] = Field(min_length=1)
     age: float | None = None
     sex: str | None = None
     pregnant: bool | None = None
@@ -457,7 +476,7 @@ def adaptive_intake_evaluate(request: AdaptiveIntakeRequest):
                 allergy_items.append(text)
 
     return evaluate_adaptive_intake(
-        medications=[m.strip() for m in request.medications if m.strip()],
+        medications=_medication_names(request.medications),
         age=request.age,
         sex=(request.sex or "").strip().lower() or None,
         pregnant=request.pregnant,
@@ -2153,6 +2172,19 @@ def clinician_submission_inbox(
     return {"ok": True, "submissions": list_clinician_inbox(provider["id"])}
 
 
+@app.delete("/api/clinician/inbox/{submission_id}")
+def clinician_dismiss_inbox_submission(
+    submission_id: str,
+    authorization: str | None = Header(default=None),
+):
+    provider = _require_clinician(authorization)
+    try:
+        submission = dismiss_clinician_submission(provider["id"], submission_id)
+    except HandoffError as exc:
+        _handle_handoff_error(exc)
+    return {"ok": True, "submission": submission}
+
+
 @app.get("/api/clinician/inbox/{submission_id}")
 def clinician_submission_detail(
     submission_id: str,
@@ -2923,12 +2955,14 @@ def clinician_registry_delete_patient(
 ):
     provider = _require_clinician(authorization)
     try:
-        return registry_delete_patient(
+        result = registry_delete_patient(
             provider["id"],
             patient_id,
             actor=_registry_actor(provider),
             expected_version=record_version,
         )
+        dismiss_submissions_for_clinician_patient(provider["id"], patient_id)
+        return result
     except RegistryError as exc:
         _handle_registry_error(exc)
 

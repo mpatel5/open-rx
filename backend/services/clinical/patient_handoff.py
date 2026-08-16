@@ -111,6 +111,7 @@ def init_patient_handoff_db(conn: sqlite3.Connection | None = None) -> None:
             ("completed_at", "TEXT"),
             ("completion_note", "TEXT"),
             ("completion_pdf_path", "TEXT"),
+            ("clinician_dismissed_at", "TEXT"),
         ):
             if column not in existing_columns:
                 conn.execute(
@@ -214,6 +215,7 @@ def _row_to_dict(row: sqlite3.Row, *, include_snapshot: bool = False) -> dict[st
         "completedAt": row["completed_at"],
         "completionNote": row["completion_note"],
         "hasCompletionPdf": bool(_row_value(row, "completion_pdf_path")),
+        "clinicianDismissedAt": _row_value(row, "clinician_dismissed_at"),
     }
     if include_snapshot:
         try:
@@ -400,6 +402,7 @@ def list_clinician_inbox(clinician_id: int) -> list[dict[str, Any]]:
             """
             SELECT * FROM patient_clinician_submissions
             WHERE clinician_id = ?
+              AND clinician_dismissed_at IS NULL
             ORDER BY
                 CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,
                 submitted_at DESC
@@ -407,6 +410,59 @@ def list_clinician_inbox(clinician_id: int) -> list[dict[str, Any]]:
             (clinician_id,),
         ).fetchall()
     return [_row_to_dict(row) for row in rows]
+
+
+_DISMISSABLE_INBOX_STATUSES = {"declined", "completed"}
+
+
+def dismiss_clinician_submission(clinician_id: int, submission_id: str) -> dict[str, Any]:
+    """Hide a resolved submission from the clinician inbox. The patient record stays."""
+    now = _iso()
+    with _connect() as conn:
+        row = conn.execute(
+            """
+            SELECT * FROM patient_clinician_submissions
+            WHERE clinician_id = ? AND id = ?
+            """,
+            (clinician_id, submission_id),
+        ).fetchone()
+        if not row:
+            raise HandoffError("Submission not found.", status_code=404)
+        if row["status"] not in _DISMISSABLE_INBOX_STATUSES:
+            raise HandoffError(
+                "Decline or complete this request before removing it from your inbox.",
+                status_code=409,
+            )
+        conn.execute(
+            """
+            UPDATE patient_clinician_submissions
+            SET clinician_dismissed_at = COALESCE(clinician_dismissed_at, ?)
+            WHERE id = ?
+            """,
+            (now, submission_id),
+        )
+        conn.commit()
+        updated = conn.execute(
+            "SELECT * FROM patient_clinician_submissions WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    return _row_to_dict(updated)
+
+
+def dismiss_submissions_for_clinician_patient(clinician_id: int, clinician_patient_id: str) -> int:
+    """Hide every inbox item linked to a deleted clinician patient record."""
+    now = _iso()
+    with _connect() as conn:
+        cursor = conn.execute(
+            """
+            UPDATE patient_clinician_submissions
+            SET clinician_dismissed_at = COALESCE(clinician_dismissed_at, ?)
+            WHERE clinician_id = ? AND clinician_patient_id = ?
+            """,
+            (now, clinician_id, clinician_patient_id),
+        )
+        conn.commit()
+        return int(cursor.rowcount or 0)
 
 
 def get_clinician_submission(clinician_id: int, submission_id: str) -> dict[str, Any]:

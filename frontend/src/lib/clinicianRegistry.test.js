@@ -5,6 +5,7 @@ import {
   buildCaseEntryFromReview,
   createPatient,
   createReview,
+  deletePatientRecord,
   deriveWorkflowBucket,
   derivePatientStatus,
   getPatient,
@@ -55,6 +56,28 @@ describe("clinicianRegistry", () => {
       [{ patientId: "p1", status: REVIEW_STATUS.DRAFT }]
     );
     assert.equal(bucket, "in_progress_reviews");
+  });
+
+  it("only deletes patients that are already archived", () => {
+    const original = global.localStorage;
+    global.localStorage = mockStorage();
+    try {
+      let registry = loadRegistry();
+      const created = createPatient(registry, { displayName: "Keep me" });
+      registry = created.registry;
+      const stillThere = deletePatientRecord(registry, created.patient.id);
+      assert.equal(stillThere.patients.length, 1);
+
+      registry = archivePatient(registry, created.patient.id, {
+        reason: "Test complete",
+        actor: "dr.smith@example.com",
+      });
+      registry = deletePatientRecord(registry, created.patient.id);
+      assert.equal(registry.patients.length, 0);
+      assert.equal(registry.auditLog[0].action, "patient_deleted");
+    } finally {
+      global.localStorage = original;
+    }
   });
 
   it("archives and restores patients with audit trail", () => {

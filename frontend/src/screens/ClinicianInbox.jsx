@@ -5,6 +5,8 @@ import { sortInbox } from "../lib/clinicianWorkspace";
 import { formatPanelTimestamp } from "../lib/clinicianPatientPanel";
 import "../styles/clinical-mission-control.css";
 
+const DISMISSABLE_SUBMISSION_STATUSES = new Set(["declined", "completed"]);
+
 export default function ClinicianInbox({
   workspace,
   submissions = [],
@@ -18,9 +20,12 @@ export default function ClinicianInbox({
   onSendMessage,
   onDownloadCompletionPdf,
   onMarkRead,
+  onDismissSubmission,
+  onDeleteActivity,
 }) {
   const items = sortInbox(workspace);
   const [decisionBusyId, setDecisionBusyId] = useState(null);
+  const [dismissBusyId, setDismissBusyId] = useState(null);
   const [activeConversationId, setActiveConversationId] = useState(null);
   const [pdfBusyId, setPdfBusyId] = useState(null);
   const [pdfError, setPdfError] = useState(null);
@@ -32,6 +37,19 @@ export default function ClinicianInbox({
       if (action === "decline") setActiveConversationId(null);
     } finally {
       setDecisionBusyId(null);
+    }
+  }
+
+  async function dismiss(submission) {
+    if (!window.confirm("Remove this request from your inbox? The patient will still see it.")) {
+      return;
+    }
+    setDismissBusyId(submission.id);
+    try {
+      await onDismissSubmission?.(submission);
+      setActiveConversationId((current) => (current === submission.id ? null : current));
+    } finally {
+      setDismissBusyId(null);
     }
   }
 
@@ -140,6 +158,16 @@ export default function ClinicianInbox({
                         {pdfBusyId === submission.id ? "Preparing PDF…" : "Download note PDF"}
                       </button>
                     )}
+                    {DISMISSABLE_SUBMISSION_STATUSES.has(submission.status) && (
+                      <button
+                        type="button"
+                        className="secondary-button cmc-save-case-delete"
+                        disabled={dismissBusyId === submission.id}
+                        onClick={() => dismiss(submission)}
+                      >
+                        {dismissBusyId === submission.id ? "Removing…" : "Delete"}
+                      </button>
+                    )}
                   </div>
                   {pdfError && activeConversationId === submission.id && (
                     <p className="error-banner" role="alert">{pdfError}</p>
@@ -167,24 +195,36 @@ export default function ClinicianInbox({
             <h2 id="clinical-activity-title" className="cmc-section-title">Clinical activity</h2>
             <div className="cmc-panel-list">
               {items.map((item) => (
-                <button
+                <article
                   key={item.id}
-                  type="button"
                   className={`cmc-panel-row${item.read ? "" : " cmc-panel-row--unread"}`}
-                  onClick={() => {
-                    onMarkRead?.(item.id);
-                    onOpenCase?.(item.caseId);
-                  }}
                 >
-                  <div className="cmc-panel-row-main">
+                  <button
+                    type="button"
+                    className="cmc-panel-row-main"
+                    onClick={() => {
+                      onMarkRead?.(item.id);
+                      onOpenCase?.(item.caseId);
+                    }}
+                  >
                     <p className="cmc-panel-row-title">{item.title}</p>
                     <p className="cmc-panel-row-meta">{item.patientName || "Patient"}</p>
                     {item.body && <p className="cmc-panel-row-diagnoses">{item.body}</p>}
-                  </div>
+                  </button>
                   <div className="cmc-panel-row-side">
                     <p className="cmc-panel-row-time">{formatPanelTimestamp(item.createdAt)}</p>
+                    <button
+                      type="button"
+                      className="secondary-button cmc-save-case-delete"
+                      onClick={() => {
+                        if (!window.confirm("Remove this notification from your inbox?")) return;
+                        onDeleteActivity?.(item);
+                      }}
+                    >
+                      Delete
+                    </button>
                   </div>
-                </button>
+                </article>
               ))}
             </div>
           </section>

@@ -25,6 +25,7 @@ import {
   fetchClinicianSubmissionMessages,
   fetchClinicianSubmissionInbox,
   markClinicianSubmissionViewed,
+  deleteClinicianInboxSubmission,
   sendClinicianSubmissionMessage,
   downloadClinicianCompletionPdf,
   analyzeManual,
@@ -54,8 +55,10 @@ import {
   dashboardWorkflowCounts,
   getPatient,
   getReview,
+  listReviewsForPatient,
   listSavedReviewEntries,
   mergeRegistryPatientNames,
+  PATIENT_STATUS,
   repairRegistryPatientLinks,
   REVIEW_STATUS,
   WORKFLOW_BUCKET,
@@ -92,6 +95,8 @@ import {
   loadClinicianWorkspace,
   markInboxRead,
   recordFindingDisposition,
+  removeInboxItem,
+  removeInboxItemsForCases,
   saveClinicianWorkspace,
   updateSettings,
   updateTaskStatus,
@@ -486,23 +491,34 @@ function App() {
   async function handleDeletePatient(patientId) {
     const patient = getPatient(clinicianRegistry, patientId);
     if (!patient) return;
+    if (patient.status !== PATIENT_STATUS.ARCHIVED) {
+      window.alert("Archive this patient first. Only archived patients can be permanently deleted.");
+      return;
+    }
     const label = patient.displayName || "this patient";
     if (!window.confirm(`Permanently delete “${label}”? This cannot be undone.`)) {
       return;
     }
-    const next = await persistPatientDelete(patientId, {
-      recordVersion: patient?.recordVersion,
-      localRegistry: clinicianRegistry,
-      actor: provider?.email || "clinician",
-    });
-    refreshRegistryState(next);
-    if (activePatientId === patientId) {
-      setActivePatientId(null);
-      setScreen("clinician-patients");
-    }
-    if (providerInitialCase?.patientId === patientId) {
-      setProviderInitialCase(null);
-      setReport(null);
+    const reviewIds = listReviewsForPatient(clinicianRegistry, patientId).map((review) => review.id);
+    try {
+      const next = await persistPatientDelete(patientId, {
+        recordVersion: patient?.recordVersion,
+        localRegistry: clinicianRegistry,
+        actor: provider?.email || "clinician",
+      });
+      refreshRegistryState(next);
+      persistClinicianWorkspace(removeInboxItemsForCases(clinicianWorkspace, reviewIds));
+      setClinicianSubmissions((current) => current.filter((item) => item.clinicianPatientId !== patientId));
+      if (activePatientId === patientId) {
+        setActivePatientId(null);
+        setScreen("clinician-patients");
+      }
+      if (providerInitialCase?.patientId === patientId) {
+        setProviderInitialCase(null);
+        setReport(null);
+      }
+    } catch (error) {
+      window.alert(error?.message || "Could not delete this patient.");
     }
   }
 
@@ -556,6 +572,25 @@ function App() {
 
   function handleInboxMarkRead(inboxId) {
     persistClinicianWorkspace(markInboxRead(clinicianWorkspace, inboxId));
+  }
+
+  function handleDeleteClinicalActivity(item) {
+    if (!item?.id) return;
+    persistClinicianWorkspace(removeInboxItem(clinicianWorkspace, item.id));
+  }
+
+  async function handleDismissInboxSubmission(submission) {
+    if (!submission?.id) return;
+    if (submission.status !== "declined" && submission.status !== "completed") {
+      window.alert("Decline or complete this request before removing it from your inbox.");
+      return;
+    }
+    try {
+      await deleteClinicianInboxSubmission(submission.id);
+      setClinicianSubmissions((current) => current.filter((item) => item.id !== submission.id));
+    } catch (error) {
+      window.alert(error?.message || "Could not remove this request.");
+    }
   }
 
   function chooseRole(nextRole) {
@@ -1567,6 +1602,8 @@ function App() {
             onSendMessage={sendClinicianMessage}
             onDownloadCompletionPdf={downloadClinicianCompletionPdf}
             onMarkRead={handleInboxMarkRead}
+            onDismissSubmission={handleDismissInboxSubmission}
+            onDeleteActivity={handleDeleteClinicalActivity}
           />
         )}
 

@@ -197,7 +197,10 @@ export async function persistPatientDelete(patientId, { recordVersion, localRegi
     await deleteClinicianPatientApi(patientId, { recordVersion });
     const { registry } = await loadRegistryFromServer({ includeArchived: true, includeDemo: true });
     return registry;
-  } catch {
+  } catch (error) {
+    // Server explicitly rejected the delete (not archived, version conflict, auth).
+    // Don't hide that behind a local fallback — the patient would reappear on refresh.
+    if (error?.status) throw error;
     const { saveRegistry: save } = await import("./clinicianRegistry.js");
     return save(deletePatientRecord(localRegistry, patientId, { actor }));
   }

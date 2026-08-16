@@ -580,18 +580,40 @@ export function annotateAllergiesForAnalysis(allergies, allergyDetails, options 
   });
 }
 
+function medicationNamesForAdaptive(medications = []) {
+  return (medications || [])
+    .map((item) => {
+      if (typeof item === "string") return item.trim();
+      if (item && typeof item === "object") {
+        return String(item.name || item.medication || item.generic_name || "").trim();
+      }
+      return "";
+    })
+    .filter(Boolean);
+}
+
+function numericLabsForAdaptive(labs = {}) {
+  const next = {};
+  for (const [key, value] of Object.entries(labsWithoutWeight(labs))) {
+    if (value == null || value === "") continue;
+    const numeric = typeof value === "number" ? value : Number(value);
+    if (Number.isFinite(numeric)) next[key] = numeric;
+  }
+  return next;
+}
+
 /** Build API payload for the adaptive trigger engine. */
 export function adaptiveIntakePayload(profile, { answeredQuestionIds = [] } = {}) {
   const weightKg = profileWeightKg(profile);
   return {
-    medications: profile?.medications || [],
+    medications: medicationNamesForAdaptive(profile?.medications),
     age: profile?.age ?? null,
     sex: profile?.sex ?? null,
     pregnant: profile?.pregnant ?? null,
     breastfeeding: profile?.breastfeeding ?? null,
     menopausal: profile?.menopausal ?? null,
     allergies: profile?.allergies || [],
-    labs: labsWithoutWeight(profile?.labs || {}),
+    labs: numericLabsForAdaptive(profile?.labs || {}),
     weight_kg: weightKg,
     conditions: profile?.conditions || [],
     answered_question_ids: answeredQuestionIds,

@@ -360,6 +360,12 @@ export function fetchClinicianSubmissionInbox() {
   return request("/api/clinician/inbox");
 }
 
+export function deleteClinicianInboxSubmission(submissionId) {
+  return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}`, {
+    method: "DELETE",
+  });
+}
+
 export function fetchClinicianSubmission(submissionId) {
   return request(`/api/clinician/inbox/${encodeURIComponent(submissionId)}`);
 }

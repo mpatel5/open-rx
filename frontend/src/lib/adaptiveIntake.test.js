@@ -201,6 +201,22 @@ describe("adaptiveIntake", () => {
     assert.deepEqual(payload.answered_question_ids, ["currently_taking"]);
   });
 
+  it("sends clinician strength objects as medication name strings", () => {
+    const payload = adaptiveIntakePayload({
+      medications: [
+        { name: "Warfarin", strength: "5 mg" },
+        { name: "Lisinopril", strength: "10 mg" },
+        "Metformin",
+      ],
+      age: 78,
+      sex: "female",
+      labs: { creatinine: "1.2", egfr: null, skipped: "" },
+    });
+    assert.deepEqual(payload.medications, ["Warfarin", "Lisinopril", "Metformin"]);
+    assert.equal(payload.labs.creatinine, 1.2);
+    assert.equal(Object.prototype.hasOwnProperty.call(payload.labs, "egfr"), false);
+  });
+
   it("peels weight from lab draft onto vitals", () => {
     const next = applyLabDraftToProfile(
       { labs: { creatinine: 1.2 } },

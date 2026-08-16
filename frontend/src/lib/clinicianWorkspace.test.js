@@ -5,6 +5,8 @@ import {
   loadClinicianWorkspace,
   openTasks,
   recordFindingDisposition,
+  removeInboxItem,
+  removeInboxItemsForCases,
 } from "./clinicianWorkspace.js";
 import { buildSparcDemoCase, ensureSparcDemoCase } from "./sparcDemoCase.js";
 
@@ -27,6 +29,29 @@ describe("clinicianWorkspace", () => {
     assert.equal(openTasks(workspace).length, 1);
     assert.ok(workspace.inbox.length >= 1);
     assert.equal(workspace.dispositions["case-1"]["finding-1"], "accepted");
+  });
+
+  it("removes clinical activity from the local inbox", () => {
+    let workspace = loadClinicianWorkspace("inbox-delete@openrx.local");
+    workspace = recordFindingDisposition({
+      workspace,
+      caseId: "case-keep",
+      patientName: "Keep Patient",
+      finding: { id: "finding-keep", title: "Keep", recommendation: "Stay." },
+      status: "accepted",
+    });
+    workspace = recordFindingDisposition({
+      workspace,
+      caseId: "case-drop",
+      patientName: "Drop Patient",
+      finding: { id: "finding-drop", title: "Drop", recommendation: "Go." },
+      status: "declined",
+    });
+    const dropId = workspace.inbox.find((item) => item.caseId === "case-drop").id;
+    workspace = removeInboxItem(workspace, dropId);
+    assert.equal(workspace.inbox.some((item) => item.id === dropId), false);
+    workspace = removeInboxItemsForCases(workspace, ["case-keep"]);
+    assert.equal(workspace.inbox.length, 0);
   });
 
   it("creates standalone tasks", () => {

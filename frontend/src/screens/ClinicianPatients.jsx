@@ -9,8 +9,8 @@ import "../styles/clinical-mission-control.css";
 function PatientListRow({ row, onOpenPatient, onOpenReview, onDeletePatient, showDelete = false }) {
   const latestReview = row.latestReview || row.patient?.latestReview;
   return (
-    <button type="button" className="cmc-panel-row" onClick={() => onOpenPatient?.(row)}>
-      <div className="cmc-panel-row-main">
+    <div className="cmc-panel-row" role="listitem">
+      <button type="button" className="cmc-panel-row-main" onClick={() => onOpenPatient?.(row)}>
         <p className="cmc-panel-row-title">{row.display.name}</p>
         <p className="cmc-panel-row-meta">
           Patient: {row.display.patientStatusLabel}
@@ -18,16 +18,13 @@ function PatientListRow({ row, onOpenPatient, onOpenReview, onDeletePatient, sho
           {row.display.environment ? ` · ${row.display.environment}` : ""}
         </p>
         <p className="cmc-panel-row-diagnoses">{row.display.lastReviewedAt || row.display.diagnoses}</p>
-      </div>
+      </button>
       <div className="cmc-panel-row-side">
         {showDelete && row.patientId && (
           <button
             type="button"
             className="secondary-button cmc-save-case-delete"
-            onClick={(event) => {
-              event.stopPropagation();
-              onDeletePatient?.(row.patientId);
-            }}
+            onClick={() => onDeletePatient?.(row.patientId)}
           >
             Delete
           </button>
@@ -36,16 +33,13 @@ function PatientListRow({ row, onOpenPatient, onOpenReview, onDeletePatient, sho
           <button
             type="button"
             className="secondary-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenReview?.(row);
-            }}
+            onClick={() => onOpenReview?.(row)}
           >
             Open review
           </button>
         )}
       </div>
-    </button>
+    </div>
   );
 }
 

@@ -449,6 +449,97 @@ def test_clinician_accepts_then_exchanges_private_messages_with_patient(client):
     assert clinician_thread.json()["messages"] == patient_thread.json()["messages"]
 
 
+def test_open_inbox_item_cannot_be_deleted_until_declined(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+
+    blocked = client.delete(
+        f"/api/clinician/inbox/{submission['id']}",
+        headers=clinician_headers,
+    )
+    assert blocked.status_code == 409
+    assert "Decline or complete" in blocked.json()["detail"]
+
+    declined = client.post(
+        f"/api/clinician/inbox/{submission['id']}/decision",
+        headers=clinician_headers,
+        json={"action": "decline", "note": "Please choose another clinician."},
+    )
+    assert declined.status_code == 200
+
+    dismissed = client.delete(
+        f"/api/clinician/inbox/{submission['id']}",
+        headers=clinician_headers,
+    )
+    assert dismissed.status_code == 200
+    assert dismissed.json()["submission"]["clinicianDismissedAt"]
+
+    clinician_inbox = client.get("/api/clinician/inbox", headers=clinician_headers)
+    assert clinician_inbox.json()["submissions"] == []
+
+    patient_inbox = client.get("/api/patient/submissions", headers=patient_headers)
+    remaining = patient_inbox.json()["submissions"][0]
+    assert remaining["id"] == submission["id"]
+    assert remaining["status"] == "declined"
+
+
+def test_deleting_archived_patient_hides_linked_inbox_submissions(client):
+    patient_headers = _patient_headers(client)
+    clinician_headers = _clinician_headers(client)
+    clinician_id = client.get(
+        "/api/patient/clinicians",
+        headers=patient_headers,
+    ).json()["clinicians"][0]["id"]
+    review = _saved_review()
+    client.put(
+        f"/api/patient/reviews/{review['id']}",
+        headers=patient_headers,
+        json={"entry": review},
+    )
+    submission = client.post(
+        f"/api/patient/reviews/{review['id']}/submissions",
+        headers=patient_headers,
+        json={"clinician_id": clinician_id, "consent": True},
+    ).json()["submission"]
+    patient_id = submission["clinicianPatientId"]
+
+    archived = client.post(
+        f"/api/clinician/patients/{patient_id}/archive",
+        headers=clinician_headers,
+        json={"reason": "Demo cleanup"},
+    )
+    assert archived.status_code == 200
+
+    deleted = client.delete(
+        f"/api/clinician/patients/{patient_id}",
+        headers=clinician_headers,
+    )
+    assert deleted.status_code == 200
+
+    clinician_inbox = client.get("/api/clinician/inbox", headers=clinician_headers)
+    assert clinician_inbox.json()["submissions"] == []
+
+    patient_inbox = client.get("/api/patient/submissions", headers=patient_headers)
+    remaining = patient_inbox.json()["submissions"][0]
+    assert remaining["id"] == submission["id"]
+    assert remaining["status"] == "submitted"
+
+
 def test_declined_review_can_be_sent_only_to_a_different_clinician(client):
     patient_headers = _patient_headers(client)
     clinician_headers = _clinician_headers(client)
