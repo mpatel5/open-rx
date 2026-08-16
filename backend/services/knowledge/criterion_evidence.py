@@ -73,7 +73,7 @@ def evidence_from_records(records: list[dict[str, Any]]) -> list[Evidence]:
 def _evidence_source_type(record: dict[str, Any]) -> str:
     raw = str(record.get("sourceType") or record.get("source_type") or "label").lower()
     if raw in {"dailymed_label", "fda_label", "label"}:
-        return "label"
+        return "dailymed_label"
     if raw in {"guideline_rag", "guideline", "clinical_guideline"}:
         return "guideline"
     return raw or "label"

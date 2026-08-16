@@ -124,9 +124,9 @@
     "sourceDocumentId": "guideline:fda_raas_hyperkalemia",
     "sourceVersion": "2024",
     "sourceSection": "raas_triple_hyperkalemia_risk",
-    "sourceSpan": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
-    "sourceSpanOriginal": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
-    "sourceSpanNormalized": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
+    "sourceSpan": "Spironolactone can cause hyperkalemia. This risk is increased in patients with impaired renal function or diabetes mellitus and in those taking ACE inhibitors, angiotensin II antagonists, NSAIDs, potassium supplements, or potassium-containing salt substitutes.",
+    "sourceSpanOriginal": "Spironolactone can cause hyperkalemia. This risk is increased in patients with impaired renal function or diabetes mellitus and in those taking ACE inhibitors, angiotensin II antagonists, NSAIDs, potassium supplements, or potassium-containing salt substitutes.",
+    "sourceSpanNormalized": "Spironolactone can cause hyperkalemia. This risk is increased in patients with impaired renal function or diabetes mellitus and in those taking ACE inhibitors, angiotensin II antagonists, NSAIDs, potassium supplements, or potassium-containing salt substitutes.",
     "extractionMethod": "bridge_to_source_promotion_v1",
     "validationRecordId": "val_hyperkalemia_raas_triple_promotion_2026_07",
     "knowledgeSnapshotId": "snap_2026_08_guideline_hyperkalemia_v1",
@@ -140,7 +140,7 @@
     "sectionHierarchy": [
       "Hyperkalemia monitoring"
     ],
-    "sourceQuoteHash": "5aa22288",
+    "sourceQuoteHash": "3084110c",
     "sourceKnowledgeSnapshotId": "snap_2026_08_guideline_hyperkalemia_v1",
     "mergedIntoSnapshotId": "snap_2026_08_guideline_combined_v1"
   },
