@@ -1,9 +1,11 @@
 {
   "id": "ev_src_hyperkalemia_raas_triple",
-  "sourceType": "guideline_rag",
-  "sourceTitle": "FDA labeling / ACC-AHA potassium monitoring",
-  "excerpt": "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor/ARB and mineralocorticoid receptor antagonist (or potassium-sparing diuretic) is a hyperkalemia triple threat.",
-  "sectionTitle": "Hyperkalemia monitoring",
-  "documentHash": "100ee3f45505cc421eb59d199ab7fccbef6ab45b504007df92110044c8d0bc4b",
-  "sourceId": "acc_aha_af_2023"
+  "sourceType": "dailymed_label",
+  "sourceTitle": "FDA DailyMed",
+  "organization": "FDA",
+  "excerpt": "Spironolactone can cause hyperkalemia. This risk is increased in patients with impaired renal function or diabetes mellitus and in those taking ACE inhibitors, angiotensin II antagonists, NSAIDs, potassium supplements, or potassium-containing salt substitutes.",
+  "sectionTitle": "Warnings and Precautions",
+  "canonicalUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+  "originalSourceUrl": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+  "retrievedAt": "2026-08-15"
 }

@@ -3573,6 +3573,8 @@ pre {
   .shell,
   .content,
   .content--wide,
+  .cmc-shell,
+  .cmc-workspace,
   .patient-shell,
   .provider-shell,
   .provider-main,
@@ -3588,6 +3590,8 @@ pre {
     background: #fff !important;
     box-shadow: none !important;
     overflow: visible !important;
+    animation: none !important;
+    transform: none !important;
   }
 
   .patient-print-header {

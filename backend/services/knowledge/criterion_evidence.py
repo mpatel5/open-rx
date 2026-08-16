@@ -60,10 +60,20 @@ def evidence_from_records(records: list[dict[str, Any]]) -> list[Evidence]:
         )
         evidence.append(Evidence(
             source=record.get("sourceTitle") or record.get("source") or "DailyMed",
-            source_type=record.get("sourceType") or "label",
+            source_type=_evidence_source_type(record),
             reference_url=_reference_url_from_record(record),
             citation=str(excerpt).strip(),
             evidence_excerpt=str(excerpt).strip(),
             confidence="high",
+            section=record.get("sectionTitle") or record.get("section"),
         ))
     return evidence
+
+
+def _evidence_source_type(record: dict[str, Any]) -> str:
+    raw = str(record.get("sourceType") or record.get("source_type") or "label").lower()
+    if raw in {"dailymed_label", "fda_label", "label"}:
+        return "label"
+    if raw in {"guideline_rag", "guideline", "clinical_guideline"}:
+        return "guideline"
+    return raw or "label"

@@ -72,7 +72,18 @@ function isPlaceholderDailyMedUrl(url) {
   return /^https:\/\/dailymed\.nlm\.nih\.gov\/?$/i.test(value) || value.includes("/fixture/");
 }
 
+function asDisplayText(value) {
+  if (value == null || value === "") return null;
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (typeof value === "object") {
+    const nested = value.text || value.excerpt || value.citation || value.display || value.label;
+    return nested && nested !== value ? asDisplayText(nested) : null;
+  }
+  return null;
+}
+
 function resolveEvidenceUrl(item, finding) {
+  if (!item || typeof item !== "object") return null;
   if (item.sourceId === "ags_beers_2023") {
     return item.originalSourceUrl
       || item.url
@@ -101,10 +112,10 @@ function resolveEvidenceUrl(item, finding) {
     || (finding?.supportingGuidelines || finding?.supporting_guidelines || [])[0]?.medication;
   const medKey = String(medication || "").toLowerCase();
   if (medKey === "zolpidem") return ZOLPIDEM_DAILYMED_URL;
-  if (medication) {
-    return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(medication)}`;
+  if (typeof medication === "string" && medication.trim()) {
+    return `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(medication.trim())}`;
   }
-  return item.url;
+  return item.url || null;
 }
 
 function pickUrl(...candidates) {
@@ -196,6 +207,9 @@ function enrichClinicalFindingForDisplay(finding, report = null) {
 }
 
 function humanizeSourceLabel(item) {
+  if (!item || typeof item !== "object") {
+    return typeof item === "string" && item.trim() ? item.trim() : "Source";
+  }
   const explicit = (
     item.sourceTitle
     || item.source_title
@@ -214,19 +228,50 @@ function humanizeSourceLabel(item) {
   return explicit || "Source";
 }
 
+function isPlaceholderSection(value) {
+  const text = String(value || "").trim();
+  return !text || text === "—";
+}
+
 function mapEvidenceItem(item, relationship = "primary") {
+  if (item == null || typeof item !== "object") {
+    const label = humanizeSourceLabel(item);
+    return {
+      label,
+      url: null,
+      navigationUrl: null,
+      originalSourceUrl: null,
+      sourceId: null,
+      doi: null,
+      publisher: null,
+      publicationDate: null,
+      localPdf: null,
+      section: null,
+      excerpt: null,
+      relationship,
+    };
+  }
+  const preservedUrl = pickUrl(
+    item.url,
+    item.reference_url,
+    item.canonicalUrl,
+    item.canonical_url,
+    item.originalSourceUrl,
+    item.original_source_url,
+  );
   const provenance = normalizeEvidenceRecord(item);
   const source = resolveKnowledgeSource(provenance);
   const isSupporting = relationship === "supporting";
   const beersUrl = source.sourceId === "ags_beers_2023"
-    ? (source.originalSourceUrl || item.url || item.reference_url || item.referenceUrl || item.canonicalUrl)
+    ? (source.originalSourceUrl || preservedUrl)
     : null;
+  const section = item.sectionTitle || item.section_title || item.section || item.sectionLocator || null;
   return {
     label: humanizeSourceLabel(item),
     url: beersUrl
       || (isSupporting
-        ? source.navigationUrl
-        : (source.originalSourceUrl || item.url || item.reference_url || item.canonicalUrl || item.canonical_url)),
+        ? (source.navigationUrl || preservedUrl)
+        : (source.originalSourceUrl || preservedUrl)),
     navigationUrl: source.navigationUrl,
     originalSourceUrl: source.originalSourceUrl,
     sourceId: source.sourceId || null,
@@ -234,8 +279,10 @@ function mapEvidenceItem(item, relationship = "primary") {
     publisher: source.publisher,
     publicationDate: source.publicationDate,
     localPdf: source.localPdf,
-    section: item.sectionTitle || item.section_title || item.section || item.sectionLocator || null,
-    excerpt: item.excerpt || item.citation || item.evidence_excerpt || item.guidelineConcern || null,
+    section: isPlaceholderSection(section) ? null : asDisplayText(section),
+    excerpt: asDisplayText(
+      item.excerpt || item.citation || item.evidence_excerpt || item.guidelineConcern,
+    ),
     relationship,
   };
 }
@@ -277,14 +324,19 @@ function buildPrimaryEvidenceItems(finding) {
 
 function mergeEvidenceItem(existing, incoming) {
   if (!existing) return incoming;
+  const section = !isPlaceholderSection(incoming.section)
+    ? incoming.section
+    : (!isPlaceholderSection(existing.section) ? existing.section : null);
   return {
     ...existing,
     ...incoming,
     label: incoming.label || existing.label,
     url: incoming.url || existing.url || null,
-    section: incoming.section || existing.section || null,
+    section,
     excerpt: incoming.excerpt || existing.excerpt || null,
-    relationship: incoming.relationship || existing.relationship || "primary",
+    relationship: incoming.relationship === "primary" || existing.relationship === "primary"
+      ? "primary"
+      : (incoming.relationship || existing.relationship || "primary"),
   };
 }
 
@@ -294,8 +346,19 @@ function evidenceFromClinicalFinding(finding) {
   const merged = new Map();
 
   function add(item) {
-    const key = `${item.relationship || "primary"}::${item.label}`;
-    merged.set(key, mergeEvidenceItem(merged.get(key), item));
+    if (!item || typeof item !== "object") return;
+    const labelKey = String(item.label || "").toLowerCase();
+    const existing = merged.get(labelKey);
+    if (
+      existing
+      && existing.excerpt
+      && item.excerpt
+      && String(existing.excerpt) !== String(item.excerpt)
+    ) {
+      merged.set(`${labelKey}::${String(item.excerpt).slice(0, 40).toLowerCase()}`, item);
+      return;
+    }
+    merged.set(labelKey, mergeEvidenceItem(existing, item));
   }
 
   for (const raw of rawEvidence) {
@@ -348,7 +411,7 @@ function supportingGuidelineFromEvidenceItem(item, index) {
     recommendationRelationship: "Supporting evidence only",
     recommendationNote: "This guideline supports clinical context but did not independently generate the primary finding.",
     document: label,
-    sectionLocator: item.sectionTitle || item.section_title || item.section || "—",
+    sectionLocator: item.sectionTitle || item.section_title || item.section || null,
     originalSourceUrl: source.originalSourceUrl,
     navigationUrl: source.navigationUrl,
     doi: source.doi,
@@ -668,7 +731,36 @@ export function buildFindingsResultFromReport(report) {
   if (shouldPreferClinicalFindings(summary)) {
     findings = [...summary.clinical_findings]
       .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
-      .map((finding, index) => clinicalFindingToMissionControlFinding(finding, index + 1, report));
+      .map((finding, index) => {
+        try {
+          return clinicalFindingToMissionControlFinding(finding, index + 1, report);
+        } catch {
+          return {
+            id: finding?.id || `clinical-finding-${index + 1}`,
+            rank: finding?.rank ?? index + 1,
+            severity: finding?.severity || "low",
+            title: asDisplayText(finding?.title) || "Clinical finding",
+            subtitle: asDisplayText(finding?.summary) || "",
+            reason: asDisplayText(finding?.reason) || "—",
+            recommendation: "Review with patient chart.",
+            evidence: [],
+            supportingGuidelines: [],
+            kind: "clinical",
+            hasPreventableRisk: false,
+            medication: null,
+            priority: "Low",
+            urgency: null,
+            status: "open",
+            analysisId: null,
+            clinicianPrompt: null,
+            provenanceStatus: null,
+            sourceAgreement: null,
+            conflictNote: null,
+            structuredCriterionId: finding?.id || null,
+            sourceFinding: finding,
+          };
+        }
+      });
   } else {
     const actions = sortActions(summary.actions || []);
     findings = actions.map((action, index) => actionToFinding(action, index + 1));

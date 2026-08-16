@@ -5,26 +5,32 @@ export default function CmcEvidenceList({ items = [] }) {
 
   return (
     <ul className="cmc-evidence-list">
-      {items.map((item) => (
-        <li key={item.id || `${item.label}-${item.url || "text"}`}>
+      {items.map((item, index) => {
+        const label = typeof item?.label === "string" ? item.label : "Source";
+        const url = typeof item?.url === "string" ? item.url : null;
+        const section = typeof item?.section === "string" ? item.section : null;
+        const excerpt = typeof item?.excerpt === "string" ? item.excerpt : null;
+        return (
+        <li key={item.id || `${label}-${url || "text"}-${index}`}>
           <div className="cmc-evidence-item">
-            {item.url ? (
-              <a href={item.url} target="_blank" rel="noreferrer">
-                {item.label}
+            {url ? (
+              <a href={url} target="_blank" rel="noreferrer">
+                {label}
               </a>
             ) : (
-              <span>{item.chart ? `${item.label} (patient chart)` : item.label}</span>
+              <span>{item.chart ? `${label} (patient chart)` : label}</span>
             )}
-            {item.section ? <span className="cmc-evidence-section"> · {item.section}</span> : null}
+            {section ? <span className="cmc-evidence-section"> · {section}</span> : null}
             {item.relationship === "supporting" ? (
               <span className="cmc-evidence-relationship"> · Supporting</span>
             ) : null}
           </div>
-          {item.excerpt ? (
-            <p className="cmc-evidence-excerpt muted">{item.excerpt}</p>
+          {excerpt ? (
+            <p className="cmc-evidence-excerpt muted">{excerpt}</p>
           ) : null}
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

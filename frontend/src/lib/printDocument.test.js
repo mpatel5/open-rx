@@ -27,5 +27,9 @@ describe("clinician print surfaces", () => {
     const css = readFileSync(join(root, "styles/patient-polish.css"), "utf8");
     assert.match(css, /body\.print-clinician-note/);
     assert.match(css, /body\.print-clinician-findings/);
+    assert.match(css, /\.cmc-finding-panel\[hidden\]/);
+    assert.doesNotMatch(helper, /setTimeout\(cleanup/);
+    assert.match(helper, /afterprint/);
+    assert.doesNotMatch(helper, /matchMedia/);
   });
 });

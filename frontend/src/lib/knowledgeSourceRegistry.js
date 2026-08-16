@@ -1,4 +1,4 @@
-import registryData from "../data/knowledgeSources.json";
+import registryData from "../data/knowledgeSources.json" with { type: "json" };
 import { inferSourceId } from "./guidelineRegistry.js";
 
 const SOURCES = registryData?.sources || {};

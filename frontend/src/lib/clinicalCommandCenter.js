@@ -41,11 +41,15 @@ export function normalizeClinicalEvidenceLinks(items) {
 
     return {
       id: item.id || `${label}-${index}`,
-      label,
+      label: String(label),
       url: typeof url === "string" && /^https?:\/\//i.test(url) ? url : null,
-      section: item.section || item.sectionTitle || item.section_title || null,
+      section: typeof item.section === "string" ? item.section
+        : (typeof item.sectionTitle === "string" ? item.sectionTitle
+          : (typeof item.section_title === "string" ? item.section_title : null)),
       relationship: item.relationship || null,
-      excerpt: item.excerpt || item.evidence_excerpt || item.citation || null,
+      excerpt: typeof item.excerpt === "string" ? item.excerpt
+        : (typeof item.evidence_excerpt === "string" ? item.evidence_excerpt
+          : (typeof item.citation === "string" ? item.citation : null)),
       chart: Boolean(item.chart),
     };
   }).filter(Boolean);
@@ -77,9 +81,13 @@ export function priorityTierForSummary(summary, report) {
 }
 
 export function primaryAttentionReason(report) {
-  const findings = buildFindingsFromReport(report);
-  if (!findings.length) return "No active priorities";
-  return findings[0].subtitle || findings[0].title;
+  try {
+    const findings = buildFindingsFromReport(report);
+    if (!findings.length) return "No active priorities";
+    return findings[0].subtitle || findings[0].title;
+  } catch {
+    return "Review available";
+  }
 }
 
 export function buildAttentionRow(completedRow) {
@@ -135,7 +143,14 @@ export function sortAttentionRows(rows) {
 
 export function buildExecutiveWorkspaceFromReport(report, findings = null) {
   const exec = executiveSummary(report);
-  const resolvedFindings = findings || buildFindingsFromReport(report);
+  let resolvedFindings = findings;
+  if (!resolvedFindings) {
+    try {
+      resolvedFindings = buildFindingsFromReport(report);
+    } catch {
+      resolvedFindings = [];
+    }
+  }
   const recommendations = report?.summary?.clinical_recommendations || [];
   const pillBurden = exec.pill_burden;
   const history = report?.summary?.clinical_history || report?.result?.clinical_history || {};
@@ -163,10 +178,21 @@ export function buildExecutiveWorkspaceFromReport(report, findings = null) {
 
   const clinicalStory = [...new Set(narrativeParts.filter(Boolean))].join("\n\n") || null;
 
+  const overallRisk = (
+    (typeof exec.overall_risk === "string" && exec.overall_risk)
+    || exec.overall_risk?.display
+    || (typeof report?.summary?.risk?.display === "string" && report.summary.risk.display)
+    || "Unknown"
+  );
+
   return {
     clinicalStory,
-    overallRisk: exec.overall_risk || report?.summary?.risk?.display || "Unknown",
-    overallRiskLabel: exec.overall_risk_label || report?.summary?.risk?.display || null,
+    overallRisk,
+    overallRiskLabel: (
+      (typeof exec.overall_risk_label === "string" && exec.overall_risk_label)
+      || (typeof report?.summary?.risk?.display === "string" && report.summary.risk.display)
+      || null
+    ),
     findingCount: resolvedFindings.length,
     recommendationCount: recommendations.length,
     immediateReviewCount: resolvedFindings.filter((finding) => finding.severity === "high").length,

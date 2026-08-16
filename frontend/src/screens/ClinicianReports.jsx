@@ -35,12 +35,17 @@ export default function ClinicianReports({
               </thead>
               <tbody>
                 {completedReviews.map((row) => {
-                  const executive = buildExecutiveWorkspaceFromReport(row.caseEntry?.report || {});
+                  let executive = { overallRisk: "Unknown", findingCount: "—" };
+                  try {
+                    executive = buildExecutiveWorkspaceFromReport(row.caseEntry?.report || {});
+                  } catch {
+                    // Keep the row visible even if one saved report cannot be summarized.
+                  }
                   return (
                     <tr key={row.id}>
-                      <th scope="row">{row.display.name}</th>
-                      <td>{executive.overallRisk}</td>
-                      <td>{executive.findingCount}</td>
+                      <th scope="row">{row.display?.name || "Patient"}</th>
+                      <td>{typeof executive.overallRisk === "string" ? executive.overallRisk : "Unknown"}</td>
+                      <td>{executive.findingCount ?? "—"}</td>
                       <td>{formatPanelTimestamp(row.summary.lastReviewedAt)}</td>
                       <td>
                         <button

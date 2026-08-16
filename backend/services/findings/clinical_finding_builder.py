@@ -280,6 +280,25 @@ def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_") or "unknown"
 
 
+def _duplicate_finding_key(entry: dict) -> tuple[str, str] | None:
+    title = str(
+        entry.get("pair_label")
+        or entry.get("headline")
+        or entry.get("display_name")
+        or entry.get("medication")
+        or ""
+    ).strip().lower()
+    reason = str(
+        entry.get("clinical_reason")
+        or entry.get("rationale")
+        or entry.get("source_language")
+        or ""
+    ).strip().lower()[:160]
+    if not title or not reason:
+        return None
+    return (title, reason)
+
+
 def _source_action_from_entry(entry: dict) -> str:
     for key in ("source_language", "source_action", "label_excerpt"):
         text = entry.get(key)
@@ -457,14 +476,20 @@ def build_clinical_findings_from_pipeline(
     entries.sort(key=sort_key, reverse=True)
 
     findings: list[ClinicalFinding] = []
+    seen_pair_reasons: set[tuple[str, str]] = set()
     for index, entry in enumerate(entries, start=1):
         severity = _normalize_severity(entry)
         if severity is None:
             continue
+        pair_key = _duplicate_finding_key(entry)
+        if pair_key and pair_key in seen_pair_reasons:
+            continue
+        if pair_key:
+            seen_pair_reasons.add(pair_key)
         findings.append(_catalog_entry_to_clinical_finding(
             entry,
             analysis_id=analysis_id,
-            rank=index,
+            rank=len(findings) + 1,
             patient=patient,
             severity=severity,
         ))

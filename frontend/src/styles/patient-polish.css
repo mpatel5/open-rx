@@ -1239,29 +1239,16 @@
 }
 
 @media print {
-  /* Report lives inside CMC .shell — cannot display:none ancestors or print is blank. */
-  body.print-taps-clinician-report * {
-    visibility: hidden !important;
-  }
-
-  body.print-taps-clinician-report .taps-clinician-report-print-root,
-  body.print-taps-clinician-report .taps-clinician-report-print-root * {
-    visibility: visible !important;
-  }
-
-  body.print-taps-clinician-report .taps-clinician-report-print-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-  }
-
-  body.print-taps-clinician-report .taps-clinician-report-print-root .no-print {
+  body.print-taps-clinician-report .topbar,
+  body.print-taps-clinician-report .cmc-nav-rail,
+  body.print-taps-clinician-report .cmc-info-rail,
+  body.print-taps-clinician-report .cmc-workspace-toolbar,
+  body.print-taps-clinician-report .no-print {
     display: none !important;
-    visibility: hidden !important;
+  }
+
+  body.print-taps-clinician-report .cmc-report-print-root > :not(:has(.taps-clinician-report-print-root)) {
+    display: none !important;
   }
 
   body.print-taps-clinician-report .cmc-taps-screening-panel[hidden],
@@ -1272,35 +1259,42 @@
 
 /* Mission Control / full findings print */
 @media print {
-  body.print-clinician-findings * {
-    visibility: hidden !important;
+  body.print-clinician-findings .topbar,
+  body.print-clinician-findings .cmc-nav-rail,
+  body.print-clinician-findings .cmc-info-rail,
+  body.print-clinician-findings .cmc-workspace-toolbar,
+  body.print-clinician-findings .no-print,
+  body.print-clinician-findings .cmc-finding-actions,
+  body.print-clinician-findings .cmc-clinical-story .secondary-button,
+  body.print-clinician-findings .cmc-preventive-ask,
+  body.print-clinician-findings .cmc-supporting-guidelines-trigger {
+    display: none !important;
   }
 
-  body.print-clinician-findings .cmc-report-print-root,
-  body.print-clinician-findings .cmc-report-print-root *,
-  body.print-clinician-findings .clinician-findings-print-root,
-  body.print-clinician-findings .clinician-findings-print-root * {
-    visibility: visible !important;
+  body.print-clinician-findings .cmc-shell {
+    display: block !important;
+    grid-template-columns: none !important;
   }
 
+  body.print-clinician-findings .cmc-workspace,
   body.print-clinician-findings .cmc-report-print-root,
   body.print-clinician-findings .clinician-findings-print-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
   }
 
-  body.print-clinician-findings .no-print {
-    display: none !important;
-    visibility: hidden !important;
-  }
-
+  body.print-clinician-findings .cmc-finding-panel[hidden],
   body.print-clinician-findings .uspstf-collapsible-panel[hidden],
   body.print-clinician-findings .cmc-taps-screening-panel[hidden] {
+    display: block !important;
+  }
+
+  body.print-clinician-findings .uspstf-collapsible-preview {
+    display: none !important;
+  }
+
+  body.print-clinician-findings details.cmc-med-review-card > *:not(summary) {
     display: block !important;
   }
 
@@ -1315,33 +1309,19 @@
 
 /* Clinical / SOAP / MTM note print */
 @media print {
-  body.print-clinician-note * {
-    visibility: hidden !important;
-  }
-
-  body.print-clinician-note .clinician-note-print-root,
-  body.print-clinician-note .clinician-note-print-root * {
-    visibility: visible !important;
-  }
-
-  body.print-clinician-note .clinician-note-print-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-  }
-
-  body.print-clinician-note .clinician-note-print-root .no-print {
+  body.print-clinician-note .topbar,
+  body.print-clinician-note .cmc-nav-rail,
+  body.print-clinician-note .cmc-info-rail,
+  body.print-clinician-note .no-print {
     display: none !important;
-    visibility: hidden !important;
+  }
+
+  body.print-clinician-note .note-builder > :not(.clinical-note) {
+    display: none !important;
   }
 
   body.print-clinician-note .note-editor-print {
     display: block !important;
-    visibility: visible !important;
     white-space: pre-wrap;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 12px;

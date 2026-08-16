@@ -73,7 +73,7 @@ function ClinicalStorySection({ story, onAsk }) {
     <section className="cmc-clinical-story" aria-labelledby="cmc-story-title">
       <div className="cmc-section-heading">
         <h2 id="cmc-story-title" className="cmc-section-title">Clinical story</h2>
-        <button type="button" className="secondary-button" onClick={onAsk}>
+        <button type="button" className="secondary-button no-print" onClick={onAsk}>
           Explain this story
         </button>
       </div>
@@ -94,7 +94,9 @@ function ImmediateActionsSection({ actions }) {
       <h2 id="cmc-immediate-title" className="cmc-section-title">Immediate actions</h2>
       <ul className="cmc-action-checklist">
         {actions.map((action) => (
-          <li key={action}>{action}</li>
+          <li key={typeof action === "string" ? action : String(action?.title || action?.id || "action")}>
+            {typeof action === "string" ? action : (action?.title || action?.text || "Review")}
+          </li>
         ))}
       </ul>
     </section>
@@ -245,9 +247,17 @@ export default function ClinicalMissionControl({
   savingCase = false,
 }) {
   const model = useMemo(
-    () => buildMissionControlModel(report, intakeProfile, {
-      displayName: patientDisplayName || savedCaseName || null,
-    }),
+    () => {
+      try {
+        return buildMissionControlModel(report, intakeProfile, {
+          displayName: patientDisplayName || savedCaseName || null,
+        });
+      } catch {
+        return buildMissionControlModel({ summary: {} }, intakeProfile, {
+          displayName: patientDisplayName || savedCaseName || "Patient",
+        });
+      }
+    },
     [report, intakeProfile, patientDisplayName, savedCaseName]
   );
   const assistantContext = useMemo(

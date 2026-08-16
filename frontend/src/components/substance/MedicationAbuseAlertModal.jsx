@@ -15,19 +15,12 @@ import {
   MEDICATION_ABUSE_ALERT_LABEL,
   TAPS_INSTRUMENT_ID,
 } from "../../lib/medicationAbuseAlert.js";
+import { printWithBodyClass } from "../../lib/printDocument.js";
 
 const PRINT_FEEDBACK_BODY_CLASS = "print-assist-feedback";
 
 function printFeedbackReport() {
-  document.body.classList.add(PRINT_FEEDBACK_BODY_CLASS);
-  const cleanup = () => {
-    document.body.classList.remove(PRINT_FEEDBACK_BODY_CLASS);
-    window.removeEventListener("afterprint", cleanup);
-  };
-  window.addEventListener("afterprint", cleanup);
-  // Fallback if afterprint does not fire in some browsers.
-  window.setTimeout(cleanup, 2000);
-  window.print();
+  printWithBodyClass(PRINT_FEEDBACK_BODY_CLASS);
 }
 
 function FeedbackReportActions({

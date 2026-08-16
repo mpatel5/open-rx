@@ -1,6 +1,6 @@
 import { formatCurrency } from "../../lib/clinicalMissionControl";
 
-export default function MetricStrip({ metrics, findings }) {
+export default function MetricStrip({ metrics, findings = [] }) {
   if (!metrics) return null;
 
   const urgentIds = findings

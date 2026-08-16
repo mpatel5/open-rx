@@ -52,6 +52,12 @@ def test_governed_hyperkalemia_raas_triple_fires_with_elevated_k(guideline_snaps
     assert finding.severity in {"high", "moderate"}
     assert finding.extra.get("matched_condition") == "hyperkalemia_raas_triple"
     assert "potassium" in finding.rationale.lower()
+    assert finding.evidence
+    assert finding.evidence[0].source == "FDA DailyMed"
+    assert finding.evidence[0].source_type == "label"
+    assert "dailymed.nlm.nih.gov" in (finding.evidence[0].reference_url or "")
+    assert "spironolactone can cause hyperkalemia" in (finding.evidence[0].evidence_excerpt or "").lower()
+    assert "triple threat" not in (finding.evidence[0].evidence_excerpt or "").lower()
 
 
 def test_governed_hyperkalemia_raas_triple_skips_when_k_normal(guideline_snapshot_active):

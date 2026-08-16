@@ -67,7 +67,8 @@ function discussionLinks(actions) {
   const seen = new Set();
   for (const action of actions || []) {
     for (const link of evidenceLinksForAction(action)) {
-      const key = link.url.toLowerCase();
+      if (!link?.url) continue;
+      const key = String(link.url).toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
       links.push(link);

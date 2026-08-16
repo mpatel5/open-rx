@@ -435,6 +435,58 @@ describe("clinicalMissionControl", () => {
     assert.equal(findings[0].supportingGuidelines.length, 1);
   });
 
+  it("shows one FDA DailyMed link for RAAS hyperkalemia instead of a mashup supporting duplicate", () => {
+    const excerpt = (
+      "Spironolactone can cause hyperkalemia. This risk is increased in patients "
+      + "taking ACE inhibitors, angiotensin II antagonists, NSAIDs, or potassium supplements."
+    );
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "crit_src_hyperkalemia_raas_triple",
+            rank: 1,
+            severity: "high",
+            title: "lisinopril + spironolactone",
+            reason: "Serum potassium at or above 5.0 mmol/L with concurrent ACE inhibitor and MRA.",
+            primaryEvidence: [{
+              source_type: "fda_label",
+              relationship: "primary",
+              sourceTitle: "FDA DailyMed",
+              sectionTitle: "Warnings and Precautions",
+              reference_url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+              excerpt,
+            }],
+            evidence: [
+              {
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA DailyMed",
+                sectionTitle: "Warnings and Precautions",
+                excerpt,
+                canonicalUrl: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+              },
+              {
+                sourceType: "guideline_rag",
+                sourceTitle: "FDA DailyMed",
+                sectionLocator: "—",
+                excerpt,
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings[0].evidence.length, 1);
+    assert.equal(findings[0].evidence[0].label, "FDA DailyMed");
+    assert.equal(findings[0].evidence[0].relationship, "primary");
+    assert.equal(findings[0].evidence[0].section, "Warnings and Precautions");
+    assert.match(findings[0].evidence[0].url, /dailymed.*spironolactone/);
+    assert.match(findings[0].evidence[0].excerpt, /Spironolactone can cause hyperkalemia/);
+    assert.doesNotMatch(findings[0].evidence[0].label, /ACC-AHA/);
+  });
+
   it("adds Beers from criterion fallback when supportingGuidelines missing from stored report", () => {
     const report = {
       summary: {
@@ -469,5 +521,40 @@ describe("clinicalMissionControl", () => {
     assert.match(findings[0].evidence[0].url, /drugInfo\.cfm\?setid=2abdcf77/);
     assert.match(findings[0].evidence[1].url, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/abs\/10\.1111\/jgs\.18372/);
     assert.match(findings[0].supportingGuidelines[0].originalSourceUrl, /agsjournals\.onlinelibrary\.wiley\.com\/doi\/abs\/10\.1111\/jgs\.18372/);
+  });
+
+  it("still builds a report when evidence rows are null or missing fields", () => {
+    const report = {
+      summary: {
+        clinical_findings: [
+          {
+            id: "crit_src_hyperkalemia_raas_triple",
+            rank: 1,
+            severity: "high",
+            title: "lisinopril + spironolactone",
+            reason: "Hyperkalemia triple threat.",
+            evidence: [
+              null,
+              "FDA DailyMed",
+              {
+                sourceType: "dailymed_label",
+                sourceTitle: "FDA DailyMed",
+                excerpt: "Spironolactone can cause hyperkalemia.",
+                canonicalUrl: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=spironolactone",
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const findings = buildFindingsFromReport(report);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].title, "lisinopril + spironolactone");
+    assert.ok(findings[0].evidence.length >= 1);
+    assert.equal(typeof findings[0].evidence[0].label, "string");
+    assert.ok(findings[0].evidence.every((item) => (
+      item.excerpt == null || typeof item.excerpt === "string"
+    )));
   });
 });

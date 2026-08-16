@@ -135,8 +135,8 @@
     "retrievedAt": "2026-07-20",
     "parserVersion": "bridge_promotion_v1",
     "extractorVersion": "bridge_promotion_v1",
-    "sourceTitle": "FDA labeling / ACC-AHA potassium monitoring",
-    "sourceOrganization": "ACC/AHA",
+    "sourceTitle": "FDA DailyMed",
+    "sourceOrganization": "FDA",
     "sectionHierarchy": [
       "Hyperkalemia monitoring"
     ],
