@@ -153,8 +153,8 @@ def _init_auth_databases():
 
 
 # Extra allowed origins for production (comma-separated).
-# Single-host Render (UI+API same origin) needs none; dual-host still lists the UI URL:
-#   OPENRX_CORS_ORIGINS=https://openrx.vercel.app
+# Single-host Render (UI+API same origin) needs none:
+#   OPENRX_CORS_ORIGINS=https://YOUR-SERVICE.onrender.com
 _extra_origins = [
     o.strip()
     for o in os.environ.get("OPENRX_CORS_ORIGINS", "").split(",")

@@ -1,4 +1,4 @@
-"""Cross-origin session cookie flags for Vercel → Render deploys."""
+"""Session cookie flags for HTTPS production vs local http."""
 
 from backend.services.identity.platform_csrf import csrf_cookie_flags
 from backend.services.identity.platform_sessions import session_cookie_flags

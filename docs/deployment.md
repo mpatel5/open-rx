@@ -1,8 +1,6 @@
 # Deploying OpenRx
 
-## The short answer
-
-**One Render service can host API + UI** (recommended). Vercel is optional.
+**One Render service hosts API + UI.** There is no separate frontend host.
 
 ```
 Browser
@@ -14,25 +12,8 @@ Browser
 Same origin → set:
 `OPENRX_APP_BASE_URL=https://YOUR-SERVICE.onrender.com` and
 `OPENRX_CORS_ORIGINS` to that same URL (or leave CORS extras empty; localhost
-dev origins remain allowed).
-
-### Optional: Vercel for the frontend only
-
-You can still split hosts (Vercel static + Render API). Vercel **cannot** run
-this backend (bundle size, tesseract, writable SQLite). See Part 2 below.
-
-### Why the backend can't go on Vercel
-
-Four hard blockers, not preferences:
-
-| Blocker | Detail |
-|---------|--------|
-| **Bundle size** | Vercel serverless functions cap at 250 MB uncompressed. `sentence-transformers` pulls PyTorch — the CPU build alone is ~200 MB, the default CUDA build ~2.5 GB. Add PyMuPDF (~50 MB) and you're over before your own code lands. |
-| **System binaries** | `pytesseract` is a wrapper around the `tesseract` executable. Vercel's Python runtime gives you no `apt-get`, so OCR intake cannot work. |
-| **Read-only filesystem** | Everything except `/tmp` is read-only, and `/tmp` is wiped per invocation. |
-| **Stateful writes** | The app writes ~10 SQLite databases at runtime — clinician auth, patient auth, sessions, rate limits, clinician registry, patient handoff, plus API caches. On serverless, **every cold start would delete every account.** |
-
-Don't fight this. Vercel is excellent at the thing you're using it for.
+dev origins remain allowed). FastAPI serves `frontend/dist` (`backend/spa.py`),
+so client routes such as `/sign-in` work on refresh without a second deploy.
 
 ---
 
@@ -62,7 +43,7 @@ covers it.
 
 ---
 
-## Part 1 — Deploy the backend (Render)
+## Deploy the backend and UI (Render)
 
 Render because it gives you a persistent disk on a normal container with the
 least ceremony. Railway and Fly.io work identically; only the dashboard differs.
@@ -71,12 +52,12 @@ least ceremony. Railway and Fly.io work identically; only the dashboard differs.
 
 Already created for you:
 
-- `Dockerfile` — Python 3.12, tesseract, **CPU-only torch** (saves ~2.3 GB)
+- `Dockerfile` — Python 3.12, tesseract, **CPU-only torch** (saves ~2.3 GB),
+  builds the Vite SPA into the image
 - `.dockerignore` — keeps `.venv`, `node_modules`, tests and PDFs out of the image
-- `frontend/vercel.json` — SPA rewrites (Part 2)
 
 ```bash
-git add Dockerfile .dockerignore frontend/vercel.json docs/deployment.md
+git add Dockerfile .dockerignore docs/deployment.md
 git commit -m "Add deployment configuration"
 git push origin main
 ```
@@ -122,9 +103,8 @@ Skip this and every account, saved review and handoff vanishes on each deploy.
 
 ```bash
 GROQ_API_KEY=<your key>
-OPENRX_CORS_ORIGINS=https://YOUR-PROJECT.vercel.app
-OPENRX_APP_BASE_URL=https://YOUR-PROJECT.vercel.app
-# Required for Vercel↔Render cookie auth (sets Secure + SameSite=None).
+OPENRX_CORS_ORIGINS=https://YOUR-SERVICE.onrender.com
+OPENRX_APP_BASE_URL=https://YOUR-SERVICE.onrender.com
 OPENRX_SESSION_SECURE=1
 
 # Auth + registry SQLite onto the persistent disk
@@ -137,7 +117,9 @@ OPENRX_PLATFORM_AUTH_DB=/app/data/db/platform_accounts.db
 OPENRX_SCREENING_SESSION_DB=/app/data/db/screening_sessions.db
 ```
 
-You don't know the Vercel URL yet — put a placeholder and fix it in Part 3.
+Do **not** set `VITE_API_URL` in production. Same-origin requests go to this
+service; `frontend/src/api.js` uses a relative URL in Vite production builds
+when `VITE_API_URL` is unset.
 
 Optional, if you want email verification and OAuth live:
 `OPENRX_SMTP_HOST`, `OPENRX_SMTP_FROM`, `OPENRX_SMTP_PASSWORD`,
@@ -172,86 +154,20 @@ the DailyMed refresh on the server.
 ### Step 7 — Deploy and verify
 
 ```bash
-curl https://YOUR-SERVICE.onrender.com/
-# {"message":"OpenRx API is running","llm_available":true}
+curl https://YOUR-SERVICE.onrender.com/api/health
 ```
 
 `llm_available: false` means `GROQ_API_KEY` didn't take.
 
----
+End-to-end check:
 
-## Part 2 — Deploy the frontend (Vercel)
-
-### Step 8 — Import the project
-
-1. [vercel.com/new](https://vercel.com/new) → import the repo
-2. **Root Directory: `frontend`** ← the single most common mistake. The repo root
-   is a Python project; Vercel must be pointed at the Vite app.
-3. Framework Preset: **Vite** (auto-detected)
-4. Leave build command and output directory alone — `vercel.json` sets them
-
-### Step 9 — Environment variable
-
-**Settings → Environment Variables**, for Production, Preview and Development:
-
-```
-VITE_API_URL = https://YOUR-SERVICE.onrender.com
-```
-
-No trailing slash. This is baked in **at build time**, not read at runtime —
-changing it later requires a redeploy, not just a save.
-
-### Step 10 — Deploy
-
-Vercel builds and gives you `https://your-project.vercel.app`.
-
-### Why `vercel.json` matters here
-
-Your app has real client-side routes (`frontend/src/router/AppRouter.jsx`):
-
-```
-/sign-in/verify-email
-/sign-in/reset-password
-/patient/screening/:instrumentId/session/:sessionId
-/knowledge-management/*
-```
-
-Without the SPA rewrite, every one of those **404s on direct hit**. That includes
-the link inside your account-verification emails — the one path a new user is
-guaranteed to arrive on cold. The rewrite is not optional.
-
----
-
-## Part 3 — Wire them together
-
-### Step 11 — Fix CORS
-
-Back in Render, set the real URL and redeploy:
-
-```bash
-OPENRX_CORS_ORIGINS=https://your-project.vercel.app
-OPENRX_APP_BASE_URL=https://your-project.vercel.app
-```
-
-`backend/api.py` reads this as a comma-separated list. To allow preview
-deployments too:
-
-```bash
-OPENRX_CORS_ORIGINS=https://your-project.vercel.app,https://your-project-git-main-you.vercel.app
-```
-
-Vercel preview URLs are generated per-branch, so there's no wildcard that covers
-them. If you need previews working against the API, add them as they appear.
-
-### Step 12 — End-to-end check
-
-1. Open the Vercel URL → landing screen renders
+1. Open `https://YOUR-SERVICE.onrender.com` → landing screen renders
 2. Patient → **Continue as a guest** → intent list
 3. Type `warf` in medication search → **autocomplete returns results**
-   (if empty, the API isn't reachable — open DevTools → Network and look for CORS)
+   (if empty, open DevTools → Network)
 4. Run a review → findings render with `Medication Safety · DailyMed` provenance
 5. Clinician → NPI gate → verify a real NPI → NPPES match card
-6. Hard-refresh on `/sign-in` → loads instead of 404 (confirms the rewrite)
+6. Hard-refresh on `/sign-in` → loads instead of 404 (SPA fallback)
 
 ---
 
@@ -270,9 +186,9 @@ them. If you need previews working against the API, add them as they appear.
 |---------|-------|
 | Build OOMs or times out | The CUDA torch build got pulled. Confirm the CPU `--index-url` line ran before `requirements.txt`. |
 | `502` after deploy | Container didn't bind `$PORT`. Render injects it; the `CMD` handles it. Check logs. |
-| Autocomplete empty, no errors | CORS. The browser blocks it silently-ish — check the Network tab. |
+| Autocomplete empty, no errors | CORS or the API isn't this host. Check the Network tab. |
 | Accounts gone after redeploy | Disk not mounted at `/app/data/db`, or the auth DB env vars are missing. |
-| `/sign-in` 404s on refresh | `vercel.json` not picked up — Root Directory isn't set to `frontend`. |
+| `/sign-in` 404s on refresh | SPA not mounted — image missing `frontend/dist` (`backend/spa.py`). |
 | Findings render with no guideline evidence | `openrx_guidelines.db` never made it to the server (Step 6). |
 
 ---
@@ -288,8 +204,8 @@ This is a **demo deployment, not a clinical one.**
    advice, do not enter real personal health information. Cheap to add, and it's
    the difference between a student project and a liability.
 3. **Turn off `OPENRX_AUTH_DEV_MODE` in production.** It bypasses authentication.
-4. **Consider gating it entirely** — HTTP basic auth in front of the Vercel
-   deployment, credentials in your SPARC submission. You need the judges to reach
+4. **Consider gating it entirely** — HTTP basic auth on the Render service,
+   credentials in your SPARC submission. You need the judges to reach
    it, not the open internet.
 
 For the video, a gated deployment is strictly better: it's live and real, without

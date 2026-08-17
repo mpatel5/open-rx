@@ -18,9 +18,9 @@ def session_cookie_secure() -> bool:
 
 def session_cookie_flags(*, secure: bool | None = None) -> dict[str, str | bool | int]:
     use_secure = session_cookie_secure() if secure is None else secure
-    # Vercel (frontend) → Render (API) is cross-site. Browsers only send the
-    # session cookie on credentialed fetch when SameSite=None; Secure is required
-    # for None. Local http://localhost keeps Lax (None is rejected without Secure).
+    # HTTPS production (OPENRX_SESSION_SECURE=1) uses SameSite=None + Secure so
+    # credentialed fetches still send the cookie. Local http://localhost keeps Lax
+    # (None is rejected without Secure).
     return {
         "httponly": True,
         "secure": use_secure,

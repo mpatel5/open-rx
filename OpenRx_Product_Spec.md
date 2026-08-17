@@ -99,13 +99,13 @@ _* Flagged: see API concerns in Section 8._
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Frontend | React | Vercel deployment |
+| Frontend | React | Vite SPA served by FastAPI |
 | Backend | Python FastAPI | REST API |
 | Database | PostgreSQL | Supabase or Railway for dev |
 | LLM Primary | Claude API (Anthropic) | claude-sonnet-4-6 recommended |
 | LLM Fallback 1 | OpenAI ChatGPT | API key required |
 | LLM Fallback 2 | Google Gemini | Tertiary fallback |
-| Deployment | Vercel | Frontend + backend |
+| Deployment | Render | Docker: FastAPI + built Vite SPA |
 | Auth | Supabase Auth or simple JWT | Basic for demo |
 | OCR | Claude Vision or Tesseract | For PDF/image parsing |
 

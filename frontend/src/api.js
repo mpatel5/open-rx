@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "" : "http://127.0.0.1:8000");
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 const AUTH_TOKEN_KEY = "openrx.clinician_auth_token";
 const PATIENT_AUTH_TOKEN_KEY = "openrx.patient_auth_token";
 
