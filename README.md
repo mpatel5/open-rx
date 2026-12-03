@@ -5,6 +5,16 @@ conversational patient/provider UI. The FastAPI backend runs the same
 clinical engines as the CLI; the React frontend walks patients and
 clinicians through intake, review, and follow-up in chat.
 
+**Live demo:** [open-rx-vkwz.onrender.com](https://open-rx-vkwz.onrender.com)
+
+**Design principle:** a deterministic engine is the system of record. Every
+clinical finding comes from rule-based engines driven by governed, versioned
+knowledge snapshots; the LLM extracts input and explains results, but never
+originates a clinical decision.
+
+> OpenRx is a research and educational project. It is not a medical device and
+> is not intended for clinical use.
+
 Patient help intents cover a full medication review, questions about a
 medication, a side effect they’re experiencing, a newly started med, and
 lower-cost alternatives.
@@ -144,3 +154,16 @@ tests/                  Pytest suite + validation harness
 docs/                   Architecture and patient-input contract docs
 frontend/               React + Vite conversational UI (talks to the API)
 ```
+
+## Evidence sources in this repository
+
+The ingestion code supports a wide range of professional-society guidelines,
+but the full extracted text of copyrighted guidelines is not published here.
+Public-domain sources (CDC, USPSTF) are included; to rebuild the full guideline
+corpus, run the ingestion scripts in `scripts/` against your own licensed or
+publicly available copies.
+
+## Team
+
+Built at the University of Pennsylvania by Mitesh Patel (software architect and
+lead developer), with Rui Guan, Priyal Amin, Fan Zhang, and Liu Yang.
