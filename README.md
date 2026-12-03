@@ -166,4 +166,4 @@ publicly available copies.
 ## Team
 
 Built at the University of Pennsylvania by Mitesh Patel (software architect and
-lead developer), with Rui Guan, Priyal Amin, Fan Zhang, and Liu Yang.
+lead developer), with Rui Guan, Priyal Amin, and Fan Zhang.
