@@ -5,8 +5,6 @@ conversational patient/provider UI. The FastAPI backend runs the same
 clinical engines as the CLI; the React frontend walks patients and
 clinicians through intake, review, and follow-up in chat.
 
-**Live demo:** [open-rx-vkwz.onrender.com](https://open-rx-vkwz.onrender.com)
-
 **Design principle:** a deterministic engine is the system of record. Every
 clinical finding comes from rule-based engines driven by governed, versioned
 knowledge snapshots; the LLM extracts input and explains results, but never
