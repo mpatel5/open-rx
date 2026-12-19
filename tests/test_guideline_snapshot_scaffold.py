@@ -1,3 +1,4 @@
+import pytest
 """Phase 1D scaffold tests for guideline ingestion entry point."""
 
 from backend.services.knowledge.guideline_snapshot_pipeline import build_guideline_source_snapshot
@@ -12,6 +13,7 @@ def test_clinical_guideline_source_is_registered():
     assert "guideline_gap" in source["allowed_criterion_types"]
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_guideline_snapshot_builder_is_source_extracted_not_catalog_seeded(tmp_path):
     output = build_guideline_source_snapshot(
         corpus_path=af_corpus_path(),

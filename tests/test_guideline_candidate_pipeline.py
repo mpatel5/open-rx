@@ -67,6 +67,7 @@ def af_gap_candidate() -> GuidelineCriterionCandidate:
     return gap_candidates[0]
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_valid_recommendation_section_produces_normalized_candidate(af_gap_candidate):
     candidate = af_gap_candidate
     assert candidate.review_status == "candidate"
@@ -94,6 +95,7 @@ def test_non_recommendation_text_is_ignored():
     assert candidates == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_source_provenance_survives_extraction_and_normalization(af_gap_candidate):
     provenance = af_gap_candidate.source_provenance
     assert provenance["sourceDocumentId"] == "guideline:acc_aha_af_2023"
@@ -148,6 +150,7 @@ def test_invalid_candidate_fails_contract_validation():
     assert "missing_recommended_action" in validated.validation_results["gaps"]
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_candidate_creation_does_not_modify_snapshots(tmp_path, monkeypatch, af_gap_candidate):
     snap_root = tmp_path / "knowledge_snapshots"
     snap_root.mkdir()
@@ -170,6 +173,7 @@ def test_candidate_pipeline_does_not_import_family12_runtime():
         assert "build_guideline_criterion_candidates" not in source
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_duplicate_extraction_is_deterministic_and_deduplicated():
     first = build_guideline_criterion_candidates(corpus_path=af_corpus_path())
     second = build_guideline_criterion_candidates(corpus_path=af_corpus_path())
@@ -179,6 +183,7 @@ def test_duplicate_extraction_is_deterministic_and_deduplicated():
     assert len(duplicated) == len(first)
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_review_status_cannot_become_approved_through_extraction_path(af_gap_candidate):
     assert af_gap_candidate.review_status == "candidate"
     with pytest.raises(ValueError, match="review_status_reserved_for_promotion"):
@@ -190,6 +195,7 @@ def test_review_status_cannot_become_approved_through_extraction_path(af_gap_can
     assert reviewed.review_status == "reviewed"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_af_candidate_aligns_with_golden_reference_contract(af_gap_candidate):
     golden = json.loads(_AF_GOLDEN_CRITERION.read_text(encoding="utf-8"))
     golden_profile = profile_guideline_criterion(golden)

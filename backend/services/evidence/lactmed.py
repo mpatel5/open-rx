@@ -154,6 +154,9 @@ def fetch_lactmed_record(ingredient: str) -> dict | None:
         )
         page.raise_for_status()
         record = _parse_lactmed_html(page.text, accession_id=accession_id, title=title or key.title())
+        if not (record.get("summary_of_use") or "").strip():
+            # Challenge/interstitial pages parse to an empty monograph; don't cache or emit them.
+            return None
         record["found"] = True
         set_cached(cache_key, CACHE_SOURCE, record)
         return record

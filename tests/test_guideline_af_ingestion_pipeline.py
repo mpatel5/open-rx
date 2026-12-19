@@ -106,6 +106,7 @@ def _evaluate(snapshot, *, sex: str, score: int | None, medications: list[dict])
     )
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_ingestion_produces_source_extracted_af_gap_candidate(extracted_guideline_pipeline):
     document, criteria, _evidence = extracted_guideline_pipeline
     assert document.document_id == "acc_aha_af_2023"
@@ -124,6 +125,7 @@ def test_ingestion_produces_source_extracted_af_gap_candidate(extracted_guidelin
     assert has_complete_source_provenance(criterion)
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_exact_source_span_matches_governed_document_verbatim(extracted_guideline_pipeline):
     document, criteria, _evidence = extracted_guideline_pipeline
     criterion = criteria[0]
@@ -142,6 +144,7 @@ def test_exact_source_span_matches_governed_document_verbatim(extracted_guidelin
     assert fidelity_ok, gaps
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_preserves_both_sex_specific_thresholds(extracted_guideline_pipeline):
     expression = extracted_guideline_pipeline[1][0]["applicability"]
     male_threshold = expression["expressions"][0]["expressions"][1]["value"]
@@ -150,6 +153,7 @@ def test_preserves_both_sex_specific_thresholds(extracted_guideline_pipeline):
     assert female_threshold == 3
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_recommendation_strength_and_evidence_level(extracted_guideline_pipeline):
     _document, criteria, evidence = extracted_guideline_pipeline
     provenance = criteria[0]["sourceProvenance"]
@@ -158,6 +162,7 @@ def test_recommendation_strength_and_evidence_level(extracted_guideline_pipeline
     assert evidence[0]["evidenceLevel"] == "A"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_missing_section_failure():
     document = load_governed_guideline_document(corpus_path=af_corpus_path())
     with pytest.raises(ValueError, match="Missing required guideline section"):
@@ -207,6 +212,7 @@ def test_no_af_or_threshold_specific_production_evaluator_code():
         ("female", 3, True),
     ],
 )
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_sex_specific_threshold_boundaries(built_af_snapshot, sex, score, should_fire):
     findings = _evaluate(
         built_af_snapshot,
@@ -217,6 +223,7 @@ def test_sex_specific_threshold_boundaries(built_af_snapshot, sex, score, should
     assert bool(findings) is should_fire
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_qualifying_anticoagulant_present_suppresses_gap(built_af_snapshot):
     for medications in (
         [{"generic_name": "warfarin", "rxcui": "11289"}],
@@ -227,6 +234,7 @@ def test_qualifying_anticoagulant_present_suppresses_gap(built_af_snapshot):
         assert findings == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_unknown_sex_produces_no_finding(built_af_snapshot):
     patient = {"age": 76, "conditions": ["Atrial fibrillation (persistent)"]}
     findings = evaluate_governed_criteria(
@@ -238,6 +246,7 @@ def test_unknown_sex_produces_no_finding(built_af_snapshot):
     assert findings == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_missing_cha2ds2_vasc_produces_no_finding(built_af_snapshot):
     findings = _evaluate(
         built_af_snapshot,
@@ -248,6 +257,7 @@ def test_missing_cha2ds2_vasc_produces_no_finding(built_af_snapshot):
     assert findings == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_terminology_version_change_alters_snapshot_hash(extracted_guideline_pipeline, guideline_snapshot_root):
     _document, criteria, evidence = extracted_guideline_pipeline
     promoted = promote_validated_criterion(
@@ -279,6 +289,7 @@ def test_terminology_version_change_alters_snapshot_hash(extracted_guideline_pip
     assert hash_a != hash_b
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root):
     build_guideline_source_snapshot(
         corpus_path=af_corpus_path(),
@@ -297,6 +308,7 @@ def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root):
     ) == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(built_af_snapshot):
     conditions = ["Atrial fibrillation (persistent)"]
     patient = {"age": 76, "sex": "female", "conditions": conditions}
@@ -326,6 +338,7 @@ def test_legacy_and_source_extracted_af_anticoagulation_gap_parity(built_af_snap
     assert parity["governed_fired"] is True
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_terminology_mappings_include_governed_medication_concepts(extracted_guideline_pipeline):
     criterion = extracted_guideline_pipeline[1][0]
     concepts = criterion["evaluatorDerivation"]["gapCondition"]["absentQualifyingMedicationConcepts"]
