@@ -97,6 +97,7 @@ def reviewed_rate_control_candidate() -> GuidelineCriterionCandidate:
     return mark_candidate_reviewed(rate_control)
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_reviewed_candidate_promotes_to_approved_snapshot(
     promotion_roots,
     reviewed_af_gap_candidate,
@@ -121,6 +122,7 @@ def test_reviewed_candidate_promotes_to_approved_snapshot(
     assert manifest["promoted_from_candidate_ids"] == [reviewed_af_gap_candidate.candidate_id]
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_non_reviewed_candidate_rejected_for_promotion(reviewed_af_gap_candidate):
     candidate = reviewed_af_gap_candidate
     payload = candidate.to_dict()
@@ -131,12 +133,14 @@ def test_non_reviewed_candidate_rejected_for_promotion(reviewed_af_gap_candidate
     assert "review_status_not_reviewed:candidate" in gaps
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_ambiguous_eligibility_rejected_for_promotion(reviewed_rate_control_candidate):
     ready, gaps = validate_promotion_readiness(reviewed_rate_control_candidate)
     assert not ready
     assert "ambiguous_diagnosis_binding" in gaps or "comparison_missing_code" in gaps
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_promotion_requires_complete_source_provenance(reviewed_af_gap_candidate):
     broken = GuidelineCriterionCandidate.from_dict(reviewed_af_gap_candidate.to_dict())
     drafted = dict(broken.drafted_criterion)
@@ -149,6 +153,7 @@ def test_promotion_requires_complete_source_provenance(reviewed_af_gap_candidate
     assert "incomplete_source_provenance" in gaps
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_promotion_generates_new_snapshot_and_preserves_lineage(
     promotion_roots,
     reviewed_af_gap_candidate,
@@ -176,6 +181,7 @@ def test_promotion_generates_new_snapshot_and_preserves_lineage(
     assert promotion_path.exists()
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_duplicate_snapshot_id_rejected(promotion_roots, reviewed_af_gap_candidate):
     promote_reviewed_candidates_to_snapshot(
         [reviewed_af_gap_candidate],
@@ -196,6 +202,7 @@ def test_duplicate_snapshot_id_rejected(promotion_roots, reviewed_af_gap_candida
         )
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_explicit_activation_and_rollback(
     promotion_roots,
     reviewed_af_gap_candidate,
@@ -256,6 +263,7 @@ def test_extraction_pipeline_does_not_reference_promotion_gate():
         assert "promote_reviewed_candidates_to_snapshot" not in source
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_promotion_gate_does_not_auto_activate(reviewed_af_gap_candidate, promotion_roots):
     source = (_REPO_ROOT / "backend/services/knowledge/guideline_candidate_promotion.py").read_text()
     promote_block = source.split("def activate_promoted_guideline_snapshot", 1)[0]
@@ -272,6 +280,7 @@ def test_promotion_gate_does_not_auto_activate(reviewed_af_gap_candidate, promot
     assert active_knowledge_snapshot() is None
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_approve_reviewed_candidate_records_reviewer_metadata(reviewed_af_gap_candidate):
     criterion = approve_reviewed_candidate(
         reviewed_af_gap_candidate,

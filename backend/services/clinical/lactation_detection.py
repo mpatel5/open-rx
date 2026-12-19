@@ -433,8 +433,10 @@ def detect_lactation_guidance(
             _append_finding(findings, seen, entry)
 
         lactmed = fetch_lactmed_record(drug_name)
+        recommendation = ""
         if lactmed:
-            recommendation = lactmed.get("summary_excerpt") or lactmed.get("summary_of_use") or ""
+            recommendation = (lactmed.get("summary_excerpt") or lactmed.get("summary_of_use") or "").strip()
+        if lactmed and recommendation:
             reference_url = lactmed.get("reference_url") or lactmed.get("database_url")
             evidence = evidence_from_retrieved(
                 source=lactmed_attr,

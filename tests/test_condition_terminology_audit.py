@@ -70,6 +70,7 @@ def test_terminology_mappings_cannot_independently_create_clinical_finding():
     assert findings == []
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_terminology_version_change_changes_criterion_provenance(tmp_path, monkeypatch):
     document = load_governed_guideline_document(corpus_path=af_corpus_path())
     candidate = extract_guideline_candidates_from_document(document)[0]
@@ -98,6 +99,7 @@ def test_terminology_version_change_changes_criterion_provenance(tmp_path, monke
     assert terminology_version() == "clinical_condition_terminology_audit_bump"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_terminology_version_change_changes_snapshot_content_hash(guideline_snapshot_root):
     from backend.services.knowledge.source_snapshot_builder import build_source_extracted_snapshot
     from backend.services.knowledge.ingestion.validation import promote_validated_criterion

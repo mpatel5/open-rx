@@ -59,6 +59,7 @@ def test_rate_control_section_extracts_non_directive_recommendation_without_gap_
     assert "may_be_used" in candidate.permissive_language
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_mandatory_anticoagulation_remains_gap_eligible_when_prerequisites_present():
     candidates = extract_guideline_candidates_from_section(
         section_key="4_2_1_oral_anticoagulation_for_stroke_prevention",
@@ -72,6 +73,7 @@ def test_mandatory_anticoagulation_remains_gap_eligible_when_prerequisites_prese
     assert gap_candidates[0].criterion_type == "guideline_gap"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_full_document_ingestion_includes_non_directive_rate_control_record():
     _document, criteria, _evidence = ingest_guideline_document_candidates(
         corpus_path=af_corpus_path(),
@@ -90,6 +92,7 @@ def test_full_document_ingestion_includes_non_directive_rate_control_record():
     assert rate_control["reviewRequired"] is True
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_non_directive_recommendation_does_not_emit_gap_finding(built_af_snapshot_with_rate_control):
     patient, risk_calculators = af_patient(sex="male", score=1)
     findings = evaluate_governed_criteria(

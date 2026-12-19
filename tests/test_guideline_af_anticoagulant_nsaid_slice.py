@@ -90,6 +90,7 @@ def _evaluate(snapshot, medications: list[dict], *, patient: dict | None = None)
     )
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_primary_source_span_matches_governed_document():
     span = governed_primary_source_span()
     assert "should be evaluated" in span
@@ -97,6 +98,7 @@ def test_primary_source_span_matches_governed_document():
     assert classify_source_action(span)["sourceActionClassification"] == "mandatory_evaluation_requirement"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_ingestion_builds_pair_criterion_not_gap():
     _document, criteria, evidence = ingest_guideline_document_candidates(
         corpus_path=af_corpus_path(),
@@ -130,6 +132,7 @@ def test_ingestion_builds_pair_criterion_not_gap():
         ([{"generic_name": "warfarin", "status": "not_found", "raw_name": "Coumadin"}], False),
     ],
 )
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_pair_exposure_cases(built_pair_snapshot, medications, should_fire):
     findings = _evaluate(built_pair_snapshot, medications)
     assert bool(findings) is should_fire
@@ -145,6 +148,7 @@ def test_pair_exposure_cases(built_pair_snapshot, medications, should_fire):
         assert "Individualized clinician review is required" in findings[0].rationale
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_finding_includes_multiple_evidence_records(built_pair_snapshot):
     findings = _evaluate(
         built_pair_snapshot,
@@ -154,6 +158,7 @@ def test_finding_includes_multiple_evidence_records(built_pair_snapshot):
     assert len(findings[0].evidence) >= 2
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_evidence_reconciliation_results():
     guideline = {"excerpt": governed_primary_source_span()}
     dailymed = [{"id": "ev_dailymed", "excerpt": "Concomitant use of drugs that affect hemostasis, including NSAIDs such as ibuprofen, increases the risk of bleeding in patients receiving warfarin."}]
@@ -174,6 +179,7 @@ def test_evidence_reconciliation_results():
     )["reconciliationStatus"] == RECONCILIATION_INSUFFICIENT
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_legacy_oracle_differs_without_being_authoritative(built_pair_snapshot):
     patient = af_patient()
     medications = [
@@ -207,6 +213,7 @@ def test_legacy_oracle_differs_without_being_authoritative(built_pair_snapshot):
     assert governed.recommendation != "Avoid chronic NSAID use with anticoagulation when possible"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_snapshot_deactivation_produces_no_findings(guideline_snapshot_root, monkeypatch):
     monkeypatch.setenv("OPENRX_ACTIVE_KNOWLEDGE_SNAPSHOT", SNAPSHOT_ID)
     monkeypatch.setenv("OPENRX_GOVERNED_PARALLEL", "1")
@@ -271,6 +278,7 @@ def test_no_disease_specific_evaluator_branches():
             assert token not in lowered
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_review_provenance_is_engineering_only(built_pair_snapshot):
     criterion = built_pair_snapshot.criteria[0]
     assert criterion["validationMethod"] == "automated_and_engineering_review"
@@ -278,6 +286,7 @@ def test_review_provenance_is_engineering_only(built_pair_snapshot):
     assert criterion["lifecycleStatus"] == "technically_validated"
 
 
+@pytest.mark.requires_evidence_corpus("cardiology/acc_aha/af_2023_acc_aha_accp_hrs")
 def test_snapshot_hash_is_stable_after_rebuild(guideline_snapshot_root):
     build_guideline_source_snapshot(
         corpus_path=af_corpus_path(),

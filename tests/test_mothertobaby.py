@@ -149,9 +149,10 @@ def test_fetch_mothertobaby_record_lithium(
     assert record["database_url"] == "https://mothertobaby.org/fact-sheets/lithium-pregnancy/"
 
 
+@patch("backend.services.clinical.lactation_detection.fetch_lactmed_record", return_value=None)
 @patch("backend.services.clinical.lactation_detection.retrieve_reproductive_evidence", return_value=None)
 @patch("backend.services.clinical.lactation_detection.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
-def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
+def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag, _mock_lactmed):
     patient = {"breastfeeding": True}
     meds = [_med("Lithium 300 mg capsule", "lithium")]
     report = detect_lactation_guidance(meds, patient)
@@ -160,6 +161,18 @@ def test_lactation_report_includes_mothertobaby_finding(_mock_fetch, _mock_rag):
     assert hits[0].get("mothertobaby", {}).get("database_url")
     assert all(item.get("match_type") != "lactation_rule" for item in report["findings"])
     assert all("Lactation safety catalog" not in str(item.get("source") or "") for item in report["findings"])
+
+
+@patch(
+    "backend.services.clinical.lactation_detection.fetch_lactmed_record",
+    return_value={"found": True, "summary_of_use": "", "summary_excerpt": "", "alternate_drugs": []},
+)
+@patch("backend.services.clinical.lactation_detection.retrieve_reproductive_evidence", return_value=None)
+@patch("backend.services.clinical.lactation_detection.fetch_mothertobaby_record", return_value=LITHIUM_RECORD)
+def test_lactation_report_skips_lactmed_record_without_summary(_mock_fetch, _mock_rag, _mock_lactmed):
+    report = detect_lactation_guidance([_med("Lithium 300 mg capsule", "lithium")], {"breastfeeding": True})
+    assert all(item.get("match_type") != "lactmed_record" for item in report["findings"])
+    assert any(item.get("match_type") == "mothertobaby_record" for item in report["findings"])
 
 
 @patch("backend.services.clinical.reproductive_safety_detection.retrieve_reproductive_evidence", return_value=None)

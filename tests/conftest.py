@@ -21,6 +21,33 @@ os.environ["OPENRX_DEV_PATIENT_PASSWORD"] = "password123"
 _KSR_BUILD_CACHE = None
 
 
+_EVIDENCE_ROOT = os.path.join(_REPO_ROOT, "data", "evidence")
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip tests whose licensed guideline text is not present.
+
+    Society guideline text (ACC/AHA, ADA, ...) is uploaded by the operator under
+    license and is not committed to this public repo, so ``extracted.txt`` exists
+    on a dev machine but not on CI runners. Tests that ingest it are marked
+    ``@pytest.mark.requires_evidence_corpus("<partition>/<package>")``.
+    """
+    for item in items:
+        for marker in item.iter_markers(name="requires_evidence_corpus"):
+            missing = [
+                path
+                for path in marker.args
+                if not os.path.isfile(os.path.join(_EVIDENCE_ROOT, path, "extracted.txt"))
+            ]
+            if missing:
+                item.add_marker(
+                    pytest.mark.skip(
+                        reason="licensed guideline text not checked out: " + ", ".join(missing)
+                    )
+                )
+                break
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _seed_reference_catalogs():
     from backend.reference_db import seed_reference_db

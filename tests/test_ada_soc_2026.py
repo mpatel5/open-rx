@@ -77,6 +77,7 @@ def test_classify_roles_for_admin_packages():
     assert rev_meta["supports_patient_recommendations"] is False
 
 
+@pytest.mark.requires_evidence_corpus("diabetes/ada/soc_2026_dc26s009_2026", "diabetes/ada/soc_2026_dc26s010_2026", "diabetes/ada/soc_2026_dc26s011_2026", "diabetes/ada/soc_2026_dc26s015_2026")
 @pytest.mark.parametrize("section,package", sorted(PRIORITY_SECTIONS.items()))
 def test_priority_sections_parse_recommendations(section: str, package: Path):
     recs = parse_package(package)
@@ -88,6 +89,7 @@ def test_priority_sections_parse_recommendations(section: str, package: Path):
         assert not rec.recommendation_text.endswith("mL/min/")
 
 
+@pytest.mark.requires_evidence_corpus("diabetes/ada/soc_2026_dc26s011_2026")
 def test_section_11_sglt2_and_grades():
     pkg = PRIORITY_SECTIONS["11"]
     recs = {r.recommendation_number: r for r in parse_package(pkg)}
@@ -98,6 +100,7 @@ def test_section_11_sglt2_and_grades():
     assert recs["11.7a"].journal_page
 
 
+@pytest.mark.requires_evidence_corpus("diabetes/ada/soc_2026_dc26s009_2026")
 def test_section_9_metformin_narrative_attached():
     pkg = PRIORITY_SECTIONS["9"]
     recs = {r.recommendation_number: r for r in parse_package(pkg)}
@@ -108,6 +111,7 @@ def test_section_9_metformin_narrative_attached():
     assert "<30" in blob or "contraindicat" in blob
 
 
+@pytest.mark.requires_evidence_corpus("diabetes/ada/soc_2026_dc26s011_2026")
 def test_extraction_quality_notes_flag_soft_hyphens():
     text = PRIORITY_SECTIONS["11"].joinpath("extracted.txt").read_text(encoding="utf-8")
     notes = extraction_quality_notes("11", text)
